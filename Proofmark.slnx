@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Proofmark/Proofmark.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Proofmark.Tests/Proofmark.Tests.csproj" />
+    <Project Path="tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj" />
+  </Folder>
+</Solution>
