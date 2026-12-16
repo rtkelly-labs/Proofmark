@@ -94,15 +94,23 @@ public sealed class Composition
     }
 
     [Fact]
-    public void An_unwired_collaborator_nobody_names_is_a_build_error()
+    public void An_unwired_collaborator_nobody_names_is_faked_and_verified()
     {
         var plan = WiringPlan.Resolve(Orders, ["_orders"], [], spot: null);
 
+        Assert.Empty(plan.Diagnostics);
         Assert.Equal(
-            ["PM0803 OrdersWiring.Orders needs an IInventory; wire one, or name _inventory in a Given so it is faked"],
-            plan.Diagnostics.Select(diagnostic => diagnostic.ToString()));
-        Assert.Equal(["_audit", "_payments"], plan.Steps.Select(step => step.Name));
-        Assert.Equal(Orders.Methods[0].Spot, plan.Diagnostics[0].Spot);
+            """
+            var wiring = new global::Shop.OrdersWiring();
+            var _audit = global::Shop.OrdersWiring.Audit();
+            var _payments = wiring.Payments(_audit);
+            var _inventory = new InventoryFake();
+            var _orders = wiring.Orders(_payments, _inventory, _audit);
+
+            """,
+            plan.Emit(Orders, name => "InventoryFake"),
+            ignoreLineEndingDifferences: true);
+        Assert.Equal("_inventory.Calls.Verify();\n", plan.EmitVerify(), ignoreLineEndingDifferences: true);
     }
 
     [Fact]
@@ -110,7 +118,7 @@ public sealed class Composition
     {
         var spot = new SourceSpot("Orders.feature", 4, 5);
 
-        var plan = WiringPlan.Resolve(Orders, ["_orders"], [], spot);
+        var plan = WiringPlan.Resolve(Orders, ["_nothing"], [], spot);
 
         Assert.Equal(SourceRange.At(spot), Assert.Single(plan.Diagnostics).Spot);
     }
