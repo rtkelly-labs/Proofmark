@@ -27,7 +27,7 @@ internal sealed record WiringMethod(
     string ServiceDisplay,
     bool IsStatic,
     EquatableArray<WiringParameter> Parameters,
-    SourceSpot? Spot);
+    SourceRange? Spot);
 
 /// <summary>A collaborator a wiring method takes: <c>IPayments payments</c> ──▶ <c>_payments</c>.</summary>
 internal sealed record WiringParameter(string Name, string Service, string ServiceDisplay);

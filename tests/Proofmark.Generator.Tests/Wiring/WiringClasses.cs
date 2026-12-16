@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis.Text;
 using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
 using Xunit;
@@ -141,18 +142,29 @@ public sealed class WiringClasses
     [Fact]
     public void A_diagnostic_points_at_what_it_is_about()
     {
-        var wiring = Sources.Wiring(Shop + """
+        const string Source = Shop + """
             [ProofmarkWiring] public partial class OrdersWiring
             {
                 public IOrders Orders(System.TimeSpan timeout) => null!;
             }
-            """);
+            """;
 
-        var diagnostic = Assert.Single(wiring.Diagnostics).ToDiagnostic();
+        var diagnostic = Assert.Single(Sources.Wiring(Source).Diagnostics).ToDiagnostic();
 
         Assert.Equal(
             "Source0.cs(9,20): error PM0809: OrdersWiring.Orders takes 'timeout' as a TimeSpan; a wiring method takes interfaces, each wired or faked",
             diagnostic.ToString());
+        Assert.Equal(
+            (new TextSpan(Source.IndexOf("Orders(", StringComparison.Ordinal), "Orders".Length), new LinePositionSpan(new(8, 19), new(8, 25))),
+            (diagnostic.Location.SourceSpan, diagnostic.Location.GetLineSpan().Span));
+    }
+
+    [Fact]
+    public void A_diagnostic_about_a_scenario_points_at_where_it_starts()
+    {
+        var diagnostic = new WiringDiagnostic("PM0813", "_x is not in W; it wires nothing", SourceRange.At(new SourceSpot("Orders.feature", 3, 5))).ToDiagnostic();
+
+        Assert.Equal("Orders.feature(3,5): error PM0813: _x is not in W; it wires nothing", diagnostic.ToString());
     }
 
     [Fact]
