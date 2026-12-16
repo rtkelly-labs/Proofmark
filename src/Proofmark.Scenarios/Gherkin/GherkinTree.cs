@@ -1,3 +1,5 @@
+using Proofmark.Expressions;
+
 namespace Proofmark.Scenarios.Gherkin;
 
 // Every list in this tree compares by value: two documents parsed from the same text are equal.
@@ -11,16 +13,16 @@ public sealed record GherkinDocument(Feature? Feature, IReadOnlyList<Comment> Co
 /// <summary>A <c># …</c> comment line, kept whole with its indentation.</summary>
 /// <param name="Location">Where the line starts (column 1).</param>
 /// <param name="Text">The whole line, including leading whitespace.</param>
-public sealed record Comment(SourceLocation Location, string Text);
+public sealed record Comment(Position Location, string Text);
 
 /// <summary>A tag such as <c>@slow</c>.</summary>
 /// <param name="Location">Where the <c>@</c> is.</param>
 /// <param name="Name">The tag with its <c>@</c>: <c>"@slow"</c>.</param>
-public sealed record Tag(SourceLocation Location, string Name);
+public sealed record Tag(Position Location, string Name);
 
 /// <summary>A child of a feature or rule: a <see cref="Background"/>, a <see cref="Scenario"/> or a <see cref="Rule"/>.</summary>
 /// <param name="Location">Where the child's keyword is.</param>
-public abstract record FeatureChild(SourceLocation Location);
+public abstract record FeatureChild(Position Location);
 
 /// <summary>The <c>Feature:</c> block.</summary>
 /// <param name="Location">Where the keyword is.</param>
@@ -31,7 +33,7 @@ public abstract record FeatureChild(SourceLocation Location);
 /// <param name="Description">The free text under the title; lines joined with <c>\n</c>, trailing blank lines dropped.</param>
 /// <param name="Children">The background, scenarios and rules, in source order.</param>
 public sealed record Feature(
-    SourceLocation Location,
+    Position Location,
     IReadOnlyList<Tag> Tags,
     string Language,
     string Keyword,
@@ -47,7 +49,7 @@ public sealed record Feature(
 /// <param name="Description">The free text under the title.</param>
 /// <param name="Children">The background and scenarios, in source order; never a nested rule.</param>
 public sealed record Rule(
-    SourceLocation Location,
+    Position Location,
     IReadOnlyList<Tag> Tags,
     string Keyword,
     string Name,
@@ -61,7 +63,7 @@ public sealed record Rule(
 /// <param name="Description">The free text under the title.</param>
 /// <param name="Steps">The steps, in source order.</param>
 public sealed record Background(
-    SourceLocation Location,
+    Position Location,
     string Keyword,
     string Name,
     string Description,
@@ -79,7 +81,7 @@ public sealed record Background(
 /// <param name="Steps">The steps, in source order.</param>
 /// <param name="Examples">The examples blocks, in source order; empty for a plain scenario.</param>
 public sealed record Scenario(
-    SourceLocation Location,
+    Position Location,
     IReadOnlyList<Tag> Tags,
     string Keyword,
     string Name,
@@ -96,7 +98,7 @@ public sealed record Scenario(
 /// <param name="TableHeader">The first table row, or <see langword="null"/> when the block has no table.</param>
 /// <param name="TableBody">The rows after the header.</param>
 public sealed record Examples(
-    SourceLocation Location,
+    Position Location,
     IReadOnlyList<Tag> Tags,
     string Keyword,
     string Name,
@@ -132,32 +134,32 @@ public enum StepKeywordType
 /// <param name="DataTable">The table under the step, if any.</param>
 /// <param name="DocString">The doc string under the step, if any.</param>
 public sealed record Step(
-    SourceLocation Location,
+    Position Location,
     string Keyword,
     StepKeywordType KeywordType,
     string Text,
-    SourceLocation TextLocation,
+    Position TextLocation,
     DataTable? DataTable,
     DocString? DocString);
 
 /// <summary>A table under a step.</summary>
 /// <param name="Location">Where the first row starts.</param>
 /// <param name="Rows">The rows, every one with the same number of cells.</param>
-public sealed record DataTable(SourceLocation Location, IReadOnlyList<TableRow> Rows);
+public sealed record DataTable(Position Location, IReadOnlyList<TableRow> Rows);
 
 /// <summary>A <c>| … |</c> table row.</summary>
 /// <param name="Location">Where the first <c>|</c> is.</param>
 /// <param name="Cells">The cells between the pipes.</param>
-public sealed record TableRow(SourceLocation Location, IReadOnlyList<TableCell> Cells);
+public sealed record TableRow(Position Location, IReadOnlyList<TableCell> Cells);
 
 /// <summary>A table cell, trimmed and unescaped: <c>\|</c> ──▶ <c>|</c>, <c>\n</c> ──▶ newline, <c>\\</c> ──▶ <c>\</c>.</summary>
 /// <param name="Location">Where the cell's first non-blank character is.</param>
 /// <param name="Value">The cell's text.</param>
-public sealed record TableCell(SourceLocation Location, string Value);
+public sealed record TableCell(Position Location, string Value);
 
 /// <summary>A <c>"""</c> or <c>```</c> doc string under a step.</summary>
 /// <param name="Location">Where the opening delimiter is.</param>
 /// <param name="MediaType">The text after the opening delimiter (<c>"""json</c> ──▶ <c>json</c>), or <see langword="null"/>.</param>
 /// <param name="Content">The lines between the delimiters, joined with <c>\n</c>, less the opening delimiter's indentation.</param>
 /// <param name="Delimiter">The delimiter: <c>"""</c> or <c>```</c>.</param>
-public sealed record DocString(SourceLocation Location, string? MediaType, string Content, string Delimiter);
+public sealed record DocString(Position Location, string? MediaType, string Content, string Delimiter);
