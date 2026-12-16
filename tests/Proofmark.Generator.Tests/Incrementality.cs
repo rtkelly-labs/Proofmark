@@ -2,21 +2,24 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Proofmark.Generator.DocClaims;
 using Xunit;
+using static Microsoft.CodeAnalysis.IncrementalStepRunReason;
 
 namespace Proofmark.Generator.Tests;
 
 /// <summary>
-/// What an edit makes the generator do again, from Roslyn's step tracking: editing one member's docs re-reads only
-/// that member, and C# that carries no claims re-reads nothing. Each test also checks what it examined, so an empty
-/// run can't pass.
+/// What an edit makes the generator do again, from Roslyn's step tracking, with the two steps told apart: the read
+/// (<see cref="TrackingNames.DocMembers"/>) runs again for every member whenever the compilation changes, since it
+/// asks the semantic model, and reports <see cref="IncrementalStepRunReason.Unchanged"/> when it yields an equal
+/// member; only then is the next step (<see cref="TrackingNames.ClaimMembers"/>) a real cache hit,
+/// <see cref="IncrementalStepRunReason.Cached"/>. Each test names every member it expects, so an empty run can't pass.
 /// </summary>
 public sealed class Incrementality
 {
-    private static string Shop(string payClaim) => $$"""
+    private static string Shop(string payClaim, string payReturns = "int") => $$"""
         public class Shop
         {
             /// <code>{{payClaim}}</code>
-            public void Pay() { }
+            public {{payReturns}} Pay() => 0;
 
             /// <code>a ── Refund() ──▶ b</code>
             public void Refund() { }
@@ -33,52 +36,74 @@ public sealed class Incrementality
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private static bool Reused(IncrementalStepRunReason reason) => reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged;
-
-    private static Dictionary<string, IncrementalStepRunReason> Members(GeneratorDriver driver) =>
-        Driver.Outputs(driver, TrackingNames.ClaimMembers).ToDictionary(o => ((DocMember)o.Value).DocId, o => o.Reason);
-
-    [Fact]
-    public void Editing_one_members_docs_re_reads_only_that_member()
+    /// <summary>Each member's (read, claim member) reasons on the driver's last run.</summary>
+    private static Dictionary<string, (IncrementalStepRunReason Read, IncrementalStepRunReason Claim)> Steps(GeneratorDriver driver)
     {
-        var compilation = Driver.Compile(Shop("a ── Pay() ──▶ b"), Cart);
+        var reads = Driver.Outputs(driver, TrackingNames.DocMembers).ToDictionary(o => ((DocMember)o.Value).DocId, o => o.Reason);
+        return Driver.Outputs(driver, TrackingNames.ClaimMembers).ToDictionary(o => ((DocMember)o.Value).DocId, o => (reads[((DocMember)o.Value).DocId], o.Reason));
+    }
+
+    private static Dictionary<string, (IncrementalStepRunReason, IncrementalStepRunReason)> RunEdited(string shop, params string[] others)
+    {
+        var compilation = Driver.Compile([Shop("a ── Pay() ──▶ b"), .. others]);
         var driver = Driver.Create().RunGenerators(compilation, Token);
         var edited = compilation.ReplaceSyntaxTree(
             compilation.SyntaxTrees.First(),
-            CSharpSyntaxTree.ParseText(Shop("a ── Pay() ──▶ c"), Driver.Parse, path: "/src/File0.cs", cancellationToken: Token));
-
-        var reasons = Members(driver.RunGenerators(edited, Token));
-
-        Assert.Equal(IncrementalStepRunReason.Modified, reasons["M:Shop.Pay"]);
-        Assert.True(Reused(reasons["M:Shop.Refund"]), "Refund's block and spot are unchanged");
-        Assert.True(Reused(reasons["M:Cart.Total"]), "Cart's file is untouched");
+            CSharpSyntaxTree.ParseText(shop, Driver.Parse, path: "/src/File0.cs", cancellationToken: Token));
+        return Steps(driver.RunGenerators(edited, Token));
     }
 
     [Fact]
-    public void An_edit_to_code_without_claims_re_reads_nothing()
+    public void Editing_one_members_docs_changes_only_that_member()
+    {
+        Assert.Equal(
+            new Dictionary<string, (IncrementalStepRunReason, IncrementalStepRunReason)>
+            {
+                ["M:Shop.Pay"] = (Modified, Modified),
+                ["M:Shop.Refund"] = (Unchanged, Cached),
+                ["M:Cart.Total"] = (Unchanged, Cached),
+            },
+            RunEdited(Shop("a ── Pay() ──▶ c"), Cart));
+    }
+
+    [Fact]
+    public void An_edit_to_code_without_claims_re_reads_every_member_but_changes_none()
     {
         var compilation = Driver.Compile(Shop("a ── Pay() ──▶ b"), Cart);
         var driver = Driver.Create().RunGenerators(compilation, Token);
 
-        var reasons = Members(driver.RunGenerators(compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("class Other { }", Driver.Parse, cancellationToken: Token)), Token));
+        var steps = Steps(driver.RunGenerators(compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("class Other { }", Driver.Parse, cancellationToken: Token)), Token));
 
-        Assert.Equal(3, reasons.Count);
-        Assert.All(reasons.Values, reason => Assert.True(Reused(reason)));
+        Assert.Equal(["M:Cart.Total", "M:Shop.Pay", "M:Shop.Refund"], steps.Keys.Order(StringComparer.Ordinal));
+        Assert.All(steps.Values, reasons => Assert.Equal((Unchanged, Cached), reasons));
     }
 
     [Fact]
-    public void A_line_added_above_a_member_moves_its_spot_so_it_is_re_read()
+    public void Changing_only_a_return_type_leaves_the_member_cached()
+    {
+        // Correct today: a DocMember holds the doc ID, kind, name, spot and blocks, and a method's doc ID leaves out its
+        // return type, so nothing the pipeline produces depends on the signature. This must change (Pay re-emitted, a
+        // Modified claim member) once claims are bound to and typed against the member's signature.
+        Assert.Equal(
+            new Dictionary<string, (IncrementalStepRunReason, IncrementalStepRunReason)>
+            {
+                ["M:Shop.Pay"] = (Unchanged, Cached),
+                ["M:Shop.Refund"] = (Unchanged, Cached),
+            },
+            RunEdited(Shop("a ── Pay() ──▶ b", payReturns: "long")));
+    }
+
+    [Fact]
+    public void A_line_added_above_a_member_moves_its_spot_so_it_changes()
     {
         // Spots are absolute lines, as #line needs them: a member below an edit that adds lines is re-read and
         // re-emitted, even though its claims are unchanged.
-        var compilation = Driver.Compile(Shop("a ── Pay() ──▶ b"));
-        var driver = Driver.Create().RunGenerators(compilation, Token);
-        var edited = compilation.ReplaceSyntaxTree(
-            compilation.SyntaxTrees.First(),
-            CSharpSyntaxTree.ParseText(Shop("a ── Pay() ──▶ b\n    /// more"), Driver.Parse, path: "/src/File0.cs", cancellationToken: Token));
-
-        var reasons = Members(driver.RunGenerators(edited, Token));
-
-        Assert.Equal(IncrementalStepRunReason.Modified, reasons["M:Shop.Refund"]);
+        Assert.Equal(
+            new Dictionary<string, (IncrementalStepRunReason, IncrementalStepRunReason)>
+            {
+                ["M:Shop.Pay"] = (Modified, Modified),
+                ["M:Shop.Refund"] = (Modified, Modified),
+            },
+            RunEdited(Shop("a ── Pay() ──▶ b\n    /// more")));
     }
 }
