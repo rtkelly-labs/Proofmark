@@ -103,6 +103,28 @@ public sealed class ParseErrors
         Assert.Equal("error PM0103 at 7:18\ntotal >\n       ^ expected a value after '>', but the expression ended", diagnostic.Render());
     }
 
+    [Theory]
+    [InlineData("x ? 1\n 2", "PM0105", 1, 3, "expected ':' after the '?' at 1:3, but found '2'", "expected ':' after the '?' at doc.feature:5:3, but found '2'")]
+    [InlineData("f(1,\n (2", "PM0104", 2, 2, "'(' at 2:2 is never closed; expected ')'", "'(' at doc.feature:6:2 is never closed; expected ')'")]
+    [InlineData("1 + 'tea", "PM0102", 1, 5, "the string starting at 1:5 is never closed; expected '", "the string starting at doc.feature:5:5 is never closed; expected '")]
+    public void A_position_named_in_a_message_is_data_a_host_can_map(string expression, string code, int line, int column, string message, string mapped)
+    {
+        var diagnostic = Parser.Parse(expression).Diagnostics[0];
+        Assert.Equal(code, diagnostic.Code);
+        Assert.Equal(new Position(line, column), diagnostic.Related);
+        Assert.Equal(message, diagnostic.Message);
+        Assert.Equal(mapped, diagnostic.MessageWith(static p => $"doc.feature:{p.Line + 4}:{p.Column}"));
+        Assert.Equal(message, diagnostic.MessageWith(null!));
+    }
+
+    [Fact]
+    public void A_message_naming_no_other_position_has_none()
+    {
+        var diagnostic = Parser.Parse("1 +").Diagnostics[0];
+        Assert.Null(diagnostic.Related);
+        Assert.Equal(diagnostic.Message, diagnostic.MessageWith(static _ => "elsewhere"));
+    }
+
     [Fact]
     public void A_multi_line_expression_renders_only_the_faulty_line()
     {
