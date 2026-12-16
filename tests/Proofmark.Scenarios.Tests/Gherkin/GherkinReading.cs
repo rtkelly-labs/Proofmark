@@ -7,13 +7,31 @@ namespace Proofmark.Scenarios.Tests.Gherkin;
 public sealed class GherkinReading
 {
     [Fact]
-    public void Columns_count_code_points_not_utf16_units()
+    public void Columns_count_utf16_units_as_roslyn_does()
     {
         var feature = Feature("Feature: Pay\n  Scenario: ok\n    Given x\n      | 💳 | 💶 |");
 
         var cells = Assert.IsType<Scenario>(feature.Children[0]).Steps[0].DataTable!.Rows[0].Cells;
 
-        Assert.Equal(["4:9 💳", "4:13 💶"], cells.Select(cell => $"{cell.Location} {cell.Value}"));
+        Assert.Equal(["4:9 💳", "4:14 💶"], cells.Select(cell => $"{cell.Location} {cell.Value}"));
+    }
+
+    [Fact]
+    public void Step_text_is_located_past_the_keyword_gap()
+    {
+        var step = Assert.IsType<Scenario>(Feature("Feature: Pay\n  Scenario: ok\n    When  f(1)").Children[0]).Steps[0];
+
+        Assert.Equal(("f(1)", "3:11"), (step.Text, step.TextLocation.ToString()));
+    }
+
+    [Fact]
+    public void Equal_texts_parse_to_equal_documents()
+    {
+        const string Text = "@a\nFeature: Pay\n  Rule: r\n    Background:\n      Given a\n    Scenario Outline: s\n" +
+            "      Given <x>\n        | 1 |\n        \"\"\"\n        doc\n        \"\"\"\n    Examples:\n      | x |\n      | 1 |\n# c";
+
+        Assert.Equal(GherkinParser.Parse(Text), GherkinParser.Parse(Text));
+        Assert.NotEqual(GherkinParser.Parse(Text), GherkinParser.Parse(Text + "!"));
     }
 
     [Theory]
