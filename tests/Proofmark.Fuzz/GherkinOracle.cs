@@ -1,0 +1,41 @@
+using Proofmark.Expressions;
+using Proofmark.Scenarios;
+using Proofmark.Scenarios.Gherkin;
+using Proofmark.Scenarios.Tests.Model;
+
+namespace Proofmark.Fuzz;
+
+/// <summary>
+/// The Gherkin parser and scenarios as claims: no exception, and every diagnostic inside the document. Gherkin has no
+/// printer, so the round trip goes through the claims: a clean document's claims print to a feature that reads back
+/// to the same meanings and prints the same again.
+/// </summary>
+internal static class GherkinOracle
+{
+    public static void Check(string text)
+    {
+        var gherkin = GherkinParser.Parse(text);
+        Positions.RequireInside(gherkin.Diagnostics, text, new Position(1, 1), "gherkin");
+        OracleException.Require((gherkin.Document is null) == (gherkin.Diagnostics.Count > 0), "a document has a tree exactly when it has no diagnostics", text);
+
+        var scenarios = ScenarioParser.Parse(text);
+        Positions.RequireInside(scenarios.Diagnostics, text, new Position(1, 1), "scenarios");
+        foreach (var claim in scenarios.Claims)
+        {
+            _ = ClaimPrinter.TryPrintLine(claim, out _);
+            _ = ClaimPrinter.TryPrintScenario(claim, out _);
+        }
+
+        if (scenarios.Diagnostics.Count > 0 || scenarios.Claims.Count == 0 || !ClaimPrinter.TryPrintFeature("Fuzz", scenarios.Claims, out var feature))
+        {
+            return;
+        }
+
+        var meanings = scenarios.Claims.Select(Meaning.Of).ToList();
+        var back = ScenarioParser.Parse(feature);
+        var detail = $"feature:\n{feature}\n{string.Join("\n", back.Diagnostics.Select(static d => d.Render()))}";
+        OracleException.Require(back.Diagnostics.Count == 0, "a printed feature parses cleanly", text, detail);
+        OracleException.Require(back.Claims.Select(Meaning.Of).SequenceEqual(meanings, StringComparer.Ordinal), "feature to claims to feature keeps every meaning", text, $"{detail}\nbefore: {string.Join("\n        ", meanings)}\nafter:  {string.Join("\n        ", back.Claims.Select(Meaning.Of))}");
+        OracleException.Require(ClaimPrinter.TryPrintFeature("Fuzz", back.Claims, out var again) && string.Equals(again, feature, StringComparison.Ordinal), "printing a feature is stable", text, detail);
+    }
+}
