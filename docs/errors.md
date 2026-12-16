@@ -3,7 +3,8 @@
 Every diagnostic and runtime error has a stable code, listed here once. A test in each layer's suite fails when a
 code is used but not listed, listed but not used, or listed twice. Messages are one sentence in Proofmark's words,
 then a hint after a semicolon when the fix is known; a rendered diagnostic adds the position, the source line (at
-most 60 characters of it) and a caret.
+most 60 characters of it) and a caret. A message that names another position (PM0102, PM0104, and PM0105 for a
+missing `:`) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
 Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
 generator, PM06xx scenarios.
