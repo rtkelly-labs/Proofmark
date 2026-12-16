@@ -186,29 +186,49 @@ public static class Checker
             }
 
             var target = call.Target is null ? null : Type(call.Target);
-            var types = args.Select(a => a is LambdaExpr ? null : Type(a)).ToList();
+            var types = new List<ExprType?>(args.Count);
+            foreach (var arg in args)
+            {
+                types.Add(arg is LambdaExpr ? null : Type(arg));
+            }
+
             if (target?.Kind == TypeKind.Error || types.Any(static t => t?.Kind == TypeKind.Error))
             {
                 return ExprType.Error;
             }
 
-            var overloads = OperatorRules.Overloads(call.Function).Concat(shape.Functions(call.Function))
-                .Where(o => (o.Receiver is null) == (target is null))
-                .ToList();
+            var overloads = new List<FunctionOverload>();
+            Overloads(overloads, Builtins.Of(call.Function), global: target is null);
+            Overloads(overloads, shape.Functions(call.Function), global: target is null);
             if (overloads.Count == 0)
             {
                 return Report(TypeErrors.Unknown(source, call, target));
             }
 
+            // One set of bindings for the call, emptied for each overload tried; a nested call has its own.
+            var bindings = new Dictionary<string, ExprType>(StringComparer.Ordinal);
             foreach (var overload in overloads)
             {
-                if (Order(overload, call) is { } order && Match(overload, target, args, types, order) is { } result)
+                bindings.Clear();
+                if (Order(overload, call) is { } order && Match(overload, target, args, types, order, bindings) is { } result)
                 {
                     return result;
                 }
             }
 
             return Report(Operator(call, target, types) ?? TypeErrors.NoOverload(source, call, target, types, overloads));
+        }
+
+        /// <summary>Adds the overloads called the same way as the call: as a function, or on a receiver.</summary>
+        private static void Overloads(List<FunctionOverload> overloads, IReadOnlyList<FunctionOverload> candidates, bool global)
+        {
+            foreach (var overload in candidates)
+            {
+                if ((overload.Receiver is null) == global)
+                {
+                    overloads.Add(overload);
+                }
+            }
         }
 
         /// <summary>
@@ -293,10 +313,9 @@ public static class Checker
         }
 
         /// <summary>The result of an overload that fits, its parameter <c>p</c> taking argument <c>order[p]</c>, or <c>null</c>.</summary>
-        private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order)
+        private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order, Dictionary<string, ExprType> bindings)
         {
-            var bindings = new Dictionary<string, ExprType>(StringComparer.Ordinal);
-            if (!OperatorRules.Fits(overload, target, types, order, bindings))
+            if (target is not null && !Types.Fits(target, overload.Receiver!, bindings))
             {
                 return null;
             }
