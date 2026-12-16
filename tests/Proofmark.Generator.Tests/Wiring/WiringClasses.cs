@@ -232,7 +232,7 @@ public sealed class WiringClasses
     [Fact]
     public void Every_code_in_the_catalogue_is_an_error_with_its_own_descriptor()
     {
-        Assert.Equal(13, WiringDiagnostics.Ids.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(12, WiringDiagnostics.Ids.Distinct(StringComparer.Ordinal).Count());
         Assert.All(WiringDiagnostics.Ids, id =>
         {
             Assert.Equal(id, WiringDiagnostics.Descriptor(id).Id);

@@ -125,15 +125,23 @@ public sealed class ServiceScenarios
     }
 
     [Fact]
-    public void A_scenario_that_leaves_a_collaborator_unnamed_is_a_build_error()
+    public async Task A_collaborator_the_scenario_never_names_is_faked()
     {
-        var wiring = Sources.Wiring(Shop);
+        // Given _inventory.Stock("tea") == 0
+        // When  _orders.Place("tea", "card") ──▶ "out of stock"
+        var outcome = await Run("""var placed = await _orders.Place("tea", "card");""", ("_inventory", "Stock", "0", ["\"tea\""]));
 
-        var plan = WiringPlan.Resolve(wiring, ["_orders", "_inventory"], ["_inventory"], spot: null);
+        Assert.Equal("out of stock", outcome);
+    }
 
-        Assert.Equal(
-            ["PM0803 OrdersWiring.Orders needs an IPayments; wire one, or name _payments in a Given so it is faked"],
-            plan.Diagnostics.Select(diagnostic => diagnostic.ToString()));
+    [Fact]
+    public async Task A_call_to_a_collaborator_the_scenario_never_names_fails_the_scenario()
+    {
+        var failure = await Assert.ThrowsAsync<ClaimFailedException>(() => Run(
+            """var placed = await _orders.Place("tea", "card");""",
+            ("_inventory", "Stock", "3", ["\"tea\""])));
+
+        Assert.Equal("PM0801 _payments.Charge(\"card\", 120) has no Given, and no Given names _payments", failure.Message);
     }
 
     /// <summary>
@@ -144,7 +152,8 @@ public sealed class ServiceScenarios
     {
         var compilation = Sources.Compile(Shop);
         var wiring = WiringAnalysis.Analyze(Sources.WiringClass(compilation), TestContext.Current.CancellationToken);
-        var plan = WiringPlan.Resolve(wiring, ["_orders", "_payments", "_inventory"], [.. givens.Select(given => given.Name).Distinct()], spot: null);
+        var named = givens.Select(given => given.Name).Concat(body.Contains("_payments", StringComparison.Ordinal) ? ["_payments"] : []).Distinct().ToList();
+        var plan = WiringPlan.Resolve(wiring, ["_orders", .. named], [.. givens.Select(given => given.Name).Distinct()], spot: null);
         Assert.Empty(wiring.Diagnostics);
         Assert.Empty(plan.Diagnostics);
 
