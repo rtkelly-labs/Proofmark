@@ -40,10 +40,8 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
   hand-written Gherkin parser (proven against Cucumber's vendored test data), the one-line claim parser
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its suites are
   in `tests/Proofmark.Scenarios.Tests/`, and its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
-- `src/Proofmark.Generator/` — netstandard2.0 source generator (`Generator` Paket group): doc claims to xUnit v3 tests.
-- `src/Proofmark.Testing/` — AOT-safe helpers that generated tests call.
-- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` — xUnit v3 suites (the latter also pins Resultful parity);
-  `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `src/Proofmark.Generator/` — source generator: doc claims to xUnit v3 tests; `src/Proofmark.Testing/` — its helpers.
+- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
