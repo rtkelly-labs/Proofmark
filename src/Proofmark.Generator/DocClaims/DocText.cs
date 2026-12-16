@@ -90,6 +90,7 @@ internal static class DocText
                 {
                     var tag = text.IndexOf("<code", from, System.StringComparison.Ordinal);
                     var close = tag < 0 ? -1 : text.IndexOf('>', tag);
+                    // Stryker disable once Equality : a found tag puts '>' after it, so close is never 0
                     if (close < 0 || !IsCodeTag(text, tag, close))
                     {
                         break;
@@ -110,6 +111,7 @@ internal static class DocText
 
                     blocks.Add((lang, open));
                     open = null;
+                    // Stryker disable once String : skipping no characters finds the same next tag, since "</code>" holds no "<code"
                     from = end + "</code>".Length;
                 }
             }
@@ -139,6 +141,7 @@ internal static class DocText
 
         var quote = tag[at + name.Length + 1];
         var end = quote is '"' or '\'' ? tag.IndexOf(quote, at + name.Length + 2) : -1;
+        // Stryker disable once Equality : the closing quote is searched for after the opening one, so it is never at 0
         return end < 0 ? null : tag.Substring(at + name.Length + 2, end - at - name.Length - 2);
     }
 
@@ -151,6 +154,7 @@ internal static class DocText
     /// </summary>
     public static string Decode(string raw)
     {
+        // Stryker disable once Block : the fast path only saves work; decoding text with no '&' gives it back unchanged
         if (raw.IndexOf('&') < 0)
         {
             return raw;
@@ -187,6 +191,7 @@ internal static class DocText
 
     private static (string Entity, char Value)? EntityAt(string raw, int at)
     {
+        // Stryker disable once Block : the fast path only saves work; every entity starts with '&'
         if (raw[at] != '&')
         {
             return null;
