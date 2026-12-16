@@ -104,12 +104,12 @@ public static class Checker
         }
 
         private ExprType List(ListExpr list)
-            => ExprType.ListOf(list.Elements.Select(Type).Aggregate(ExprType.Dyn, Types.Join));
+            => ExprType.ListOf(Types.JoinAll([.. list.Elements.Select(Type)]));
 
         private ExprType Map(MapExpr map)
         {
-            var key = ExprType.Dyn;
-            var value = ExprType.Dyn;
+            var keys = new List<ExprType>();
+            var values = new List<ExprType>();
             foreach (var entry in map.Entries)
             {
                 var k = Type(entry.Key);
@@ -118,11 +118,11 @@ public static class Checker
                     Report(TypeErrors.KeyType(source, entry.Key, k));
                 }
 
-                key = Types.Join(key, k);
-                value = Types.Join(value, Type(entry.Value));
+                keys.Add(k);
+                values.Add(Type(entry.Value));
             }
 
-            return ExprType.MapOf(key, value);
+            return ExprType.MapOf(Types.JoinAll(keys), Types.JoinAll(values));
         }
 
         private ExprType Comprehension(ComprehensionExpr loop)
