@@ -1,0 +1,7 @@
+# Byte-exact copies of Cucumber's test data: never reformat them.
+[*]
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+charset = unset
+indent_style = unset

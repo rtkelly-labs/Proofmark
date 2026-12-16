@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Packages come from paket.references; target frameworks from tests/Directory.Build.props. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Proofmark.Scenarios\Proofmark.Scenarios.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Cucumber's Gherkin conformance data (MIT), read at run time by GherkinGood and GherkinBad. -->
+    <None Include="Gherkin\testdata\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>
