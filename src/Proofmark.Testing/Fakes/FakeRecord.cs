@@ -2,7 +2,8 @@ namespace Proofmark.Testing.Fakes;
 
 /// <summary>
 /// What a generated fake knows: its scenario name, the exact conditions it answers, and every call it received.
-/// Generated fakes record each call here, answer the calls a condition covers, and fail the rest.
+/// Generated fakes record each call here, answer the calls a condition covers, and fail the rest. A fake may be called
+/// from many tasks at once: recording is safe, and every read is a snapshot.
 /// </summary>
 /// <remarks>
 /// <code>
@@ -19,6 +20,7 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     private const string Uncovered801 = "PM0801";
 
     private readonly List<FakeCall> _calls = [];
+    private readonly Lock _gate = new();
     private FakeCall? _firstUncovered;
 
     /// <summary>The fake's scenario name: <c>_inventory</c>.</summary>
@@ -27,8 +29,17 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     /// <summary>The exact conditions the fake answers, in the order the scenario gave them.</summary>
     public IReadOnlyList<FakeCondition> Conditions { get; } = conditions;
 
-    /// <summary>Every call the fake received, in order.</summary>
-    public IReadOnlyList<FakeCall> Calls => _calls;
+    /// <summary>Every call the fake received so far, in order.</summary>
+    public IReadOnlyList<FakeCall> Calls
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. _calls];
+            }
+        }
+    }
 
     /// <summary>Records a call before the fake answers it.</summary>
     /// <param name="member">The interface member called.</param>
@@ -37,7 +48,11 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     public FakeCall Record(string member, params object?[] arguments)
     {
         var call = new FakeCall(member, arguments);
-        _calls.Add(call);
+        lock (_gate)
+        {
+            _calls.Add(call);
+        }
+
         return call;
     }
 
@@ -53,7 +68,11 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     public ClaimFailedException Uncovered(FakeCall call)
     {
         ArgumentNullException.ThrowIfNull(call);
-        _firstUncovered ??= call;
+        lock (_gate)
+        {
+            _firstUncovered ??= call;
+        }
+
         return new ClaimFailedException(Uncovered801, UncoveredMessage(call));
     }
 
@@ -64,7 +83,7 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     /// </exception>
     public void NotCalled(string member)
     {
-        var calls = _calls.Where(call => string.Equals(call.Member, member, StringComparison.Ordinal)).ToList();
+        var calls = Calls.Where(call => string.Equals(call.Member, member, StringComparison.Ordinal)).ToList();
         if (calls.Count == 0)
         {
             return;
@@ -82,9 +101,15 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     /// <exception cref="ClaimFailedException">The first uncovered call's <c>PM0801</c> message.</exception>
     public void Verify()
     {
-        if (_firstUncovered is not null)
+        FakeCall? first;
+        lock (_gate)
         {
-            throw new ClaimFailedException(Uncovered801, UncoveredMessage(_firstUncovered));
+            first = _firstUncovered;
+        }
+
+        if (first is not null)
+        {
+            throw new ClaimFailedException(Uncovered801, UncoveredMessage(first));
         }
     }
 
