@@ -1,0 +1,72 @@
+using Xunit;
+
+namespace Proofmark.Scenarios.Tests.Scenarios;
+
+/// <summary>Step text and cells parse as expressions, and their errors point at the column in the .feature text.</summary>
+public sealed class StepExpressions
+{
+    [Fact]
+    public void Each_step_is_an_expression_at_its_place_in_the_file()
+    {
+        const string Feature = "Feature: f\n  Scenario: s\n    Given g(1) == 2\n    When \"💳\" ── pay(c)\n    Then Ok(1)\n";
+
+        var claim = Assert.Single(ClaimRecord.Claims(Feature));
+
+        var given = claim.Given[0].Text;
+        Assert.Equal(("g(1) == 2", "3:11", "g(1) == 2"), (given.Text, given.Position.ToString(), given.Expression!.ToString()));
+        Assert.Equal(given.Text, Feature[given.Span.Start..given.Span.End]);
+        var operation = claim.When.Operation;
+        Assert.Equal(("pay(c)", "4:18"), (operation.Text, operation.Position.ToString()));
+        Assert.Equal(operation.Text, Feature[operation.Span.Start..operation.Span.End]);
+    }
+
+    [Theory]
+    [InlineData("Given g(1) ==", "3:18", "PM0103 expected a value after '==', but the expression ended")]
+    [InlineData("When f(1 +)", "3:15", "PM0103 expected a value after '+', but found ')'")]
+    [InlineData("Then Ok(1", "3:12", "PM0104 '(' at 4:12 is never closed; expected ')'")]
+    public void A_step_error_points_at_its_column_in_the_file(string step, string at, string message)
+    {
+        var steps = new Dictionary<char, string> { ['G'] = step + "\n    When f()\n    Then 1", ['W'] = step + "\n    Then 1", ['T'] = "When f()\n    " + step };
+        var text = "Feature: f\n  Scenario: s\n    " + steps[step[0]] + "\n";
+        if (step[0] == 'T')
+        {
+            at = "4" + at[1..];
+        }
+
+        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+
+        Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+    }
+
+    [Fact]
+    public void An_examples_cell_error_points_at_the_cell()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a   |\n      | 1 + |\n      |     |\n";
+
+        var errors = ScenarioParser.Parse(Feature).Diagnostics;
+
+        Assert.Equal(
+            ["7:12 PM0103 expected a value after '+', but the expression ended", "8:13 PM0103 expected a value, but the expression ended"],
+            errors.Select(error => $"{error.Position} {error}"));
+    }
+
+    [Fact]
+    public void A_placeholder_reads_as_its_column_and_keeps_its_text()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    Given a < <b> && x.b > 0\n    When f(<b>)\n    Then <b>>1\n    Examples:\n      | b |\n      | 2 |\n";
+
+        var claim = Assert.Single(ClaimRecord.Claims(Feature));
+
+        Assert.Equal(
+            ["a < <b> && x.b > 0 ⇒ a < b && x.b > 0", "f(<b>) ⇒ f(b)", "<b>>1 ⇒ b > 1"],
+            new[] { claim.Given[0].Text, claim.When.Operation, claim.Then[0].Text }.Select(text => $"{text.Text} ⇒ {text.Expression}"));
+    }
+
+    [Fact]
+    public void Outside_an_outline_angle_brackets_are_comparisons()
+    {
+        var claim = Assert.Single(ClaimRecord.Claims("Feature: f\n  Scenario: s\n    When f()\n    Then a<b>c\n"));
+
+        Assert.Equal("a < b > c", claim.Then[0].Text.Expression!.ToString());
+    }
+}
