@@ -156,4 +156,39 @@ public sealed class Printing
         Assert.Equal("map(dyn, int)", ExprType.MapOf(null!, ExprType.Int).ToString());
         Assert.False(ExprType.Int.Equals((object)"int"));
     }
+
+    [Fact]
+    public void A_tree_keeps_its_own_copy_of_what_it_was_built_from()
+    {
+        var one = new ConstantExpr(Value.Of(1L));
+        var two = new ConstantExpr(Value.Of(2L));
+        List<Expr> arguments = [one];
+        List<Expr> elements = [one];
+        List<MapEntry> entries = [new(one, one)];
+        List<string> parameters = ["x"];
+        var call = new CallExpr(null, "f", arguments);
+        var list = new ListExpr(elements);
+        var map = new MapExpr(entries);
+        var lambda = new LambdaExpr(parameters, one);
+        arguments[0] = two;
+        elements.Add(two);
+        entries.Clear();
+        parameters[0] = "y";
+        Assert.Equal("f(1) [1] {1: 1} x => 1", $"{call} {list} {map} {lambda}");
+        Assert.All<object>(
+            [call.Arguments, list.Elements, map.Entries, lambda.Parameters],
+            static items => Assert.True(items is not System.Collections.IList { IsReadOnly: false }));
+    }
+
+    [Fact]
+    public void Trees_that_differ_in_content_hash_apart()
+    {
+        static int Hash(string expression) => Parser.Parse(expression).Expression!.GetHashCode();
+        Assert.NotEqual(Hash("f(1)"), Hash("f(2)"));
+        Assert.NotEqual(Hash("[1]"), Hash("[2]"));
+        Assert.NotEqual(Hash("{1: 2}"), Hash("{1: 3}"));
+        Assert.NotEqual(Hash("{1: 2}"), Hash("{3: 2}"));
+        Assert.NotEqual(Hash("f(x => 1)"), Hash("f(y => 1)"));
+        Assert.Equal(Hash("{1: [2]}"), Hash(" { 1 : [ 2 ] } "));
+    }
 }
