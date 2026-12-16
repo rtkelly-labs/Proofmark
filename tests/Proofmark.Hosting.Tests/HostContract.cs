@@ -85,6 +85,20 @@ public sealed class HostContract
     }
 
     [Fact]
+    public void Ten_hosts_and_a_sixty_character_path_are_shown_whole()
+    {
+        var document = new HostDocument(new string('a', 56) + ".txt", "x");
+
+        Assert.Equal(
+            $"""
+            error PM0901 at {document.Path}:1:1
+            x
+            ^ no host reads '{document.Path}'; the hosts are h1, h2, h3, h4, h5, h6, h7, h8, h9 and h10
+            """,
+            Rendered(new HostCatalog(Enumerable.Range(1, 10).Select(i => NotReading($"h{i}"))), document));
+    }
+
+    [Fact]
     public void Two_hosts_for_one_document_is_an_error_not_a_pick() =>
         Assert.Equal(
             """
@@ -145,6 +159,15 @@ public sealed class HostContract
         _ = Assert.Throws<OperationCanceledException>(() => new HostCatalog([throwsInReads]).Read(Add, TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public void A_null_argument_is_refused_by_name()
+    {
+        var diagnostic = new HostDiagnostic("YH00", "here", new SourceLocation("t.yaml", 1, 1));
+
+        Assert.Equal("document", Assert.Throws<ArgumentNullException>(() => new HostCatalog([Reading("a")]).Read(null!, TestContext.Current.CancellationToken)).ParamName);
+        Assert.Equal("document", Assert.Throws<ArgumentNullException>(() => diagnostic.Render(null!)).ParamName);
+    }
+
     [Theory]
     [InlineData("\tadd: 1", 3, "\t ^ here")]  // the caret copies the line's tabs
     [InlineData("ab", 5, "    ^ here")]       // and can sit past the line's end
@@ -168,6 +191,8 @@ public sealed class HostContract
     [InlineData("a\nb\n", 3, "")]
     [InlineData("a\nb", 3, null)]
     [InlineData("a\nb", 0, null)]
+    [InlineData("\nb", 1, "")]    // an empty first line
+    [InlineData("\nb", 2, "b")]
     public void A_document_gives_its_lines(string text, int line, string? expected) =>
         Assert.Equal(expected, new HostDocument("t.yaml", text).Line(line));
 

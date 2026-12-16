@@ -80,9 +80,13 @@ public sealed class SourceMaps
     {
         var writer = new FragmentWriter("add.yaml", new Position(1, 1));
 
-        var error = Assert.Throws<ArgumentException>(() => writer.Write("a\nb", new Position(1, 1)));
+        foreach (var run in new[] { "a\nb", "\nb", "\rb", "a\r" })
+        {
+            var error = Assert.Throws<ArgumentException>(() => writer.Write(run, new Position(1, 1)));
+            Assert.Equal("A run is one line; write each line break with NewLine(). (Parameter 'text')", error.Message);
+        }
 
-        Assert.Equal("A run is one line; write each line break with NewLine(). (Parameter 'text')", error.Message);
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => writer.Write(null!, new Position(1, 1))).ParamName);
     }
 
     [Fact]
