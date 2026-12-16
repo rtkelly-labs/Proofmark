@@ -34,6 +34,35 @@ public sealed class FeatureFiles
         Assert.Equal(unique.Split('|'), GherkinNames.Unique(names.Split('|')));
 
     [Theory]
+    [InlineData("ToString|Pay", "ToString_2|Pay_2")]
+    [InlineData("CheckoutFeature|Refund", "CheckoutFeature_2|Refund")]
+    [InlineData("Pay|Pay", "Pay_2|Pay_3")]
+    public void Reserved_names_are_never_given_to_a_test(string names, string unique) =>
+        Assert.Equal(unique.Split('|'), GherkinNames.Unique(names.Split('|'), "CheckoutFeature", "ToString", "Pay"));
+
+    [Theory]
+    [InlineData("Checkout", 1, "CheckoutFeature")]
+    [InlineData("2 step checkout", 1, "_2StepCheckoutFeature")]
+    [InlineData("", 4, "FeatureAtLine4")]
+    [InlineData("-- !", 4, "FeatureAtLine4")]
+    public void A_feature_title_names_its_test_class(string title, int line, string className) =>
+        Assert.Equal(className, GherkinNames.ClassName(title, line));
+
+    [Fact]
+    public void A_scenario_never_takes_its_class_s_name_or_hides_an_object_member()
+    {
+        var tests = Plan("""
+            Feature: Checkout
+              Scenario: Checkout feature
+                When pay() ──▶ Ok()
+              Scenario: To string
+                When pay() ──▶ Ok()
+            """);
+
+        Assert.Equal(["CheckoutFeature_2", "ToString_2"], tests.Select(t => t.MethodName));
+    }
+
+    [Theory]
     [InlineData("Checkout", "Declined cards", "Pay", "Checkout › Declined cards › Pay")]
     [InlineData("Checkout", "", "Pay", "Checkout › Pay")]
     [InlineData("  Checkout ", "   ", " Pay ", "Checkout › Pay")]
@@ -228,12 +257,13 @@ public sealed class FeatureFiles
         Gen.String.Sample(title => SyntaxFacts.IsValidIdentifier(GherkinNames.MethodName(title, 1)));
 
     [Fact]
-    public void Unique_names_are_distinct_and_keep_each_first_name() =>
+    public void Unique_names_are_distinct_avoid_reserved_ones_and_keep_each_first_name() =>
         Gen.OneOf("Pay", "Pay_2", "Pay_3", "Refund", "Refund_2").List[0, 12].Sample(names =>
         {
-            var unique = GherkinNames.Unique(names);
+            var unique = GherkinNames.Unique(names, "Pay");
             return unique.Count == names.Count
                 && unique.Distinct(StringComparer.Ordinal).Count() == unique.Count
-                && names.Distinct(StringComparer.Ordinal).All(name => unique[names.IndexOf(name)] == name);
+                && !unique.Contains("Pay")
+                && names.Distinct(StringComparer.Ordinal).Where(name => name != "Pay").All(name => unique[names.IndexOf(name)] == name);
         });
 }

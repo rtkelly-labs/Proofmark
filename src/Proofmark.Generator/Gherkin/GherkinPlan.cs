@@ -81,14 +81,18 @@ internal sealed class GherkinRow(string displayName, int number, IReadOnlyList<s
 /// </summary>
 internal static class GherkinPlan
 {
-    /// <summary>The tests of a feature, in source order.</summary>
+    /// <summary>
+    /// The tests of a feature, in source order. Method names avoid the feature's class name and what the class
+    /// inherits from <see cref="object" />.
+    /// </summary>
     /// <param name="feature">The parsed feature.</param>
     internal static IReadOnlyList<GherkinTest> Tests(Feature feature)
     {
+        var className = GherkinNames.ClassName(feature.Name, feature.Location.Line);
         var drafts = new List<Draft>();
         Collect(feature.Children, feature.Name, string.Empty, [], [feature.Tags], drafts);
 
-        var names = GherkinNames.Unique([.. drafts.Select(d => GherkinNames.MethodName(d.Scenario.Name, d.Scenario.Location.Line))]);
+        var names = GherkinNames.Unique([.. drafts.Select(d => GherkinNames.MethodName(d.Scenario.Name, d.Scenario.Location.Line))], [className, .. GherkinNames.ObjectMembers]);
         var tests = new List<GherkinTest>(drafts.Count);
         for (var i = 0; i < drafts.Count; i++)
         {
