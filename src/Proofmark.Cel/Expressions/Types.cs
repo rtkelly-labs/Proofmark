@@ -16,6 +16,27 @@ internal static class Types
     }
 
     /// <summary>The type both fit: the more specific where one is <c>dyn</c>, otherwise <c>dyn</c> when they differ.</summary>
+    /// <summary>
+    /// The one type for a literal's elements: <c>[1, 2] ──▶ list(int)</c>, <c>[1, 'a', 2] ──▶ list(dyn)</c>. Unlike
+    /// a fold over <see cref="Join"/>, a conflict stays <c>dyn</c> rather than taking the next element's type.
+    /// </summary>
+    public static ExprType JoinAll(IEnumerable<ExprType> types)
+    {
+        var joined = ExprType.Dyn;
+        foreach (var type in types)
+        {
+            var next = Join(joined, type);
+            if (next.Kind == TypeKind.Dyn && joined.Kind != TypeKind.Dyn && type.Kind != TypeKind.Dyn)
+            {
+                return ExprType.Dyn;
+            }
+
+            joined = next;
+        }
+
+        return joined;
+    }
+
     public static ExprType Join(ExprType left, ExprType right)
     {
         if (left.Kind == TypeKind.Error || right.Kind == TypeKind.Error)
