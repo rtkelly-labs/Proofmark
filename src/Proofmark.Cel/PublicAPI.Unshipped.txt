@@ -1,7 +1,7 @@
 #nullable enable
 Proofmark.Expressions.CallExpr
 Proofmark.Expressions.CallExpr.Arguments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>!
-Proofmark.Expressions.CallExpr.CallExpr(Proofmark.Expressions.Expr? target, string! function, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>! arguments, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.CallExpr.CallExpr(Proofmark.Expressions.Expr? target, string! function, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>! arguments, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span), System.Collections.Generic.IReadOnlyList<string!>? names = null) -> void
 Proofmark.Expressions.CallExpr.Function.get -> string!
 override Proofmark.Expressions.CallExpr.Kind.get -> Proofmark.Expressions.ExprKind
 Proofmark.Expressions.CallExpr.Target.get -> Proofmark.Expressions.Expr?
@@ -437,3 +437,7 @@ static Proofmark.Values.ValueOperations.ToDouble(Proofmark.Values.Value! operand
 static Proofmark.Values.ValueOperations.ToInt(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
 static Proofmark.Values.ValueOperations.ToText(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
 static Proofmark.Values.ValueOperations.ToUint(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+Proofmark.Expressions.CallExpr.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Proofmark.Expressions.FunctionOverload.ParameterNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Proofmark.Expressions.FunctionOverload.ParameterNames.init -> void
+static Proofmark.Expressions.Parser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!

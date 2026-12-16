@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary><c>x => x + 1</c> and <c>(a, b) => a + b</c> appear only as call arguments.</summary>
+/// <summary>
+/// <c>x => x + 1</c>, <c>(a, b) => a + b</c> and <c>() => Ok</c> appear as call arguments, and as a definition's value
+/// through <see cref="Parser.ParseDefinitionValue"/>; nowhere else.
+/// </summary>
 public sealed class Lambdas
 {
     [Theory]
@@ -15,6 +18,9 @@ public sealed class Lambdas
     [InlineData("f(x => x ? 1 : 2)", "(f (=> (x) (_?_:_ x 1 2)))")]
     [InlineData("f((a), b)", "(f a b)")]
     [InlineData("f((a, b))", "(f (f))")]
+    [InlineData("f(() => Ok)", "(f (=> () Ok))")]
+    [InlineData("f(() => g(() => 1), x)", "(f (=> () (g (=> () 1))) x)")]
+    [InlineData("f(()=>1)", "(f (=> () 1))")]
     public void Are_call_arguments(string expression, string tree)
     {
         if (expression == "f((a, b))")
@@ -24,6 +30,49 @@ public sealed class Lambdas
         }
 
         Assert.Equal(tree, Scenario.Tree(expression));
+    }
+
+    [Theory]
+    [InlineData("() => 1", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
+    [InlineData("x => x", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
+    [InlineData("f(() => )", "PM0103 expected a value after '=>', but found ')'")]
+    [InlineData("f(() 1)", "PM0103 expected a value after '(', but found ')'")]
+    [InlineData("f(())", "PM0103 expected a value after '(', but found ')'")]
+    public void Are_refused_anywhere_else(string expression, string diagnostic) => Scenario.Refused(expression, diagnostic);
+
+    [Theory]
+    [InlineData("x => x + 1", "(=> (x) (_+_ x 1))")]
+    [InlineData("(a, b) => a + b", "(=> (a b) (_+_ a b))")]
+    [InlineData("() => Ok", "(=> () Ok)")]
+    [InlineData("Ok(1)", "(Ok 1)")]
+    [InlineData("(1 + 2)", "(_+_ 1 2)")]
+    public void A_definition_value_may_be_a_lambda(string value, string tree)
+    {
+        var parsed = Parser.ParseDefinitionValue(new Source(value, 3, 6));
+        Assert.True(parsed.Succeeded, string.Join("\n", parsed.Diagnostics));
+        Assert.Equal(tree, Scenario.Prefix(parsed.Expression!));
+        Assert.Equal(value, parsed.Source.Text);
+    }
+
+    [Theory]
+    [InlineData("x => ", "PM0103 expected a value after '=>', but the expression ended")]
+    [InlineData("x => 1 2", "PM0105 expected the end of the expression, but found '2'")]
+    [InlineData("1 + (x => x)", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
+    [InlineData("'a", "PM0102 the string starting at 3:6 is never closed; expected '")]
+    public void A_definition_value_is_refused_as_an_expression_is(string value, string diagnostic)
+        => Assert.Equal(diagnostic, Parser.ParseDefinitionValue(new Source(value, 3, 6)).Diagnostics[0].ToString());
+
+    [Fact]
+    public void A_null_definition_value_parses_as_empty()
+        => Assert.Equal("PM0103", Parser.ParseDefinitionValue(null!).Diagnostics[0].Code);
+
+    [Fact]
+    public void A_zero_argument_lambda_fits_a_function_of_no_parameters()
+    {
+        var shape = Shape.Empty.WithFunction(new FunctionOverload("Later", null, [ExprType.FunctionOf(ExprType.Int)], ExprType.Int));
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("Later(() => 1)"), shape).Type);
+        Scenario.Rejected("Later(x => 1)", "PM0204 Later() can't take a lambda; it takes a function", shape);
+        Assert.Equal("() => 1", new LambdaExpr([], new ConstantExpr(Values.Value.Of(1L))).ToString());
     }
 
     [Fact]
@@ -58,7 +107,7 @@ public sealed class Lambdas
     public void A_lambda_built_outside_a_call_is_refused_by_the_checker()
     {
         var lambda = new LambdaExpr(["x"], new IdentifierExpr("x"));
-        Assert.Equal("PM0407 a lambda can only be an argument to a call", Checker.Check(lambda, new Source("x => x"), Shape.Empty).Diagnostics[0].ToString());
+        Assert.Equal("PM0407 a lambda can only be an argument to a call or the value of a definition", Checker.Check(lambda, new Source("x => x"), Shape.Empty).Diagnostics[0].ToString());
         Assert.Equal("x => x", lambda.ToString());
         Assert.Equal("(a, b) => a", new LambdaExpr(["a", "b"], new IdentifierExpr("a")).ToString());
     }

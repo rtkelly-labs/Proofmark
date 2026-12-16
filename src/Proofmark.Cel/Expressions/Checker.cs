@@ -216,7 +216,7 @@ public static class Checker
 
             foreach (var overload in overloads)
             {
-                if (Match(overload, target, args, types) is { } result)
+                if (Order(overload, call) is { } order && Match(overload, target, args, types, order) is { } result)
                 {
                     return result;
                 }
@@ -258,14 +258,52 @@ public static class Checker
             };
         }
 
-        /// <summary>The result of an overload that fits, or <c>null</c>.</summary>
-        private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types)
+        /// <summary>
+        /// Which argument goes to each parameter: positional ones in order, then named ones to the parameter of that
+        /// name, as C# binds them; <c>null</c> when the counts differ or a name has no parameter that is still free.
+        /// </summary>
+        private static int[]? Order(FunctionOverload overload, CallExpr call)
         {
-            if (overload.Parameters.Count != args.Count)
+            var count = call.Arguments.Count;
+            if (overload.Parameters.Count != count || (call.Names.Count > 0 && overload.ParameterNames.Count != count))
             {
                 return null;
             }
 
+            var order = Enumerable.Range(0, count).ToArray();
+            var firstNamed = count - call.Names.Count;
+            var taken = Enumerable.Range(0, count).Select(p => p < firstNamed).ToArray();
+            for (var k = 0; k < call.Names.Count; k++)
+            {
+                var parameter = IndexOf(overload.ParameterNames, call.Names[k]);
+                if (parameter < 0 || taken[parameter])
+                {
+                    return null;
+                }
+
+                taken[parameter] = true;
+                order[parameter] = firstNamed + k;
+            }
+
+            return order;
+        }
+
+        private static int IndexOf(IReadOnlyList<string> names, string name)
+        {
+            for (var i = 0; i < names.Count; i++)
+            {
+                if (string.Equals(names[i], name, StringComparison.Ordinal))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>The result of an overload that fits, its parameter <c>p</c> taking argument <c>order[p]</c>, or <c>null</c>.</summary>
+        private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order)
+        {
             var bindings = new Dictionary<string, ExprType>(StringComparer.Ordinal);
             if (target is not null && !Types.Fits(target, overload.Receiver!, bindings))
             {
@@ -274,7 +312,7 @@ public static class Checker
 
             for (var i = 0; i < args.Count; i++)
             {
-                if (types[i] is { } type && !Types.Fits(type, overload.Parameters[i], bindings))
+                if (types[order[i]] is { } type && !Types.Fits(type, overload.Parameters[i], bindings))
                 {
                     return null;
                 }
@@ -282,7 +320,7 @@ public static class Checker
 
             for (var i = 0; i < args.Count; i++)
             {
-                if (args[i] is LambdaExpr lambda && !Lambda(lambda, Types.Substitute(overload.Parameters[i], bindings, keepUnbound: true), bindings))
+                if (args[order[i]] is LambdaExpr lambda && !Lambda(lambda, Types.Substitute(overload.Parameters[i], bindings, keepUnbound: true), bindings))
                 {
                     return null;
                 }

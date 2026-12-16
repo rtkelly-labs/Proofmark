@@ -10,21 +10,23 @@ public sealed class ParseErrors
     /// <summary>Pieces of lexically tricky text: digits of every Unicode kind, number and string syntax, any character.</summary>
     private static readonly Gen<string> Fragments = Gen.OneOf(
         Any("0", "7", "\u0661", "\u0662", "\u06F3", "\u0966", "\uFF11", "\u2167", "\u00B2", "\U0001D7D8"),
-        Any(".", "e", "E", "+", "-", "x", "0x", "u", "_", "a", " ", "\n", "//"),
+        Any(".", "e", "E", "+", "-", "x", "0x", "u", "_", "a", " ", "\n", "//", "=", "()", "a:", "x =>", "() =>", "f(", ".all("),
         Any("'", "\"", "'''", "r'", "b'", "\\", "\\u", "\\x", "\uD800", "\uDC00", "(", ")", "[", "]", "{", "}", "=>", ",", ":", "?"),
         Gen.Char.Select(static c => c.ToString()));
 
     private static Gen<string> Any(params string[] pieces) => Gen.OneOf(pieces.Select(Gen.Const).ToArray());
 
     [Fact]
-    public void The_parser_never_throws_on_any_text() => Fragments.Array[0, 12].Select(string.Concat).Sample(static text =>
-    {
-        Assert.Equal(TokenKind.End, Lexer.Tokenize(new Source(text)).Tokens[^1].Kind);
-        foreach (var diagnostic in Parser.Parse(text).Diagnostics)
+    public void The_parser_never_throws_on_any_text() => Fragments.Array[0, 12].Select(string.Concat).Sample(
+        static text =>
         {
-            Assert.NotEmpty(diagnostic.Render());
-        }
-    });
+            Assert.Equal(TokenKind.End, Lexer.Tokenize(new Source(text)).Tokens[^1].Kind);
+            foreach (var diagnostic in Parser.Parse(text).Diagnostics.Concat(Parser.ParseDefinitionValue(new Source(text)).Diagnostics))
+            {
+                Assert.NotEmpty(diagnostic.Render());
+            }
+        },
+        iter: 5000);
 
     [Theory]
     [InlineData("1 +", "PM0103 expected a value after '+', but the expression ended")]
@@ -61,15 +63,15 @@ public sealed class ParseErrors
     [InlineData("a ── b", "PM0101 '─' can't appear in an expression")]
     [InlineData("a.+", "PM0112 expected a field name after '.', but found '+'")]
     [InlineData("a.1", "PM0105 expected the end of the expression, but found '.1'")]
-    [InlineData("f(x => y => x)", "PM0407 a lambda can only be an argument to a call")]
+    [InlineData("f(x => y => x)", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
     [InlineData("a.", "PM0112 expected a field name after '.', but the expression ended")]
     [InlineData("a.?b", "PM0112 expected a field name after '.', but found '?'")]
     [InlineData("a.true", "PM0112 expected a field name after '.', but found 'true'")]
     [InlineData("Msg{a: 1}", "PM0113 Proofmark has no message construction; write a map, as in {\"name\": value}")]
     [InlineData(".a", "PM0114 a name can't start with '.'; Proofmark has no namespaces")]
-    [InlineData("x => x", "PM0407 a lambda can only be an argument to a call")]
-    [InlineData("(a, b) => a", "PM0407 a lambda can only be an argument to a call")]
-    [InlineData("[x => x]", "PM0407 a lambda can only be an argument to a call")]
+    [InlineData("x => x", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
+    [InlineData("(a, b) => a", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
+    [InlineData("[x => x]", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
     [InlineData("f((a, a) => a)", "PM0408 the lambda names 'a' twice; give each parameter its own name")]
     [InlineData("xs.all(x)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0)")]
     [InlineData("xs.exists(1, true)", "PM0401 exists() takes a variable name and a condition, as in xs.exists(x, x > 0)")]
