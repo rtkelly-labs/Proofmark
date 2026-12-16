@@ -7,28 +7,25 @@
 Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked claims
 about software behaviour: a small expression language plus an engine.
 
-## Layers
+## What exists today
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency on CEL, and CEL is never part of a name in this repository.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
-   arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok 1 ── Map(x => x + 1) ──▶ Ok 2`, with stand-in functions that record calls.
+The expressions layer: a faithful port of a subset of CEL, plus lambdas as call arguments
+(`f(x => x + 1)`). It is a port, not a dependency on CEL, and CEL is never part of a name in this
+repository. An expression such as
 
-## One syntax tree, three evaluators by trust
+```text
+size(items) <= 10 && items.all(i, i > 0)
+```
 
-| Evaluator | Trust level | What it does |
-|:--|:--|:--|
-| **Reflective** | Trusted code | Binds .NET methods. |
-| **Data** | Data only | Evaluates over JSON values. |
-| **Closed** | Untrusted input | Runs host functions only, always terminates. |
+parses, prints back to the same tree, and type-checks against a declared shape; the runtime value
+operations it evaluates with are in place.
 
-## Consumers
+## Planned
 
-- **Resultful** — doc-comment claims
-- **Diffra** — YAML rule vocabulary
-- **Matchmark** — OpenAPI spec rules
+- **Claims** — `input ── Call(args) ──▶ expected`, with stand-in functions that record calls.
+- **Evaluators by trust** — one syntax tree run as Reflective (binds .NET methods), Data (JSON
+  values) or Closed (host functions only, always terminates).
+- **Consumers** — Resultful (doc-comment claims), Diffra (YAML rules), Matchmark (OpenAPI rules).
 
 ## Status
 
