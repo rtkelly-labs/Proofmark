@@ -227,6 +227,39 @@ public sealed class FakesFromConditions
     }
 
     [Fact]
+    public async Task Calls_from_many_tasks_at_once_are_all_recorded_and_verified()
+    {
+        const int Tasks = 8;
+        const int Each = 5000;
+        var inventory = new FakeRecord("_inventory", StockTea);
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, Tasks),
+            new ParallelOptions { MaxDegreeOfParallelism = Tasks, CancellationToken = TestContext.Current.CancellationToken },
+            async (_, _) =>
+            {
+                await Task.Yield();
+                for (var call = 0; call < Each; call++)
+                {
+                    _ = inventory.Uncovered(inventory.Record("Stock", "mug"));
+                    if (call % 500 == 0)
+                    {
+                        inventory.NotCalled("Reserve");
+                        Assert.NotEmpty(inventory.Calls);
+                    }
+                }
+            });
+
+        Assert.Equal(Tasks * Each, inventory.Calls.Count);
+        Assert.Equal(
+            "PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")",
+            Assert.Throws<ClaimFailedException>(inventory.Verify).Message);
+        Assert.Equal(
+            "PM0804 _inventory.Stock was called 40000 times, with " + string.Join(", ", Enumerable.Repeat("(\"mug\")", 10))
+            + " and 39990 more; the scenario says it was not called",
+            Assert.Throws<ClaimFailedException>(() => inventory.NotCalled("Stock")).Message);
+    }
+
+    [Fact]
     public void Verification_holds_when_every_call_was_covered()
     {
         var inventory = new FakeRecord("_inventory", StockTea);

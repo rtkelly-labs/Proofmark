@@ -89,6 +89,35 @@ public sealed class StandInCalls
     }
 
     [Fact]
+    public async Task Calls_from_many_tasks_at_once_are_all_recorded()
+    {
+        const int Tasks = 8;
+        const int Each = 5000;
+        var log = new CallLog();
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, Tasks),
+            new ParallelOptions { MaxDegreeOfParallelism = Tasks, CancellationToken = TestContext.Current.CancellationToken },
+            async (task, cancellationToken) =>
+            {
+                await Task.Yield();
+                for (var call = 0; call < Each; call++)
+                {
+                    _ = log.Record("f", [task, call]);
+                    if (call % 500 == 0)
+                    {
+                        Assert.True(log.WasCalled("f"));
+                        Assert.NotEmpty(log.CallsTo("f"));
+                        Assert.NotEmpty(log.Calls);
+                    }
+                }
+            });
+
+        Assert.Equal(
+            Enumerable.Range(0, Tasks).SelectMany(task => Enumerable.Range(0, Each).Select(call => $"f({task}, {call})")).Order(StringComparer.Ordinal),
+            log.Calls.Select(call => call.ToString()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void Recording_needs_a_name_and_arguments()
     {
         var log = new CallLog();

@@ -15,13 +15,24 @@ namespace Proofmark.Testing;
 /// <code>
 /// log.Record("f", [new[] { "a", "b" }]) ──▶ f(["a", "b"])
 /// </code>
+/// Stand-ins may be called from many tasks at once: recording is safe, and every read is a snapshot.
 /// </summary>
 public sealed class CallLog
 {
     private readonly List<RecordedCall> calls = [];
+    private readonly Lock gate = new();
 
-    /// <summary>Every call, in the order it was made.</summary>
-    public IReadOnlyList<RecordedCall> Calls => calls;
+    /// <summary>Every call so far, in the order it was made.</summary>
+    public IReadOnlyList<RecordedCall> Calls
+    {
+        get
+        {
+            lock (gate)
+            {
+                return [.. calls];
+            }
+        }
+    }
 
     /// <summary>
     /// Records a call to <paramref name="name"/> and returns it; a stand-in that gives a value naming its call returns
@@ -38,17 +49,33 @@ public sealed class CallLog
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(arguments);
         var call = new RecordedCall(name, [.. arguments]);
-        calls.Add(call);
+        lock (gate)
+        {
+            calls.Add(call);
+        }
+
         return call;
     }
 
     /// <summary>The calls to <paramref name="name"/>, in order.</summary>
     /// <param name="name">The stand-in's name.</param>
-    public IReadOnlyList<RecordedCall> CallsTo(string name) => [.. calls.Where(call => call.Name == name)];
+    public IReadOnlyList<RecordedCall> CallsTo(string name)
+    {
+        lock (gate)
+        {
+            return [.. calls.Where(call => call.Name == name)];
+        }
+    }
 
     /// <summary>Whether <paramref name="name"/> was called at all.</summary>
     /// <param name="name">The stand-in's name.</param>
-    public bool WasCalled(string name) => calls.Exists(call => call.Name == name);
+    public bool WasCalled(string name)
+    {
+        lock (gate)
+        {
+            return calls.Exists(call => call.Name == name);
+        }
+    }
 }
 
 /// <summary>
