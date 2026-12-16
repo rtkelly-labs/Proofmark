@@ -9,6 +9,14 @@
       "inputs": ["src/Proofmark.Cel", "src/Directory.Build.props", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": [],
       "coupled_with": []
+    },
+    "Proofmark.Scenarios": {
+      "ecosystem": "nuget",
+      "package_id": "Proofmark.Scenarios",
+      "path": "src/Proofmark.Scenarios",
+      "inputs": ["src/Proofmark.Scenarios", "src/Directory.Build.props", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
+      "depends_on": [],
+      "coupled_with": []
     }
   }
 }
