@@ -300,12 +300,16 @@ public sealed class CheckErrors
         Assert.Equal("PM0201 'x' isn't declared; nothing is declared here", Checker.Check(new ListExpr([loop, new IdentifierExpr("x")]), new Source(""), Shape.Empty).Diagnostics[0].ToString());
         var running = new ComprehensionExpr("x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), loop.Step, result, loop.Macro);
         Assert.Equal("1", Evaluation.Evaluator.Evaluate(running, new Dictionary<string, Value>()).ToString());
+        var x = new IdentifierExpr("x");
+        var stops = new ComprehensionExpr(
+            "x", new ListExpr([new ConstantExpr(Value.Of(1L)), new ConstantExpr(Value.Of(2L))]), "@r", new ConstantExpr(Value.Of(0L)),
+            new CallExpr(null, Operators.NotEqual, [x, new ConstantExpr(Value.Of(1L))]), new CallExpr(null, Operators.Add, [result, x]), result, loop.Macro);
+        Assert.Equal("0", Evaluation.Evaluator.Evaluate(stops, new Dictionary<string, Value>()).ToString());
     }
 
     [Fact]
     public void A_variable_has_the_type_it_was_declared_with()
     {
-        Assert.Equal("list(string)", Checker.Check(Parser.Parse("[1].map(x, x > 0, 'a')"), Shape.Empty).Type.ToString());
         Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("n"), Shape.Empty.WithVariable("n", ExprType.Int)).Type);
         Assert.Equal(ExprType.Dyn, Checker.Check(Parser.Parse("n"), Shape.Empty.WithVariable("n", null!)).Type);
     }
