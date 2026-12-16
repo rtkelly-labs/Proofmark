@@ -152,5 +152,8 @@ public sealed class PrintParse
         Assert.Equal(string.Empty, new CallExpr(null, null!, []).Function);
         Assert.Equal(new Span(1, 4), Span.Cover(new Span(1, 2), new Span(3, 4)));
         Assert.Equal(3, new Span(1, 4).Length);
+        Assert.Equal(new LambdaExpr(["x"], new ConstantExpr(Value.True)).GetHashCode(), new LambdaExpr(["x"], new ConstantExpr(Value.True)).GetHashCode());
+        Assert.Equal("map(dyn, int)", ExprType.MapOf(null!, ExprType.Int).ToString());
+        Assert.False(ExprType.Int.Equals((object)"int"));
     }
 }

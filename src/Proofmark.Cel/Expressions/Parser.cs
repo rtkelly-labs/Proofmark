@@ -109,11 +109,11 @@ public static class Parser
         /// <summary>The binary levels, lowest first: <c>||</c>, <c>&amp;&amp;</c>, relations, additive, multiplicative.</summary>
         private Expr Binary(int level)
         {
-            var left = level == 5 ? Unary() : Binary(level + 1);
+            var left = level == 4 ? Unary() : Binary(level + 1);
             while (BinaryOperator(level, Current.Kind) is { } function)
             {
                 var op = Take();
-                var right = level == 5 ? Unary() : Binary(level + 1);
+                var right = level == 4 ? Unary() : Binary(level + 1);
                 left = Made(new CallExpr(null, function, [left, right], Span.Cover(left.Span, right.Span)), op);
             }
 
