@@ -37,7 +37,7 @@ internal sealed class GherkinTest(
     /// <summary>Where the scenario is written.</summary>
     internal Position Location => Claim.Origin.Location;
 
-    /// <summary>The theory's rows; empty for a Scenario, and for an Outline whose Examples have no rows.</summary>
+    /// <summary>The theory's rows; empty for a Scenario. A planned Outline always has some.</summary>
     internal IReadOnlyList<GherkinRow> Rows { get; } = rows;
 
     /// <summary>Whether the scenario has Examples, so that it runs once per row.</summary>
@@ -71,6 +71,18 @@ internal sealed class GherkinRow(string displayName, int number, IReadOnlyList<s
     internal IReadOnlyList<TestTrait> Traits { get; } = traits;
 }
 
+/// <summary>A feature's tests, and what keeps a scenario from becoming one.</summary>
+/// <param name="tests">The tests, in source order.</param>
+/// <param name="problems">Each scenario left out, with where and why, in source order.</param>
+internal sealed class PlannedFeature(IReadOnlyList<GherkinTest> tests, IReadOnlyList<(Position Location, string Message)> problems)
+{
+    /// <summary>The tests, in source order.</summary>
+    internal IReadOnlyList<GherkinTest> Tests { get; } = tests;
+
+    /// <summary>Each scenario left out, with where and why (a <c>PM07xx</c> message), in source order.</summary>
+    internal IReadOnlyList<(Position Location, string Message)> Problems { get; } = problems;
+}
+
 /// <summary>
 /// Lays a feature's claims out as tests: names, display names, traits and theory rows. What each step means is the
 /// claim's; this is structure only.
@@ -79,22 +91,39 @@ internal sealed class GherkinRow(string displayName, int number, IReadOnlyList<s
 /// Feature: Checkout / Rule: Refunds / Scenario: Pay         ──▶ [Pay "Checkout › Refunds › Pay"]
 /// Scenario Outline: Pay / Examples: | a | / | 1 | / | 2 |   ──▶ [Pay with rows 1 and 2]
 /// Scenario: Pay / Scenario: Pay                             ──▶ [Pay, Pay_2]
+/// Scenario Outline: Pay / Examples: | a |                   ──▶ [], PM0704 at Examples
 /// </code>
 /// </summary>
 internal static class GherkinPlan
 {
     /// <summary>
     /// The tests of a feature's claims, in source order. Method names avoid the class's own name and what it
-    /// inherits from <see cref="object" />.
+    /// inherits from <see cref="object" />. An Outline whose Examples have no rows would never run, so it is left out
+    /// and reported as <c>PM0704</c> at its first <c>Examples:</c>.
     /// </summary>
     /// <param name="claims">The feature's claims, one per scenario.</param>
     /// <param name="className">The class the tests go in.</param>
-    internal static IReadOnlyList<GherkinTest> Tests(IReadOnlyList<Claim> claims, string className)
+    internal static PlannedFeature Plan(IReadOnlyList<Claim> claims, string className)
     {
         var names = GherkinNames.Unique(
             [.. claims.Select(c => GherkinNames.MethodName(c.Origin.Scenario ?? string.Empty, c.Location.Line))],
             [className, .. GherkinNames.ObjectMembers]);
-        return [.. claims.Select((claim, i) => Test(claim, names[i]))];
+        var tests = new List<GherkinTest>();
+        var problems = new List<(Position, string)>();
+        for (var i = 0; i < claims.Count; i++)
+        {
+            var test = Test(claims[i], names[i]);
+            if (test.IsOutline && test.Rows.Count == 0)
+            {
+                problems.Add((claims[i].Examples[0].Location, GherkinExamples.NoRows));
+            }
+            else
+            {
+                tests.Add(test);
+            }
+        }
+
+        return new PlannedFeature(tests, problems);
     }
 
     private static GherkinTest Test(Claim claim, string methodName)

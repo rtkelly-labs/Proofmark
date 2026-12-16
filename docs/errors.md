@@ -139,3 +139,4 @@ starts a new line.
 | PM0701 | `Given createPet(NewPet(name: "Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet(name: "Rex")) ──▶ Created gave Conflict` |
 | PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
 | PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
+| PM0704 | a Scenario Outline whose `Examples:` has a header row only | `the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario` |

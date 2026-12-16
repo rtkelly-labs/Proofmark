@@ -293,13 +293,39 @@ public sealed class FeatureFiles
             """.ReplaceLineEndings("\n"), new XunitV3Emitter().Emit(new TestClass("Pets.Tests", "Pets", EquatableArray.Of(testCase))));
     }
 
+    [Fact]
+    public void An_outline_whose_examples_have_no_rows_is_left_out_and_reported()
+    {
+        var parsed = ScenarioParser.Parse("""
+            Feature: Checkout
+              Scenario Outline: Pay
+                When charge()
+                Then <answer>
+                Examples:
+                  | answer |
+              Scenario: Refund
+                When refund()
+                Then Ok()
+            """);
+        Assert.Empty(parsed.Diagnostics);
+
+        var plan = GherkinPlan.Plan(parsed.Claims, "Checkout");
+
+        Assert.Equal(["Refund"], plan.Tests.Select(t => t.MethodName));
+        var (location, message) = Assert.Single(plan.Problems);
+        Assert.Equal((5, 5), (location.Line, location.Column));
+        Assert.Equal("PM0704 the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario", message);
+    }
+
     private static string Show(TestTrait trait) => trait.Name + "=" + trait.Value;
 
     private static IReadOnlyList<GherkinTest> Plan(string feature)
     {
         var parsed = ScenarioParser.Parse(feature);
         Assert.Empty(parsed.Diagnostics);
-        return GherkinPlan.Tests(parsed.Claims, GherkinNames.ClassName(parsed.Claims[0].Origin.Feature!, 1));
+        var plan = GherkinPlan.Plan(parsed.Claims, GherkinNames.ClassName(parsed.Claims[0].Origin.Feature!, 1));
+        Assert.Empty(plan.Problems);
+        return plan.Tests;
     }
 
     [Fact]
