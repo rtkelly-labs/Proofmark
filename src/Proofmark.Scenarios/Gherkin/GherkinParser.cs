@@ -299,7 +299,7 @@ internal sealed class GherkinReader
         // Cucumber reports the language and reads the line on as a comment.
         Report(
             "PM0614",
-            $"'{Quote(language)}' is not a supported language; Proofmark reads English Gherkin only",
+            $"'{Strings.Quote(language)}' is not a supported language; Proofmark reads English Gherkin only",
             line,
             line.Indent,
             line.Trimmed.Length);
@@ -432,7 +432,7 @@ internal sealed class GherkinReader
             var text = _docStringIndent > line.Indent
                 ? line.Text.Substring(line.Indent)
                 : line.Text.Substring(_docStringIndent);
-            _step!.DocStringLines.Add(Unescape(Unescape(text, "\\\"\\\"\\\"", "\"\"\""), "\\`\\`\\`", "```"));
+            _step!.DocStringLines.Add(Strings.Replace(Strings.Replace(text, "\\\"\\\"\\\"", "\"\"\""), "\\`\\`\\`", "```"));
             return;
         }
 
@@ -452,7 +452,7 @@ internal sealed class GherkinReader
             }
 
             var tag = line.Text.Substring(badTag, end - badTag).Trim();
-            Report("PM0613", $"'{Quote(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length);
+            Report("PM0613", $"'{Strings.Quote(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length);
         }
 
         switch (_state)
@@ -554,7 +554,7 @@ internal sealed class GherkinReader
     private void Unexpected(GherkinLineKind[] expected, GherkinLine line)
     {
         var found = line.Trimmed;
-        Report("PM0610", $"'{Quote(found)}' can't come here; expected {Describe(expected)}", line, line.Indent, found.Length);
+        Report("PM0610", $"'{Strings.Quote(found)}' can't come here; expected {Describe(expected)}", line, line.Indent, found.Length);
         _details.Add(new GherkinErrorDetail(EquatableList.Of(expected), found));
     }
 
@@ -588,31 +588,6 @@ internal sealed class GherkinReader
 
         // Every list names at least two kinds.
         return string.Join(", ", words, 0, words.Length - 1) + " or " + words[words.Length - 1];
-    }
-
-    /// <summary>At most 60 characters of the input, so a message can't be flooded.</summary>
-    internal static string Quote(string text) => text.Length <= 60 ? text : $"{text.Substring(0, 60)}…";
-
-    /// <summary>Replaces every ordinal occurrence of <paramref name="escaped"/> with <paramref name="plain"/>.</summary>
-    private static string Unescape(string text, string escaped, string plain)
-    {
-        var builder = new System.Text.StringBuilder(text.Length);
-        var i = 0;
-        while (i < text.Length)
-        {
-            if (string.CompareOrdinal(text, i, escaped, 0, escaped.Length) == 0)
-            {
-                builder.Append(plain);
-                i += escaped.Length;
-            }
-            else
-            {
-                builder.Append(text[i]);
-                i++;
-            }
-        }
-
-        return builder.ToString();
     }
 
     private sealed class NodeBuilder(NodeKind kind, Position location, List<Tag> tags, string keyword, string name)
