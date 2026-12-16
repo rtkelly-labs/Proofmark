@@ -51,6 +51,19 @@ Expect(
     "text, a '# language:' line, tags, 'Feature:', a comment or a blank line",
     "gherkin error");
 
+// Proofmark.Scenarios: a claim line and its scenario give the same claim, and each prints in the other layout.
+var line = Proofmark.Scenarios.ClaimParser.ParseLine("cart ── Place(cart) ──▶ Ok(1)    given f() == 1", new Position(1, 1));
+Expect(line.Line is Proofmark.Scenarios.Claim { Then.Count: 1 } && line.Diagnostics.Count == 0, "claim line");
+var block = Proofmark.Scenarios.ClaimParser.ParseBlock("(d = f() == 1)\ncart ── Place(cart) ──▶ Ok(1)    given d", new Position(1, 1));
+Expect(block.Claims.Count == 1 && block.Claims[0].Given[0] is Proofmark.Scenarios.GivenCondition { Name: "d" }, "claim block");
+var printed = Proofmark.Scenarios.ClaimPrinter.TryPrintFeature("Pay", [(Proofmark.Scenarios.Claim)line.Line!], out var feature);
+var scenarios = Proofmark.Scenarios.ScenarioParser.Parse(feature);
+Expect(printed && scenarios.Claims.Count == 1 && scenarios.Claims[0].When.Operation.Text == "Place(cart)", "scenario");
+Expect(
+    Proofmark.Scenarios.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
+    back == "cart ── Place(cart) ──▶ Ok(1)    given f() == 1",
+    "layout conversion");
+
 foreach (var failure in failures)
 {
     Console.Error.WriteLine($"AOT smoke failed: {failure}");
