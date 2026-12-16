@@ -196,6 +196,12 @@ internal sealed partial class Pipeline
     /// </summary>
     private void RoundTrip(IReadOnlyList<Claim> claims, Func<Position, SourceLocation> map, int depth, string kind)
     {
+        if (claims.Count == 0)
+        {
+            Line(depth, "no claims to round-trip");
+            return;
+        }
+
         var held = true;
         foreach (var claim in claims)
         {
