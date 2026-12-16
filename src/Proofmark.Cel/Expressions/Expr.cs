@@ -66,6 +66,7 @@ public abstract class Expr : IEquatable<Expr>
     public override bool Equals(object? obj) => obj is Expr other && Equals(other);
 
     /// <inheritdoc/>
+    // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
     public override int GetHashCode() => ((int)Kind * 397) ^ Hash();
 
     /// <summary>The expression as text, which parses back to an equal tree.</summary>
@@ -156,6 +157,7 @@ public sealed class SelectExpr(Expr operand, string field, bool isTest = false, 
     private protected override bool Same(Expr other)
         => other is SelectExpr s && s.IsTest == IsTest && string.Equals(s.Field, Field, StringComparison.Ordinal) && s.Operand.Equals(Operand);
 
+    // Stryker disable once Bitwise : GetHashCode only promises equal trees equal hashes
     private protected override int Hash() => StringComparer.Ordinal.GetHashCode(Field) ^ Operand.GetHashCode();
 }
 
@@ -199,6 +201,7 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
             && SameAll(c.Arguments, Arguments)
             && c.Names.SequenceEqual(Names, StringComparer.Ordinal);
 
+    // Stryker disable once Bitwise,Arithmetic : GetHashCode only promises equal trees equal hashes
     private protected override int Hash()
         => StringComparer.Ordinal.GetHashCode(Function) ^ (Target?.GetHashCode() ?? 0) ^ HashAll(Arguments, static a => a.GetHashCode())
             ^ (HashAll(Names, StringComparer.Ordinal.GetHashCode) * 7);
@@ -328,6 +331,7 @@ public sealed class LambdaExpr(IReadOnlyList<string> parameters, Expr body, Span
     private protected override bool Same(Expr other)
         => other is LambdaExpr l && l.Parameters.SequenceEqual(Parameters, StringComparer.Ordinal) && l.Body.Equals(Body);
 
+    // Stryker disable once Bitwise : GetHashCode only promises equal trees equal hashes
     private protected override int Hash() => HashAll(Parameters, StringComparer.Ordinal.GetHashCode) ^ Body.GetHashCode();
 }
 

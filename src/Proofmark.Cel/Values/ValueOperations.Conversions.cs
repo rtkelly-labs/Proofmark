@@ -93,6 +93,7 @@ public static partial class ValueOperations
         {
             return StrictUtf8.GetString([.. bytes]);
         }
+        // Stryker disable once Block : with the catch block emptied the method still returns null
         catch (DecoderFallbackException)
         {
             return null;
@@ -105,7 +106,9 @@ public static partial class ValueOperations
         var sign = text.StartsWith("-", StringComparison.Ordinal) ? -1.0 : 1.0;
         return trimmed.ToUpperInvariant() switch
         {
+            // Stryker disable once String : .NET Core 3.0 and later parse "infinity" in any case; the arm is for netstandard2.0 hosts on .NET Framework
             "INF" or "INFINITY" => sign * double.PositiveInfinity,
+            // Stryker disable once String : .NET Core 3.0 and later parse "nan" in any case; the arm is for netstandard2.0 hosts on .NET Framework
             "NAN" => double.NaN,
             _ => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null,
         };
@@ -124,21 +127,27 @@ public static partial class ValueOperations
 
         if (double.IsInfinity(number))
         {
+            // Stryker disable once Equality : the number is an infinity here, never 0
             return number > 0 ? "+Inf" : "-Inf";
         }
 
         // "E16" can carry a digit too many; "R" is the shortest that round-trips.
+        // Stryker disable once String : .NET Core 3.0 and later format the shortest round trip by default; "R" is for .NET Framework hosts
         var round = number.ToString("R", CultureInfo.InvariantCulture);
         var negative = round.StartsWith("-", StringComparison.Ordinal);
         var unsigned = negative ? round.Substring(1) : round;
         var exponentAt = unsigned.IndexOf("E", StringComparison.Ordinal);
+        // Stryker disable once Equality : "R" never starts with an exponent
         var mantissa = exponentAt < 0 ? unsigned : unsigned.Substring(0, exponentAt);
+        // Stryker disable once Equality : "R" never starts with an exponent
         var exponent = exponentAt < 0 ? 0 : int.Parse(unsigned.Substring(exponentAt + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
         var dot = mantissa.IndexOf(".", StringComparison.Ordinal);
+        // Stryker disable once Equality : "R" never starts with a point
         var all = dot < 0 ? mantissa : mantissa.Remove(dot, 1);
         var significant = all.TrimStart('0');
 
         // The value is 0.<digits> x 10^point.
+        // Stryker disable once Equality : "R" never starts with a point
         var point = (dot < 0 ? all.Length : dot) + exponent - (all.Length - significant.Length);
         var digits = significant;
         digits = digits.TrimEnd('0');
@@ -152,6 +161,7 @@ public static partial class ValueOperations
         if (magnitude < -4 || magnitude >= 6)
         {
             var fraction = digits.Length > 1 ? "." + digits.Substring(1) : string.Empty;
+            // Stryker disable once Equality : the exponent form is used only below -4 or from 6, never at 0
             var power = magnitude < 0 ? "-" + Math.Abs(magnitude).ToString("00", CultureInfo.InvariantCulture) : "+" + magnitude.ToString("00", CultureInfo.InvariantCulture);
             return $"{sign}{digits[0]}{fraction}e{power}";
         }

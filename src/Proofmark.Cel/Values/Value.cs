@@ -200,6 +200,7 @@ public sealed class BoolValue(bool truth) : Value
     public override bool Equals(Value? other) => other is BoolValue b && b.Truth == Truth;
 
     /// <inheritdoc/>
+    // Stryker disable once Conditional : GetHashCode only promises equal values equal hashes
     public override int GetHashCode() => Truth ? 1 : 2;
 
     internal override void Write(StringBuilder text) => text.Append(Truth ? "true" : "false");
@@ -271,10 +272,13 @@ public sealed class DoubleValue(double number) : Value
 
         if (double.IsInfinity(number))
         {
+            // Stryker disable once Equality : the number is an infinity here, never 0
             return number > 0 ? "+infinity" : "-infinity";
         }
 
+        // Stryker disable once String : .NET Core 3.0 and later format the shortest round trip by default; "R" is for .NET Framework hosts
         var text = number.ToString("R", CultureInfo.InvariantCulture);
+        // Stryker disable once Equality : "R" never starts with a point or an exponent
         return text.IndexOfAny(['.', 'E']) >= 0 ? text.Replace('E', 'e') : text + ".0";
     }
 }

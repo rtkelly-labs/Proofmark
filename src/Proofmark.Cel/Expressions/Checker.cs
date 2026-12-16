@@ -338,7 +338,17 @@ public static class Checker
         }
 
         private ExprType Branches(CallExpr call, ExprType whenTrue, ExprType whenFalse)
-            => TypeRules.Branches(whenTrue, whenFalse) ?? Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
+        {
+            // Stryker disable once Logical,Block : an error branch is compatible with any other and unifies to an error, so the early return only saves work
+            if (whenTrue.Kind == TypeKind.Error || whenFalse.Kind == TypeKind.Error)
+            {
+                return ExprType.Error;
+            }
+
+            return Types.Compatible(whenTrue, whenFalse)
+                ? Types.Unify(whenTrue, whenFalse)
+                : Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
+        }
 
         private ExprType Equality(CallExpr call, ExprType left, ExprType right)
             => TypeRules.Equality(left, right) ?? Report(TypeErrors.Equality(source, call, left, right));
