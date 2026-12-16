@@ -24,7 +24,7 @@ public sealed class ThenForms
 
         Assert.Equal("PM0702 Then false does not hold", failure.Message);
         Assert.Equal("PM0702", failure.Code);
-        Assert.Throws<ArgumentNullException>(() => ScenarioVerdict.DoesNotHold("false", null!));
+        Assert.Equal("subject", Assert.Throws<ArgumentNullException>(() => ScenarioVerdict.DoesNotHold("false", null!)).ParamName);
     }
 
     [Fact]
