@@ -114,6 +114,19 @@ public sealed class ClaimRecord
     }
 
     [Fact]
+    public void An_escaped_cell_keeps_its_value_and_spans_its_raw_text()
+    {
+        const string Feature =
+            "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" |\n      | r\"p\\\\q\\r\" |\n";
+
+        var rows = Assert.Single(Claims(Feature)).Examples[0].Rows;
+
+        Assert.Equal(
+            ["\"x|y\" 7:9 \"x\\|y\"", "r\"p\\q\\r\" 8:9 r\"p\\\\q\\r\""],
+            rows.Select(row => $"{row[0].Text} {row[0].Position} {Feature[row[0].Span.Start..row[0].Span.End]}"));
+    }
+
+    [Fact]
     public void A_feature_with_no_scenarios_has_no_claims()
     {
         var result = ScenarioParser.Parse("Feature: f\n");
