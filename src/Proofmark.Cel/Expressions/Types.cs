@@ -11,8 +11,22 @@ internal static class Types
             return true;
         }
 
-        return left.Kind == right.Kind && left.Arguments.Count == right.Arguments.Count
-            && left.Arguments.Zip(right.Arguments, Compatible).All(static fits => fits);
+        return left.Kind == right.Kind && left.Arguments.Count == right.Arguments.Count && All(left.Arguments, right.Arguments, null);
+    }
+
+    // Pairwise Compatible, or Fits when there are bindings, stopping at the first pair that fails: the checker runs
+    // this for every overload it tries, so it is a loop rather than a Zip with a closure.
+    private static bool All(IReadOnlyList<ExprType> left, IReadOnlyList<ExprType> right, Dictionary<string, ExprType>? bindings)
+    {
+        for (var i = 0; i < left.Count; i++)
+        {
+            if (!(bindings is null ? Compatible(left[i], right[i]) : Fits(left[i], right[i], bindings)))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -92,8 +106,7 @@ internal static class Types
             return true;
         }
 
-        return actual.Kind == expected.Kind && actual.Arguments.Count == expected.Arguments.Count
-            && actual.Arguments.Zip(expected.Arguments, (a, e) => Fits(a, e, bindings)).All(static fits => fits);
+        return actual.Kind == expected.Kind && actual.Arguments.Count == expected.Arguments.Count && All(actual.Arguments, expected.Arguments, bindings);
     }
 
     /// <summary>A type with its parameters replaced by what they were bound to (<c>dyn</c> when unbound).</summary>
