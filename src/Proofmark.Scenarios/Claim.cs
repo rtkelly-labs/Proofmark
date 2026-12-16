@@ -78,7 +78,12 @@ public sealed record GivenPriorCall(ClaimText Text, ClaimText Call, ClaimText Ex
 /// <summary>The one call under test: <c>cart, card ── _orders.Place(cart, card)</c>, or <c>Parse("1")</c> with no inputs.</summary>
 /// <param name="Inputs">The inputs before <c>──</c>, split at top-level commas; empty for the static form.</param>
 /// <param name="Operation">The operation.</param>
-public sealed record ClaimWhen(IReadOnlyList<ClaimText> Inputs, ClaimText Operation);
+public sealed record ClaimWhen(IReadOnlyList<ClaimInput> Inputs, ClaimText Operation);
+
+/// <summary>One input: a value that goes to the receiver or the next parameter, or a named slot <c>seed: 10</c>.</summary>
+/// <param name="Name">The parameter a named slot goes to, or <see langword="null"/>.</param>
+/// <param name="Value">The value.</param>
+public sealed record ClaimInput(ClaimText? Name, ClaimText Value);
 
 /// <summary>An outcome: <see cref="ThenValue"/>, <see cref="ThenThrows"/> or <see cref="ThenRuns"/>.</summary>
 public interface IClaimOutcome
