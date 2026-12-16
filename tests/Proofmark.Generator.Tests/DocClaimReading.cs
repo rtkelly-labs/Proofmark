@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Model;
 using Xunit;
@@ -207,12 +208,26 @@ public sealed class DocClaimReading
     }
 
     [Fact]
-    public void A_declaration_with_no_symbol_is_skipped()
+    public void A_declaration_in_broken_code_is_skipped()
     {
-        // A method outside any type is a compile error, and the compiler gives it no member symbol to bind.
-        Assert.Empty(Driver.Members("""
-            /// <code>a ──▶ b</code>
-            namespace N { void Pay() { } }
-            """));
+        // A method outside any type is a compile error, and the compiler puts it in a type of its own making
+        // (<invalid-global-code>) that generated code can't name. The read must see the declaration and give nothing,
+        // so the test can't pass on a comment the filter never looks at.
+        const string Source = """
+            namespace N
+            {
+                /// <code>a ──▶ b</code>
+                void Pay() { }
+            }
+            """;
+        var compilation = Driver.Compile(Source);
+
+        var token = TestContext.Current.CancellationToken;
+        var tree = compilation.SyntaxTrees.Single();
+        var pay = tree.GetRoot(token).DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+
+        Assert.True(DocReader.MayHaveClaims(pay, token));
+        Assert.Null(DocReader.Read(pay, compilation.GetSemanticModel(tree), token));
+        Assert.Empty(Driver.Members(Source));
     }
 }
