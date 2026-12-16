@@ -52,6 +52,13 @@ public sealed class RewriteRules
     }
 
     [Theory]
+    [InlineData("Ok 1 ── SwitchAsync(f, g) ──▶ await f(1)    (g not called)", "Ok(1) ── SwitchAsync(f, g) ──▶ f(1) runs    (g not called)")]
+    [InlineData("Ok 1 ── TeeAsync(log) ──▶ Ok 1", "Ok(1) ── TeeAsync(log) ──▶ Ok(1)")]
+    public void On_a_member_that_returns_nothing_an_awaited_call_runs(string before, string after) =>
+        Assert.Equal(after, Line(before, [], isConversion: false, returnsNothing: true).Text);
+
+    [Theory]
+    [InlineData("Some 1 ── TeeAsync(log) ──▶ Some 1    (await log(1))", NoVerdict.CheckedLookingNote)]
     [InlineData("(Ok 1, Ok 2) ── Plus() ──▶ Ok (1, 2)", NoVerdict.TupleValue)]
     [InlineData("Ok (task) ── UnwrapAsync() ──▶ Ok    (task awaited)", NoVerdict.CompletedTask)]
     [InlineData("Some 1 ── Tee(log) ──▶ Some 1    (log(1) runs)", NoVerdict.CheckedLookingNote)]
