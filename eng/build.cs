@@ -243,7 +243,9 @@ Task("CoverageFrameworks")
         var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
         var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
         CleanDirectory(results);
-        var props = netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "";
+        // Real source paths, not CI's deterministic /_/ ones: coverlet maps /_/ back only for the source roots it saw
+        // in the suite's own build, which leaves out the netstandard2.0 references, and the floor merges reports by path.
+        var props = (netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "") + " -p:ContinuousIntegrationBuild=false";
         var include = string.Join(" ", assemblies.Select(a => $"--coverlet-include [{a}]*"));
         foreach (var suite in suites)
         {
