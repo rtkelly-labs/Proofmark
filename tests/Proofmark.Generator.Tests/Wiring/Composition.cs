@@ -1,3 +1,4 @@
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
 using Xunit;
 
@@ -89,7 +90,7 @@ public sealed class Composition
     [Fact]
     public void A_scenario_diagnostic_points_at_the_scenario_when_it_has_a_place()
     {
-        var spot = new SourceSpot("Orders.feature", default, default);
+        var spot = new SourceSpot("Orders.feature", 4, 5);
 
         var plan = WiringPlan.Resolve(Orders, ["_orders"], [], spot);
 

@@ -1,3 +1,5 @@
+using Proofmark.Generator.Model;
+
 namespace Proofmark.Generator.Wiring;
 
 /// <summary>
