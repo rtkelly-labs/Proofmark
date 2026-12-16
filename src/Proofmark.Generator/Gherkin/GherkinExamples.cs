@@ -12,6 +12,9 @@ internal static class GherkinExamples
     /// <summary>The most characters of one cell a name or message quotes.</summary>
     internal const int MaxQuoted = 60;
 
+    /// <summary>The <c>PM0704</c> message for an Outline whose Examples have a header but no rows.</summary>
+    internal const string NoRows = "PM0704 the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario";
+
     /// <summary>
     /// The display name of one Examples row. Rows count from 1 within their Examples block, after the header.
     /// <para><c>("Checkout › Pay", 2, [answer, result], [Err(Declined), Unpaid]) ──▶ "Checkout › Pay [row 2: answer = Err(Declined), result = Unpaid]"</c></para>
