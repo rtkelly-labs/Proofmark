@@ -59,7 +59,10 @@ public sealed class Emitter
             Parameters = EquatableArray.Of(new TestParameter("int", "a"), new TestParameter("global::System.Func<int, int>", "f")),
             Rows = EquatableArray.Of(
                 new TestRow("a = 1", EquatableArray.Of("1", "x => x + 1"), new SourceSpot("/specs/shop.feature", 12, 7)),
-                new TestRow("a = 2", EquatableArray.Of("2", "x => x"), new SourceSpot("/specs/shop.feature", 13, 7))),
+                new TestRow("a = 2", EquatableArray.Of("2", "x => x"), new SourceSpot("/specs/shop.feature", 13, 7))
+                {
+                    Traits = EquatableArray.Of(new TestTrait("Category", "slow"), new TestTrait("owner", "ryan"), new TestTrait("Category", "smoke")),
+                }),
         };
 
         var source = new XunitV3Emitter().Emit(new TestClass("T", "C", EquatableArray.Of(Fact, theory)));
@@ -79,7 +82,7 @@ public sealed class Emitter
             #line 12 "/specs/shop.feature"
                         yield return new global::Xunit.TheoryDataRow(1, x => x + 1) { TestDisplayName = "a = 1" };
             #line 13 "/specs/shop.feature"
-                        yield return new global::Xunit.TheoryDataRow(2, x => x) { TestDisplayName = "a = 2" };
+                        yield return new global::Xunit.TheoryDataRow(2, x => x) { TestDisplayName = "a = 2", Traits = { { "Category", new() { "slow", "smoke" } }, { "owner", new() { "ryan" } } } };
             #line default
                     }
             """.ReplaceLineEndings("\n"), source, StringComparison.Ordinal);
@@ -92,7 +95,7 @@ public sealed class Emitter
         {
             IsAsync = true,
             Parameters = EquatableArray.Of(new TestParameter("int", "a"), new TestParameter("string", "b")),
-            Rows = EquatableArray.Of(new TestRow("row", EquatableArray.Of("1", "\"x\""), Doc)),
+            Rows = EquatableArray.Of(new TestRow("row", EquatableArray.Of("1", "\"x\""), Doc) { Traits = EquatableArray.Of(new TestTrait("Category", "slow")) }),
         };
         var source = new XunitV3Emitter().Emit(new TestClass("T", "C", EquatableArray.Of(Fact, theory)));
         var references = AppDomain.CurrentDomain.GetAssemblies()
