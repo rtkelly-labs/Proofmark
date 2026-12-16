@@ -16,6 +16,8 @@ namespace Proofmark.Testing.Fakes;
 /// <param name="conditions">The exact conditions the fake answers.</param>
 public sealed class FakeRecord(string name, params FakeCondition[] conditions)
 {
+    private const string Uncovered801 = "PM0801";
+
     private readonly List<FakeCall> _calls = [];
     private FakeCall? _firstUncovered;
 
@@ -48,16 +50,16 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     /// <c>Stock("mug")</c> given <c>Stock("tea")</c> ──▶
     /// <c>PM0801 _inventory.Stock("mug") has no Given; the conditions cover Stock("tea")</c>
     /// </returns>
-    public FakeCallException Uncovered(FakeCall call)
+    public ClaimFailedException Uncovered(FakeCall call)
     {
         ArgumentNullException.ThrowIfNull(call);
         _firstUncovered ??= call;
-        return new FakeCallException(UncoveredMessage(call));
+        return new ClaimFailedException(Uncovered801, UncoveredMessage(call));
     }
 
     /// <summary>Checks <c>_payments.Charge not called</c> against the calls received.</summary>
     /// <param name="member">The member the scenario says was not called.</param>
-    /// <exception cref="FakeCallException">
+    /// <exception cref="ClaimFailedException">
     /// <c>PM0804 _payments.Charge was called twice, with (1) and (2); the scenario says it was not called</c>
     /// </exception>
     public void NotCalled(string member)
@@ -68,27 +70,27 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
             return;
         }
 
-        var with = FakeText.List(calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments))).ToList());
-        throw new FakeCallException(
-            $"PM0804 {Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}; "
-            + "the scenario says it was not called");
+        var with = Notation.Prose([.. calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments)))]);
+        throw new ClaimFailedException(
+            "PM0804",
+            $"{Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}; the scenario says it was not called");
     }
 
     /// <summary>
     /// Fails if any call went uncovered, even when the code under test caught the failure it was given.
     /// </summary>
-    /// <exception cref="FakeCallException">The first uncovered call's <c>PM0801</c> message.</exception>
+    /// <exception cref="ClaimFailedException">The first uncovered call's <c>PM0801</c> message.</exception>
     public void Verify()
     {
         if (_firstUncovered is not null)
         {
-            throw new FakeCallException(UncoveredMessage(_firstUncovered));
+            throw new ClaimFailedException(Uncovered801, UncoveredMessage(_firstUncovered));
         }
     }
 
     private string UncoveredMessage(FakeCall call)
     {
-        var head = $"PM0801 {Name}.{call} has no Given";
+        var head = $"{Name}.{call} has no Given";
         if (Conditions.Count == 0)
         {
             return $"{head}, and no Given names {Name}";
@@ -99,8 +101,8 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
             .Select(condition => FakeText.Bounded(condition.Text))
             .ToList();
         return nearest.Count > 0
-            ? $"{head}; the conditions cover {FakeText.List(nearest)}"
+            ? $"{head}; the conditions cover {Notation.Prose(nearest)}"
             : $"{head}; no condition names {call.Member}, and the conditions cover "
-              + FakeText.List(Conditions.Select(condition => FakeText.Bounded(condition.Text)).ToList());
+              + Notation.Prose([.. Conditions.Select(condition => FakeText.Bounded(condition.Text))]);
     }
 }

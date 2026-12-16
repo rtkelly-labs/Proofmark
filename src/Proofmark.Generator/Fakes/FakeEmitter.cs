@@ -1,7 +1,6 @@
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
 
 namespace Proofmark.Generator.Fakes;
@@ -54,7 +53,7 @@ internal static class FakeEmitter
         var answers = new List<FakeAnswer>();
         foreach (var answer in spec.Answers)
         {
-            var twin = answers.FirstOrDefault(earlier => earlier.Member == answer.Member && earlier.Arguments == answer.Arguments);
+            var twin = answers.FirstOrDefault(earlier => earlier.Member == answer.Member && earlier.Arguments.Equals(answer.Arguments));
             if (answer.Member.AnswerType == "void")
             {
                 diagnostics.Add(new(

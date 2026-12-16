@@ -1,9 +1,7 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Proofmark.Generator.Model;
 
 namespace Proofmark.Generator.Wiring;
 
@@ -53,7 +51,7 @@ internal static class WiringAnalysis
 
     private static void CheckClass(INamedTypeSymbol wiring, string name, List<WiringDiagnostic> diagnostics)
     {
-        var spot = SourceSpot.Of(wiring);
+        var spot = Spots.Of(wiring);
         var isPartial = wiring.DeclaringSyntaxReferences
             .Select(reference => reference.GetSyntax())
             .OfType<TypeDeclarationSyntax>()
@@ -80,7 +78,7 @@ internal static class WiringAnalysis
 
     private static WiringMethod? Read(IMethodSymbol method, string wiring, List<WiringDiagnostic> diagnostics)
     {
-        var spot = SourceSpot.Of(method);
+        var spot = Spots.Of(method);
         var service = WiringText.Display(method.ReturnType);
         var reason = method.IsGenericMethod ? "it is generic"
             : !Reachable(method) ? "a test can't reach it; make it internal or public"
