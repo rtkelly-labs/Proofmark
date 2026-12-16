@@ -1,6 +1,6 @@
 [![AI Assisted](https://img.shields.io/badge/development-AI%20assisted-792ee5.svg?logo=openai&logoColor=white)](AI_POLICY.md)
 
-![Proofmark](assets/proofmark.svg)
+<img src="assets/proofmark.svg" alt="Proofmark" width="160" height="160" />
 
 # Proofmark
 
