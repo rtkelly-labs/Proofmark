@@ -93,6 +93,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
         // mutant of the arithmetic is equivalent.
         // Stryker disable once Arithmetic : equal maps still hash equally; GetHashCode promises nothing more.
         var hash = (StringComparer.Ordinal.GetHashCode(Path) * 31) + Anchor.GetHashCode();
+        // Stryker disable once Block : hashing the path and anchor alone still gives equal maps equal hashes.
         foreach (var segment in _segments)
         {
             // Stryker disable once Arithmetic : equal maps still hash equally; GetHashCode promises nothing more.
