@@ -12,7 +12,7 @@ permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # a long run is never cut short by a later push or dispatch
 
 env:
   DOTNET_NOLOGO: true
