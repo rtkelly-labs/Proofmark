@@ -32,7 +32,10 @@ public sealed class ClaimGenerator : IIncrementalGenerator
         context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, cancellationToken) => DocReader.MayHaveClaims(node, cancellationToken),
-                static (syntax, cancellationToken) => DocReader.Read(syntax.Node, syntax.SemanticModel, cancellationToken))
+                static (syntax, cancellationToken) => DocReader.Bind(syntax.Node, syntax.SemanticModel, cancellationToken))
+            .WithTrackingName(TrackingNames.DocSites)
+            .Where(static site => site is not null)
+            .Select(static (site, cancellationToken) => DocReader.Read(site!, cancellationToken))
             .WithTrackingName(TrackingNames.DocMembers)
             .Where(static member => member is not null)
             .Select(static (member, _) => member!)
@@ -42,7 +45,13 @@ public sealed class ClaimGenerator : IIncrementalGenerator
 /// <summary>The names of the generator's pipeline steps, which the incrementality suite reads.</summary>
 internal static class TrackingNames
 {
-    /// <summary>Each declaration that passed the syntactic filter, bound or not.</summary>
+    /// <summary>
+    /// Each declaration that passed the syntactic filter, bound to its symbol. Roslyn re-runs this step in every
+    /// compilation; it holds the node, so it is the one step whose output is not a value.
+    /// </summary>
+    public const string DocSites = nameof(DocSites);
+
+    /// <summary>Each bound declaration's doc comment, read; reused for every file an edit did not touch.</summary>
     public const string DocMembers = nameof(DocMembers);
 
     /// <summary>Each bound member with at least one claim block.</summary>
