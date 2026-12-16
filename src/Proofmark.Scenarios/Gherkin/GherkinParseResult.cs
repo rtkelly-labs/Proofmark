@@ -55,12 +55,22 @@ internal enum GherkinLineKind
 /// <remarks>
 /// <c>"Feature: Pay" ──▶ a document</c>; <c>"not gherkin" ──▶ an empty document, and PM0610 at 1:1</c>.
 /// </remarks>
-/// <param name="Document">
-/// The document. With diagnostics it holds what could be read: a line that can't come where it is, is left out.
-/// </param>
-/// <param name="Diagnostics">Every diagnostic, in source order.</param>
-public sealed record GherkinParseResult(GherkinDocument Document, IReadOnlyList<Diagnostic> Diagnostics)
+public sealed record GherkinParseResult
 {
+    internal GherkinParseResult(GherkinDocument document, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Document = document;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>
+    /// The document. With diagnostics it holds what could be read: a line that can't come where it is, is left out.
+    /// </summary>
+    public GherkinDocument Document { get; }
+
+    /// <summary>Every diagnostic, in source order.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+
     /// <summary>For each PM0610 and PM0611, the line kinds Cucumber's grammar expected and the line found.</summary>
     internal IReadOnlyList<GherkinErrorDetail> Details { get; init; } = EquatableList<GherkinErrorDetail>.Empty;
 
