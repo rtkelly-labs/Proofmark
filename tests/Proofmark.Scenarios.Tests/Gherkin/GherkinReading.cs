@@ -70,6 +70,25 @@ public sealed class GherkinReading
     public void A_comment_ends_a_tag_line_at_its_first_hash() =>
         Assert.Equal(["@a"], Feature("@a #note #more\nFeature: Pay").Tags.Select(tag => tag.Name));
 
+    [Theory]
+    [InlineData("Business Need")]
+    [InlineData("Ability")]
+    public void A_feature_may_be_a_business_need_or_an_ability(string keyword)
+    {
+        var feature = Feature($"{keyword}: Pay\n  Scenario: s\n    When f()\n    Then 1");
+
+        Assert.Equal((keyword, "Pay"), (feature.Keyword, feature.Name));
+    }
+
+    [Fact]
+    public void An_outline_may_be_a_template_and_its_examples_scenarios()
+    {
+        var feature = Feature("Feature: Pay\n  Scenario Template: s\n    When f(<a>)\n    Then 1\n    Scenarios: e\n      | a |\n      | 1 |");
+
+        var outline = Assert.IsType<Scenario>(Assert.Single(feature.Children));
+        Assert.Equal(("Scenario Template", "Scenarios", "e"), (outline.Keyword, outline.Examples[0].Keyword, outline.Examples[0].Name));
+    }
+
     [Fact]
     public void A_bare_at_sign_is_not_a_tag() =>
         Assert.Equal(["@a"], Feature("@ @a\nFeature: Pay").Tags.Select(tag => tag.Name));

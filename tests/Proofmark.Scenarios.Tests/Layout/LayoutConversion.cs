@@ -144,6 +144,23 @@ public sealed class LayoutConversion
     [InlineData("| a |")]
     [InlineData("@tag")]
     [InlineData("Examples: e")]
+    [InlineData("When x")]
+    [InlineData("Then x")]
+    [InlineData("And x")]
+    [InlineData("But x")]
+    [InlineData("* x")]
+    [InlineData("Feature: x")]
+    [InlineData("Business Need: x")]
+    [InlineData("Ability: x")]
+    [InlineData("Rule: x")]
+    [InlineData("Background: x")]
+    [InlineData("Example: x")]
+    [InlineData("Scenario: x")]
+    [InlineData("Scenario Outline: x")]
+    [InlineData("Scenario Template: x")]
+    [InlineData("Scenarios: x")]
+    [InlineData("\"\"\" x")]
+    [InlineData("``` x")]
     public void Prose_that_would_read_as_Gherkin_is_not_printed_as_a_scenario(string prose)
     {
         var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1    " + prose));
