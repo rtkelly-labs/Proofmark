@@ -34,7 +34,7 @@ public sealed class Printing
             return leaf;
         }
 
-        var lambda = Gen.Select(Name.Array[1, 2], tree, static (p, body) => (Expr)new LambdaExpr(p.Distinct(StringComparer.Ordinal).ToArray(), body));
+        var lambda = Gen.Select(Name.Array[0, 2], tree, static (p, body) => (Expr)new LambdaExpr(p.Distinct(StringComparer.Ordinal).ToArray(), body));
         var argument = Gen.Frequency((4, tree), (1, lambda));
         return Gen.OneOf(
             leaf,
@@ -43,13 +43,16 @@ public sealed class Printing
             tree.Select(static t => (Expr)new CallExpr(null, Operators.Negate, [t])),
             Gen.Select(tree, tree, tree, static (c, t, f) => (Expr)new CallExpr(null, Operators.Conditional, [c, t, f])),
             Gen.Select(tree, Name, Gen.Bool, static (o, f, test) => (Expr)new SelectExpr(o, f, test)),
-            Gen.Select(Gen.OneOf(Gen.Const("f"), Gen.Const("size")), argument.Array[0, 3], static (f, a) => (Expr)new CallExpr(null, f, a)),
-            Gen.Select(tree, Gen.OneOf(Gen.Const("g"), Gen.Const("contains")), argument.Array[0, 2], static (t, f, a) => (Expr)new CallExpr(t, f, a)),
+            Gen.Select(Gen.OneOf(Gen.Const("f"), Gen.Const("size")), argument.Array[0, 3], Name.Array[0, 3], static (f, a, n) => (Expr)new CallExpr(null, f, a, names: Named(a, n))),
+            Gen.Select(tree, Gen.OneOf(Gen.Const("g"), Gen.Const("contains")), argument.Array[0, 2], Name.Array[0, 2], static (t, f, a, n) => (Expr)new CallExpr(t, f, a, names: Named(a, n))),
             tree.Array[0, 3].Select(static e => (Expr)new ListExpr(e)),
             Gen.Select(tree, tree).Array[0, 2].Select(static e => (Expr)new MapExpr(e.Select(static p => new MapEntry(p.Item1, p.Item2)).ToArray())),
             Gen.Select(tree, Gen.OneOf(Gen.Const("all"), Gen.Const("exists"), Gen.Const("exists_one"), Gen.Const("map"), Gen.Const("filter")), tree, static (range, macro, body)
                 => Parser.Parse($"({Printer.Print(range)}).{macro}(x, {Printer.Print(body)})").Expression!));
     });
+
+    /// <summary>Distinct names for at most all of the arguments, so the call is one the parser could have read.</summary>
+    private static string[] Named(Expr[] arguments, string[] names) => [.. names.Distinct(StringComparer.Ordinal).Take(arguments.Length)];
 
     [Fact]
     public void Print_then_parse_gives_the_same_tree() => Trees.Sample(

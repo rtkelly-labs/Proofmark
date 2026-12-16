@@ -79,6 +79,9 @@ public abstract class Expr : IEquatable<Expr>
     /// <summary>A read-only copy of what a caller passed, so changing their collection later can't change the tree.</summary>
     private protected static IReadOnlyList<T> Frozen<T>(IEnumerable<T>? items) => new ReadOnlyCollection<T>(items?.ToArray() ?? []);
 
+    /// <summary>A read-only copy of names, a missing one read as empty.</summary>
+    private protected static IReadOnlyList<string> FrozenNames(IEnumerable<string>? names) => Frozen(names?.Select(static n => n ?? string.Empty));
+
     /// <summary>A hash of items in order.</summary>
     private protected static int HashAll<T>(IEnumerable<T> items, Func<T, int> hash)
     {
@@ -158,13 +161,15 @@ public sealed class SelectExpr(Expr operand, string field, bool isTest = false, 
 
 /// <summary>
 /// A call: a function (<c>size(a)</c>), a receiver call (<c>a.contains(b)</c>, with a <see cref="Target"/>), or an
-/// operator, named as in <see cref="Operators"/> (<c>a + b</c> is a call of <c>_+_</c>).
+/// operator, named as in <see cref="Operators"/> (<c>a + b</c> is a call of <c>_+_</c>). Positional arguments come
+/// first, then named ones (<c>NewPet("Rex", age: 3)</c>), whose names are <see cref="Names"/>.
 /// </summary>
 /// <param name="target">The receiver, or <c>null</c> for a function call.</param>
 /// <param name="function">The function or operator name.</param>
 /// <param name="arguments">The arguments, in order.</param>
 /// <param name="span">Where it is in the source.</param>
-public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> arguments, Span span = default)
+/// <param name="names">The names of the trailing named arguments, in order; none when every argument is positional.</param>
+public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> arguments, Span span = default, IReadOnlyList<string>? names = null)
     : Expr(span, Math.Max(Deepest(target), Deepest(arguments ?? [])))
 {
     /// <inheritdoc/>
@@ -179,16 +184,24 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
     /// <summary>The arguments, in order.</summary>
     public IReadOnlyList<Expr> Arguments { get; } = Frozen(arguments);
 
+    /// <summary>
+    /// The names of the last <c>Names.Count</c> arguments, in order: <c>["age"]</c> for <c>NewPet("Rex", age: 3)</c>.
+    /// Never more than there are arguments; extra leading names given in code are dropped.
+    /// </summary>
+    public IReadOnlyList<string> Names { get; } = FrozenNames((names ?? []).Skip(Math.Max(0, (names?.Count ?? 0) - (arguments?.Count ?? 0))));
+
     /// <summary>Where a binary operator's symbol is, as the parser read it; empty for any other call or one built in code.</summary>
     internal Span OperatorSpan { get; init; }
 
     private protected override bool Same(Expr other)
         => other is CallExpr c && string.Equals(c.Function, Function, StringComparison.Ordinal)
             && (c.Target is null ? Target is null : c.Target.Equals(Target))
-            && SameAll(c.Arguments, Arguments);
+            && SameAll(c.Arguments, Arguments)
+            && c.Names.SequenceEqual(Names, StringComparer.Ordinal);
 
     private protected override int Hash()
-        => StringComparer.Ordinal.GetHashCode(Function) ^ (Target?.GetHashCode() ?? 0) ^ HashAll(Arguments, static a => a.GetHashCode());
+        => StringComparer.Ordinal.GetHashCode(Function) ^ (Target?.GetHashCode() ?? 0) ^ HashAll(Arguments, static a => a.GetHashCode())
+            ^ (HashAll(Names, StringComparer.Ordinal.GetHashCode) * 7);
 }
 
 /// <summary>A list, <c>[1, 2]</c>.</summary>
@@ -294,7 +307,10 @@ public sealed class ComprehensionExpr(
     private protected override int Hash() => Macro.GetHashCode();
 }
 
-/// <summary>A lambda, <c>x => x + 1</c> or <c>(a, b) => a + b</c>; the parser only accepts one as a call argument.</summary>
+/// <summary>
+/// A lambda, <c>x => x + 1</c>, <c>(a, b) => a + b</c> or <c>() => Ok</c>; the parser accepts one only as a call argument
+/// or as a definition's value (<see cref="Parser.ParseDefinitionValue"/>).
+/// </summary>
 /// <param name="parameters">The parameter names.</param>
 /// <param name="body">The body.</param>
 /// <param name="span">Where it is in the source.</param>
@@ -304,7 +320,7 @@ public sealed class LambdaExpr(IReadOnlyList<string> parameters, Expr body, Span
     public override ExprKind Kind => ExprKind.Lambda;
 
     /// <summary>The parameter names.</summary>
-    public IReadOnlyList<string> Parameters { get; } = Frozen(parameters);
+    public IReadOnlyList<string> Parameters { get; } = FrozenNames(parameters);
 
     /// <summary>The body.</summary>
     public Expr Body { get; } = body;

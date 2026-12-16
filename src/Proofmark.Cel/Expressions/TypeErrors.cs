@@ -46,13 +46,15 @@ internal static class TypeErrors
     public static Diagnostic NoOverload(Source source, CallExpr call, ExprType? target, IReadOnlyList<ExprType?> types, IReadOnlyList<FunctionOverload> overloads)
     {
         var on = target is null ? string.Empty : $" on {target.Describe()}";
-        var takes = overloads.Select(static o => Arguments(o.Parameters)).Distinct(StringComparer.Ordinal).ToList();
+        var takes = overloads.Select(static o => Arguments(o.Parameters, o.Named)).Distinct(StringComparer.Ordinal).ToList();
         var shown = takes.Take(ListLimit).ToList();
         var alternatives = shown.Count == 1
             ? shown[0]
             : string.Join(", ", shown.Take(shown.Count - 1)) + " or " + shown[shown.Count - 1];
         var more = takes.Count > ListLimit ? $" and {takes.Count - ListLimit} more" : string.Empty;
-        return new(NoMatch, $"{Quoting.Bounded(call.Function)}(){on} can't take {Arguments(types)}; it takes {alternatives}{more}", source, call.Span);
+        var firstNamed = types.Count - call.Names.Count;
+        var given = Arguments(types, i => i < firstNamed ? string.Empty : Quoting.Bounded(call.Names[i - firstNamed]) + ": ");
+        return new(NoMatch, $"{Quoting.Bounded(call.Function)}(){on} can't take {given}; it takes {alternatives}{more}", source, call.Span);
     }
 
     public static Diagnostic NotBool(Source source, Expr expression, string what, ExprType type)
@@ -97,14 +99,19 @@ internal static class TypeErrors
         => new(MacroBool, $"{macro}() needs a bool condition, but it is {type.Describe()}", source, condition.Span);
 
     public static Diagnostic Lambda(Source source, Span span)
-        => new(SyntaxErrors.LambdaPlace, "a lambda can only be an argument to a call", source, span);
+        => SyntaxErrors.Lambda(source, span);
 
-    private static string Arguments(IReadOnlyList<ExprType?> types) => types.Count switch
+    /// <summary>Argument or parameter types as a message lists them, each after its name, if it has one.</summary>
+    private static string Arguments(IReadOnlyList<ExprType?> types, Func<int, string> name)
     {
-        0 => "nothing",
-        1 => types[0]?.Describe() ?? "a lambda",
-        _ => "(" + string.Join(", ", types.Select(static t => t?.Describe() ?? "a lambda")) + ")",
-    };
+        var each = types.Select((t, i) => name(i) + (t?.Describe() ?? "a lambda")).ToList();
+        return each.Count switch
+        {
+            0 => "nothing",
+            1 => each[0],
+            _ => "(" + string.Join(", ", each) + ")",
+        };
+    }
 
     /// <summary>
     /// The comparison rewritten with a number literal on one side changed to the other side's kind, as in
