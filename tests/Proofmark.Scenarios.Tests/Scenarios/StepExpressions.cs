@@ -73,6 +73,21 @@ public sealed class StepExpressions
     }
 
     [Fact]
+    public void Steps_and_cells_take_named_arguments_and_zero_argument_lambdas()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n" +
+            "    Given _store.Has(name: <n>) == true\n    When NewPet(name: <n>, tags: [])\n    Then Ok(Pet(name: <n>))\n" +
+            "    And Map(() => Ok)\n    Examples:\n      | n |\n      | Named(first: \"Rex\") |\n";
+
+        var claim = Assert.Single(ClaimRecord.Claims(Feature));
+
+        Assert.Equal(
+            ["_store.Has(name: n) == true", "NewPet(name: n, tags: [])", "Ok(Pet(name: n))", "Map(() => Ok)", "Named(first: \"Rex\")"],
+            new[] { claim.Given[0].Text, claim.When.Operation, claim.Then[0].Text, claim.Then[1].Text, claim.Examples[0].Rows[0][0] }
+                .Select(text => text.Expression!.ToString()));
+    }
+
+    [Fact]
     public void A_name_a_lambda_or_macro_binds_is_not_a_column_inside_it()
     {
         const string Feature = "Feature: f\n  Scenario Outline: s\n" +
@@ -87,7 +102,7 @@ public sealed class StepExpressions
     [Theory]
     [InlineData("When f(<a>)\n    Then a) => 1", "PM0105")]
     [InlineData("When f(<a>)\n    Then 1 => a", "PM0105, PM0631")]
-    [InlineData("When f(<a>)\n    Then g(a:", "PM0105")]
+    [InlineData("When f(<a>)\n    Then g(a:", "PM0103")]
     public void Odd_lambdas_in_an_outline_are_read_without_guessing(string steps, string code)
     {
         var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | a |\n      | 1 |\n");
