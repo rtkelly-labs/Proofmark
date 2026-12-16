@@ -170,6 +170,22 @@ public sealed class LayoutConversion
         Assert.Equal((string.Empty, string.Empty), (scenario, feature));
     }
 
+    /// <summary>Found by fuzzing: Gherkin trims a description line, so a non-breaking space at either end was lost.</summary>
+    [Theory]
+    [InlineData("\u00A0")]
+    [InlineData("\u00A0Given x")]
+    [InlineData("\u00A0# x")]
+    [InlineData("x\u00A0")]
+    public void Prose_that_Gherkin_would_trim_is_not_printed_as_a_scenario(string prose)
+    {
+        var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1    " + prose));
+
+        Assert.Equal(prose, Assert.IsType<ProseNote>(Assert.Single(claim.Notes)).Text.Text);
+        Assert.False(ClaimPrinter.TryPrintScenario(claim, out var scenario));
+        Assert.False(ClaimPrinter.TryPrintFeature("f", [claim], out var feature));
+        Assert.Equal((string.Empty, string.Empty), (scenario, feature));
+    }
+
     [Fact]
     public void A_feature_holds_one_scenario_per_claim()
     {
