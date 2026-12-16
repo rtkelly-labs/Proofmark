@@ -36,6 +36,9 @@ public sealed class Literals
     [InlineData("\"a\\\"b\"", "\"a\\\"b\"")]
     [InlineData("'\\a\\b\\f\\n\\r\\t\\v\\\\\\?\\`'", "\"\\u0007\\u0008\\u000c\\n\\r\\t\\u000b\\\\?`\"")]
     [InlineData("'\\x41\\101\\u0042\\U00000043'", "\"AABC\"")]
+    [InlineData("1E3", "1000.0")]
+    [InlineData("1e+2", "100.0")]
+    [InlineData("25e-2", "0.25")]
     [InlineData("'\\u00ff'", "\"ÿ\"")]
     [InlineData("'\\U0001F600'", "\"😀\"")]
     [InlineData("'😀'", "\"😀\"")]
@@ -59,9 +62,16 @@ public sealed class Literals
 
     [Theory]
     [InlineData("9223372036854775808", "PM0106 9223372036854775808 is out of the int range; the largest int is 9223372036854775807")]
+    [InlineData("-0x8000000000000001", "PM0106 0x8000000000000001 is out of the int range; the largest int is 9223372036854775807")]
+    [InlineData("-99999999999999999999", "PM0106 99999999999999999999 is out of the int range; the largest int is 9223372036854775807")]
+    [InlineData("'\\x4", "PM0107 '\\x' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\u12", "PM0107 '\\u' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\1 '", "PM0107 '\\1' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\12 '", "PM0107 '\\1' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\128'", "PM0107 '\\1' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\12a'", "PM0107 '\\1' isn't an escape; write \\\\ for a backslash")]
     [InlineData("-9223372036854775809", "PM0106 9223372036854775809 is out of the int range; the largest int is 9223372036854775807")]
     [InlineData("99999999999999999999", "PM0106 99999999999999999999 is out of the int range; the largest int is 9223372036854775807")]
-    [InlineData("-0x8000000000000001", "PM0106 0x8000000000000001 is out of the int range; the largest int is 9223372036854775807")]
     [InlineData("18446744073709551616u", "PM0106 18446744073709551616u is out of the uint range; the largest uint is 18446744073709551615u")]
     [InlineData("1e999", "PM0115 1e999 is out of the double range")]
     [InlineData("'tea", "PM0102 the string starting at 1:1 is never closed; expected '")]
@@ -69,6 +79,11 @@ public sealed class Literals
     [InlineData("'''tea''", "PM0102 the string starting at 1:1 is never closed; expected '''")]
     [InlineData("'\\q'", "PM0107 '\\q' isn't an escape; write \\\\ for a backslash")]
     [InlineData("'\\x4'", "PM0107 '\\x' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\xg1'", "PM0107 '\\x' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\1a'", "PM0107 '\\1' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'tea\rx'", "PM0102 the string starting at 1:1 is never closed; expected '")]
+    [InlineData("1e+a", "PM0105 expected the end of the expression, but found 'e'")]
+    [InlineData("1ex", "PM0105 expected the end of the expression, but found 'ex'")]
     [InlineData("'\\uD800'", "PM0107 '\\uD800' isn't an escape; write \\\\ for a backslash")]
     [InlineData("'\\U00110000'", "PM0107 '\\U00110000' isn't an escape; write \\\\ for a backslash")]
     [InlineData("b'\\u0041'", "PM0107 '\\u' isn't an escape; write \\\\ for a backslash")]
@@ -92,6 +107,10 @@ public sealed class Literals
     [Fact]
     public void An_int_too_large_for_an_int_has_no_literal_value()
         => Assert.Null(Lexer.Tokenize(new Source("9223372036854775808")).Tokens[0].Literal);
+
+    [Fact]
+    public void A_name_may_start_with_an_underscore()
+        => Assert.Equal("_a1", Lexer.Tokenize(new Source("_a1")).Tokens[0].Text);
 
     [Fact]
     public void A_null_source_lexes_as_empty() => Assert.Equal(TokenKind.End, Assert.Single(Lexer.Tokenize(null!).Tokens).Kind);

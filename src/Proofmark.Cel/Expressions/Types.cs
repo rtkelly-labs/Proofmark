@@ -15,7 +15,6 @@ internal static class Types
             && left.Arguments.Zip(right.Arguments, Compatible).All(static fits => fits);
     }
 
-    /// <summary>The type both fit: the more specific where one is <c>dyn</c>, otherwise <c>dyn</c> when they differ.</summary>
     /// <summary>
     /// The one type for a literal's elements: <c>[1, 2] ──▶ list(int)</c>, <c>[1, 'a', 2] ──▶ list(dyn)</c>. Unlike
     /// a fold over <see cref="Join"/>, a conflict stays <c>dyn</c> rather than taking the next element's type.
@@ -37,6 +36,7 @@ internal static class Types
         return joined;
     }
 
+    /// <summary>The type both fit: the more specific where one is <c>dyn</c>, otherwise <c>dyn</c> when they differ.</summary>
     public static ExprType Join(ExprType left, ExprType right)
     {
         if (left.Kind == TypeKind.Error || right.Kind == TypeKind.Error)

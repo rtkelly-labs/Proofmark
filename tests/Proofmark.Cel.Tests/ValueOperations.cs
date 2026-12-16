@@ -60,6 +60,10 @@ public sealed class ValueOperations
     [InlineData("-(1 / 0)", "error(PM0302 1 / 0 divides by zero)")]
     [InlineData("(1 / 0) + 1", "error(PM0302 1 / 0 divides by zero)")]
     [InlineData("1 + (1 / 0)", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("(1 / 0) - 1", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("(1 / 0) * 1", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("(1 / 0) / 1", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("(1 / 0) % 1", "error(PM0302 1 / 0 divides by zero)")]
     public void Arithmetic(string expression, string value) => Assert.Equal(value, Scenario.Runs(expression).ToString());
 
     [Theory]
@@ -111,6 +115,10 @@ public sealed class ValueOperations
     [InlineData("1 > -1e20", "true")]
     [InlineData("18446744073709551615u < 18446744073709551616.0", "true")]
     [InlineData("1 < 0.0 / 0.0", "false")]
+    [InlineData("0.0 / 0.0 < 1", "false")]
+    [InlineData("0.0 / 0.0 == 1u", "false")]
+    [InlineData("2.0 == 2u", "true")]
+    [InlineData("1.5 > 1u", "true")]
     [InlineData("0.0 / 0.0 >= 1.0", "false")]
     [InlineData("1u <= 0.0 / 0.0", "false")]
     [InlineData("'a' < 'b'", "true")]
@@ -157,6 +165,7 @@ public sealed class ValueOperations
     [InlineData("[1][1e19]", "error(PM0315 a list index must be a whole number, but it was 1e+19)")]
     [InlineData("[1]['a']", "error(PM0315 a list index must be a whole number, but it was \"a\")")]
     [InlineData("{'a': 1}['a']", "1")]
+    [InlineData("{'a': 1, 'b': [2u, b'c']}", "{\"a\": 1, \"b\": [2u, b\"c\"]}")]
     [InlineData("{1: 'a'}[1u]", "\"a\"")]
     [InlineData("{1u: 'a'}[1.0]", "\"a\"")]
     [InlineData("{9007199254740992: 'a'}[9007199254740992.0]", "\"a\"")]
@@ -340,6 +349,23 @@ public sealed class ValueOperations
         Assert.Equal(ValueKind.Error, Value.Error("a", "b").Kind);
         Assert.Equal("PM0302", Value.Error("PM0302", "m").Code);
         Assert.Equal("m", Value.Error("PM0302", "m").Message);
+    }
+
+    [Theory]
+    [InlineData(ValueKind.Null, "null", null)]
+    [InlineData(ValueKind.Bool, "a bool", "bool")]
+    [InlineData(ValueKind.Int, "an int", "int")]
+    [InlineData(ValueKind.Uint, "a uint", "uint")]
+    [InlineData(ValueKind.Double, "a double", "double")]
+    [InlineData(ValueKind.String, "a string", "string")]
+    [InlineData(ValueKind.Bytes, "bytes", "bytes")]
+    [InlineData(ValueKind.List, "a list", null)]
+    [InlineData(ValueKind.Map, "a map", null)]
+    [InlineData(ValueKind.Error, "an error", null)]
+    public void Messages_name_every_kind(ValueKind kind, string described, string? conversion)
+    {
+        Assert.Equal(described, Wording.Describe(kind));
+        Assert.Equal(conversion, Wording.Conversion(kind));
     }
 
     [Fact]

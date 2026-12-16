@@ -31,7 +31,7 @@ public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnly
     /// <summary>The overload in CEL's notation.</summary>
     /// <returns><c>string.contains(string) -> bool</c>, or <c>size(list(A)) -> int</c>.</returns>
     public override string ToString()
-        => $"{(Receiver is null ? string.Empty : Receiver + ".")}{Name}({string.Join(", ", Parameters)}) -> {Result}";
+        => $"{(Receiver is null ? string.Empty : Receiver.ToString() + ".")}{Name}({string.Join(", ", Parameters)}) -> {Result}";
 }
 
 /// <summary>A declared shape: variables and functions given in code. Each <c>With</c> gives a new shape.</summary>

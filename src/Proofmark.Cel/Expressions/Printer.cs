@@ -86,8 +86,8 @@ public static class Printer
                 text.Append(l.Parameters.Count == 1 ? l.Parameters[0] : $"({string.Join(", ", l.Parameters)})").Append(" => ");
                 Write(text, l.Body, Lowest);
                 break;
-            case CallExpr c:
-                WriteCall(text, c);
+            default:
+                WriteCall(text, (CallExpr)expression);
                 break;
         }
     }
