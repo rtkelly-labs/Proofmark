@@ -1,0 +1,125 @@
+using Proofmark.Expressions;
+using Proofmark.Scenarios.Tests.Model;
+using Xunit;
+
+namespace Proofmark.Scenarios.Tests.Claims;
+
+/// <summary>
+/// A claim line splits on the top-level <c>──</c> and <c>──▶</c>; after the outcome, four or more spaces start a note
+/// or a given, and <c>given</c> can repeat.
+/// </summary>
+public sealed class ClaimLines
+{
+    [Theory]
+    [InlineData("Some(2) ── Map(x => x + 1) ──▶ Some(3)", "when Some(2) ── Map(x => x + 1)  then Some(3)")]
+    [InlineData("Parse(\"1\") ──▶ Ok(1)", "when Parse(\"1\")  then Ok(1)")]
+    [InlineData("── Parse(\"1\") ──▶ Ok(1)", "when Parse(\"1\")  then Ok(1)")]
+    [InlineData("cart, card ── _orders.Place(cart, card) ──▶ Err(402)", "when cart, card ── _orders.Place(cart, card)  then Err(402)")]
+    [InlineData("[a, b], {'k': c} ── f() ──▶ 1", "when [a, b], {\"k\": c} ── f()  then 1")]
+    [InlineData("[]                  ── Reduce() ──▶ throws ArgumentException", "when [] ── Reduce()  then throws ArgumentException")]
+    [InlineData("Some(1) ── Switch(f, g) ──▶ f(1) runs    (g not called)", "when Some(1) ── Switch(f, g)  then f(1) runs  notes g not called")]
+    [InlineData("f(\"a ── b ──▶ c\") ──▶ 1", "when f(\"a ── b ──▶ c\")  then 1")]
+    [InlineData("f(x ── y) ──▶ 1", "when ?f(x ── y)  then 1")]
+    public void A_claim_splits_on_its_top_level_arrows(string line, string shape) => Assert.Equal(shape, ShapeOf(line));
+
+    [Theory]
+    [InlineData("a ── f(a) ──▶ Ok(1)    given g(a) == 1", "given g(a) == 1  when a ── f(a)  then Ok(1)")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    given g(a) == 1    given h() == 2", "given g(a) == 1 & h() == 2  when a ── f(a)  then Ok(1)")]
+    [InlineData("a ── f(a) ──▶ Conflict    given create(a) ──▶ Created", "given create(a) ──▶ Created  when a ── f(a)  then Conflict")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    every failure kept", "when a ── f(a)  then Ok(1)  notes 'every failure kept'")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    (no step called)", "when a ── f(a)  then Ok(1)  notes '(no step called)'")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    (bindFunc not called)    (g not called)", "when a ── f(a)  then Ok(1)  notes bindFunc not called & g not called")]
+    [InlineData("a ── f(a) ──▶ Ok (1, 2)   x", "when a ── f(a)  then ?Ok (1, 2)   x")]
+    [InlineData("a ── f(a) ──▶ g(1,    2)", "when a ── f(a)  then g(1, 2)")]
+    public void Four_spaces_after_the_outcome_start_a_given_or_a_note(string line, string shape) =>
+        Assert.Equal(shape, ShapeOf(line));
+
+    [Fact]
+    public void Each_part_knows_where_it_is()
+    {
+        var claim = Claim("cart ── Place(cart) ──▶ Ok    given f() == 1    (g not called)", new Position(7, 9));
+
+        Assert.Equal(
+            ["7:9 cart 0-4", "7:17 Place(cart) 8-19", "7:33 Ok 24-26", "7:45 f() == 1 36-44"],
+            new[] { claim.When.Inputs[0], claim.When.Operation, claim.Then[0].Text, claim.Given[0].Text }
+                .Select(text => $"{text.Position} {text.Text} {text.Span.Start}-{text.Span.End}"));
+        Assert.Equal("7:9", claim.Location.ToString());
+    }
+
+    [Theory]
+    [InlineData("(f = g(1) + 1)", "f", "g(1) + 1")]
+    [InlineData("  ( declined  =  pay() == Err(Declined) )", "declined", "pay() == Err(Declined)")]
+    public void A_definition_names_an_expression(string line, string name, string value)
+    {
+        var definition = Assert.IsType<ClaimDefinition>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
+
+        Assert.Equal((name, value), (definition.Name.Text, definition.Value.Expression!.ToString()));
+        Assert.Equal(definition.Name.Position, definition.Location);
+    }
+
+    [Theory]
+    [InlineData("(plusFunc runs only when both have a value)")]
+    [InlineData("(f == 1)")]
+    [InlineData("(f = 1")]
+    [InlineData("(f)")]
+    [InlineData("every failure kept")]
+    [InlineData("f(x ── y)")]
+    public void A_line_without_an_outcome_arrow_is_prose(string line)
+    {
+        var prose = Assert.IsType<ClaimProse>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
+
+        Assert.Equal((line.Trim(), prose.Text.Position), (prose.Text.Text, prose.Location));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void A_blank_line_is_nothing(string line)
+    {
+        var result = ClaimParser.ParseLine(line, new Position(1, 1));
+
+        Assert.Equal((null, 0), (result.Line, result.Diagnostics.Count));
+    }
+
+    [Fact]
+    public void A_block_resolves_given_names_against_its_definitions()
+    {
+        const string Block = "(declined = pay() == Err(Declined))\n\nevery claim below is about paying\n" +
+            "a ── f(a) ──▶ Err(402)    given declined\nb ── f(b) ──▶ Ok    given other";
+
+        var result = ClaimParser.ParseBlock(Block, new Position(10, 5));
+
+        Assert.Empty(result.Diagnostics);
+        Assert.Equal(
+            ["given declined=pay() == Err(Declined)  when a ── f(a)  then Err(402)", "given other  when b ── f(b)  then Ok"],
+            result.Claims.Select(Meaning.Of));
+        Assert.Equal(["10:6", "12:1", "13:1", "14:1"], result.Lines.Select(line => line.Location.ToString()));
+        Assert.Equal(new Span(71, 72), result.Claims[0].When.Inputs[0].Span);
+    }
+
+    [Fact]
+    public void Resolving_needs_a_claim() =>
+        Assert.Throws<ArgumentNullException>(() => ClaimParser.Resolve(null!, []));
+
+    [Fact]
+    public void Resolving_without_definitions_changes_nothing()
+    {
+        var claim = Claim("a ── f(a) ──▶ 1    given x", new Position(1, 1));
+
+        Assert.Equal(claim, ClaimParser.Resolve(claim, null!));
+    }
+
+    [Fact]
+    public void Text_is_required()
+    {
+        Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseLine(null!, new Position(1, 1)));
+        Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseBlock(null!, new Position(1, 1)));
+    }
+
+    private static string ShapeOf(string line) => Meaning.Of(Claim(line, new Position(1, 1)));
+
+    private static Claim Claim(string line, Position start)
+    {
+        return Assert.IsType<Claim>(ClaimParser.ParseLine(line, start).Line);
+    }
+}
