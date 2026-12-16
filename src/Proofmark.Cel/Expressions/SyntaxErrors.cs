@@ -43,7 +43,7 @@ internal static class SyntaxErrors
     }
 
     public static Diagnostic String(Source source, Span span, string quote)
-        => new(UnclosedString, $"the string starting at {source.Locate(span.Start)} is never closed; expected {quote}", source, span);
+        => new(UnclosedString, source, span, span, at => $"the string starting at {at} is never closed; expected {quote}");
 
     public static Diagnostic Value(Source source, Token after, Token found)
         => new(MissingValue, $"expected a value after '{after.Text}', but {Found(found)}", source, found.Span);
@@ -52,10 +52,13 @@ internal static class SyntaxErrors
         => new(MissingValue, $"expected a value, but {Found(found)}", source, found.Span);
 
     public static Diagnostic Never(Source source, Token open, string close)
-        => new(Unclosed, $"'{open.Text}' at {source.Locate(open.Span.Start)} is never closed; expected '{close}'", source, open.Span);
+        => new(Unclosed, source, open.Span, open.Span, at => $"'{open.Text}' at {at} is never closed; expected '{close}'");
 
     public static Diagnostic Want(Source source, string what, Token found)
         => new(Expected, $"expected {what}, but {Found(found)}", source, found.Span);
+
+    public static Diagnostic Colon(Source source, Token question, Token found)
+        => new(Expected, source, found.Span, question.Span, at => $"expected ':' after the '?' at {at}, but {Found(found)}");
 
     public static Diagnostic IntTooLarge(Source source, Token token, string kind, string largest)
         => new(IntRange, $"{Quoting.Bounded(token.Text)} is out of the {kind} range; the largest {kind} is {largest}", source, token.Span);

@@ -108,7 +108,7 @@ public static class Parser
             var whenTrue = Binary(0);
             if (Current.Kind != TokenKind.Colon)
             {
-                throw Unexpected($"':' after the '?' at {source.Locate(question.Span.Start)}");
+                throw Unexpected(SyntaxErrors.Colon(source, question, Current));
             }
 
             Take();
@@ -552,7 +552,10 @@ public static class Parser
         }
 
         /// <summary>Something else was needed here.</summary>
-        private Refusal Unexpected(string what)
+        private Refusal Unexpected(string what) => Unexpected(SyntaxErrors.Want(source, what, Current));
+
+        /// <summary>Something else was needed here: <paramref name="wanted"/> says what, unless the token has its own fault.</summary>
+        private Refusal Unexpected(Diagnostic wanted)
         {
             var token = Current;
             return token.Kind switch
@@ -560,7 +563,7 @@ public static class Parser
                 TokenKind.Unknown => Refused(SyntaxErrors.Character(source, token)),
                 TokenKind.Assign => Refused(SyntaxErrors.Assign(source, token)),
                 TokenKind.Identifier when ReservedWords.Contains(token.Text) => Refused(SyntaxErrors.ReservedWord(source, token)),
-                _ => Refused(SyntaxErrors.Want(source, what, token)),
+                _ => Refused(wanted),
             };
         }
     }

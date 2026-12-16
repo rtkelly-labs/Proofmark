@@ -441,3 +441,5 @@ Proofmark.Expressions.CallExpr.Names.get -> System.Collections.Generic.IReadOnly
 Proofmark.Expressions.FunctionOverload.ParameterNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Proofmark.Expressions.FunctionOverload.ParameterNames.init -> void
 static Proofmark.Expressions.Parser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+Proofmark.Expressions.Diagnostic.Related.get -> Proofmark.Expressions.Position?
+Proofmark.Expressions.Diagnostic.MessageWith(System.Func<Proofmark.Expressions.Position, string!>! place) -> string!
