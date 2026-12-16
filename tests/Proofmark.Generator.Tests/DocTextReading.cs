@@ -39,6 +39,13 @@ public sealed class DocTextReading
         Assert.All(blocks, b => Assert.Null(b.Lang));
     }
 
+    [Theory]
+    [InlineData("<code xlang=\"a\" lang=\"b\">x</code>", "b")]
+    [InlineData("<code xlang=\"a\">x</code>", null)]
+    [InlineData("<code\tlang='b' xlang='a'>x</code>", "b")]
+    public void The_lang_attribute_is_matched_by_its_whole_name(string text, string? lang) =>
+        Assert.Equal(lang, Assert.Single(DocText.CodeBlocks(DocText.ContentLines("/// " + text))).Lang);
+
     [Fact]
     public void An_unclosed_block_is_dropped() =>
         Assert.Empty(DocText.CodeBlocks(DocText.ContentLines("/// <code>\n/// a ──▶ b\n")));
