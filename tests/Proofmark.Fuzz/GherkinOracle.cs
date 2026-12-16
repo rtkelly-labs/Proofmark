@@ -37,11 +37,15 @@ internal static class GherkinOracle
             return;
         }
 
-        var meanings = scenarios.Claims.Select(Meaning.Of).ToList();
+        var meanings = scenarios.Claims.Select(Shape).ToList();
         var back = ScenarioParser.Parse(feature);
         var detail = $"feature:\n{feature}\n{string.Join("\n", back.Diagnostics.Select(static d => d.Render()))}";
         OracleException.Require(back.Diagnostics.Count == 0, "a printed feature parses cleanly", text, detail);
-        OracleException.Require(back.Claims.Select(Meaning.Of).SequenceEqual(meanings, StringComparer.Ordinal), "feature to claims to feature keeps every meaning", text, $"{detail}\nbefore: {string.Join("\n        ", meanings)}\nafter:  {string.Join("\n        ", back.Claims.Select(Meaning.Of))}");
+        OracleException.Require(back.Claims.Select(Shape).SequenceEqual(meanings, StringComparer.Ordinal), "feature to claims to feature keeps every meaning and example", text, $"{detail}\nbefore: {string.Join("\n        ", meanings)}\nafter:  {string.Join("\n        ", back.Claims.Select(Shape))}");
         OracleException.Require(ClaimPrinter.TryPrintFeature("Fuzz", back.Claims, out var again) && string.Equals(again, feature, StringComparison.Ordinal), "printing a feature is stable", text, detail);
     }
+
+    /// <summary>A claim's meaning and its examples' names, columns and cells (the printer writes no Examples tags).</summary>
+    private static string Shape(Claim claim) => Meaning.Of(claim) + string.Concat(claim.Examples.Select(static e =>
+        $"  examples {e.Name} | {string.Join(" | ", e.Columns)} | {string.Join(" / ", e.Rows.Select(static r => string.Join(" | ", r.Select(static c => c.Text))))}"));
 }
