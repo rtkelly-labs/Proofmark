@@ -76,7 +76,7 @@ public static class Lexer
         private Token Next()
         {
             var c = _text[_at];
-            if (char.IsDigit(c) || (c == '.' && char.IsDigit(Peek(1))))
+            if (IsDigit(c) || (c == '.' && IsDigit(Peek(1))))
             {
                 return Number();
             }
@@ -97,7 +97,7 @@ public static class Lexer
         private Token Word()
         {
             var start = _at;
-            while (_at < _text.Length && (_text[_at] == '_' || IsLetter(_text[_at]) || char.IsDigit(_text[_at])))
+            while (_at < _text.Length && (_text[_at] == '_' || IsLetter(_text[_at]) || IsDigit(_text[_at])))
             {
                 _at++;
             }
@@ -174,14 +174,14 @@ public static class Lexer
 
             Digits();
             var isDouble = false;
-            if (Peek(0) == '.' && char.IsDigit(Peek(1)))
+            if (Peek(0) == '.' && IsDigit(Peek(1)))
             {
                 _at++;
                 Digits();
                 isDouble = true;
             }
 
-            if (Peek(0) is 'e' or 'E' && (char.IsDigit(Peek(1)) || (Peek(1) is '+' or '-' && char.IsDigit(Peek(2)))))
+            if (Peek(0) is 'e' or 'E' && (IsDigit(Peek(1)) || (Peek(1) is '+' or '-' && IsDigit(Peek(2)))))
             {
                 _at += 2;
                 Digits();
@@ -195,8 +195,10 @@ public static class Lexer
 
             var text = _text.Substring(start, _at - start);
             var token = new Token(TokenKind.DoubleLiteral, new Span(start, _at), text, null);
-            var number = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
-            if (double.IsInfinity(number))
+            // The text is ASCII digits, '.', 'e' and a sign, so it always reads; a runtime that refuses an overflowing
+            // double (rather than giving infinity) is out of range too. '|' evaluates both: no branch is left untaken.
+            var read = double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number);
+            if (!read | double.IsInfinity(number))
             {
                 Diagnostics.Add(SyntaxErrors.DoubleTooLarge(source, token));
                 return token;
@@ -232,7 +234,7 @@ public static class Lexer
 
         private void Digits()
         {
-            while (char.IsDigit(Peek(0)))
+            while (IsDigit(Peek(0)))
             {
                 _at++;
             }
@@ -352,6 +354,9 @@ public static class Lexer
         }
 
         private static bool IsScalar(int codePoint) => codePoint is (>= 0 and < 0xD800) or (> 0xDFFF and <= 0x10FFFF);
+
+        /// <summary>An ASCII digit: other Unicode digits (<c>\u0661</c>, <c>\uFF11</c>) start no number or name.</summary>
+        private static bool IsDigit(char c) => c is >= '0' and <= '9';
 
         private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
 
