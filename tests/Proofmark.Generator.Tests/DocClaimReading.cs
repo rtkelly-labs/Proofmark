@@ -124,6 +124,23 @@ public sealed class DocClaimReading
     }
 
     [Fact]
+    public void A_gherkin_block_in_single_quotes_passes_the_filter_without_an_arrow()
+    {
+        var member = Assert.Single(Driver.Members("""
+            public class Shop
+            {
+                /// <code lang='gherkin'>
+                /// Then response.ok
+                /// </code>
+                public void Pay() { }
+            }
+            """));
+
+        var block = Assert.Single(member.Blocks);
+        Assert.Equal(("gherkin", "Then response.ok"), (block.Lang, Assert.Single(block.Lines).Text));
+    }
+
+    [Fact]
     public void Blocks_open_and_close_anywhere_on_a_line()
     {
         var blocks = Assert.Single(Driver.Members("""
