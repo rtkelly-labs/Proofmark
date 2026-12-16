@@ -1,6 +1,6 @@
-using Proofmark.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Proofmark.Expressions;
 using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Scenarios.Tests.Gherkin;
@@ -46,7 +46,7 @@ internal static class CucumberData
     public static IReadOnlyList<string> CucumberMessages(GherkinParseResult result, string text)
     {
         // Cucumber puts an early end on the line after the last.
-        var lines = text.Split('\n').Length - (text.EndsWith('\n', StringComparison.Ordinal) ? 1 : 0);
+        var lines = text.Split('\n').Length - (text.Length > 0 && text[^1] == '\n' ? 1 : 0);
         var details = new Queue<GherkinErrorDetail>(result.Details);
         return [.. result.Diagnostics.Select(error => error.Code switch
         {
