@@ -56,7 +56,7 @@ internal static class WiringAnalysis
         var spot = SourceSpot.Of(wiring);
         var isPartial = wiring.DeclaringSyntaxReferences
             .Select(reference => reference.GetSyntax())
-            .OfType<ClassDeclarationSyntax>()
+            .OfType<TypeDeclarationSyntax>()
             .Any(declaration => declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
         if (!isPartial)
         {
@@ -109,7 +109,7 @@ internal static class WiringAnalysis
 
             parameters.Add(new(
                 WiringText.ScenarioName(parameter.Name),
-                WiringText.Code(parameter.Type),
+                WiringText.Service(parameter.Type),
                 WiringText.Display(parameter.Type)));
         }
 
@@ -117,7 +117,7 @@ internal static class WiringAnalysis
             ? new WiringMethod(
                 method.Name,
                 WiringText.ScenarioName(method.Name),
-                WiringText.Code(method.ReturnType),
+                WiringText.Service(method.ReturnType),
                 service,
                 method.IsStatic,
                 EquatableArray.From(parameters),

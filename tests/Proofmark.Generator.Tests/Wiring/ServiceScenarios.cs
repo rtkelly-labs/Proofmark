@@ -30,7 +30,17 @@ public sealed class ServiceScenarios
         {
             public async Task<string> Place(string item, string card)
             {
-                if (inventory.Stock(item) == 0)
+                int stock;
+                try
+                {
+                    stock = inventory.Stock(item);
+                }
+                catch (System.Exception) when (item == "careless")
+                {
+                    stock = 0;
+                }
+
+                if (stock == 0)
                 {
                     return "out of stock";
                 }
@@ -56,7 +66,6 @@ public sealed class ServiceScenarios
             """
             var placed = await _orders.Place("tea", "card");
             _payments.Calls.NotCalled("Charge");
-            return placed;
             """,
             ("_inventory", "Stock", "0", ["\"tea\""]));
 
@@ -69,7 +78,7 @@ public sealed class ServiceScenarios
         // cart, card ── _orders.Place("tea", "card") ──▶ "payment required"
         //   given _inventory.Stock("tea") == 3 and _payments.Charge("card", 120) == "declined"
         var outcome = await Run(
-            """return await _orders.Place("tea", "card");""",
+            """var placed = await _orders.Place("tea", "card");""",
             ("_inventory", "Stock", "3", ["\"tea\""]),
             ("_payments", "Charge", "\"declined\"", ["\"card\"", "120m"]));
 
@@ -80,10 +89,21 @@ public sealed class ServiceScenarios
     public async Task A_call_no_Given_covers_fails_the_scenario()
     {
         var failure = await Assert.ThrowsAsync<FakeCallException>(() => Run(
-            """return await _orders.Place("mug", "card");""",
+            """var placed = await _orders.Place("mug", "card");""",
             ("_inventory", "Stock", "3", ["\"tea\""])));
 
         Assert.Equal("PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")", failure.Message);
+    }
+
+    [Fact]
+    public async Task An_uncovered_call_the_service_swallows_still_fails_the_scenario()
+    {
+        // Orders catches the fake's failure for "careless" and carries on; the scenario's last check still fails.
+        var failure = await Assert.ThrowsAsync<FakeCallException>(() => Run(
+            """var placed = await _orders.Place("careless", "card");""",
+            ("_inventory", "Stock", "3", ["\"tea\""])));
+
+        Assert.Equal("PM0801 _inventory.Stock(\"careless\") has no Given; the conditions cover Stock(\"tea\")", failure.Message);
     }
 
     [Fact]
@@ -93,7 +113,6 @@ public sealed class ServiceScenarios
             """
             var placed = await _orders.Place("tea", "card");
             _payments.Calls.NotCalled("Charge");
-            return placed;
             """,
             ("_inventory", "Stock", "3", ["\"tea\""]),
             ("_payments", "Charge", "\"ok\"", ["\"card\"", "120m"])));
@@ -149,6 +168,8 @@ public sealed class ServiceScenarios
                 {
             {{plan.Emit(wiring, name => FakeClass(name))}}
             {{body}}
+            {{plan.EmitVerify()}}
+            return placed;
                 }
             }
             """;
