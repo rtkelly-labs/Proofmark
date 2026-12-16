@@ -36,6 +36,11 @@ public sealed class GherkinErrors
         "PM0610 'stray' can't come here; expected the end of the text, a table row, a step, tags, 'Examples:', " +
         "'Scenario:', 'Rule:', a comment or a blank line")]
     [InlineData(
+        "Feature: Pay\n  Scenario: ok\n    Given x\n      \"\"\"\n      b\n      \"\"\"\n      | a |\n      \"\"\"",
+        "8:7",
+        "PM0610 '\"\"\"' can't come here; expected the end of the text, a table row, a step, tags, 'Examples:', " +
+        "'Scenario:', 'Rule:', a comment or a blank line")]
+    [InlineData(
         "Feature: Pay\n  Scenario Outline: ok\n    Given <x>\n  Examples:\n    | x |\n  stray",
         "6:3",
         "PM0610 'stray' can't come here; expected the end of the text, a table row, tags, 'Examples:', 'Scenario:', " +
@@ -109,6 +114,25 @@ public sealed class GherkinErrors
             "PM0614",
             "1:1",
             "PM0614 'fr' is not a supported language; Proofmark reads English Gherkin only");
+
+    [Theory]
+    [InlineData("an")]
+    [InlineData("An")]
+    public void A_language_may_start_with_the_first_letter(string language) =>
+        AssertError(
+            $"# language: {language}\nFeature: Pay",
+            "PM0614",
+            "1:1",
+            $"PM0614 '{language}' is not a supported language; Proofmark reads English Gherkin only");
+
+    [Fact]
+    public void A_language_line_starts_with_a_hash() =>
+        AssertError(
+            "language: fr\nFeature: Pay",
+            "PM0610",
+            "1:1",
+            "PM0610 'language: fr' can't come here; expected the end of the text, a '# language:' line, tags, " +
+            "'Feature:', a comment or a blank line");
 
     [Fact]
     public void A_cancelled_read_stops() =>

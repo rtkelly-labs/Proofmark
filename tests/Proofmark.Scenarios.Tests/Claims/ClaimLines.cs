@@ -45,6 +45,10 @@ public sealed class ClaimLines
     [InlineData("a ── f(a) ──▶ 1    given (big = Limit() == 100)", "given big=Limit() == 100  when a ── f(a)  then 1")]
     [InlineData("a ── f(a) ──▶ 1    given ( big =  Limit() )", "given big=Limit()  when a ── f(a)  then 1")]
     [InlineData("a ── f(a) ──▶ 1    given (a) == (b)", "given a == b  when a ── f(a)  then 1")]
+    [InlineData("a ── f(a) ──▶     Ok(1)", "when a ── f(a)  then Ok(1)")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    (", "when a ── f(a)  then Ok(1)  notes '('")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    go x runs)", "when a ── f(a)  then Ok(1)  notes 'go x runs)'")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    xawait y)", "when a ── f(a)  then Ok(1)  notes 'xawait y)'")]
     public void Four_spaces_after_the_outcome_start_a_given_or_a_note(string line, string shape) =>
         Assert.Equal(shape, ShapeOf(line));
 
@@ -58,9 +62,11 @@ public sealed class ClaimLines
             new[] { claim.When.Inputs[0].Value, claim.When.Operation, claim.Then[0].Text, claim.Given[0].Text }
                 .Select(text => $"{text.Position} {text.Text} {text.Span.Start}-{text.Span.End}"));
         Assert.Equal("7:9", claim.Location.ToString());
+        Assert.Equal("2:5", Claim("  f() ──▶ 1", new Position(2, 3)).Location.ToString());
     }
 
     [Theory]
+    [InlineData("(f = g)", "f", "g")]
     [InlineData("(f = g(1) + 1)", "f", "g(1) + 1")]
     [InlineData("  ( declined  =  pay() == Err(Declined) )", "declined", "pay() == Err(Declined)")]
     [InlineData("(f = x => x + 1)", "f", "x => x + 1")]
