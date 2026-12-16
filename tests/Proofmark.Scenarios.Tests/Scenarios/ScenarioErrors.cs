@@ -118,12 +118,32 @@ public sealed class ScenarioErrors
         "Scenario Outline: s\n    When f(<a>, a)\n    Then x.a\n    Examples:\n      | a |\n      | 1 |",
         "3:17",
         "PM0631 'a' names an Examples column; write <a> for the column, or rename the column")]
+    [InlineData(
+        "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + |",
+        "7:17",
+        "PM0103 expected a value after '+', but the expression ended")]
+    [InlineData(
+        "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | 1 +\\n2 + |",
+        "7:17",
+        "PM0103 expected a value after '+', but the expression ended")]
     public void A_refused_feature_says_why_and_where(string body, string at, string message)
     {
         var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n");
 
         var error = Assert.Single(result.Diagnostics);
         Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+    }
+
+    [Fact]
+    public void An_error_in_an_escaped_cell_points_into_the_raw_row()
+    {
+        var text = "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + |\n";
+
+        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+
+        Assert.Equal(
+            "error PM0103 at 7:17\n      | \"x\\|y\" + |\n                ^ expected a value after '+', but the expression ended",
+            error.Render());
     }
 
     [Fact]

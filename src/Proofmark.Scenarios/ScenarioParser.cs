@@ -349,7 +349,7 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
                         "PM0630",
                         $"'{Strings.Quote(cell.Value)}' is not a name; an Examples column is a name, e.g. answer",
                         cell.Location,
-                        Math.Max(cell.Value.Length, 1));
+                        Math.Max(RawLength(cell), 1));
                 }
 
                 columns.Add(cell.Value);
@@ -367,11 +367,36 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
         return new Outline(examples);
     }
 
+    /// <summary>
+    /// The cell's value read as an expression. The value is unescaped, so its span and every diagnostic are mapped back
+    /// to the raw row: <c>\|</c> is two characters there, and <c>\n</c> stays on the row's line.
+    /// </summary>
     private ClaimText Cell(TableCell cell)
     {
+        var line = _lines[cell.Location.Line - 1].TrimEnd('\r');
+        var column = cell.Location.Column - 1;
+        var map = GherkinLine.CellMap(line, column, cell.Value.Length);
         var from = Offset(cell.Location);
-        var located = new ClaimText(cell.Value, new Span(from, from + cell.Value.Length), cell.Location, null);
-        return ExpressionReader.Read(located, diagnostics, cell.Value);
+        var located = new ClaimText(cell.Value, new Span(from, from + map[cell.Value.Length]), cell.Location, null);
+        List<Diagnostic> found = [];
+        var read = ExpressionReader.Read(located, found, cell.Value);
+        var source = new Source(line, cell.Location.Line, 1);
+        foreach (var diagnostic in found)
+        {
+            var span = diagnostic.Span;
+            var start = column + map[Math.Min(span.Start, cell.Value.Length)];
+            var end = column + map[Math.Min(span.End, cell.Value.Length)];
+            diagnostics.Add(new Diagnostic(diagnostic.Code, diagnostic.Message, source, new Span(start, end)));
+        }
+
+        return read;
+    }
+
+    /// <summary>How many characters of its raw row a cell's value takes, escapes included.</summary>
+    private int RawLength(TableCell cell)
+    {
+        var line = _lines[cell.Location.Line - 1];
+        return GherkinLine.CellMap(line, cell.Location.Column - 1, cell.Value.Length)[cell.Value.Length];
     }
 
     private int Offset(Position position) => _lineStarts[position.Line - 1] + position.Column - 1;

@@ -193,6 +193,33 @@ internal sealed class GherkinLine
         return EquatableList.Of(cells);
     }
 
+    /// <summary>
+    /// Where each character of a cell's unescaped value came from in its raw line, the escapes <see cref="Cells"/>
+    /// reads taken back out: for <c>x\|y</c>, the value <c>x|y</c> maps to 0, 1, 3, and its end to 4.
+    /// </summary>
+    /// <param name="text">The raw line.</param>
+    /// <param name="start">Where the cell's value starts in <paramref name="text"/>; a pipe always follows it.</param>
+    /// <param name="length">The length of the unescaped value.</param>
+    /// <returns>For each index into the value and for its end, the offset from <paramref name="start"/>.</returns>
+    public static int[] CellMap(string text, int start, int length)
+    {
+        var map = new int[length + 1];
+        var i = start;
+        for (var k = 0; k < length; k++)
+        {
+            map[k] = i - start;
+            if (text[i] == '\\' && text[i + 1] is 'n' or '|' or '\\')
+            {
+                i++;
+            }
+
+            i++;
+        }
+
+        map[length] = i - start;
+        return map;
+    }
+
     private static bool ContainsWhiteSpace(string value)
     {
         foreach (var c in value)
