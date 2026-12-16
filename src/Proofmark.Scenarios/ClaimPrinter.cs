@@ -1,4 +1,5 @@
 using System.Text;
+using Proofmark.Expressions;
 
 namespace Proofmark.Scenarios;
 
@@ -31,7 +32,7 @@ public static class ClaimPrinter
         ArgumentNullException.ThrowIfNull(claim);
         line = string.Empty;
         if (claim.Then.Count != 1 || claim.Examples.Count > 0 || !claim.Notes.All(LineSafe) ||
-            Pieces(claim).Any(piece => Strings.Contains(piece, Gap)))
+            Pieces(claim).Any(HasGap))
         {
             return false;
         }
@@ -73,7 +74,7 @@ public static class ClaimPrinter
             text.Append("    ").Append(note.Text.Text).Append('\n');
         }
 
-        var keyword = "Given ";
+        var keyword = string.Empty;
         foreach (var given in claim.Given)
         {
             Step(text, ref keyword, "Given ", given.Text.Text);
@@ -167,6 +168,23 @@ public static class ClaimPrinter
             !(parenthesised && (text.EndsWith(" not called)", StringComparison.Ordinal) ||
                 text.EndsWith(" runs)", StringComparison.Ordinal) ||
                 text.StartsWith("(await ", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Whether four or more spaces separate two top-level tokens, where a claim line would split.</summary>
+    private static bool HasGap(string piece)
+    {
+        var tokens = Lexer.Tokenize(new Source(piece)).Tokens;
+        var depth = 0;
+        for (var i = 1; i < tokens.Count - 1; i++)
+        {
+            depth = ClaimLineReader.Nest(depth, tokens[i - 1].Kind);
+            if (depth == 0 && tokens[i].Span.Start - tokens[i - 1].Span.End >= Gap.Length)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static IEnumerable<string> Pieces(Claim claim) =>
