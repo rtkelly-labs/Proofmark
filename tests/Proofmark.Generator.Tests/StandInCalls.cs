@@ -58,11 +58,48 @@ public sealed class StandInCalls
     }
 
     [Fact]
+    public void Matching_compares_type_and_value_not_the_printed_text()
+    {
+        var call = new CallLog().Record("f", [1, new Shown(1)]);
+
+        Assert.Equal("f(1, shown)", call.ToString());
+        Assert.True(call.Matches([1, new Shown(1)]));
+        Assert.False(call.Matches([1L, new Shown(1)]));
+        Assert.False(call.Matches([1m, new Shown(1)]));
+        Assert.False(call.Matches([1, new Shown(2)]));
+        Assert.False(call.Matches(["1", new Shown(1)]));
+        Assert.False(call.Matches([null, new Shown(1)]));
+        Assert.False(new CallLog().Record("g", ["1", null]).Matches([1, null]));
+        Assert.False(new CallLog().Record("g", [null]).Matches(["null"]));
+    }
+
+    [Fact]
+    public void Matching_compares_sequences_maps_and_tuples_item_by_item()
+    {
+        var call = new CallLog().Record("f", [new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 3 })]);
+
+        Assert.True(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["b"] = 2, ["a"] = 1 }, (1, new List<int> { 3 })]));
+        Assert.False(call.Matches([new List<long> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 3 })]));
+        Assert.False(call.Matches([new List<int> { 1 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 3 })]));
+        Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["c"] = 2 }, (1, new List<int> { 3 })]));
+        Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 3 }, (1, new List<int> { 3 })]));
+        Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1 }, (1, new List<int> { 3 })]));
+        Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 4 })]));
+        Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 3 }, 5)]));
+    }
+
+    [Fact]
     public void Recording_needs_a_name_and_arguments()
     {
         var log = new CallLog();
 
         Assert.Throws<ArgumentNullException>(() => log.Record(null!, []));
         Assert.Throws<ArgumentNullException>(() => log.Record("f", null!));
+    }
+
+    /// <summary>A value whose text says nothing about it: two of them read the same and are still different.</summary>
+    private sealed record Shown(int Id)
+    {
+        public override string ToString() => "shown";
     }
 }
