@@ -102,6 +102,10 @@ public sealed class ParseErrors
         => Assert.Equal("error PM0101 at 1:1\n\n^ m", new Diagnostic("PM0101", "m", null!, new Span(0, 0)).Render());
 
     [Fact]
+    public void A_diagnostic_at_a_leading_line_break_renders_the_empty_first_line()
+        => Assert.Equal("error PM0101 at 1:1\n\n^ m", new Diagnostic("PM0101", "m", new Source("\nb"), new Span(0, 0)).Render());
+
+    [Fact]
     public void A_diagnostic_points_at_the_host_document()
     {
         var diagnostic = Parser.Parse(new Source("total >", 7, 11)).Diagnostics[0];

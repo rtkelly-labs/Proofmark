@@ -124,9 +124,9 @@ public static class Evaluator
                 // Stryker disable once Conditional : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                 accumulator = go ? Value(loop.Step) : accumulator;
                 _scope.RemoveRange(_scope.Count - 2, 2);
+                // Stryker disable once Block,Statement : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                 if (!go)
                 {
-                    // Stryker disable once Statement : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                     break;
                 }
             }
