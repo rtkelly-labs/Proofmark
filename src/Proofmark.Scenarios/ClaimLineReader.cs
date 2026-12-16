@@ -12,11 +12,87 @@ namespace Proofmark.Scenarios;
 /// <param name="offset">Where the line starts in the text the caller passed, for spans.</param>
 /// <param name="start">The host position of the line's first character.</param>
 /// <param name="diagnostics">Where refusals go.</param>
-internal sealed class ClaimLineReader(string text, int offset, Position start, List<Diagnostic> diagnostics)
+/// <param name="parsed">
+/// The text to lex and parse in place of <paramref name="text"/>, the same length: an outline step with its
+/// placeholders blanked, <c>&lt;card&gt;</c> ──▶ <c> card </c>. Located text still comes from <paramref name="text"/>.
+/// </param>
+internal sealed class ClaimLineReader(
+    string text,
+    int offset,
+    Position start,
+    List<Diagnostic> diagnostics,
+    string? parsed = null)
 {
     private const int NoteGap = 4;
 
-    private readonly IReadOnlyList<Token> _tokens = Lexer.Tokenize(new Source(text)).Tokens;
+    private const string NotCalled = " not called";
+
+    private readonly string _parsed = parsed ?? text;
+
+    private readonly IReadOnlyList<Token> _tokens = Lexer.Tokenize(new Source(parsed ?? text)).Tokens;
+
+    /// <summary>A When step: <c>inputs ── operation</c>, or the operation alone.</summary>
+    public ClaimWhen? ReadWhen()
+    {
+        var arrows = Arrows(0, _tokens.Count - 1);
+        if (arrows.Find(arrow => arrow.Outcome) is { } outcome)
+        {
+            Refuse(
+                "PM0626",
+                "a When has no outcome; move '──▶' and what follows into a Then step",
+                outcome.Start,
+                outcome.End);
+            return null;
+        }
+
+        if (arrows.Count > 1)
+        {
+            Refuse(
+                "PM0620",
+                $"a claim has one call under test, but this one has {arrows.Count} '──'; " +
+                "chain the calls in one operation, or move setup into a given",
+                arrows[1].Start,
+                arrows[1].End);
+            return null;
+        }
+
+        if (arrows.Count == 0)
+        {
+            return new ClaimWhen(EquatableList<ClaimInput>.Empty, Expression(0, text.Length));
+        }
+
+        if (IsBlank(arrows[0].End, text.Length))
+        {
+            Refuse(
+                "PM0621",
+                "the claim has no operation; write inputs ── operation ──▶ expected",
+                arrows[0].Start,
+                arrows[0].End);
+            return null;
+        }
+
+        return new ClaimWhen(EquatableList.Of(Inputs(arrows[0].Start)), Expression(arrows[0].End, text.Length));
+    }
+
+    /// <summary>A Given step: a condition, or a prior call <c>call ──▶ outcome</c>.</summary>
+    public IClaimGiven? ReadGiven()
+    {
+        List<IClaimGiven> given = [];
+        Given(0, (0, text.Length, 0), given);
+        return given.Count == 0 ? null : given[0];
+    }
+
+    /// <summary>A Then step: <c>expected</c>, <c>throws T</c> or <c>call runs</c>.</summary>
+    public IClaimOutcome ReadOutcome() => Outcome((0, text.Length, 0));
+
+    /// <summary>A note step after the Then: <c>x not called</c>, or <see langword="null"/> when it is an outcome.</summary>
+    public NotCalledNote? ReadNote()
+    {
+        var whole = Located(0, text.Length);
+        return whole.Text.Length > NotCalled.Length && whole.Text.EndsWith(NotCalled, StringComparison.Ordinal)
+            ? new NotCalledNote(whole, Expression(0, FirstNonBlank(0) + whole.Text.Length - NotCalled.Length))
+            : null;
+    }
 
     public IClaimLine? Read()
     {
@@ -38,7 +114,7 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
         {
             Refuse(
                 "PM0620",
-                $"a claim has one call under test, but this one has {calls.Count} '──' before '──▶'; " +
+                $"a claim has one call under test, but this one has {calls.Count} '──'; " +
                 "chain the calls in one operation, or move setup into a given",
                 calls[1].Start,
                 calls[1].End);
@@ -50,7 +126,7 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
         {
             Refuse(
                 "PM0621",
-                "the claim has no operation before '──▶'; write inputs ── operation ──▶ expected",
+                "the claim has no operation; write inputs ── operation ──▶ expected",
                 arrow.Start,
                 arrow.End);
             return null;
@@ -140,7 +216,17 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
         var first = _tokens[part.FirstToken];
         if (first is { Kind: TokenKind.Identifier, Text: "given" })
         {
-            Given(first, part, given);
+            if (IsBlank(first.Span.End, part.End))
+            {
+                Refuse(
+                    "PM0623",
+                    "'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)",
+                    first.Span.Start,
+                    first.Span.End);
+                return;
+            }
+
+            Given(first.Span.End, (part.Start, part.End, part.FirstToken + 1), given);
             return;
         }
 
@@ -148,6 +234,13 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
         var inner = whole.Text.Length > 1 && whole.Text[0] == '(' && whole.Text[whole.Text.Length - 1] == ')'
             ? whole.Text.Substring(1, whole.Text.Length - 2).Trim()
             : null;
+        if (inner is not null && inner.StartsWith("await ", StringComparison.Ordinal))
+        {
+            var awaited = FirstNonBlank(FirstNonBlank(part.Start) + 1);
+            _ = Expression(awaited, awaited + inner.Length);
+            return;
+        }
+
         if (inner is not null && inner.EndsWith(" runs", StringComparison.Ordinal))
         {
             Refuse(
@@ -158,45 +251,38 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
             return;
         }
 
-        const string NotCalled = " not called";
         if (inner is not null && inner.EndsWith(NotCalled, StringComparison.Ordinal))
         {
             var calleeStart = FirstNonBlank(FirstNonBlank(part.Start) + 1);
-            var callee = Expression(calleeStart, calleeStart + inner.Length - NotCalled.Length);
-            notes.Add(new NotCalledNote(whole, callee));
-            return;
+            var callee = Located(calleeStart, calleeStart + inner.Length - NotCalled.Length);
+            if (!IsProse(callee))
+            {
+                notes.Add(new NotCalledNote(whole, Read(callee)));
+                return;
+            }
         }
 
         notes.Add(new ProseNote(whole));
     }
 
-    private void Given(Token keyword, (int Start, int End, int FirstToken) part, List<IClaimGiven> given)
+    /// <summary>The Given from <paramref name="from"/>: tokens from <c>part.FirstToken</c> up to <c>part.End</c>.</summary>
+    private void Given(int from, (int Start, int End, int FirstToken) part, List<IClaimGiven> given)
     {
-        if (IsBlank(keyword.Span.End, part.End))
-        {
-            Refuse(
-                "PM0623",
-                "'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)",
-                keyword.Span.Start,
-                keyword.Span.End);
-            return;
-        }
-
         var last = part.FirstToken;
-        while (last + 1 < _tokens.Count - 1 && _tokens[last + 1].Span.Start < part.End)
+        while (_tokens[last].Span.Start < part.End)
         {
             last++;
         }
 
-        var whole = Located(keyword.Span.End, part.End);
-        var arrow = Arrows(part.FirstToken + 1, last + 1).Find(found => found.Outcome);
+        var whole = Located(from, part.End);
+        var arrow = Arrows(part.FirstToken, last).Find(found => found.Outcome);
         if (arrow is null)
         {
-            given.Add(new GivenCondition(ExpressionReader.Read(whole, diagnostics), null));
+            given.Add(new GivenCondition(Read(whole), null));
             return;
         }
 
-        if (IsBlank(keyword.Span.End, arrow.Start) || IsBlank(arrow.End, part.End))
+        if (IsBlank(from, arrow.Start) || IsBlank(arrow.End, part.End))
         {
             Refuse(
                 "PM0625",
@@ -206,7 +292,7 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
             return;
         }
 
-        given.Add(new GivenPriorCall(whole, Expression(keyword.Span.End, arrow.Start), Expression(arrow.End, part.End)));
+        given.Add(new GivenPriorCall(whole, Expression(from, arrow.Start), Expression(arrow.End, part.End)));
     }
 
     private IClaimOutcome Outcome((int Start, int End, int FirstToken) part)
@@ -221,13 +307,13 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
         const string Runs = " runs";
         return whole.Text.EndsWith(Runs, StringComparison.Ordinal)
             ? new ThenRuns(whole, Expression(part.Start, FirstNonBlank(part.Start) + whole.Text.Length - Runs.Length))
-            : new ThenValue(ExpressionReader.Read(whole, diagnostics));
+            : new ThenValue(Read(whole));
     }
 
     /// <summary>The inputs before <c>──</c>, split at top-level commas.</summary>
-    private List<ClaimText> Inputs(int end)
+    private List<ClaimInput> Inputs(int end)
     {
-        List<ClaimText> inputs = [];
+        List<ClaimInput> inputs = [];
         var depth = 0;
         var from = 0;
         for (var i = 0; _tokens[i].Span.Start < end; i++)
@@ -240,7 +326,7 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
                     return [];
                 }
 
-                inputs.Add(Expression(from, _tokens[i].Span.Start));
+                inputs.Add(Input(from, _tokens[i].Span.Start));
                 from = _tokens[i].Span.End;
             }
 
@@ -249,10 +335,26 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
 
         if (!IsBlank(from, end))
         {
-            inputs.Add(Expression(from, end));
+            inputs.Add(Input(from, end));
         }
 
         return inputs;
+    }
+
+    /// <summary>An input from <paramref name="from"/> up to <paramref name="to"/>: <c>seed: 10</c> or a value.</summary>
+    private ClaimInput Input(int from, int to)
+    {
+        var first = 0;
+        while (_tokens[first].Span.Start < from)
+        {
+            first++;
+        }
+
+        var name = _tokens[first];
+        var colon = _tokens[first + 1];
+        return name.Kind == TokenKind.Identifier && colon.Kind == TokenKind.Colon && !IsBlank(colon.Span.End, to)
+            ? new ClaimInput(Located(name.Span.Start, name.Span.End), Expression(colon.Span.End, to))
+            : new ClaimInput(null, Expression(from, to));
     }
 
     /// <summary>A <c>(name = value)</c> line, or <see langword="null"/>.</summary>
@@ -277,7 +379,10 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
             Expression(assign.Span.End, close.Span.Start));
     }
 
-    private ClaimText Expression(int from, int to) => ExpressionReader.Read(Located(from, to), diagnostics);
+    private ClaimText Expression(int from, int to) => Read(Located(from, to));
+
+    private ClaimText Read(ClaimText located) =>
+        ExpressionReader.Read(located, diagnostics, _parsed.Substring(located.Span.Start - offset, located.Text.Length));
 
     /// <summary>
     /// The text from <paramref name="from"/> up to <paramref name="to"/>, trimmed, with its span and position. Every
@@ -300,6 +405,13 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
             new Span(offset + from, offset + to),
             new Position(start.Line, start.Column + from),
             null);
+    }
+
+    /// <summary>Whether a note's subject is words, as in <c>(second step not called)</c>: two names in a row.</summary>
+    private static bool IsProse(ClaimText located)
+    {
+        var tokens = Lexer.Tokenize(new Source(located.Text)).Tokens;
+        return tokens[0].Kind == TokenKind.Identifier && tokens[1].Kind == TokenKind.Identifier;
     }
 
     private int FirstNonBlank(int from)

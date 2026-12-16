@@ -53,6 +53,15 @@ Proofmark.Scenarios.ClaimExamples.Rows.get -> System.Collections.Generic.IReadOn
 Proofmark.Scenarios.ClaimExamples.Rows.init -> void
 Proofmark.Scenarios.ClaimExamples.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>!
 Proofmark.Scenarios.ClaimExamples.Tags.init -> void
+Proofmark.Scenarios.ClaimInput
+Proofmark.Scenarios.ClaimInput.<Clone>$() -> Proofmark.Scenarios.ClaimInput!
+Proofmark.Scenarios.ClaimInput.ClaimInput(Proofmark.Scenarios.ClaimText? Name, Proofmark.Scenarios.ClaimText! Value) -> void
+Proofmark.Scenarios.ClaimInput.Deconstruct(out Proofmark.Scenarios.ClaimText? Name, out Proofmark.Scenarios.ClaimText! Value) -> void
+Proofmark.Scenarios.ClaimInput.Equals(Proofmark.Scenarios.ClaimInput? other) -> bool
+Proofmark.Scenarios.ClaimInput.Name.get -> Proofmark.Scenarios.ClaimText?
+Proofmark.Scenarios.ClaimInput.Name.init -> void
+Proofmark.Scenarios.ClaimInput.Value.get -> Proofmark.Scenarios.ClaimText!
+Proofmark.Scenarios.ClaimInput.Value.init -> void
 Proofmark.Scenarios.ClaimLineResult
 Proofmark.Scenarios.ClaimLineResult.<Clone>$() -> Proofmark.Scenarios.ClaimLineResult!
 Proofmark.Scenarios.ClaimLineResult.ClaimLineResult(Proofmark.Scenarios.IClaimLine? Line, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
@@ -105,10 +114,10 @@ Proofmark.Scenarios.ClaimText.Text.get -> string!
 Proofmark.Scenarios.ClaimText.Text.init -> void
 Proofmark.Scenarios.ClaimWhen
 Proofmark.Scenarios.ClaimWhen.<Clone>$() -> Proofmark.Scenarios.ClaimWhen!
-Proofmark.Scenarios.ClaimWhen.ClaimWhen(System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.ClaimText!>! Inputs, Proofmark.Scenarios.ClaimText! Operation) -> void
-Proofmark.Scenarios.ClaimWhen.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.ClaimText!>! Inputs, out Proofmark.Scenarios.ClaimText! Operation) -> void
+Proofmark.Scenarios.ClaimWhen.ClaimWhen(System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.ClaimInput!>! Inputs, Proofmark.Scenarios.ClaimText! Operation) -> void
+Proofmark.Scenarios.ClaimWhen.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.ClaimInput!>! Inputs, out Proofmark.Scenarios.ClaimText! Operation) -> void
 Proofmark.Scenarios.ClaimWhen.Equals(Proofmark.Scenarios.ClaimWhen? other) -> bool
-Proofmark.Scenarios.ClaimWhen.Inputs.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.ClaimText!>!
+Proofmark.Scenarios.ClaimWhen.Inputs.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.ClaimInput!>!
 Proofmark.Scenarios.ClaimWhen.Inputs.init -> void
 Proofmark.Scenarios.ClaimWhen.Operation.get -> Proofmark.Scenarios.ClaimText!
 Proofmark.Scenarios.ClaimWhen.Operation.init -> void
@@ -386,6 +395,9 @@ override Proofmark.Scenarios.ClaimDefinition.ToString() -> string!
 override Proofmark.Scenarios.ClaimExamples.Equals(object? obj) -> bool
 override Proofmark.Scenarios.ClaimExamples.GetHashCode() -> int
 override Proofmark.Scenarios.ClaimExamples.ToString() -> string!
+override Proofmark.Scenarios.ClaimInput.Equals(object? obj) -> bool
+override Proofmark.Scenarios.ClaimInput.GetHashCode() -> int
+override Proofmark.Scenarios.ClaimInput.ToString() -> string!
 override Proofmark.Scenarios.ClaimLineResult.Equals(object? obj) -> bool
 override Proofmark.Scenarios.ClaimLineResult.GetHashCode() -> int
 override Proofmark.Scenarios.ClaimLineResult.ToString() -> string!
@@ -472,6 +484,8 @@ static Proofmark.Scenarios.ClaimDefinition.operator !=(Proofmark.Scenarios.Claim
 static Proofmark.Scenarios.ClaimDefinition.operator ==(Proofmark.Scenarios.ClaimDefinition? left, Proofmark.Scenarios.ClaimDefinition? right) -> bool
 static Proofmark.Scenarios.ClaimExamples.operator !=(Proofmark.Scenarios.ClaimExamples? left, Proofmark.Scenarios.ClaimExamples? right) -> bool
 static Proofmark.Scenarios.ClaimExamples.operator ==(Proofmark.Scenarios.ClaimExamples? left, Proofmark.Scenarios.ClaimExamples? right) -> bool
+static Proofmark.Scenarios.ClaimInput.operator !=(Proofmark.Scenarios.ClaimInput? left, Proofmark.Scenarios.ClaimInput? right) -> bool
+static Proofmark.Scenarios.ClaimInput.operator ==(Proofmark.Scenarios.ClaimInput? left, Proofmark.Scenarios.ClaimInput? right) -> bool
 static Proofmark.Scenarios.ClaimLineResult.operator !=(Proofmark.Scenarios.ClaimLineResult? left, Proofmark.Scenarios.ClaimLineResult? right) -> bool
 static Proofmark.Scenarios.ClaimLineResult.operator ==(Proofmark.Scenarios.ClaimLineResult? left, Proofmark.Scenarios.ClaimLineResult? right) -> bool
 static Proofmark.Scenarios.ClaimOrigin.operator !=(Proofmark.Scenarios.ClaimOrigin? left, Proofmark.Scenarios.ClaimOrigin? right) -> bool
