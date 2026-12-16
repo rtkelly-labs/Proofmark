@@ -2,11 +2,21 @@ using Proofmark.Values;
 
 namespace Proofmark.Expressions;
 
-/// <summary>The type of a checked expression, or why it doesn't fit its shape.</summary>
-/// <param name="Type">The expression's type; <see cref="ExprType.Error"/> when it failed to check.</param>
-/// <param name="Diagnostics">Why it doesn't fit; empty when it checked.</param>
-public sealed record CheckResult(ExprType Type, IReadOnlyList<Diagnostic> Diagnostics)
+/// <summary>The type of a checked expression, or why it doesn't fit its shape, as the <see cref="Checker"/> gives it.</summary>
+public sealed record CheckResult
 {
+    internal CheckResult(ExprType type, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Type = type;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>The expression's type; <see cref="ExprType.Error"/> when it failed to check.</summary>
+    public ExprType Type { get; }
+
+    /// <summary>Why it doesn't fit; empty when it checked.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+
     /// <summary>Whether the expression checked.</summary>
     public bool Succeeded => Diagnostics.Count == 0;
 }
