@@ -2,7 +2,7 @@ using Proofmark.Values;
 
 namespace Proofmark.Expressions;
 
-/// <summary>The lexer's and parser's diagnostics (PM01xx, and PM04xx for macros and lambdas).</summary>
+/// <summary>The lexer's and parser's diagnostics (PM01xx, and PM04xx for macros, named arguments and lambdas).</summary>
 internal static class SyntaxErrors
 {
     public const string UnexpectedCharacter = "PM0101";
@@ -22,6 +22,8 @@ internal static class SyntaxErrors
     public const string DoubleRange = "PM0115";
     public const string MacroShape = "PM0401";
     public const string HasShape = "PM0402";
+    public const string PositionalAfterNamed = "PM0403";
+    public const string NameRepeat = "PM0404";
     public const string LambdaPlace = "PM0407";
     public const string LambdaRepeat = "PM0408";
 
@@ -97,7 +99,13 @@ internal static class SyntaxErrors
         => new(HasShape, "has() takes a field selection, as in has(order.discount)", source, span);
 
     public static Diagnostic Lambda(Source source, Span span)
-        => new(LambdaPlace, "a lambda can only be an argument to a call", source, span);
+        => new(LambdaPlace, "a lambda can only be an argument to a call or the value of a definition", source, span);
+
+    public static Diagnostic Positional(Source source, Span argument, string named)
+        => new(PositionalAfterNamed, $"a positional argument can't follow the named argument '{Quoting.Bounded(named)}'; name it too, or move it before '{Quoting.Bounded(named)}'", source, argument);
+
+    public static Diagnostic NamedTwice(Source source, Token name)
+        => new(NameRepeat, $"the call names the argument '{Quoting.Bounded(name.Text)}' twice; pass each argument once", source, name.Span);
 
     public static Diagnostic LambdaName(Source source, Token token)
         => new(LambdaRepeat, $"the lambda names '{token.Text}' twice; give each parameter its own name", source, token.Span);

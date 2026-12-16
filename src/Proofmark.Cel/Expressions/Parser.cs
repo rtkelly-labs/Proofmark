@@ -43,7 +43,17 @@ public static class Parser
     /// <summary>Parses a text whose diagnostics should point at its host document.</summary>
     /// <param name="source">The expression text and its host position.</param>
     /// <returns>The tree, or the diagnostics.</returns>
-    public static ParseResult Parse(Source source)
+    public static ParseResult Parse(Source source) => Parse(source, definition: false);
+
+    /// <summary>
+    /// Parses the value of a named definition, such as the <c>x =&gt; x + 1</c> of <c>(f = x =&gt; x + 1)</c>: an expression,
+    /// or a lambda, which <see cref="Parse(Source)"/> refuses outside a call. The definition's own syntax belongs to its host.
+    /// </summary>
+    /// <param name="source">The value's text and its host position.</param>
+    /// <returns>The tree, or the diagnostics.</returns>
+    public static ParseResult ParseDefinitionValue(Source source) => Parse(source, definition: true);
+
+    private static ParseResult Parse(Source source, bool definition)
     {
         source ??= new Source(string.Empty);
         var lexed = Lexer.Tokenize(source);
@@ -54,7 +64,7 @@ public static class Parser
 
         try
         {
-            return new ParseResult(source, new Reader(source, lexed.Tokens).Whole(), []);
+            return new ParseResult(source, new Reader(source, lexed.Tokens, definition).Whole(), []);
         }
         catch (Refusal refusal)
         {
@@ -68,7 +78,8 @@ public static class Parser
         public Diagnostic Diagnostic { get; } = diagnostic;
     }
 
-    private sealed class Reader(Source source, IReadOnlyList<Token> tokens)
+    /// <summary>Reads tokens into a tree; a <paramref name="definition"/> value may be a lambda as a whole.</summary>
+    private sealed class Reader(Source source, IReadOnlyList<Token> tokens, bool definition)
     {
         private int _at;
         private int _depth;
@@ -79,7 +90,7 @@ public static class Parser
 
         public Expr Whole()
         {
-            var expression = Expression();
+            var expression = definition && LambdaAhead() ? Lambda() : Expression();
             return Current.Kind == TokenKind.End ? expression : throw Unexpected("the end of the expression");
         }
 
@@ -200,8 +211,8 @@ public static class Parser
                         if (Current.Kind == TokenKind.OpenParen)
                         {
                             var open = Take();
-                            var arguments = Arguments(open);
-                            operand = Made(ReceiverCall(operand, name.Text, arguments, Span.Cover(operand.Span, Previous.Span)), name);
+                            var (arguments, names) = Arguments(open);
+                            operand = Made(ReceiverCall(operand, name.Text, arguments, names, Span.Cover(operand.Span, Previous.Span)), name);
                         }
                         else
                         {
@@ -279,8 +290,8 @@ public static class Parser
             {
                 case TokenKind.OpenParen:
                     var open = Take();
-                    var arguments = Arguments(open);
-                    return Made(GlobalCall(token, arguments, Span.Cover(token.Span, Previous.Span)), token);
+                    var (arguments, names) = Arguments(open);
+                    return Made(GlobalCall(token, arguments, names, Span.Cover(token.Span, Previous.Span)), token);
                 case TokenKind.OpenBrace:
                     throw Refused(SyntaxErrors.Message(source, Current));
                 default:
@@ -300,16 +311,53 @@ public static class Parser
             return new MapEntry(key, Expression());
         }
 
-        /// <summary>CallExpr arguments after an open parenthesis; an argument may be a lambda.</summary>
-        private List<Expr> Arguments(Token open) => Items(open, TokenKind.CloseParen, ")", Argument);
-
-        private Expr Argument()
+        /// <summary>
+        /// Call arguments after an open parenthesis: positional ones, then named ones (<c>name: value</c>), each name
+        /// once; any may be a lambda.
+        /// </summary>
+        private (List<Expr> Values, List<string> Names) Arguments(Token open)
         {
-            if (!LambdaAhead())
+            var values = new List<Expr>();
+            var names = new List<string>();
+            Token? named = null;
+            foreach (var (name, value) in Items(open, TokenKind.CloseParen, ")", Argument))
             {
-                return Expression();
+                if (name is { } given)
+                {
+                    if (names.Contains(given.Text, StringComparer.Ordinal))
+                    {
+                        throw Refused(SyntaxErrors.NamedTwice(source, given));
+                    }
+
+                    names.Add(given.Text);
+                    named = given;
+                }
+                else if (named is { } last)
+                {
+                    throw Refused(SyntaxErrors.Positional(source, value.Span, last.Text));
+                }
+
+                values.Add(value);
             }
 
+            return (values, names);
+        }
+
+        private (Token? Name, Expr Value) Argument()
+        {
+            Token? name = null;
+            if (Current.Kind == TokenKind.Identifier && tokens[_at + 1].Kind == TokenKind.Colon)
+            {
+                name = Take();
+                Take();
+            }
+
+            return (name, LambdaAhead() ? Lambda() : Expression());
+        }
+
+        /// <summary>A lambda, where <see cref="LambdaAhead"/> has found one.</summary>
+        private LambdaExpr Lambda()
+        {
             var start = Current.Span;
             var names = new List<string>();
             if (Current.Kind == TokenKind.Identifier)
@@ -319,7 +367,7 @@ public static class Parser
             else
             {
                 Take();
-                do
+                while (Current.Kind == TokenKind.Identifier)
                 {
                     var name = Take();
                     if (names.Contains(name.Text, StringComparer.Ordinal))
@@ -328,8 +376,13 @@ public static class Parser
                     }
 
                     names.Add(name.Text);
+                    if (Current.Kind == TokenKind.Comma)
+                    {
+                        Take();
+                    }
                 }
-                while (Take().Kind == TokenKind.Comma);
+
+                Take();
             }
 
             Take();
@@ -337,7 +390,7 @@ public static class Parser
             return Made(new LambdaExpr(names, body, Span.Cover(start, body.Span)), Previous);
         }
 
-        /// <summary>Whether a lambda starts here: <c>x =&gt;</c> or <c>(a, b) =&gt;</c>.</summary>
+        /// <summary>Whether a lambda starts here: <c>x =&gt;</c>, <c>(a, b) =&gt;</c> or <c>() =&gt;</c>.</summary>
         private bool LambdaAhead() => LambdaEnd() >= 0;
 
         /// <summary>The index of the lambda's <c>=&gt;</c> token, or -1 when no lambda starts here.</summary>
@@ -354,6 +407,11 @@ public static class Parser
             }
 
             var i = _at + 1;
+            if (tokens[i].Kind == TokenKind.CloseParen)
+            {
+                return tokens[i + 1].Kind == TokenKind.Arrow ? i + 1 : -1;
+            }
+
             while (tokens[i].Kind == TokenKind.Identifier)
             {
                 if (tokens[i + 1].Kind == TokenKind.CloseParen)
@@ -405,21 +463,21 @@ public static class Parser
                 : Unexpected(listed ? $"',' or '{closeText}'" : $"'{closeText}'");
         }
 
-        private Expr GlobalCall(Token name, List<Expr> arguments, Span span)
+        private Expr GlobalCall(Token name, List<Expr> arguments, List<string> names, Span span)
         {
             if (!string.Equals(name.Text, "has", StringComparison.Ordinal))
             {
-                return new CallExpr(null, name.Text, arguments, span);
+                return new CallExpr(null, name.Text, arguments, span, names);
             }
 
-            return arguments.Count == 1 && arguments[0] is SelectExpr { IsTest: false } select
+            return names.Count == 0 && arguments.Count == 1 && arguments[0] is SelectExpr { IsTest: false } select
                 ? new SelectExpr(select.Operand, select.Field, true, span)
                 : throw Refused(SyntaxErrors.Has(source, span));
         }
 
-        private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, Span span)
+        private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
-            var call = new CallExpr(target, name, arguments, span);
+            var call = new CallExpr(target, name, arguments, span, names);
             var isMacro = name is "all" or "exists" or "exists_one" or "map" or "filter";
             if (!isMacro)
             {
@@ -427,7 +485,7 @@ public static class Parser
             }
 
             var shaped = arguments.Count == 2 || (arguments.Count == 3 && string.Equals(name, "map", StringComparison.Ordinal));
-            if (!shaped || arguments[0] is not IdentifierExpr variable)
+            if (!shaped || names.Count > 0 || arguments[0] is not IdentifierExpr variable)
             {
                 throw Refused(SyntaxErrors.Macro(source, span, name));
             }

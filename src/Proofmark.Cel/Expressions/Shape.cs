@@ -28,10 +28,25 @@ public interface IShape
 /// <param name="Result">The result type.</param>
 public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnlyList<ExprType> Parameters, ExprType Result)
 {
-    /// <summary>The overload in CEL's notation.</summary>
-    /// <returns><c>string.contains(string) -> bool</c>, or <c>size(list(A)) -> int</c>.</returns>
+    private readonly IReadOnlyList<string> _parameterNames = [];
+
+    /// <summary>
+    /// The parameter names, one for each parameter, which named arguments (<c>NewPet(name: "Rex")</c>) bind to; empty
+    /// when the overload takes its arguments by position only, as the built-in functions do.
+    /// </summary>
+    public IReadOnlyList<string> ParameterNames
+    {
+        get => _parameterNames;
+        init => _parameterNames = [.. value ?? []];
+    }
+
+    /// <summary>The overload in CEL's notation, with its parameter names when it has them.</summary>
+    /// <returns><c>string.contains(string) -> bool</c>, <c>size(list(A)) -> int</c>, or <c>NewPet(name: string) -> Pet</c>.</returns>
     public override string ToString()
-        => $"{(Receiver is null ? string.Empty : Receiver.ToString() + ".")}{Name}({string.Join(", ", Parameters)}) -> {Result}";
+        => $"{(Receiver is null ? string.Empty : Receiver.ToString() + ".")}{Name}({string.Join(", ", Parameters.Select((p, i) => Named(i) + p))}) -> {Result}";
+
+    /// <summary>The name of a parameter followed by a colon, or nothing when the parameters aren't all named.</summary>
+    internal string Named(int parameter) => ParameterNames.Count == Parameters.Count ? ParameterNames[parameter] + ": " : string.Empty;
 }
 
 /// <summary>A declared shape: variables and functions given in code. Each <c>With</c> gives a new shape.</summary>
