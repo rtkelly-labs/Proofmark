@@ -1,0 +1,7 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: gherkin under 'add' at gherkin-in-block.claims.yaml:5:5
+  gherkin ✗ → scenario ✓ → expression ✓
+    error PM0612 at gherkin-in-block.claims.yaml:12:9
+            | 1 |
+            ^ this row has 1 cell, but the table's first row has 2 cells; every row needs the same number of cells
+  stopped at gherkin

@@ -1,0 +1,8 @@
+doc ✓ the generator bound 1 member with claim blocks
+member Add (Method) at doc-claim-no-outcome.cs:8:5
+  block 1: claims, 1 line, at doc-claim-no-outcome.cs:6:9
+    claim ✗ → expression ✓
+      error PM0622 at doc-claim-no-outcome.cs:6:19
+          /// Add(1, 2) ──▶
+                        ^ the claim has nothing after '──▶'; write the expected outcome
+    stopped at claim

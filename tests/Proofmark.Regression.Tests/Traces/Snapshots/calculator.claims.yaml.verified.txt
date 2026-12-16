@@ -1,0 +1,14 @@
+host ✓ yaml-claims: 3 fragments
+fragment 1: claims under 'add' at calculator.claims.yaml:4:5
+  claim ✓ → expression ✓
+  claim at calculator.claims.yaml:4:5: when 1, 2 ── add(a, b)  then 3
+    round trip line ✓; scenario ✓
+fragment 2: claims under 'add' at calculator.claims.yaml:5:6
+  claim ✓ → expression ✓
+  claim at calculator.claims.yaml:5:6: when "a", "b" ── add(a, b)  then "ab"
+    round trip line ✓; scenario ✓
+fragment 3: gherkin under 'add' at calculator.claims.yaml:7:5
+  gherkin ✓ → scenario ✓ → expression ✓
+  claim at calculator.claims.yaml:8:5: when add(1, 2)  then 3
+    round trip line ✓; scenario ✓
+check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet

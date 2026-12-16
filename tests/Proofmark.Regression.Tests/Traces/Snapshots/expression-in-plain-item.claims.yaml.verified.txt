@@ -1,0 +1,7 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: claims under 'add' at expression-in-plain-item.claims.yaml:4:5
+  claim ✓ → expression ✗
+    error PM0103 at expression-in-plain-item.claims.yaml:4:8
+      - 1 + ── add(a) ──▶ 3
+           ^ expected a value after '+', but the expression ended
+  stopped at expression

@@ -1,0 +1,10 @@
+# guards: the claim layer's own refusals (async, prose) inside a host still land on the host's line
+# expect: PM0511 at await-and-prose.claims.yaml:5:5
+# expect: PM0602 at await-and-prose.claims.yaml:10:12
+pay:
+  - await pay(1) ──▶ Ok(1)
+  - |
+    Feature: pay
+    Scenario: declined
+      When pay(1)
+      Then the card is declined
