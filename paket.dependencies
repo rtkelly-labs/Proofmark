@@ -23,6 +23,9 @@ nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 // Property-based laws in the test suites.
 nuget CsCheck = 5.0.2
 
+// Generator tests (tests/Proofmark.Generator.Tests) drive the generator with the Roslyn it is built against.
+nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+
 // Proofmark also targets net10.0. The Main group's restriction is foundations' single net11.0, so a net10.0 build
 // would get no packages from it; this group gives net10.0 the same packages at the same versions. Keep the two in step.
 group Net10
@@ -38,6 +41,7 @@ group Net10
   nuget coverlet.MTP ~> 10.1 lowest_matching: false
   nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
   nuget CsCheck = 5.0.2
+  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
 
 // The core also targets netstandard2.0, so the source generator can load it. It takes the analyzers only: the core has
 // no runtime dependencies, because it loads inside the consumer's compiler.
@@ -48,6 +52,20 @@ group NetStandard
   lowest_matching: true
   framework: netstandard2.0
 
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
+
+// The source generator (src/Proofmark.Generator) is a netstandard2.0 compiler component. Roslyn 4.14 is the oldest
+// compiler it supports (the .NET 9.0.300 SDK); a newer one would refuse to load in older SDKs.
+group Generator
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: netstandard2.0
+
+  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+  nuget Microsoft.CodeAnalysis.Analyzers = 3.11.0
   nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
   nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
