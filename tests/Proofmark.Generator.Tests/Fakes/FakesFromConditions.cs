@@ -1,4 +1,7 @@
 using System.Globalization;
+using Proofmark.Generator.Fakes;
+using Proofmark.Generator.Tests.Wiring;
+using Proofmark.Generator.Wiring;
 using Proofmark.Testing.Fakes;
 using Xunit;
 
@@ -10,6 +13,144 @@ namespace Proofmark.Generator.Tests.Fakes;
 public sealed class FakesFromConditions
 {
     private static readonly FakeCondition StockTea = new("Stock", "Stock(\"tea\")");
+    private static readonly FakeShape Inventory = Generated.Shape<IInventory>("_inventory");
+    private static readonly FakeShape Payments = Generated.Shape<IPayments>("_payments");
+
+    [Fact]
+    public void A_Given_makes_the_fake_answer_its_call()
+    {
+        var inventory = Generated.Make<IInventory>(Generated.Emit(Inventory, "_inventory", Generated.Given(Inventory, "Stock", "0", "\"tea\"")));
+
+        Assert.Equal(0, inventory.Stock("tea"));
+        Assert.Equal("Stock(\"tea\")", Assert.Single(Generated.Calls(inventory).Calls).ToString());
+    }
+
+    [Fact]
+    public void A_call_no_Given_covers_fails_naming_the_nearest_condition()
+    {
+        var inventory = Generated.Make<IInventory>(Generated.Emit(Inventory, "_inventory", Generated.Given(Inventory, "Stock", "0", "\"tea\"")));
+
+        var stock = Assert.Throws<FakeCallException>(() => inventory.Stock("mug"));
+        var reserve = Assert.Throws<FakeCallException>(() => inventory.Reserve("tea", 1));
+
+        Assert.Equal("PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")", stock.Message);
+        Assert.Equal(
+            "PM0801 _inventory.Reserve(\"tea\", 1) has no Given; no condition names Reserve, and the conditions cover Stock(\"tea\")",
+            reserve.Message);
+    }
+
+    [Fact]
+    public void Every_argument_must_match()
+    {
+        var inventory = Generated.Make<IInventory>(Generated.Emit(
+            Inventory,
+            "_inventory",
+            Generated.Given(Inventory, "Reserve", "true", "\"tea\"", "2"),
+            Generated.Given(Inventory, "Reserve", "false", "\"tea\"", "3")));
+
+        Assert.True(inventory.Reserve("tea", 2));
+        Assert.False(inventory.Reserve("tea", 3));
+        _ = Assert.Throws<FakeCallException>(() => inventory.Reserve("mug", 2));
+    }
+
+    [Fact]
+    public async Task Tasks_and_value_tasks_give_their_value_and_calls_that_return_nothing_are_recorded()
+    {
+        var payments = Generated.Make<IPayments>(Generated.Emit(
+            Payments,
+            "_payments",
+            Generated.Given(Payments, "Charge", "\"ok\"", "\"card\"", "120m"),
+            Generated.Given(Payments, "Balance", "5", "\"card\"")));
+
+        Assert.Equal("ok", await payments.Charge("card", 120m));
+        Assert.Equal(5, await payments.Balance("card"));
+        await payments.Notify("card");
+        await payments.Ping();
+        payments.Refund("card");
+
+        Assert.Equal(
+            ["Charge(\"card\", 120)", "Balance(\"card\")", "Notify(\"card\")", "Ping()", "Refund(\"card\")"],
+            Generated.Calls(payments).Calls.Select(call => call.ToString()));
+    }
+
+    [Fact]
+    public void Inherited_members_are_faked_and_members_with_a_body_are_left_alone()
+    {
+        var shape = Generated.Shape<IAudit>("_audit");
+        var audit = Generated.Make<IAudit>(Generated.Emit(shape, "_audit", Generated.Given(shape, "Last", "null"), Generated.Given(shape, "Count", "3")));
+
+        Assert.Null(audit.Last());
+        Assert.Equal(3, audit.Count());
+        Assert.Equal("a default member is not faked", audit.Describe());
+        Assert.Equal(["Last", "Log", "Count"], shape.Members.Select(member => member.Name));
+    }
+
+    [Fact]
+    public void A_method_without_parameters_and_without_a_Given_fails_every_call()
+    {
+        var shape = Generated.Shape<IAudit>("_audit");
+        var audit = Generated.Make<IAudit>(Generated.Emit(shape, "_audit", Generated.Given(shape, "Last", "\"x\"")));
+
+        var failure = Assert.Throws<FakeCallException>(() => audit.Count());
+
+        Assert.Equal("PM0801 _audit.Count() has no Given; no condition names Count, and the conditions cover Last()", failure.Message);
+    }
+
+    [Fact]
+    public void Parameter_names_never_clash_with_generated_code()
+    {
+        // A keyword or 'call' as a parameter name is legal C#; the analyzers only refuse it in this assembly.
+        const string Odd = "public interface IOdd { int Pick(int call, int call_, string @event); }";
+        var shape = FakeShape.Read(Sources.Compile(Odd).GetTypeByMetadataName("IOdd")!, "_odd", TestContext.Current.CancellationToken);
+        var output = Generated.Emit(shape, "_odd", Generated.Given(shape, "Pick", "7", "1", "2", "\"e\""));
+
+        var compiled = Sources.Compile([Odd, output.Source!]);
+
+        Assert.Empty(compiled.GetDiagnostics(TestContext.Current.CancellationToken));
+        Assert.Contains("var call__ = this.Calls.Record(\"Pick\", new object?[] { call, call_, @event });", output.Source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_generated_fake_reads_as_plain_code()
+    {
+        var output = FakeEmitter.Emit(new FakeSpec(
+            null,
+            "PlaceOrderInventory",
+            "_inventory",
+            Inventory,
+            EquatableArray.From([Generated.Given(Inventory, "Stock", "0", "\"tea\"")])));
+
+        Assert.Equal(
+            """
+            // <auto-generated/>
+            #nullable enable
+
+            internal sealed class PlaceOrderInventory : global::Proofmark.Generator.Tests.Fakes.IInventory
+            {
+                public global::Proofmark.Testing.Fakes.FakeRecord Calls { get; } = new global::Proofmark.Testing.Fakes.FakeRecord("_inventory", new global::Proofmark.Testing.Fakes.FakeCondition("Stock", "Stock(\"tea\")"));
+
+                int global::Proofmark.Generator.Tests.Fakes.IInventory.Stock(string item)
+                {
+                    var call = this.Calls.Record("Stock", new object?[] { item });
+                    if (global::System.Collections.Generic.EqualityComparer<string>.Default.Equals(item, "tea"))
+                    {
+                        return 0;
+                    }
+
+                    throw this.Calls.Uncovered(call);
+                }
+
+                bool global::Proofmark.Generator.Tests.Fakes.IInventory.Reserve(string item, int count)
+                {
+                    var call = this.Calls.Record("Reserve", new object?[] { item, count });
+                    throw this.Calls.Uncovered(call);
+                }
+            }
+
+            """,
+            output.Source,
+            ignoreLineEndingDifferences: true);
+    }
 
     [Fact]
     public void An_uncovered_call_names_the_conditions_for_its_member()
