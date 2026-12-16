@@ -44,6 +44,7 @@ public static class ScenarioParser
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static ScenarioParseResult Parse(string text, CancellationToken cancellationToken = default)
     {
+        // Stryker disable once Statement : GherkinParser.Parse refuses null with the same parameter name
         ArgumentNullException.ThrowIfNull(text);
         var gherkin = GherkinParser.Parse(text, cancellationToken);
         if (gherkin.Document.Feature is not { } feature)
@@ -514,6 +515,7 @@ internal sealed class ScenarioBuilder(
             var chars = step.Text.ToCharArray();
             var tokens = Lexer.Tokenize(new Source(step.Text)).Tokens;
             HashSet<int> placeholders = [];
+            // Stryker disable once Equality : the last token is the end, never an identifier, so a placeholder can't end there
             for (var i = 0; i + 2 < tokens.Count; i++)
             {
                 if (tokens[i].Kind == TokenKind.Less && tokens[i + 1].Kind == TokenKind.Identifier &&
