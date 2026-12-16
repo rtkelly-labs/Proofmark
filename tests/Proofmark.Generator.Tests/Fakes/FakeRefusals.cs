@@ -13,9 +13,12 @@ namespace Proofmark.Generator.Tests.Fakes;
 public sealed class FakeRefusals
 {
     [Theory]
-    [InlineData("System.DateTime Now { get; }", "PM0814 a fake for _clock can't implement IClock.Now: it is a property; wire IClock instead")]
     [InlineData("int this[int index] { get; }", "PM0814 a fake for _clock can't implement IClock.this[]: it is an indexer; wire IClock instead")]
     [InlineData("event System.EventHandler Ticked;", "PM0814 a fake for _clock can't implement IClock.Ticked: it is an event; wire IClock instead")]
+    [InlineData("static abstract System.DateTime Now { get; }", "PM0814 a fake for _clock can't implement IClock.Now: it is static; wire IClock instead")]
+    [InlineData("ref int Ticks { get; }", "PM0814 a fake for _clock can't implement IClock.Ticks: it returns by reference; wire IClock instead")]
+    [InlineData("ref readonly int Ticks { get; }", "PM0814 a fake for _clock can't implement IClock.Ticks: it returns by reference; wire IClock instead")]
+    [InlineData("System.Span<int> Buffer { get; }", "PM0814 a fake for _clock can't implement IClock.Buffer: it returns a Span<int>, which a fake can't hold; wire IClock instead")]
     [InlineData("static abstract IClock Create();", "PM0814 a fake for _clock can't implement IClock.Create: it is static; wire IClock instead")]
     [InlineData("T Read<T>();", "PM0814 a fake for _clock can't implement IClock.Read: it is generic; wire IClock instead")]
     [InlineData("void Read(out int ticks);", "PM0814 a fake for _clock can't implement IClock.Read: it takes 'ticks' by reference; wire IClock instead")]

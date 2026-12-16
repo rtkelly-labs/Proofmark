@@ -95,8 +95,16 @@ internal static class FakeEmitter
         code.Line($"public {Record} Calls {{ get; }} = new {Record}({string.Join(", ", new[] { Literal(spec.Name) }.Concat(conditions))});");
         foreach (var member in spec.Shape.Members)
         {
-            code.Line();
-            WriteMember(code, member, answers.Where(answer => answer.Member == member).ToList());
+            if (member.Accessor == FakeAccessor.Method)
+            {
+                code.Line();
+                WriteMethod(code, member, answers.Where(answer => answer.Member == member).ToList());
+            }
+            else if (member == spec.Shape.Members.First(first => first.Interface == member.Interface && first.Property == member.Property))
+            {
+                code.Line();
+                WriteProperty(code, member, spec.Shape.Members, answers);
+            }
         }
 
         code.Close();
@@ -108,10 +116,42 @@ internal static class FakeEmitter
         return code.ToString();
     }
 
-    private static void WriteMember(Code code, FakeMember member, List<FakeAnswer> answers)
+    private static void WriteMethod(Code code, FakeMember member, List<FakeAnswer> answers)
     {
         var parameters = string.Join(", ", member.Parameters.Select(parameter => parameter.Type + " " + parameter.Name));
         code.Line($"{member.ReturnType} {member.Interface}.{member.Name}({parameters})").Open();
+        WriteBody(code, member, answers);
+        code.Close();
+    }
+
+    /// <summary>A property and each of its accessors: a getter answers as a call without arguments would.</summary>
+    private static void WriteProperty(Code code, FakeMember first, EquatableArray<FakeMember> members, List<FakeAnswer> answers)
+    {
+        var type = first.Accessor == FakeAccessor.Get ? first.ReturnType : first.Parameters[0].Type;
+        code.Line($"{type} {first.Interface}.{first.Property}").Open();
+        var accessors = members.Where(member => member.Interface == first.Interface && member.Property == first.Property).ToList();
+        foreach (var accessor in accessors)
+        {
+            if (accessor != first)
+            {
+                code.Line();
+            }
+
+            code.Line(accessor.Accessor switch
+            {
+                FakeAccessor.Get => "get",
+                FakeAccessor.Set => "set",
+                _ => "init",
+            }).Open();
+            WriteBody(code, accessor, answers.Where(answer => answer.Member == accessor).ToList());
+            code.Close();
+        }
+
+        code.Close();
+    }
+
+    private static void WriteBody(Code code, FakeMember member, List<FakeAnswer> answers)
+    {
         var call = "call";
         while (member.Parameters.Any(parameter => parameter.Name == call))
         {
@@ -143,8 +183,6 @@ internal static class FakeEmitter
 
             code.Line($"throw this.Calls.Uncovered({call});");
         }
-
-        code.Close();
     }
 
     private static string Answer(FakeMember member, string value) => member.Return switch
