@@ -42,6 +42,8 @@ internal static class ClaimOracle
 
         if (ClaimPrinter.TryPrintFeature("Fuzz", [claim], out var feature))
         {
+            // A scenario lists its checked notes, then its description's prose (ScenarioParser's documented order).
+            meaning = Meaning.Of(claim with { Notes = [.. claim.Notes.OfType<NotCalledNote>(), .. claim.Notes.OfType<ProseNote>()] });
             var parsed = ScenarioParser.Parse(feature);
             var detail = $"feature:\n{feature}\n{string.Join("\n", parsed.Diagnostics.Select(static d => d.Render()))}";
             OracleException.Require(parsed is { Claims.Count: 1, Diagnostics.Count: 0 }, "a printed feature parses cleanly to one claim", input, detail);
