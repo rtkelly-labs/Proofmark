@@ -6,7 +6,7 @@
       "ecosystem": "nuget",
       "package_id": "Proofmark",
       "path": "src/Proofmark",
-      "inputs": ["src/Proofmark", "src/Directory.Build.props", "Directory.Build.props", "Directory.Packages.props", "global.json"],
+      "inputs": ["src/Proofmark", "src/Directory.Build.props", "Directory.Build.props", "Directory.Packages.props", "global.json", "README.md", "LICENSE"],
       "depends_on": [],
       "coupled_with": []
     }

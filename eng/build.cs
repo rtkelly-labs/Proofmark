@@ -1,9 +1,7 @@
 #:sdk Cake.Sdk@7.0.0
 #:property TargetFramework=net10.0
 #:property TreatWarningsAsErrors=false
-#:property NoWarn=IDE0011
 #:package NuGet.Versioning
-// NoWarn IDE0011 (add braces): the release helpers keep single-statement guards compact like Resultful's eng/build.cs.
 
 using System.Diagnostics;
 using System.Globalization;
@@ -17,7 +15,7 @@ var configuration = Argument("configuration", "Release");
 var isCi = Argument("ci", false);
 var runId = EnvironmentVariable("GITHUB_RUN_ID") ?? "local";
 var runAttempt = EnvironmentVariable("GITHUB_RUN_ATTEMPT") ?? "1";
-var tempRoot = EnvironmentVariable("RUNNER_TEMP") ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "proofmark-build");
+var tempRoot = EnvironmentVariable("RUNNER_TEMP") ?? System.IO.Path.GetFullPath(System.IO.Path.Combine("temp", "proofmark-build"));
 var artifactsDir = Argument("artifacts", "artifacts");
 var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 
@@ -39,12 +37,13 @@ void RunDotNet(string args)
 string WritePackedNuGetConfig(string configPath, string sourceDir)
 {
     var fullSource = System.IO.Path.GetFullPath(sourceDir);
+    var escapedSource = System.Security.SecurityElement.Escape(fullSource) ?? fullSource;
     var xml = $"""
         <?xml version="1.0" encoding="utf-8"?>
         <configuration>
           <packageSources>
             <clear />
-            <add key="packed" value="{fullSource}" />
+            <add key="packed" value="{escapedSource}" />
             <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
           </packageSources>
           <packageSourceMapping>
@@ -198,7 +197,9 @@ async System.Threading.Tasks.Task ReleasePlan()
     var gitRef = Env("GITHUB_REF", "");
     var sha = Env("GITHUB_SHA", "") is { Length: > 0 } s ? s : Git("rev-parse", "HEAD");
     if (!dryRun && gitRef != "refs/heads/main")
+    {
         throw new ReleaseException($"a real release runs only on main, not {gitRef}; use dry_run to try another ref.");
+    }
 
     var requested = ParseMap(Env("PACKAGES", ""));
     var manifest = ReadReleaseManifest();
@@ -229,23 +230,38 @@ async System.Threading.Tasks.Task ReleasePlan()
 
         string? tagSha = tags.Contains(tag) ? Git("rev-list", "-n", "1", tag) : null;
         if (tagSha is not null && tagSha != sha)
+        {
             failures.Add($"{key}: tag {tag} already points at {tagSha}, not {sha}.");
+        }
+
         if (key == "Proofmark" && tags.Contains($"v{normalized}")) // older releases tagged only the package, as v<version>
+        {
             failures.Add($"{key}: the older tag v{normalized} already exists; {normalized} was released before this workflow.");
+        }
+
         if (isPublished && tagSha != sha)
+        {
             failures.Add($"{key}: {package.PackageId} {normalized} is already on nuget.org and wasn't released from {sha}.");
+        }
 
         // Monotonic within a major.minor line, so a fix to an older line (0.1.2 after 0.2.0) is still allowed.
         var line = published.Where(v => v.Major == version.Major && v.Minor == version.Minor && v != version).ToList();
         if (!isPublished && line.Count > 0 && line.Max()! >= version)
+        {
             failures.Add($"{key}: {normalized} isn't above {line.Max()!.ToNormalizedString()}, already published on the {version.Major}.{version.Minor} line.");
+        }
 
         foreach (var coupled in package.CoupledWith.Where(c => !requested.Any(r => r.Key == c)))
+        {
             failures.Add($"{key} is coupled with {coupled}; release both together.");
+        }
+
         foreach (var dependency in package.DependsOn.Where(d => !requested.Any(r => r.Key == d)))
         {
             if (manifest.TryGetValue(dependency, out var dep) && (await PublishedVersions(http, dep.PackageId)).Count == 0)
+            {
                 failures.Add($"{key} depends on {dependency}, which has never been published; release it in the same run.");
+            }
         }
 
         // Package validation against the newest stable on nuget.org that this version must stay compatible with:
@@ -262,13 +278,18 @@ async System.Threading.Tasks.Task ReleasePlan()
     }
 
     if (failures.Count > 0)
+    {
         throw new ReleaseException("the release map was rejected:%0A" + string.Join("%0A", failures.Select(f => "- " + f)));
+    }
 
     var json = JsonSerializer.Serialize(plan, ReleasePlanJson.Options);
     AppendTo("GITHUB_OUTPUT", $"plan_json={json}\n");
     var summary = new StringBuilder($"### Release plan{(dryRun ? " (dry run)" : "")} for `{sha}`\n\n| Package | Version | Tag | Baseline | State |\n|---|---|---|---|---|\n");
     foreach (var p in plan)
+    {
         summary.Append(CultureInfo.InvariantCulture, $"| {p.PackageId} | {p.Version} | `{p.Tag}` | {(p.Baseline is "" ? "none" : p.Baseline)} | {(p.Published ? "published, resuming" : "new")} |\n");
+    }
+
     AppendTo("GITHUB_STEP_SUMMARY", summary.ToString());
     Console.WriteLine(json);
 }
@@ -284,7 +305,10 @@ void ReleaseProps()
         xml.Append(CultureInfo.InvariantCulture, $"    <VersionPrefix>{version.Major}.{version.Minor}.{version.Patch}</VersionPrefix>\n");
         xml.Append(CultureInfo.InvariantCulture, $"    <VersionSuffix>{version.Release}</VersionSuffix>\n");
         if (p.Baseline is not "")
+        {
             xml.Append(CultureInfo.InvariantCulture, $"    <PackageValidationBaselineVersion>{p.Baseline}</PackageValidationBaselineVersion>\n");
+        }
+
         xml.Append("  </PropertyGroup>\n");
     }
     xml.Append("</Project>\n");
@@ -304,7 +328,10 @@ void ReleaseCheckArtifacts()
             .Order(StringComparer.Ordinal).ToArray()
         : [];
     if (!found.SequenceEqual(expected))
+    {
         throw new ReleaseException($"{ReleaseArtifactsRoot}/ holds [{string.Join(", ", found)}], expected exactly [{string.Join(", ", expected)}].");
+    }
+
     Console.WriteLine("artifacts/ holds exactly the planned packages at their planned versions.");
 }
 
@@ -320,7 +347,10 @@ static List<KeyValuePair<string, string>> ParseMap(string text)
         foreach (var property in doc.RootElement.EnumerateObject())
         {
             if (property.Value.ValueKind != JsonValueKind.String)
+            {
                 throw new ReleaseException($"packages: {property.Name}'s version must be a string.");
+            }
+
             entries.Add(new(property.Name, property.Value.GetString()!));
         }
     }
@@ -330,16 +360,25 @@ static List<KeyValuePair<string, string>> ParseMap(string text)
         {
             var parts = item.Split('=');
             if (parts.Length != 2 || parts[0] == "" || parts[1] == "")
+            {
                 throw new ReleaseException($"packages: '{item}' isn't Package=version.");
+            }
+
             entries.Add(new(parts[0], parts[1]));
         }
     }
 
     if (entries.Count == 0)
+    {
         throw new ReleaseException("packages is empty; give e.g. Proofmark=0.1.0.");
+    }
+
     var duplicates = entries.GroupBy(e => e.Key, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
     if (duplicates.Count > 0)
+    {
         throw new ReleaseException($"packages names {string.Join(", ", duplicates)} more than once.");
+    }
+
     return entries;
 }
 
@@ -347,7 +386,9 @@ static Dictionary<string, ReleasePackage> ReadReleaseManifest()
 {
     var root = JsonNode.Parse(System.IO.File.ReadAllText(ManifestPath))!;
     if (root["schema_version"]?.GetValue<int>() != 1)
+    {
         throw new ReleaseException($"{ManifestPath}: schema_version must be 1.");
+    }
     return root["packages"]!.AsObject().ToDictionary(
         p => p.Key,
         p => new ReleasePackage(
@@ -362,7 +403,10 @@ static async Task<HashSet<NuGetVersion>> PublishedVersions(HttpClient http, stri
 {
     var response = await http.GetAsync($"https://api.nuget.org/v3-flatcontainer/{packageId.ToLowerInvariant()}/index.json");
     if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+    {
         return [];
+    }
+
     response.EnsureSuccessStatusCode();
     var index = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
     return index["versions"]!.AsArray().Select(v => NuGetVersion.Parse(v!.GetValue<string>())).ToHashSet();
@@ -402,7 +446,9 @@ static string Env(string name, string fallback) => Environment.GetEnvironmentVar
 static void AppendTo(string variable, string text)
 {
     if (Environment.GetEnvironmentVariable(variable) is { Length: > 0 } path)
+    {
         System.IO.File.AppendAllText(path, text);
+    }
 }
 
 static string Git(params string[] arguments) => RunCaptured("git", arguments).Output;
@@ -411,13 +457,19 @@ static (int Exit, string Output) RunCaptured(string file, string[] arguments, bo
 {
     var start = new ProcessStartInfo(file) { RedirectStandardOutput = true, RedirectStandardError = true };
     foreach (var argument in arguments)
+    {
         start.ArgumentList.Add(argument);
+    }
+
     using var process = Process.Start(start)!;
     var output = process.StandardOutput.ReadToEnd();
     var error = process.StandardError.ReadToEnd();
     process.WaitForExit();
     if (throwOnError && process.ExitCode != 0)
+    {
         throw new ReleaseException($"{file} {string.Join(' ', arguments)} failed ({process.ExitCode}): {error.Trim()}");
+    }
+
     return (process.ExitCode, output.Trim());
 }
 

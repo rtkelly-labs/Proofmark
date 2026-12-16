@@ -5,7 +5,7 @@
     <AssemblyName>Proofmark</AssemblyName>
     <Description>One-line, machine-checked claims about software behaviour: an expression language and engine for .NET.</Description>
     <PackageId>Proofmark</PackageId>
-    <PackageTags>proofmark;expressions;claims;testing;cel;dotnet</PackageTags>
+    <PackageTags>proofmark;expressions;claims;testing;dotnet</PackageTags>
     <EnablePackageValidation>true</EnablePackageValidation>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
