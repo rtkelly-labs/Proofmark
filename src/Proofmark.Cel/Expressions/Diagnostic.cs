@@ -20,8 +20,14 @@ public sealed class Diagnostic
     private readonly string _line;
     private readonly int _lineColumn;
 
-    internal Diagnostic(string code, string message, Source source, Span span)
+    /// <summary>A diagnostic about a span of a source. Other Proofmark layers (scenarios, claims, the generator) make their own.</summary>
+    /// <param name="code">The stable code, such as <c>PM0103</c>.</param>
+    /// <param name="message">One sentence in Proofmark's words, with a hint after a semicolon when the fix is known.</param>
+    /// <param name="source">The text the span points into, with its host position.</param>
+    /// <param name="span">The characters at fault.</param>
+    public Diagnostic(string code, string message, Source source, Span span)
     {
+        source ??= new Source(string.Empty);
         Code = code;
         Message = message;
         Span = span;
@@ -38,7 +44,7 @@ public sealed class Diagnostic
     /// <summary>The characters at fault, as offsets into the source text.</summary>
     public Span Span { get; }
 
-    /// <summary>The host line and column of the fault.</summary>
+    /// <summary>The host line and column of the fault; columns count UTF-16 code units, as Roslyn does.</summary>
     public Position Position { get; }
 
     /// <summary>The code and the message.</summary>

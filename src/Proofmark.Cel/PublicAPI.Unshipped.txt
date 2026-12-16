@@ -40,6 +40,7 @@ override Proofmark.Expressions.ConstantExpr.Kind.get -> Proofmark.Expressions.Ex
 Proofmark.Expressions.ConstantExpr.Value.get -> Proofmark.Values.Value!
 Proofmark.Expressions.Diagnostic
 Proofmark.Expressions.Diagnostic.Code.get -> string!
+Proofmark.Expressions.Diagnostic.Diagnostic(string! code, string! message, Proofmark.Expressions.Source! source, Proofmark.Expressions.Span span) -> void
 Proofmark.Expressions.Diagnostic.Message.get -> string!
 Proofmark.Expressions.Diagnostic.Position.get -> Proofmark.Expressions.Position
 Proofmark.Expressions.Diagnostic.Render() -> string!
