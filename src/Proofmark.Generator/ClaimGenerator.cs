@@ -34,8 +34,7 @@ public sealed class ClaimGenerator : IIncrementalGenerator
                 static (node, cancellationToken) => DocReader.MayHaveClaims(node, cancellationToken),
                 static (syntax, cancellationToken) => DocReader.Bind(syntax.Node, syntax.SemanticModel, cancellationToken))
             .WithTrackingName(TrackingNames.DocSites)
-            .Where(static site => site is not null)
-            .Select(static (site, cancellationToken) => DocReader.Read(site!, cancellationToken))
+            .Select(static (site, cancellationToken) => DocReader.Read(site, cancellationToken))
             .WithTrackingName(TrackingNames.DocMembers)
             .Where(static member => member is not null)
             .Select(static (member, _) => member!)

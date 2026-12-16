@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using Proofmark.Generator.Model;
 
 namespace Proofmark.Generator.DocClaims;
@@ -25,15 +26,17 @@ internal static class DocReader
         }
 
         var (code, arrow, gherkin) = (false, false, false);
+        SourceText? source = null;
         foreach (var trivia in node.GetLeadingTrivia())
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (IsDocComment(trivia))
             {
-                var text = trivia.ToFullString();
-                code |= text.Contains("<code");
-                arrow |= text.Contains(DocText.Arrow);
-                gherkin |= text.Contains(DocText.GherkinTag) || text.Contains(DocText.GherkinTagSingleQuoted);
+                // Searched in place: the filter runs on every declaration of an edited file, so it copies nothing.
+                source ??= node.SyntaxTree.GetText(cancellationToken);
+                code |= Contains(source, trivia.FullSpan, "<code");
+                arrow |= Contains(source, trivia.FullSpan, DocText.Arrow);
+                gherkin |= Contains(source, trivia.FullSpan, DocText.GherkinTag) | Contains(source, trivia.FullSpan, DocText.GherkinTagSingleQuoted);
             }
         }
 
@@ -60,13 +63,14 @@ internal static class DocReader
     public static DocMember? Read(DocSite site, CancellationToken cancellationToken)
     {
         var node = site.Node;
+        var source = node.SyntaxTree.GetText(cancellationToken);
         var leading = node.GetLeadingTrivia();
         var start = leading.FullSpan.Start;
         var blocks = new List<DocBlock>();
-        foreach (var (lang, lines) in DocText.CodeBlocks(DocText.ContentLines(DocComments(leading, start))))
+        foreach (var (lang, lines) in DocText.CodeBlocks(DocText.ContentLines(DocComments(source, leading, start))))
         {
             var docLines = lines
-                .Select(line => Line(node.SyntaxTree, start, line.Text, line.Offset, cancellationToken))
+                .Select(line => Line(source, node.SyntaxTree.FilePath, start, line.Text, line.Offset))
                 .Where(line => line.Text.Length > 0)
                 .ToList();
             if (lang == DocText.Gherkin || docLines.Any(line => line.Text.Contains(DocText.Arrow)))
@@ -77,7 +81,26 @@ internal static class DocReader
 
         return blocks.Count == 0
             ? null
-            : new DocMember(site.DocId, site.Kind, site.Name, Spot(node.SyntaxTree, node.SpanStart, cancellationToken), EquatableArray.From(blocks));
+            : new DocMember(site.DocId, site.Kind, site.Name, Spot(node.SyntaxTree.FilePath, source, node.SpanStart), EquatableArray.From(blocks));
+    }
+
+    private static bool Contains(SourceText source, TextSpan span, string value)
+    {
+        for (var at = span.Start; at + value.Length <= span.End; at++)
+        {
+            var i = 0;
+            while (i < value.Length && source[at + i] == value[i])
+            {
+                i++;
+            }
+
+            if (i == value.Length)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -85,35 +108,46 @@ internal static class DocReader
     /// so offsets in it are offsets in the source. In documentation mode None each <c>///</c> line is its own trivia,
     /// and a block spans several of them.
     /// </summary>
-    private static string DocComments(SyntaxTriviaList leading, int start)
+    private static string DocComments(SourceText source, SyntaxTriviaList leading, int start)
     {
-        var text = new System.Text.StringBuilder(leading.ToFullString());
-        foreach (var trivia in leading.Where(t => !IsDocComment(t)))
+        var text = new char[leading.FullSpan.Length];
+        source.CopyTo(start, text, 0, text.Length);
+        foreach (var trivia in leading)
         {
+            if (IsDocComment(trivia))
+            {
+                continue;
+            }
+
             for (var i = trivia.FullSpan.Start - start; i < trivia.FullSpan.End - start; i++)
             {
                 text[i] = text[i] is '\n' or '\r' ? text[i] : ' ';
             }
         }
 
-        return text.ToString();
+        return new string(text);
     }
 
     private static bool IsDocComment(SyntaxTrivia trivia) =>
         trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
         || (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) && trivia.ToString().StartsWith("///", System.StringComparison.Ordinal));
 
-    private static DocLine Line(SyntaxTree tree, int triviaStart, string raw, int offset, CancellationToken cancellationToken)
+    private static DocLine Line(SourceText source, string path, int triviaStart, string raw, int offset)
     {
-        var lead = raw.Length - raw.TrimStart().Length;
+        var lead = 0;
+        while (lead < raw.Length && char.IsWhiteSpace(raw[lead]))
+        {
+            lead++;
+        }
+
         var trimmed = raw.Trim();
-        return new DocLine(DocText.Decode(trimmed), trimmed, Spot(tree, triviaStart + offset + lead, cancellationToken));
+        return new DocLine(DocText.Decode(trimmed), trimmed, Spot(path, source, triviaStart + offset + lead));
     }
 
-    private static SourceSpot Spot(SyntaxTree tree, int position, CancellationToken cancellationToken)
+    private static SourceSpot Spot(string path, SourceText source, int position)
     {
-        var line = tree.GetText(cancellationToken).Lines.GetLinePosition(position);
-        return new SourceSpot(tree.FilePath, line.Line + 1, line.Character + 1);
+        var line = source.Lines.GetLinePosition(position);
+        return new SourceSpot(path, line.Line + 1, line.Character + 1);
     }
 
     private static DocMemberKind Kind(ISymbol symbol) => symbol switch
