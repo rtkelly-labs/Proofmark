@@ -15,8 +15,11 @@ internal static class DocText
     /// <summary>The <c>lang</c> of a Gherkin scenario block, which is read whether or not it has an arrow.</summary>
     public const string Gherkin = "gherkin";
 
-    /// <summary>How a Gherkin block's tag starts; the syntactic filter looks for it.</summary>
+    /// <summary>A Gherkin block's <c>lang</c> attribute in double quotes; the syntactic filter looks for it.</summary>
     public const string GherkinTag = "lang=\"gherkin\"";
+
+    /// <summary>The same attribute in single quotes, which <see cref="CodeBlocks"/> reads as well.</summary>
+    public const string GherkinTagSingleQuoted = "lang='gherkin'";
 
     private static readonly (string Entity, char Value)[] Entities =
         [("&lt;", '<'), ("&gt;", '>'), ("&amp;", '&'), ("&quot;", '"'), ("&apos;", '\'')];
