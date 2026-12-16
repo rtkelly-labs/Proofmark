@@ -33,7 +33,7 @@ internal static class DocReader
                 var text = trivia.ToFullString();
                 code |= text.Contains("<code");
                 arrow |= text.Contains(DocText.Arrow);
-                gherkin |= text.Contains(DocText.GherkinTag);
+                gherkin |= text.Contains(DocText.GherkinTag) || text.Contains(DocText.GherkinTagSingleQuoted);
             }
         }
 
