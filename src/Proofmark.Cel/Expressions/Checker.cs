@@ -123,9 +123,11 @@ public static class Checker
             var arguments = loop.Macro.Arguments;
             var result = macro switch
             {
-                "all" or "exists" or "exists_one" or "filter" => Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!),
-                "map" when arguments.Count == 3 => Condition(arguments[1], macro, MacroRules.Result(macro, item, Type(arguments[2]))!),
-                "map" => MacroRules.Result(macro, item, Type(arguments[1]))!,
+                "all" or "exists" or "exists_one" => Condition(arguments[1], macro, ExprType.Bool),
+                "filter" => Condition(arguments[1], macro, ExprType.ListOf(item)),
+                "map" when arguments.Count == 3 => Condition(arguments[1], macro, ExprType.ListOf(Type(arguments[2]))),
+                // Stryker disable once String : without this arm the general loop check gives the same list type
+                "map" => ExprType.ListOf(Type(arguments[1])),
                 _ => Loop(loop),
             };
             _scopes.RemoveAt(_scopes.Count - 1);
