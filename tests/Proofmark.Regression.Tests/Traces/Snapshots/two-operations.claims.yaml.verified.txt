@@ -1,0 +1,7 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: claims under 'add' at two-operations.claims.yaml:4:5
+  claim ✗ → expression ✓
+    error PM0620 at two-operations.claims.yaml:4:15
+      - a ── f(a) ── g() ──▶ 1
+                  ^ a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given
+  stopped at claim

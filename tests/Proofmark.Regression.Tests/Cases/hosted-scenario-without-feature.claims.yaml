@@ -1,0 +1,10 @@
+# guards: a hosted Gherkin block with no Feature line; nothing in src adds one yet (DocGherkin does, for doc comments)
+# finding: ScenarioParser refuses every line with PM0610; whether a host or the host seam supplies 'Feature:' is open
+# expect: PM0610 at hosted-scenario-without-feature.claims.yaml:8:5
+# expect: PM0610 at hosted-scenario-without-feature.claims.yaml:9:7
+# expect: PM0610 at hosted-scenario-without-feature.claims.yaml:10:7
+add:
+  - |
+    Scenario: adds two numbers
+      When add(1, 2)
+      Then 3

@@ -1,0 +1,8 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: claims under 'add' at unclosed-string-in-quoted.claims.yaml:4:6
+  claim ✓ → expression ✗
+    error PM0102 at unclosed-string-in-quoted.claims.yaml:4:13
+      - "x ── f('tea) ──▶ 1"
+                ^ the string starting at 1:8 is never closed; expected '
+      ⚠ the message names 1:8, a position in the fragment; in unclosed-string-in-quoted.claims.yaml that is 4:13
+  stopped at expression

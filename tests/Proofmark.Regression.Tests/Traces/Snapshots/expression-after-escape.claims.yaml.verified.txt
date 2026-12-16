@@ -1,0 +1,7 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: claims under 'concat' at expression-after-escape.claims.yaml:4:6
+  claim ✓ → expression ✗
+    error PM0101 at expression-after-escape.claims.yaml:4:12
+      - "\"a\" & \"b\" ── concat(xs) ──▶ \"ab\""
+               ^ '&' isn't an operator; did you mean '&&'?
+  stopped at expression

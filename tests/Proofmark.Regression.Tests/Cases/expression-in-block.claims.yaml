@@ -1,0 +1,8 @@
+# guards: an expression error in a Gherkin step inside a YAML block lands past the block's indentation
+# expect: PM0104 at expression-in-block.claims.yaml:8:12
+add:
+  - |
+    Feature: add
+    Scenario: adds
+      When add(1, 2)
+      Then (1 + 2

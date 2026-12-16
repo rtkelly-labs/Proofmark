@@ -1,0 +1,9 @@
+# guards: a scenario-shape refusal inside a YAML block lands on the second When, past the block's indentation
+# expect: PM0601 at scenario-in-block.claims.yaml:8:7
+add:
+  - |
+    Feature: add
+    Scenario: adds
+      When add(1, 2)
+      When add(2, 1)
+      Then 3
