@@ -398,4 +398,15 @@ public sealed class ValueOperations
         Assert.NotEqual(map.GetHashCode(), Value.Map([new(Value.Of("a"), Value.Of(1L)), new(Value.Of("c"), Value.Of(2L))]).GetHashCode());
         Assert.True(map.Entries is not System.Collections.IList { IsReadOnly: false });
     }
+
+    [Fact]
+    public void Lists_and_bytes_hash_their_content()
+    {
+        Assert.Equal(Value.List(Value.Of(1L), Value.Of(2L)).GetHashCode(), Value.List(Value.Of(1L), Value.Of(2L)).GetHashCode());
+        Assert.NotEqual(Value.List(Value.Of(1L), Value.Of(2L)).GetHashCode(), Value.List(Value.Of(1L), Value.Of(3L)).GetHashCode());
+        Assert.NotEqual(Value.List(Value.Of(1L), Value.Of(2L)).GetHashCode(), Value.List(Value.Of(2L), Value.Of(1L)).GetHashCode());
+        Assert.Equal(Value.OfBytes([1, 2]).GetHashCode(), Value.OfBytes([1, 2]).GetHashCode());
+        Assert.NotEqual(Value.OfBytes([1, 2]).GetHashCode(), Value.OfBytes([1, 3]).GetHashCode());
+        Assert.NotEqual(Value.OfBytes([1, 2]).GetHashCode(), Value.OfBytes([2, 1]).GetHashCode());
+    }
 }
