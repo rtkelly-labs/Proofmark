@@ -33,8 +33,12 @@ same tree.
 
 - **Consumers** — Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra (YAML rules).
 
-Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
-baseline, pinned by commit.
+## Status
+
+Core expressions: the lexer, parser, printer, checker and runtime value operations for the
+expression subset, tested against a vendored conformance subset. `Proofmark.Hosting` is the seam for hosts that keep
+claims in other documents, with locations mapped back to them. Build settings, analyzers and CI
+come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
 
 ## Build
 

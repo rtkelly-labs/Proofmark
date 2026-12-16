@@ -4,11 +4,13 @@
     <Project Path="src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
     <Project Path="src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <Project Path="src/Proofmark.Testing/Proofmark.Testing.csproj" />
+    <Project Path="src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" />
     <Project Path="tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj" />
     <Project Path="tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj" />
     <Project Path="tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj" />
+    <Project Path="tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj" />
   </Folder>
 </Solution>
