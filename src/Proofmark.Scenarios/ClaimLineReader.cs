@@ -252,6 +252,7 @@ internal sealed class ClaimLineReader(
                 return;
             }
 
+            // Stryker disable once Arithmetic : starting a token earlier reaches the previous part's last token, which can't open a bracket (the gap would not have split) or start an arrow
             Given(first.Span.End, (part.Start, part.End, part.FirstToken + 1), given);
             return;
         }
@@ -344,6 +345,7 @@ internal sealed class ClaimLineReader(
         List<ClaimInput> inputs = [];
         var depth = 0;
         var from = 0;
+        // Stryker disable once Equality : the token at the end is the arrow, never a comma
         for (var i = 0; _tokens[i].Span.Start < end; i++)
         {
             if (depth == 0 && _tokens[i].Kind == TokenKind.Comma)
