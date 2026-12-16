@@ -125,6 +125,11 @@ public sealed class ValueOperations
     [InlineData("1.5 > 1u", "true")]
     [InlineData("0.0 / 0.0 >= 1.0", "false")]
     [InlineData("1u <= 0.0 / 0.0", "false")]
+    [InlineData("1u > 0.0 / 0.0", "false")]
+    [InlineData("0.0 / 0.0 < 1u", "false")]
+    [InlineData("0 == 0u", "true")]
+    [InlineData("0u == 0", "true")]
+    [InlineData("null >= null", "error(PM0305 '>=' can't compare null with null)")]
     [InlineData("'a' < 'b'", "true")]
     [InlineData("'￿' < '😀'", "true")]
     [InlineData("'😀' < '￿'", "false")]
@@ -171,6 +176,10 @@ public sealed class ValueOperations
     [InlineData("[1][1.0 / 0.0]", "error(PM0315 a list index must be a whole number, but it was +infinity)")]
     [InlineData("[1][0.0 / 0.0]", "error(PM0315 a list index must be a whole number, but it was NaN)")]
     [InlineData("[1]['a']", "error(PM0315 a list index must be a whole number, but it was \"a\")")]
+    [InlineData("(1 / 0)[0]", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("[1][1 / 0]", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("{9223372036854775808u: 1}[9223372036854775808.0]", "1")]
+    [InlineData("{18446744073709551615u: 1}[18446744073709551616.0]", "error(PM0303 the map has no key 1.8446744073709552e+19)")]
     [InlineData("{'a': 1}['a']", "1")]
     [InlineData("{'a': 1, 'b': [2u, b'c']}", "{\"a\": 1, \"b\": [2u, b\"c\"]}")]
     [InlineData("{1: 'a'}[1u]", "\"a\"")]
@@ -211,6 +220,10 @@ public sealed class ValueOperations
     [InlineData("'tea'.endsWith(1)", "error(PM0305 endsWith() needs two strings, but got an int)")]
     [InlineData("(1).contains('a')", "error(PM0305 contains() needs two strings, but got an int)")]
     [InlineData("'a'.startsWith(1 / 0)", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("'a'.startsWith(1)", "error(PM0305 startsWith() needs two strings, but got an int)")]
+    [InlineData("'a b'", "\"a b\"")]
+    [InlineData("b'a b'", "b\"a b\"")]
+    [InlineData("b'\\x7f'", "b\"\\x7f\"")]
     [InlineData("'tea'.matches('^t.a$')", "true")]
     [InlineData("matches('tea', 'x')", "false")]
     [InlineData("'tea'.matches('(')", "error(PM0310 matches() can't use \"(\": it isn't a valid regular expression)")]
@@ -235,9 +248,13 @@ public sealed class ValueOperations
     [InlineData("int(0.0 / 0.0)", "error(PM0306 int(NaN) is out of the int range)")]
     [InlineData("int('-12')", "-12")]
     [InlineData("int('x')", "error(PM0307 int(\"x\") can't be read as an int)")]
+    [InlineData("int('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')", "error(PM0307 int(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\") can't be read as an int)")]
     [InlineData("int(5)", "5")]
     [InlineData("int(true)", "error(PM0305 int() needs an int, a uint, a double or a string, but got a bool)")]
     [InlineData("uint(5)", "5u")]
+    [InlineData("uint(0)", "0u")]
+    [InlineData("uint(0.5)", "0u")]
+    [InlineData("uint(18446744073709551616.0)", "error(PM0306 uint(1.8446744073709552e+19) is out of the uint range)")]
     [InlineData("uint(-1)", "error(PM0306 uint(-1) is out of the uint range)")]
     [InlineData("uint(2.9)", "2u")]
     [InlineData("uint(-1.0)", "error(PM0306 uint(-1.0) is out of the uint range)")]
@@ -250,6 +267,7 @@ public sealed class ValueOperations
     [InlineData("double(18446744073709551615u)", "1.8446744073709552e+19")]
     [InlineData("double('1e3')", "1000.0")]
     [InlineData("double('-inf')", "-infinity")]
+    [InlineData("double('inf')", "+infinity")]
     [InlineData("double('+Infinity')", "+infinity")]
     [InlineData("double('NaN')", "NaN")]
     [InlineData("double('x')", "error(PM0307 double(\"x\") can't be read as a double)")]
@@ -277,6 +295,7 @@ public sealed class ValueOperations
 
     [Theory]
     [InlineData(123.456, "123.456")]
+    [InlineData(0.5, "0.5")]
     [InlineData(-4.5e-3, "-0.0045")]
     [InlineData(1.0, "1")]
     [InlineData(0.0, "0")]
@@ -305,6 +324,7 @@ public sealed class ValueOperations
         Assert.Equal("[20, 30]", Ops.Map(items, static x => Ops.Greater(x, Value.Of(1L)), static x => Ops.Multiply(x, Value.Of(10L))).ToString());
         Assert.Equal("[1, 3]", Ops.Filter(items, static x => Ops.NotEqual(x, Value.Of(2L))).ToString());
         Assert.Equal("error(PM0305 all() needs a bool condition, but got an int)", Ops.All(items, static x => x).ToString());
+        Assert.Equal("error(PM0305 all() needs a bool condition, but got an int)", Ops.All(Value.List(Value.Of(1L), Value.Of("a")), static x => x).ToString());
         Assert.Equal("error(PM0305 exists_one() needs a bool condition, but got an int)", Ops.ExistsOne(items, static x => x).ToString());
         Assert.Equal("error(PM0305 map() needs a bool filter, but got an int)", Ops.Map(items, static x => x, static x => x).ToString());
         Assert.Equal("error(PM0305 map() needs a list or a map, but got an int)", Ops.Filter(Value.Of(1L), static x => x).ToString());

@@ -66,6 +66,12 @@ public sealed class CheckErrors
     [InlineData("{1.5: 1}", "PM0211 a map key must be an int, uint, bool or string, but this one is a double")]
     [InlineData("n.all(x, x)", "PM0212 all() ranges over a list or a map, but got an int")]
     [InlineData("xs.all(x, x)", "PM0213 all() needs a bool condition, but it is an int")]
+    [InlineData("xs.exists(x, x)", "PM0213 exists() needs a bool condition, but it is an int")]
+    [InlineData("xs.exists_one(x, x)", "PM0213 exists_one() needs a bool condition, but it is an int")]
+    [InlineData("xs.all(x, true) && x > 0", "PM0201 'x' isn't declared; the names are: d, im, j, m, n, s, u, xs")]
+    [InlineData("1 == 1u", "PM0208 '==' compares an int with a uint; write 1u == 1u, or convert with uint()")]
+    [InlineData("0 == 1u", "PM0208 '==' compares an int with a uint; write 0u == 1u, or convert with uint()")]
+    [InlineData("9223372036854775807u == 1", "PM0208 '==' compares a uint with an int; write 9223372036854775807 == 1, or convert with int()")]
     [InlineData("xs.filter(x, x)", "PM0213 filter() needs a bool condition, but it is an int")]
     [InlineData("xs.map(x, x, x)", "PM0213 map() needs a bool condition, but it is an int")]
     [InlineData("-'a'", "PM0214 '-' can't negate a string")]
@@ -137,6 +143,8 @@ public sealed class CheckErrors
         Scenario.Rejected("x + 1 + y", "PM0201 'x' isn't declared; nothing is declared here\nPM0201 'y' isn't declared; nothing is declared here");
         Scenario.Rejected("x == 1 && size(x) > 0 && x[0] && (x ? 1 : 2) == 1", "PM0201 'x' isn't declared; nothing is declared here\nPM0201 'x' isn't declared; nothing is declared here\nPM0201 'x' isn't declared; nothing is declared here\nPM0201 'x' isn't declared; nothing is declared here");
         Scenario.Rejected("true ? x : 1", "PM0201 'x' isn't declared; nothing is declared here");
+        Scenario.Rejected("size(x) + 'a'", "PM0201 'x' isn't declared; nothing is declared here");
+        Scenario.Rejected("(x == 1) + 'a'", "PM0201 'x' isn't declared; nothing is declared here");
     }
 
     [Fact]
@@ -163,6 +171,8 @@ public sealed class CheckErrors
     {
         var shape = Enumerable.Range(0, 12).Aggregate(Shape.Empty, (s, i) => s.WithVariable($"v{i:00}", ExprType.Int));
         Scenario.Rejected("x", "PM0201 'x' isn't declared; the names are: v00, v01, v02, v03, v04, v05, v06, v07, v08, v09 and 2 more", shape);
+        var ten = Enumerable.Range(0, 10).Aggregate(Shape.Empty, (s, i) => s.WithVariable($"v{i:00}", ExprType.Int));
+        Scenario.Rejected("x", "PM0201 'x' isn't declared; the names are: v00, v01, v02, v03, v04, v05, v06, v07, v08, v09", ten);
     }
 
     [Fact]
@@ -170,6 +180,8 @@ public sealed class CheckErrors
     {
         var shape = Enumerable.Range(0, 12).Aggregate(Shape.Empty, (s, i) => s.WithFunction(new FunctionOverload("f", null, Enumerable.Repeat(ExprType.Int, i).ToList(), ExprType.Int)));
         Assert.EndsWith("or (an int, an int, an int, an int, an int, an int, an int, an int, an int) and 2 more", Checker.Check(Parser.Parse("f('a')"), shape).Diagnostics[0].Message, StringComparison.Ordinal);
+        var ten = Enumerable.Range(0, 10).Aggregate(Shape.Empty, (s, i) => s.WithFunction(new FunctionOverload("f", null, Enumerable.Repeat(ExprType.Int, i).ToList(), ExprType.Int)));
+        Assert.EndsWith("or (an int, an int, an int, an int, an int, an int, an int, an int, an int)", Checker.Check(Parser.Parse("f('a')"), ten).Diagnostics[0].Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -179,6 +191,7 @@ public sealed class CheckErrors
         Assert.False(result.Succeeded);
         Assert.Equal("PM0103", result.Diagnostics[0].Code);
         Assert.Equal(ExprType.Error, Checker.Check((ParseResult)null!, Shape.Empty).Type);
+        Assert.Empty(Checker.Check((ParseResult)null!, Shape.Empty).Diagnostics);
     }
 
     [Fact]
@@ -283,8 +296,16 @@ public sealed class CheckErrors
         Assert.Equal(ExprType.Int, Checker.Check(loop, new Source(""), Shape.Empty).Type);
         var bad = new ComprehensionExpr("x", new ListExpr([]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), result, result, new CallExpr(null, "sum", []));
         Assert.Equal("PM0205 the loop condition must be a bool, but it is an int", Checker.Check(bad, new Source(""), Shape.Empty).Diagnostics[0].ToString());
+        Assert.Equal("PM0201 '@r' isn't declared; nothing is declared here", Checker.Check(new ListExpr([loop, result]), new Source(""), Shape.Empty).Diagnostics[0].ToString());
         var running = new ComprehensionExpr("x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), loop.Step, result, loop.Macro);
         Assert.Equal("1", Evaluation.Evaluator.Evaluate(running, new Dictionary<string, Value>()).ToString());
+    }
+
+    [Fact]
+    public void A_variable_has_the_type_it_was_declared_with()
+    {
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("n"), Shape.Empty.WithVariable("n", ExprType.Int)).Type);
+        Assert.Equal(ExprType.Dyn, Checker.Check(Parser.Parse("n"), Shape.Empty.WithVariable("n", null!)).Type);
     }
 
     [Fact]
