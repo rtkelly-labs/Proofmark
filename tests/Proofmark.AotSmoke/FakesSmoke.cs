@@ -1,3 +1,4 @@
+using Proofmark.Testing;
 using Proofmark.Testing.Fakes;
 
 namespace Proofmark.AotSmoke;
@@ -40,7 +41,7 @@ internal static class FakesSmoke
             action();
             return null;
         }
-        catch (FakeCallException failure)
+        catch (ClaimFailedException failure)
         {
             return failure.Message;
         }

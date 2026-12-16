@@ -1,20 +1,24 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
+using Proofmark.Generator.Model;
 
 namespace Proofmark.Generator.Wiring;
 
-/// <summary>Where in source a diagnostic points, kept as values so models stay cacheable.</summary>
-internal sealed record SourceSpot(string Path, TextSpan Span, LinePositionSpan Lines)
+/// <summary>Turns symbols into <see cref="SourceSpot"/> values and spots back into locations.</summary>
+internal static class Spots
 {
+    /// <summary>Where a symbol is declared, or <see langword="null"/> when it has no source.</summary>
     public static SourceSpot? Of(ISymbol symbol) =>
         symbol.Locations.FirstOrDefault(location => location.IsInSource) is { } location
-            ? new SourceSpot(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span)
+            ? new SourceSpot(location.SourceTree!.FilePath, location.GetLineSpan().StartLinePosition.Line + 1, location.GetLineSpan().StartLinePosition.Character + 1)
             : null;
 
-    public Location ToLocation() => Location.Create(Path, Span, Lines);
+    /// <summary>The spot as a compiler location: <c>Orders.cs(9,20)</c>.</summary>
+    public static Location ToLocation(this SourceSpot spot)
+    {
+        var start = new LinePosition(spot.Line - 1, spot.Column - 1);
+        return Location.Create(spot.Path, default, new LinePositionSpan(start, start));
+    }
 }
 
 /// <summary>A wiring or fake diagnostic: its code, its whole message, and where it points.</summary>

@@ -1,4 +1,5 @@
 using Proofmark.Generator.Fakes;
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Tests.Wiring;
 using Proofmark.Generator.Wiring;
 using Xunit;

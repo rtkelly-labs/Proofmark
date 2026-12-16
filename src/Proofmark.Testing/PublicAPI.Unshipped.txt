@@ -32,10 +32,6 @@ override Proofmark.Testing.Fakes.FakeCall.ToString() -> string!
 Proofmark.Testing.Fakes.FakeCall
 Proofmark.Testing.Fakes.FakeCall.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
 Proofmark.Testing.Fakes.FakeCall.Member.get -> string!
-Proofmark.Testing.Fakes.FakeCallException
-Proofmark.Testing.Fakes.FakeCallException.FakeCallException() -> void
-Proofmark.Testing.Fakes.FakeCallException.FakeCallException(string! message, System.Exception! innerException) -> void
-Proofmark.Testing.Fakes.FakeCallException.FakeCallException(string! message) -> void
 Proofmark.Testing.Fakes.FakeCondition
 Proofmark.Testing.Fakes.FakeCondition.FakeCondition(string! member, string! text) -> void
 Proofmark.Testing.Fakes.FakeCondition.Member.get -> string!
@@ -47,7 +43,7 @@ Proofmark.Testing.Fakes.FakeRecord.FakeRecord(string! name, params Proofmark.Tes
 Proofmark.Testing.Fakes.FakeRecord.Name.get -> string!
 Proofmark.Testing.Fakes.FakeRecord.NotCalled(string! member) -> void
 Proofmark.Testing.Fakes.FakeRecord.Record(string! member, params object?[]! arguments) -> Proofmark.Testing.Fakes.FakeCall!
-Proofmark.Testing.Fakes.FakeRecord.Uncovered(Proofmark.Testing.Fakes.FakeCall! call) -> Proofmark.Testing.Fakes.FakeCallException!
+Proofmark.Testing.Fakes.FakeRecord.Uncovered(Proofmark.Testing.Fakes.FakeCall! call) -> Proofmark.Testing.ClaimFailedException!
 Proofmark.Testing.Fakes.FakeRecord.Verify() -> void
 Proofmark.Testing.Wiring.ProofmarkWiringAttribute
 Proofmark.Testing.Wiring.ProofmarkWiringAttribute.ProofmarkWiringAttribute() -> void
