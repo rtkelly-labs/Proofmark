@@ -20,9 +20,36 @@ nuget coverlet.MTP ~> 10.1 lowest_matching: false
 // Public API tracking (src/Proofmark): every public API change appears in a PublicAPI diff.
 nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
-// Architecture rules (tests/Proofmark.Architecture.Tests): layering, cycles and type shape, read from the compiled IL.
-// Its xUnit adapter is left out: it pulls System.Net.Http 4.3.4 and System.Text.RegularExpressions 4.3.1.
-nuget TngTech.ArchUnitNET = 0.13.5
+// Property-based laws in the test suites.
+nuget CsCheck = 5.0.2
+
+// Proofmark also targets net10.0. The Main group's restriction is foundations' single net11.0, so a net10.0 build
+// would get no packages from it; this group gives net10.0 the same packages at the same versions. Keep the two in step.
+group Net10
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: net10.0
+
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+  nuget xunit.v3.mtp-v2 = 4.0.3
+  nuget Microsoft.Testing.Extensions.TrxReport = 2.5.2
+  nuget coverlet.MTP ~> 10.1 lowest_matching: false
+  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
+  nuget CsCheck = 5.0.2
+
+// The core also targets netstandard2.0, so the source generator can load it. It takes the analyzers only: the core has
+// no runtime dependencies, because it loads inside the consumer's compiler.
+group NetStandard
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: netstandard2.0
+
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 group Build
   git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d
