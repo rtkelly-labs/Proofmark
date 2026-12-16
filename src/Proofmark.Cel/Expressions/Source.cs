@@ -1,0 +1,100 @@
+namespace Proofmark.Expressions;
+
+/// <summary>
+/// The text of one expression, and where it sits in the document that holds it. An expression embedded in a
+/// Gherkin step or a doc-comment line gives its host line and column as the origin, so every diagnostic points at
+/// the host document rather than at the expression alone.
+/// </summary>
+/// <example>
+/// <code>
+/// new Source("1 +", line: 7, column: 11).Locate(3) ──▶ 7:14
+/// </code>
+/// </example>
+public sealed class Source
+{
+    /// <summary>A source that starts at line 1, column 1.</summary>
+    /// <param name="text">The expression text.</param>
+    public Source(string text)
+        : this(text, 1, 1)
+    {
+    }
+
+    /// <summary>A source whose first character is at the given host line and column (both counted from 1).</summary>
+    /// <param name="text">The expression text.</param>
+    /// <param name="line">The host line of the first character.</param>
+    /// <param name="column">The host column of the first character.</param>
+    public Source(string text, int line, int column)
+    {
+        Text = text ?? string.Empty;
+        Line = line < 1 ? 1 : line;
+        Column = column < 1 ? 1 : column;
+    }
+
+    /// <summary>The expression text.</summary>
+    public string Text { get; }
+
+    /// <summary>The host line of the first character, counted from 1.</summary>
+    public int Line { get; }
+
+    /// <summary>The host column of the first character, counted from 1.</summary>
+    public int Column { get; }
+
+    /// <summary>The host line and column of an offset into <see cref="Text"/>; an offset past the end is the end.</summary>
+    /// <param name="offset">The offset into the text.</param>
+    /// <returns>The host position.</returns>
+    public Position Locate(int offset)
+    {
+        var end = Math.Max(0, Math.Min(offset, Text.Length));
+        var line = Line;
+        var column = Column;
+        for (var i = 0; i < end; i++)
+        {
+            if (Text[i] == '\n')
+            {
+                line++;
+                column = 1;
+            }
+            else
+            {
+                column++;
+            }
+        }
+
+        return new Position(line, column);
+    }
+
+    /// <summary>The line of <see cref="Text"/> that holds an offset, and the offset's column within that line.</summary>
+    internal (string Line, int Column) LineAt(int offset)
+    {
+        var at = Math.Max(0, Math.Min(offset, Text.Length));
+        var start = at == 0 ? 0 : Text.LastIndexOf("\n", at - 1, StringComparison.Ordinal) + 1;
+        var end = Text.IndexOf("\n", at, StringComparison.Ordinal);
+        end = end < 0 ? Text.Length : end;
+        return (Text.Substring(start, end - start).TrimEnd('\r'), at - start);
+    }
+}
+
+/// <summary>A line and column in a host document, both counted from 1.</summary>
+/// <param name="Line">The line, counted from 1.</param>
+/// <param name="Column">The column, counted from 1.</param>
+public readonly record struct Position(int Line, int Column)
+{
+    /// <summary>The position as <c>line:column</c>.</summary>
+    /// <returns><c>3:14</c> for line 3, column 14.</returns>
+    public override string ToString() => $"{Line}:{Column}";
+}
+
+/// <summary>A range of characters in a <see cref="Source"/>: from <see cref="Start"/> up to, not including, <see cref="End"/>.</summary>
+/// <param name="Start">The offset of the first character.</param>
+/// <param name="End">The offset just past the last character.</param>
+public readonly record struct Span(int Start, int End)
+{
+    /// <summary>The number of characters covered.</summary>
+    public int Length => End - Start;
+
+    /// <summary>The span from the start of one span to the end of another.</summary>
+    /// <param name="first">The span that starts the range.</param>
+    /// <param name="last">The span that ends the range.</param>
+    /// <returns>The covering span.</returns>
+    public static Span Cover(Span first, Span last) => new(first.Start, last.End);
+}

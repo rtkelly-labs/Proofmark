@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- netstandard2.0 as well as src/'s net10.0 and net11.0: the source generator loads the core inside the compiler. -->
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>Proofmark.Cel</AssemblyName>
     <Description>One-line, machine-checked claims about software behaviour: an expression language and engine for .NET.</Description>
     <IsPackable>true</IsPackable>
@@ -12,7 +14,8 @@
     <!-- foundations' Common.props embeds the PDB; the package ships it in the .snupkg instead. -->
     <DebugType>portable</DebugType>
   </PropertyGroup>
-  <PropertyGroup>
+  <!-- The AOT and trim analyzers need net8.0 or later; netstandard2.0 shares the same source, so it is covered by them. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
@@ -23,7 +26,7 @@
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The placeholder suite and the AOT smoke app exercise the internal skeleton without making it public API. -->
+    <!-- The suites and the AOT smoke app reach the internal evaluator, which is never public API. -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
     <InternalsVisibleTo Include="Proofmark.AotSmoke" />
   </ItemGroup>
