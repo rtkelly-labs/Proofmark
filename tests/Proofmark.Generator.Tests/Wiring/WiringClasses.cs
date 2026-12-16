@@ -72,6 +72,33 @@ public sealed class WiringClasses
     }
 
     [Fact]
+    public void A_partial_record_can_wire()
+    {
+        var wiring = Sources.Wiring(Shop + "[ProofmarkWiring] public partial record OrdersWiring { public IOrders Orders() => null!; }");
+
+        Assert.Empty(wiring.Diagnostics);
+        Assert.Equal("_orders", Assert.Single(wiring.Methods).Name);
+    }
+
+    [Fact]
+    public void A_nullable_interface_is_the_same_collaborator()
+    {
+        var wiring = Sources.Wiring(Shop + """
+            [ProofmarkWiring] public partial class OrdersWiring
+            {
+                public IOrders Orders(IPayments payments) => null!;
+                public IPayments? Payments() => null;
+            }
+            """);
+
+        var plan = WiringPlan.Resolve(wiring, ["_orders"], [], spot: null);
+
+        Assert.Empty(wiring.Diagnostics);
+        Assert.Empty(plan.Diagnostics);
+        Assert.Equal(["_payments", "_orders"], plan.Steps.Select(step => step.Name));
+    }
+
+    [Fact]
     public void A_refused_method_is_left_out_of_the_wiring()
     {
         var wiring = Sources.Wiring(Shop + """
