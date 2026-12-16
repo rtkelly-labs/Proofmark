@@ -96,7 +96,6 @@ internal static class SyntaxErrors
     public static Diagnostic Macro(Source source, Span span, string macro) => new(MacroShape, macro switch
     {
         "map" => "map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform",
-        "filter" => "filter() takes a variable name and a condition, as in xs.filter(x, x > 0)",
         _ => $"{macro}() takes a variable name and a condition, as in xs.{macro}(x, x > 0)",
     }, source, span);
 
