@@ -16,7 +16,7 @@ on:
       forks:
         description: libFuzzer fork-mode workers (0 runs in process and stops at the first crash)
         required: false
-        default: '0'
+        default: '2'
   pull_request:
     paths:
       - tests/Proofmark.Fuzz/**
@@ -51,7 +51,7 @@ jobs:
     env:
       TARGET: ${{ matrix.target }}
       SECONDS_TO_FUZZ: ${{ inputs.seconds || (github.event_name == 'pull_request' && '60') || '900' }}
-      FORKS: ${{ inputs.forks || '0' }}
+      FORKS: ${{ inputs.forks || '2' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
