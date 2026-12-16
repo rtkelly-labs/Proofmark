@@ -42,7 +42,7 @@ internal static class DocReader
 
     /// <summary>
     /// The documented member and its claim blocks, or null when no block holds a claim arrow or is Gherkin, or the
-    /// declaration declares no symbol (a declaration in broken code).
+    /// declaration is in broken code, its symbol inside a type the compiler declared implicitly (or missing).
     /// </summary>
     public static DocMember? Read(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)
     {
@@ -61,7 +61,9 @@ internal static class DocReader
             }
         }
 
-        if (blocks.Count == 0 || model.GetDeclaredSymbol(node, cancellationToken) is not { } symbol)
+        // A member of broken code sits in a type the compiler made up to recover (<invalid-global-code>), which generated
+        // code can't name. The null check is defensive: no declaration this filter passes is known to lack a symbol.
+        if (blocks.Count == 0 || model.GetDeclaredSymbol(node, cancellationToken) is not { ContainingType: not { IsImplicitlyDeclared: true } } symbol)
         {
             return null;
         }
