@@ -1,3 +1,4 @@
+using CsCheck;
 using Proofmark.Expressions;
 using Xunit;
 
@@ -6,6 +7,25 @@ namespace Proofmark.Cel.Tests;
 /// <summary>The parser's failure catalogue, exact text. The parser never throws: bad input is a diagnostic.</summary>
 public sealed class ParseErrors
 {
+    /// <summary>Pieces of lexically tricky text: digits of every Unicode kind, number and string syntax, any character.</summary>
+    private static readonly Gen<string> Fragments = Gen.OneOf(
+        Any("0", "7", "\u0661", "\u0662", "\u06F3", "\u0966", "\uFF11", "\u2167", "\u00B2", "\U0001D7D8"),
+        Any(".", "e", "E", "+", "-", "x", "0x", "u", "_", "a", " ", "\n", "//"),
+        Any("'", "\"", "'''", "r'", "b'", "\\", "\\u", "\\x", "\uD800", "\uDC00", "(", ")", "[", "]", "{", "}", "=>", ",", ":", "?"),
+        Gen.Char.Select(static c => c.ToString()));
+
+    private static Gen<string> Any(params string[] pieces) => Gen.OneOf(pieces.Select(Gen.Const).ToArray());
+
+    [Fact]
+    public void The_parser_never_throws_on_any_text() => Fragments.Array[0, 12].Select(string.Concat).Sample(static text =>
+    {
+        Assert.Equal(TokenKind.End, Lexer.Tokenize(new Source(text)).Tokens[^1].Kind);
+        foreach (var diagnostic in Parser.Parse(text).Diagnostics)
+        {
+            Assert.NotEmpty(diagnostic.Render());
+        }
+    });
+
     [Theory]
     [InlineData("1 +", "PM0103 expected a value after '+', but the expression ended")]
     [InlineData("1 + )", "PM0103 expected a value after '+', but found ')'")]
