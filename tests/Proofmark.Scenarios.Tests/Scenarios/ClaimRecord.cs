@@ -116,6 +116,20 @@ public sealed class ClaimRecord
         Assert.Equal("every failure kept", Feature[40..58]);
     }
 
+    /// <summary>Found by fuzzing: blank lines after a comment belong to the description, and read past the file's end.</summary>
+    [Fact]
+    public void Description_lines_after_a_comment_and_blank_lines_sit_where_they_are()
+    {
+        const string Feature = "Feature: f\n  Scenario: s\n    # why\n\n\n    every failure kept\n    # and\n      in order\n    When f()\n    Then 1\n";
+
+        var notes = Assert.Single(Claims(Feature)).Notes;
+
+        Assert.Equal(
+            ["every failure kept 6:5 41-59", "in order 8:7 76-84"],
+            notes.Select(note => $"{note.Text.Text} {note.Text.Position} {note.Text.Span.Start}-{note.Text.Span.End}"));
+        Assert.Equal(("every failure kept", "in order"), (Feature[41..59], Feature[76..84]));
+    }
+
     [Fact]
     public void An_outline_keeps_its_examples_as_expressions()
     {
