@@ -1,0 +1,2 @@
+# Cucumber Gherkin conformance data: byte-exact, never normalised.
+tests/Proofmark.Scenarios.Tests/Gherkin/testdata/** -text
