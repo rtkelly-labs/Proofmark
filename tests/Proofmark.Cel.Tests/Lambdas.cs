@@ -65,5 +65,20 @@ public sealed class Lambdas
 
     [Fact]
     public void The_interpreter_has_no_function_values_yet()
-        => Assert.Equal("PM0313", Assert.IsType<Values.ErrorValue>(Scenario.Runs("f(x => x)")).Code);
+    {
+        Assert.Equal("error(PM0313 there is no function 'f')", Scenario.Runs("f(x => x)").ToString());
+        Assert.Equal("error(PM0313 there is no function '=>')", Evaluation.Evaluator.Evaluate(new LambdaExpr(["x"], new ConstantExpr(Values.Value.True)), new Dictionary<string, Values.Value>()).ToString());
+    }
+
+    [Fact]
+    public void A_parameter_bound_only_by_a_lambda_takes_the_lambda_body_type()
+    {
+        var shape = Shape.Empty
+            .WithFunction(new FunctionOverload("Each", null, [ExprType.FunctionOf(ExprType.ParameterOf("T"), ExprType.ParameterOf("T"))], ExprType.ParameterOf("T")))
+            .WithFunction(new FunctionOverload("Make", null, [], ExprType.ParameterOf("T")));
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("Each(x => 1)"), shape).Type);
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("Each(x => Each(y => 1))"), shape).Type);
+        Assert.Equal(ExprType.Dyn, Checker.Check(Parser.Parse("Make()"), shape).Type);
+        Assert.Equal(Parser.Parse("Each(x => 1)").Expression!.GetHashCode(), Parser.Parse("Each( x  =>  1 )").Expression!.GetHashCode());
+    }
 }

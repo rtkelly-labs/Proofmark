@@ -58,6 +58,8 @@ public sealed class CheckErrors
     [InlineData("n == d", "PM0208 '==' compares an int with a double; convert one with int() or double()")]
     [InlineData("n == 1.5", "PM0208 '==' compares an int with a double; convert one with int() or double()")]
     [InlineData("u == -1", "PM0208 '==' compares a uint with an int; convert one with uint() or int()")]
+    [InlineData("1u == 1.0", "PM0208 '==' compares a uint with a double; write 1.0 == 1.0, or convert with double()")]
+    [InlineData("n == 18446744073709551615u", "PM0208 '==' compares an int with a uint; convert one with int() or uint()")]
     [InlineData("1 == 's'", "PM0209 '==' compares an int with a string, which are never equal")]
     [InlineData("[1] == ['a']", "PM0209 '==' compares a list of ints with a list of strings, which are never equal")]
     [InlineData("true ? 1 : 'a'", "PM0210 the branches of '?' give an int and a string; make them the same type")]
@@ -172,6 +174,70 @@ public sealed class CheckErrors
     }
 
     [Fact]
+    public void Operators_built_in_code_with_a_receiver_or_the_wrong_arity_are_plain_function_calls()
+    {
+        static ConstantExpr C(Value v) => new(v);
+        static string Check(Expr e) => string.Join(" | ", Checker.Check(e, new Source("x"), Shape.Empty).Diagnostics.Select(static d => d.ToString()));
+        Assert.Equal("PM0203 an int has no function '_&&_'", Check(new CallExpr(C(Value.Of(1L)), Operators.And, [C(Value.True), C(Value.True)])));
+        Assert.Equal("PM0203 there is no function '!_'", Check(new CallExpr(null, Operators.Not, [C(Value.True), C(Value.True)])));
+        Assert.Equal("PM0203 an int has no function '_+_'", Check(new CallExpr(C(Value.Of(1L)), Operators.Add, [C(Value.Of(1L)), C(Value.Of("a"))])));
+        Assert.Equal("PM0204 _[_]() can't take an int; it takes (a list, an int), (a list, a uint) or (a map, a value)", Check(new CallExpr(null, Operators.Index, [C(Value.Of(1L))])));
+        Assert.Equal("PM0204 -_() can't take (an int, an int); it takes an int or a double", Check(new CallExpr(null, Operators.Negate, [C(Value.Of(1L)), C(Value.Of(1L))])));
+        Assert.Equal("PM0203 there is no function '_?_:_'", Check(new CallExpr(null, Operators.Conditional, [C(Value.True)])));
+        Assert.Equal("PM0203 there is no function '_==_'", Check(new CallExpr(null, Operators.Equal, [C(Value.True)])));
+        Assert.Equal("PM0407 a lambda can only be an argument to a call", Check(new LambdaExpr(["x"], C(Value.True))));
+        Scenario.Rejected("{x: 1}", "PM0201 'x' isn't declared; nothing is declared here");
+        Assert.Equal(ExprType.Bool, Checker.Check(new CallExpr(null, Operators.NotStrictlyFalse, [C(Value.True)]), new Source("x"), Shape.Empty).Type);
+        Assert.True(Types.Compatible(ExprType.Int, ExprType.Error));
+        Assert.True(Types.Compatible(ExprType.Int, ExprType.Dyn));
+        Assert.True(Types.Compatible(ExprType.Error, ExprType.Int));
+        Assert.True(Types.Fits(ExprType.Error, ExprType.Int, []));
+        Assert.True(Types.Fits(ExprType.Int, ExprType.Dyn, []));
+        Scenario.Rejected("{null: 1}", "PM0211 a map key must be an int, uint, bool or string, but this one is null");
+        Scenario.Rejected("[x, 1]", "PM0201 'x' isn't declared; nothing is declared here");
+        Scenario.Rejected("x == 1", "PM0201 'x' isn't declared; nothing is declared here");
+        Scenario.Rejected("'a'.contains(x)", "PM0201 'x' isn't declared; nothing is declared here");
+        Assert.Equal("list(map(string, dyn))", Checker.Check(Parser.Parse("[{'a': 1}, {'a': 'b'}]"), Shape.Empty).Type.ToString());
+        var longer = Parser.Parse("1 + 'a'").Expression!;
+        Assert.Equal(longer.Span, Checker.Check(longer, new Source("1"), Shape.Empty).Diagnostics[0].Span);
+    }
+
+    [Theory]
+    [InlineData("dyn", "a value of any type", null)]
+    [InlineData("T", "a value", null)]
+    [InlineData("error", "an error", null)]
+    [InlineData("null_type", "null", null)]
+    [InlineData("bytes", "bytes", "bytes")]
+    [InlineData("list(int)", "a list of ints", null)]
+    [InlineData("list(bytes)", "a list of bytes", null)]
+    [InlineData("list(list(int))", "a list of lists", null)]
+    [InlineData("list(map(int, int))", "a list of maps", null)]
+    [InlineData("list(() -> int)", "a list of functions", null)]
+    [InlineData("list(T)", "a list", null)]
+    [InlineData("() -> int", "a function", null)]
+    public void Messages_name_every_type(string type, string described, string? conversion)
+    {
+        var t = type switch
+        {
+            "dyn" => ExprType.Dyn,
+            "T" => ExprType.ParameterOf("T"),
+            "error" => ExprType.Error,
+            "null_type" => ExprType.Null,
+            "bytes" => ExprType.Bytes,
+            "list(int)" => ExprType.ListOf(ExprType.Int),
+            "list(bytes)" => ExprType.ListOf(ExprType.Bytes),
+            "list(list(int))" => ExprType.ListOf(ExprType.ListOf(ExprType.Int)),
+            "list(map(int, int))" => ExprType.ListOf(ExprType.MapOf(ExprType.Int, ExprType.Int)),
+            "list(() -> int)" => ExprType.ListOf(ExprType.FunctionOf(ExprType.Int)),
+            "list(T)" => ExprType.ListOf(ExprType.ParameterOf("T")),
+            _ => ExprType.FunctionOf(ExprType.Int),
+        };
+        Assert.Equal(type, t.ToString());
+        Assert.Equal(described, t.Describe());
+        Assert.Equal(conversion, t.Conversion());
+    }
+
+    [Fact]
     public void A_comprehension_built_in_code_checks_node_by_node()
     {
         var result = new IdentifierExpr("@r");
@@ -181,6 +247,8 @@ public sealed class CheckErrors
         Assert.Equal(ExprType.Int, Checker.Check(loop, new Source(""), Shape.Empty).Type);
         var bad = new ComprehensionExpr("x", new ListExpr([]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), result, result, new CallExpr(null, "sum", []));
         Assert.Equal("PM0205 the loop condition must be a bool, but it is an int", Checker.Check(bad, new Source(""), Shape.Empty).Diagnostics[0].ToString());
+        var running = new ComprehensionExpr("x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), loop.Step, result, loop.Macro);
+        Assert.Equal("1", Evaluation.Evaluator.Evaluate(running, new Dictionary<string, Value>()).ToString());
     }
 
     [Fact]
