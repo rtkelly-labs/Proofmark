@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Packages are packed by NuGet's own pack, not Paket's. Paket.Restore.targets stops NuGet after it writes the
+       nuspec, rewrites the dependency versions (fix-nuspecs) and repacks from the nuspec, and a repack from a nuspec
+       cannot build the .snupkg the release stages (NU5005). Proofmark's package has no Paket-managed dependencies, so
+       the rewrite has nothing to do. This file is imported after Paket.Restore.targets, so these definitions win. -->
+  <Target Name="PaketDisableDirectPack" />
+  <Target Name="PaketOverrideNuspec" />
+</Project>

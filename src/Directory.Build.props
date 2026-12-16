@@ -1,17 +1,19 @@
 <Project>
-  <!-- Package settings, for every project under src/. -->
+  <!-- Package settings, for every project under src/. Licence, readme, SourceLink and CI build settings come from
+       foundations' Common.Pack.props, imported by the root Directory.Build.props. -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Proofmark targets net10.0 and net11.0. foundations' Common.props sets a single TargetFramework, and a project-level
+       TargetFramework turns multi-targeting off, so it is cleared here. Not at the root: the foundations scripts run
+       with `dotnet run` and import the root props, and a file-based app takes one framework. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFramework></TargetFramework>
+  </PropertyGroup>
 
   <PropertyGroup>
     <Authors>Ryan Kelly</Authors>
     <PackageProjectUrl>https://github.com/rtkelly-labs/Proofmark</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/rtkelly-labs/Proofmark.git</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -25,17 +27,4 @@
   </PropertyGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)../release-versions.props" Condition="Exists('$(MSBuildThisFileDirectory)../release-versions.props')" />
-
-  <!--
-    Every analyzer rule is on for the packages (tests stay at latest-recommended, from the root).
-    Rules a package can't fix are turned off in that package's project file, one entry per rule with its reason.
-  -->
-  <PropertyGroup>
-    <AnalysisLevel>latest-all</AnalysisLevel>
-  </PropertyGroup>
-
-  <ItemGroup Condition="'$(IsPackable)' != 'false'">
-    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="\" />
-  </ItemGroup>
 </Project>

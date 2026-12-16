@@ -1,0 +1,10 @@
+# Changes here will be overwritten by Copier; do not edit manually.
+_commit: 863c55c
+_src_path: gh:rtkelly-labs/foundations
+ci_workflow: false
+foundations_sha: 863c55c3265b8021fbba8c81f373bbc5d6be9325
+guardrails_mode: report
+project_name: Proofmark
+repo_owner: rtkelly-labs
+stack: dotnet
+template: repo

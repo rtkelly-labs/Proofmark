@@ -1,7 +1,7 @@
 #:sdk Cake.Sdk@7.0.0
 #:property TargetFramework=net10.0
 #:property TreatWarningsAsErrors=false
-#:package NuGet.Versioning
+#:package NuGet.Versioning@7.9.0
 
 using System.Diagnostics;
 using System.Globalization;
@@ -10,7 +10,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using NuGet.Versioning;
 
-var target = Argument("target", "CI");
+// Analyze, format, tests and the coverage ratchet run in foundations' reusable dotnet-ci.yml (see AGENTS.md). This
+// script keeps what it does not cover: the NativeAOT smoke check, packing, the suites against the packed package,
+// and the release targets.
+var target = Argument("target", "TestPacked");
 var configuration = Argument("configuration", "Release");
 var isCi = Argument("ci", false);
 var runId = EnvironmentVariable("GITHUB_RUN_ID") ?? "local";
@@ -73,34 +76,21 @@ void RunAotSmoke(string outputDir)
     }
 }
 
+// Directory.Build.props imports files Paket restores, so Paket runs before MSBuild evaluates any project.
 Task("Restore")
-    .Does(() => RunDotNet($"restore {Solution}"));
-
-Task("Format")
-    .IsDependentOn("Restore")
-    .Does(() => RunDotNet($"format {Solution} --no-restore --verify-no-changes"));
+    .Does(() =>
+    {
+        RunDotNet("tool restore");
+        RunDotNet("paket restore");
+        RunDotNet($"restore {Solution}");
+    });
 
 Task("Build")
     .IsDependentOn("Restore")
     .Does(() =>
     {
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"build {Solution} --configuration {configuration} --no-restore{ciProp}");
-    });
-
-Task("Test")
-    .IsDependentOn("Build")
-    .Does(() => RunDotNet($"test {TestProject} --configuration {configuration} --no-build"));
-
-Task("Coverage")
-    .IsDependentOn("Build")
-    .Does(() =>
-    {
-        var results = System.IO.Path.GetFullPath("TestResults/coverage");
-        RunDotNet(
-            $"run --project {TestProject} --configuration {configuration} --no-build -f net10.0" +
-            " -- --coverlet --coverlet-include \"[Proofmark]*\" --coverlet-output-format cobertura --coverlet-file-prefix coverage" +
-            $" --coverlet-threshold 100 --coverlet-threshold-type line,branch --results-directory \"{results}\"");
+        RunDotNet($"build {PackageProject} --configuration {configuration} -m:2 --no-restore{ciProp}");
     });
 
 Task("AotSmoke")
@@ -111,7 +101,7 @@ Task("AotSmoke")
         foreach (var tfm in targetFrameworks)
         {
             var outputDir = System.IO.Path.Combine(aotOutput, tfm);
-            RunDotNet($"publish {AotSmokeProject} --configuration {configuration} -f {tfm} -o \"{outputDir}\"{ciProp}");
+            RunDotNet($"publish {AotSmokeProject} --configuration {configuration} -m:2 -f {tfm} -o \"{outputDir}\"{ciProp}");
             RunAotSmoke(outputDir);
         }
     });
@@ -122,7 +112,7 @@ Task("Pack")
     {
         EnsureDirectoryExists(artifactsDir);
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"pack {PackageProject} --configuration {configuration} --no-build{ciProp} -o \"{artifactsDir}\"");
+        RunDotNet($"pack {PackageProject} --configuration {configuration} -m:2 --no-build{ciProp} -o \"{artifactsDir}\"");
     });
 
 Task("TestPacked")
@@ -139,12 +129,12 @@ Task("TestPacked")
         EnsureDirectoryExists(sourceDir);
 
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"pack {PackageProject} --configuration {configuration} --no-build{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
+        RunDotNet($"pack {PackageProject} --configuration {configuration} -m:2 --no-build{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
         var config = WritePackedNuGetConfig(System.IO.Path.Combine(packedRoot, "nuget.config"), sourceDir);
         var props = $"-p:UsePackedPackage=true -p:ProofmarkPackageVersion={version}";
 
         RunDotNet($"restore {TestProject} --configfile \"{config}\" --packages \"{packagesDir}\" {props}");
-        RunDotNet($"build {TestProject} --configuration {configuration} --no-restore {props}");
+        RunDotNet($"build {TestProject} --configuration {configuration} -m:2 --no-restore {props}");
         foreach (var tfm in targetFrameworks)
         {
             RunDotNet($"run --project {TestProject} --configuration {configuration} --no-build -f {tfm} {props}");
@@ -154,19 +144,13 @@ Task("TestPacked")
         foreach (var tfm in targetFrameworks)
         {
             var outputDir = System.IO.Path.Combine(packedRoot, "aot-smoke", tfm);
-            RunDotNet($"publish {AotSmokeProject} --configuration {configuration} --no-restore -f {tfm} -r {rid} -o \"{outputDir}\" {props}{ciProp}");
+            RunDotNet($"publish {AotSmokeProject} --configuration {configuration} -m:2 --no-restore -f {tfm} -r {rid} -o \"{outputDir}\" {props}{ciProp}");
             RunAotSmoke(outputDir);
         }
     });
 
-Task("CI")
-    .IsDependentOn("Format")
-    .IsDependentOn("Test")
-    .IsDependentOn("Coverage")
-    .IsDependentOn("TestPacked");
-
 Task("Default")
-    .IsDependentOn("CI");
+    .IsDependentOn("TestPacked");
 
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
 //   ReleasePlan            validate PACKAGES (e.g. "Proofmark=0.1.0", or JSON {"Proofmark":"0.1.0"}) against

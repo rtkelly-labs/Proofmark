@@ -1,11 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <OutputType>Exe</OutputType>
+    <!-- A console app published with NativeAOT, not a test suite: Common.Tests.props marks everything under tests/. -->
+    <IsTestProject>false</IsTestProject>
     <PublishAot>true</PublishAot>
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
     <WarningsAsErrors>$(WarningsAsErrors);IL2026;IL3050</WarningsAsErrors>
   </PropertyGroup>
-
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

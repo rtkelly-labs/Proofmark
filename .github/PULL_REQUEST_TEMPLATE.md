@@ -28,5 +28,5 @@
 
 - [ ] My branch is rebased onto latest `main` with a clean linear history.
 - [ ] Unit and/or integration tests have been added or updated.
-- [ ] All required CI checks pass (`build`, `smoke`, `lint`, `ci`, `pr-title`).
+- [ ] All required CI checks pass (`ci`, `pr-title`).
 - [ ] Relevant documentation has been updated.

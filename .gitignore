@@ -42,3 +42,6 @@ codex.md
 .amazonq/rules/
 .junie/guidelines.md
 AGENT.md
+
+# Paket: files restored from the foundations pin and the restore cache
+paket-files/

@@ -31,12 +31,16 @@ We follow a strict, modern GitHub workflow across our repositories:
 
 3. **Code Quality & Testing**:
    - Ensure your code passes all local linting, type checks, and automated tests.
-   - For .NET projects:
+   - For .NET projects, restore Paket first: `Directory.Build.props` imports the shared build files it restores.
      ```bash
+     dotnet tool restore && dotnet paket restore
      dotnet build Proofmark.slnx --configuration Release
-     dotnet test Proofmark.slnx --configuration Release
+     dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj --configuration Release
+     dotnet format Proofmark.slnx --no-restore --verify-no-changes
      dotnet run eng/build.cs -- --target=AotSmoke
+     dotnet run eng/build.cs -- --target=TestPacked
      ```
+   - Coverage must stay at 100% line and branch; [AGENTS.md](AGENTS.md) has the command CI runs.
 
 4. **Pull Requests**:
    - Fill out the PR template completely with linked issues and verification steps.

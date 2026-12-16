@@ -1,14 +1,17 @@
 <Project>
-  <!-- Settings for every project. Package settings are in src/, test settings in tests/. -->
+  <!-- The foundations baseline (nullable, warnings as errors, latest-all analyzers, deterministic builds, banned APIs)
+       and its packing defaults, restored by `dotnet paket restore`. Package settings are in src/, test settings in tests/. -->
+  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/rtkelly-labs/foundations/dotnet/Common.props" />
+  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/rtkelly-labs/foundations/dotnet/Common.Pack.props" />
+
+  <!-- The coverage ratchet reads these literally from this file. Proofmark's bar is 100% line and branch. -->
   <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Run the IDE code-style rules in the build, so the severities in .editorconfig fail it like the compiler's. -->
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <Deterministic>true</Deterministic>
+    <CoverageFloor>100</CoverageFloor>
+    <CoverageTarget>100</CoverageTarget>
+    <CoverageSlack>2</CoverageSlack>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RepositoryUrl>https://github.com/rtkelly-labs/Proofmark.git</RepositoryUrl>
   </PropertyGroup>
 </Project>
