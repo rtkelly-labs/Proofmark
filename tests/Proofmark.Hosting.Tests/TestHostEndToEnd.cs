@@ -25,7 +25,7 @@ public sealed class TestHostEndToEnd
               Then 3
 
         concat:
-          - [] ── concat(xs) ──▶ ""
+          - "[] ── concat(xs) ──▶ \"\""
         """);
 
     private static HostReading Read(HostDocument document) => Catalog.Read(document, TestContext.Current.CancellationToken);
@@ -51,7 +51,7 @@ public sealed class TestHostEndToEnd
     [InlineData(1, 1, 1, "calculator.claims.yaml:4:6")]  // an escaped quote maps to its backslash
     [InlineData(1, 1, 2, "calculator.claims.yaml:4:8")]  // and what follows it, past the escape
     [InlineData(2, 3, 3, "calculator.claims.yaml:8:7")]  // a block's line, its indentation taken off
-    [InlineData(3, 1, 25, "calculator.claims.yaml:12:29")] // a caret after the end of a claim
+    [InlineData(3, 1, 25, "calculator.claims.yaml:12:31")] // a caret after the end of a claim
     public void A_position_in_a_fragment_maps_to_its_own_file_and_line(int fragment, int line, int column, string expected) =>
         Assert.Equal(expected, Read(Calculator).Fragments[fragment].Locate(line, column).ToString());
 
@@ -87,6 +87,7 @@ public sealed class TestHostEndToEnd
               - "open
               -
               - |
+              - [] ──▶ 0
             oops
             """);
 
@@ -110,7 +111,10 @@ public sealed class TestHostEndToEnd
             error YH05 at bad.claims.yaml:6:5
               - |
                 ^ this block is empty; write a scenario under '|', indented further
-            error YH04 at bad.claims.yaml:7:1
+            error YH06 at bad.claims.yaml:7:5
+              - [] ──▶ 0
+                ^ YAML reads a plain item starting with '[' as something else; quote the claim
+            error YH04 at bad.claims.yaml:8:1
             oops
             ^ this host reads 'operation:' lines and '- claim' items under them; this line is neither
             """,

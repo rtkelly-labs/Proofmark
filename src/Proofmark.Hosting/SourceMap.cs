@@ -69,7 +69,10 @@ public sealed class SourceMap : IEquatable<SourceMap>
             : new SourceLocation(Path, Anchor.Line, Anchor.Column);
     }
 
-    /// <summary>Two maps are equal when they map every position alike.</summary>
+    /// <summary>
+    /// Two maps are equal when they were written alike: the same path, anchor and runs. The same text cut into
+    /// different runs maps alike but compares unequal, which only costs a source generator a cache miss.
+    /// </summary>
     /// <param name="other">The other map.</param>
     /// <returns>Whether the maps are equal.</returns>
     public bool Equals(SourceMap? other) =>

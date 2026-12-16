@@ -15,11 +15,14 @@ namespace Proofmark.Hosting.Tests.YamlHost;
 /// </code>
 /// It reads only that subset, line by line: <c>name:</c> lines at the margin, <c>- item</c> lines indented under
 /// them, an item as a plain scalar (to <c> #</c>), a double-quoted scalar (escapes <c>\"</c> and <c>\\</c>), or a
-/// <c>|</c> block. Plain and quoted items are one-line claims; a block is Gherkin. Its codes are its own (YHxx), as a
+/// <c>|</c> block; a plain item can't start with a YAML indicator such as <c>[</c>. Plain and quoted items are one-line claims; a block is Gherkin. Its codes are its own (YHxx), as a
 /// plugin host's would be.
 /// </summary>
 internal sealed class YamlClaimsHost : IHost
 {
+    /// <summary>YAML's indicator characters, which can't start a plain scalar (<c>"</c> and <c>|</c> are read above).</summary>
+    private const string Indicators = "[]{},&*!>'%@`";
+
     public string Name => "yaml-claims";
 
     public bool Reads(string path) => path.EndsWith(".claims.yaml", StringComparison.Ordinal);
@@ -78,6 +81,12 @@ internal sealed class YamlClaimsHost : IHost
                 if (plain.Length == 0)
                 {
                     diagnostics.Add(At(document, number, indent + 1, "YH05", "this item is empty; write a claim after '- '"));
+                    continue;
+                }
+
+                if (Indicators.Contains(plain[0], StringComparison.Ordinal))
+                {
+                    diagnostics.Add(At(document, number, at.Column, "YH06", $"YAML reads a plain item starting with '{plain[0]}' as something else; quote the claim"));
                     continue;
                 }
 
