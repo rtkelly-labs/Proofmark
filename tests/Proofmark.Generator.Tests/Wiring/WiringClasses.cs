@@ -1,3 +1,4 @@
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
 using Xunit;
 
@@ -156,7 +157,7 @@ public sealed class WiringClasses
 
     [Fact]
     public void A_symbol_with_no_source_has_no_place() =>
-        Assert.Null(SourceSpot.Of(Sources.Compile("class C { }").GetSpecialType(Microsoft.CodeAnalysis.SpecialType.System_String)));
+        Assert.Null(Spots.Of(Sources.Compile("class C { }").GetSpecialType(Microsoft.CodeAnalysis.SpecialType.System_String)));
 
     [Fact]
     public void Analysis_stops_when_the_build_is_cancelled()
@@ -177,24 +178,6 @@ public sealed class WiringClasses
         Assert.Equal(first, second);
         Assert.Equal(first.GetHashCode(), second.GetHashCode());
         Assert.NotEqual(first, Sources.Wiring(Source.Replace("payments", "pay", StringComparison.Ordinal)));
-    }
-
-    [Fact]
-    public void Equatable_arrays_compare_by_their_items()
-    {
-        var empty = default(EquatableArray<string>);
-        var one = EquatableArray.From(["a"]);
-
-        Assert.Empty(empty);
-        Assert.Single(one);
-        Assert.True(empty == EquatableArray<string>.Empty);
-        Assert.True(one != empty);
-        Assert.Equal("a", one[0]);
-        Assert.False(one.Equals((object)"a"));
-        Assert.True(one.Equals((object)EquatableArray.From(["a"])));
-        var items = ((System.Collections.IEnumerable)one).GetEnumerator();
-        Assert.True(items.MoveNext());
-        Assert.Equal("a", items.Current);
     }
 
     [Fact]

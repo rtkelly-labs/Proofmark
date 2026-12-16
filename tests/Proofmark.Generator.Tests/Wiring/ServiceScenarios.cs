@@ -1,6 +1,8 @@
 using System.Runtime.Loader;
 using Proofmark.Generator.Fakes;
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
+using Proofmark.Testing;
 using Proofmark.Testing.Fakes;
 using Xunit;
 
@@ -88,7 +90,7 @@ public sealed class ServiceScenarios
     [Fact]
     public async Task A_call_no_Given_covers_fails_the_scenario()
     {
-        var failure = await Assert.ThrowsAsync<FakeCallException>(() => Run(
+        var failure = await Assert.ThrowsAsync<ClaimFailedException>(() => Run(
             """var placed = await _orders.Place("mug", "card");""",
             ("_inventory", "Stock", "3", ["\"tea\""])));
 
@@ -99,7 +101,7 @@ public sealed class ServiceScenarios
     public async Task An_uncovered_call_the_service_swallows_still_fails_the_scenario()
     {
         // Orders catches the fake's failure for "careless" and carries on; the scenario's last check still fails.
-        var failure = await Assert.ThrowsAsync<FakeCallException>(() => Run(
+        var failure = await Assert.ThrowsAsync<ClaimFailedException>(() => Run(
             """var placed = await _orders.Place("careless", "card");""",
             ("_inventory", "Stock", "3", ["\"tea\""])));
 
@@ -109,7 +111,7 @@ public sealed class ServiceScenarios
     [Fact]
     public async Task A_charge_the_scenario_says_never_happens_fails_with_the_call()
     {
-        var failure = await Assert.ThrowsAsync<FakeCallException>(() => Run(
+        var failure = await Assert.ThrowsAsync<ClaimFailedException>(() => Run(
             """
             var placed = await _orders.Place("tea", "card");
             _payments.Calls.NotCalled("Charge");
