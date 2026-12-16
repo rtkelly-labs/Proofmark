@@ -7,17 +7,18 @@ namespace Proofmark.Generator.Emit;
 /// Gherkin scenarios) builds these, and only an <see cref="ITestEmitter"/> knows the test framework. A case with
 /// <see cref="Rows"/> is a theory: one run per row, with the row's values bound to <see cref="Parameters"/>.
 /// <code>
-/// TestCase("Map_some_2", [], "…", spot)                         ──▶ one [Fact]
-/// TestCase("Map", [], "…", spot, [int x], [row(1), row(2)])     ──▶ one [Theory], two rows
+/// TestCase("Map_some_2", [], [statement], spot)                       ──▶ one [Fact]
+/// TestCase("Pay", [], [given, when, then], spot)                      ──▶ one [Fact], each step's lines at that step
+/// TestCase("Map", [], [statement], spot, [int x], [row(1), row(2)])   ──▶ one [Theory], two rows
 /// </code>
 /// </summary>
 /// <param name="Name">The method name: a C# identifier, unique in its class.</param>
 /// <param name="DisplayName">What a test runner shows: the claim line or the scenario title.</param>
 /// <param name="Traits">Categories (Gherkin tags, the documented member).</param>
-/// <param name="Body">C# statements, one or more lines. They may <c>await</c> when <see cref="IsAsync"/> is set.</param>
-/// <param name="Spot">Where the body comes from. The emitter maps every body line to it with <c>#line</c>, so a
-/// failure's top frame is the claim's own line.</param>
-internal sealed record TestCase(string Name, string DisplayName, EquatableArray<TestTrait> Traits, string Body, SourceSpot Spot)
+/// <param name="Body">The test's statements in order, each with the spot it comes from: one for a claim line, one per
+/// step for a scenario. They may <c>await</c> when <see cref="IsAsync"/> is set.</param>
+/// <param name="Spot">Where the test is written: the claim line, or the scenario's keyword.</param>
+internal sealed record TestCase(string Name, string DisplayName, EquatableArray<TestTrait> Traits, EquatableArray<TestStatement> Body, SourceSpot Spot)
 {
     /// <summary>The theory's parameters, in order. Empty for a single case.</summary>
     public EquatableArray<TestParameter> Parameters { get; init; } = EquatableArray<TestParameter>.Empty;
@@ -28,6 +29,14 @@ internal sealed record TestCase(string Name, string DisplayName, EquatableArray<
     /// <summary>Whether <see cref="Body"/> awaits; only then is the test method <c>async</c>.</summary>
     public bool IsAsync { get; init; }
 }
+
+/// <summary>
+/// C# for one claim line or one step, and where that was written. The emitter maps each of its lines to
+/// <paramref name="Spot"/> with <c>#line</c>, so a failure's top frame is the claim's or the step's own line.
+/// </summary>
+/// <param name="Code">C# statements, one or more lines.</param>
+/// <param name="Spot">The claim line or step the statements come from.</param>
+internal sealed record TestStatement(string Code, SourceSpot Spot);
 
 /// <summary>
 /// A trait: a name and a value. A bare tag is <c>("Category", "smoke")</c>, a <c>@name:value</c> tag is

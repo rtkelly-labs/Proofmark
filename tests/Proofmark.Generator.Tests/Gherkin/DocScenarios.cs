@@ -1,5 +1,6 @@
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
+using Proofmark.Generator.Emit;
 using Proofmark.Generator.Gherkin;
 using Proofmark.Generator.Model;
 using Proofmark.Scenarios;
@@ -74,6 +75,23 @@ public sealed class DocScenarios
         Assert.Equal(new SourceSpot("/src/File0.cs", 10, 21), scenarios.Spot(claim.Given[0].Text.Position));
         Assert.Equal(new SourceSpot("/src/File0.cs", 11, 20), scenarios.Spot(claim.When.Inputs[0].Value.Position));
         Assert.Equal(new SourceSpot("/src/File0.cs", 11, 41), scenarios.Spot(claim.When.Operation.Position));
+    }
+
+    [Fact]
+    public void A_doc_blocks_test_case_puts_each_step_at_its_doc_line()
+    {
+        var (scenarios, plan) = Read(Orders);
+
+        var testCase = GherkinCases.Case(Assert.Single(plan), scenarios.Spot, step => step.Text, EquatableArray<TestParameter>.Empty, _ => EquatableArray<string>.Empty);
+
+        Assert.Equal(
+            [
+                new TestStatement("_payments.Charge(card, amount) == Err(Declined)", new SourceSpot("/src/File0.cs", 10, 21)),
+                new TestStatement("Place(cart, card)", new SourceSpot("/src/File0.cs", 11, 41)),
+                new TestStatement("Err(402)", new SourceSpot("/src/File0.cs", 12, 20)),
+            ],
+            testCase.Body);
+        Assert.Equal(new SourceSpot("/src/File0.cs", 9, 13), testCase.Spot);
     }
 
     [Fact]
