@@ -31,8 +31,16 @@ public sealed class Diagnostic
     {
     }
 
-    /// <summary>A diagnostic whose message names another place in the source, written in by <paramref name="message"/>.</summary>
-    internal Diagnostic(string code, Source source, Span span, Span? related, Func<string, string> message)
+    /// <summary>
+    /// A diagnostic whose message names another place in the source, such as where an unclosed block opens. The place
+    /// is kept as <see cref="Related"/>, so a host can name it in its own document through <see cref="MessageWith"/>.
+    /// </summary>
+    /// <param name="code">The stable code, such as <c>PM0104</c>.</param>
+    /// <param name="source">The text the spans point into, with its host position.</param>
+    /// <param name="span">The characters at fault.</param>
+    /// <param name="related">The other place the message names, or <c>null</c> for none.</param>
+    /// <param name="message">The message, given the other place as text: <c>at =&gt; $"'(' at {at} is never closed"</c>.</param>
+    public Diagnostic(string code, Source source, Span span, Span? related, Func<string, string> message)
     {
         source ??= new Source(string.Empty);
         Code = code;

@@ -75,15 +75,16 @@ internal static class Evaluator
         private Value Call(CallExpr call)
         {
             var args = call.Arguments;
+            var plain = call.Target is null && call.Names.Count == 0;
             switch (call.Function)
             {
-                case Operators.And when call.Target is null && args.Count == 2:
+                case Operators.And when plain && args.Count == 2:
                     var left = Value(args[0]);
                     return left is BoolValue { Truth: false } ? left : ValueOperations.And(left, Value(args[1]));
-                case Operators.Or when call.Target is null && args.Count == 2:
+                case Operators.Or when plain && args.Count == 2:
                     var first = Value(args[0]);
                     return first is BoolValue { Truth: true } ? first : ValueOperations.Or(first, Value(args[1]));
-                case Operators.Conditional when call.Target is null && args.Count == 3:
+                case Operators.Conditional when plain && args.Count == 3:
                     return ValueOperations.Conditional(Value(args[0]), () => Value(args[1]), () => Value(args[2]));
             }
 
