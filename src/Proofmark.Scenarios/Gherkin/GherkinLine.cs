@@ -51,7 +51,7 @@ internal sealed class GherkinLine
         var column = 1;
         for (var i = 0; i < index; i++)
         {
-            if (!char.IsLowSurrogate(Text[i]) || i == 0 || !char.IsHighSurrogate(Text[i - 1]))
+            if (i == 0 || !char.IsSurrogatePair(Text[i - 1], Text[i]))
             {
                 column++;
             }

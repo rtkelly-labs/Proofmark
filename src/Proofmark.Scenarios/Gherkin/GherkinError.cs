@@ -3,8 +3,8 @@ namespace Proofmark.Scenarios.Gherkin;
 /// <summary>The kinds of line Gherkin reads, named in errors as what was expected.</summary>
 public enum GherkinLineKind
 {
-    /// <summary>The end of the text.</summary>
-    EndOfFile,
+    /// <summary>A blank line.</summary>
+    EmptyLine,
 
     /// <summary>A <c># language: xx</c> line.</summary>
     LanguageLine,
@@ -39,11 +39,11 @@ public enum GherkinLineKind
     /// <summary>A <c>#</c> comment.</summary>
     CommentLine,
 
-    /// <summary>A blank line.</summary>
-    EmptyLine,
-
     /// <summary>Any other text: a description line, or a doc string line.</summary>
     OtherLine,
+
+    /// <summary>The end of the text.</summary>
+    EndOfFile,
 }
 
 /// <summary>

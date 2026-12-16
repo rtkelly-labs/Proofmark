@@ -45,6 +45,25 @@ internal sealed class GherkinReader
         ("* ", StepKeywordType.Unknown),
     ];
 
+    // How errors name each kind of line, indexed by GherkinLineKind.
+    private static readonly string[] KindWords =
+    [
+        "a blank line",
+        "a '# language:' line",
+        "tags",
+        "'Feature:'",
+        "'Rule:'",
+        "'Background:'",
+        "'Scenario:'",
+        "'Examples:'",
+        "a step",
+        "a doc string delimiter",
+        "a table row",
+        "a comment",
+        "free text",
+        "the end of the text",
+    ];
+
     private static readonly GherkinLineKind[] FeatureNext = [BackgroundLine, TagLine, ScenarioLine, RuleLine];
     private static readonly GherkinLineKind[] BackgroundNext = [StepLine, TagLine, ScenarioLine, RuleLine];
     private static readonly GherkinLineKind[] ScenarioNext = [StepLine, TagLine, ExamplesLine, ScenarioLine, RuleLine];
@@ -146,23 +165,24 @@ internal sealed class GherkinReader
 
     public GherkinParseResult Read()
     {
-        for (_index = 0; _index <= _lines.Count; _index++)
+        for (_index = 0; _index < _lines.Count; _index++)
         {
-            var line = _index < _lines.Count ? _lines[_index] : null;
+            var line = _lines[_index];
             var expected = Expected();
-            var kind = Match(expected, line);
-            if (kind is { } matched)
+            if (Match(expected, line) is { } kind)
             {
-                Apply(matched, line);
-            }
-            else if (line is null)
-            {
-                EndedEarly(expected);
+                Apply(kind, line);
             }
             else
             {
                 Unexpected(expected, line);
             }
+        }
+
+        var atEnd = Expected();
+        if (Array.IndexOf(atEnd, EndOfFile) < 0)
+        {
+            EndedEarly(atEnd);
         }
 
         return _errors.Count > 0
@@ -223,11 +243,11 @@ internal sealed class GherkinReader
         };
     }
 
-    private GherkinLineKind? Match(GherkinLineKind[] expected, GherkinLine? line)
+    private GherkinLineKind? Match(GherkinLineKind[] expected, GherkinLine line)
     {
         foreach (var kind in expected)
         {
-            if (line is null ? kind == EndOfFile : Matches(kind, line))
+            if (Matches(kind, line))
             {
                 return kind;
             }
@@ -313,13 +333,8 @@ internal sealed class GherkinReader
         return line.StartsWith("\"\"\"") ? "\"\"\"" : line.StartsWith("```") ? "```" : null;
     }
 
-    private void Apply(GherkinLineKind kind, GherkinLine? line)
+    private void Apply(GherkinLineKind kind, GherkinLine line)
     {
-        if (line is null)
-        {
-            return;
-        }
-
         switch (kind)
         {
             case CommentLine:
@@ -560,31 +575,12 @@ internal sealed class GherkinReader
         var words = new string[kinds.Length];
         for (var i = 0; i < kinds.Length; i++)
         {
-            words[i] = Words(kinds[i]);
+            words[i] = KindWords[(int)kinds[i]];
         }
 
-        return words.Length == 1
-            ? words[0]
-            : string.Join(", ", words, 0, words.Length - 1) + " or " + words[words.Length - 1];
+        // Every list names at least two kinds.
+        return string.Join(", ", words, 0, words.Length - 1) + " or " + words[words.Length - 1];
     }
-
-    private static string Words(GherkinLineKind kind) => kind switch
-    {
-        EndOfFile => "the end of the text",
-        LanguageLine => "a '# language:' line",
-        TagLine => "tags",
-        FeatureLine => "'Feature:'",
-        RuleLine => "'Rule:'",
-        BackgroundLine => "'Background:'",
-        ScenarioLine => "'Scenario:'",
-        ExamplesLine => "'Examples:'",
-        StepLine => "a step",
-        DocStringDelimiter => "a doc string delimiter",
-        TableRowLine => "a table row",
-        CommentLine => "a comment",
-        EmptyLine => "a blank line",
-        _ => "free text",
-    };
 
     /// <summary>At most 60 characters of the input, so a message can't be flooded.</summary>
     internal static string Quote(string text) => text.Length <= 60 ? text : $"{text.Substring(0, 60)}…";
