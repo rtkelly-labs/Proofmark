@@ -2,7 +2,9 @@ using Proofmark.Expressions;
 
 namespace Proofmark.Scenarios;
 
-/// <summary>A line of a claim block: a <see cref="Claim"/>, a <see cref="ClaimDefinition"/> or <see cref="ClaimProse"/>.</summary>
+/// <summary>
+/// A line of a claim block: a <see cref="Claim"/>, a <see cref="ClaimDefinition"/> or <see cref="ClaimProse"/>.
+/// </summary>
 public interface IClaimLine
 {
     /// <summary>Where the line's content starts.</summary>
@@ -20,26 +22,55 @@ public sealed record ClaimDefinition(ClaimText Name, ClaimText Value) : IClaimLi
 }
 
 /// <summary>A line with no top-level <c>──▶</c> that is not a definition: prose for the reader.</summary>
-/// <param name="Text">The line, trimmed.</param>
-public sealed record ClaimProse(ClaimText Text) : IClaimLine
+public sealed record ClaimProse : IClaimLine
 {
+    internal ClaimProse(ClaimText text)
+    {
+        Text = text;
+    }
+
+    /// <summary>The line, trimmed.</summary>
+    public ClaimText Text { get; }
+
     /// <summary>Where the prose starts.</summary>
     public Position Location => Text.Position;
 }
 
 /// <summary>The outcome of <see cref="ClaimParser.ParseLine"/>.</summary>
-/// <param name="Line">The line, or <see langword="null"/> for a blank line or a claim too malformed to read.</param>
-/// <param name="Diagnostics">Every diagnostic, in source order.</param>
-public sealed record ClaimLineResult(IClaimLine? Line, IReadOnlyList<Diagnostic> Diagnostics);
+public sealed record ClaimLineResult
+{
+    internal ClaimLineResult(IClaimLine? line, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Line = line;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>The line, or <see langword="null"/> for a blank line or a claim too malformed to read.</summary>
+    public IClaimLine? Line { get; }
+
+    /// <summary>Every diagnostic, in source order.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+}
 
 /// <summary>The outcome of <see cref="ClaimParser.ParseBlock"/>.</summary>
-/// <param name="Lines">Every non-blank line that could be read, in order.</param>
-/// <param name="Claims">The claims, with <c>given name</c> resolved against the block's definitions.</param>
-/// <param name="Diagnostics">Every diagnostic, in source order.</param>
-public sealed record ClaimBlockResult(
-    IReadOnlyList<IClaimLine> Lines,
-    IReadOnlyList<Claim> Claims,
-    IReadOnlyList<Diagnostic> Diagnostics);
+public sealed record ClaimBlockResult
+{
+    internal ClaimBlockResult(IReadOnlyList<IClaimLine> lines, IReadOnlyList<Claim> claims, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Lines = lines;
+        Claims = claims;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>Every non-blank line that could be read, in order.</summary>
+    public IReadOnlyList<IClaimLine> Lines { get; }
+
+    /// <summary>The claims, with <c>given name</c> resolved against the block's definitions.</summary>
+    public IReadOnlyList<Claim> Claims { get; }
+
+    /// <summary>Every diagnostic, in source order.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+}
 
 /// <summary>
 /// Reads one-line claims: <c>inputs ── operation ──▶ outcome    given …    (x not called)    prose</c>. A claim splits

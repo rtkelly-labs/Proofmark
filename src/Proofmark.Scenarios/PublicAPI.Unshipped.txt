@@ -19,15 +19,10 @@ Proofmark.Scenarios.Claim.When.get -> Proofmark.Scenarios.ClaimWhen!
 Proofmark.Scenarios.Claim.When.init -> void
 Proofmark.Scenarios.ClaimBlockResult
 Proofmark.Scenarios.ClaimBlockResult.<Clone>$() -> Proofmark.Scenarios.ClaimBlockResult!
-Proofmark.Scenarios.ClaimBlockResult.ClaimBlockResult(System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.IClaimLine!>! Lines, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ClaimBlockResult.Claims.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>!
-Proofmark.Scenarios.ClaimBlockResult.Claims.init -> void
-Proofmark.Scenarios.ClaimBlockResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.IClaimLine!>! Lines, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ClaimBlockResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Scenarios.ClaimBlockResult.Diagnostics.init -> void
 Proofmark.Scenarios.ClaimBlockResult.Equals(Proofmark.Scenarios.ClaimBlockResult? other) -> bool
 Proofmark.Scenarios.ClaimBlockResult.Lines.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.IClaimLine!>!
-Proofmark.Scenarios.ClaimBlockResult.Lines.init -> void
 Proofmark.Scenarios.ClaimDefinition
 Proofmark.Scenarios.ClaimDefinition.<Clone>$() -> Proofmark.Scenarios.ClaimDefinition!
 Proofmark.Scenarios.ClaimDefinition.ClaimDefinition(Proofmark.Scenarios.ClaimText! Name, Proofmark.Scenarios.ClaimText! Value) -> void
@@ -64,13 +59,9 @@ Proofmark.Scenarios.ClaimInput.Value.get -> Proofmark.Scenarios.ClaimText!
 Proofmark.Scenarios.ClaimInput.Value.init -> void
 Proofmark.Scenarios.ClaimLineResult
 Proofmark.Scenarios.ClaimLineResult.<Clone>$() -> Proofmark.Scenarios.ClaimLineResult!
-Proofmark.Scenarios.ClaimLineResult.ClaimLineResult(Proofmark.Scenarios.IClaimLine? Line, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
-Proofmark.Scenarios.ClaimLineResult.Deconstruct(out Proofmark.Scenarios.IClaimLine? Line, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ClaimLineResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Scenarios.ClaimLineResult.Diagnostics.init -> void
 Proofmark.Scenarios.ClaimLineResult.Equals(Proofmark.Scenarios.ClaimLineResult? other) -> bool
 Proofmark.Scenarios.ClaimLineResult.Line.get -> Proofmark.Scenarios.IClaimLine?
-Proofmark.Scenarios.ClaimLineResult.Line.init -> void
 Proofmark.Scenarios.ClaimOrigin
 Proofmark.Scenarios.ClaimOrigin.<Clone>$() -> Proofmark.Scenarios.ClaimOrigin!
 Proofmark.Scenarios.ClaimOrigin.ClaimOrigin(Proofmark.Expressions.Position Location, string? Feature, string? Rule, string? Scenario, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! FeatureTags, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! RuleTags, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! ScenarioTags) -> void
@@ -94,12 +85,9 @@ Proofmark.Scenarios.ClaimParser
 Proofmark.Scenarios.ClaimPrinter
 Proofmark.Scenarios.ClaimProse
 Proofmark.Scenarios.ClaimProse.<Clone>$() -> Proofmark.Scenarios.ClaimProse!
-Proofmark.Scenarios.ClaimProse.ClaimProse(Proofmark.Scenarios.ClaimText! Text) -> void
-Proofmark.Scenarios.ClaimProse.Deconstruct(out Proofmark.Scenarios.ClaimText! Text) -> void
 Proofmark.Scenarios.ClaimProse.Equals(Proofmark.Scenarios.ClaimProse? other) -> bool
 Proofmark.Scenarios.ClaimProse.Location.get -> Proofmark.Expressions.Position
 Proofmark.Scenarios.ClaimProse.Text.get -> Proofmark.Scenarios.ClaimText!
-Proofmark.Scenarios.ClaimProse.Text.init -> void
 Proofmark.Scenarios.ClaimText
 Proofmark.Scenarios.ClaimText.<Clone>$() -> Proofmark.Scenarios.ClaimText!
 Proofmark.Scenarios.ClaimText.ClaimText(string! Text, Proofmark.Expressions.Span Span, Proofmark.Expressions.Position Position, Proofmark.Expressions.Expr? Expression) -> void
@@ -124,164 +112,91 @@ Proofmark.Scenarios.ClaimWhen.Operation.get -> Proofmark.Scenarios.ClaimText!
 Proofmark.Scenarios.ClaimWhen.Operation.init -> void
 Proofmark.Scenarios.Gherkin.Background
 Proofmark.Scenarios.Gherkin.Background.<Clone>$() -> Proofmark.Scenarios.Gherkin.Background!
-Proofmark.Scenarios.Gherkin.Background.Background(Proofmark.Expressions.Position Location, string! Keyword, string! Name, string! Description, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Step!>! Steps) -> void
-Proofmark.Scenarios.Gherkin.Background.Deconstruct(out Proofmark.Expressions.Position Location, out string! Keyword, out string! Name, out string! Description, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Step!>! Steps) -> void
 Proofmark.Scenarios.Gherkin.Background.Description.get -> string!
-Proofmark.Scenarios.Gherkin.Background.Description.init -> void
 Proofmark.Scenarios.Gherkin.Background.Equals(Proofmark.Scenarios.Gherkin.Background? other) -> bool
 Proofmark.Scenarios.Gherkin.Background.Keyword.get -> string!
-Proofmark.Scenarios.Gherkin.Background.Keyword.init -> void
 Proofmark.Scenarios.Gherkin.Background.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Background.Location.init -> void
 Proofmark.Scenarios.Gherkin.Background.Name.get -> string!
-Proofmark.Scenarios.Gherkin.Background.Name.init -> void
 Proofmark.Scenarios.Gherkin.Background.Steps.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Step!>!
-Proofmark.Scenarios.Gherkin.Background.Steps.init -> void
 Proofmark.Scenarios.Gherkin.Comment
 Proofmark.Scenarios.Gherkin.Comment.<Clone>$() -> Proofmark.Scenarios.Gherkin.Comment!
-Proofmark.Scenarios.Gherkin.Comment.Comment(Proofmark.Expressions.Position Location, string! Text) -> void
-Proofmark.Scenarios.Gherkin.Comment.Deconstruct(out Proofmark.Expressions.Position Location, out string! Text) -> void
 Proofmark.Scenarios.Gherkin.Comment.Equals(Proofmark.Scenarios.Gherkin.Comment? other) -> bool
 Proofmark.Scenarios.Gherkin.Comment.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Comment.Location.init -> void
 Proofmark.Scenarios.Gherkin.Comment.Text.get -> string!
-Proofmark.Scenarios.Gherkin.Comment.Text.init -> void
 Proofmark.Scenarios.Gherkin.DataTable
 Proofmark.Scenarios.Gherkin.DataTable.<Clone>$() -> Proofmark.Scenarios.Gherkin.DataTable!
-Proofmark.Scenarios.Gherkin.DataTable.DataTable(Proofmark.Expressions.Position Location, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableRow!>! Rows) -> void
-Proofmark.Scenarios.Gherkin.DataTable.Deconstruct(out Proofmark.Expressions.Position Location, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableRow!>! Rows) -> void
 Proofmark.Scenarios.Gherkin.DataTable.Equals(Proofmark.Scenarios.Gherkin.DataTable? other) -> bool
 Proofmark.Scenarios.Gherkin.DataTable.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.DataTable.Location.init -> void
 Proofmark.Scenarios.Gherkin.DataTable.Rows.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableRow!>!
-Proofmark.Scenarios.Gherkin.DataTable.Rows.init -> void
 Proofmark.Scenarios.Gherkin.DocString
 Proofmark.Scenarios.Gherkin.DocString.<Clone>$() -> Proofmark.Scenarios.Gherkin.DocString!
 Proofmark.Scenarios.Gherkin.DocString.Content.get -> string!
-Proofmark.Scenarios.Gherkin.DocString.Content.init -> void
-Proofmark.Scenarios.Gherkin.DocString.Deconstruct(out Proofmark.Expressions.Position Location, out string? MediaType, out string! Content, out string! Delimiter) -> void
 Proofmark.Scenarios.Gherkin.DocString.Delimiter.get -> string!
-Proofmark.Scenarios.Gherkin.DocString.Delimiter.init -> void
-Proofmark.Scenarios.Gherkin.DocString.DocString(Proofmark.Expressions.Position Location, string? MediaType, string! Content, string! Delimiter) -> void
 Proofmark.Scenarios.Gherkin.DocString.Equals(Proofmark.Scenarios.Gherkin.DocString? other) -> bool
 Proofmark.Scenarios.Gherkin.DocString.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.DocString.Location.init -> void
 Proofmark.Scenarios.Gherkin.DocString.MediaType.get -> string?
-Proofmark.Scenarios.Gherkin.DocString.MediaType.init -> void
 Proofmark.Scenarios.Gherkin.Examples
 Proofmark.Scenarios.Gherkin.Examples.<Clone>$() -> Proofmark.Scenarios.Gherkin.Examples!
-Proofmark.Scenarios.Gherkin.Examples.Deconstruct(out Proofmark.Expressions.Position Location, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, out string! Keyword, out string! Name, out string! Description, out Proofmark.Scenarios.Gherkin.TableRow? TableHeader, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableRow!>! TableBody) -> void
 Proofmark.Scenarios.Gherkin.Examples.Description.get -> string!
-Proofmark.Scenarios.Gherkin.Examples.Description.init -> void
 Proofmark.Scenarios.Gherkin.Examples.Equals(Proofmark.Scenarios.Gherkin.Examples? other) -> bool
-Proofmark.Scenarios.Gherkin.Examples.Examples(Proofmark.Expressions.Position Location, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, string! Keyword, string! Name, string! Description, Proofmark.Scenarios.Gherkin.TableRow? TableHeader, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableRow!>! TableBody) -> void
 Proofmark.Scenarios.Gherkin.Examples.Keyword.get -> string!
-Proofmark.Scenarios.Gherkin.Examples.Keyword.init -> void
 Proofmark.Scenarios.Gherkin.Examples.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Examples.Location.init -> void
 Proofmark.Scenarios.Gherkin.Examples.Name.get -> string!
-Proofmark.Scenarios.Gherkin.Examples.Name.init -> void
 Proofmark.Scenarios.Gherkin.Examples.TableBody.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableRow!>!
-Proofmark.Scenarios.Gherkin.Examples.TableBody.init -> void
 Proofmark.Scenarios.Gherkin.Examples.TableHeader.get -> Proofmark.Scenarios.Gherkin.TableRow?
-Proofmark.Scenarios.Gherkin.Examples.TableHeader.init -> void
 Proofmark.Scenarios.Gherkin.Examples.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>!
-Proofmark.Scenarios.Gherkin.Examples.Tags.init -> void
 Proofmark.Scenarios.Gherkin.Feature
 Proofmark.Scenarios.Gherkin.Feature.<Clone>$() -> Proofmark.Scenarios.Gherkin.Feature!
 Proofmark.Scenarios.Gherkin.Feature.Children.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.IFeatureChild!>!
-Proofmark.Scenarios.Gherkin.Feature.Children.init -> void
-Proofmark.Scenarios.Gherkin.Feature.Deconstruct(out Proofmark.Expressions.Position Location, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, out string! Language, out string! Keyword, out string! Name, out string! Description, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.IFeatureChild!>! Children) -> void
 Proofmark.Scenarios.Gherkin.Feature.Description.get -> string!
-Proofmark.Scenarios.Gherkin.Feature.Description.init -> void
 Proofmark.Scenarios.Gherkin.Feature.Equals(Proofmark.Scenarios.Gherkin.Feature? other) -> bool
-Proofmark.Scenarios.Gherkin.Feature.Feature(Proofmark.Expressions.Position Location, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, string! Language, string! Keyword, string! Name, string! Description, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.IFeatureChild!>! Children) -> void
 Proofmark.Scenarios.Gherkin.Feature.Keyword.get -> string!
-Proofmark.Scenarios.Gherkin.Feature.Keyword.init -> void
 Proofmark.Scenarios.Gherkin.Feature.Language.get -> string!
-Proofmark.Scenarios.Gherkin.Feature.Language.init -> void
 Proofmark.Scenarios.Gherkin.Feature.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Feature.Location.init -> void
 Proofmark.Scenarios.Gherkin.Feature.Name.get -> string!
-Proofmark.Scenarios.Gherkin.Feature.Name.init -> void
 Proofmark.Scenarios.Gherkin.Feature.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>!
-Proofmark.Scenarios.Gherkin.Feature.Tags.init -> void
 Proofmark.Scenarios.Gherkin.GherkinDocument
 Proofmark.Scenarios.Gherkin.GherkinDocument.<Clone>$() -> Proofmark.Scenarios.Gherkin.GherkinDocument!
 Proofmark.Scenarios.Gherkin.GherkinDocument.Comments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Comment!>!
-Proofmark.Scenarios.Gherkin.GherkinDocument.Comments.init -> void
-Proofmark.Scenarios.Gherkin.GherkinDocument.Deconstruct(out Proofmark.Scenarios.Gherkin.Feature? Feature, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Comment!>! Comments) -> void
 Proofmark.Scenarios.Gherkin.GherkinDocument.Equals(Proofmark.Scenarios.Gherkin.GherkinDocument? other) -> bool
 Proofmark.Scenarios.Gherkin.GherkinDocument.Feature.get -> Proofmark.Scenarios.Gherkin.Feature?
-Proofmark.Scenarios.Gherkin.GherkinDocument.Feature.init -> void
-Proofmark.Scenarios.Gherkin.GherkinDocument.GherkinDocument(Proofmark.Scenarios.Gherkin.Feature? Feature, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Comment!>! Comments) -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult
 Proofmark.Scenarios.Gherkin.GherkinParseResult.<Clone>$() -> Proofmark.Scenarios.Gherkin.GherkinParseResult!
-Proofmark.Scenarios.Gherkin.GherkinParseResult.Deconstruct(out Proofmark.Scenarios.Gherkin.GherkinDocument! Document, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Scenarios.Gherkin.GherkinParseResult.Diagnostics.init -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Document.get -> Proofmark.Scenarios.Gherkin.GherkinDocument!
-Proofmark.Scenarios.Gherkin.GherkinParseResult.Document.init -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Equals(Proofmark.Scenarios.Gherkin.GherkinParseResult? other) -> bool
-Proofmark.Scenarios.Gherkin.GherkinParseResult.GherkinParseResult(Proofmark.Scenarios.Gherkin.GherkinDocument! Document, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.Gherkin.GherkinParser
 Proofmark.Scenarios.Gherkin.IFeatureChild
 Proofmark.Scenarios.Gherkin.IFeatureChild.Location.get -> Proofmark.Expressions.Position
 Proofmark.Scenarios.Gherkin.Rule
 Proofmark.Scenarios.Gherkin.Rule.<Clone>$() -> Proofmark.Scenarios.Gherkin.Rule!
 Proofmark.Scenarios.Gherkin.Rule.Children.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.IFeatureChild!>!
-Proofmark.Scenarios.Gherkin.Rule.Children.init -> void
-Proofmark.Scenarios.Gherkin.Rule.Deconstruct(out Proofmark.Expressions.Position Location, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, out string! Keyword, out string! Name, out string! Description, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.IFeatureChild!>! Children) -> void
 Proofmark.Scenarios.Gherkin.Rule.Description.get -> string!
-Proofmark.Scenarios.Gherkin.Rule.Description.init -> void
 Proofmark.Scenarios.Gherkin.Rule.Equals(Proofmark.Scenarios.Gherkin.Rule? other) -> bool
 Proofmark.Scenarios.Gherkin.Rule.Keyword.get -> string!
-Proofmark.Scenarios.Gherkin.Rule.Keyword.init -> void
 Proofmark.Scenarios.Gherkin.Rule.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Rule.Location.init -> void
 Proofmark.Scenarios.Gherkin.Rule.Name.get -> string!
-Proofmark.Scenarios.Gherkin.Rule.Name.init -> void
-Proofmark.Scenarios.Gherkin.Rule.Rule(Proofmark.Expressions.Position Location, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, string! Keyword, string! Name, string! Description, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.IFeatureChild!>! Children) -> void
 Proofmark.Scenarios.Gherkin.Rule.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>!
-Proofmark.Scenarios.Gherkin.Rule.Tags.init -> void
 Proofmark.Scenarios.Gherkin.Scenario
 Proofmark.Scenarios.Gherkin.Scenario.<Clone>$() -> Proofmark.Scenarios.Gherkin.Scenario!
-Proofmark.Scenarios.Gherkin.Scenario.Deconstruct(out Proofmark.Expressions.Position Location, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, out string! Keyword, out string! Name, out string! Description, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Step!>! Steps, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Examples!>! Examples) -> void
 Proofmark.Scenarios.Gherkin.Scenario.Description.get -> string!
-Proofmark.Scenarios.Gherkin.Scenario.Description.init -> void
 Proofmark.Scenarios.Gherkin.Scenario.Equals(Proofmark.Scenarios.Gherkin.Scenario? other) -> bool
 Proofmark.Scenarios.Gherkin.Scenario.Examples.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Examples!>!
-Proofmark.Scenarios.Gherkin.Scenario.Examples.init -> void
 Proofmark.Scenarios.Gherkin.Scenario.Keyword.get -> string!
-Proofmark.Scenarios.Gherkin.Scenario.Keyword.init -> void
 Proofmark.Scenarios.Gherkin.Scenario.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Scenario.Location.init -> void
 Proofmark.Scenarios.Gherkin.Scenario.Name.get -> string!
-Proofmark.Scenarios.Gherkin.Scenario.Name.init -> void
-Proofmark.Scenarios.Gherkin.Scenario.Scenario(Proofmark.Expressions.Position Location, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>! Tags, string! Keyword, string! Name, string! Description, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Step!>! Steps, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Examples!>! Examples) -> void
 Proofmark.Scenarios.Gherkin.Scenario.Steps.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Step!>!
-Proofmark.Scenarios.Gherkin.Scenario.Steps.init -> void
 Proofmark.Scenarios.Gherkin.Scenario.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Tag!>!
-Proofmark.Scenarios.Gherkin.Scenario.Tags.init -> void
 Proofmark.Scenarios.Gherkin.Step
 Proofmark.Scenarios.Gherkin.Step.<Clone>$() -> Proofmark.Scenarios.Gherkin.Step!
 Proofmark.Scenarios.Gherkin.Step.DataTable.get -> Proofmark.Scenarios.Gherkin.DataTable?
-Proofmark.Scenarios.Gherkin.Step.DataTable.init -> void
-Proofmark.Scenarios.Gherkin.Step.Deconstruct(out Proofmark.Expressions.Position Location, out string! Keyword, out Proofmark.Scenarios.Gherkin.StepKeywordType KeywordType, out string! Text, out Proofmark.Expressions.Position TextLocation, out Proofmark.Scenarios.Gherkin.DataTable? DataTable, out Proofmark.Scenarios.Gherkin.DocString? DocString) -> void
 Proofmark.Scenarios.Gherkin.Step.DocString.get -> Proofmark.Scenarios.Gherkin.DocString?
-Proofmark.Scenarios.Gherkin.Step.DocString.init -> void
 Proofmark.Scenarios.Gherkin.Step.Equals(Proofmark.Scenarios.Gherkin.Step? other) -> bool
 Proofmark.Scenarios.Gherkin.Step.Keyword.get -> string!
-Proofmark.Scenarios.Gherkin.Step.Keyword.init -> void
 Proofmark.Scenarios.Gherkin.Step.KeywordType.get -> Proofmark.Scenarios.Gherkin.StepKeywordType
-Proofmark.Scenarios.Gherkin.Step.KeywordType.init -> void
 Proofmark.Scenarios.Gherkin.Step.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Step.Location.init -> void
-Proofmark.Scenarios.Gherkin.Step.Step(Proofmark.Expressions.Position Location, string! Keyword, Proofmark.Scenarios.Gherkin.StepKeywordType KeywordType, string! Text, Proofmark.Expressions.Position TextLocation, Proofmark.Scenarios.Gherkin.DataTable? DataTable, Proofmark.Scenarios.Gherkin.DocString? DocString) -> void
 Proofmark.Scenarios.Gherkin.Step.Text.get -> string!
-Proofmark.Scenarios.Gherkin.Step.Text.init -> void
 Proofmark.Scenarios.Gherkin.Step.TextLocation.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.Step.TextLocation.init -> void
 Proofmark.Scenarios.Gherkin.StepKeywordType
 Proofmark.Scenarios.Gherkin.StepKeywordType.Action = 2 -> Proofmark.Scenarios.Gherkin.StepKeywordType
 Proofmark.Scenarios.Gherkin.StepKeywordType.Conjunction = 4 -> Proofmark.Scenarios.Gherkin.StepKeywordType
@@ -290,22 +205,14 @@ Proofmark.Scenarios.Gherkin.StepKeywordType.Outcome = 3 -> Proofmark.Scenarios.G
 Proofmark.Scenarios.Gherkin.StepKeywordType.Unknown = 0 -> Proofmark.Scenarios.Gherkin.StepKeywordType
 Proofmark.Scenarios.Gherkin.TableCell
 Proofmark.Scenarios.Gherkin.TableCell.<Clone>$() -> Proofmark.Scenarios.Gherkin.TableCell!
-Proofmark.Scenarios.Gherkin.TableCell.Deconstruct(out Proofmark.Expressions.Position Location, out string! Value) -> void
 Proofmark.Scenarios.Gherkin.TableCell.Equals(Proofmark.Scenarios.Gherkin.TableCell? other) -> bool
 Proofmark.Scenarios.Gherkin.TableCell.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.TableCell.Location.init -> void
-Proofmark.Scenarios.Gherkin.TableCell.TableCell(Proofmark.Expressions.Position Location, string! Value) -> void
 Proofmark.Scenarios.Gherkin.TableCell.Value.get -> string!
-Proofmark.Scenarios.Gherkin.TableCell.Value.init -> void
 Proofmark.Scenarios.Gherkin.TableRow
 Proofmark.Scenarios.Gherkin.TableRow.<Clone>$() -> Proofmark.Scenarios.Gherkin.TableRow!
 Proofmark.Scenarios.Gherkin.TableRow.Cells.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableCell!>!
-Proofmark.Scenarios.Gherkin.TableRow.Cells.init -> void
-Proofmark.Scenarios.Gherkin.TableRow.Deconstruct(out Proofmark.Expressions.Position Location, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableCell!>! Cells) -> void
 Proofmark.Scenarios.Gherkin.TableRow.Equals(Proofmark.Scenarios.Gherkin.TableRow? other) -> bool
 Proofmark.Scenarios.Gherkin.TableRow.Location.get -> Proofmark.Expressions.Position
-Proofmark.Scenarios.Gherkin.TableRow.Location.init -> void
-Proofmark.Scenarios.Gherkin.TableRow.TableRow(Proofmark.Expressions.Position Location, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.TableCell!>! Cells) -> void
 Proofmark.Scenarios.Gherkin.Tag
 Proofmark.Scenarios.Gherkin.Tag.<Clone>$() -> Proofmark.Scenarios.Gherkin.Tag!
 Proofmark.Scenarios.Gherkin.Tag.Deconstruct(out Proofmark.Expressions.Position Location, out string! Name) -> void
@@ -362,14 +269,9 @@ Proofmark.Scenarios.ProseNote.Text.init -> void
 Proofmark.Scenarios.ScenarioParseResult
 Proofmark.Scenarios.ScenarioParseResult.<Clone>$() -> Proofmark.Scenarios.ScenarioParseResult!
 Proofmark.Scenarios.ScenarioParseResult.Claims.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>!
-Proofmark.Scenarios.ScenarioParseResult.Claims.init -> void
-Proofmark.Scenarios.ScenarioParseResult.Deconstruct(out Proofmark.Scenarios.Gherkin.GherkinDocument! Document, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ScenarioParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Scenarios.ScenarioParseResult.Diagnostics.init -> void
 Proofmark.Scenarios.ScenarioParseResult.Document.get -> Proofmark.Scenarios.Gherkin.GherkinDocument!
-Proofmark.Scenarios.ScenarioParseResult.Document.init -> void
 Proofmark.Scenarios.ScenarioParseResult.Equals(Proofmark.Scenarios.ScenarioParseResult? other) -> bool
-Proofmark.Scenarios.ScenarioParseResult.ScenarioParseResult(Proofmark.Scenarios.Gherkin.GherkinDocument! Document, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ScenarioParser
 Proofmark.Scenarios.ThenRuns
 Proofmark.Scenarios.ThenRuns.<Clone>$() -> Proofmark.Scenarios.ThenRuns!
