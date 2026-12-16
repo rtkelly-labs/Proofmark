@@ -120,17 +120,45 @@ public enum TokenKind
     Assign,
 }
 
-/// <summary>One token: its kind, where it is, its text and, for a literal, its value.</summary>
-/// <param name="Kind">The kind of token.</param>
-/// <param name="Span">Where the token is in the source.</param>
-/// <param name="Text">The token's text as written.</param>
-/// <param name="Literal">
-/// A literal's value; <c>null</c> for other tokens, and for an int literal too large for an int (which only a
-/// leading minus can make valid: <c>-9223372036854775808</c>).
-/// </param>
-public readonly record struct Token(TokenKind Kind, Span Span, string Text, Value? Literal);
+/// <summary>One token, as the <see cref="Lexer"/> reads it: its kind, where it is, its text and, for a literal, its value.</summary>
+public readonly record struct Token
+{
+    internal Token(TokenKind kind, Span span, string text, Value? literal)
+    {
+        Kind = kind;
+        Span = span;
+        Text = text;
+        Literal = literal;
+    }
+
+    /// <summary>The kind of token.</summary>
+    public TokenKind Kind { get; }
+
+    /// <summary>Where the token is in the source.</summary>
+    public Span Span { get; }
+
+    /// <summary>The token's text as written.</summary>
+    public string Text { get; }
+
+    /// <summary>
+    /// A literal's value; <c>null</c> for other tokens, and for an int literal too large for an int (which only a
+    /// leading minus can make valid: <c>-9223372036854775808</c>).
+    /// </summary>
+    public Value? Literal { get; }
+}
 
 /// <summary>The tokens of a text, ending with <see cref="TokenKind.End"/>, and the faults in its literals.</summary>
-/// <param name="Tokens">The tokens, in order; the last is always <see cref="TokenKind.End"/>.</param>
-/// <param name="Diagnostics">Unterminated strings, bad escapes and literals out of range.</param>
-public sealed record LexResult(IReadOnlyList<Token> Tokens, IReadOnlyList<Diagnostic> Diagnostics);
+public sealed record LexResult
+{
+    internal LexResult(IReadOnlyList<Token> tokens, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Tokens = tokens;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>The tokens, in order; the last is always <see cref="TokenKind.End"/>.</summary>
+    public IReadOnlyList<Token> Tokens { get; }
+
+    /// <summary>Unterminated strings, bad escapes and literals out of range.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+}

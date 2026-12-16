@@ -3,12 +3,25 @@ using Proofmark.Values;
 
 namespace Proofmark.Expressions;
 
-/// <summary>The tree of a text, or why it has none.</summary>
-/// <param name="Source">The text parsed.</param>
-/// <param name="Expression">The tree; <c>null</c> when the text was refused.</param>
-/// <param name="Diagnostics">Why the text was refused; empty when it parsed.</param>
-public sealed record ParseResult(Source Source, Expr? Expression, IReadOnlyList<Diagnostic> Diagnostics)
+/// <summary>The tree of a text, or why it has none, as the <see cref="Parser"/> gives it.</summary>
+public sealed record ParseResult
 {
+    internal ParseResult(Source source, Expr? expression, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Source = source;
+        Expression = expression;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>The text parsed.</summary>
+    public Source Source { get; }
+
+    /// <summary>The tree; <c>null</c> when the text was refused.</summary>
+    public Expr? Expression { get; }
+
+    /// <summary>Why the text was refused; empty when it parsed.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+
     /// <summary>Whether the text parsed.</summary>
     public bool Succeeded => Expression is not null;
 }
