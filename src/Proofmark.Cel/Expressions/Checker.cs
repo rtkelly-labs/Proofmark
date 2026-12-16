@@ -225,9 +225,17 @@ public static class Checker
             return Report(Operator(call, target, types) ?? TypeErrors.NoOverload(source, call, target, types, overloads));
         }
 
-        /// <summary>The operator-specific message for an operator call that fits no overload.</summary>
+        /// <summary>
+        /// The operator-specific message for an operator call that fits no overload; an operator with a receiver or
+        /// the wrong number of operands (only possible in a tree built in code) gets the plain function message.
+        /// </summary>
         private Diagnostic? Operator(CallExpr call, ExprType? target, List<ExprType?> types)
         {
+            if (target is not null || types.Count != (call.Function == Operators.Negate ? 1 : 2))
+            {
+                return null;
+            }
+
             var symbol = call.Function switch
             {
                 Operators.Add => "+",
@@ -240,17 +248,13 @@ public static class Checker
                 Operators.Greater => ">",
                 Operators.GreaterOrEqual => ">=",
                 Operators.In => "in",
-                Operators.Negate => "-",
-                Operators.Index => "[]",
                 _ => null,
             };
-            return symbol switch
+            return call.Function switch
             {
-                null => null,
-                _ when target is not null => null,
-                "-" when types.Count == 1 => TypeErrors.Negate(source, call, types[0]!),
-                "[]" => TypeErrors.Index(source, call, types[0]!, types[1]!),
-                _ => TypeErrors.Binary(source, call, symbol, types[0]!, types[1]!),
+                Operators.Negate => TypeErrors.Negate(source, call, types[0]!),
+                Operators.Index => TypeErrors.Index(source, call, types[0]!, types[1]!),
+                _ => symbol is null ? null : TypeErrors.Binary(source, call, symbol, types[0]!, types[1]!),
             };
         }
 

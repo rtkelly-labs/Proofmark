@@ -41,7 +41,7 @@ public static partial class ValueOperations
     /// <returns><c>b"b" &gt;= b"a" ──▶ true</c>.</returns>
     public static Value GreaterOrEqual(Value left, Value right) => Ordered(left, right, ">=", static order => order >= 0);
 
-    /// <summary>Whether two values are equal by the language's <c>==</c>; errors are never equal.</summary>
+    /// <summary>Whether two values are equal by the language's <c>==</c>; callers have already turned errors away.</summary>
     internal static bool Same(Value left, Value right)
     {
         if (Numeric(left) && Numeric(right))
@@ -53,7 +53,6 @@ public static partial class ValueOperations
         {
             (ListValue a, ListValue b) => a.Items.Count == b.Items.Count && a.Items.Zip(b.Items, Same).All(static same => same),
             (MapValue a, MapValue b) => a.Count == b.Count && a.Entries.All(e => b.TryGet(e.Key, out var v) && Same(e.Value, v)),
-            (ErrorValue, _) or (_, ErrorValue) => false,
             _ => left.Equals(right),
         };
     }
@@ -87,9 +86,8 @@ public static partial class ValueOperations
         (IntValue a, UintValue b) => a.Number < 0 ? -1 : ((ulong)a.Number).CompareTo(b.Number),
         (UintValue a, IntValue b) => b.Number < 0 ? 1 : a.Number.CompareTo((ulong)b.Number),
         (DoubleValue a, _) => -NumberOrder(right, a),
-        (IntValue a, DoubleValue b) => WholeOrder(a.Number, b.Number),
-        (UintValue a, DoubleValue b) => WholeOrder(a.Number, b.Number),
-        _ => null,
+        (IntValue a, _) => WholeOrder(a.Number, ((DoubleValue)right).Number),
+        _ => WholeOrder(((UintValue)left).Number, ((DoubleValue)right).Number),
     };
 
     /// <summary>The exact order of a whole number and a double, without rounding the whole number to a double.</summary>
