@@ -40,7 +40,7 @@ internal static class WiringAnalysis
 
         methods = KeepFirstOfEachService(methods, name, diagnostics);
         methods = WithoutCircles(methods, name, diagnostics);
-        CheckNames(methods, diagnostics);
+        methods = WithOneMeaningPerName(methods, diagnostics);
 
         return new WiringModel(
             name,
@@ -196,31 +196,47 @@ internal static class WiringAnalysis
         return null;
     }
 
-    private static void CheckNames(List<WiringMethod> methods, List<WiringDiagnostic> diagnostics)
+    /// <summary>
+    /// Keeps each scenario name to one interface: a method whose name, or a parameter's, already means another
+    /// interface is reported and left out, so a plan never meets a name twice.
+    /// </summary>
+    private static List<WiringMethod> WithOneMeaningPerName(List<WiringMethod> methods, List<WiringDiagnostic> diagnostics)
     {
         var meaning = new Dictionary<string, (string Service, string Display, string Where)>(System.StringComparer.Ordinal);
+        var kept = new List<WiringMethod>();
         foreach (var method in methods)
         {
-            Claim(method.Name, method.Service, method.ServiceDisplay, method.Method, method.Spot);
-            foreach (var parameter in method.Parameters)
+            var names = new[] { (method.Name, method.Service, method.ServiceDisplay) }
+                .Concat(method.Parameters.Select(parameter => (parameter.Name, parameter.Service, parameter.ServiceDisplay)));
+            var own = new Dictionary<string, (string Service, string Display, string Where)>(System.StringComparer.Ordinal);
+            var clashes = 0;
+            foreach (var (name, service, display) in names)
             {
-                Claim(parameter.Name, parameter.Service, parameter.ServiceDisplay, method.Method, method.Spot);
+                if (!meaning.TryGetValue(name, out var earlier) && !own.TryGetValue(name, out earlier))
+                {
+                    own[name] = (service, display, method.Method);
+                }
+                else if (!string.Equals(earlier.Service, service, System.StringComparison.Ordinal))
+                {
+                    clashes++;
+                    diagnostics.Add(new(
+                        WiringDiagnostics.NameMeansTwo,
+                        $"{name} means {earlier.Display} in {earlier.Where} and {display} in {method.Method}; rename one",
+                        method.Spot));
+                }
+            }
+
+            if (clashes == 0)
+            {
+                foreach (var entry in own)
+                {
+                    meaning[entry.Key] = entry.Value;
+                }
+
+                kept.Add(method);
             }
         }
 
-        void Claim(string name, string service, string display, string where, SourceRange? spot)
-        {
-            if (!meaning.TryGetValue(name, out var earlier))
-            {
-                meaning[name] = (service, display, where);
-            }
-            else if (!string.Equals(earlier.Service, service, System.StringComparison.Ordinal))
-            {
-                diagnostics.Add(new(
-                    WiringDiagnostics.NameMeansTwo,
-                    $"{name} means {earlier.Display} in {earlier.Where} and {display} in {where}; rename one",
-                    spot));
-            }
-        }
+        return kept;
     }
 }

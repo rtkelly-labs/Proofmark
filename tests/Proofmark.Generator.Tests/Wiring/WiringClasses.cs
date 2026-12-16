@@ -66,6 +66,9 @@ public sealed class WiringClasses
     [InlineData("public IOrders Orders(ref IPayments payments) => null!;", "PM0809 OrdersWiring.Orders takes 'payments' by reference; a wiring method takes interfaces, each wired or faked")]
     [InlineData("public IOrders Orders() => null!; public IOrders StubOrders() => null!;", "PM0808 OrdersWiring.Orders and OrdersWiring.StubOrders both wire IOrders; keep one")]
     [InlineData("public IOrders Orders(IPayments store) => null!; public IPayments Payments(IInventory store) => null!;", "PM0811 _store means IPayments in Orders and IInventory in Payments; rename one")]
+    [InlineData("public IOrders Orders(IPayments orders) => null!;", "PM0811 _orders means IOrders in Orders and IPayments in Orders; rename one")]
+    [InlineData("public IOrders Get() => null!; public IPayments get() => null!;", "PM0811 _get means IOrders in Get and IPayments in get; rename one")]
+    [InlineData("public IOrders Get() => null!; public IPayments Get(IClock clock) => null!;", "PM0811 _get means IOrders in Get and IPayments in Get; rename one")]
     public void A_wiring_method_that_cant_be_satisfied_is_a_build_error(string members, string message)
     {
         var wiring = Sources.Wiring(Shop + "[ProofmarkWiring] public partial class OrdersWiring { " + members + " }");
@@ -114,6 +117,22 @@ public sealed class WiringClasses
             """);
 
         Assert.Equal(["StubOrders", "Audit"], wiring.Methods.Select(method => method.Method));
+    }
+
+    [Theory]
+    [InlineData("public IOrders Get() => null!; public IPayments get() => null!;")]
+    [InlineData("public IOrders Get() => null!; public IPayments Get(IClock clock) => null!;")]
+    [InlineData("public IOrders Get() => null!; public IPayments Payments(IInventory get) => null!;")]
+    public void A_method_whose_name_means_a_second_interface_is_left_out_so_planning_never_throws(string members)
+    {
+        var wiring = Sources.Wiring(Shop + "[ProofmarkWiring] public partial class OrdersWiring { " + members + " }");
+
+        var plan = WiringPlan.Resolve(wiring, ["_get"], [], spot: null);
+
+        Assert.Equal(["Get"], wiring.Methods.Select(method => method.Method));
+        Assert.Equal("PM0811", Assert.Single(wiring.Diagnostics).Id);
+        Assert.Empty(plan.Diagnostics);
+        Assert.Equal("var wiring = new global::Shop.OrdersWiring();\nvar _get = wiring.Get();\n", plan.Emit(wiring, _ => "Fake"), ignoreLineEndingDifferences: true);
     }
 
     [Fact]
