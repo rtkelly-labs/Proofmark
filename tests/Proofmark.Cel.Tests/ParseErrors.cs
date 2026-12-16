@@ -242,4 +242,28 @@ public sealed class ParseErrors
 
     [Fact]
     public void A_source_clamps_its_origin_to_one() => Assert.Equal(new Position(1, 1), new Source(null!, 0, -3).Locate(5));
+
+    [Fact]
+    public void Locating_matches_counting_line_breaks_from_the_start() =>
+        Gen.Select(Gen.String[Gen.Char["ab\n\r"], 0, 40], Gen.Int[-2, 45], Gen.Int[1, 9], Gen.Int[1, 9]).Sample((text, offset, line, column) =>
+            new Source(text, line, column).Locate(offset) == Counted(text, offset, line, column));
+
+    [Fact]
+    public void A_source_locates_the_same_offset_twice_alike()
+    {
+        var source = new Source("a\nb", 3, 4);
+
+        Assert.Equal([new Position(4, 1), new Position(4, 1), new Position(3, 5)], [source.Locate(2), source.Locate(2), source.Locate(1)]);
+    }
+
+    /// <summary>The definition: walk the text to the offset, a line break starting the next line at column 1.</summary>
+    private static Position Counted(string text, int offset, int line, int column)
+    {
+        for (var i = 0; i < Math.Max(0, Math.Min(offset, text.Length)); i++)
+        {
+            (line, column) = text[i] == '\n' ? (line + 1, 1) : (line, column + 1);
+        }
+
+        return new Position(line, column);
+    }
 }
