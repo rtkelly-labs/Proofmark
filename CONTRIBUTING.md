@@ -45,6 +45,9 @@ We follow a strict, modern GitHub workflow across our repositories:
      the `.received.txt` it produces as its `.verified.txt`. Suites run in a seeded order: CI passes the run number as
      `--seed`, `--seed N` repeats an order, and `--report-trx` records the seed of a run.
      `dotnet run eng/build.cs -- --target=Cultures` reruns the suites under tr-TR and de-DE.
+   - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
+     suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
+     `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.
 
 4. **Pull Requests**:
    - Fill out the PR template completely with linked issues and verification steps.

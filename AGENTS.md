@@ -41,8 +41,7 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
 - `src/Proofmark.Generator/` — source generator: doc claims to xUnit v3 tests; `src/Proofmark.Testing/` — its helpers.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
-- `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
-  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
+- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
 - `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`).
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
@@ -78,7 +77,8 @@ dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-fl
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
 dotnet run eng/build.cs -- --target=Pack
-dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed packages
+dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed package
+dotnet run eng/build.cs -- --target=Benchmarks --smoke=true   # full runs in CI
 ```
 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
