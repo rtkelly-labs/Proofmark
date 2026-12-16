@@ -24,3 +24,7 @@ static Proofmark.Testing.Verdict.DidNotThrow(string! claim) -> void
 static Proofmark.Testing.Verdict.Gave(string! claim, object? actual) -> void
 static Proofmark.Testing.Verdict.NotCalled(Proofmark.Testing.CallLog! log, string! name) -> void
 static Proofmark.Testing.Verdict.Threw(string! claim, System.Exception! thrown) -> void
+Proofmark.Testing.Gherkin.ScenarioVerdict
+static Proofmark.Testing.Gherkin.ScenarioVerdict.DoesNotHold(string! predicate, params (string! Name, object? Value)[]! subject) -> void
+static Proofmark.Testing.Gherkin.ScenarioVerdict.SetupGave(string! given, object? actual) -> void
+static Proofmark.Testing.Gherkin.ScenarioVerdict.SetupThrew(string! given, System.Exception! thrown) -> void
