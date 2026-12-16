@@ -11,12 +11,10 @@ internal static class ExpressionReader
     /// </summary>
     /// <param name="text">The located text.</param>
     /// <param name="diagnostics">Where refusals go.</param>
-    /// <param name="parseText">The text to parse in its place, the same length: an outline step with its
-    /// placeholders blanked, <c>&lt;x&gt;</c> ──▶ <c> x </c>.</param>
     /// <returns>The text, with its expression when it parsed.</returns>
-    public static ClaimText Read(ClaimText text, List<Diagnostic> diagnostics, string? parseText = null)
+    public static ClaimText Read(ClaimText text, List<Diagnostic> diagnostics)
     {
-        var source = new Source(parseText ?? text.Text, text.Position.Line, text.Position.Column);
+        var source = new Source(text.Text, text.Position.Line, text.Position.Column);
         var tokens = Lexer.Tokenize(source).Tokens;
         foreach (var token in tokens)
         {
