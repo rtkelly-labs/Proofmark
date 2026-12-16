@@ -1,0 +1,463 @@
+using Proofmark.Expressions;
+using Proofmark.Scenarios.Gherkin;
+
+namespace Proofmark.Scenarios;
+
+/// <summary>The outcome of <see cref="ScenarioParser.Parse"/>.</summary>
+/// <param name="Document">The Gherkin document, or <see langword="null"/> when the text isn't valid Gherkin.</param>
+/// <param name="Claims">One claim per scenario, in source order; a scenario that was refused gives none.</param>
+/// <param name="Diagnostics">Every diagnostic: the Gherkin ones, or else the scenarios' ones in source order.</param>
+public sealed record ScenarioParseResult(
+    GherkinDocument? Document,
+    IReadOnlyList<Claim> Claims,
+    IReadOnlyList<Diagnostic> Diagnostics);
+
+/// <summary>
+/// Reads a <c>.feature</c> text into claims. Every step is an expression: <c>Given</c> a condition or a prior call,
+/// <c>When</c> the one call under test, <c>Then</c> its outcome, then <c>And x not called</c> notes. And, But and
+/// <c>*</c> continue the step before. Background steps come first in each scenario's Given, and the scenario's
+/// description lines are its prose notes.
+/// </summary>
+public static class ScenarioParser
+{
+    /// <summary>Reads a <c>.feature</c> text.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>
+    /// <c>"Feature: f\n Scenario: s\n  When 1 ── Inc()\n  Then 2" ──▶ one claim: when 1 ── Inc(), then 2</c>.
+    /// </returns>
+    public static ScenarioParseResult Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var gherkin = GherkinParser.Parse(text);
+        if (gherkin.Document is not { Feature: { } feature } document)
+        {
+            return new ScenarioParseResult(gherkin.Document, EquatableList<Claim>.Empty, gherkin.Diagnostics);
+        }
+
+        List<Diagnostic> diagnostics = [];
+        var claims = new ScenarioBuilder(text, diagnostics).Feature(feature);
+        return new ScenarioParseResult(document, EquatableList.Of(claims), EquatableList.Of(diagnostics));
+    }
+}
+
+/// <summary>Builds claims from a valid Gherkin tree, with spans into the whole text.</summary>
+internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
+{
+    private const int MostNamesShown = 10;
+
+    private readonly string[] _lines = text.Split('\n');
+
+    private readonly int[] _lineStarts = LineStarts(text);
+
+    private Feature _feature = null!;
+
+    public List<Claim> Feature(Feature feature)
+    {
+        _feature = feature;
+        List<Claim> claims = [];
+        Children(feature.Children, null, [], claims);
+        return claims;
+    }
+
+    private void Children(IReadOnlyList<IFeatureChild> children, Rule? rule, List<IClaimGiven> background, List<Claim> claims)
+    {
+        List<IClaimGiven> given = [.. background];
+        foreach (var child in children)
+        {
+            switch (child)
+            {
+                case Background own:
+                    given = [.. given, .. Background(own)];
+                    break;
+                case Rule nested:
+                    Children(nested.Children, nested, given, claims);
+                    break;
+                default:
+                    if (Scenario((Scenario)child, rule, given) is { } claim)
+                    {
+                        claims.Add(claim);
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    private List<IClaimGiven> Background(Background background)
+    {
+        List<IClaimGiven> given = [];
+        var kind = StepKeywordType.Unknown;
+        foreach (var step in background.Steps)
+        {
+            if (Kind(step, ref kind) is not { } stepKind)
+            {
+                continue;
+            }
+
+            if (stepKind != StepKeywordType.Context)
+            {
+                Refuse(
+                    "PM0608",
+                    $"a Background holds Given steps only; move '{Strings.Quote(step.Keyword.Trim())} {Strings.Quote(step.Text)}' into a scenario",
+                    step.Location,
+                    step.Keyword.Length + step.Text.Length);
+                continue;
+            }
+
+            if (Usable(step, null) is { } reader && reader.ReadGiven() is { } one)
+            {
+                given.Add(one);
+            }
+        }
+
+        return given;
+    }
+
+    private Claim? Scenario(Scenario scenario, Rule? rule, List<IClaimGiven> background)
+    {
+        var start = diagnostics.Count;
+        var outline = ReadOutline(scenario);
+        List<IClaimGiven> given = [.. background];
+        ClaimWhen? when = null;
+        Step? whenStep = null;
+        List<IClaimOutcome> then = [];
+        List<IClaimNote> notes = Description(scenario);
+        var kind = StepKeywordType.Unknown;
+        var reached = StepKeywordType.Unknown;
+        foreach (var step in scenario.Steps)
+        {
+            if (Kind(step, ref kind) is not { } stepKind || !InOrder(step, stepKind, whenStep, ref reached))
+            {
+                continue;
+            }
+
+            if (Usable(step, outline) is not { } reader)
+            {
+                continue;
+            }
+
+            switch (stepKind)
+            {
+                case StepKeywordType.Context:
+                    if (reader.ReadGiven() is { } one)
+                    {
+                        given.Add(one);
+                    }
+
+                    break;
+                case StepKeywordType.Action:
+                    whenStep = step;
+                    when = reader.ReadWhen();
+                    break;
+                default:
+                    if (then.Count > 0 && reader.ReadNote() is { } note)
+                    {
+                        notes.Add(note);
+                    }
+                    else
+                    {
+                        then.Add(reader.ReadOutcome());
+                    }
+
+                    break;
+            }
+        }
+
+        if (whenStep is null)
+        {
+            Refuse(
+                "PM0604",
+                "the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)",
+                scenario.Location,
+                scenario.Keyword.Length);
+        }
+        else if (reached != StepKeywordType.Outcome)
+        {
+            Refuse(
+                "PM0605",
+                "the scenario has no Then; say what the call gives, e.g. Then Ok(1)",
+                scenario.Location,
+                scenario.Keyword.Length);
+        }
+
+        if (diagnostics.Count > start)
+        {
+            return null;
+        }
+
+        var origin = new ClaimOrigin(
+            scenario.Location,
+            _feature.Name,
+            rule?.Name,
+            scenario.Name,
+            _feature.Tags,
+            rule?.Tags ?? EquatableList<Tag>.Empty,
+            scenario.Tags);
+        return new Claim(
+            origin,
+            EquatableList.Of(given),
+            when!,
+            EquatableList.Of(then),
+            EquatableList.Of(notes),
+            EquatableList.Of(outline?.Examples ?? []));
+    }
+
+    /// <summary>The step's kind, with And, But and <c>*</c> taking the kind before them.</summary>
+    private StepKeywordType? Kind(Step step, ref StepKeywordType previous)
+    {
+        if (step.KeywordType is StepKeywordType.Context or StepKeywordType.Action or StepKeywordType.Outcome)
+        {
+            previous = step.KeywordType;
+            return previous;
+        }
+
+        if (previous == StepKeywordType.Unknown)
+        {
+            Refuse(
+                "PM0607",
+                $"'{step.Keyword.Trim()}' continues the step before it, but there is none; start with Given, When or Then",
+                step.Location,
+                step.Keyword.Trim().Length);
+            return null;
+        }
+
+        return previous;
+    }
+
+    /// <summary>Whether the step keeps the order Given, one When, Then.</summary>
+    private bool InOrder(Step step, StepKeywordType kind, Step? whenStep, ref StepKeywordType reached)
+    {
+        if (kind == StepKeywordType.Action && whenStep is not null)
+        {
+            Refuse(
+                "PM0601",
+                "a scenario has one call under test; move setup calls into Given",
+                step.Location,
+                step.Keyword.Length + step.Text.Length);
+            return false;
+        }
+
+        if (kind < reached)
+        {
+            Refuse(
+                "PM0606",
+                $"a {Name(kind)} can't come after the {Name(reached)}; a scenario reads Given, When, Then",
+                step.Location,
+                step.Keyword.Length + step.Text.Length);
+            return false;
+        }
+
+        reached = kind;
+        return true;
+    }
+
+    private static string Name(StepKeywordType kind) => kind switch
+    {
+        StepKeywordType.Context => "Given",
+        StepKeywordType.Action => "When",
+        _ => "Then",
+    };
+
+    /// <summary>A reader over the step's text, or <see langword="null"/> when the step can't be read.</summary>
+    private ClaimLineReader? Usable(Step step, Outline? outline)
+    {
+        if (step.DataTable is not null || step.DocString is not null)
+        {
+            var at = step.DataTable?.Location ?? step.DocString!.Location;
+            Refuse(
+                "PM0609",
+                "a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples",
+                at,
+                1);
+            return null;
+        }
+
+        if (step.Text.Length == 0)
+        {
+            Refuse(
+                "PM0627",
+                $"the step is empty; write an expression after '{step.Keyword.Trim()}'",
+                step.Location,
+                step.Keyword.Length);
+            return null;
+        }
+
+        var parsed = outline is null ? null : outline.Blank(step, this);
+        return new ClaimLineReader(step.Text, Offset(step.TextLocation), step.TextLocation, diagnostics, parsed);
+    }
+
+    /// <summary>The scenario's description lines, each a prose note where it sits in the text.</summary>
+    private List<IClaimNote> Description(Scenario scenario)
+    {
+        List<IClaimNote> notes = [];
+        if (scenario.Description.Length == 0)
+        {
+            return notes;
+        }
+
+        var line = scenario.Location.Line;
+        while (IsBlankOrComment(_lines[line]))
+        {
+            line++;
+        }
+
+        var count = scenario.Description.Split('\n').Length;
+        for (var i = 0; i < count; i++)
+        {
+            var raw = _lines[line].TrimEnd('\r');
+            var indent = raw.Length - raw.TrimStart().Length;
+            var trimmed = raw.Trim();
+            if (trimmed.Length > 0)
+            {
+                var position = new Position(line + 1, indent + 1);
+                var from = Offset(position);
+                notes.Add(new ProseNote(new ClaimText(trimmed, new Span(from, from + trimmed.Length), position, null)));
+            }
+
+            line++;
+        }
+
+        return notes;
+    }
+
+    private static bool IsBlankOrComment(string line)
+    {
+        var trimmed = line.Trim();
+        return trimmed.Length == 0 || trimmed[0] == '#';
+    }
+
+    private Outline? ReadOutline(Scenario scenario)
+    {
+        if (scenario.Examples.Count == 0)
+        {
+            return null;
+        }
+
+        List<ClaimExamples> examples = [];
+        foreach (var block in scenario.Examples)
+        {
+            List<string> columns = [];
+            foreach (var cell in block.TableHeader?.Cells ?? [])
+            {
+                var tokens = Lexer.Tokenize(new Source(cell.Value)).Tokens;
+                if (tokens.Count != 2 || tokens[0].Kind != TokenKind.Identifier)
+                {
+                    Refuse(
+                        "PM0630",
+                        $"'{Strings.Quote(cell.Value)}' is not a name; an Examples column is a name, e.g. answer",
+                        cell.Location,
+                        Math.Max(cell.Value.Length, 1));
+                }
+
+                columns.Add(cell.Value);
+            }
+
+            List<IReadOnlyList<ClaimText>> rows = [];
+            foreach (var row in block.TableBody)
+            {
+                rows.Add(EquatableList.Of(row.Cells.Select(Cell)));
+            }
+
+            examples.Add(new ClaimExamples(block.Location, block.Name, block.Tags, EquatableList.Of(columns), EquatableList.Of(rows)));
+        }
+
+        return new Outline(examples);
+    }
+
+    private ClaimText Cell(TableCell cell)
+    {
+        var from = Offset(cell.Location);
+        var located = new ClaimText(cell.Value, new Span(from, from + cell.Value.Length), cell.Location, null);
+        return ExpressionReader.Read(located, diagnostics, cell.Value);
+    }
+
+    private int Offset(Position position) => _lineStarts[position.Line - 1] + position.Column - 1;
+
+    private void Refuse(string code, string message, Position at, int length)
+    {
+        var line = _lines[at.Line - 1].TrimEnd('\r');
+        var source = new Source(line, at.Line, 1);
+        diagnostics.Add(new Diagnostic(code, message, source, new Span(at.Column - 1, Math.Min(at.Column - 1 + length, line.Length))));
+    }
+
+    private static int[] LineStarts(string text)
+    {
+        List<int> starts = [0];
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                starts.Add(i + 1);
+            }
+        }
+
+        return [.. starts];
+    }
+
+    /// <summary>A scenario outline's examples, and how its steps' placeholders are read.</summary>
+    private sealed class Outline(List<ClaimExamples> examples)
+    {
+        public List<ClaimExamples> Examples { get; } = examples;
+
+        /// <summary>
+        /// The step's text with each <c>&lt;name&gt;</c> blanked to <c> name </c>, so it parses as the column's value.
+        /// Refuses a placeholder with no column, and a bare column name that would read as the column.
+        /// </summary>
+        public string Blank(Step step, ScenarioBuilder builder)
+        {
+            var chars = step.Text.ToCharArray();
+            var tokens = Lexer.Tokenize(new Source(step.Text)).Tokens;
+            HashSet<int> placeholders = [];
+            for (var i = 0; i + 2 < tokens.Count; i++)
+            {
+                if (tokens[i].Kind == TokenKind.Less && tokens[i + 1].Kind == TokenKind.Identifier &&
+                    tokens[i + 2].Kind == TokenKind.Greater && tokens[i].Span.End == tokens[i + 1].Span.Start &&
+                    tokens[i + 1].Span.End == tokens[i + 2].Span.Start)
+                {
+                    chars[tokens[i].Span.Start] = ' ';
+                    chars[tokens[i + 2].Span.Start] = ' ';
+                    placeholders.Add(i + 1);
+                    Check(step, tokens[i], tokens[i + 1].Text, tokens[i + 2].Span.End, builder);
+                }
+            }
+
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i].Kind == TokenKind.Identifier && !placeholders.Contains(i) &&
+                    (i == 0 || tokens[i - 1].Kind != TokenKind.Dot) &&
+                    Examples.Exists(block => block.Columns.Contains(tokens[i].Text)))
+                {
+                    builder.Refuse(
+                        "PM0631",
+                        $"'{tokens[i].Text}' names an Examples column; write <{tokens[i].Text}> for the column, or rename the column",
+                        new Position(step.TextLocation.Line, step.TextLocation.Column + tokens[i].Span.Start),
+                        tokens[i].Text.Length);
+                }
+            }
+
+            return new string(chars);
+        }
+
+        private void Check(Step step, Token open, string name, int end, ScenarioBuilder builder)
+        {
+            foreach (var block in Examples)
+            {
+                if (!block.Columns.Contains(name))
+                {
+                    builder.Refuse(
+                        "PM0603",
+                        $"'<{Strings.Quote(name)}>' has no Examples column; the columns are: {Listed(block.Columns)}",
+                        new Position(step.TextLocation.Line, step.TextLocation.Column + open.Span.Start),
+                        end - open.Span.Start);
+                }
+            }
+        }
+
+        private static string Listed(IReadOnlyList<string> columns) =>
+            columns.Count == 0
+                ? "none"
+                : columns.Count <= MostNamesShown
+                    ? string.Join(", ", columns)
+                    : $"{string.Join(", ", columns.Take(MostNamesShown))} and {columns.Count - MostNamesShown} more";
+    }
+}
