@@ -211,9 +211,7 @@ public static class Parser
                         break;
                     case TokenKind.OpenBracket:
                         var bracket = Take();
-                        Enter();
                         var index = Expression();
-                        _depth--;
                         Close(bracket, TokenKind.CloseBracket, "]", listed: false);
                         operand = Made(new CallExpr(null, Operators.Index, [operand, index], Span.Cover(operand.Span, Previous.Span)), bracket);
                         break;
@@ -245,9 +243,7 @@ public static class Parser
                     }
 
                     var open = Take();
-                    Enter();
                     var inner = Expression();
-                    _depth--;
                     Close(open, TokenKind.CloseParen, ")", listed: false);
                     return inner;
                 case TokenKind.OpenBracket:
@@ -337,9 +333,7 @@ public static class Parser
             }
 
             Take();
-            Enter();
             var body = Expression();
-            _depth--;
             return Made(new LambdaExpr(names, body, Span.Cover(start, body.Span)), Previous);
         }
 
@@ -382,7 +376,6 @@ public static class Parser
 
         private List<T> Items<T>(Token open, TokenKind close, string closeText, Func<T> item)
         {
-            Enter();
             var items = new List<T>();
             while (Current.Kind != close)
             {
@@ -395,7 +388,6 @@ public static class Parser
                 Take();
             }
 
-            _depth--;
             Close(open, close, closeText);
             return items;
         }

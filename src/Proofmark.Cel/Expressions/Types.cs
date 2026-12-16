@@ -71,14 +71,15 @@ internal static class Types
     }
 
     /// <summary>A type with its parameters replaced by what they were bound to (<c>dyn</c> when unbound).</summary>
-    public static ExprType Substitute(ExprType type, Dictionary<string, ExprType> bindings) => type.Kind switch
+    /// <remarks>With <paramref name="keepUnbound"/>, an unbound parameter stays a parameter, so a lambda can still bind it.</remarks>
+    public static ExprType Substitute(ExprType type, Dictionary<string, ExprType> bindings, bool keepUnbound = false) => type.Kind switch
     {
-        TypeKind.Parameter => bindings.TryGetValue(type.Name, out var bound) ? bound : ExprType.Dyn,
-        TypeKind.List => ExprType.ListOf(Substitute(type.Arguments[0], bindings)),
-        TypeKind.Map => ExprType.MapOf(Substitute(type.Arguments[0], bindings), Substitute(type.Arguments[1], bindings)),
+        TypeKind.Parameter => bindings.TryGetValue(type.Name, out var bound) ? bound : keepUnbound ? type : ExprType.Dyn,
+        TypeKind.List => ExprType.ListOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
+        TypeKind.Map => ExprType.MapOf(Substitute(type.Arguments[0], bindings, keepUnbound), Substitute(type.Arguments[1], bindings, keepUnbound)),
         TypeKind.Function => ExprType.FunctionOf(
-            Substitute(type.Arguments[type.Arguments.Count - 1], bindings),
-            [.. type.Arguments.Take(type.Arguments.Count - 1).Select(a => Substitute(a, bindings))]),
+            Substitute(type.Arguments[type.Arguments.Count - 1], bindings, keepUnbound),
+            [.. type.Arguments.Take(type.Arguments.Count - 1).Select(a => Substitute(a, bindings, keepUnbound))]),
         _ => type,
     };
 }
