@@ -45,6 +45,7 @@ internal sealed class EquatableList<T> : IReadOnlyList<T>, IEquatable<EquatableL
         var hash = 17;
         foreach (var item in _items)
         {
+            // Stryker disable once all : GetHashCode only promises equal lists equal hashes
             hash = unchecked((hash * 31) + (item is null ? 0 : EqualityComparer<T>.Default.GetHashCode(item)));
         }
 

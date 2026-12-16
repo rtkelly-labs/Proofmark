@@ -446,6 +446,7 @@ internal sealed class GherkinReader
     {
         if (_state is State.StepDocString or State.StepTableDocString)
         {
+            // Stryker disable once Equality : at equal indents both substrings are the same
             var text = _docStringIndent > line.Indent
                 ? line.Text.Substring(line.Indent)
                 : line.Text.Substring(_docStringIndent);
@@ -719,6 +720,7 @@ internal sealed class GherkinReader
 
         public string? DocStringDelimiter { get; set; }
 
+        // Stryker disable once String : opening a doc string always sets its media type, so the default is never read
         public string MediaType { get; set; } = "";
 
         public List<string> DocStringLines { get; } = [];
