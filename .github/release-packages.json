@@ -16,7 +16,15 @@
       "path": "src/Proofmark.Scenarios",
       "inputs": ["src/Proofmark.Scenarios", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": ["Proofmark.Cel"],
-      "coupled_with": ["Proofmark.Cel"]
+      "coupled_with": []
+    },
+    "Proofmark.Hosting": {
+      "ecosystem": "nuget",
+      "package_id": "Proofmark.Hosting",
+      "path": "src/Proofmark.Hosting",
+      "inputs": ["src/Proofmark.Hosting", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
+      "depends_on": ["Proofmark.Cel"],
+      "coupled_with": []
     }
   }
 }
