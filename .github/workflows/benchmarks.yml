@@ -1,0 +1,77 @@
+name: benchmarks
+
+# BenchmarkDotNet over the parsers, the evaluator and the claim generator (benchmarks/Proofmark.Benchmarks). Never a
+# gate: time on shared runners is noise, so the PR gate holds only the deterministic allocation and caching budgets in
+# the test suites. A pull request runs each benchmark once (smoke); the full suite runs weekly, on dispatch, and on a
+# pull request labelled `benchmarks`. Results are uploaded and written to the job summary.
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened, labeled ]
+    paths:
+      - 'src/**'
+      - 'benchmarks/**'
+      - 'paket.lock'
+      - 'eng/build.cs'
+      - '.github/workflows/benchmarks.yml'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: 'BenchmarkDotNet filter, e.g. *Generator*'
+        required: false
+        default: '*'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  PAKET_GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  benchmarks:
+    name: benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Run the benchmarks (Cake)
+        env:
+          SMOKE: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'benchmarks') }}
+          FILTER: ${{ inputs.filter || '*' }}
+        run: dotnet run eng/build.cs -- --target=Benchmarks --smoke="${SMOKE}" --filter="${FILTER}"
+
+      - name: Write the results to the job summary
+        if: always()
+        run: |
+          shopt -s nullglob
+          for report in artifacts/benchmarks/results/*-report-github.md; do
+            cat "${report}" >> "${GITHUB_STEP_SUMMARY}"
+          done
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benchmarks
+          path: artifacts/benchmarks/results
+          if-no-files-found: error
