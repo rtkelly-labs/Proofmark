@@ -153,6 +153,7 @@ internal sealed class GherkinLine
             var c = text[i];
             if (c == '|')
             {
+                // Stryker disable once Equality : a cell starts after the first pipe, so its content never starts at 0
                 cells.Add(new TableCell(At(contentStart < 0 ? i : contentStart), TrimCell(value.ToString())));
                 value.Clear();
                 contentStart = -1;
@@ -160,6 +161,7 @@ internal sealed class GherkinLine
                 continue;
             }
 
+            // Stryker disable once Equality : a cell starts after the first pipe, so its content never starts at 0
             if (contentStart < 0 && Array.IndexOf(InlineSpace, c) < 0)
             {
                 contentStart = i;
