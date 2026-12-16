@@ -97,13 +97,30 @@ public sealed class ConformanceSuite
         var actual = Evaluator.Evaluate(parsed.Expression!, bindings);
         if (test.Has("eval_error"))
         {
-            return actual is ErrorValue ? null : $"expected an error, got {actual}";
+            return actual is not ErrorValue error ? $"expected an error, got {actual}"
+                : Unsupported(error, test.One<TextMessage>("eval_error")!) ? $"expected a different error, got {error}"
+                : null;
         }
 
         var expected = test.One<TextMessage>("value") is { } e ? Proto.Value(e) : Value.True;
         return expected is null ? "expects a value outside the subset"
             : actual.Equals(expected) ? null
             : $"expected {expected}, got {actual}";
+    }
+
+    /// <summary>
+    /// Whether an error only says a name or function is missing when the case expected some other error, so the
+    /// case would hold only because Proofmark lacks something.
+    /// </summary>
+    private static bool Unsupported(ErrorValue error, TextMessage expected)
+    {
+        var message = string.Join(" ", expected.All<TextMessage>("errors").Select(static e => e.Text("message")));
+        return error.Code switch
+        {
+            "PM0312" => !message.Contains("undeclared reference", StringComparison.Ordinal) && !message.Contains("unknown variable", StringComparison.Ordinal),
+            "PM0313" => !message.Contains("unbound function", StringComparison.Ordinal),
+            _ => false,
+        };
     }
 
     private static Dictionary<string, TextMessage> Load()
