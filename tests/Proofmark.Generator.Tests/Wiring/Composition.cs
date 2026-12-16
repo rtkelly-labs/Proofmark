@@ -94,7 +94,7 @@ public sealed class Composition
 
         var plan = WiringPlan.Resolve(Orders, ["_orders"], [], spot);
 
-        Assert.Equal(spot, Assert.Single(plan.Diagnostics).Spot);
+        Assert.Equal(SourceRange.At(spot), Assert.Single(plan.Diagnostics).Spot);
     }
 
     [Fact]

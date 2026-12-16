@@ -4,25 +4,37 @@ using Proofmark.Generator.Model;
 
 namespace Proofmark.Generator.Wiring;
 
-/// <summary>Turns symbols into <see cref="SourceSpot"/> values and spots back into locations.</summary>
+/// <summary>
+/// Where a wiring or fake diagnostic points, as values: the file, the span of text and its lines, so the IDE underlines
+/// the whole name. A scenario's place is known only by where it starts, so it is a point.
+/// </summary>
+/// <param name="Path">The file, as the compiler names it.</param>
+/// <param name="Span">The characters it covers.</param>
+/// <param name="Lines">The same characters as 0-based lines and columns.</param>
+internal sealed record SourceRange(string Path, TextSpan Span, LinePositionSpan Lines)
+{
+    /// <summary>A scenario's spot, as a point: <c>Orders.feature(3,5)</c>; no spot, no range.</summary>
+    public static SourceRange? At(SourceSpot? spot) =>
+        spot is null
+            ? null
+            : new SourceRange(spot.Path, default, new LinePositionSpan(new(spot.Line - 1, spot.Column - 1), new(spot.Line - 1, spot.Column - 1)));
+
+    /// <summary>The range as a compiler location: <c>Orders.cs(9,20)</c>, covering <c>Orders</c>.</summary>
+    public Location ToLocation() => Location.Create(Path, Span, Lines);
+}
+
+/// <summary>Turns symbols into <see cref="SourceRange"/> values.</summary>
 internal static class Spots
 {
-    /// <summary>Where a symbol is declared, or <see langword="null"/> when it has no source.</summary>
-    public static SourceSpot? Of(ISymbol symbol) =>
+    /// <summary>Where a symbol's name is declared, or <see langword="null"/> when it has no source.</summary>
+    public static SourceRange? Of(ISymbol symbol) =>
         symbol.Locations.FirstOrDefault(location => location.IsInSource) is { } location
-            ? new SourceSpot(location.SourceTree!.FilePath, location.GetLineSpan().StartLinePosition.Line + 1, location.GetLineSpan().StartLinePosition.Character + 1)
+            ? new SourceRange(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span)
             : null;
-
-    /// <summary>The spot as a compiler location: <c>Orders.cs(9,20)</c>.</summary>
-    public static Location ToLocation(this SourceSpot spot)
-    {
-        var start = new LinePosition(spot.Line - 1, spot.Column - 1);
-        return Location.Create(spot.Path, default, new LinePositionSpan(start, start));
-    }
 }
 
 /// <summary>A wiring or fake diagnostic: its code, its whole message, and where it points.</summary>
-internal sealed record WiringDiagnostic(string Id, string Message, SourceSpot? Spot)
+internal sealed record WiringDiagnostic(string Id, string Message, SourceRange? Spot)
 {
     public Diagnostic ToDiagnostic() =>
         Diagnostic.Create(WiringDiagnostics.Descriptor(Id), Spot?.ToLocation() ?? Location.None, Message);

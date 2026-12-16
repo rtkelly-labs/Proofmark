@@ -44,6 +44,7 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var byName = wiring.Methods.ToDictionary(method => method.Name, StringComparer.Ordinal);
 
+        var scenario = SourceRange.At(spot);
         var diagnostics = new List<WiringDiagnostic>();
         foreach (var name in conditioned.Where(byName.ContainsKey))
         {
@@ -51,7 +52,7 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
                 WiringDiagnostics.GivenOnWired,
                 $"{name} is wired by {wiring.Name}.{byName[name].Method}, so a Given can't fake it; "
                 + "remove the Given, or the wiring method so it is faked",
-                spot));
+                scenario));
         }
 
         foreach (var name in mentioned)
@@ -65,7 +66,7 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
             diagnostics.Add(new(
                 WiringDiagnostics.UnknownName,
                 $"{name} is not in {wiring.Name}; " + (known.Count == 0 ? "it wires nothing" : "its names are " + WiringText.List(known)),
-                spot));
+                scenario));
         }
 
         var fakes = mentioned.Where(unwired.ContainsKey).Distinct(StringComparer.Ordinal).ToList();
@@ -107,7 +108,7 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
                         WiringDiagnostics.NeedsCollaborator,
                         $"{wiring.Name}.{method.Method} needs {WiringText.WithArticle(parameter.ServiceDisplay)}; "
                         + $"wire one, or name {parameter.Name} in a Given so it is faked",
-                        spot ?? method.Spot));
+                        scenario ?? method.Spot));
                 }
             }
 
