@@ -146,6 +146,17 @@ public sealed class StepCaching
         Assert.Equal(IncrementalStepRunReason.Cached, reasons["T:Store.Cart"]);
     }
 
+    [Fact]
+    public void A_node_that_declares_nothing_gives_no_site()
+    {
+        // Roslyn binds every declaration the filter passes, so the guard is reached only directly: a block declares
+        // nothing, and binding it must give no site rather than throw.
+        var compilation = Driver.Compile(Shop);
+        var body = compilation.SyntaxTrees.First().GetRoot(Token).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.BlockSyntax>().First();
+
+        Assert.Null(DocReader.Bind(body, compilation.GetSemanticModel(body.SyntaxTree), Token));
+    }
+
     private static bool Reused(IncrementalStepRunReason reason) => reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged;
 
     private static List<DocMember> Members(GeneratorDriver driver) =>
