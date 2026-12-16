@@ -1,4 +1,4 @@
-using Proofmark.Scenarios;
+using Proofmark.Expressions;
 using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Generator.Gherkin;
@@ -18,7 +18,7 @@ internal sealed class GherkinTest(
     string methodName,
     string displayName,
     IReadOnlyList<GherkinTrait> traits,
-    SourceLocation location,
+    Position location,
     IReadOnlyList<Step> steps,
     IReadOnlyList<GherkinRow> rows,
     bool isOutline)
@@ -33,7 +33,7 @@ internal sealed class GherkinTest(
     internal IReadOnlyList<GherkinTrait> Traits { get; } = traits;
 
     /// <summary>Where the scenario is written.</summary>
-    internal SourceLocation Location { get; } = location;
+    internal Position Location { get; } = location;
 
     /// <summary>Every step the test runs, in order: Background steps, then the scenario's.</summary>
     internal IReadOnlyList<Step> Steps { get; } = steps;
@@ -98,7 +98,7 @@ internal static class GherkinPlan
     }
 
     private static void Collect(
-        IReadOnlyList<FeatureChild> children,
+        IReadOnlyList<IFeatureChild> children,
         string featureName,
         string ruleName,
         IReadOnlyList<Step> background,
