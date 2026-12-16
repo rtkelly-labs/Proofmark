@@ -18,8 +18,10 @@ internal static class ExpressionReader
     public static ClaimText Read(ClaimText text, List<Diagnostic> diagnostics, string parseText, bool definition = false)
     {
         var source = new Source(parseText, text.Position.Line, text.Position.Column);
-        var tokens = Lexer.Tokenize(source).Tokens;
-        foreach (var token in tokens)
+
+        // Only a text that holds the word can hold the identifier, so most texts are lexed once, by the parser.
+        var mayBeAsync = Strings.Contains(parseText, "await") || Strings.Contains(parseText, "async");
+        foreach (var token in mayBeAsync ? Lexer.Tokenize(source).Tokens : [])
         {
             if (token is { Kind: TokenKind.Identifier, Text: "await" or "async" })
             {
@@ -39,6 +41,7 @@ internal static class ExpressionReader
             return text with { Expression = expression };
         }
 
+        var tokens = Lexer.Tokenize(source).Tokens;
         if (tokens.Count > 2 && tokens[0].Kind == TokenKind.Identifier && tokens[1].Kind == TokenKind.Identifier)
         {
             diagnostics.Add(new Diagnostic(
@@ -64,6 +67,20 @@ internal static class Strings
 {
     /// <summary>At most 60 characters of the input, so a message can't be flooded.</summary>
     public static string Quote(string text) => text.Length <= 60 ? text : $"{text.Substring(0, 60)}…";
+
+    /// <summary>Whether <paramref name="text"/> holds <paramref name="word"/>, compared ordinally.</summary>
+    public static bool Contains(string text, string word)
+    {
+        for (var i = 0; i + word.Length <= text.Length; i++)
+        {
+            if (string.CompareOrdinal(text, i, word, 0, word.Length) == 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Replaces every ordinal occurrence of <paramref name="from"/> with <paramref name="to"/>.</summary>
     public static string Replace(string text, string from, string to)
