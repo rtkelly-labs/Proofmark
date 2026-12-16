@@ -7,7 +7,7 @@ most 60 characters of it) and a caret. A message that names another position (PM
 missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
 Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
-generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests.
+generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM09xx hosts.
 
 ## Syntax (PM01xx)
 
@@ -140,3 +140,14 @@ starts a new line.
 | PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
 | PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
 | PM0704 | a Scenario Outline whose `Examples:` has a header row only | `the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario` |
+
+## Hosts (PM09xx)
+
+Reported by `HostCatalog` at the document's first line; a host's own reading errors use the host's own codes.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0901 | `notes.txt`, no host reads it | `no host reads 'notes.txt'; the hosts are yaml-claims` |
+| PM0902 | two hosts read `add.claims.yaml` | `a and b each read 'add.claims.yaml'; a document has one host, so narrow what all but one of them read` |
+| PM0903 | the host throws | `the yaml-claims host failed on 'add.claims.yaml'; the fault is in the host, not in the document` |
+| PM0904 | text mapped to `other.yaml` | `the yaml-claims host mapped text to 'other.yaml' while reading 'add.claims.yaml'; a host maps text into the document it read` |
