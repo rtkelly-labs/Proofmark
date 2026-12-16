@@ -1,0 +1,6 @@
+host — none: the Gherkin parser reads a .feature file itself
+gherkin ✓ → scenario ✗ → expression ✓
+  error PM0626 at scenario-steps.feature:6:14
+      When f() ──▶ 1
+               ^ a When has no outcome; move '──▶' and what follows into a Then step
+stopped at scenario
