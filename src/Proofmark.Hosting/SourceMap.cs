@@ -89,10 +89,13 @@ public sealed class SourceMap : IEquatable<SourceMap>
     /// <inheritdoc />
     public override int GetHashCode()
     {
-        // netstandard2.0 has no HashCode type.
+        // netstandard2.0 has no HashCode type. Any combination keeps the contract (equal maps, equal hashes), so a
+        // mutant of the arithmetic is equivalent.
+        // Stryker disable once Arithmetic : equal maps still hash equally; GetHashCode promises nothing more.
         var hash = (StringComparer.Ordinal.GetHashCode(Path) * 31) + Anchor.GetHashCode();
         foreach (var segment in _segments)
         {
+            // Stryker disable once Arithmetic : equal maps still hash equally; GetHashCode promises nothing more.
             hash = unchecked((hash * 31) + segment.GetHashCode());
         }
 
