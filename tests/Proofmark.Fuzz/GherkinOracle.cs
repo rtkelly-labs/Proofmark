@@ -22,8 +22,14 @@ internal static class GherkinOracle
         Positions.RequireInside(scenarios.Diagnostics, text, new Position(1, 1), "scenarios");
         foreach (var claim in scenarios.Claims)
         {
-            _ = ClaimPrinter.TryPrintLine(claim, out _);
             _ = ClaimPrinter.TryPrintScenario(claim, out _);
+            if (scenarios.Diagnostics.Count == 0 && ClaimPrinter.TryPrintLine(claim, out var line))
+            {
+                var reread = ClaimParser.ParseLine(line, new Position(1, 1));
+                var lineDetail = $"line: {OracleException.Quote(line)}\n{string.Join("\n", reread.Diagnostics.Select(static d => d.Render()))}";
+                OracleException.Require(reread is { Line: Claim, Diagnostics.Count: 0 }, "a scenario printed as a line parses cleanly", text, lineDetail);
+                OracleException.Require(string.Equals(Meaning.Of((Claim)reread.Line!), Meaning.Of(claim), StringComparison.Ordinal), "scenario to line to claim keeps the meaning", text, $"{lineDetail}\nbefore: {Meaning.Of(claim)}\nafter:  {Meaning.Of((Claim)reread.Line!)}");
+            }
         }
 
         if (scenarios.Diagnostics.Count > 0 || scenarios.Claims.Count == 0 || !ClaimPrinter.TryPrintFeature("Fuzz", scenarios.Claims, out var feature))

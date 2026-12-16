@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [ expressions, claims, gherkin, sourcemaps, canary ]
+        target: [ expressions, claims, gherkin, sourcemaps ]
     env:
       TARGET: ${{ matrix.target }}
       SECONDS_TO_FUZZ: ${{ inputs.seconds || (github.event_name == 'pull_request' && '60') || '900' }}
@@ -92,15 +92,14 @@ jobs:
         id: fuzz
         run: |
           set -uo pipefail
-          seeds="${TARGET}"; [ "${TARGET}" = canary ] && seeds=expressions
           mkdir -p "${RUNNER_TEMP}/corpus" "${RUNNER_TEMP}/crashes"
           before="$(find "${RUNNER_TEMP}/corpus" -type f | wc -l)"
           "${RUNNER_TEMP}/libfuzzer/libfuzzer-dotnet" \
             --target_path="${RUNNER_TEMP}/app/Proofmark.Fuzz" --target_arg="${TARGET}" \
             -max_total_time="${SECONDS_TO_FUZZ}" -timeout=10 -rss_limit_mb=4096 -max_len=4096 \
-            -dict="tests/Proofmark.Fuzz/dictionaries/${seeds}.dict" \
+            -dict="tests/Proofmark.Fuzz/dictionaries/${TARGET}.dict" \
             -artifact_prefix="${RUNNER_TEMP}/crashes/" -print_final_stats=1 \
-            "${RUNNER_TEMP}/corpus" "${RUNNER_TEMP}/seeds/${seeds}" 2>&1 | tee "${RUNNER_TEMP}/fuzz.log"
+            "${RUNNER_TEMP}/corpus" "${RUNNER_TEMP}/seeds/${TARGET}" 2>&1 | tee "${RUNNER_TEMP}/fuzz.log"
           status="${PIPESTATUS[0]}"
           after="$(find "${RUNNER_TEMP}/corpus" -type f | wc -l)"
           execs="$(grep -oP 'stat::number_of_executed_units: \K[0-9]+' "${RUNNER_TEMP}/fuzz.log" | tail -1 || true)"
@@ -121,9 +120,9 @@ jobs:
               echo '```'
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
-          # Prove the fuzzer ran: it executed inputs and saw instrumented edges.
-          if grep -q 'Is the code instrumented' "${RUNNER_TEMP}/fuzz.log" || [ "${execs:-0}" -eq 0 ] || [ "${cov:-0}" -eq 0 ]; then
-            echo "::error::the fuzzer did not run instrumented code (execs ${execs:-0}, cov ${cov:-0})"
+          # Prove the fuzzer ran instrumented code: SharpFuzz's counters show as features (ft); cov is the driver's own.
+          if grep -q 'Is the code instrumented' "${RUNNER_TEMP}/fuzz.log" || [ "${execs:-0}" -eq 0 ] || [ "${ft:-0}" -lt 100 ]; then
+            echo "::error::the fuzzer did not run instrumented code (execs ${execs:-0}, ft ${ft:-0})"
             [ "${status}" -eq 0 ] && status=1
           fi
           if [ "${status}" -ne 0 ]; then
