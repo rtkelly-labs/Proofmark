@@ -1,3 +1,5 @@
+using Proofmark.Expressions;
+
 namespace Proofmark.Scenarios.Gherkin;
 
 /// <summary>One source line, with the matching helpers the reader needs.</summary>
@@ -6,10 +8,11 @@ internal sealed class GherkinLine
     // The whitespace a table cell or tag is trimmed of; a newline written as \n inside a cell is kept.
     private static readonly char[] InlineSpace = [' ', '\t', '\v', '\f', '\r', '\u0085', ' '];
 
-    public GherkinLine(string text, int number)
+    public GherkinLine(string text, int number, int offset)
     {
         Text = text;
         Number = number;
+        Offset = offset;
         var indent = 0;
         while (indent < text.Length && char.IsWhiteSpace(text[indent]))
         {
@@ -25,13 +28,16 @@ internal sealed class GherkinLine
     /// <summary>The 1-based line number.</summary>
     public int Number { get; }
 
+    /// <summary>Where the line starts in the whole text.</summary>
+    public int Offset { get; }
+
     /// <summary>How many whitespace characters start the line.</summary>
     public int Indent { get; }
 
     public bool IsEmpty => Indent == Text.Length;
 
     /// <summary>Where the first non-blank character is.</summary>
-    public SourceLocation Start => At(Indent);
+    public Position Start => At(Indent);
 
     /// <summary>The line without leading or trailing whitespace.</summary>
     public string Trimmed => Text.Trim();
@@ -43,13 +49,13 @@ internal sealed class GherkinLine
         StartsWith(keyword) && StartsWithAt(Indent + keyword.Length, ":");
 
     /// <summary>Where the text after the first <paramref name="length"/> non-blank characters starts, past any gap.</summary>
-    public SourceLocation TextStart(int length) => At(SkipSpace(Text, Indent + length));
+    public Position TextStart(int length) => At(SkipSpace(Text, Indent + length));
 
     /// <summary>The text after the first <paramref name="length"/> non-blank characters, trimmed.</summary>
     public string RestTrimmed(int length) => Text.Substring(Indent + length).Trim();
 
     /// <summary>The location of the character at <paramref name="index"/>; columns count UTF-16 units, as Roslyn does.</summary>
-    public SourceLocation At(int index) => new(Number, index + 1);
+    public Position At(int index) => new(Number, index + 1);
 
     /// <summary>
     /// Reads a <c># language: xx</c> directive: <c>"  # language : fr "</c> ──▶ <c>fr</c>; any other line ──▶ null.
