@@ -43,6 +43,17 @@ internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines);
 /// <param name="Blocks">Its claim blocks, in order.</param>
 internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, SourceSpot Spot, EquatableArray<DocBlock> Blocks);
 
+/// <summary>
+/// A declaration that may carry claims, bound to its symbol: the pipeline's one step that holds syntax. The node
+/// compares by reference, so a declaration in a file an edit did not touch is the same site, and the reading after it
+/// is reused; the bound parts compare by value, so a changed ID reads the member again.
+/// </summary>
+/// <param name="Node">The declaration.</param>
+/// <param name="DocId">The member's documentation ID.</param>
+/// <param name="Kind">What the member is.</param>
+/// <param name="Name">The member's name in a claim.</param>
+internal sealed record DocSite(Microsoft.CodeAnalysis.SyntaxNode Node, string DocId, DocMemberKind Kind, string Name);
+
 /// <summary>What a documented member is.</summary>
 internal enum DocMemberKind
 {
