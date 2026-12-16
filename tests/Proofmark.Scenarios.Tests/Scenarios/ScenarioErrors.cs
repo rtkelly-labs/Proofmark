@@ -8,75 +8,83 @@ public sealed class ScenarioErrors
     [Theory]
     [InlineData(
         "When f()\nWhen g()\nThen 1",
-        "4:5",
+        "4:5 4-12",
         "PM0601 a scenario has one call under test; move setup calls into Given")]
     [InlineData(
         "When f()\nAnd g()\nThen 1",
-        "4:5",
+        "4:5 4-11",
         "PM0601 a scenario has one call under test; move setup calls into Given")]
     [InlineData(
+        "When f()\nWhen g(\nThen 1",
+        "4:5 4-11",
+        "PM0601 a scenario has one call under test; move setup calls into Given")]
+    [InlineData(
+        "When f()\nGiven a(\nThen 1",
+        "4:5 4-12",
+        "PM0606 a Given can't come after the When; a scenario reads Given, When, Then")]
+    [InlineData(
         "Given the card is declined\nWhen f()\nThen 1",
-        "3:11",
+        "3:11 0-20",
         "PM0602 'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)")]
     [InlineData(
         "Given a() == 1",
-        "2:3",
+        "2:3 2-10",
         "PM0604 the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)")]
     [InlineData(
         "When f()",
-        "2:3",
+        "2:3 2-10",
         "PM0605 the scenario has no Then; say what the call gives, e.g. Then Ok(1)")]
     [InlineData(
         "When f()\nGiven a() == 1\nThen 1",
-        "4:5",
+        "4:5 4-18",
         "PM0606 a Given can't come after the When; a scenario reads Given, When, Then")]
     [InlineData(
         "When f()\nThen 1\nWhen g()",
-        "5:5",
+        "5:5 4-12",
         "PM0601 a scenario has one call under test; move setup calls into Given")]
     [InlineData(
         "Then 1\nWhen f()",
-        "4:5",
+        "4:5 4-12",
         "PM0606 a When can't come after the Then; a scenario reads Given, When, Then")]
     [InlineData(
         "And a() == 1\nWhen f()\nThen 1",
-        "3:5",
+        "3:5 4-7",
         "PM0607 'And' continues the step before it, but there is none; start with Given, When or Then")]
     [InlineData(
         "* f()\nThen 1",
-        "3:5",
+        "3:5 4-5",
         "PM0607 '*' continues the step before it, but there is none; start with Given, When or Then")]
     [InlineData(
         "When f()\n  | a |\nThen 1",
-        "4:7",
+        "4:7 6-7",
         "PM0609 a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples")]
     [InlineData(
         "When f()\nThen 1\n  \"\"\"\n  x\n  \"\"\"",
-        "5:7",
+        "5:7 6-7",
         "PM0609 a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples")]
     [InlineData(
         "When f()\nThen ",
-        "4:5",
+        "4:5 4-9",
         "PM0627 the step is empty; write an expression after 'Then'")]
     [InlineData(
         "When f() ──▶ 1\nThen 1",
-        "3:14",
+        "3:14 4-7",
         "PM0626 a When has no outcome; move '──▶' and what follows into a Then step")]
     [InlineData(
         "When a ── b ── f()\nThen 1",
-        "3:17",
+        "3:17 7-9",
         "PM0620 a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given")]
     [InlineData(
         "When a ──\nThen 1",
-        "3:12",
+        "3:12 2-4",
         "PM0621 the claim has no operation; write inputs ── operation ──▶ expected")]
     [InlineData(
         "Given f() ──▶\nWhen f()\nThen 1",
-        "3:15",
+        "3:15 4-7",
         "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
     [InlineData(
         "When await f(1)\nThen 1",
-        "3:10",
+        "3:10 0-5",
         "PM0511 Proofmark has no async: tasks are awaited for you; write f(1)")]
     public void A_refused_scenario_says_why_and_where(string steps, string at, string message)
     {
@@ -85,30 +93,30 @@ public sealed class ScenarioErrors
         var result = ScenarioParser.Parse(text, TestContext.Current.CancellationToken);
 
         var error = Assert.Single(result.Diagnostics);
-        Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+        Assert.Equal((at, message), ($"{error.Position} {error.Span.Start}-{error.Span.End}", error.ToString()));
         Assert.Empty(result.Claims);
     }
 
     [Theory]
     [InlineData(
         "Background:\n    When f()\n  Scenario: s\n    When f()\n    Then 1",
-        "3:5",
+        "3:5 4-12",
         "PM0608 a Background holds Given steps only; move 'When f()' into a scenario")]
     [InlineData(
         "Background:\n    Given a() ──▶\n  Scenario: s\n    When f()\n    Then 1",
-        "3:15",
+        "3:15 4-7",
         "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
     [InlineData(
         "Background:\n    Given a() == 1\n    And f()\n    Then 1\n  Scenario: s\n    When f()\n    Then 1",
-        "5:5",
+        "5:5 4-10",
         "PM0608 a Background holds Given steps only; move 'Then 1' into a scenario")]
     [InlineData(
         "Scenario Outline: s\n    When Answer(<step>)\n    Then <result>\n    Examples:\n      | answer | result |\n      | 1      | 2      |",
-        "3:17",
+        "3:17 16-22",
         "PM0603 '<step>' has no Examples column; the columns are: answer, result")]
     [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:",
-        "3:12",
+        "3:12 11-14",
         "PM0603 '<a>' has no Examples column; the columns are: none")]
     [InlineData(
         "Background:\n    Given (d = a() == 1)\n    And (d = a() == 2)\n  Scenario: s\n    When f()\n    Then 1",
@@ -116,11 +124,11 @@ public sealed class ScenarioErrors
         "PM0628 'd' is already defined at 3:12; give each definition its own name")]
     [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a | the result |\n      | 1 | 2 |",
-        "6:13",
+        "6:13 12-22",
         "PM0630 'the result' is not a name; an Examples column is a name, e.g. answer")]
     [InlineData(
         "Scenario Outline: s\n    When f(<a>, a)\n    Then x.a\n    Examples:\n      | a |\n      | 1 |",
-        "3:17",
+        "3:17 16-17",
         "PM0631 'a' names an Examples column; write <a> for the column, or rename the column")]
     [InlineData(
         "Scenario Outline: s\n    When f(x => x, x)\n    Then 1\n    Examples:\n      | x |\n      | 1 |",
@@ -143,7 +151,7 @@ public sealed class ScenarioErrors
         var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n", TestContext.Current.CancellationToken);
 
         var error = Assert.Single(result.Diagnostics);
-        Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+        Assert.Equal((at, message), ($"{error.Position} {error.Span.Start}-{error.Span.End}", error.ToString()));
         Assert.Empty(result.Claims);
     }
 
@@ -249,6 +257,28 @@ public sealed class ScenarioErrors
 
         Assert.Equal(errors, string.Join(", ", result.Diagnostics.Select(error => $"{error.Position} {error.Code}")));
         Assert.Empty(result.Claims);
+    }
+
+    [Fact]
+    public void Ten_columns_are_all_shown()
+    {
+        var columns = string.Join(" | ", Enumerable.Range(1, 10).Select(i => $"c{i}"));
+        var cells = string.Join(" | ", Enumerable.Range(1, 10).Select(i => $"{i}"));
+        var text = $"Feature: f\n  Scenario Outline: s\n    When f(<x>)\n    Then 1\n    Examples:\n      | {columns} |\n      | {cells} |\n";
+
+        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+
+        Assert.Equal("PM0603 '<x>' has no Examples column; the columns are: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10", error.ToString());
+    }
+
+    [Fact]
+    public void A_lambda_parameter_or_a_comparison_is_not_a_column()
+    {
+        var result = ScenarioParser.Parse(
+            "Feature: f\n  Scenario Outline: s\n    When f(<a>, (a, b) => a + b)\n    Then (b>0)\n    Examples:\n      | a |\n      | 1 |\n");
+
+        Assert.Empty(result.Diagnostics);
+        Assert.Equal("when f(a, (a, b) => a + b)  then b > 0", Model.Meaning.Of(Assert.Single(result.Claims)));
     }
 
     [Fact]
