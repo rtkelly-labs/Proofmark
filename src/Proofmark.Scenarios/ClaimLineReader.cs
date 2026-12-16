@@ -190,9 +190,23 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
 
         var whole = Located(keyword.Span.End, part.End);
         var arrow = Arrows(part.FirstToken + 1, last + 1).Find(found => found.Outcome);
-        given.Add(arrow is null
-            ? new GivenCondition(ExpressionReader.Read(whole, diagnostics), null)
-            : new GivenPriorCall(whole, Expression(keyword.Span.End, arrow.Start), Expression(arrow.End, part.End)));
+        if (arrow is null)
+        {
+            given.Add(new GivenCondition(ExpressionReader.Read(whole, diagnostics), null));
+            return;
+        }
+
+        if (IsBlank(keyword.Span.End, arrow.Start) || IsBlank(arrow.End, part.End))
+        {
+            Refuse(
+                "PM0625",
+                "a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created",
+                arrow.Start,
+                arrow.End);
+            return;
+        }
+
+        given.Add(new GivenPriorCall(whole, Expression(keyword.Span.End, arrow.Start), Expression(arrow.End, part.End)));
     }
 
     private IClaimOutcome Outcome((int Start, int End, int FirstToken) part)
@@ -216,10 +230,16 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
         List<ClaimText> inputs = [];
         var depth = 0;
         var from = 0;
-        for (var i = 0; i < _tokens.Count && _tokens[i].Span.Start < end; i++)
+        for (var i = 0; _tokens[i].Span.Start < end; i++)
         {
             if (depth == 0 && _tokens[i].Kind == TokenKind.Comma)
             {
+                if (IsBlank(from, _tokens[i].Span.Start))
+                {
+                    Refuse("PM0624", "an input is missing before this comma; write inputs as a, b ── operation", _tokens[i].Span.Start, _tokens[i].Span.End);
+                    return [];
+                }
+
                 inputs.Add(Expression(from, _tokens[i].Span.Start));
                 from = _tokens[i].Span.End;
             }
@@ -239,7 +259,7 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
     private ClaimDefinition? Definition()
     {
         var first = _tokens[0];
-        if (first.Kind != TokenKind.OpenParen || _tokens.Count < 5)
+        if (first.Kind != TokenKind.OpenParen || _tokens.Count < 6)
         {
             return null;
         }
@@ -259,15 +279,18 @@ internal sealed class ClaimLineReader(string text, int offset, Position start, L
 
     private ClaimText Expression(int from, int to) => ExpressionReader.Read(Located(from, to), diagnostics);
 
-    /// <summary>The text from <paramref name="from"/> up to <paramref name="to"/>, trimmed, with its span and position.</summary>
+    /// <summary>
+    /// The text from <paramref name="from"/> up to <paramref name="to"/>, trimmed, with its span and position. Every
+    /// caller has checked the range is not blank.
+    /// </summary>
     private ClaimText Located(int from, int to)
     {
-        while (from < to && char.IsWhiteSpace(text[from]))
+        while (char.IsWhiteSpace(text[from]))
         {
             from++;
         }
 
-        while (to > from && char.IsWhiteSpace(text[to - 1]))
+        while (char.IsWhiteSpace(text[to - 1]))
         {
             to--;
         }

@@ -29,6 +29,7 @@ public sealed class ClaimLines
     [InlineData("a ── f(a) ──▶ Ok(1)    every failure kept", "when a ── f(a)  then Ok(1)  notes 'every failure kept'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (no step called)", "when a ── f(a)  then Ok(1)  notes '(no step called)'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (bindFunc not called)    (g not called)", "when a ── f(a)  then Ok(1)  notes bindFunc not called & g not called")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    x    (open", "when a ── f(a)  then Ok(1)  notes 'x' & '(open'")]
     [InlineData("a ── f(a) ──▶ Ok (1, 2)   x", "when a ── f(a)  then ?Ok (1, 2)   x")]
     [InlineData("a ── f(a) ──▶ g(1,    2)", "when a ── f(a)  then g(1, 2)")]
     public void Four_spaces_after_the_outcome_start_a_given_or_a_note(string line, string shape) =>
@@ -64,6 +65,10 @@ public sealed class ClaimLines
     [InlineData("(f)")]
     [InlineData("every failure kept")]
     [InlineData("f(x ── y)")]
+    [InlineData("(1 = 2)")]
+    [InlineData("(f = )")]
+    [InlineData("a ─ b")]
+    [InlineData("a ─ ─▶ b")]
     public void A_line_without_an_outcome_arrow_is_prose(string line)
     {
         var prose = Assert.IsType<ClaimProse>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
