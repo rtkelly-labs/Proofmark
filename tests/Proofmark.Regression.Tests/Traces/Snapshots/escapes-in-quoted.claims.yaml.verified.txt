@@ -1,0 +1,7 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: claims under 'show' at escapes-in-quoted.claims.yaml:4:6
+  claim ✓ → expression ✗
+    error PM0107 at escapes-in-quoted.claims.yaml:4:9
+      - "f('\\q') ──▶ 1"
+            ^ '\q' isn't an escape; write \\ for a backslash
+  stopped at expression
