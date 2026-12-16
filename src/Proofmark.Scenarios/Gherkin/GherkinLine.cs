@@ -1,0 +1,233 @@
+namespace Proofmark.Scenarios.Gherkin;
+
+/// <summary>One source line, with the matching helpers the reader needs.</summary>
+internal sealed class GherkinLine
+{
+    // The whitespace a table cell or tag is trimmed of; a newline written as \n inside a cell is kept.
+    private static readonly char[] InlineSpace = [' ', '\t', '\v', '\f', '\r', '\u0085', ' '];
+
+    public GherkinLine(string text, int number)
+    {
+        Text = text;
+        Number = number;
+        var indent = 0;
+        while (indent < text.Length && char.IsWhiteSpace(text[indent]))
+        {
+            indent++;
+        }
+
+        Indent = indent;
+    }
+
+    /// <summary>The raw line, without its line break.</summary>
+    public string Text { get; }
+
+    /// <summary>The 1-based line number.</summary>
+    public int Number { get; }
+
+    /// <summary>How many whitespace characters start the line.</summary>
+    public int Indent { get; }
+
+    public bool IsEmpty => Indent == Text.Length;
+
+    /// <summary>Where the first non-blank character is.</summary>
+    public SourceLocation Start => At(Indent);
+
+    /// <summary>The line without leading or trailing whitespace.</summary>
+    public string Trimmed => Text.Trim();
+
+    public bool StartsWith(string value) => StartsWithAt(Indent, value);
+
+    /// <summary>Whether the line starts with <paramref name="keyword"/> followed by a colon.</summary>
+    public bool StartsWithTitleKeyword(string keyword) =>
+        StartsWith(keyword) && StartsWithAt(Indent + keyword.Length, ":");
+
+    /// <summary>The text after the first <paramref name="length"/> non-blank characters, trimmed.</summary>
+    public string RestTrimmed(int length) => Text.Substring(Indent + length).Trim();
+
+    /// <summary>The location of the character at <paramref name="index"/>, with the column in code points.</summary>
+    public SourceLocation At(int index)
+    {
+        var column = 1;
+        for (var i = 0; i < index; i++)
+        {
+            if (!char.IsLowSurrogate(Text[i]) || i == 0 || !char.IsHighSurrogate(Text[i - 1]))
+            {
+                column++;
+            }
+        }
+
+        return new SourceLocation(Number, column);
+    }
+
+    /// <summary>
+    /// Reads a <c># language: xx</c> directive: <c>"  # language : fr "</c> ──▶ <c>fr</c>; any other line ──▶ null.
+    /// </summary>
+    public string? Language()
+    {
+        var text = Text;
+        var i = SkipSpace(text, 0);
+        if (!At(text, i, '#'))
+        {
+            return null;
+        }
+
+        i = SkipSpace(text, i + 1);
+        if (!StartsWithAt(text, i, "language"))
+        {
+            return null;
+        }
+
+        i = SkipSpace(text, i + "language".Length);
+        if (!At(text, i, ':'))
+        {
+            return null;
+        }
+
+        i = SkipSpace(text, i + 1);
+        var start = i;
+        while (i < text.Length && IsLanguageChar(text[i]))
+        {
+            i++;
+        }
+
+        return start < i && SkipSpace(text, i) == text.Length ? text.Substring(start, i - start) : null;
+    }
+
+    /// <summary>
+    /// Splits a tag line into tags, ignoring a trailing comment: <c>"@a @b #note"</c> ──▶ <c>@a</c>, <c>@b</c>. A tag
+    /// that holds whitespace gives its index in <paramref name="badTag"/> instead.
+    /// </summary>
+    public IReadOnlyList<Tag> Tags(out int badTag)
+    {
+        var text = Text;
+        var end = text.Length;
+        for (var i = Indent + 1; i < text.Length; i++)
+        {
+            if (text[i] == '#' && char.IsWhiteSpace(text[i - 1]))
+            {
+                end = i - 1;
+                break;
+            }
+        }
+
+        var tags = new List<Tag>();
+        badTag = -1;
+        var at = Indent;
+        while (at < end)
+        {
+            var stop = at + 1;
+            while (stop < end && text[stop] != '@')
+            {
+                stop++;
+            }
+
+            var name = text.Substring(at, stop - at).TrimEnd();
+            if (name.Length > 1)
+            {
+                if (ContainsWhiteSpace(name))
+                {
+                    badTag = at;
+                    return tags;
+                }
+
+                tags.Add(new Tag(At(at), name));
+            }
+
+            at = stop;
+        }
+
+        return tags;
+    }
+
+    /// <summary>
+    /// Splits a table row into cells, unescaping <c>\|</c>, <c>\n</c> and <c>\\</c>; text after the last pipe is not a
+    /// cell: <c>"| a | b \| c |"</c> ──▶ <c>a</c>, <c>b | c</c>.
+    /// </summary>
+    public IReadOnlyList<TableCell> Cells()
+    {
+        var text = Text;
+        var cells = new List<TableCell>();
+        var value = new System.Text.StringBuilder();
+        var contentStart = -1;
+        var i = Indent + 1;
+        while (i < text.Length)
+        {
+            var c = text[i];
+            if (c == '|')
+            {
+                cells.Add(new TableCell(At(contentStart < 0 ? i : contentStart), TrimCell(value.ToString())));
+                value.Clear();
+                contentStart = -1;
+                i++;
+                continue;
+            }
+
+            if (contentStart < 0 && Array.IndexOf(InlineSpace, c) < 0)
+            {
+                contentStart = i;
+            }
+
+            if (c == '\\' && i + 1 < text.Length)
+            {
+                var escaped = text[i + 1];
+                if (escaped == 'n')
+                {
+                    value.Append('\n');
+                }
+                else
+                {
+                    if (escaped != '|' && escaped != '\\')
+                    {
+                        value.Append('\\');
+                    }
+
+                    value.Append(escaped);
+                }
+
+                i += 2;
+                continue;
+            }
+
+            value.Append(c);
+            i++;
+        }
+
+        return cells;
+    }
+
+    private static bool ContainsWhiteSpace(string value)
+    {
+        foreach (var c in value)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string TrimCell(string value) => value.Trim(InlineSpace);
+
+    private bool StartsWithAt(int index, string value) => StartsWithAt(Text, index, value);
+
+    private static bool StartsWithAt(string text, int index, string value) =>
+        index + value.Length <= text.Length && string.CompareOrdinal(text, index, value, 0, value.Length) == 0;
+
+    private static bool At(string text, int index, char c) => index < text.Length && text[index] == c;
+
+    private static int SkipSpace(string text, int index)
+    {
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
+        {
+            index++;
+        }
+
+        return index;
+    }
+
+    private static bool IsLanguageChar(char c) =>
+        c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or '-' or '_';
+}
