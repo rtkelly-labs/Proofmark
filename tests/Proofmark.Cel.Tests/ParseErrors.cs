@@ -65,6 +65,7 @@ public sealed class ParseErrors
     [InlineData("1e\u07C6", "PM0105 expected the end of the expression, but found 'e'")]
     [InlineData("\u0661", "PM0101 '\u0661' can't appear in an expression")]
     [InlineData("1.5e+\u0663", "PM0105 expected the end of the expression, but found 'e'")]
+    [InlineData("x\u0661", "PM0101 '\u0661' can't appear in an expression")]
     [InlineData("a.+", "PM0112 expected a field name after '.', but found '+'")]
     [InlineData("a.1", "PM0105 expected the end of the expression, but found '.1'")]
     [InlineData("f(x => y => x)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
