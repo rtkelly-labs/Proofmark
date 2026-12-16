@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Proofmark.Hosting</AssemblyName>
+    <RootNamespace>Proofmark.Hosting</RootNamespace>
+    <Description>The seam through which a package adds a Proofmark host: where claims and scenarios live in a document, and how their locations map back to it.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>Proofmark.Hosting</PackageId>
+    <PackageTags>proofmark;claims;scenarios;hosting;testing;dotnet</PackageTags>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- foundations' Common.props embeds the PDB; the package ships it in the .snupkg instead. -->
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Hosting.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>
