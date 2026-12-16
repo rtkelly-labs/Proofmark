@@ -208,7 +208,7 @@ internal static class WiringAnalysis
             }
         }
 
-        void Claim(string name, string service, string display, string where, SourceSpot? spot)
+        void Claim(string name, string service, string display, string where, SourceRange? spot)
         {
             if (!meaning.TryGetValue(name, out var earlier))
             {
