@@ -8,12 +8,12 @@ namespace Proofmark.Values;
 /// </summary>
 public sealed class MapValue : Value
 {
-    private readonly List<KeyValuePair<Value, Value>> _entries;
+    private readonly System.Collections.ObjectModel.ReadOnlyCollection<KeyValuePair<Value, Value>> _entries;
     private readonly Dictionary<MapKey, Value> _lookup;
 
     private MapValue(List<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, Value> lookup)
     {
-        _entries = entries;
+        _entries = entries.AsReadOnly();
         _lookup = lookup;
     }
 
@@ -42,7 +42,17 @@ public sealed class MapValue : Value
             && _entries.All(e => m.TryGet(e.Key, out var v) && v.Equals(e.Value) && m._entries.Any(o => o.Key.Equals(e.Key)));
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Count;
+    /// <remarks>Entry order doesn't count, as it doesn't for equality.</remarks>
+    public override int GetHashCode()
+    {
+        var total = 0;
+        foreach (var entry in _entries)
+        {
+            total = unchecked(total + ((entry.Key.GetHashCode() * 397) ^ entry.Value.GetHashCode()));
+        }
+
+        return total;
+    }
 
     internal static Value Create(IEnumerable<KeyValuePair<Value, Value>> entries)
     {
