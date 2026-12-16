@@ -22,8 +22,6 @@ internal static class Functions
         (Operators.LessOrEqual, null, 2) => ValueOperations.LessOrEqual(args[0], args[1]),
         (Operators.Greater, null, 2) => ValueOperations.Greater(args[0], args[1]),
         (Operators.GreaterOrEqual, null, 2) => ValueOperations.GreaterOrEqual(args[0], args[1]),
-        (Operators.And, null, 2) => ValueOperations.And(args[0], args[1]),
-        (Operators.Or, null, 2) => ValueOperations.Or(args[0], args[1]),
         (Operators.Index, null, 2) => ValueOperations.Index(args[0], args[1]),
         (Operators.In, null, 2) => ValueOperations.In(args[0], args[1]),
         ("size", null, 1) => ValueOperations.Size(args[0]),

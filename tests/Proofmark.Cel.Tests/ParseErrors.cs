@@ -30,6 +30,10 @@ public sealed class ParseErrors
     [InlineData("if", "PM0108 'if' is reserved and can't be a name; for a choice write c ? a : b")]
     [InlineData("a if b", "PM0108 'if' is reserved and can't be a name; for a choice write c ? a : b")]
     [InlineData("var", "PM0108 'var' is reserved and can't be a name")]
+    [InlineData("loop", "PM0111 'loop' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()")]
+    [InlineData("break", "PM0111 'break' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()")]
+    [InlineData("continue", "PM0111 'continue' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()")]
+    [InlineData("else", "PM0108 'else' is reserved and can't be a name; for a choice write c ? a : b")]
     [InlineData("a & b", "PM0101 '&' isn't an operator; did you mean '&&'?")]
     [InlineData("a | b", "PM0101 '|' isn't an operator; did you mean '||'?")]
     [InlineData("# note", "PM0101 '#' can't start a comment; comments start with //")]
@@ -62,6 +66,10 @@ public sealed class ParseErrors
         => Assert.Equal(
             "error PM0103 at 1:4\n1 +\n   ^ expected a value after '+', but the expression ended",
             Parser.Parse("1 +").Diagnostics[0].Render());
+
+    [Fact]
+    public void A_diagnostic_without_a_source_renders_an_empty_line()
+        => Assert.Equal("error PM0101 at 1:1\n\n^ m", new Diagnostic("PM0101", "m", null!, new Span(0, 0)).Render());
 
     [Fact]
     public void A_diagnostic_points_at_the_host_document()
