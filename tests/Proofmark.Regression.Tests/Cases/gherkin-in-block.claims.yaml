@@ -1,0 +1,12 @@
+# guards: a Gherkin syntax error inside a YAML block lands on the block's own line
+# expect: PM0612 at gherkin-in-block.claims.yaml:12:9
+add:
+  - |
+    Feature: add
+    Scenario Outline: adds
+      When add(<a>, <b>)
+      Then 3
+
+      Examples:
+        | a | b |
+        | 1 |

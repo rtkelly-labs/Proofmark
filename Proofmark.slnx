@@ -12,5 +12,6 @@
     <Project Path="tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj" />
     <Project Path="tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj" />
     <Project Path="tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj" />
+    <Project Path="tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj" />
   </Folder>
 </Solution>

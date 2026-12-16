@@ -1,0 +1,5 @@
+# guards: a host's own error stops only its item; the next item still reaches the round trip
+# expect: YH02 at host-error-keeps-going.claims.yaml:4:5
+add:
+  - "1 ── add(a) ──▶ 1
+  - 1 ── add(a) ──▶ 2
