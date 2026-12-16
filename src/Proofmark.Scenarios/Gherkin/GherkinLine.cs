@@ -42,23 +42,14 @@ internal sealed class GherkinLine
     public bool StartsWithTitleKeyword(string keyword) =>
         StartsWith(keyword) && StartsWithAt(Indent + keyword.Length, ":");
 
+    /// <summary>Where the text after the first <paramref name="length"/> non-blank characters starts, past any gap.</summary>
+    public SourceLocation TextStart(int length) => At(SkipSpace(Text, Indent + length));
+
     /// <summary>The text after the first <paramref name="length"/> non-blank characters, trimmed.</summary>
     public string RestTrimmed(int length) => Text.Substring(Indent + length).Trim();
 
-    /// <summary>The location of the character at <paramref name="index"/>, with the column in code points.</summary>
-    public SourceLocation At(int index)
-    {
-        var column = 1;
-        for (var i = 0; i < index; i++)
-        {
-            if (i == 0 || !char.IsSurrogatePair(Text[i - 1], Text[i]))
-            {
-                column++;
-            }
-        }
-
-        return new SourceLocation(Number, column);
-    }
+    /// <summary>The location of the character at <paramref name="index"/>; columns count UTF-16 units, as Roslyn does.</summary>
+    public SourceLocation At(int index) => new(Number, index + 1);
 
     /// <summary>
     /// Reads a <c># language: xx</c> directive: <c>"  # language : fr "</c> ──▶ <c>fr</c>; any other line ──▶ null.
@@ -111,7 +102,7 @@ internal sealed class GherkinLine
             }
         }
 
-        var tags = new List<Tag>();
+        List<Tag> tags = [];
         badTag = -1;
         var at = Indent;
         while (at < end)
@@ -128,7 +119,7 @@ internal sealed class GherkinLine
                 if (ContainsWhiteSpace(name))
                 {
                     badTag = at;
-                    return tags;
+                    return EquatableList.Of(tags);
                 }
 
                 tags.Add(new Tag(At(at), name));
@@ -137,7 +128,7 @@ internal sealed class GherkinLine
             at = stop;
         }
 
-        return tags;
+        return EquatableList.Of(tags);
     }
 
     /// <summary>
@@ -147,7 +138,7 @@ internal sealed class GherkinLine
     public IReadOnlyList<TableCell> Cells()
     {
         var text = Text;
-        var cells = new List<TableCell>();
+        List<TableCell> cells = [];
         var value = new System.Text.StringBuilder();
         var contentStart = -1;
         var i = Indent + 1;
@@ -193,7 +184,7 @@ internal sealed class GherkinLine
             i++;
         }
 
-        return cells;
+        return EquatableList.Of(cells);
     }
 
     private static bool ContainsWhiteSpace(string value)
