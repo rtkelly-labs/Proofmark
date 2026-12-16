@@ -5,7 +5,7 @@ namespace Proofmark.AotSmoke;
 
 /// <summary>
 /// A fake shaped as the generator writes one, used through Proofmark.Testing with NativeAOT: an answered call, an
-/// uncovered call (PM0801), a not-called check (PM0804) and verification.
+/// uncovered call (PM0801), a not-called check (PM0502) and verification.
 /// </summary>
 internal static class FakesSmoke
 {
@@ -25,7 +25,7 @@ internal static class FakesSmoke
         }
 
         var notCalled = Fails(() => calls.NotCalled("Stock"));
-        if (notCalled != "PM0804 _inventory.Stock was called twice, with (\"tea\") and (\"mug\"); the scenario says it was not called")
+        if (notCalled != "PM0502 _inventory.Stock was called twice, with (\"tea\") and (\"mug\"); the claim says it was not called")
         {
             return "Unexpected not-called message: " + notCalled;
         }
