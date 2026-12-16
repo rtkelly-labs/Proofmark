@@ -73,6 +73,7 @@ jobs:
       test-args: >-
         --framework net11.0 --coverlet-include [Proofmark.Cel]* --coverlet-include [Proofmark.Scenarios]*
         --coverlet-include [Proofmark.Generator]* --coverlet-include [Proofmark.Testing]* --coverlet-include [Proofmark.Hosting]*
+        --seed ${{ github.run_number }}
 
   # Packs Proofmark, then runs the suites and the NativeAOT smoke app against the packed package on both TFMs.
   packed:
@@ -138,6 +139,32 @@ jobs:
       - name: Publish and run the NativeAOT smoke check on net10.0 and net11.0
         run: dotnet run eng/build.cs -- --target=AotSmoke --ci=true
 
+  # Every suite again under tr-TR and de-DE (eng/build.cs, target Cultures): casing, number printing and messages.
+  cultures:
+    name: cultures
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Run every suite under each culture
+        run: dotnet run eng/build.cs -- --target=Cultures --ci=true
+
   lint:
     name: lint
     runs-on: ubuntu-latest
@@ -173,7 +200,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, packed, smoke, lint, docs ]
+    needs: [ changes, dotnet, packed, smoke, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
