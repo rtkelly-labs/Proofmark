@@ -72,10 +72,27 @@ public sealed class StepExpressions
         Assert.Equal("a", claim.When.Inputs[0].Name!.Text);
     }
 
+    [Fact]
+    public void A_name_a_lambda_or_macro_binds_is_not_a_column_inside_it()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n" +
+            "    When f([1].map(x, [x]), g(x => (x + {1: x}[1])), [1].all(x, x > 0), [[1]].exists(x, x.exists(y, y == x[0])))\n" +
+            "    Then <x>\n    Examples:\n      | x |\n      | 1 |\n";
+
+        var claim = Assert.Single(ClaimRecord.Claims(Feature));
+
+        Assert.Equal("x", claim.Then[0].Text.Expression!.ToString());
+    }
+
     [Theory]
     [InlineData("When f(<a>)\n    Then a) => 1", "PM0105")]
     [InlineData("When f(<a>)\n    Then 1 => a", "PM0631")]
     [InlineData("When f(<a>)\n    Then g(a:", "PM0105")]
+    [InlineData("When f(<a>)\n    Then y.size(a)", "PM0631")]
+    [InlineData("When f(<a>)\n    Then y.map + a", "PM0631")]
+    [InlineData("When f(<a>)\n    Then y.map(1, a)", "PM0631")]
+    [InlineData("When f(<a>)\n    Then y.map(a)", "PM0631")]
+    [InlineData("When f(<a>)\n    Then y.[a]", "PM0631")]
     public void Odd_lambdas_in_an_outline_are_read_without_guessing(string steps, string code)
     {
         var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | a |\n      | 1 |\n");
