@@ -64,20 +64,6 @@ internal static class Strings
     /// <summary>At most 60 characters of the input, so a message can't be flooded.</summary>
     public static string Quote(string text) => text.Length <= 60 ? text : $"{text.Substring(0, 60)}…";
 
-    /// <summary>Whether <paramref name="text"/> holds <paramref name="part"/>, compared ordinally.</summary>
-    public static bool Contains(string text, string part)
-    {
-        for (var i = 0; i + part.Length <= text.Length; i++)
-        {
-            if (string.CompareOrdinal(text, i, part, 0, part.Length) == 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>Replaces every ordinal occurrence of <paramref name="from"/> with <paramref name="to"/>.</summary>
     public static string Replace(string text, string from, string to)
     {

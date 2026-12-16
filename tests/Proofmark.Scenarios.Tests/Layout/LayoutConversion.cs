@@ -1,0 +1,215 @@
+using CsCheck;
+using Proofmark.Expressions;
+using Proofmark.Scenarios.Tests.Model;
+using Xunit;
+
+namespace Proofmark.Scenarios.Tests.Layout;
+
+/// <summary>One-line → Gherkin → one-line loses nothing (a CsCheck law); what one layout can't hold is refused.</summary>
+public sealed class LayoutConversion
+{
+    [Fact]
+    public void One_line_to_Gherkin_to_one_line_loses_nothing() => ClaimLines.Lines.Sample(static line =>
+    {
+        var claim = Assert.IsType<Claim>(Parsed(line));
+
+        Assert.True(ClaimPrinter.TryPrintFeature("Law", [claim], out var feature), line);
+        var result = ScenarioParser.Parse(feature);
+        Assert.True(result.Diagnostics.Count == 0, feature + "\n" + string.Join("\n", result.Diagnostics));
+        var back = Assert.Single(result.Claims);
+        Assert.Equal(Meaning.Of(claim), Meaning.Of(back));
+        Assert.True(ClaimPrinter.TryPrintLine(back, out var printed), feature);
+        Assert.Equal(line, printed);
+    });
+
+    [Fact]
+    public void A_line_prints_back_with_its_givens_before_its_notes()
+    {
+        var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1    (g not called)    given h() == 1    in order"));
+
+        Assert.True(ClaimPrinter.TryPrintLine(claim, out var line));
+
+        Assert.Equal("f() ──▶ 1    given h() == 1    (g not called)    in order", line);
+    }
+
+    [Fact]
+    public void A_scenario_prints_as_Gherkin_steps()
+    {
+        var claim = Assert.IsType<Claim>(Parsed("seed: 1, xs ── Fold(f) ──▶ 6    given g() == 1    given h(1) ──▶ Ok    (f not called)    in order"));
+
+        Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
+
+        Assert.Equal(
+            "  Scenario: Fold(f)\n    in order\n    Given g() == 1\n    And h(1) ──▶ Ok\n    When seed: 1, xs ── Fold(f)\n    Then 6\n    And f not called\n",
+            scenario);
+    }
+
+    [Fact]
+    public void An_outline_prints_its_examples_with_cells_escaped()
+    {
+        const string Feature = """
+            Feature: f
+              Scenario Outline: adds
+                When Add(<a>)
+                Then <a>
+                Then 2
+
+                @t
+                Examples: small
+                  | a      |
+                  | '\|'   |
+                  | '\\\\' |
+
+                Examples:
+                  | a |
+            """;
+        var claim = Assert.Single(ScenarioParser.Parse(Feature).Claims);
+
+        Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
+
+        Assert.Equal(
+            """
+              Scenario Outline: adds
+                When Add(<a>)
+                Then <a>
+                And 2
+
+                Examples: small
+                  | a |
+                  | '\|' |
+                  | '\\\\' |
+
+                Examples:
+                  | a |
+
+            """.Replace("\r", "", StringComparison.Ordinal),
+            scenario);
+        Assert.False(ClaimPrinter.TryPrintLine(claim, out var line));
+        Assert.Equal(string.Empty, line);
+    }
+
+    [Theory]
+    [InlineData("Then 1\n    Then 2")]
+    [InlineData("Then 1 ==    1")]
+    [InlineData("Then f(\"a    b\")", true)]
+    public void A_claim_that_one_line_cant_hold_is_not_printed_as_one(string then, bool fits = false)
+    {
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    When f()\n    {then}\n").Claims);
+
+        Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out _) && claim.Then.Count == 1);
+    }
+
+    [Fact]
+    public void An_outline_is_not_printed_as_one_line()
+    {
+        var claim = Assert.Single(ScenarioParser.Parse("Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | 1 |\n").Claims);
+
+        Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
+    }
+
+    [Theory]
+    [InlineData("given up early")]
+    [InlineData("given")]
+    [InlineData("(log not called)")]
+    [InlineData("(log(1) runs)")]
+    [InlineData("(await it)")]
+    [InlineData("a    b")]
+    public void Prose_that_would_read_back_as_something_else_is_not_printed_as_one_line(string prose)
+    {
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n").Claims);
+
+        Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
+    }
+
+    [Theory]
+    [InlineData("givens are kept", true)]
+    [InlineData("(an aside)", true)]
+    [InlineData("(log not called", true)]
+    public void Prose_that_reads_back_as_itself_is_printed_as_one_line(string prose, bool fits)
+    {
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n").Claims);
+
+        Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out var line));
+        Assert.Equal($"f() ──▶ 1    {prose}", line);
+    }
+
+    [Theory]
+    [InlineData("Given x")]
+    [InlineData("# not a comment")]
+    [InlineData("| a |")]
+    [InlineData("@tag")]
+    [InlineData("Examples: e")]
+    public void Prose_that_would_read_as_Gherkin_is_not_printed_as_a_scenario(string prose)
+    {
+        var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1    " + prose));
+
+        Assert.False(ClaimPrinter.TryPrintScenario(claim, out var scenario));
+        Assert.False(ClaimPrinter.TryPrintFeature("f", [claim], out var feature));
+        Assert.Equal((string.Empty, string.Empty), (scenario, feature));
+    }
+
+    [Fact]
+    public void Printing_needs_its_arguments()
+    {
+        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintLine(null!, out _));
+        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintScenario(null!, out _));
+        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintFeature(null!, [], out _));
+        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintFeature("f", null!, out _));
+    }
+
+    private static IClaimLine? Parsed(string line)
+    {
+        var result = ClaimParser.ParseLine(line, new Position(1, 1));
+        Assert.True(result.Diagnostics.Count == 0, line + "\n" + string.Join("\n", result.Diagnostics));
+        return result.Line;
+    }
+}
+
+/// <summary>Generated claim lines, in the canonical spacing and order (givens, then checked notes, then prose) the printer gives back.</summary>
+internal static class ClaimLines
+{
+    private static Gen<string> Pick(params string[] choices) => Gen.OneOf(choices.Select(Gen.Const).ToArray());
+
+    private static readonly Gen<string> Atom = Gen.OneOf(
+        Gen.Int[-9, 99].Select(static i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Pick("a", "b", "xs", "card", "true", "null", "Ok", "None"),
+        Pick("\"──▶\"", "\"a    b\"", "\"(x not called)\"", "\"given\"", "'|'", "\"\\\\\""));
+
+    private static readonly Gen<string> Expression = Gen.Recursive<string>((depth, inner) => depth > 2
+        ? Atom
+        : Gen.OneOf(
+            Atom,
+            Gen.Select(Pick("f", "Some", "Err", "size"), inner.Array[0, 2], static (f, args) => $"{f}({string.Join(", ", args)})"),
+            Gen.Select(inner, Pick("g", "Map"), inner, static (r, f, a) => $"{r}.{f}({a})"),
+            inner.Array[0, 3].Select(static items => $"[{string.Join(", ", items)}]"),
+            Gen.Select(inner, Pick("==", "+", "<", "&&"), inner, static (l, op, r) => $"({l} {op} {r})"),
+            inner.Select(static body => $"Map(x => {body})")));
+
+    private static readonly Gen<string> Input = Gen.Frequency(
+        (4, Expression),
+        (1, Expression.Select(static e => "seed: " + e)));
+
+    private static readonly Gen<string> Outcome = Gen.Frequency(
+        (4, Expression),
+        (1, Pick("throws ArgumentException", "throws Fail(1)")),
+        (1, Expression.Select(static e => $"f({e}) runs")));
+
+    private static readonly Gen<string> Given = Gen.OneOf(
+        Expression.Select(static e => $"given g({e}) == 1"),
+        Expression.Select(static e => $"given createPet({e}) ──▶ Created"));
+
+    private static readonly Gen<string> Check = Pick("(log not called)", "(_store.Save not called)");
+
+    private static readonly Gen<string> Prose = Pick("every failure kept", "in order, then stop");
+
+    public static readonly Gen<string> Lines = Gen.Select(
+        Input.Array[0, 3],
+        Pick("Op", "_orders.Place", "Parse"),
+        Expression.Array[0, 2],
+        Outcome,
+        Given.Array[0, 2],
+        Gen.Select(Check.Array[0, 2], Prose.Array[0, 2], static (checks, prose) => checks.Concat(prose)),
+        static (inputs, op, args, outcome, given, notes) =>
+            (inputs.Length == 0 ? "" : string.Join(", ", inputs) + " ── ") + $"{op}({string.Join(", ", args)}) ──▶ {outcome}" +
+            string.Concat(given.Concat(notes).Select(static part => "    " + part)));
+}
