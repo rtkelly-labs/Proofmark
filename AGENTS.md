@@ -53,7 +53,8 @@ Proofmark adopts [rtkelly-labs/foundations](https://github.com/rtkelly-labs/foun
 pinned by full SHA in `paket.dependencies`, `paket.lock`, the `uses:` refs in `.github/workflows/ci.yml`
 and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request (`dotnet paket update
 --group Build`); the `ci` job's conformance check fails while they disagree. Keep the `Net10` group's
-packages and versions equal to the Main group's.
+packages and versions equal to the Main group's: a new package goes in both groups of `paket.dependencies`
+and under a `group Net10` line in each `paket.references`, or net10.0 silently builds without it.
 
 ## Commands
 
@@ -62,7 +63,7 @@ Restore Paket before anything evaluates a project, then build one project at a t
 ```bash
 dotnet tool restore && dotnet paket restore
 dotnet build src/Proofmark/Proofmark.csproj -c Release -m:2
-dotnet format Proofmark.slnx --no-restore --verify-no-changes
+dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
 dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release --framework net11.0 \
   --coverlet --coverlet-output-format json --coverlet-include '[Proofmark]*'
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
