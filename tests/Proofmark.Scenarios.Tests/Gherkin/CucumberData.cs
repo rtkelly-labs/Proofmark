@@ -84,7 +84,7 @@ internal static class CucumberData
         ["tags"] = Array(feature.Tags, Tag),
     };
 
-    private static JsonObject Child(FeatureChild child) => child switch
+    private static JsonObject Child(IFeatureChild child) => child switch
     {
         Rule rule => new JsonObject
         {
