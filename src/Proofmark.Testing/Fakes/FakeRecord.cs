@@ -96,11 +96,11 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
 
         var nearest = Conditions
             .Where(condition => string.Equals(condition.Member, call.Member, StringComparison.Ordinal))
-            .Select(condition => condition.Text)
+            .Select(condition => FakeText.Bounded(condition.Text))
             .ToList();
         return nearest.Count > 0
             ? $"{head}; the conditions cover {FakeText.List(nearest)}"
             : $"{head}; no condition names {call.Member}, and the conditions cover "
-              + FakeText.List(Conditions.Select(condition => condition.Text).ToList());
+              + FakeText.List(Conditions.Select(condition => FakeText.Bounded(condition.Text)).ToList());
     }
 }

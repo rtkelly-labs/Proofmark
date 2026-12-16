@@ -148,4 +148,10 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
 
         return code.ToString();
     }
+
+    /// <summary>
+    /// The checks that end a scenario: each fake fails if a call went uncovered, even one the code under test caught.
+    /// </summary>
+    /// <returns><c>_inventory.Calls.Verify();</c>, one line per fake</returns>
+    public string EmitVerify() => string.Concat(Steps.Where(step => step.Method is null).Select(step => step.Name + ".Calls.Verify();\n"));
 }

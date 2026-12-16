@@ -20,6 +20,10 @@ public sealed class FakeRefusals
     [InlineData("void Read(out int ticks);", "PM0814 a fake for _clock can't implement IClock.Read: it takes 'ticks' by reference; wire IClock instead")]
     [InlineData("ref int Ticks();", "PM0814 a fake for _clock can't implement IClock.Ticks: it returns by reference; wire IClock instead")]
     [InlineData("ref readonly int Ticks();", "PM0814 a fake for _clock can't implement IClock.Ticks: it returns by reference; wire IClock instead")]
+    [InlineData("int Read(System.Span<int> buffer);", "PM0814 a fake for _clock can't implement IClock.Read: 'buffer' is a Span<int>, which a fake can't record; wire IClock instead")]
+    [InlineData("unsafe int Read(int* ticks);", "PM0814 a fake for _clock can't implement IClock.Read: 'ticks' is an int*, which a fake can't record; wire IClock instead")]
+    [InlineData("unsafe int Read(delegate*<int> tick);", "PM0814 a fake for _clock can't implement IClock.Read: 'tick' is a delegate*<int>, which a fake can't record; wire IClock instead")]
+    [InlineData("System.ReadOnlySpan<char> Zone();", "PM0814 a fake for _clock can't implement IClock.Zone: it returns a ReadOnlySpan<char>, which a fake can't hold; wire IClock instead")]
     public void A_member_a_fake_cant_answer_stops_the_fake(string member, string message)
     {
         var shape = Shape("public interface IClock { " + member + " }");
@@ -60,6 +64,19 @@ public sealed class FakeRefusals
 
         Assert.Equal(
             ["PM0816 _inventory.Stock(\"tea\") is given twice, as 0 and 5; keep one"],
+            output.Diagnostics.Select(diagnostic => diagnostic.ToString()));
+    }
+
+    [Fact]
+    public void Echoed_condition_text_is_bounded()
+    {
+        var shape = Generated.Shape<IInventory>("_inventory");
+        var item = "\"" + new string('x', 70) + "\"";
+
+        var output = Generated.Emit(shape, "_inventory", Generated.Given(shape, "Stock", "0", item), Generated.Given(shape, "Stock", "1", item));
+
+        Assert.Equal(
+            [$"PM0816 _inventory.Stock(\"{new string('x', 52)}… is given twice, as 0 and 1; keep one"],
             output.Diagnostics.Select(diagnostic => diagnostic.ToString()));
     }
 
