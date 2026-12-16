@@ -92,4 +92,17 @@ public sealed class Logic
         Assert.Equal(Ops.Map(list, x => Ops.Add(x, extra)), Run("xs.map(x, x + e)"));
         Assert.Equal(Ops.Map(list, Predicate, x => Ops.Size(Value.List(x))), Run("xs.map(x, x == true || x == e, size([x]))"));
     });
+
+    [Fact]
+    public void Operators_built_in_code_with_a_receiver_or_the_wrong_arity_are_plain_function_calls_when_run()
+    {
+        static ConstantExpr C(Value v) => new(v);
+        static string Run(Expr e) => Evaluation.Evaluator.Evaluate(e, new Dictionary<string, Value>()).ToString();
+        Assert.Equal("error(PM0313 there is no function '_&&_')", Run(new CallExpr(C(Value.False), Operators.And, [C(Value.False), C(Value.True)])));
+        Assert.Equal("error(PM0313 there is no function '_&&_')", Run(new CallExpr(null, Operators.And, [C(Value.False)])));
+        Assert.Equal("error(PM0313 there is no function '_||_')", Run(new CallExpr(C(Value.True), Operators.Or, [C(Value.True), C(Value.False)])));
+        Assert.Equal("error(PM0313 there is no function '_||_')", Run(new CallExpr(null, Operators.Or, [C(Value.True)])));
+        Assert.Equal("error(PM0313 there is no function '_?_:_')", Run(new CallExpr(C(Value.True), Operators.Conditional, [C(Value.True), C(Value.True), C(Value.False)])));
+        Assert.Equal("error(PM0313 there is no function '_?_:_')", Run(new CallExpr(null, Operators.Conditional, [C(Value.True), C(Value.True)])));
+    }
 }
