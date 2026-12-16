@@ -126,5 +126,6 @@ starts a new line.
 | PM0625 | `f() ──▶ 1    given g() ──▶` | `a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created` |
 | PM0626 | `When f() ──▶ 1` | `a When has no outcome; move '──▶' and what follows into a Then step` |
 | PM0627 | `Then` with nothing after it | `the step is empty; write an expression after 'Then'` |
+| PM0628 | `(d = f() == 1)⏎(d = f() == 2)` in one block | `'d' is already defined at 1:2; give each definition its own name` |
 | PM0630 | an Examples column `the result` | `'the result' is not a name; an Examples column is a name, e.g. answer` |
 | PM0631 | `When f(<a>, a)` with a column `a` | `'a' names an Examples column; write <a> for the column, or rename the column` |

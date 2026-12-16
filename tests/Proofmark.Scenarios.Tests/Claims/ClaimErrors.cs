@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Tests.Model;
 using Xunit;
 
 namespace Proofmark.Scenarios.Tests.Claims;
@@ -86,6 +87,18 @@ public sealed class ClaimErrors
     [InlineData("f() ──▶    ")]
     public void A_claim_with_a_broken_frame_gives_no_claim(string line) =>
         Assert.Null(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
+
+    [Fact]
+    public void A_name_defined_twice_in_a_block_is_refused_and_the_first_definition_stands()
+    {
+        var result = ClaimParser.ParseBlock("(d = f() == 1)\na ── g(a) ──▶ 1    given d\n  (d = f() == 2)", new Position(10, 5));
+
+        var error = Assert.Single(result.Diagnostics);
+        Assert.Equal(
+            ("12:4", "PM0628 'd' is already defined at 10:6; give each definition its own name"),
+            (error.Position.ToString(), error.ToString()));
+        Assert.Equal("given d=f() == 1  when a ── g(a)  then 1", Meaning.Of(Assert.Single(result.Claims)));
+    }
 
     [Fact]
     public void A_refused_note_or_given_leaves_the_rest_of_the_claim()
