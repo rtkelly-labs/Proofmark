@@ -179,6 +179,12 @@ Task("TestPacked")
 Task("Default")
     .IsDependentOn("TestPacked");
 
+// Parity: rewrites the raw Resultful snapshot from a local Resultful clone (read with git show, never changed). Then
+// run the generator suites with PROOFMARK_UPDATE_PARITY=1 to re-pin the rewritten lines.
+//   dotnet run eng/build.cs -- --target=ParitySnapshot --resultful=<path to the Resultful repo>
+Task("ParitySnapshot")
+    .Does(() => RunDotNet($"run eng/parity/snapshot.cs -- \"{Argument<string>("resultful")}\" {Argument("resultful-commit", "6d71010")}"));
+
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
 //   ReleasePlan            validate PACKAGES (e.g. "Proofmark.Cel=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT
