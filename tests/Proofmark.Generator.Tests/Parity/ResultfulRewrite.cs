@@ -31,6 +31,7 @@ internal static partial class ResultfulRewrite
         public const string TaskOf = "task of x → x";
         public const string Async = "async lambda → lambda";
         public const string Await = "await f(..) → f(..)";
+        public const string AwaitRuns = "await f(..) on a member that returns nothing → f(..) runs";
         public const string NameWithSpaces = "name with spaces: cap at 9 → capAt9";
         public const string Length = "x.Length → size(x)";
         public const string New = "new T(..) → T(..)";
@@ -45,7 +46,7 @@ internal static partial class ResultfulRewrite
     {
         public const string TupleValue = "a tuple as a value (CEL has no tuples)";
         public const string CompletedTask = "a bare completed task (task)";
-        public const string CheckedLookingNote = "a note that looks checked: (log(..) runs)";
+        public const string CheckedLookingNote = "a note that looks checked: (log(..) runs), (await log(..))";
         public const string TypeArguments = "a call with type arguments (Option<string>.None)";
         public const string Unparsed = "the emulator grammar can't parse it";
     }
@@ -59,15 +60,16 @@ internal static partial class ResultfulRewrite
     [GeneratedRegex(@"\s{4,}")]
     private static partial Regex NoteStart();
 
-    [GeneratedRegex(@"\(\w+\(.*\) runs\)")]
+    [GeneratedRegex(@"\((await \w+\(.*\)|\w+\(.*\) runs)\)")]
     private static partial Regex CheckedLookingNote();
 
     /// <summary>
     /// Rewrites one block line. <paramref name="names"/> are the block's definition names with spaces (<c>cap at 9</c>),
     /// which become identifiers wherever they appear. As in the emulator, a left side with no <c>──</c> is the input of a
-    /// conversion operator (<paramref name="isConversion"/>), and otherwise a static call with no input.
+    /// conversion operator (<paramref name="isConversion"/>), and otherwise a static call with no input. On a member that
+    /// <paramref name="returnsNothing"/>, an expected <c>await f(..)</c> means <c>f(..) runs</c>, as the emulator read it.
     /// </summary>
-    public static Result Line(string line, IReadOnlyCollection<string> names, bool isConversion)
+    public static Result Line(string line, IReadOnlyCollection<string> names, bool isConversion, bool returnsNothing = false)
     {
         var applied = new List<string>();
         var none = new List<string>();
@@ -81,7 +83,7 @@ internal static partial class ResultfulRewrite
         {
             var text = Definition().Match(line) is { Success: true } definition
                 ? $"({definition.Groups[1].Value} = {new Printer(applied, none).Print(new Parser(definition.Groups[2].Value).Whole())})"
-                : line.Contains(Arrow, StringComparison.Ordinal) ? Claim(line, isConversion, applied, none)
+                : line.Contains(Arrow, StringComparison.Ordinal) ? Claim(line, isConversion, returnsNothing, applied, none)
                 : line; // a prose line: (plusFunc runs only when both have a value)
             return new(text, applied, none);
         }
@@ -101,7 +103,7 @@ internal static partial class ResultfulRewrite
         return words[0] + string.Concat(words.Skip(1).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
     }
 
-    private static string Claim(string line, bool isConversion, List<string> applied, List<string> none)
+    private static string Claim(string line, bool isConversion, bool returnsNothing, List<string> applied, List<string> none)
     {
         var sides = line.Split(Arrow);
         if (sides.Length != 2)
@@ -135,7 +137,7 @@ internal static partial class ResultfulRewrite
             parts.Add(Call(new Parser(left[^1]).Call(), printer, none));
         }
 
-        var text = string.Join($" {Dash} ", parts) + $" {Arrow} " + Expected(expected.Trim(), printer);
+        var text = string.Join($" {Dash} ", parts) + $" {Arrow} " + Expected(expected.Trim(), returnsNothing, printer, applied);
         return note.Length > 0 ? text + "    " + note : text;
     }
 
@@ -172,8 +174,14 @@ internal static partial class ResultfulRewrite
         return call.Args is null ? target : $"{target}({string.Join(", ", call.Args.Select(printer.Print))})";
     }
 
-    private static string Expected(string expected, Printer printer)
+    private static string Expected(string expected, bool returnsNothing, Printer printer, List<string> applied)
     {
+        if (returnsNothing && expected.StartsWith("await ", StringComparison.Ordinal) && new Parser(expected).Whole() is Await { Inner: Invoke { Receiver: null } call })
+        {
+            applied.Add(Rules.AwaitRuns);
+            return printer.Print(call) + " runs";
+        }
+
         if (expected.StartsWith("throws ", StringComparison.Ordinal))
         {
             var thrown = expected[7..];

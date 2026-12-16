@@ -10,7 +10,7 @@ namespace Proofmark.Generator.Tests.Parity;
 /// its place, and every line the table gives no verdict for is listed in resultful.unresolved.txt. With
 /// <c>PROOFMARK_UPDATE_PARITY=1</c> the suite rewrites the pinned files instead of comparing them.
 /// </summary>
-public sealed class ParitySnapshot
+public sealed partial class ParitySnapshot
 {
     private const int ClaimLines = 1169;
 
@@ -36,8 +36,22 @@ public sealed class ParitySnapshot
         return members;
     }
 
+    private const string ReturnsNothing = " (returns nothing)";
+
     private static readonly Lazy<List<(string DocId, List<(string Raw, Result Rewritten)> Lines)>> Rewritten = new(() =>
-        [.. Read("resultful.raw.claims").Select(m => (m.DocId, m.Lines.Select(l => (l, Line(l, NamesWithSpaces(m.Lines), IsConversion(m.DocId)))).ToList()))]);
+        [.. Read("resultful.raw.claims").Select(m =>
+        {
+            var docId = m.DocId.Replace(ReturnsNothing, "", StringComparison.Ordinal);
+            var nothing = m.DocId.EndsWith(ReturnsNothing, StringComparison.Ordinal);
+            return (docId, m.Lines.Select(l => (l, Line(l, NamesWithSpaces(m.Lines), IsConversion(docId), nothing))).ToList());
+        })]);
+
+    // The old grammar's words and marks; none may survive in a rewritten claim outside its note.
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(await|async|task|new)\b|Unit\.Value|null!|\b(Ok|Fail|Some|T0|T1) [^─]")]
+    private static partial System.Text.RegularExpressions.Regex OldGrammar();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\s{4,}")]
+    private static partial System.Text.RegularExpressions.Regex NoteStart();
 
     private static bool IsConversion(string docId) =>
         docId.Contains(".op_Implicit(", StringComparison.Ordinal) || docId.Contains(".op_Explicit(", StringComparison.Ordinal);
@@ -61,6 +75,22 @@ public sealed class ParitySnapshot
 
         Assert.Equal(ClaimLines, raw.Sum(m => m.Lines.Count(l => l.Contains(Arrow, StringComparison.Ordinal))));
         Assert.Equal(raw.Count, raw.Select(m => m.DocId).Distinct().Count());
+    }
+
+    [Fact]
+    public void No_old_grammar_survives_outside_notes_and_prose()
+    {
+        // Lines listed without a verdict keep what the table doesn't rule on (a bare task); every other line is clean.
+        var survivors = Rewritten.Value.SelectMany(m => m.Lines)
+            .Where(l => l.Rewritten.NoVerdicts.Count == 0)
+            .Where(l => l.Rewritten.Text.Contains(Arrow, StringComparison.Ordinal) || l.Rewritten.Text.Contains(" = ", StringComparison.Ordinal))
+            .Select(l => l.Rewritten.Text.Split(Arrow) is var sides && sides.Length == 2
+                ? sides[0] + Arrow + NoteStart().Split(sides[1].Trim())[0]
+                : l.Rewritten.Text)
+            .Where(code => OldGrammar().IsMatch(code))
+            .ToList();
+
+        Assert.Empty(survivors);
     }
 
     [Fact]
