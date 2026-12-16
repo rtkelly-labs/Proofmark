@@ -98,6 +98,7 @@ public sealed class Diagnostic
     /// <summary>At most <see cref="EchoLimit"/> characters of a line, chosen to keep the caret in view.</summary>
     private static (string Shown, int Caret) Window(string line, int column)
     {
+        // Stryker disable once Equality : a line of exactly the limit windows from its start, which shows it whole
         if (line.Length <= EchoLimit)
         {
             return (line, column);
