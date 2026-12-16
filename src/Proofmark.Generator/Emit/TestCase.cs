@@ -49,7 +49,11 @@ internal sealed record TestParameter(string Type, string Name);
 /// <param name="DisplayName">What a test runner shows for this row.</param>
 /// <param name="Arguments">One C# expression per parameter, in order.</param>
 /// <param name="Spot">Where the row is written: an Examples row, or an aligned claim line.</param>
-internal sealed record TestRow(string DisplayName, EquatableArray<string> Arguments, SourceSpot Spot);
+internal sealed record TestRow(string DisplayName, EquatableArray<string> Arguments, SourceSpot Spot)
+{
+    /// <summary>Traits of this row alone, such as an Examples block's tags. Empty by default.</summary>
+    public EquatableArray<TestTrait> Traits { get; init; } = EquatableArray<TestTrait>.Empty;
+}
 
 /// <summary>The generated test class: one per documented member, or one per feature.</summary>
 /// <param name="Namespace">The namespace of the generated class.</param>
