@@ -221,20 +221,9 @@ public sealed class ValueOperations
 
     [Fact]
     public void A_pattern_slower_than_its_limit_is_an_error()
-    {
-        var limit = Ops.PatternTimeout;
-        Ops.PatternTimeout = TimeSpan.FromMilliseconds(1);
-        try
-        {
-            Assert.Equal(
-                "error(PM0311 matches() gave up on \"(a+)+$\": it took longer than a second)",
-                Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$")).ToString());
-        }
-        finally
-        {
-            Ops.PatternTimeout = limit;
-        }
-    }
+        => Assert.Equal(
+            "error(PM0311 matches() gave up on \"(a+)+$\": it took longer than a second)",
+            Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$"), TimeSpan.FromMilliseconds(1)).ToString());
 
     [Theory]
     [InlineData("int(5u)", "5")]
