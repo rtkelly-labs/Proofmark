@@ -271,14 +271,16 @@ public sealed class ScenarioErrors
         Assert.Equal("PM0603 '<x>' has no Examples column; the columns are: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10", error.ToString());
     }
 
-    [Fact]
-    public void A_lambda_parameter_or_a_comparison_is_not_a_column()
+    [Theory]
+    [InlineData("f(<a>, (a, b) => a + b)", "(b>0)", "when f(a, (a, b) => a + b)  then b > 0")]
+    [InlineData("f(<a>, a => a)", "1", "when f(a, a => a)  then 1")]
+    public void A_lambda_parameter_or_a_comparison_is_not_a_column(string when, string then, string shape)
     {
         var result = ScenarioParser.Parse(
-            "Feature: f\n  Scenario Outline: s\n    When f(<a>, (a, b) => a + b)\n    Then (b>0)\n    Examples:\n      | a |\n      | 1 |\n");
+            $"Feature: f\n  Scenario Outline: s\n    When {when}\n    Then {then}\n    Examples:\n      | a |\n      | 1 |\n");
 
         Assert.Empty(result.Diagnostics);
-        Assert.Equal("when f(a, (a, b) => a + b)  then b > 0", Model.Meaning.Of(Assert.Single(result.Claims)));
+        Assert.Equal(shape, Model.Meaning.Of(Assert.Single(result.Claims)));
     }
 
     [Fact]
