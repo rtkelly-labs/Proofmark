@@ -1,5 +1,4 @@
 using System.Text;
-using Proofmark.Expressions;
 
 namespace Proofmark.Scenarios;
 
@@ -173,7 +172,7 @@ public static class ClaimPrinter
     /// <summary>Whether four or more spaces separate two top-level tokens, where a claim line would split.</summary>
     private static bool HasGap(string piece)
     {
-        var tokens = Lexer.Tokenize(new Source(piece)).Tokens;
+        var tokens = ClaimLineReader.Split(piece);
         var depth = 0;
         for (var i = 1; i < tokens.Count - 1; i++)
         {

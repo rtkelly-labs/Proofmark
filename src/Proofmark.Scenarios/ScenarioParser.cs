@@ -424,10 +424,11 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
                 }
             }
 
+            var bound = Bound(tokens);
             for (var i = 0; i < tokens.Count; i++)
             {
-                if (tokens[i].Kind == TokenKind.Identifier && !placeholders.Contains(i) &&
-                    (i == 0 || tokens[i - 1].Kind != TokenKind.Dot) &&
+                if (tokens[i].Kind == TokenKind.Identifier && !placeholders.Contains(i) && !bound.Contains(tokens[i].Text) &&
+                    (i == 0 || tokens[i - 1].Kind != TokenKind.Dot) && tokens[i + 1].Kind != TokenKind.Colon &&
                     Examples.Exists(block => block.Columns.Contains(tokens[i].Text)))
                 {
                     builder.Refuse(
@@ -439,6 +440,38 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
             }
 
             return new string(chars);
+        }
+
+        /// <summary>The names lambdas in the step bind: <c>x</c> in <c>x => …</c>, <c>a</c> and <c>b</c> in <c>(a, b) => …</c>.</summary>
+        private static HashSet<string> Bound(IReadOnlyList<Token> tokens)
+        {
+            HashSet<string> bound = new(StringComparer.Ordinal);
+            for (var i = 1; i < tokens.Count; i++)
+            {
+                if (tokens[i].Kind != TokenKind.Arrow)
+                {
+                    continue;
+                }
+
+                var j = i - 1;
+                if (tokens[j].Kind == TokenKind.CloseParen)
+                {
+                    while (j > 0 && tokens[j].Kind != TokenKind.OpenParen)
+                    {
+                        j--;
+                        if (tokens[j].Kind == TokenKind.Identifier)
+                        {
+                            bound.Add(tokens[j].Text);
+                        }
+                    }
+                }
+                else if (tokens[j].Kind == TokenKind.Identifier)
+                {
+                    bound.Add(tokens[j].Text);
+                }
+            }
+
+            return bound;
         }
 
         private void Check(Step step, Token open, string name, int end, ScenarioBuilder builder)

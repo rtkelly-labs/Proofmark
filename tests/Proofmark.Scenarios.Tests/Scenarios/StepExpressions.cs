@@ -63,6 +63,27 @@ public sealed class StepExpressions
     }
 
     [Fact]
+    public void Lambda_parameters_and_named_slots_are_not_columns()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    When a: <a> ── Map(a => a + 1, (b, a) => a)\n    Then <a>\n    Examples:\n      | a |\n      | 1 |\n";
+
+        var claim = Assert.Single(ClaimRecord.Claims(Feature));
+
+        Assert.Equal("a", claim.When.Inputs[0].Name!.Text);
+    }
+
+    [Theory]
+    [InlineData("When f(<a>)\n    Then a) => 1", "PM0105")]
+    [InlineData("When f(<a>)\n    Then 1 => a", "PM0631")]
+    [InlineData("When f(<a>)\n    Then g(a:", "PM0105")]
+    public void Odd_lambdas_in_an_outline_are_read_without_guessing(string steps, string code)
+    {
+        var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | a |\n      | 1 |\n");
+
+        Assert.Equal(code, result.Diagnostics[0].Code);
+    }
+
+    [Fact]
     public void Outside_an_outline_angle_brackets_are_comparisons()
     {
         var claim = Assert.Single(ClaimRecord.Claims("Feature: f\n  Scenario: s\n    When f()\n    Then a<b>c\n"));
