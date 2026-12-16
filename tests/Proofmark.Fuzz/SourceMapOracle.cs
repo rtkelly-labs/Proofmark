@@ -40,13 +40,19 @@ internal static class SourceMapOracle
             while (from < line.Length)
             {
                 // A run ends after a character that is a multiple of 3, so the input's characters choose the cuts.
+                if (line[from] == '\r')
+                {
+                    from++; // a run never holds a line break, so a host drops a stray carriage return
+                    continue;
+                }
+
                 var to = from;
-                while (to < line.Length && line[to] % 3 != 0)
+                while (to < line.Length && line[to] % 3 != 0 && line[to] != '\r')
                 {
                     to++;
                 }
 
-                to = Math.Min(to + 1, line.Length);
+                to = Math.Min(to + (to < line.Length && line[to] != '\r' ? 1 : 0), line.Length);
                 _ = writer.Write(line[from..to], new Position(index + 1, from + 1));
                 for (var i = 0; i < to - from; i++)
                 {

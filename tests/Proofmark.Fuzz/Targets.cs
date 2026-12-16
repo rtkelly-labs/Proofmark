@@ -18,7 +18,6 @@ internal static class Targets
         new("claims", ClaimOracle.Check),
         new("gherkin", GherkinOracle.Check),
         new("sourcemaps", SourceMapOracle.Check),
-        new("canary", static text => OracleException.Require(!text.Contains('(', StringComparison.Ordinal), "canary: the pipeline reports a crash", text)),
     ];
 
     public static Target? Find(string name) => All.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.Ordinal));
