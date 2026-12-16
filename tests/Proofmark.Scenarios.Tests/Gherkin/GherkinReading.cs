@@ -48,6 +48,7 @@ public sealed class GherkinReading
     [InlineData("# language:")]
     [InlineData("# language: en gb")]
     [InlineData("# language: Ab9")]
+    [InlineData("# langwage: fr")]
     public void Other_comment_lines_are_comments(string line)
     {
         var result = GherkinParser.Parse($"{line}\nFeature: Pay", TestContext.Current.CancellationToken);
@@ -64,6 +65,10 @@ public sealed class GherkinReading
             "PM0614 'Zz-y_Q' is not a supported language; Proofmark reads English Gherkin only",
             result.Diagnostics[0].ToString());
     }
+
+    [Fact]
+    public void A_comment_ends_a_tag_line_at_its_first_hash() =>
+        Assert.Equal(["@a"], Feature("@a #note #more\nFeature: Pay").Tags.Select(tag => tag.Name));
 
     [Fact]
     public void A_bare_at_sign_is_not_a_tag() =>
