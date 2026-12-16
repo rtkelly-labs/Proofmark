@@ -40,12 +40,12 @@ internal sealed class EquatableList<T> : IReadOnlyList<T>, IEquatable<EquatableL
 
     public override bool Equals(object? obj) => Equals(obj as EquatableList<T>);
 
+    // Stryker disable once all : GetHashCode only promises equal lists equal hashes, which any combination keeps.
     public override int GetHashCode()
     {
         var hash = 17;
         foreach (var item in _items)
         {
-            // Stryker disable once all : GetHashCode only promises equal lists equal hashes
             hash = unchecked((hash * 31) + (item is null ? 0 : EqualityComparer<T>.Default.GetHashCode(item)));
         }
 
