@@ -32,6 +32,11 @@ public sealed class Source
         Column = column < 1 ? 1 : column;
     }
 
+    private static readonly int[] OneLine = [0];
+
+    // Built on first use and never changed; two threads that race build equal tables, so no lock is needed.
+    private int[]? _lineStarts;
+
     /// <summary>The expression text.</summary>
     public string Text { get; }
 
@@ -47,22 +52,42 @@ public sealed class Source
     public Position Locate(int offset)
     {
         var end = Math.Max(0, Math.Min(offset, Text.Length));
-        var line = Line;
-        var column = Column;
-        for (var i = 0; i < end; i++)
+        var starts = _lineStarts ??= LineStarts(Text);
+
+        // The last line start at or before the offset; an offset just past a line break starts the next line.
+        var index = Array.BinarySearch(starts, end);
+        index = index < 0 ? ~index - 1 : index;
+        return index == 0 ? new Position(Line, Column + end) : new Position(Line + index, 1 + end - starts[index]);
+    }
+
+    /// <summary>
+    /// Where each line of the text starts, made when a position is first asked for, so a long Gherkin file with an
+    /// error on every line locates each in a binary search rather than a scan from the start. Text on one line, the
+    /// usual expression, shares one table.
+    /// </summary>
+    private static int[] LineStarts(string text)
+    {
+        var breaks = 0;
+        foreach (var c in text)
         {
-            if (Text[i] == '\n')
+            breaks += c == '\n' ? 1 : 0;
+        }
+
+        if (breaks == 0)
+        {
+            return OneLine;
+        }
+
+        var starts = new int[breaks + 1];
+        for (int i = 0, line = 1; line <= breaks; i++)
+        {
+            if (text[i] == '\n')
             {
-                line++;
-                column = 1;
-            }
-            else
-            {
-                column++;
+                starts[line++] = i + 1;
             }
         }
 
-        return new Position(line, column);
+        return starts;
     }
 
     /// <summary>The line of <see cref="Text"/> that holds an offset, and the offset's column within that line.</summary>
