@@ -192,20 +192,23 @@ public static class Checker
         private ExprType Call(CallExpr call)
         {
             var args = call.Arguments;
+
+            // An operator is one only as the parser builds it: no receiver and no named arguments.
+            var plain = call.Target is null && call.Names.Count == 0;
             switch (call.Function)
             {
-                case Operators.And or Operators.Or when call.Target is null && args.Count == 2:
+                case Operators.And or Operators.Or when plain && args.Count == 2:
                     var symbol = call.Function == Operators.And ? "'&&'" : "'||'";
                     Bool(args[0], $"the left side of {symbol}");
                     Bool(args[1], $"the right side of {symbol}");
                     return ExprType.Bool;
-                case Operators.Not or Operators.NotStrictlyFalse when call.Target is null && args.Count == 1:
+                case Operators.Not or Operators.NotStrictlyFalse when plain && args.Count == 1:
                     Bool(args[0], "the operand of '!'");
                     return ExprType.Bool;
-                case Operators.Conditional when call.Target is null && args.Count == 3:
+                case Operators.Conditional when plain && args.Count == 3:
                     Bool(args[0], "the condition of '?'");
                     return Branches(call, Type(args[1]), Type(args[2]));
-                case Operators.Equal or Operators.NotEqual when call.Target is null && args.Count == 2:
+                case Operators.Equal or Operators.NotEqual when plain && args.Count == 2:
                     return Equality(call, Type(args[0]), Type(args[1]));
             }
 
@@ -241,7 +244,7 @@ public static class Checker
         /// </summary>
         private Diagnostic? Operator(CallExpr call, ExprType? target, List<ExprType?> types)
         {
-            if (target is not null || types.Count != (call.Function == Operators.Negate ? 1 : 2))
+            if (target is not null || call.Names.Count > 0 || types.Count != (call.Function == Operators.Negate ? 1 : 2))
             {
                 return null;
             }

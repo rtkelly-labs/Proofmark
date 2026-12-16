@@ -63,6 +63,12 @@ public sealed class Lambdas
         => Assert.Equal(diagnostic, Parser.ParseDefinitionValue(new Source(value, 3, 6)).Diagnostics[0].ToString());
 
     [Fact]
+    public void A_lambda_definition_value_is_checked_where_it_is_used_not_alone()
+        => Assert.Equal(
+            "PM0407 a lambda can only be an argument to a call or the value of a definition",
+            Checker.Check(Parser.ParseDefinitionValue(new Source("x => x + 1")), Shape.Empty).Diagnostics[0].ToString());
+
+    [Fact]
     public void A_null_definition_value_parses_as_empty()
         => Assert.Equal("PM0103", Parser.ParseDefinitionValue(null!).Diagnostics[0].Code);
 
