@@ -119,6 +119,14 @@ public sealed class ScenarioErrors
         "3:17",
         "PM0631 'a' names an Examples column; write <a> for the column, or rename the column")]
     [InlineData(
+        "Scenario Outline: s\n    When f(x => x, x)\n    Then 1\n    Examples:\n      | x |\n      | 1 |",
+        "3:20",
+        "PM0631 'x' names an Examples column; write <x> for the column, or rename the column")]
+    [InlineData(
+        "Scenario Outline: s\n    When x.map(x, x)\n    Then 1\n    Examples:\n      | x |\n      | [1] |",
+        "3:10",
+        "PM0631 'x' names an Examples column; write <x> for the column, or rename the column")]
+    [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + |",
         "7:17",
         "PM0103 expected a value after '+', but the expression ended")]
