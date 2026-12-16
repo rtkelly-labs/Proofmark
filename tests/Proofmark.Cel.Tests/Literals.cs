@@ -12,6 +12,8 @@ public sealed class Literals
     [InlineData("42", "42")]
     [InlineData("0x2A", "42")]
     [InlineData("0X2a", "42")]
+    [InlineData("0x9fF", "2559")]
+    [InlineData("'\\U0010ffff'", "\"\U0010FFFF\"")]
     [InlineData("9223372036854775807", "9223372036854775807")]
     [InlineData("-9223372036854775808", "-9223372036854775808")]
     [InlineData("-0x8000000000000000", "-9223372036854775808")]
@@ -85,6 +87,8 @@ public sealed class Literals
     [InlineData("1e+a", "PM0105 expected the end of the expression, but found 'e'")]
     [InlineData("1ex", "PM0105 expected the end of the expression, but found 'ex'")]
     [InlineData("'\\uD800'", "PM0107 '\\uD800' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\uDFFF'", "PM0107 '\\uDFFF' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("'\\x41", "PM0102 the string starting at 1:1 is never closed; expected '")]
     [InlineData("'\\U00110000'", "PM0107 '\\U00110000' isn't an escape; write \\\\ for a backslash")]
     [InlineData("b'\\u0041'", "PM0107 '\\u' isn't an escape; write \\\\ for a backslash")]
     [InlineData("'\\400'", "PM0107 '\\4' isn't an escape; write \\\\ for a backslash")]
@@ -114,8 +118,15 @@ public sealed class Literals
 
     [Fact]
     public void A_name_may_start_with_an_underscore()
-        => Assert.Equal("_a1", Lexer.Tokenize(new Source("_a1")).Tokens[0].Text);
+    {
+        Assert.Equal("_a1", Lexer.Tokenize(new Source("_a1")).Tokens[0].Text);
+        Assert.Equal("Zz", Lexer.Tokenize(new Source("Zz")).Tokens[0].Text);
+    }
 
     [Fact]
-    public void A_null_source_lexes_as_empty() => Assert.Equal(TokenKind.End, Assert.Single(Lexer.Tokenize(null!).Tokens).Kind);
+    public void A_null_source_lexes_as_empty()
+    {
+        var end = Assert.Single(Lexer.Tokenize(null!).Tokens);
+        Assert.Equal((TokenKind.End, ""), (end.Kind, end.Text));
+    }
 }

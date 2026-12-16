@@ -96,16 +96,20 @@ public sealed class Lambdas
         var result = Checker.Check(Spec.Parse("xs.Select(x => x > 1)"), shape);
         Assert.True(result.Succeeded, string.Join("\n", result.Diagnostics));
         Assert.Equal("list(bool)", result.Type.ToString());
+        Scenario.Rejected("xs.Select(x => x + 'a')", "PM0204 Select() on a list of ints can't take a lambda; it takes a function", shape);
     }
 
     [Fact]
     public void A_lambda_body_that_does_not_check_reports_once_through_no_overload()
     {
         var shape = Shape.Empty.WithFunction(new FunctionOverload("Apply", null, [ExprType.FunctionOf(ExprType.Int, ExprType.Int)], ExprType.Int));
-        SpecScenario.Rejected("Apply(x => x + 'a')", "PM0204 Apply() can't take a lambda; it takes a function", shape);
-        SpecScenario.Rejected("Apply((a, b) => a)", "PM0204 Apply() can't take a lambda; it takes a function", shape);
-        SpecScenario.Rejected("Apply(x => x == 1)", "PM0204 Apply() can't take a lambda; it takes a function", shape);
-        Assert.True(Checker.Check(Spec.Parse("Apply(x => x + 1)"), shape).Succeeded);
+        Scenario.Rejected("Apply(x => x + 'a')", "PM0204 Apply() can't take a lambda; it takes a function", shape);
+        Scenario.Rejected("Apply((a, b) => a)", "PM0204 Apply() can't take a lambda; it takes a function", shape);
+        Scenario.Rejected("Apply(x => x == 1)", "PM0204 Apply() can't take a lambda; it takes a function", shape);
+        Scenario.Rejected("Apply(x => size(x))", "PM0204 Apply() can't take a lambda; it takes a function", shape);
+        Scenario.Rejected("Apply(x => x + 1) + x", "PM0201 'x' isn't declared; nothing is declared here", shape);
+        Scenario.Rejected("Apply(1, x => x)", "PM0204 Apply() can't take (an int, a lambda); it takes a function", shape);
+        Assert.True(Checker.Check(Parser.Parse("Apply(x => x + 1)"), shape).Succeeded);
     }
 
     [Fact]
@@ -137,10 +141,11 @@ public sealed class Lambdas
         var shape = Shape.Empty
             .WithFunction(new FunctionOverload("Each", null, [ExprType.FunctionOf(ExprType.ParameterOf("T"), ExprType.ParameterOf("T"))], ExprType.ParameterOf("T")))
             .WithFunction(new FunctionOverload("Make", null, [], ExprType.ParameterOf("T")));
-        Assert.Equal(ExprType.Int, Checker.Check(Spec.Parse("Each(x => 1)"), shape).Type);
-        Assert.Equal(ExprType.Int, Checker.Check(Spec.Parse("Each(x => Each(y => 1))"), shape).Type);
-        Assert.Equal(ExprType.Dyn, Checker.Check(Spec.Parse("Make()"), shape).Type);
-        Assert.Equal(Spec.Parse("Each(x => 1)").Expression!.GetHashCode(), Spec.Parse("Each( x  =>  1 )").Expression!.GetHashCode());
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("Each(x => 1)"), shape).Type);
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("Each(x => x + 1)"), shape).Type);
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("Each(x => Each(y => 1))"), shape).Type);
+        Assert.Equal(ExprType.Dyn, Checker.Check(Parser.Parse("Make()"), shape).Type);
+        Assert.Equal(Parser.Parse("Each(x => 1)").Expression!.GetHashCode(), Parser.Parse("Each( x  =>  1 )").Expression!.GetHashCode());
     }
 
     [Fact]
