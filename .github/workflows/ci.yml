@@ -165,6 +165,52 @@ jobs:
       - name: Run every suite under each culture
         run: dotnet run eng/build.cs -- --target=Cultures --ci=true
 
+  # dotnet measures coverage on net11.0. This holds each other build to the same 100% bar on its own: the suites on
+  # net10.0, and on net11.0 against the netstandard2.0 builds the source generator loads (eng/build.cs).
+  frameworks:
+    name: frameworks (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: net10.0, args: --coverage-framework=net10.0 }
+          - { name: netstandard2.0, args: --coverage-framework=net11.0 --assets=netstandard2.0 }
+    env:
+      COVERAGE_ARGS: ${{ matrix.args }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Suites with coverage, held to the bar (Cake)
+        run: |
+          read -ra coverage_args <<< "${COVERAGE_ARGS}"
+          dotnet run eng/build.cs -- --target=CoverageFrameworks "${coverage_args[@]}" --ci=true
+
+      - name: Upload coverage and test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-${{ matrix.name }}
+          path: artifacts/coverage
+          if-no-files-found: error
+
   lint:
     name: lint
     runs-on: ubuntu-latest
@@ -200,7 +246,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, packed, smoke, cultures, lint, docs ]
+    needs: [ changes, dotnet, frameworks, packed, smoke, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

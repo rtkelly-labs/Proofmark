@@ -224,6 +224,98 @@ Task("Cultures")
 Task("ParitySnapshot")
     .Does(() => RunDotNet($"run eng/parity/snapshot.cs -- \"{Argument<string>("resultful")}\" {Argument("resultful-commit", "6d71010")}"));
 
+// CoverageFrameworks: dotnet-ci measures the suites on net11.0 only. This runs them on another framework or against
+// the netstandard2.0 builds (the polyfill paths, through tests/Directory.Build.targets), and holds that run alone to the
+// coverage bar, so a gap on one target can't hide behind another's report.
+//   dotnet run eng/build.cs -- --target=CoverageFrameworks --coverage-framework=net10.0
+//   dotnet run eng/build.cs -- --target=CoverageFrameworks --coverage-framework=net11.0 --assets=netstandard2.0
+Task("CoverageFrameworks")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var framework = Argument<string>("coverage-framework");
+        var assets = Argument("assets", "");
+        var netStandard = assets == "netstandard2.0";
+        // Proofmark.Testing has no netstandard2.0 build; the netstandard2.0 run leaves it out.
+        var assemblies = netStandard
+            ? new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Hosting" }
+            : new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting" };
+        var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
+        var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
+        CleanDirectory(results);
+        var props = netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "";
+        var include = string.Join(" ", assemblies.Select(a => $"--coverlet-include [{a}]*"));
+        foreach (var suite in suites)
+        {
+            var project = $"tests/{suite}/{suite}.csproj";
+            RunDotNet($"build {project} --configuration {configuration} -m:2 -f {framework} -p:RunAnalyzers=false{props}");
+            // MTP exits non-zero when a run discovers no tests, so a pass means the suite ran.
+            RunDotNet($"test --project {project} --no-build --configuration {configuration} --framework {framework}{props} --report-trx --results-directory \"{results}\" --coverlet --coverlet-output-format json {include}");
+        }
+
+        var reports = System.IO.Directory.GetFiles(results, "coverage.*.json");
+        if (reports.Length != suites.Length || reports.Any(r => new System.IO.FileInfo(r).Length == 0))
+        {
+            throw new InvalidOperationException($"Expected {suites.Length} non-empty coverage reports in {results}, found {reports.Length}.");
+        }
+
+        RunDotNet($"run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- {string.Join(" ", reports.Select(r => $"\"{r}\""))}");
+    });
+
+// Mutation: Stryker.NET (MTP runner) over one src assembly, from the config beside the suite that owns it. Never with
+// --since: it misreads git worktrees. Run by .github/workflows/mutation.yml on a schedule or on demand, never on PRs.
+//   dotnet run eng/build.cs -- --target=Mutation --assembly=Proofmark.Scenarios
+Task("Mutation")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var assembly = Argument<string>("assembly");
+        var (suite, config) = assembly switch
+        {
+            "Proofmark.Cel" => ("Proofmark.Cel.Tests", "stryker-config.json"),
+            "Proofmark.Scenarios" => ("Proofmark.Scenarios.Tests", "stryker-config.json"),
+            "Proofmark.Hosting" => ("Proofmark.Hosting.Tests", "stryker-config.json"),
+            "Proofmark.Generator" => ("Proofmark.Generator.Tests", "stryker-generator.json"),
+            "Proofmark.Testing" => ("Proofmark.Generator.Tests", "stryker-testing.json"),
+            _ => throw new ArgumentException($"No mutation config for '{assembly}'."),
+        };
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "mutation", assembly));
+        CleanDirectory(output);
+        var exit = StartProcess("dotnet", new ProcessSettings
+        {
+            Arguments = $"stryker --config-file {config} --output \"{output}\" --skip-version-check",
+            WorkingDirectory = $"tests/{suite}",
+        });
+        if (exit != 0)
+        {
+            throw new InvalidOperationException($"Stryker failed on {assembly} with exit code {exit}");
+        }
+
+        // A run that tested nothing is not a result: require the report and at least one tested mutant.
+        var report = System.IO.Path.Combine(output, "reports", "mutation-report.json");
+        var mutants = JsonNode.Parse(System.IO.File.ReadAllText(report))!["files"]!.AsObject()
+            .SelectMany(f => f.Value!["mutants"]!.AsArray().Select(m => (File: f.Key, Mutant: m!)))
+            .ToList();
+        int Count(string status) => mutants.Count(m => m.Mutant["status"]!.GetValue<string>() == status);
+        var (killed, timeout, survived, noCoverage) = (Count("Killed"), Count("Timeout"), Count("Survived"), Count("NoCoverage"));
+        var valid = killed + timeout + survived + noCoverage;
+        if (killed + timeout + survived == 0)
+        {
+            throw new InvalidOperationException($"Stryker tested no mutants of {assembly}; see {report}.");
+        }
+
+        var score = 100.0 * (killed + timeout) / valid;
+        var survivors = mutants
+            .Where(m => m.Mutant["status"]!.GetValue<string>() is "Survived" or "NoCoverage")
+            .Select(m => $"{m.Mutant["status"]} {System.IO.Path.GetRelativePath(".", m.File)}:{m.Mutant["location"]!["start"]!["line"]} {m.Mutant["mutatorName"]}: {m.Mutant["replacement"]}")
+            .ToList();
+        System.IO.File.WriteAllLines(System.IO.Path.Combine(output, "survivors.txt"), survivors);
+        survivors.ForEach(Console.WriteLine);
+        AppendTo("GITHUB_STEP_SUMMARY", string.Create(CultureInfo.InvariantCulture,
+            $"| Assembly | Score | Killed | Timeout | Survived | No coverage | Ignored | Compile error |\n|---|---|---|---|---|---|---|---|\n| {assembly} | {score:F2}% | {killed} | {timeout} | {survived} | {noCoverage} | {Count("Ignored")} | {Count("CompileError")} |\n"));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{assembly}: mutation score {score:F2}% ({killed} killed, {timeout} timeout, {survived} survived, {noCoverage} no coverage)"));
+    });
+
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
 //   ReleasePlan            validate PACKAGES (e.g. "Proofmark.Cel=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT
