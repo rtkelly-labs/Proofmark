@@ -38,3 +38,12 @@ public interface IAudit : IAuditLog
 
     static string Kind() => "a static member is not faked";
 }
+
+public interface IClock
+{
+    DateTime Now { get; }
+
+    string Zone { get; set; }
+
+    string Label { get; init; }
+}
