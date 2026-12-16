@@ -146,6 +146,15 @@ public sealed class LayoutConversion
     }
 
     [Fact]
+    public void Notes_split_by_a_carriage_return_are_not_printed_as_one_line()
+    {
+        var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1    a \"\r    b\""));
+
+        Assert.Equal(["a \"", "b\""], claim.Notes.Select(static note => note.Text.Text));
+        Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
+    }
+
+    [Fact]
     public void A_claim_whose_line_would_hide_the_arrow_is_not_printed_as_one_line()
     {
         var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1"));
