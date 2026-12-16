@@ -179,6 +179,45 @@ Task("TestPacked")
 Task("Default")
     .IsDependentOn("TestPacked");
 
+// Culture reruns: every suite again under each culture (xUnit's --culture, for the whole run), named in
+// PROOFMARK_TEST_CULTURE so each suite's CultureCheck proves the culture took effect. tr-TR breaks casing ('i' ──▶ 'İ'),
+// de-DE number printing (1,5), so a culture-sensitive message or printer fails here.
+//   dotnet run eng/build.cs -- --target=Cultures [--cultures=tr-TR,de-DE]
+Task("Cultures")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var cultures = Argument("cultures", "tr-TR,de-DE").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var suites = new[]
+        {
+            TestProject,
+            "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
+            "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
+            "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
+            "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj",
+        };
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        foreach (var suite in suites)
+        {
+            RunDotNet($"build {suite} --configuration {configuration} -m:2 --no-restore -f net11.0{ciProp}");
+            foreach (var culture in cultures)
+            {
+                // A report that names no test fails the run, so a culture rerun can't pass by running nothing.
+                var args = $"test --project {suite} --configuration {configuration} --no-build -f net11.0 --culture {culture} "
+                    + $"--minimum-expected-tests 1 --report-trx --report-trx-filename {System.IO.Path.GetFileNameWithoutExtension(suite)}.{culture}.trx";
+                var exit = StartProcess("dotnet", new ProcessSettings
+                {
+                    Arguments = args,
+                    EnvironmentVariables = new Dictionary<string, string> { ["PROOFMARK_TEST_CULTURE"] = culture },
+                });
+                if (exit != 0)
+                {
+                    throw new InvalidOperationException($"dotnet {args} failed with exit code {exit}");
+                }
+            }
+        }
+    });
+
 // Parity: rewrites the raw Resultful snapshot from a local Resultful clone (read with git show, never changed). Then
 // run the generator suites with PROOFMARK_UPDATE_PARITY=1 to re-pin the rewritten lines.
 //   dotnet run eng/build.cs -- --target=ParitySnapshot --resultful=<path to the Resultful repo>
