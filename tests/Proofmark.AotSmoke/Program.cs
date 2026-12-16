@@ -108,6 +108,12 @@ if (Proofmark.AotSmoke.FakesSmoke.Run() is { } fakeFailure)
     failures.Add(fakeFailure);
 }
 
+// Proofmark.Hosting: a host reads a document through the catalogue, and locations map back to it.
+if (HostingSmoke.Run() is { } hostingFailure)
+{
+    failures.Add(hostingFailure);
+}
+
 foreach (var failure in failures)
 {
     Console.Error.WriteLine($"AOT smoke failed: {failure}");
