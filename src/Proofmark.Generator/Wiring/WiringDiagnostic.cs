@@ -44,8 +44,9 @@ internal sealed record WiringDiagnostic(string Id, string Message, SourceRange? 
 }
 
 /// <summary>
-/// The PM08xx catalogue: wiring and generated fakes. PM0801 and PM0804 are runtime verdicts (Proofmark.Testing);
-/// PM0802, the refusal of open conditions, waits on the core's condition parser.
+/// The PM08xx catalogue: wiring and generated fakes. PM0801 is a runtime verdict (Proofmark.Testing); a fake member
+/// that ran when the claim says it was not called fails with PM0502, as any stand-in does. PM0802, the refusal of open
+/// conditions, waits on the core's condition parser.
 /// </summary>
 internal static class WiringDiagnostics
 {

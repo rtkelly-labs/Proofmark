@@ -19,9 +19,9 @@ public sealed class NotCalled
     }
 
     [Theory]
-    [InlineData(1, "PM0804 _payments.Charge was called once, with (\"card\", 1); the scenario says it was not called")]
-    [InlineData(2, "PM0804 _payments.Charge was called twice, with (\"card\", 1) and (\"card\", 2); the scenario says it was not called")]
-    [InlineData(3, "PM0804 _payments.Charge was called 3 times, with (\"card\", 1), (\"card\", 2) and (\"card\", 3); the scenario says it was not called")]
+    [InlineData(1, "PM0502 _payments.Charge was called once, with (\"card\", 1); the claim says it was not called")]
+    [InlineData(2, "PM0502 _payments.Charge was called twice, with (\"card\", 1) and (\"card\", 2); the claim says it was not called")]
+    [InlineData(3, "PM0502 _payments.Charge was called 3 times, with (\"card\", 1), (\"card\", 2) and (\"card\", 3); the claim says it was not called")]
     public void Fails_with_every_call_that_happened(int calls, string message)
     {
         var payments = new FakeRecord("_payments");
@@ -47,8 +47,8 @@ public sealed class NotCalled
         var failure = Assert.Throws<ClaimFailedException>(() => audit.NotCalled("Log"));
 
         Assert.Equal(
-            "PM0804 _audit.Log was called 12 times, with (1), (2), (3), (4), (5), (6), (7), (8), (9), (10) and 2 more; "
-            + "the scenario says it was not called",
+            "PM0502 _audit.Log was called 12 times, with (1), (2), (3), (4), (5), (6), (7), (8), (9), (10) and 2 more; "
+            + "the claim says it was not called",
             failure.Message);
     }
 
@@ -61,7 +61,7 @@ public sealed class NotCalled
         var failure = Assert.Throws<ClaimFailedException>(() => audit.NotCalled("Log"));
 
         Assert.Equal(
-            $"PM0804 _audit.Log was called once, with (\"{new string('x', 57)}…; the scenario says it was not called",
+            $"PM0502 _audit.Log was called once, with (\"{new string('x', 57)}…; the claim says it was not called",
             failure.Message);
     }
 }

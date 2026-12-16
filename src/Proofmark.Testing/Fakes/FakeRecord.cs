@@ -10,7 +10,7 @@ namespace Proofmark.Testing.Fakes;
 /// Given _inventory.Stock("tea") == 0, then _inventory.Stock("mug")
 ///   ──▶ PM0801 _inventory.Stock("mug") has no Given; the conditions cover Stock("tea")
 /// Then _payments.Charge not called, but it ran with (card, 120)
-///   ──▶ PM0804 _payments.Charge was called once, with (card, 120); the scenario says it was not called
+///   ──▶ PM0502 _payments.Charge was called once, with (card, 120); the claim says it was not called
 /// </code>
 /// </remarks>
 /// <param name="name">The fake's scenario name, such as <c>_inventory</c>.</param>
@@ -79,7 +79,7 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     /// <summary>Checks <c>_payments.Charge not called</c> against the calls received.</summary>
     /// <param name="member">The member the scenario says was not called.</param>
     /// <exception cref="ClaimFailedException">
-    /// <c>PM0804 _payments.Charge was called twice, with (1) and (2); the scenario says it was not called</c>
+    /// <c>PM0502 _payments.Charge was called twice, with (1) and (2); the claim says it was not called</c>
     /// </exception>
     public void NotCalled(string member)
     {
@@ -91,8 +91,8 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
 
         var with = Notation.Prose([.. calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments)))]);
         throw new ClaimFailedException(
-            "PM0804",
-            $"{Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}; the scenario says it was not called");
+            "PM0502",
+            $"{Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}; the claim says it was not called");
     }
 
     /// <summary>
