@@ -72,6 +72,16 @@ public sealed class GherkinErrors
     public void An_early_end_says_what_was_still_open(string text, string at, string message) =>
         AssertError(text, "PM0611", at, message);
 
+    [Fact]
+    public void An_unclosed_doc_string_carries_its_opener_as_data_for_the_host()
+    {
+        var error = Assert.Single(GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given x\n      ```\n      body").Diagnostics);
+
+        Assert.Equal(
+            ("4:7", "the doc string opened at pay.feature:14:7 is never closed; close it with ``` on its own line"),
+            (error.Related.ToString(), error.MessageWith(p => $"pay.feature:{p.Line + 10}:{p.Column}")));
+    }
+
     [Theory]
     [InlineData(
         "Feature: Pay\n  Scenario: ok\n    Given x\n      | a | b |\n      | c |",
