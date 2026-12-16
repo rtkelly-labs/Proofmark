@@ -308,8 +308,8 @@ public sealed class BytesValue : Value
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Bytes;
 
-    /// <summary>The bytes.</summary>
-    public IReadOnlyList<byte> Bytes => _bytes;
+    /// <summary>The bytes, as a read-only view.</summary>
+    public IReadOnlyList<byte> Bytes => new System.Collections.ObjectModel.ReadOnlyCollection<byte>(_bytes);
 
     /// <inheritdoc/>
     public override bool Equals(Value? other) => other is BytesValue b && b._bytes.SequenceEqual(_bytes);
@@ -323,12 +323,13 @@ public sealed class BytesValue : Value
 /// <summary>A list.</summary>
 public sealed class ListValue : Value
 {
-    internal ListValue(IReadOnlyList<Value> items) => Items = items;
+    /// <summary>A list that owns <paramref name="items"/>: callers pass a list nothing else holds.</summary>
+    internal ListValue(IList<Value> items) => Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.List;
 
-    /// <summary>The items, in order.</summary>
+    /// <summary>The items, in order, as a read-only view.</summary>
     public IReadOnlyList<Value> Items { get; }
 
     /// <inheritdoc/>
