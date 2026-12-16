@@ -53,12 +53,12 @@ public sealed class StepExpressions
     [Fact]
     public void A_placeholder_reads_as_its_column_and_keeps_its_text()
     {
-        const string Feature = "Feature: f\n  Scenario Outline: s\n    Given a < <b> && x.b > 0\n    When f(<b>)\n    Then <b>>1\n    Examples:\n      | b |\n      | 2 |\n";
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    Given a < <b> && x.b > 0 && a < 1 && c < d > e && c <d > e && c < d> e && c < d\n    When f(<b>)\n    Then <b>>1\n    Examples:\n      | b |\n      | 2 |\n";
 
         var claim = Assert.Single(ClaimRecord.Claims(Feature));
 
         Assert.Equal(
-            ["a < <b> && x.b > 0 ⇒ a < b && x.b > 0", "f(<b>) ⇒ f(b)", "<b>>1 ⇒ b > 1"],
+            ["a < <b> && x.b > 0 && a < 1 && c < d > e && c <d > e && c < d> e && c < d ⇒ a < b && x.b > 0 && a < 1 && c < d > e && c < d > e && c < d > e && c < d", "f(<b>) ⇒ f(b)", "<b>>1 ⇒ b > 1"],
             new[] { claim.Given[0].Text, claim.When.Operation, claim.Then[0].Text }.Select(text => $"{text.Text} ⇒ {text.Expression}"));
     }
 

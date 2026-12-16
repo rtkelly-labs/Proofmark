@@ -16,7 +16,7 @@ public sealed record ScenarioParseResult(
 /// Reads a <c>.feature</c> text into claims. Every step is an expression: <c>Given</c> a condition or a prior call,
 /// <c>When</c> the one call under test, <c>Then</c> its outcome, then <c>And x not called</c> notes. And, But and
 /// <c>*</c> continue the step before. Background steps come first in each scenario's Given, and the scenario's
-/// description lines are its prose notes.
+/// description lines are its prose notes, after its checked ones.
 /// </summary>
 public static class ScenarioParser
 {
@@ -121,7 +121,7 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
         ClaimWhen? when = null;
         Step? whenStep = null;
         List<IClaimOutcome> then = [];
-        List<IClaimNote> notes = Description(scenario);
+        List<IClaimNote> notes = [];
         var kind = StepKeywordType.Unknown;
         var reached = StepKeywordType.Unknown;
         foreach (var step in scenario.Steps)
@@ -201,7 +201,7 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
             EquatableList.Of(given),
             when!,
             EquatableList.Of(then),
-            EquatableList.Of(notes),
+            EquatableList.Of([.. notes, .. Description(scenario)]),
             EquatableList.Of(outline?.Examples ?? []));
     }
 

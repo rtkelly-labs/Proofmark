@@ -434,7 +434,8 @@ internal sealed class ClaimLineReader(
 
     private bool Joined(int left, int right) => _tokens[left].Span.End == _tokens[right].Span.Start;
 
-    private static int Nest(int depth, TokenKind kind) => kind switch
+    /// <summary>The bracket depth after a token of <paramref name="kind"/>.</summary>
+    public static int Nest(int depth, TokenKind kind) => kind switch
     {
         TokenKind.OpenParen or TokenKind.OpenBracket or TokenKind.OpenBrace => depth + 1,
         TokenKind.CloseParen or TokenKind.CloseBracket or TokenKind.CloseBrace when depth > 0 => depth - 1,
