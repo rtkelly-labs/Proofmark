@@ -6,7 +6,7 @@ Proofmark.Testing.CallLog
 Proofmark.Testing.CallLog.CallLog() -> void
 Proofmark.Testing.CallLog.Calls.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.RecordedCall!>!
 Proofmark.Testing.CallLog.CallsTo(string! name) -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.RecordedCall!>!
-Proofmark.Testing.CallLog.Record(string! name, params object?[]! arguments) -> Proofmark.Testing.RecordedCall!
+Proofmark.Testing.CallLog.Record(string! name, object?[]! arguments) -> Proofmark.Testing.RecordedCall!
 Proofmark.Testing.CallLog.WasCalled(string! name) -> bool
 Proofmark.Testing.ClaimFailedException
 Proofmark.Testing.ClaimFailedException.ClaimFailedException(string! code, string! message, System.Exception? inner = null) -> void
@@ -15,7 +15,7 @@ Proofmark.Testing.Notation
 Proofmark.Testing.RecordedCall
 Proofmark.Testing.RecordedCall.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
 Proofmark.Testing.RecordedCall.ArgumentText.get -> string!
-Proofmark.Testing.RecordedCall.Matches(params object?[]! arguments) -> bool
+Proofmark.Testing.RecordedCall.Matches(object?[]! arguments) -> bool
 Proofmark.Testing.RecordedCall.Name.get -> string!
 Proofmark.Testing.Verdict
 static Proofmark.Testing.Notation.Describe(object? value) -> string!

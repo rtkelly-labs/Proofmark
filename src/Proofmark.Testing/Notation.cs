@@ -27,17 +27,22 @@ public static class Notation
     /// <summary>The most characters of a string that a description quotes.</summary>
     public const int MaxText = 60;
 
-    /// <summary>The value in claim notation.</summary>
+    /// <summary>The value in claim notation, bounded for a message.</summary>
     /// <param name="value">The value to describe.</param>
-    public static string Describe(object? value) => value switch
+    public static string Describe(object? value) => Write(value, bounded: true);
+
+    /// <summary>The value in claim notation written in full, for comparing values, never for a message.</summary>
+    internal static string Full(object? value) => Write(value, bounded: false);
+
+    private static string Write(object? value, bool bounded) => value switch
     {
         null => "null",
-        string text => Quote(text),
+        string text => Quote(text, bounded),
         char c => "'" + c + "'",
         bool b => b ? "true" : "false",
-        IDictionary map => Items("{", Entries(map).Select(e => Describe(e.Key) + ": " + Describe(e.Value)), "}"),
-        ITuple tuple => "(" + string.Join(", ", Enumerable.Range(0, tuple.Length).Select(i => Describe(tuple[i]))) + ")",
-        IEnumerable items => Items("[", items.Cast<object?>().Select(Describe), "]"),
+        IDictionary map => Items("{", Entries(map).Select(e => Write(e.Key, bounded) + ": " + Write(e.Value, bounded)), "}", bounded),
+        ITuple tuple => "(" + string.Join(", ", Enumerable.Range(0, tuple.Length).Select(i => Write(tuple[i], bounded))) + ")",
+        IEnumerable items => Items("[", items.Cast<object?>().Select(item => Write(item, bounded)), "]", bounded),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? "",
     };
@@ -63,18 +68,19 @@ public static class Notation
         }
     }
 
-    private static string Quote(string text)
+    private static string Quote(string text, bool bounded)
     {
-        var shown = text.Length > MaxText ? text[..MaxText] : text;
+        var cut = bounded && text.Length > MaxText;
+        var shown = cut ? text[..MaxText] : text;
         var quoted = "\"" + shown.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)
             .Replace("\n", "\\n", StringComparison.Ordinal) + "\"";
-        return text.Length > MaxText ? quoted + $"… ({text.Length} characters)" : quoted;
+        return cut ? quoted + $"… ({text.Length} characters)" : quoted;
     }
 
-    private static string Items(string open, IEnumerable<string> items, string close)
+    private static string Items(string open, IEnumerable<string> items, string close, bool bounded)
     {
         var all = items.ToList();
-        var shown = string.Join(", ", all.Take(MaxItems));
-        return open + shown + (all.Count > MaxItems ? $", and {all.Count - MaxItems} more" : "") + close;
+        var cut = bounded && all.Count > MaxItems;
+        return open + string.Join(", ", cut ? all.Take(MaxItems) : all) + (cut ? $", and {all.Count - MaxItems} more" : "") + close;
     }
 }
