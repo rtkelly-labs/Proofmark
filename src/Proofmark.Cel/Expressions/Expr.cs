@@ -1,0 +1,357 @@
+using Proofmark.Values;
+
+namespace Proofmark.Expressions;
+
+/// <summary>The kinds of node in an expression tree: CEL's, plus the lambda. The set is closed.</summary>
+public enum ExprKind
+{
+    /// <summary>A literal value: <c>1</c>, <c>"a"</c>, <c>null</c>.</summary>
+    Constant,
+
+    /// <summary>A name: <c>items</c>.</summary>
+    Identifier,
+
+    /// <summary>A field selection, <c>a.b</c>, or a presence test, <c>has(a.b)</c>.</summary>
+    Select,
+
+    /// <summary>A function call, a receiver call or an operator: <c>size(a)</c>, <c>a.contains(b)</c>, <c>a + b</c>.</summary>
+    Call,
+
+    /// <summary>A list: <c>[1, 2]</c>.</summary>
+    List,
+
+    /// <summary>A map: <c>{"a": 1}</c>.</summary>
+    Map,
+
+    /// <summary>A loop over a list or map, which a macro such as <c>all</c> or <c>map</c> expands into.</summary>
+    Comprehension,
+
+    /// <summary>A lambda, <c>x => x + 1</c>, which only ever appears as a call argument.</summary>
+    Lambda,
+}
+
+/// <summary>
+/// An immutable expression tree node. Two trees are equal when they have the same shape and content; where they
+/// sit in the source (<see cref="Span"/>) does not count, so a printed and re-parsed tree equals the original.
+/// </summary>
+/// <example>
+/// <code>
+/// Parser.Parse("a + 1").Expression ──▶ CallExpr("_+_", [IdentifierExpr("a"), ConstantExpr(1)])
+/// </code>
+/// </example>
+public abstract class Expr : IEquatable<Expr>
+{
+    private protected Expr(Span span, int depth)
+    {
+        Span = span;
+        Depth = depth;
+    }
+
+    /// <summary>What kind of node this is.</summary>
+    public abstract ExprKind Kind { get; }
+
+    /// <summary>Where the node is in its source; an empty span for a node built in code.</summary>
+    public Span Span { get; }
+
+    /// <summary>How many nodes deep the tree is, counting this one.</summary>
+    internal int Depth { get; }
+
+    /// <summary>Whether two trees have the same shape and content, wherever they sit in the source.</summary>
+    /// <param name="other">The other tree.</param>
+    /// <returns><c>true</c> when they are equal.</returns>
+    public bool Equals(Expr? other) => other is not null && other.Kind == Kind && Same(other);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is Expr other && Equals(other);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => ((int)Kind * 397) ^ Hash();
+
+    /// <summary>The expression as text, which parses back to an equal tree.</summary>
+    /// <returns>The printed expression.</returns>
+    public override string ToString() => Printer.Print(this);
+
+    private protected static int Deepest(params Expr?[] children) => 1 + children.Max(static c => c?.Depth ?? 0);
+
+    private protected static int Deepest(IEnumerable<Expr> children) => 1 + children.Select(static c => c.Depth).DefaultIfEmpty(0).Max();
+
+    private protected static bool SameAll(IReadOnlyList<Expr> left, IReadOnlyList<Expr> right)
+        => left.Count == right.Count && left.Zip(right, static (a, b) => a.Equals(b)).All(static same => same);
+
+    private protected abstract bool Same(Expr other);
+
+    private protected abstract int Hash();
+}
+
+/// <summary>A literal value.</summary>
+/// <param name="value">The value.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class ConstantExpr(Value value, Span span = default) : Expr(span, 1)
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Constant;
+
+    /// <summary>The value.</summary>
+    public Value Value { get; } = value ?? Value.Null;
+
+    private protected override bool Same(Expr other) => Value.Equals(((ConstantExpr)other).Value);
+
+    private protected override int Hash() => Value.GetHashCode();
+}
+
+/// <summary>A name, resolved against the shape when checked and against the bindings when run.</summary>
+/// <param name="name">The name.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class IdentifierExpr(string name, Span span = default) : Expr(span, 1)
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Identifier;
+
+    /// <summary>The name.</summary>
+    public string Name { get; } = name ?? string.Empty;
+
+    private protected override bool Same(Expr other) => string.Equals(Name, ((IdentifierExpr)other).Name, StringComparison.Ordinal);
+
+    private protected override int Hash() => StringComparer.Ordinal.GetHashCode(Name);
+}
+
+/// <summary>A field selection, <c>a.b</c>; or, when <see cref="IsTest"/>, the presence test <c>has(a.b)</c>.</summary>
+/// <param name="operand">The value selected from.</param>
+/// <param name="field">The field name.</param>
+/// <param name="isTest">Whether this is the presence test <c>has(a.b)</c>.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class SelectExpr(Expr operand, string field, bool isTest = false, Span span = default) : Expr(span, Deepest(operand))
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Select;
+
+    /// <summary>The value selected from.</summary>
+    public Expr Operand { get; } = operand;
+
+    /// <summary>The field name.</summary>
+    public string Field { get; } = field ?? string.Empty;
+
+    /// <summary>Whether this is the presence test <c>has(a.b)</c> rather than the selection <c>a.b</c>.</summary>
+    public bool IsTest { get; } = isTest;
+
+    private protected override bool Same(Expr other)
+        => other is SelectExpr s && s.IsTest == IsTest && string.Equals(s.Field, Field, StringComparison.Ordinal) && s.Operand.Equals(Operand);
+
+    private protected override int Hash() => StringComparer.Ordinal.GetHashCode(Field) ^ Operand.GetHashCode();
+}
+
+/// <summary>
+/// A call: a function (<c>size(a)</c>), a receiver call (<c>a.contains(b)</c>, with a <see cref="Target"/>), or an
+/// operator, named as in <see cref="Operators"/> (<c>a + b</c> is a call of <c>_+_</c>).
+/// </summary>
+/// <param name="target">The receiver, or <c>null</c> for a function call.</param>
+/// <param name="function">The function or operator name.</param>
+/// <param name="arguments">The arguments, in order.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> arguments, Span span = default)
+    : Expr(span, Math.Max(Deepest(target), Deepest(arguments ?? [])))
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Call;
+
+    /// <summary>The receiver, or <c>null</c> for a function call or an operator.</summary>
+    public Expr? Target { get; } = target;
+
+    /// <summary>The function or operator name.</summary>
+    public string Function { get; } = function ?? string.Empty;
+
+    /// <summary>The arguments, in order.</summary>
+    public IReadOnlyList<Expr> Arguments { get; } = arguments ?? [];
+
+    private protected override bool Same(Expr other)
+        => other is CallExpr c && string.Equals(c.Function, Function, StringComparison.Ordinal)
+            && (c.Target is null ? Target is null : c.Target.Equals(Target))
+            && SameAll(c.Arguments, Arguments);
+
+    private protected override int Hash() => StringComparer.Ordinal.GetHashCode(Function) ^ Arguments.Count;
+}
+
+/// <summary>A list, <c>[1, 2]</c>.</summary>
+/// <param name="elements">The elements, in order.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default) : Expr(span, Deepest(elements ?? []))
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.List;
+
+    /// <summary>The elements, in order.</summary>
+    public IReadOnlyList<Expr> Elements { get; } = elements ?? [];
+
+    private protected override bool Same(Expr other) => SameAll(((ListExpr)other).Elements, Elements);
+
+    private protected override int Hash() => Elements.Count;
+}
+
+/// <summary>A map, <c>{"a": 1}</c>.</summary>
+/// <param name="entries">The entries, in order.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default)
+    : Expr(span, Deepest((entries ?? []).SelectMany(static e => new[] { e.Key, e.Value })))
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Map;
+
+    /// <summary>The entries, in order.</summary>
+    public IReadOnlyList<MapEntry> Entries { get; } = entries ?? [];
+
+    private protected override bool Same(Expr other)
+    {
+        var entries = ((MapExpr)other).Entries;
+        return entries.Count == Entries.Count && entries.Zip(Entries, static (a, b) => a.Key.Equals(b.Key) && a.Value.Equals(b.Value)).All(static same => same);
+    }
+
+    private protected override int Hash() => Entries.Count;
+}
+
+/// <summary>One entry of a map: <c>key: value</c>.</summary>
+/// <param name="Key">The key.</param>
+/// <param name="Value">The value.</param>
+public sealed record MapEntry(Expr Key, Expr Value);
+
+/// <summary>
+/// A loop over a list's items or a map's keys, as CEL defines it. Each macro (<c>all</c>, <c>exists</c>,
+/// <c>exists_one</c>, <c>map</c>, <c>filter</c>) expands into one, keeping the call it came from in <see cref="Macro"/>.
+/// </summary>
+/// <param name="variable">The name bound to each item.</param>
+/// <param name="range">The list or map looped over.</param>
+/// <param name="accumulator">The name of the running result.</param>
+/// <param name="initial">The running result's first value.</param>
+/// <param name="condition">Evaluated before each item; the loop stops when it is <c>false</c>.</param>
+/// <param name="step">The running result's next value, for each item.</param>
+/// <param name="result">The loop's value, from the final running result.</param>
+/// <param name="macro">The macro call this loop came from; it is what the printer writes.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class ComprehensionExpr(
+    string variable,
+    Expr range,
+    string accumulator,
+    Expr initial,
+    Expr condition,
+    Expr step,
+    Expr result,
+    CallExpr macro,
+    Span span = default) : Expr(span, Deepest(range, initial, condition, step, result, macro))
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Comprehension;
+
+    /// <summary>The name bound to each item.</summary>
+    public string Variable { get; } = variable ?? string.Empty;
+
+    /// <summary>The list or map looped over.</summary>
+    public Expr Range { get; } = range;
+
+    /// <summary>The name of the running result.</summary>
+    public string Accumulator { get; } = accumulator ?? string.Empty;
+
+    /// <summary>The running result's first value.</summary>
+    public Expr Initial { get; } = initial;
+
+    /// <summary>Evaluated before each item; the loop stops when it is <c>false</c>.</summary>
+    public Expr Condition { get; } = condition;
+
+    /// <summary>The running result's next value, for each item.</summary>
+    public Expr Step { get; } = step;
+
+    /// <summary>The loop's value, from the final running result.</summary>
+    public Expr Result { get; } = result;
+
+    /// <summary>The macro call this loop came from.</summary>
+    public CallExpr Macro { get; } = macro;
+
+    private protected override bool Same(Expr other)
+        => other is ComprehensionExpr c
+            && string.Equals(c.Variable, Variable, StringComparison.Ordinal)
+            && string.Equals(c.Accumulator, Accumulator, StringComparison.Ordinal)
+            && c.Range.Equals(Range) && c.Initial.Equals(Initial) && c.Condition.Equals(Condition)
+            && c.Step.Equals(Step) && c.Result.Equals(Result) && c.Macro.Equals(Macro);
+
+    private protected override int Hash() => Macro.GetHashCode();
+}
+
+/// <summary>A lambda, <c>x => x + 1</c> or <c>(a, b) => a + b</c>; the parser only accepts one as a call argument.</summary>
+/// <param name="parameters">The parameter names.</param>
+/// <param name="body">The body.</param>
+/// <param name="span">Where it is in the source.</param>
+public sealed class LambdaExpr(IReadOnlyList<string> parameters, Expr body, Span span = default) : Expr(span, Deepest(body))
+{
+    /// <inheritdoc/>
+    public override ExprKind Kind => ExprKind.Lambda;
+
+    /// <summary>The parameter names.</summary>
+    public IReadOnlyList<string> Parameters { get; } = parameters ?? [];
+
+    /// <summary>The body.</summary>
+    public Expr Body { get; } = body;
+
+    private protected override bool Same(Expr other)
+        => other is LambdaExpr l && l.Parameters.SequenceEqual(Parameters, StringComparer.Ordinal) && l.Body.Equals(Body);
+
+    private protected override int Hash() => Parameters.Count ^ Body.GetHashCode();
+}
+
+/// <summary>The function names that operators are calls of, as CEL names them.</summary>
+public static class Operators
+{
+    /// <summary><c>a + b</c>.</summary>
+    public const string Add = "_+_";
+
+    /// <summary><c>a - b</c>.</summary>
+    public const string Subtract = "_-_";
+
+    /// <summary><c>a * b</c>.</summary>
+    public const string Multiply = "_*_";
+
+    /// <summary><c>a / b</c>.</summary>
+    public const string Divide = "_/_";
+
+    /// <summary><c>a % b</c>.</summary>
+    public const string Remainder = "_%_";
+
+    /// <summary><c>-a</c>.</summary>
+    public const string Negate = "-_";
+
+    /// <summary><c>!a</c>.</summary>
+    public const string Not = "!_";
+
+    /// <summary><c>a == b</c>.</summary>
+    public const string Equal = "_==_";
+
+    /// <summary><c>a != b</c>.</summary>
+    public const string NotEqual = "_!=_";
+
+    /// <summary><c>a &lt; b</c>.</summary>
+    public const string Less = "_<_";
+
+    /// <summary><c>a &lt;= b</c>.</summary>
+    public const string LessOrEqual = "_<=_";
+
+    /// <summary><c>a &gt; b</c>.</summary>
+    public const string Greater = "_>_";
+
+    /// <summary><c>a &gt;= b</c>.</summary>
+    public const string GreaterOrEqual = "_>=_";
+
+    /// <summary><c>a &amp;&amp; b</c>.</summary>
+    public const string And = "_&&_";
+
+    /// <summary><c>a || b</c>.</summary>
+    public const string Or = "_||_";
+
+    /// <summary><c>c ? a : b</c>.</summary>
+    public const string Conditional = "_?_:_";
+
+    /// <summary><c>a[b]</c>.</summary>
+    public const string Index = "_[_]";
+
+    /// <summary><c>a in b</c>.</summary>
+    public const string In = "@in";
+
+    /// <summary>The loop condition of <c>all</c> and <c>exists</c>: anything but <c>false</c>.</summary>
+    public const string NotStrictlyFalse = "@not_strictly_false";
+}

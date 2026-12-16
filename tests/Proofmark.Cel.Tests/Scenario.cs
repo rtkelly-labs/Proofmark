@@ -1,0 +1,117 @@
+using System.Text;
+using Proofmark.Evaluation;
+using Proofmark.Expressions;
+using Proofmark.Values;
+using Xunit;
+
+namespace Proofmark.Cel.Tests;
+
+/// <summary>Given/When/Then as the shape of a row: an expression, and what it gives or why it is refused.</summary>
+internal static class Scenario
+{
+    /// <summary>The expression parses, checks against the shape, and evaluates to the expected value (as written).</summary>
+    public static void Holds(string expression, string expected, Shape? shape = null, IReadOnlyDictionary<string, Value>? bindings = null)
+    {
+        var parsed = Parser.Parse(expression);
+        Assert.True(parsed.Succeeded, string.Join("\n", parsed.Diagnostics));
+        var checkedResult = Checker.Check(parsed, shape ?? Shape.Empty);
+        Assert.True(checkedResult.Succeeded, string.Join("\n", checkedResult.Diagnostics));
+        Assert.Equal(expected, Evaluator.Evaluate(parsed.Expression!, bindings ?? new Dictionary<string, Value>()).ToString());
+    }
+
+    /// <summary>The expression parses and evaluates without checking (the runtime alone decides).</summary>
+    public static Value Runs(string expression, IReadOnlyDictionary<string, Value>? bindings = null)
+    {
+        var parsed = Parser.Parse(expression);
+        Assert.True(parsed.Succeeded, string.Join("\n", parsed.Diagnostics));
+        return Evaluator.Evaluate(parsed.Expression!, bindings ?? new Dictionary<string, Value>());
+    }
+
+    /// <summary>The parser refuses the expression with exactly this diagnostic (code and message).</summary>
+    public static void Refused(string expression, string diagnostic)
+    {
+        var parsed = Parser.Parse(expression);
+        Assert.False(parsed.Succeeded);
+        Assert.Equal(diagnostic, parsed.Diagnostics[0].ToString());
+    }
+
+    /// <summary>The checker refuses the expression with exactly these diagnostics.</summary>
+    public static void Rejected(string expression, string diagnostic, Shape? shape = null)
+    {
+        var parsed = Parser.Parse(expression);
+        Assert.True(parsed.Succeeded, string.Join("\n", parsed.Diagnostics));
+        var result = Checker.Check(parsed, shape ?? Shape.Empty);
+        Assert.Equal(diagnostic, string.Join("\n", result.Diagnostics));
+        Assert.Equal(ExprType.Error, result.Type);
+    }
+
+    /// <summary>The tree as a fully parenthesised prefix form, so nesting can be read off: <c>(_+_ 1 (_*_ 2 3))</c>.</summary>
+    public static string Tree(string expression)
+    {
+        var parsed = Parser.Parse(expression);
+        Assert.True(parsed.Succeeded, string.Join("\n", parsed.Diagnostics));
+        return Prefix(parsed.Expression!);
+    }
+
+    public static string Prefix(Expr expression)
+    {
+        var text = new StringBuilder();
+        Write(text, expression);
+        return text.ToString();
+    }
+
+    private static void Write(StringBuilder text, Expr expression)
+    {
+        switch (expression)
+        {
+            case ConstantExpr c:
+                text.Append(c.Value);
+                break;
+            case IdentifierExpr i:
+                text.Append(i.Name);
+                break;
+            case SelectExpr s:
+                text.Append(s.IsTest ? "(has " : "(. ");
+                Write(text, s.Operand);
+                text.Append(' ').Append(s.Field).Append(')');
+                break;
+            case CallExpr c:
+                text.Append('(');
+                if (c.Target is not null)
+                {
+                    Write(text, c.Target);
+                    text.Append('.');
+                }
+
+                text.Append(c.Function);
+                foreach (var a in c.Arguments)
+                {
+                    text.Append(' ');
+                    Write(text, a);
+                }
+
+                text.Append(')');
+                break;
+            case ListExpr l:
+                text.Append('[');
+                text.Append(string.Join(" ", l.Elements.Select(Prefix)));
+                text.Append(']');
+                break;
+            case MapExpr m:
+                text.Append('{');
+                text.Append(string.Join(" ", m.Entries.Select(e => Prefix(e.Key) + ":" + Prefix(e.Value))));
+                text.Append('}');
+                break;
+            case ComprehensionExpr c:
+                text.Append("(loop ").Append(c.Variable).Append(' ');
+                Write(text, c.Range);
+                text.Append(')');
+                break;
+            case LambdaExpr l:
+                text.Append("(=> (").Append(string.Join(" ", l.Parameters)).Append(") ");
+                Write(text, l.Body);
+                text.Append(')');
+                break;
+        }
+    }
+}
