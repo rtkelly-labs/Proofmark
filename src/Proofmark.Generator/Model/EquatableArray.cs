@@ -39,6 +39,7 @@ internal readonly struct EquatableArray<T>(ImmutableArray<T> items) : IEquatable
         var hash = 17;
         foreach (var item in Items)
         {
+            // Stryker disable once Arithmetic : GetHashCode only promises equal arrays equal hashes
             hash = unchecked((hash * 31) + item.GetHashCode());
         }
 
