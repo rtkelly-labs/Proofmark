@@ -90,6 +90,7 @@ public sealed class Printing
     [InlineData("xs.map(x, x > 0, x * 2)", "xs.map(x, x > 0, x * 2)")]
     [InlineData("'\\u0001\\t'", "\"\\u0001\\t\"")]
     [InlineData("1e100", "1e+100")]
+    [InlineData("'a'.size()", "\"a\".size()")]
     public void Prints_with_only_the_parentheses_needed(string expression, string printed)
         => Assert.Equal(printed, Spec.Parse(expression).Expression!.ToString());
 

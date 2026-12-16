@@ -1,3 +1,4 @@
+using System.Globalization;
 using CsCheck;
 using Proofmark.Expressions;
 using Xunit;
@@ -160,7 +161,15 @@ public sealed class ParseErrors
         Assert.Equal(60, rendered[1].Length);
         Assert.Equal(new string(' ', 60) + "^ expected a value after '+', but the expression ended", rendered[2]);
         Assert.Equal(new string('a', 58) + " +", rendered[1]);
+
+        var middle = Parser.Parse(new string('a', 100) + " ) " + new string('b', 100)).Diagnostics[0].Render().Split('\n');
+        Assert.Equal(new string('a', 29) + " ) " + new string('b', 28), middle[1]);
+        Assert.Equal(new string(' ', 30) + "^ expected the end of the expression, but found ')'", middle[2]);
     }
+
+    [Fact]
+    public void A_fault_on_the_first_of_several_lines_renders_only_that_line()
+        => Assert.Equal("error PM0105 at 1:3\na b\n  ^ expected the end of the expression, but found 'b'", Parser.Parse("a b\nc").Diagnostics[0].Render());
 
     [Fact]
     public void Quoted_input_is_bounded_to_sixty_characters()
@@ -196,6 +205,33 @@ public sealed class ParseErrors
     [InlineData(" && a")]
     public void Long_chains_are_bounded(string link)
         => Assert.Equal("PM0109", Parser.Parse("a" + string.Concat(Enumerable.Repeat(link, 300))).Diagnostics[0].Code);
+
+    [Theory]
+    [InlineData("{0}", true)]          // a chain 250 deep
+    [InlineData("{0}.b", false)]       // 251
+    [InlineData("{0} + 1", false)]     // the deepest side decides
+    [InlineData("[{0}]", false)]
+    [InlineData("{{1: {0}}}", false)]
+    public void A_tree_deeper_than_the_limit_is_refused(string template, bool parses)
+    {
+        var parsed = Parser.Parse(string.Format(CultureInfo.InvariantCulture, template, "a" + string.Concat(Enumerable.Repeat(".b", 249))));
+        Assert.Equal(parses, parsed.Succeeded);
+        if (!parses)
+        {
+            Assert.Equal("PM0109 the expression nests more than 250 levels deep", parsed.Diagnostics[0].ToString());
+        }
+    }
+
+    [Theory]
+    [InlineData("x")]
+    [InlineData("x ? 1 : 2")]
+    [InlineData("-x")]
+    public void Many_siblings_are_not_nesting(string item)
+        => Assert.True(Parser.Parse("[" + string.Join(", ", Enumerable.Repeat(item, 300)) + "]").Succeeded);
+
+    [Fact]
+    public void Too_deep_points_at_the_first_level_past_the_limit()
+        => Assert.Equal(new Span(249, 250), Parser.Parse(new string('!', 300) + "true").Diagnostics[0].Span); // the whole expression is level 1
 
     [Fact]
     public void A_null_source_parses_as_empty() => Assert.Equal("PM0103", Parser.Parse((Source)null!).Diagnostics[0].Code);
