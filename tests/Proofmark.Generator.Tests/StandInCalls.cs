@@ -86,6 +86,9 @@ public sealed class StandInCalls
         Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1 }, (1, new List<int> { 3 })]));
         Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 4 })]));
         Assert.False(call.Matches([new List<int> { 1, 2 }, new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 }, (1, new List<int> { 3 }, 5)]));
+        Assert.False(new CallLog().Record("g", [1]).Matches([new Dictionary<int, int> { [1] = 1 }]));
+        Assert.False(new CallLog().Record("g", [1]).Matches([(1, 1)]));
+        Assert.False(new CallLog().Record("g", [1]).Matches([new List<int> { 1 }]));
     }
 
     [Fact]
