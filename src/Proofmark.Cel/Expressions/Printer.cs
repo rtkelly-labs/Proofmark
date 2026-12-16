@@ -95,7 +95,10 @@ public static class Printer
     private static void WriteCall(StringBuilder text, CallExpr call)
     {
         var args = call.Arguments;
-        if (call.Target is null && Binary(call.Function) is { } binary && args.Count == 2)
+
+        // An operator is written as one only as the parser reads one: no receiver and no named arguments.
+        var plain = call.Target is null && call.Names.Count == 0;
+        if (plain && Binary(call.Function) is { } binary && args.Count == 2)
         {
             Write(text, args[0], binary.Level);
             text.Append(' ').Append(binary.Symbol).Append(' ');
@@ -105,21 +108,21 @@ public static class Printer
 
         switch (call.Function)
         {
-            case Operators.Conditional when call.Target is null && args.Count == 3:
+            case Operators.Conditional when plain && args.Count == 3:
                 Write(text, args[0], OrLevel);
                 text.Append(" ? ");
                 Write(text, args[1], OrLevel);
                 text.Append(" : ");
                 Write(text, args[2], Ternary);
                 return;
-            case Operators.Not or Operators.Negate when call.Target is null && args.Count == 1:
+            case Operators.Not or Operators.Negate when plain && args.Count == 1:
                 text.Append(call.Function == Operators.Not ? '!' : '-');
 
                 // A minus before a number literal would make it a negative literal: keep the call a call.
                 var literal = call.Function == Operators.Negate && args[0] is ConstantExpr { Value: IntValue or DoubleValue } c && !Signed(c);
                 Write(text, args[0], literal ? Member + 1 : UnaryLevel);
                 return;
-            case Operators.Index when call.Target is null && args.Count == 2:
+            case Operators.Index when plain && args.Count == 2:
                 Write(text, args[0], Member);
                 text.Append('[');
                 Write(text, args[1], Lowest);
@@ -134,16 +137,23 @@ public static class Printer
         }
 
         text.Append(call.Function).Append('(');
-        Join(text, args, static (t, e) => Write(t, e, Lowest));
+        var firstNamed = args.Count - call.Names.Count;
+        for (var i = 0; i < args.Count; i++)
+        {
+            text.Append(i == 0 ? string.Empty : ", ");
+            text.Append(i < firstNamed ? string.Empty : call.Names[i - firstNamed] + ": ");
+            Write(text, args[i], Lowest);
+        }
+
         text.Append(')');
     }
 
     private static int Precedence(Expr expression) => expression switch
     {
         ConstantExpr c when Signed(c) => UnaryLevel,
-        CallExpr { Target: null, Function: var f, Arguments.Count: 2 } when Binary(f) is { } b => b.Level,
-        CallExpr { Target: null, Function: Operators.Conditional, Arguments.Count: 3 } => Ternary,
-        CallExpr { Target: null, Function: Operators.Not or Operators.Negate, Arguments.Count: 1 } => UnaryLevel,
+        CallExpr { Target: null, Names.Count: 0, Function: var f, Arguments.Count: 2 } when Binary(f) is { } b => b.Level,
+        CallExpr { Target: null, Names.Count: 0, Function: Operators.Conditional, Arguments.Count: 3 } => Ternary,
+        CallExpr { Target: null, Names.Count: 0, Function: Operators.Not or Operators.Negate, Arguments.Count: 1 } => UnaryLevel,
         LambdaExpr => Lowest,
         _ => Member,
     };

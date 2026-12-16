@@ -5,7 +5,7 @@ code is used but not listed, listed but not used, or listed twice. Messages are 
 then a hint after a semicolon when the fix is known; a rendered diagnostic adds the position, the source line (at
 most 60 characters of it) and a caret.
 
-Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros and lambdas (slice 1); PM05xx claims and the
+Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
 generator, PM06xx scenarios.
 
 ## Syntax (PM01xx)
@@ -70,11 +70,13 @@ Runtime errors are values, never exceptions.
 | PM0315 | `[1][0.5]` | `a list index must be a whole number, but it was 0.5` |
 | PM0316 | `(1).a` unchecked | `'.a' needs a map, but got an int` |
 
-## Macros and lambdas (PM04xx)
+## Macros, named arguments and lambdas (PM04xx)
 
 | Code | Example | Message |
 |---|---|---|
 | PM0401 | `xs.all(x)` | `all() takes a variable name and a condition, as in xs.all(x, x > 0)` |
 | PM0402 | `has(a)` | `has() takes a field selection, as in has(order.discount)` |
-| PM0407 | `x => x` | `a lambda can only be an argument to a call` |
+| PM0403 | `f(a: 1, 2)` | `a positional argument can't follow the named argument 'a'; name it too, or move it before 'a'` |
+| PM0404 | `f(a: 1, a: 2)` | `the call names the argument 'a' twice; pass each argument once` |
+| PM0407 | `x => x` | `a lambda can only be an argument to a call or the value of a definition` |
 | PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |

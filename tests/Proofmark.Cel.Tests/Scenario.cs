@@ -84,10 +84,12 @@ internal static class Scenario
                 }
 
                 text.Append(c.Function);
-                foreach (var a in c.Arguments)
+                for (var i = 0; i < c.Arguments.Count; i++)
                 {
                     text.Append(' ');
-                    Write(text, a);
+                    var named = i - (c.Arguments.Count - c.Names.Count);
+                    text.Append(named >= 0 ? c.Names[named] + ":" : string.Empty);
+                    Write(text, c.Arguments[i]);
                 }
 
                 text.Append(')');

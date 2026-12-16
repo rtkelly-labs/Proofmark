@@ -23,10 +23,10 @@ Proofmark has three layers over one syntax tree:
 
 1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
    dependency, and CEL must never appear in names in this repository.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
-   arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
+2. **Opt-in Extensions** — lambdas (`x => x + 1`, `() => Ok`), named arguments, tags as calls
+   (`Ok(1)`, `None`), arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
 3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok 1 ── Map(x => x + 1) ──▶ Ok 2`, with stand-in functions that record calls.
+   `Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`, with stand-in functions that record calls.
 
 One syntax tree has three evaluators by trust level: **Reflective** (binds .NET methods),
 **Data** (JSON values) and **Closed** (host functions only, always terminates, safe for untrusted input).
