@@ -186,8 +186,10 @@ internal sealed class GherkinReader
         }
 
         return _errors.Count > 0
-            ? new GherkinParseResult(null, _errors)
-            : new GherkinParseResult(new GherkinDocument(_feature?.Build(), _comments), []);
+            ? new GherkinParseResult(null, EquatableList.Of(_errors))
+            : new GherkinParseResult(
+                new GherkinDocument(_feature?.Build(), EquatableList.Of(_comments)),
+                EquatableList<GherkinError>.Empty);
     }
 
     private static GherkinLineKind[] Header(GherkinLineKind[] next) => [EndOfFile, EmptyLine, CommentLine, .. next, OtherLine];
@@ -378,7 +380,8 @@ internal sealed class GherkinReader
                 break;
             case StepLine:
                 var (keyword, type) = StepKeyword(line)!.Value;
-                _step = new StepBuilder(line.Start, keyword, type, line.RestTrimmed(keyword.Length));
+                _step = new StepBuilder(
+                    line.Start, keyword, type, line.RestTrimmed(keyword.Length), line.TextStart(keyword.Length));
                 (_background ?? _scenario)!.Steps.Add(_step);
                 _state = State.Step;
                 break;
@@ -641,26 +644,27 @@ internal sealed class GherkinReader
         }
 
         public Rule BuildRule() =>
-            new(Location, Tags, Keyword, Name, BuildDescription(), BuildChildren(Children));
+            new(Location, EquatableList.Of(Tags), Keyword, Name, BuildDescription(), BuildChildren(Children));
 
         public Background BuildBackground() =>
-            new(Location, Keyword, Name, BuildDescription(), Steps.ConvertAll(s => s.Build()));
+            new(Location, Keyword, Name, BuildDescription(), EquatableList.Of(Steps.ConvertAll(s => s.Build())));
 
         public Scenario BuildScenario() =>
-            new(Location, Tags, Keyword, Name, BuildDescription(), Steps.ConvertAll(s => s.Build()),
-                Examples.ConvertAll(e => e.BuildExamples()));
+            new(Location, EquatableList.Of(Tags), Keyword, Name, BuildDescription(),
+                EquatableList.Of(Steps.ConvertAll(s => s.Build())),
+                EquatableList.Of(Examples.ConvertAll(e => e.BuildExamples())));
 
         public Examples BuildExamples() =>
-            new(Location, Tags, Keyword, Name, BuildDescription(), Rows.Count > 0 ? Rows[0] : null,
-                Rows.Count > 0 ? Rows.GetRange(1, Rows.Count - 1) : []);
+            new(Location, EquatableList.Of(Tags), Keyword, Name, BuildDescription(), Rows.Count > 0 ? Rows[0] : null,
+                EquatableList.Of(Rows.Skip(1)));
 
-        public static List<FeatureChild> BuildChildren(List<object> children) =>
-            children.ConvertAll(child => child switch
+        public static EquatableList<FeatureChild> BuildChildren(List<object> children) =>
+            EquatableList.Of(children.ConvertAll(child => child switch
             {
                 NodeBuilder { Kind: NodeKind.Rule } rule => (FeatureChild)rule.BuildRule(),
                 NodeBuilder { Kind: NodeKind.Background } background => background.BuildBackground(),
                 _ => ((NodeBuilder)child).BuildScenario(),
-            });
+            }));
     }
 
     private sealed class FeatureBuilder(NodeBuilder node)
@@ -668,11 +672,16 @@ internal sealed class GherkinReader
         public List<object> Children => node.Children;
 
         public Feature Build() =>
-            new(node.Location, node.Tags, "en", node.Keyword, node.Name, node.BuildDescription(),
+            new(node.Location, EquatableList.Of(node.Tags), "en", node.Keyword, node.Name, node.BuildDescription(),
                 NodeBuilder.BuildChildren(node.Children));
     }
 
-    private sealed class StepBuilder(SourceLocation location, string keyword, StepKeywordType type, string text)
+    private sealed class StepBuilder(
+        SourceLocation location,
+        string keyword,
+        StepKeywordType type,
+        string text,
+        SourceLocation textLocation)
     {
         public List<TableRow>? Table { get; set; }
 
@@ -690,7 +699,8 @@ internal sealed class GherkinReader
                 keyword,
                 type,
                 text,
-                Table is null ? null : new DataTable(Table[0].Location, Table),
+                textLocation,
+                Table is null ? null : new DataTable(Table[0].Location, EquatableList.Of(Table)),
                 DocStringDelimiter is null
                     ? null
                     : new DocString(
