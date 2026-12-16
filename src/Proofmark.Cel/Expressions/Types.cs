@@ -16,51 +16,56 @@ internal static class Types
     }
 
     /// <summary>
-    /// The one type for a literal's elements: <c>[1, 2] ──▶ list(int)</c>, <c>[1, 'a', 2] ──▶ list(dyn)</c>. Unlike
-    /// a fold over <see cref="Join"/>, a conflict stays <c>dyn</c> rather than taking the next element's type.
+    /// The one type for a literal's elements: <c>[1, 2] ──▶ list(int)</c>, <c>[1, 'a'] ──▶ list(dyn)</c>,
+    /// <c>[[1], ['a'], [2]] ──▶ list(list(dyn))</c>, and <c>[] ──▶ list(dyn)</c>. See <see cref="Unify"/>.
     /// </summary>
     public static ExprType JoinAll(IEnumerable<ExprType> types)
     {
-        var joined = ExprType.Dyn;
+        ExprType? joined = null;
         foreach (var type in types)
         {
-            var next = Join(joined, type);
-            if (next.Kind == TypeKind.Dyn && joined.Kind != TypeKind.Dyn && type.Kind != TypeKind.Dyn)
-            {
-                return ExprType.Dyn;
-            }
-
-            joined = next;
+            joined = joined is null ? type : Unify(joined, type);
         }
 
-        return joined;
+        return joined ?? ExprType.Dyn;
     }
 
-    /// <summary>The type both fit: the more specific where one is <c>dyn</c>, otherwise <c>dyn</c> when they differ.</summary>
-    public static ExprType Join(ExprType left, ExprType right)
+    /// <summary>
+    /// The type two values may both have, where <c>dyn</c> means any type: a disagreement at any depth becomes
+    /// <c>dyn</c> there, and <c>dyn</c> stays <c>dyn</c>. <c>int ⊔ dyn ──▶ dyn</c>,
+    /// <c>list(int) ⊔ list(string) ──▶ list(dyn)</c>. Unlike <see cref="Join"/>, it is associative, so the order of
+    /// a literal's elements can't change its type.
+    /// </summary>
+    public static ExprType Unify(ExprType left, ExprType right)
     {
         if (left.Kind == TypeKind.Error || right.Kind == TypeKind.Error)
         {
             return ExprType.Error;
         }
 
-        if (left.Kind == TypeKind.Dyn)
-        {
-            return right;
-        }
-
-        if (right.Kind == TypeKind.Dyn || left.Equals(right))
+        if (left.Equals(right))
         {
             return left;
         }
 
         return (left.Kind, right.Kind) switch
         {
-            (TypeKind.List, TypeKind.List) => ExprType.ListOf(Join(left.Arguments[0], right.Arguments[0])),
-            (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Join(left.Arguments[0], right.Arguments[0]), Join(left.Arguments[1], right.Arguments[1])),
+            (TypeKind.List, TypeKind.List) => ExprType.ListOf(Unify(left.Arguments[0], right.Arguments[0])),
+            (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Unify(left.Arguments[0], right.Arguments[0]), Unify(left.Arguments[1], right.Arguments[1])),
             _ => ExprType.Dyn,
         };
     }
+
+    /// <summary>The type both fit: the more specific where one is <c>dyn</c>, otherwise <c>dyn</c> when they differ.</summary>
+    public static ExprType Join(ExprType left, ExprType right) => (left.Kind, right.Kind) switch
+    {
+        (TypeKind.Error, _) or (_, TypeKind.Error) => ExprType.Error,
+        (TypeKind.Dyn, _) => right,
+        (_, TypeKind.Dyn) => left,
+        (TypeKind.List, TypeKind.List) => ExprType.ListOf(Join(left.Arguments[0], right.Arguments[0])),
+        (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Join(left.Arguments[0], right.Arguments[0]), Join(left.Arguments[1], right.Arguments[1])),
+        _ => left.Equals(right) ? left : ExprType.Dyn,
+    };
 
     /// <summary>Whether a value of one type fits a parameter of another, binding type parameters as it goes.</summary>
     public static bool Fits(ExprType actual, ExprType expected, Dictionary<string, ExprType> bindings)

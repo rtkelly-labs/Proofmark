@@ -86,35 +86,25 @@ public static partial class ValueOperations
         (IntValue a, UintValue b) => a.Number < 0 ? -1 : ((ulong)a.Number).CompareTo(b.Number),
         (UintValue a, IntValue b) => b.Number < 0 ? 1 : a.Number.CompareTo((ulong)b.Number),
         (DoubleValue a, _) => -NumberOrder(right, a),
-        (IntValue a, _) => WholeOrder(a.Number, ((DoubleValue)right).Number),
-        _ => WholeOrder(((UintValue)left).Number, ((DoubleValue)right).Number),
+        (IntValue a, _) => IntDoubleOrder(a.Number, ((DoubleValue)right).Number),
+        _ => UintDoubleOrder(((UintValue)left).Number, ((DoubleValue)right).Number),
     };
 
-    /// <summary>The exact order of a whole number and a double, without rounding the whole number to a double.</summary>
-    private static int? WholeOrder(decimal whole, double number)
-    {
-        if (double.IsNaN(number))
-        {
-            return null;
-        }
+    /// <summary>
+    /// The order of an int and a double as CEL defines it: outside the int range the double decides, inside it the
+    /// int is converted to a double, losing precision as CEL does. <c>9223372036854775807 &lt; 9223372036854775808.0
+    /// ──▶ false</c>, <c>9007199254740993 == 9007199254740992.0 ──▶ true</c>.
+    /// </summary>
+    private static int? IntDoubleOrder(long whole, double number) => double.IsNaN(number) ? null
+        : number < -9223372036854775808.0 ? 1
+        : number > 9223372036854775807.0 ? -1
+        : ((double)whole).CompareTo(number);
 
-        // Every int and uint lies in [-2^63, 2^64); outside it the double decides alone.
-        if (number >= 18446744073709551616.0)
-        {
-            return -1;
-        }
-
-        if (number < -9223372036854775808.0)
-        {
-            return 1;
-        }
-
-        // Inside it a truncated double is a whole number that a long or a ulong holds exactly; (decimal)double would
-        // round to 15 significant digits on older runtimes.
-        var truncated = Math.Truncate(number);
-        var order = whole.CompareTo(truncated >= 0 ? (decimal)(ulong)truncated : (long)truncated);
-        return order != 0 ? order : -(number - truncated).CompareTo(0.0);
-    }
+    /// <summary>The order of a uint and a double as CEL defines it; see <see cref="IntDoubleOrder"/>.</summary>
+    private static int? UintDoubleOrder(ulong whole, double number) => double.IsNaN(number) ? null
+        : number < 0 ? 1
+        : number > 18446744073709551615.0 ? -1
+        : ((double)whole).CompareTo(number);
 
     /// <summary>Strings in code point order (ordinal UTF-16 order differs above the surrogates).</summary>
     internal static int CodePointOrder(string left, string right)

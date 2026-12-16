@@ -311,6 +311,7 @@ fields/map_fields/map_field_select_no_such_key_or_true  dyn() is outside the sub
 fields/map_fields/map_field_select_no_such_key_and_false  dyn() is outside the subset
 fields/map_fields/map_field_select_no_such_key_and_true  dyn() is outside the subset
 fields/quoted_map_fields  backtick-quoted field names are outside the subset
+fields/qualified_identifier_resolution/list_field_select_unsupported  dotted names resolved by namespace are outside the subset (containers)
 fields/qualified_identifier_resolution/qualified_ident  dotted names resolved by namespace are outside the subset (containers)
 fields/qualified_identifier_resolution/map_field_select  dotted names resolved by namespace are outside the subset (containers)
 fields/qualified_identifier_resolution/qualified_identifier_resolution_unchecked  dotted names resolved by namespace are outside the subset (containers)
