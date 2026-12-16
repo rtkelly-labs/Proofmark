@@ -82,6 +82,25 @@ catch (ClaimFailedException failure)
     Expect(failure.Message == "PM0502 f was called once, with (1, \"a\", [2, 3], (4, \"b\")); the claim says it was not called", "not called");
 }
 
+// Proofmark.Testing.Gherkin: a failed Given setup and a failed Then predicate throw their whole messages.
+try
+{
+    Proofmark.Testing.Gherkin.ScenarioVerdict.SetupGave("createPet(NewPet(name: \"Rex\")) ──▶ Created", "Conflict");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0701 setup failed: Given createPet(NewPet(name: \"Rex\")) ──▶ Created gave \"Conflict\"", "setup failed");
+}
+
+try
+{
+    Proofmark.Testing.Gherkin.ScenarioVerdict.DoesNotHold("response.total > 0", ("total", -5));
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0702 Then response.total > 0 does not hold: total is -5", "predicate failed");
+}
+
 foreach (var failure in failures)
 {
     Console.Error.WriteLine($"AOT smoke failed: {failure}");
