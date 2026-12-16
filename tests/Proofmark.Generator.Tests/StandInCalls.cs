@@ -125,8 +125,8 @@ public sealed class StandInCalls
     {
         var log = new CallLog();
 
-        Assert.Throws<ArgumentNullException>(() => log.Record(null!, []));
-        Assert.Throws<ArgumentNullException>(() => log.Record("f", null!));
+        Assert.Equal("name", Assert.Throws<ArgumentNullException>(() => log.Record(null!, [])).ParamName);
+        Assert.Equal("arguments", Assert.Throws<ArgumentNullException>(() => log.Record("f", null!)).ParamName);
     }
 
     /// <summary>A value whose text says nothing about it: two of them read the same and are still different.</summary>
