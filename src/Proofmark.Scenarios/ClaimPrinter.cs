@@ -1,0 +1,177 @@
+using System.Text;
+
+namespace Proofmark.Scenarios;
+
+/// <summary>
+/// Prints a claim in either layout: one line, or a Gherkin scenario. Each piece is printed as its author wrote it,
+/// so reading the print gives the same claim. A claim one layout can't hold without changing its meaning is not
+/// printed, and the method says so by returning <see langword="false"/>.
+/// </summary>
+public static class ClaimPrinter
+{
+    private const string Gap = "    ";
+
+    private static readonly string[] GherkinStarts =
+    [
+        "Given ", "When ", "Then ", "And ", "But ", "* ", "Feature:", "Business Need:", "Ability:", "Rule:",
+        "Background:", "Example:", "Scenario:", "Scenario Outline:", "Scenario Template:", "Examples:", "Scenarios:",
+        "@", "#", "|", "\"\"\"", "```",
+    ];
+
+    /// <summary>Prints a claim as one line.</summary>
+    /// <param name="claim">The claim.</param>
+    /// <param name="line">The line, or empty when the claim doesn't fit on one.</param>
+    /// <returns>
+    /// <c>when cart ── Place(cart), then Err(402), given f() == 1 ──▶ "cart ── Place(cart) ──▶ Err(402)    given f() == 1"</c>;
+    /// <see langword="false"/> for two outcomes, examples, a piece with four spaces in a row, or a prose note that
+    /// would read back as a given or a check.
+    /// </returns>
+    public static bool TryPrintLine(Claim claim, out string line)
+    {
+        ArgumentNullException.ThrowIfNull(claim);
+        line = string.Empty;
+        if (claim.Then.Count != 1 || claim.Examples.Count > 0 || !claim.Notes.All(LineSafe) ||
+            Pieces(claim).Any(piece => Strings.Contains(piece, Gap)))
+        {
+            return false;
+        }
+
+        var text = new StringBuilder(When(claim.When)).Append(" ──▶ ").Append(claim.Then[0].Text.Text);
+        foreach (var given in claim.Given)
+        {
+            text.Append(Gap).Append("given ").Append(given.Text.Text);
+        }
+
+        foreach (var note in claim.Notes)
+        {
+            text.Append(Gap).Append(note is NotCalledNote notCalled ? $"({notCalled.Callee.Text} not called)" : note.Text.Text);
+        }
+
+        line = text.ToString();
+        return true;
+    }
+
+    /// <summary>Prints a claim as a Gherkin scenario, indented two spaces, with its prose notes as its description.</summary>
+    /// <param name="claim">The claim.</param>
+    /// <param name="scenario">The scenario, or empty when a prose note would read as Gherkin.</param>
+    /// <returns><see langword="false"/> when a prose note starts like a Gherkin line (<c>Given …</c>, <c>#</c>, <c>|</c>, …).</returns>
+    public static bool TryPrintScenario(Claim claim, out string scenario)
+    {
+        ArgumentNullException.ThrowIfNull(claim);
+        scenario = string.Empty;
+        if (claim.Notes.OfType<ProseNote>().Any(note => GherkinStarts.Any(start => note.Text.Text.StartsWith(start, StringComparison.Ordinal))))
+        {
+            return false;
+        }
+
+        var outline = claim.Examples.Count > 0;
+        var name = claim.Origin.Scenario ?? claim.When.Operation.Text;
+        var text = new StringBuilder();
+        text.Append("  ").Append(outline ? "Scenario Outline: " : "Scenario: ").Append(name).Append('\n');
+        foreach (var note in claim.Notes.OfType<ProseNote>())
+        {
+            text.Append("    ").Append(note.Text.Text).Append('\n');
+        }
+
+        var keyword = "Given ";
+        foreach (var given in claim.Given)
+        {
+            Step(text, ref keyword, "Given ", given.Text.Text);
+        }
+
+        Step(text, ref keyword, "When ", When(claim.When));
+        foreach (var outcome in claim.Then)
+        {
+            Step(text, ref keyword, "Then ", outcome.Text.Text);
+        }
+
+        foreach (var note in claim.Notes.OfType<NotCalledNote>())
+        {
+            Step(text, ref keyword, "Then ", $"{note.Callee.Text} not called");
+        }
+
+        foreach (var examples in claim.Examples)
+        {
+            text.Append("\n    Examples:").Append(examples.Name.Length == 0 ? "" : " " + examples.Name).Append('\n');
+            Row(text, examples.Columns);
+            foreach (var row in examples.Rows)
+            {
+                Row(text, row.Select(cell => cell.Text).ToList());
+            }
+        }
+
+        scenario = text.ToString();
+        return true;
+    }
+
+    /// <summary>Prints claims as one Gherkin feature.</summary>
+    /// <param name="title">The feature's title.</param>
+    /// <param name="claims">The claims, one scenario each.</param>
+    /// <param name="feature">The feature, or empty when a claim can't be printed as a scenario.</param>
+    /// <returns><see langword="false"/> when <see cref="TryPrintScenario"/> refuses one of the claims.</returns>
+    public static bool TryPrintFeature(string title, IEnumerable<Claim> claims, out string feature)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        ArgumentNullException.ThrowIfNull(claims);
+        feature = string.Empty;
+        var text = new StringBuilder("Feature: ").Append(title).Append('\n');
+        foreach (var claim in claims)
+        {
+            if (!TryPrintScenario(claim, out var scenario))
+            {
+                return false;
+            }
+
+            text.Append('\n').Append(scenario);
+        }
+
+        feature = text.ToString();
+        return true;
+    }
+
+    private static string When(ClaimWhen when) =>
+        when.Inputs.Count == 0
+            ? when.Operation.Text
+            : $"{string.Join(", ", when.Inputs.Select(input => input.Name is null ? input.Value.Text : $"{input.Name.Text}: {input.Value.Text}"))} ── {when.Operation.Text}";
+
+    private static void Step(StringBuilder text, ref string keyword, string kind, string step)
+    {
+        text.Append("    ").Append(keyword == kind ? "And " : kind).Append(step).Append('\n');
+        keyword = kind;
+    }
+
+    private static void Row(StringBuilder text, IReadOnlyList<string> cells)
+    {
+        text.Append("      |");
+        foreach (var cell in cells)
+        {
+            text.Append(' ').Append(Strings.Replace(Strings.Replace(Strings.Replace(cell, "\\", "\\\\"), "|", "\\|"), "\n", "\\n")).Append(" |");
+        }
+
+        text.Append('\n');
+    }
+
+    /// <summary>Whether a note reads back as itself after a four-space gap.</summary>
+    private static bool LineSafe(IClaimNote note)
+    {
+        if (note is NotCalledNote)
+        {
+            return true;
+        }
+
+        var text = note.Text.Text;
+        var parenthesised = text[0] == '(' && text[text.Length - 1] == ')';
+        var given = text.StartsWith("given", StringComparison.Ordinal) &&
+            (text.Length == 5 || !(char.IsLetterOrDigit(text[5]) || text[5] == '_'));
+        return !given &&
+            !(parenthesised && (text.EndsWith(" not called)", StringComparison.Ordinal) ||
+                text.EndsWith(" runs)", StringComparison.Ordinal) ||
+                text.StartsWith("(await ", StringComparison.Ordinal)));
+    }
+
+    private static IEnumerable<string> Pieces(Claim claim) =>
+        claim.When.Inputs.Select(input => input.Value.Text)
+            .Concat([claim.When.Operation.Text, claim.Then[0].Text.Text])
+            .Concat(claim.Given.Select(given => given.Text.Text))
+            .Concat(claim.Notes.Select(note => note.Text.Text));
+}
