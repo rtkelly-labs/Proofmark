@@ -124,7 +124,14 @@ internal static class DocText
 
     private static string? Attribute(string tag, string name)
     {
+        // The name must start an attribute, so lang= inside xlang= doesn't match; the tag starts with <code, so a
+        // match is never at 0.
         var at = tag.IndexOf(name + "=", System.StringComparison.Ordinal);
+        while (at > 0 && tag[at - 1] is not (' ' or '\t'))
+        {
+            at = tag.IndexOf(name + "=", at + 1, System.StringComparison.Ordinal);
+        }
+
         if (at < 0 || at + name.Length + 1 >= tag.Length)
         {
             return null;
