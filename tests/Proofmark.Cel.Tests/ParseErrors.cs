@@ -1,0 +1,135 @@
+using Proofmark.Expressions;
+using Xunit;
+
+namespace Proofmark.Cel.Tests;
+
+/// <summary>The parser's failure catalogue, exact text. The parser never throws: bad input is a diagnostic.</summary>
+public sealed class ParseErrors
+{
+    [Theory]
+    [InlineData("1 +", "PM0103 expected a value after '+', but the expression ended")]
+    [InlineData("1 + )", "PM0103 expected a value after '+', but found ')'")]
+    [InlineData("", "PM0103 expected a value, but the expression ended")]
+    [InlineData(")", "PM0103 expected a value, but found ')'")]
+    [InlineData("(1 + 2", "PM0104 '(' at 1:1 is never closed; expected ')'")]
+    [InlineData("[1, 2", "PM0104 '[' at 1:1 is never closed; expected ']'")]
+    [InlineData("{'a': 1", "PM0104 '{' at 1:1 is never closed; expected '}'")]
+    [InlineData("f(1", "PM0104 '(' at 1:2 is never closed; expected ')'")]
+    [InlineData("a[1", "PM0104 '[' at 1:2 is never closed; expected ']'")]
+    [InlineData("(1 2)", "PM0105 expected ')', but found '2'")]
+    [InlineData("[1 2]", "PM0105 expected ',' or ']', but found '2'")]
+    [InlineData("a[1 2]", "PM0105 expected ']', but found '2'")]
+    [InlineData("{'a' 1}", "PM0105 expected ':' after the map key, but found '1'")]
+    [InlineData("a b", "PM0105 expected the end of the expression, but found 'b'")]
+    [InlineData("a ? b", "PM0105 expected ':' after the '?' at 1:3, but the expression ended")]
+    [InlineData("1 => 2", "PM0105 expected the end of the expression, but found '=>'")]
+    [InlineData("a = 1", "PM0110 Proofmark has no assignment; did you mean '=='?")]
+    [InlineData("= 1", "PM0110 Proofmark has no assignment; did you mean '=='?")]
+    [InlineData("for x in xs", "PM0111 'for' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()")]
+    [InlineData("while", "PM0111 'while' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()")]
+    [InlineData("if", "PM0108 'if' is reserved and can't be a name; for a choice write c ? a : b")]
+    [InlineData("a if b", "PM0108 'if' is reserved and can't be a name; for a choice write c ? a : b")]
+    [InlineData("var", "PM0108 'var' is reserved and can't be a name")]
+    [InlineData("a & b", "PM0101 '&' isn't an operator; did you mean '&&'?")]
+    [InlineData("a | b", "PM0101 '|' isn't an operator; did you mean '||'?")]
+    [InlineData("# note", "PM0101 '#' can't start a comment; comments start with //")]
+    [InlineData("1 + @", "PM0101 '@' can't appear in an expression")]
+    [InlineData("a ── b", "PM0101 '─' can't appear in an expression")]
+    [InlineData("a.+", "PM0112 expected a field name after '.', but found '+'")]
+    [InlineData("a.1", "PM0105 expected the end of the expression, but found '.1'")]
+    [InlineData("f(x => y => x)", "PM0407 a lambda can only be an argument to a call")]
+    [InlineData("a.", "PM0112 expected a field name after '.', but the expression ended")]
+    [InlineData("a.?b", "PM0112 expected a field name after '.', but found '?'")]
+    [InlineData("a.true", "PM0112 expected a field name after '.', but found 'true'")]
+    [InlineData("Msg{a: 1}", "PM0113 Proofmark has no message construction; write a map, as in {\"name\": value}")]
+    [InlineData(".a", "PM0114 a name can't start with '.'; Proofmark has no namespaces")]
+    [InlineData("x => x", "PM0407 a lambda can only be an argument to a call")]
+    [InlineData("(a, b) => a", "PM0407 a lambda can only be an argument to a call")]
+    [InlineData("[x => x]", "PM0407 a lambda can only be an argument to a call")]
+    [InlineData("f((a, a) => a)", "PM0408 the lambda names 'a' twice; give each parameter its own name")]
+    [InlineData("xs.all(x)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0)")]
+    [InlineData("xs.exists(1, true)", "PM0401 exists() takes a variable name and a condition, as in xs.exists(x, x > 0)")]
+    [InlineData("xs.exists_one(x, a, b)", "PM0401 exists_one() takes a variable name and a condition, as in xs.exists_one(x, x > 0)")]
+    [InlineData("xs.map(x => x * 2)", "PM0401 map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform")]
+    [InlineData("xs.filter(x)", "PM0401 filter() takes a variable name and a condition, as in xs.filter(x, x > 0)")]
+    [InlineData("has(a)", "PM0402 has() takes a field selection, as in has(order.discount)")]
+    [InlineData("has(a.b, c)", "PM0402 has() takes a field selection, as in has(order.discount)")]
+    [InlineData("has(has(a.b))", "PM0402 has() takes a field selection, as in has(order.discount)")]
+    public void Refuses_with_exact_text(string expression, string diagnostic) => Scenario.Refused(expression, diagnostic);
+
+    [Fact]
+    public void A_rendered_diagnostic_shows_the_line_and_a_caret()
+        => Assert.Equal(
+            "error PM0103 at 1:4\n1 +\n   ^ expected a value after '+', but the expression ended",
+            Parser.Parse("1 +").Diagnostics[0].Render());
+
+    [Fact]
+    public void A_diagnostic_points_at_the_host_document()
+    {
+        var diagnostic = Parser.Parse(new Source("total >", 7, 11)).Diagnostics[0];
+        Assert.Equal(new Position(7, 18), diagnostic.Position);
+        Assert.Equal("7:18", diagnostic.Position.ToString());
+        Assert.Equal(new Span(7, 7), diagnostic.Span);
+        Assert.Equal("error PM0103 at 7:18\ntotal >\n       ^ expected a value after '>', but the expression ended", diagnostic.Render());
+    }
+
+    [Fact]
+    public void A_multi_line_expression_renders_only_the_faulty_line()
+    {
+        var diagnostic = Parser.Parse("[1,\n 2 3]").Diagnostics[0];
+        Assert.Equal(new Position(2, 4), diagnostic.Position);
+        Assert.Equal("error PM0105 at 2:4\n 2 3]\n   ^ expected ',' or ']', but found '3'", diagnostic.Render());
+    }
+
+    [Fact]
+    public void A_long_line_is_echoed_in_a_sixty_character_window()
+    {
+        var text = new string('a', 100) + " +";
+        var rendered = Parser.Parse(text).Diagnostics[0].Render().Split('\n');
+        Assert.Equal(60, rendered[1].Length);
+        Assert.Equal(new string(' ', 60) + "^ expected a value after '+', but the expression ended", rendered[2]);
+        Assert.Equal(new string('a', 58) + " +", rendered[1]);
+    }
+
+    [Fact]
+    public void Quoted_input_is_bounded_to_sixty_characters()
+        => Assert.Equal(
+            "PM0105 expected the end of the expression, but found '" + new string('b', 57) + "...'",
+            Parser.Parse("a " + new string('b', 100)).Diagnostics[0].ToString());
+
+    [Theory]
+    [InlineData(249, true)]
+    [InlineData(250, false)]
+    public void Nesting_is_bounded(int depth, bool parses)
+    {
+        var parens = Parser.Parse(new string('(', depth) + "1" + new string(')', depth));
+        Assert.Equal(parses, parens.Succeeded);
+        if (!parses)
+        {
+            Assert.Equal("PM0109 the expression nests more than 250 levels deep", parens.Diagnostics[0].ToString());
+        }
+    }
+
+    [Theory]
+    [InlineData("!")]
+    [InlineData("-")]
+    [InlineData("[")]
+    [InlineData("a[")]
+    [InlineData("f(x => ")]
+    public void Deep_prefixes_and_brackets_are_bounded(string unit)
+        => Assert.Equal("PM0109", Parser.Parse(string.Concat(Enumerable.Repeat(unit, 300)) + "1").Diagnostics[0].Code);
+
+    [Theory]
+    [InlineData(" + 1")]
+    [InlineData(".b")]
+    [InlineData("[0]")]
+    [InlineData(" && a")]
+    public void Long_chains_are_bounded(string link)
+        => Assert.Equal("PM0109", Parser.Parse("a" + string.Concat(Enumerable.Repeat(link, 300))).Diagnostics[0].Code);
+
+    [Fact]
+    public void A_null_source_parses_as_empty() => Assert.Equal("PM0103", Parser.Parse((Source)null!).Diagnostics[0].Code);
+
+    [Fact]
+    public void A_source_clamps_its_origin_to_one() => Assert.Equal(new Position(1, 1), new Source(null!, 0, -3).Locate(5));
+}
