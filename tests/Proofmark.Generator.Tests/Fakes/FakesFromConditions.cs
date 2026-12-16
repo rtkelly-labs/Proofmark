@@ -254,8 +254,8 @@ public sealed class FakesFromConditions
             "PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")",
             Assert.Throws<ClaimFailedException>(inventory.Verify).Message);
         Assert.Equal(
-            "PM0804 _inventory.Stock was called 40000 times, with " + string.Join(", ", Enumerable.Repeat("(\"mug\")", 10))
-            + " and 39990 more; the scenario says it was not called",
+            "PM0502 _inventory.Stock was called 40000 times, with " + string.Join(", ", Enumerable.Repeat("(\"mug\")", 10))
+            + " and 39990 more; the claim says it was not called",
             Assert.Throws<ClaimFailedException>(() => inventory.NotCalled("Stock")).Message);
     }
 
