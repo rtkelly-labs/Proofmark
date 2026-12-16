@@ -75,3 +75,16 @@ group Generator
 
 group Build
   git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+
+// Benchmarks (benchmarks/Proofmark.Benchmarks), run in benchmarks.yml, never in the PR gate. Their own group, so the
+// Main and Net10 groups the suites restore don't move; Roslyn stays the version the generator is built against.
+group Benchmarks
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: net11.0
+
+  nuget BenchmarkDotNet = 0.15.8
+  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
