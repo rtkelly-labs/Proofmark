@@ -1,6 +1,8 @@
 using CsCheck;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Generator.Emit;
 using Proofmark.Generator.Gherkin;
+using Proofmark.Generator.Model;
 using Proofmark.Scenarios.Gherkin;
 using Xunit;
 
@@ -47,7 +49,7 @@ public sealed class FeatureFiles
     [InlineData("@:odd", "Category=:odd")]
     [InlineData("@odd:", "Category=odd:")]
     public void A_tag_is_a_category_or_a_named_trait(string tag, string trait) =>
-        Assert.Equal(trait, GherkinTraits.FromTag(tag).ToString());
+        Assert.Equal(trait, Show(GherkinTraits.FromTag(tag)));
 
     [Fact]
     public void A_test_carries_every_level_s_tags_once_outermost_first()
@@ -60,22 +62,7 @@ public sealed class FeatureFiles
 
         Assert.Equal(
             ["Category=checkout", "owner=payments", "Category=smoke", "Category=slow", "Category=declined"],
-            traits.Select(t => t.ToString()));
-    }
-
-    [Fact]
-    public void Traits_are_equal_by_name_and_value()
-    {
-        var smoke = new GherkinTrait("Category", "smoke");
-
-        Assert.True(smoke == GherkinTraits.FromTag("@smoke"));
-        Assert.True(smoke != new GherkinTrait("Category", "slow"));
-        Assert.True(smoke != new GherkinTrait("Kind", "smoke"));
-        Assert.False(smoke.Equals((object)"Category=smoke"));
-        Assert.True(smoke.Equals((object)GherkinTraits.FromTag("smoke")));
-        Assert.Equal(smoke.GetHashCode(), GherkinTraits.FromTag("smoke").GetHashCode());
-        Assert.Equal("Category", smoke.Name);
-        Assert.Equal("smoke", smoke.Value);
+            traits.Select(Show));
     }
 
     [Fact]
@@ -176,8 +163,8 @@ public sealed class FeatureFiles
                     | Err(Declined) |
             """));
 
-        Assert.Equal(["Category=checkout", "owner=payments", "Category=smoke"], test.Traits.Select(t => t.ToString()));
-        Assert.Equal(["Category=declined"], Assert.Single(test.Rows).Traits.Select(t => t.ToString()));
+        Assert.Equal(["Category=checkout", "owner=payments", "Category=smoke"], test.Traits.Select(Show));
+        Assert.Equal(["Category=declined"], Assert.Single(test.Rows).Traits.Select(Show));
     }
 
     [Fact]
@@ -197,6 +184,42 @@ public sealed class FeatureFiles
         Assert.Equal(["Pay", "Pay_2", "ScenarioAtLine7"], tests.Select(t => t.MethodName));
     }
 
+    [Fact]
+    public void A_planned_outline_becomes_a_theory_case_whose_rows_point_at_their_examples()
+    {
+        var test = Assert.Single(Plan("""
+            @checkout
+            Feature: Checkout
+              Scenario Outline: Pay
+                When charge() ──▶ <answer>
+                @declined
+                Examples:
+                  | answer        |
+                  | Err(Declined) |
+            """));
+
+        var testCase = GherkinCases.Case(
+            test,
+            "Checkout.feature",
+            "Run();",
+            EquatableArray.Of(new TestParameter("global::System.String", "answer")),
+            row => EquatableArray.Of("\"" + row.Row.Cells[0].Value + "\""));
+
+        Assert.Equal(
+            new TestCase("Pay", "Checkout › Pay", EquatableArray.Of(new TestTrait("Category", "checkout")), "Run();", new SourceSpot("Checkout.feature", 3, 3))
+            {
+                Parameters = EquatableArray.Of(new TestParameter("global::System.String", "answer")),
+                Rows = EquatableArray.Of(
+                    new TestRow("Checkout › Pay [row 1: answer = Err(Declined)]", EquatableArray.Of("\"Err(Declined)\""), new SourceSpot("Checkout.feature", 8, 7))
+                    {
+                        Traits = EquatableArray.Of(new TestTrait("Category", "declined")),
+                    }),
+            },
+            testCase);
+    }
+
+    private static string Show(TestTrait trait) => trait.Name + "=" + trait.Value;
+
     private static IReadOnlyList<GherkinTest> Plan(string feature) =>
         GherkinPlan.Tests(GherkinParser.Parse(feature).Document!.Feature!);
 
@@ -206,7 +229,7 @@ public sealed class FeatureFiles
 
     [Fact]
     public void Unique_names_are_distinct_and_keep_each_first_name() =>
-        Gen.OneOfConst("Pay", "Pay_2", "Pay_3", "Refund", "Refund_2").List[0, 12].Sample(names =>
+        Gen.OneOf("Pay", "Pay_2", "Pay_3", "Refund", "Refund_2").List[0, 12].Sample(names =>
         {
             var unique = GherkinNames.Unique(names);
             return unique.Count == names.Count
