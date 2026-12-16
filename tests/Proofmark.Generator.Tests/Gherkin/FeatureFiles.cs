@@ -1,6 +1,7 @@
 using CsCheck;
 using Microsoft.CodeAnalysis.CSharp;
 using Proofmark.Generator.Gherkin;
+using Proofmark.Scenarios.Gherkin;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Gherkin;
@@ -76,6 +77,128 @@ public sealed class FeatureFiles
         Assert.Equal("Category", smoke.Name);
         Assert.Equal("smoke", smoke.Value);
     }
+
+    [Fact]
+    public void A_scenario_is_one_test_named_from_feature_to_scenario()
+    {
+        var test = Assert.Single(Plan("""
+            Feature: Checkout
+              Scenario: Pay with a declined card
+                When _orders.Place(cart, card) ──▶ Err(Declined)
+            """));
+
+        Assert.Equal(("PayWithADeclinedCard", "Checkout › Pay with a declined card", 2, false, 0), (test.MethodName, test.DisplayName, test.Location.Line, test.IsOutline, test.Rows.Count));
+        Assert.Equal(["_orders.Place(cart, card) ──▶ Err(Declined)"], test.Steps.Select(s => s.Text));
+    }
+
+    [Fact]
+    public void Background_steps_run_first_the_feature_s_then_the_rule_s()
+    {
+        var tests = Plan("""
+            Feature: Pets
+              Background:
+                Given createStore() ──▶ Created
+              Scenario: Outside a rule
+                When count() ──▶ 0
+              Rule: Adoption
+                Background:
+                  Given createPet(NewPet(name: "Rex")) ──▶ Created
+                Scenario: Adopt Rex
+                  When adopt("Rex") ──▶ Adopted
+              Rule: Plain
+                Scenario: No rule background
+                  When count() ──▶ 0
+            """);
+
+        Assert.Equal(
+            [
+                "Pets › Outside a rule: createStore() ──▶ Created | count() ──▶ 0",
+                "Pets › Adoption › Adopt Rex: createStore() ──▶ Created | createPet(NewPet(name: \"Rex\")) ──▶ Created | adopt(\"Rex\") ──▶ Adopted",
+                "Pets › Plain › No rule background: createStore() ──▶ Created | count() ──▶ 0",
+            ],
+            tests.Select(t => t.DisplayName + ": " + string.Join(" | ", t.Steps.Select(s => s.Text))));
+    }
+
+    [Fact]
+    public void An_outline_is_a_theory_with_a_row_per_examples_row()
+    {
+        var test = Assert.Single(Plan("""
+            Feature: Checkout
+              Scenario Outline: Pay
+                When _payments.Charge(card, amount) ──▶ <answer>
+                Examples: Declined
+                  | answer        |
+                  | Err(Declined) |
+                  | Err(Expired)  |
+                Examples:
+                  | answer |
+                  | Ok()   |
+            """));
+
+        Assert.True(test.IsOutline);
+        Assert.Equal(
+            [
+                "1 Checkout › Pay [row 1: answer = Err(Declined)] at 6:9",
+                "2 Checkout › Pay [row 2: answer = Err(Expired)] at 7:9",
+                "1 Checkout › Pay [row 1: answer = Ok()] at 10:9",
+            ],
+            test.Rows.Select(r => r.Number + " " + r.DisplayName + " at " + r.Row.Cells[0].Location.Line + ":" + r.Row.Cells[0].Location.Column));
+        Assert.All(test.Rows, r => Assert.Equal(["answer"], r.Columns));
+    }
+
+    [Fact]
+    public void An_outline_with_no_examples_rows_has_no_rows()
+    {
+        var test = Assert.Single(Plan("""
+            Feature: Checkout
+              Scenario Outline: Pay
+                When charge() ──▶ <answer>
+                Examples:
+            """));
+
+        Assert.Equal((true, 0), (test.IsOutline, test.Rows.Count));
+    }
+
+    [Fact]
+    public void Tags_become_traits_on_the_test_and_examples_tags_on_their_rows()
+    {
+        var test = Assert.Single(Plan("""
+            @checkout
+            Feature: Checkout
+              @owner:payments
+              Rule: Cards
+                @smoke @checkout
+                Scenario Outline: Pay
+                  When charge() ──▶ <answer>
+                  @declined @smoke
+                  Examples:
+                    | answer        |
+                    | Err(Declined) |
+            """));
+
+        Assert.Equal(["Category=checkout", "owner=payments", "Category=smoke"], test.Traits.Select(t => t.ToString()));
+        Assert.Equal(["Category=declined"], Assert.Single(test.Rows).Traits.Select(t => t.ToString()));
+    }
+
+    [Fact]
+    public void Scenarios_with_the_same_title_get_distinct_methods()
+    {
+        var tests = Plan("""
+            Feature: Checkout
+              Scenario: Pay
+                When pay() ──▶ Ok()
+              Rule: Again
+                Scenario: Pay
+                  When pay() ──▶ Ok()
+              Scenario:
+                When pay() ──▶ Ok()
+            """);
+
+        Assert.Equal(["Pay", "Pay_2", "ScenarioAtLine7"], tests.Select(t => t.MethodName));
+    }
+
+    private static IReadOnlyList<GherkinTest> Plan(string feature) =>
+        GherkinPlan.Tests(GherkinParser.Parse(feature).Document!.Feature!);
 
     [Fact]
     public void Any_title_names_a_valid_method() =>
