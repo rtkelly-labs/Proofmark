@@ -107,17 +107,28 @@ public sealed class RecordedCall
     public bool Matches(object?[] arguments) =>
         arguments is not null && arguments.Length == Arguments.Count && arguments.Zip(Arguments, Same).All(same => same);
 
-    private static bool Same(object? expected, object? actual) => (expected, actual) switch
+    private static bool Same(object? expected, object? actual)
     {
-        (null, _) or (_, null) => expected is null && actual is null,
-        (string, _) or (_, string) => expected.Equals(actual),
-        (IDictionary map, IDictionary other) => map.Count == other.Count
-            && map.Keys.Cast<object>().All(key => other.Contains(key) && Same(map[key], other[key])),
-        (ITuple tuple, ITuple other) => tuple.Length == other.Length
-            && Enumerable.Range(0, tuple.Length).All(index => Same(tuple[index], other[index])),
-        (IEnumerable items, IEnumerable other) => SameItems(items, other),
-        _ => expected.GetType() == actual.GetType() && expected.Equals(actual),
-    };
+        if (expected is null || actual is null)
+        {
+            return expected is null && actual is null;
+        }
+
+        if (expected is string || actual is string)
+        {
+            return expected.Equals(actual);
+        }
+
+        return expected switch
+        {
+            IDictionary map => actual is IDictionary other && map.Count == other.Count
+                && map.Keys.Cast<object>().All(key => other.Contains(key) && Same(map[key], other[key])),
+            ITuple tuple => actual is ITuple other && tuple.Length == other.Length
+                && Enumerable.Range(0, tuple.Length).All(index => Same(tuple[index], other[index])),
+            IEnumerable items => actual is IEnumerable other && SameItems(items, other),
+            _ => expected.GetType() == actual.GetType() && expected.Equals(actual),
+        };
+    }
 
     private static bool SameItems(IEnumerable expected, IEnumerable actual)
     {
