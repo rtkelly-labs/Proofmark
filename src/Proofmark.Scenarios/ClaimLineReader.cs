@@ -402,13 +402,13 @@ internal sealed class ClaimLineReader(
 
         return new ClaimDefinition(
             Located(name.Span.Start, name.Span.End),
-            Expression(assign.Span.End, close.Span.Start));
+            Read(Located(assign.Span.End, close.Span.Start), definition: true));
     }
 
     private ClaimText Expression(int from, int to) => Read(Located(from, to));
 
-    private ClaimText Read(ClaimText located) =>
-        ExpressionReader.Read(located, diagnostics, _parsed.Substring(located.Span.Start - offset, located.Text.Length));
+    private ClaimText Read(ClaimText located, bool definition = false) =>
+        ExpressionReader.Read(located, diagnostics, _parsed.Substring(located.Span.Start - offset, located.Text.Length), definition);
 
     /// <summary>
     /// The text from <paramref name="from"/> up to <paramref name="to"/>, trimmed, with its span and position. Every
