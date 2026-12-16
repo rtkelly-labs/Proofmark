@@ -1,5 +1,7 @@
 namespace Proofmark.Scenarios.Gherkin;
 
+// Every list in this tree compares by value: two documents parsed from the same text are equal.
+
 /// <summary>A parsed <c>.feature</c> text: at most one feature, plus every comment in the file.</summary>
 /// <remarks><c>"Feature: Pay\n  Scenario: ok\n    Given x" ──▶ a document whose feature has one scenario</c>.</remarks>
 /// <param name="Feature">The feature, or <see langword="null"/> when the text holds only comments and blank lines.</param>
@@ -126,6 +128,7 @@ public enum StepKeywordType
 /// <param name="Keyword">The keyword with its trailing space: <c>"Given "</c>, <c>"* "</c>.</param>
 /// <param name="KeywordType">What the keyword says about the step.</param>
 /// <param name="Text">The text after the keyword, trimmed: Proofmark reads it as an expression.</param>
+/// <param name="TextLocation">Where <see cref="Text"/> starts, past the gap after the keyword.</param>
 /// <param name="DataTable">The table under the step, if any.</param>
 /// <param name="DocString">The doc string under the step, if any.</param>
 public sealed record Step(
@@ -133,6 +136,7 @@ public sealed record Step(
     string Keyword,
     StepKeywordType KeywordType,
     string Text,
+    SourceLocation TextLocation,
     DataTable? DataTable,
     DocString? DocString);
 
