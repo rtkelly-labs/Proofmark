@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Generator.Wiring;
+
+namespace Proofmark.Generator.Fakes;
+
+/// <summary>How a faked method gives back its answer.</summary>
+internal enum FakeReturn
+{
+    /// <summary>A value: <c>int Stock(string item)</c>.</summary>
+    Value,
+
+    /// <summary>Nothing: <c>void Log(string entry)</c>.</summary>
+    Void,
+
+    /// <summary>A finished task: <c>Task Send(Mail mail)</c>.</summary>
+    Task,
+
+    /// <summary>A task of a value: <c>Task&lt;int&gt; StockAsync(string item)</c>.</summary>
+    TaskOf,
+
+    /// <summary>A finished value task: <c>ValueTask Send(Mail mail)</c>.</summary>
+    ValueTask,
+
+    /// <summary>A value task of a value: <c>ValueTask&lt;int&gt; StockAsync(string item)</c>.</summary>
+    ValueTaskOf,
+}
+
+/// <summary>A parameter of a faked method, as generated code writes it.</summary>
+internal sealed record FakeParameter(string Name, string Type);
+
+/// <summary>
+/// A method a fake implements: <c>int IInventory.Stock(string item)</c>, keyed by its documentation id so a bound
+/// condition can name it.
+/// </summary>
+/// <param name="Key">The method's documentation id: <c>M:Shop.IInventory.Stock(System.String)</c>.</param>
+/// <param name="Interface">The interface that declares it, as code: <c>global::Shop.IInventory</c>.</param>
+/// <param name="Name">The method's name: <c>Stock</c>.</param>
+/// <param name="ReturnType">Its return type, as code: <c>int</c>.</param>
+/// <param name="Return">How it gives back an answer.</param>
+/// <param name="AnswerType">The type of a condition's value: <c>int</c> for both <c>int</c> and <c>Task&lt;int&gt;</c>.</param>
+/// <param name="Parameters">Its parameters, in order.</param>
+internal sealed record FakeMember(
+    string Key,
+    string Interface,
+    string Name,
+    string ReturnType,
+    FakeReturn Return,
+    string AnswerType,
+    EquatableArray<FakeParameter> Parameters);
+
+/// <summary>
+/// The shape of an interface a fake implements: every abstract method, its own and inherited, and a diagnostic for
+/// each member a fake can't implement.
+/// </summary>
+/// <remarks>
+/// <code>
+/// interface IInventory { int Stock(string item); }   ──▶ Stock(string) returning int
+/// interface IClock { DateTime Now { get; } }        ──▶ PM0814 a fake can't implement IClock.Now: it is a property; …
+/// </code>
+/// </remarks>
+internal sealed record FakeShape(
+    string Service,
+    string ServiceDisplay,
+    EquatableArray<FakeMember> Members,
+    EquatableArray<WiringDiagnostic> Diagnostics)
+{
+    public static FakeShape Read(INamedTypeSymbol service, string name, CancellationToken cancellationToken)
+    {
+        var members = new List<FakeMember>();
+        var diagnostics = new List<WiringDiagnostic>();
+        foreach (var member in new[] { service }.Concat(service.AllInterfaces).SelectMany(type => type.GetMembers()))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!member.IsAbstract || member is IMethodSymbol { MethodKind: not MethodKind.Ordinary })
+            {
+                continue;
+            }
+
+            var reason = Refusal(member);
+            if (reason is not null)
+            {
+                diagnostics.Add(new(
+                    WiringDiagnostics.CantFakeMember,
+                    $"a fake for {name} can't implement {WiringText.Display(member.ContainingType)}.{member.Name}: {reason}; "
+                    + $"wire {WiringText.Display(service)} instead",
+                    SourceSpot.Of(member)));
+                continue;
+            }
+
+            members.Add(Read((IMethodSymbol)member));
+        }
+
+        return new FakeShape(WiringText.Code(service), WiringText.Display(service), EquatableArray.From(members), EquatableArray.From(diagnostics));
+    }
+
+    private static string? Refusal(ISymbol member) => member switch
+    {
+        IPropertySymbol { IsIndexer: true } => "it is an indexer",
+        IPropertySymbol => "it is a property",
+        IEventSymbol => "it is an event",
+        { IsStatic: true } => "it is static",
+        IMethodSymbol { IsGenericMethod: true } => "it is generic",
+        IMethodSymbol method when method.Parameters.FirstOrDefault(parameter => parameter.RefKind != RefKind.None) is { } byReference
+            => $"it takes '{byReference.Name}' by reference",
+        IMethodSymbol { ReturnsByRef: true } or IMethodSymbol { ReturnsByRefReadonly: true } => "it returns by reference",
+        _ => null,
+    };
+
+    private static FakeMember Read(IMethodSymbol method)
+    {
+        var returns = method.ReturnType;
+        var (kind, answer) = returns switch
+        {
+            { SpecialType: SpecialType.System_Void } => (FakeReturn.Void, "void"),
+            INamedTypeSymbol { IsGenericType: true } generic when Is(generic, "Task") => (FakeReturn.TaskOf, Code(generic.TypeArguments[0])),
+            INamedTypeSymbol { IsGenericType: true } generic when Is(generic, "ValueTask") => (FakeReturn.ValueTaskOf, Code(generic.TypeArguments[0])),
+            INamedTypeSymbol task when Is(task, "Task") => (FakeReturn.Task, "void"),
+            INamedTypeSymbol task when Is(task, "ValueTask") => (FakeReturn.ValueTask, "void"),
+            _ => (FakeReturn.Value, Code(returns)),
+        };
+
+        return new FakeMember(
+            method.GetDocumentationCommentId()!,
+            Code(method.ContainingType),
+            method.Name,
+            Code(returns),
+            kind,
+            answer,
+            EquatableArray.From(method.Parameters.Select(parameter => new FakeParameter(Identifier(parameter.Name), Code(parameter.Type)))));
+    }
+
+    private static bool Is(INamedTypeSymbol type, string name) =>
+        type.Name == name && type.ContainingNamespace.ToDisplayString() == "System.Threading.Tasks";
+
+    private static string Code(ITypeSymbol type) => WiringText.Code(type);
+
+    private static string Identifier(string name) =>
+        SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None ? name : "@" + name;
+}
