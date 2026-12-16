@@ -1,10 +1,14 @@
-19 cases, 15 seams, 15 codes
+25 cases, 19 seams, 20 codes
 seams:
   doc › claims › claim ✗
   doc › claims › expression ✗
+  doc › claims › round trip ✓
   doc › claims › round trip ✗
   doc › gherkin › expression ✗
   doc › gherkin › gherkin ✗
+  doc › gherkin › round trip ✓
+  doc › gherkin › scenario ✗
+  feature › gherkin › gherkin ✗
   feature › gherkin › round trip ✓
   feature › gherkin › scenario ✗
   host › claims › claim ✗
@@ -15,4 +19,4 @@ seams:
   host › gherkin › round trip ✓
   host › gherkin › scenario ✗
   host ✗
-codes: PM0101 PM0102 PM0103 PM0104 PM0511 PM0601 PM0602 PM0603 PM0610 PM0611 PM0612 PM0620 PM0622 PM0901 YH02
+codes: PM0101 PM0102 PM0103 PM0104 PM0107 PM0110 PM0511 PM0601 PM0602 PM0603 PM0604 PM0610 PM0611 PM0612 PM0613 PM0620 PM0622 PM0626 PM0901 YH02
