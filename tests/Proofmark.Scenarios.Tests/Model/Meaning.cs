@@ -12,11 +12,14 @@ internal static class Meaning
         new[]
         {
             claim.Given.Count == 0 ? null : "given " + string.Join(" & ", claim.Given.Select(Given)),
-            "when " + (claim.When.Inputs.Count == 0 ? "" : string.Join(", ", claim.When.Inputs.Select(Text)) + " ── ") +
+            "when " + (claim.When.Inputs.Count == 0 ? "" : string.Join(", ", claim.When.Inputs.Select(Input)) + " ── ") +
             Text(claim.When.Operation),
             "then " + string.Join(" & ", claim.Then.Select(Outcome)),
             claim.Notes.Count == 0 ? null : "notes " + string.Join(" & ", claim.Notes.Select(Note)),
         }.Where(part => part is not null));
+
+    private static string Input(ClaimInput input) =>
+        (input.Name is null ? "" : input.Name.Text + ": ") + Text(input.Value);
 
     private static string Given(IClaimGiven given) => given switch
     {

@@ -11,12 +11,12 @@ public sealed class ClaimErrors
         "a ── f(a) ── g() ──▶ 1",
         "PM0620",
         "3:15",
-        "PM0620 a claim has one call under test, but this one has 2 '──' before '──▶'; chain the calls in one operation, or move setup into a given")]
+        "PM0620 a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given")]
     [InlineData(
         "a ── ──▶ 1",
         "PM0621",
         "3:10",
-        "PM0621 the claim has no operation before '──▶'; write inputs ── operation ──▶ expected")]
+        "PM0621 the claim has no operation; write inputs ── operation ──▶ expected")]
     [InlineData(
         "f() ──▶    ",
         "PM0622",
@@ -42,6 +42,11 @@ public sealed class ClaimErrors
         "PM0510",
         "3:21",
         "PM0510 notes are prose or (x not called); move 'log(1) runs' to the outcome")]
+    [InlineData(
+        "f() ──▶ 1    (await log(\"x\"))",
+        "PM0511",
+        "3:19",
+        "PM0511 Proofmark has no async: tasks are awaited for you; write log(\"x\")")]
     [InlineData(
         "await f(1) ──▶ 1",
         "PM0511",

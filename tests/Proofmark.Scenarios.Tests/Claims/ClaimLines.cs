@@ -18,6 +18,8 @@ public sealed class ClaimLines
     [InlineData("[a, b], {'k': c} ── f() ──▶ 1", "when [a, b], {\"k\": c} ── f()  then 1")]
     [InlineData("[]                  ── Reduce() ──▶ throws ArgumentException", "when [] ── Reduce()  then throws ArgumentException")]
     [InlineData("Some(1) ── Switch(f, g) ──▶ f(1) runs    (g not called)", "when Some(1) ── Switch(f, g)  then f(1) runs  notes g not called")]
+    [InlineData("seed: 10, [5, 2, 3] ── Fold((a, b) => a + b) ──▶ 20", "when seed: 10, [5, 2, 3] ── Fold((a, b) => a + b)  then 20")]
+    [InlineData("seed:, x ── f() ──▶ 1", "when ?seed:, x ── f()  then 1")]
     [InlineData("f(\"a ── b ──▶ c\") ──▶ 1", "when f(\"a ── b ──▶ c\")  then 1")]
     [InlineData("f(x ── y) ──▶ 1", "when ?f(x ── y)  then 1")]
     public void A_claim_splits_on_its_top_level_arrows(string line, string shape) => Assert.Equal(shape, ShapeOf(line));
@@ -29,6 +31,7 @@ public sealed class ClaimLines
     [InlineData("a ── f(a) ──▶ Ok(1)    every failure kept", "when a ── f(a)  then Ok(1)  notes 'every failure kept'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (no step called)", "when a ── f(a)  then Ok(1)  notes '(no step called)'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (bindFunc not called)    (g not called)", "when a ── f(a)  then Ok(1)  notes bindFunc not called & g not called")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    (second step not called)", "when a ── f(a)  then Ok(1)  notes '(second step not called)'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    x    (open", "when a ── f(a)  then Ok(1)  notes 'x' & '(open'")]
     [InlineData("a ── f(a) ──▶ Ok (1, 2)   x", "when a ── f(a)  then ?Ok (1, 2)   x")]
     [InlineData("a ── f(a) ──▶ g(1,    2)", "when a ── f(a)  then g(1, 2)")]
@@ -42,7 +45,7 @@ public sealed class ClaimLines
 
         Assert.Equal(
             ["7:9 cart 0-4", "7:17 Place(cart) 8-19", "7:33 Ok 24-26", "7:45 f() == 1 36-44"],
-            new[] { claim.When.Inputs[0], claim.When.Operation, claim.Then[0].Text, claim.Given[0].Text }
+            new[] { claim.When.Inputs[0].Value, claim.When.Operation, claim.Then[0].Text, claim.Given[0].Text }
                 .Select(text => $"{text.Position} {text.Text} {text.Span.Start}-{text.Span.End}"));
         Assert.Equal("7:9", claim.Location.ToString());
     }
@@ -99,7 +102,7 @@ public sealed class ClaimLines
             ["given declined=pay() == Err(Declined)  when a ── f(a)  then Err(402)", "given other  when b ── f(b)  then Ok"],
             result.Claims.Select(Meaning.Of));
         Assert.Equal(["10:6", "12:1", "13:1", "14:1"], result.Lines.Select(line => line.Location.ToString()));
-        Assert.Equal(new Span(71, 72), result.Claims[0].When.Inputs[0].Span);
+        Assert.Equal(new Span(71, 72), result.Claims[0].When.Inputs[0].Value.Span);
     }
 
     [Fact]
