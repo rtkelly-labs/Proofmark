@@ -217,13 +217,13 @@ Proofmark.Scenarios.Gherkin.GherkinDocument.Feature.init -> void
 Proofmark.Scenarios.Gherkin.GherkinDocument.GherkinDocument(Proofmark.Scenarios.Gherkin.Feature? Feature, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Gherkin.Comment!>! Comments) -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult
 Proofmark.Scenarios.Gherkin.GherkinParseResult.<Clone>$() -> Proofmark.Scenarios.Gherkin.GherkinParseResult!
-Proofmark.Scenarios.Gherkin.GherkinParseResult.Deconstruct(out Proofmark.Scenarios.Gherkin.GherkinDocument? Document, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Scenarios.Gherkin.GherkinParseResult.Deconstruct(out Proofmark.Scenarios.Gherkin.GherkinDocument! Document, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Diagnostics.init -> void
-Proofmark.Scenarios.Gherkin.GherkinParseResult.Document.get -> Proofmark.Scenarios.Gherkin.GherkinDocument?
+Proofmark.Scenarios.Gherkin.GherkinParseResult.Document.get -> Proofmark.Scenarios.Gherkin.GherkinDocument!
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Document.init -> void
 Proofmark.Scenarios.Gherkin.GherkinParseResult.Equals(Proofmark.Scenarios.Gherkin.GherkinParseResult? other) -> bool
-Proofmark.Scenarios.Gherkin.GherkinParseResult.GherkinParseResult(Proofmark.Scenarios.Gherkin.GherkinDocument? Document, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Scenarios.Gherkin.GherkinParseResult.GherkinParseResult(Proofmark.Scenarios.Gherkin.GherkinDocument! Document, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.Gherkin.GherkinParser
 Proofmark.Scenarios.Gherkin.IFeatureChild
 Proofmark.Scenarios.Gherkin.IFeatureChild.Location.get -> Proofmark.Expressions.Position
@@ -363,13 +363,13 @@ Proofmark.Scenarios.ScenarioParseResult
 Proofmark.Scenarios.ScenarioParseResult.<Clone>$() -> Proofmark.Scenarios.ScenarioParseResult!
 Proofmark.Scenarios.ScenarioParseResult.Claims.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>!
 Proofmark.Scenarios.ScenarioParseResult.Claims.init -> void
-Proofmark.Scenarios.ScenarioParseResult.Deconstruct(out Proofmark.Scenarios.Gherkin.GherkinDocument? Document, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Scenarios.ScenarioParseResult.Deconstruct(out Proofmark.Scenarios.Gherkin.GherkinDocument! Document, out System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ScenarioParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
 Proofmark.Scenarios.ScenarioParseResult.Diagnostics.init -> void
-Proofmark.Scenarios.ScenarioParseResult.Document.get -> Proofmark.Scenarios.Gherkin.GherkinDocument?
+Proofmark.Scenarios.ScenarioParseResult.Document.get -> Proofmark.Scenarios.Gherkin.GherkinDocument!
 Proofmark.Scenarios.ScenarioParseResult.Document.init -> void
 Proofmark.Scenarios.ScenarioParseResult.Equals(Proofmark.Scenarios.ScenarioParseResult? other) -> bool
-Proofmark.Scenarios.ScenarioParseResult.ScenarioParseResult(Proofmark.Scenarios.Gherkin.GherkinDocument? Document, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Scenarios.ScenarioParseResult.ScenarioParseResult(Proofmark.Scenarios.Gherkin.GherkinDocument! Document, System.Collections.Generic.IReadOnlyList<Proofmark.Scenarios.Claim!>! Claims, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Scenarios.ScenarioParser
 Proofmark.Scenarios.ThenRuns
 Proofmark.Scenarios.ThenRuns.<Clone>$() -> Proofmark.Scenarios.ThenRuns!

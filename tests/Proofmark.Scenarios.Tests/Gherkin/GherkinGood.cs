@@ -40,9 +40,10 @@ public sealed class GherkinGood
     [MemberData(nameof(Unsupported))]
     public void Left_out_files_are_refused(string file)
     {
-        var result = GherkinParser.Parse(CucumberData.Read("good", file));
+        var text = CucumberData.Read("good", file);
+        var result = GherkinParser.Parse(text);
 
-        Assert.Null(result.Document);
+        Assert.Empty(ScenarioParser.Parse(text).Claims);
         Assert.StartsWith("PM0614 ", result.Diagnostics[0].ToString(), StringComparison.Ordinal);
     }
 

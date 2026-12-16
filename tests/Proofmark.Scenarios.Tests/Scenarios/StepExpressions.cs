@@ -86,18 +86,26 @@ public sealed class StepExpressions
 
     [Theory]
     [InlineData("When f(<a>)\n    Then a) => 1", "PM0105")]
-    [InlineData("When f(<a>)\n    Then 1 => a", "PM0631")]
+    [InlineData("When f(<a>)\n    Then 1 => a", "PM0105, PM0631")]
     [InlineData("When f(<a>)\n    Then g(a:", "PM0105")]
-    [InlineData("When f(<a>)\n    Then y.size(a)", "PM0631")]
-    [InlineData("When f(<a>)\n    Then y.map + a", "PM0631")]
-    [InlineData("When f(<a>)\n    Then y.map(1, a)", "PM0631")]
-    [InlineData("When f(<a>)\n    Then y.map(a)", "PM0631")]
-    [InlineData("When f(<a>)\n    Then y.[a]", "PM0631")]
     public void Odd_lambdas_in_an_outline_are_read_without_guessing(string steps, string code)
     {
         var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | a |\n      | 1 |\n");
 
-        Assert.Equal(code, result.Diagnostics[0].Code);
+        Assert.Equal(code, string.Join(", ", result.Diagnostics.Select(d => d.Code)));
+    }
+
+    [Theory]
+    [InlineData("y.size(a)")]
+    [InlineData("y.map + a")]
+    [InlineData("y.map(1, a)")]
+    [InlineData("y.map(a)")]
+    [InlineData("y.[a]")]
+    public void Only_a_macro_variable_binds_a_name(string then)
+    {
+        var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then {then}\n    Examples:\n      | a |\n      | 1 |\n");
+
+        Assert.Contains("PM0631 'a' names an Examples column; write <a> for the column, or rename the column", result.Diagnostics.Select(d => d.ToString()));
     }
 
     [Fact]

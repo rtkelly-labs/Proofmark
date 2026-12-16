@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Gherkin;
 using Proofmark.Scenarios.Tests.Model;
 using Xunit;
 
@@ -136,11 +137,11 @@ public sealed class ClaimRecord
     }
 
     [Fact]
-    public void Gherkin_errors_come_back_without_claims()
+    public void Gherkin_errors_keep_the_document()
     {
         var result = ScenarioParser.Parse("Feature: f\n  Scenario: s\n    When f()\n  | a |\n  | b | c |\n");
 
-        Assert.Equal((null, "PM0612"), ((object?)result.Document, result.Diagnostics[0].Code));
+        Assert.Equal(("s", "PM0612"), (Assert.IsType<Scenario>(Assert.Single(result.Document.Feature!.Children)).Name, Assert.Single(result.Diagnostics).Code));
         Assert.Empty(result.Claims);
     }
 

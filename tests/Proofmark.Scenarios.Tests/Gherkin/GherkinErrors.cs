@@ -108,7 +108,7 @@ public sealed class GherkinErrors
     {
         var result = GherkinParser.Parse(text);
 
-        Assert.Null(result.Document);
+        Assert.NotNull(result.Document);
         var error = result.Diagnostics[0];
         Assert.Equal((code, at, message), (error.Code, error.Position.ToString(), error.ToString()));
     }
