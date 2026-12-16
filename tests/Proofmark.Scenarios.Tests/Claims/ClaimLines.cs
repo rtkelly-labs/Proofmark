@@ -22,6 +22,9 @@ public sealed class ClaimLines
     [InlineData("seed:, x ── f() ──▶ 1", "when ?seed:, x ── f()  then 1")]
     [InlineData("f(\"a ── b ──▶ c\") ──▶ 1", "when f(\"a ── b ──▶ c\")  then 1")]
     [InlineData("f(x ── y) ──▶ 1", "when ?f(x ── y)  then 1")]
+    [InlineData("NewPet(name: \"Rex\") ──▶ Created", "when NewPet(name: \"Rex\")  then Created")]
+    [InlineData("seed: 1, xs ── Fold(f, start: 0) ──▶ 1", "when seed: 1, xs ── Fold(f, start: 0)  then 1")]
+    [InlineData("xs ── Map(() => Ok) ──▶ [Ok]", "when xs ── Map(() => Ok)  then [Ok]")]
     public void A_claim_splits_on_its_top_level_arrows(string line, string shape) => Assert.Equal(shape, ShapeOf(line));
 
     [Theory]
@@ -57,6 +60,10 @@ public sealed class ClaimLines
     [Theory]
     [InlineData("(f = g(1) + 1)", "f", "g(1) + 1")]
     [InlineData("  ( declined  =  pay() == Err(Declined) )", "declined", "pay() == Err(Declined)")]
+    [InlineData("(f = x => x + 1)", "f", "x => x + 1")]
+    [InlineData("(pair = (a, b) => [a, b])", "pair", "(a, b) => [a, b]")]
+    [InlineData("(ok = () => Ok)", "ok", "() => Ok")]
+    [InlineData("(pet = NewPet(name: \"Rex\"))", "pet", "NewPet(name: \"Rex\")")]
     public void A_definition_names_an_expression(string line, string name, string value)
     {
         var definition = Assert.IsType<ClaimDefinition>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);

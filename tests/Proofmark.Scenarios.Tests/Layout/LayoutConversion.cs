@@ -196,7 +196,9 @@ internal static class ClaimLines
             Gen.Select(inner, Pick("g", "Map"), inner, static (r, f, a) => $"{r}.{f}({a})"),
             inner.Array[0, 3].Select(static items => $"[{string.Join(", ", items)}]"),
             Gen.Select(inner, Pick("==", "+", "<", "&&"), inner, static (l, op, r) => $"({l} {op} {r})"),
-            inner.Select(static body => $"Map(x => {body})")));
+            inner.Select(static body => $"Map(x => {body})"),
+            inner.Select(static body => $"Map(() => {body})"),
+            Gen.Select(Pick("NewPet", "f"), inner, static (f, a) => $"{f}(name: {a})")));
 
     private static readonly Gen<string> Input = Gen.Frequency(
         (4, Expression),
