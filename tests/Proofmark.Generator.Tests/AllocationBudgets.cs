@@ -53,7 +53,7 @@ public sealed class AllocationBudgets
         const int Budget = 4_600;
         var compilation = Driver.Compile(Shop);
         var node = Method(compilation, "Pay");
-        var site = DocReader.Bind(node, compilation.GetSemanticModel(node.SyntaxTree), Token);
+        var site = DocReader.Bind(node, compilation.GetSemanticModel(node.SyntaxTree), Token)!;
         Assert.Equal(2, DocReader.Read(site, Token)!.Blocks[0].Lines.Count);
 
         var token = Token;
