@@ -6,14 +6,14 @@ Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose
 
 ## Repository Conventions & Workflow Policy
 
-1. **Squash Merge Only**: All pull requests must be merged into `main` using **Squash and Merge** exclusively.
-2. **Delete Branch on Merge**: Feature branches must be automatically deleted immediately upon merge into `main`.
-3. **Linear History**: Maintain a strictly linear history. Rebase feature branches onto `main` before merging.
+1. **Squash Merge Only**: Pull requests are squash-merged into `main`.
+2. **Delete Branch on Merge**: Feature branches are deleted on merge.
+3. **Linear History**: Keep history linear; rebase onto `main` before merging.
 4. **Direct Push Protection**: Direct pushes to `main` are blocked; PR mechanism required (force push allowed).
 5. **Local Temp & Worktree Directory**: All temporary files, databases, and worktrees go in `/temp/` (gitignored).
-6. **Gitignored Local TODO File**: A root `TODO.md` file MUST exist for local task tracking and be gitignored.
-7. **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
-8. **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
+6. **Gitignored Local TODO File**: A gitignored root `TODO.md` tracks local tasks.
+7. **Auto-Merge Enabled**: PRs may enable squash auto-merge once required checks pass.
+8. **Pinned Action SHAs**: Workflows pin actions by 40-character commit SHA, never mutable tags.
 9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover
    (AOT smoke, pack, packed tests, release); add targets there instead of standalone scripts.
 
@@ -93,8 +93,7 @@ Coverage is 100% line and branch on `[Proofmark.Cel]*`: `CoverageFloor` and `Cov
 
 ## Working rules
 
-- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), on a branch rebased
-  onto `main`; history stays linear and pull requests are squash-merged.
+- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 - Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
 - The parser is hand-written: add no parser dependency. Conformance data in
