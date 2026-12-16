@@ -12,12 +12,18 @@ namespace Proofmark.Benchmarks;
 /// <summary>
 /// Runs the suites with the estate's shape: in-process, one launch, 3 warm-ups and 10 iterations, allocations measured,
 /// JSON and GitHub Markdown exported. <c>--smoke</c> runs each benchmark once (BenchmarkDotNet's Dry job), as the pull
-/// request check does; every other argument goes to BenchmarkDotNet (<c>--filter *Generator*</c>).
+/// request check does; <c>--memory claims|empty</c> reports retained memory instead (<see cref="MemoryReport"/>); every
+/// other argument goes to BenchmarkDotNet (<c>--filter *Generator*</c>).
 /// </summary>
 internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args is ["--memory", var mode])
+        {
+            return MemoryReport.Run(mode);
+        }
+
         var smoke = args.Contains("--smoke", StringComparer.Ordinal);
         var job = (smoke ? Job.Dry : Job.Default.WithLaunchCount(1).WithWarmupCount(3).WithIterationCount(10))
             .WithToolchain(InProcessEmitToolchain.Instance);
