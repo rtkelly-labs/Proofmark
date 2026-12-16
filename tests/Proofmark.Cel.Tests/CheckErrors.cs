@@ -297,6 +297,7 @@ public sealed class CheckErrors
         var bad = new ComprehensionExpr("x", new ListExpr([]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), result, result, new CallExpr(null, "sum", []));
         Assert.Equal("PM0205 the loop condition must be a bool, but it is an int", Checker.Check(bad, new Source(""), Shape.Empty).Diagnostics[0].ToString());
         Assert.Equal("PM0201 '@r' isn't declared; nothing is declared here", Checker.Check(new ListExpr([loop, result]), new Source(""), Shape.Empty).Diagnostics[0].ToString());
+        Assert.Equal("PM0201 'x' isn't declared; nothing is declared here", Checker.Check(new ListExpr([loop, new IdentifierExpr("x")]), new Source(""), Shape.Empty).Diagnostics[0].ToString());
         var running = new ComprehensionExpr("x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), loop.Step, result, loop.Macro);
         Assert.Equal("1", Evaluation.Evaluator.Evaluate(running, new Dictionary<string, Value>()).ToString());
     }
@@ -304,6 +305,7 @@ public sealed class CheckErrors
     [Fact]
     public void A_variable_has_the_type_it_was_declared_with()
     {
+        Assert.Equal("list(string)", Checker.Check(Parser.Parse("[1].map(x, x > 0, 'a')"), Shape.Empty).Type.ToString());
         Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("n"), Shape.Empty.WithVariable("n", ExprType.Int)).Type);
         Assert.Equal(ExprType.Dyn, Checker.Check(Parser.Parse("n"), Shape.Empty.WithVariable("n", null!)).Type);
     }
