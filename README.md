@@ -32,8 +32,8 @@ about software behaviour: a small expression language plus an engine.
 
 ## Status
 
-Repository establishment only: this repository currently contains the library skeleton, tests,
-NativeAOT smoke check, build and CI. There is no engine code yet. Build settings, analyzers and CI
+Core expressions: the lexer, parser, printer, checker and runtime value operations for the
+expression subset, tested against a vendored conformance subset. Build settings, analyzers and CI
 come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
 
 ## Build

@@ -6,7 +6,7 @@ using Xunit;
 namespace Proofmark.Cel.Tests;
 
 /// <summary>Print then parse gives the same tree (a CsCheck law), with only the parentheses precedence needs.</summary>
-public sealed class PrintParse
+public sealed class Printing
 {
     private static readonly string[] Names = ["a", "b", "xs", "order", "@result"];
     private static readonly string[] Binary =
