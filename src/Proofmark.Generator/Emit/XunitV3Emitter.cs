@@ -83,11 +83,17 @@ internal sealed class XunitV3Emitter : ITestEmitter
         {
             _ = text.Append(LineDirective(row.Spot))
                 .Append("            yield return new global::Xunit.TheoryDataRow(").Append(string.Join(", ", row.Arguments))
-                .Append(") { TestDisplayName = ").Append(Literal(row.DisplayName)).Append(" };\n");
+                .Append(") { TestDisplayName = ").Append(Literal(row.DisplayName)).Append(Traits(row)).Append(" }");
+            _ = text.Append(";\n");
         }
 
         _ = text.Append("#line default\n").Append("        }\n");
     }
+
+    // xUnit v3 rows carry traits as a name → values map: Traits = { { "Category", new() { "slow" } } }.
+    private static string Traits(TestRow row) => row.Traits.Count == 0 ? ""
+        : ", Traits = { " + string.Join(", ", row.Traits.GroupBy(t => t.Name).Select(g =>
+            "{ " + Literal(g.Key) + ", new() { " + string.Join(", ", g.Select(t => Literal(t.Value))) + " } }")) + " }";
 
     private static string LineDirective(SourceSpot spot) =>
         string.Format(CultureInfo.InvariantCulture, "#line {0} {1}\n", spot.Line, Literal(spot.Path));
