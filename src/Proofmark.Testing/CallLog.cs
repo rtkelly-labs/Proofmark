@@ -1,3 +1,6 @@
+using System.Collections;
+using System.Runtime.CompilerServices;
+
 namespace Proofmark.Testing;
 
 /// <summary>
@@ -69,13 +72,32 @@ public sealed class RecordedCall
     public string ArgumentText => "(" + string.Join(", ", Arguments.Select(Notation.Describe)) + ")";
 
     /// <summary>
-    /// Whether this call's arguments are <paramref name="arguments"/>, compared in claim notation written in full (the
-    /// bounds that keep messages short never make two different values match).
+    /// Whether this call's arguments are <paramref name="arguments"/>: each the same type and an equal value, compared
+    /// item by item inside sequences, tuples and maps. Claim notation is only for messages: <c>1</c>, <c>1L</c> and
+    /// <c>1m</c> all read <c>1</c> and are three different arguments.
     /// </summary>
     /// <param name="arguments">The arguments the claim names.</param>
     public bool Matches(object?[] arguments) =>
-        arguments is not null && arguments.Length == Arguments.Count
-        && arguments.Select(Notation.Full).SequenceEqual(Arguments.Select(Notation.Full), StringComparer.Ordinal);
+        arguments is not null && arguments.Length == Arguments.Count && arguments.Zip(Arguments, Same).All(same => same);
+
+    private static bool Same(object? expected, object? actual) => (expected, actual) switch
+    {
+        (null, _) or (_, null) => expected is null && actual is null,
+        (string, _) or (_, string) => expected.Equals(actual),
+        (IDictionary map, IDictionary other) => map.Count == other.Count
+            && map.Keys.Cast<object>().All(key => other.Contains(key) && Same(map[key], other[key])),
+        (ITuple tuple, ITuple other) => tuple.Length == other.Length
+            && Enumerable.Range(0, tuple.Length).All(index => Same(tuple[index], other[index])),
+        (IEnumerable items, IEnumerable other) => SameItems(items, other),
+        _ => expected.GetType() == actual.GetType() && expected.Equals(actual),
+    };
+
+    private static bool SameItems(IEnumerable expected, IEnumerable actual)
+    {
+        var left = expected.Cast<object?>().ToList();
+        var right = actual.Cast<object?>().ToList();
+        return left.Count == right.Count && left.Zip(right, Same).All(same => same);
+    }
 
     /// <inheritdoc/>
     public override string ToString() => Name + ArgumentText;
