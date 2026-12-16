@@ -120,7 +120,7 @@ public sealed class ServiceScenarios
             ("_payments", "Charge", "\"ok\"", ["\"card\"", "120m"])));
 
         Assert.Equal(
-            "PM0804 _payments.Charge was called once, with (\"card\", 120); the scenario says it was not called",
+            "PM0502 _payments.Charge was called once, with (\"card\", 120); the claim says it was not called",
             failure.Message);
     }
 
