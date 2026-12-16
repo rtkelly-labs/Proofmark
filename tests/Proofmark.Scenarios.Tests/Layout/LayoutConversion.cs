@@ -114,6 +114,7 @@ public sealed class LayoutConversion
     [InlineData("(log(1) runs)")]
     [InlineData("(await it)")]
     [InlineData("a    b")]
+    [InlineData("it's    split")]
     public void Prose_that_would_read_back_as_something_else_is_not_printed_as_one_line(string prose)
     {
         var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n").Claims);
@@ -146,6 +147,18 @@ public sealed class LayoutConversion
         Assert.False(ClaimPrinter.TryPrintScenario(claim, out var scenario));
         Assert.False(ClaimPrinter.TryPrintFeature("f", [claim], out var feature));
         Assert.Equal((string.Empty, string.Empty), (scenario, feature));
+    }
+
+    [Fact]
+    public void A_feature_holds_one_scenario_per_claim()
+    {
+        Claim[] claims = [Assert.IsType<Claim>(Parsed("f() ──▶ 1")), Assert.IsType<Claim>(Parsed("x ── g(x) ──▶ 2    in order"))];
+
+        Assert.True(ClaimPrinter.TryPrintFeature("Pair", claims, out var feature));
+
+        Assert.Equal(
+            "Feature: Pair\n\n  Scenario: f()\n    When f()\n    Then 1\n\n  Scenario: g(x)\n    in order\n    When x ── g(x)\n    Then 2\n",
+            feature);
     }
 
     [Fact]
