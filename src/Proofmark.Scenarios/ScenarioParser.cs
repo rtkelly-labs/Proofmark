@@ -449,10 +449,10 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
                 }
             }
 
-            var bound = Bound(tokens);
+            var scopes = new Scopes(tokens);
             for (var i = 0; i < tokens.Count; i++)
             {
-                if (tokens[i].Kind == TokenKind.Identifier && !placeholders.Contains(i) && !bound.Contains(tokens[i].Text) &&
+                if (tokens[i].Kind == TokenKind.Identifier && !placeholders.Contains(i) && !scopes.Binds(i) &&
                     (i == 0 || tokens[i - 1].Kind != TokenKind.Dot) && tokens[i + 1].Kind != TokenKind.Colon &&
                     Examples.Exists(block => block.Columns.Contains(tokens[i].Text)))
                 {
@@ -465,38 +465,6 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
             }
 
             return new string(chars);
-        }
-
-        /// <summary>The names lambdas in the step bind: <c>x</c> in <c>x => …</c>, <c>a</c> and <c>b</c> in <c>(a, b) => …</c>.</summary>
-        private static HashSet<string> Bound(IReadOnlyList<Token> tokens)
-        {
-            HashSet<string> bound = new(StringComparer.Ordinal);
-            for (var i = 1; i < tokens.Count; i++)
-            {
-                if (tokens[i].Kind != TokenKind.Arrow)
-                {
-                    continue;
-                }
-
-                var j = i - 1;
-                if (tokens[j].Kind == TokenKind.CloseParen)
-                {
-                    while (j > 0 && tokens[j].Kind != TokenKind.OpenParen)
-                    {
-                        j--;
-                        if (tokens[j].Kind == TokenKind.Identifier)
-                        {
-                            bound.Add(tokens[j].Text);
-                        }
-                    }
-                }
-                else if (tokens[j].Kind == TokenKind.Identifier)
-                {
-                    bound.Add(tokens[j].Text);
-                }
-            }
-
-            return bound;
         }
 
         private void Check(Step step, Token open, string name, int end, ScenarioBuilder builder)
@@ -520,5 +488,98 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
                 : columns.Count <= MostNamesShown
                     ? string.Join(", ", columns)
                     : $"{string.Join(", ", columns.Take(MostNamesShown))} and {columns.Count - MostNamesShown} more";
+    }
+
+    /// <summary>
+    /// The names a step binds, each over the tokens where it is in scope: a lambda's parameters over its body
+    /// (<c>x</c> in <c>x => x + 1</c>, up to the comma or bracket that ends the argument), and a macro's variable over
+    /// the rest of its call (<c>x</c> in <c>xs.map(x, x * 2)</c>, but not in <c>xs</c>).
+    /// </summary>
+    private sealed class Scopes
+    {
+        private static readonly string[] Macros = ["all", "exists", "exists_one", "map", "filter"];
+
+        private readonly IReadOnlyList<Token> _tokens;
+
+        private readonly HashSet<int> _binders = [];
+
+        private readonly List<(string Name, int From, int To)> _scopes = [];
+
+        public Scopes(IReadOnlyList<Token> tokens)
+        {
+            _tokens = tokens;
+            for (var i = 1; i < tokens.Count; i++)
+            {
+                if (tokens[i].Kind == TokenKind.Arrow)
+                {
+                    Lambda(i);
+                }
+                else if (tokens[i - 1].Kind == TokenKind.Dot && tokens[i].Kind == TokenKind.Identifier &&
+                         Array.IndexOf(Macros, tokens[i].Text) >= 0 && tokens[i + 1].Kind == TokenKind.OpenParen &&
+                         tokens[i + 2].Kind == TokenKind.Identifier && tokens[i + 3].Kind == TokenKind.Comma)
+                {
+                    Bind(i + 2, i + 4, End(i + 4, atComma: false));
+                }
+            }
+        }
+
+        /// <summary>Whether the identifier at <paramref name="index"/> is a bound name, or names one.</summary>
+        public bool Binds(int index)
+        {
+            var name = _tokens[index].Text;
+            return _binders.Contains(index) ||
+                   _scopes.Exists(scope => scope.From <= index && index < scope.To && string.Equals(scope.Name, name, StringComparison.Ordinal));
+        }
+
+        /// <summary><c>x => …</c> or <c>(a, b) => …</c>, with the arrow at <paramref name="arrow"/>.</summary>
+        private void Lambda(int arrow)
+        {
+            var end = End(arrow + 1, atComma: true);
+            var j = arrow - 1;
+            if (_tokens[j].Kind == TokenKind.CloseParen)
+            {
+                while (j > 0 && _tokens[j].Kind != TokenKind.OpenParen)
+                {
+                    j--;
+                    if (_tokens[j].Kind == TokenKind.Identifier)
+                    {
+                        Bind(j, arrow + 1, end);
+                    }
+                }
+            }
+            else if (_tokens[j].Kind == TokenKind.Identifier)
+            {
+                Bind(j, arrow + 1, end);
+            }
+        }
+
+        private void Bind(int binder, int from, int to)
+        {
+            _binders.Add(binder);
+            _scopes.Add((_tokens[binder].Text, from, to));
+        }
+
+        /// <summary>
+        /// The token that ends a scope starting at <paramref name="from"/>: the bracket closing around it, a comma
+        /// outside brackets when <paramref name="atComma"/>, or the end.
+        /// </summary>
+        private int End(int from, bool atComma)
+        {
+            var depth = 0;
+            var i = from;
+            for (; _tokens[i].Kind != TokenKind.End; i++)
+            {
+                var kind = _tokens[i].Kind;
+                var closes = kind is TokenKind.CloseParen or TokenKind.CloseBracket or TokenKind.CloseBrace;
+                if (depth == 0 && (closes || (atComma && kind == TokenKind.Comma)))
+                {
+                    break;
+                }
+
+                depth = ClaimLineReader.Nest(depth, kind);
+            }
+
+            return i;
+        }
     }
 }
