@@ -1,0 +1,4 @@
+#nullable enable
+Proofmark.Generator.ClaimGenerator
+Proofmark.Generator.ClaimGenerator.ClaimGenerator() -> void
+Proofmark.Generator.ClaimGenerator.Initialize(Microsoft.CodeAnalysis.IncrementalGeneratorInitializationContext context) -> void

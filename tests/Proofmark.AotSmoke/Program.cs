@@ -1,5 +1,6 @@
 using Proofmark.Evaluation;
 using Proofmark.Expressions;
+using Proofmark.Testing;
 using Proofmark.Values;
 
 // Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL and the spec surface), check, the composed
@@ -67,6 +68,19 @@ Expect(
     Proofmark.Scenarios.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
     back == "cart ── Place(cart) ──▶ Ok(1)    given f() == 1",
     "layout conversion");
+
+// Proofmark.Testing: a stand-in records a call, and a (f not called) note fails with its whole message.
+var log = new CallLog();
+_ = log.Record("f", 1, "a", new List<int> { 2, 3 }, (4, "b"));
+try
+{
+    Verdict.NotCalled(log, "f");
+    failures.Add("not called: Verdict.NotCalled passed for a stand-in that was called");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0502 f was called once, with (1, \"a\", [2, 3], (4, \"b\")); the claim says it was not called", "not called");
+}
 
 foreach (var failure in failures)
 {
