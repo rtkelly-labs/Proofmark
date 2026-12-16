@@ -21,12 +21,12 @@ Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose
 
 One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never mix:
 
-1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written port of a CEL subset, frozen to
-   CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
-2. **Spec surface** — `Proofmark.Scenarios.SpecParser`, for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`)
-   and Gherkin steps: strict CEL plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition
-   lambdas). New forms follow Purpose's admission policy and are counted in `GrammarInventory`.
-   Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
+1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
+   dependency, and CEL must never appear in names here.
+2. **Opt-in Extensions** — lambdas (`x => x + 1`, `() => Ok`), named arguments, tags as calls
+   (`Ok(1)`, `None`), arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
+3. **Claims** — `input ── Call(args) ──▶ expected`, for example
+   `Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`, with stand-in functions that record calls.
 
 The `Checker` composes the pure-CEL `TypeRules`, `OperatorRules` and `MacroRules` with an `IShape`; the Roslyn binder
 will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a value or an error value.
@@ -44,7 +44,7 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
-- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`).
+- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz).
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
