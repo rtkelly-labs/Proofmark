@@ -177,3 +177,7 @@ dotnet_diagnostic.CA2249.severity = none
 # crashes the build that runs it.
 [src/Proofmark.Hosting/HostCatalog.cs]
 dotnet_diagnostic.CA1031.severity = none
+
+# Benchmarks: BenchmarkDotNet runs only public classes, so the application's types stay public.
+[benchmarks/**/*.cs]
+dotnet_diagnostic.CA1515.severity = none

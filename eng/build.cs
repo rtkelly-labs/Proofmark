@@ -218,6 +218,19 @@ Task("Cultures")
         }
     });
 
+// Benchmarks (benchmarks.yml): the BenchmarkDotNet suites, in-process. --smoke=true runs each benchmark once.
+//   dotnet run eng/build.cs -- --target=Benchmarks --smoke=true --filter=*Generator*
+Task("Benchmarks")
+    .Does(() =>
+    {
+        RunDotNet("tool restore");
+        RunDotNet("paket restore");
+        var smoke = Argument("smoke", false) ? " --smoke" : "";
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "benchmarks"));
+        RunDotNet($"run --project benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj --configuration {configuration} -- "
+            + $"--filter \"{Argument("filter", "*")}\" --artifacts \"{output}\"{smoke}");
+    });
+
 // Parity: rewrites the raw Resultful snapshot from a local Resultful clone (read with git show, never changed). Then
 // run the generator suites with PROOFMARK_UPDATE_PARITY=1 to re-pin the rewritten lines.
 //   dotnet run eng/build.cs -- --target=ParitySnapshot --resultful=<path to the Resultful repo>
