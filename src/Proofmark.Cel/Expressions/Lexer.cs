@@ -204,7 +204,7 @@ public static class Lexer
                 return token;
             }
 
-            return token with { Literal = Value.Of(number) };
+            return new Token(token.Kind, token.Span, token.Text, Value.Of(number));
         }
 
         /// <summary>An int or uint literal whose digits run from <paramref name="digits"/> to the cursor.</summary>

@@ -49,4 +49,12 @@ public sealed class GrammarInventory
         ];
         Assert.Equal(Enum.GetValues<ExprKind>(), nodes.Select(n => n.Kind));
     }
+
+    [Fact]
+    public void What_only_the_core_builds_has_no_public_constructor_and_what_a_host_builds_does()
+    {
+        static int Public(Type type) => type.GetConstructors().Count(static c => c.GetParameters().Length > 0);
+        Assert.All([typeof(Token), typeof(LexResult), typeof(ParseResult), typeof(CheckResult)], static t => Assert.Equal(0, Public(t)));
+        Assert.All([typeof(Source), typeof(Position), typeof(Span), typeof(MapEntry), typeof(FunctionOverload), typeof(Diagnostic)], static t => Assert.NotEqual(0, Public(t)));
+    }
 }
