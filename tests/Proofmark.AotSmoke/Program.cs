@@ -44,7 +44,7 @@ Console.Out.WriteLine(rendered);
 
 // Proofmark.Scenarios: a Gherkin text parses to its tree, and a bad one gives its exact error.
 var good = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given f(1) == 2\n");
-Expect(good.Document?.Feature?.Children.Count == 1, "gherkin");
+Expect(good.Document.Feature?.Children.Count == 1, "gherkin");
 var bad = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("not gherkin");
 Expect(
     bad.Diagnostics.Count == 1 && bad.Diagnostics[0].ToString() == "PM0610 'not gherkin' can't come here; expected the end of the " +
