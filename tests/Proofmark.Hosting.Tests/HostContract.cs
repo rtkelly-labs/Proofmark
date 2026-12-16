@@ -97,6 +97,8 @@ public sealed class HostContract
     {
         { "throws while reading", Reading("yaml-claims", static _ => throw new InvalidOperationException("boom")) },
         { "returns no reading", Reading("yaml-claims", static _ => null) },
+        { "builds a reading without fragments", Reading("yaml-claims", static _ => new HostReading(null!, [])) },
+        { "builds a reading without diagnostics", Reading("yaml-claims", static _ => new HostReading([], null!)) },
         { "throws choosing documents", new StubHost("yaml-claims", static _ => throw new FormatException("boom")) },
     };
 

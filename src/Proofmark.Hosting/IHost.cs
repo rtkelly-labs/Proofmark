@@ -34,16 +34,26 @@ public interface IHost
 }
 
 /// <summary>What a host found in one document: its fragments, and diagnostics for what it couldn't read.</summary>
-/// <param name="fragments">The fragments, in document order.</param>
-/// <param name="diagnostics">The diagnostics, in document order.</param>
-public sealed class HostReading(IReadOnlyList<HostedFragment> fragments, IReadOnlyList<HostDiagnostic> diagnostics)
+public sealed class HostReading
 {
+    /// <summary>A reading of fragments and diagnostics.</summary>
+    /// <param name="fragments">The fragments, in document order.</param>
+    /// <param name="diagnostics">The diagnostics, in document order.</param>
+    /// <exception cref="ArgumentNullException">A list is null: a host bug, which the catalogue reports as PM0903.</exception>
+    public HostReading(IReadOnlyList<HostedFragment> fragments, IReadOnlyList<HostDiagnostic> diagnostics)
+    {
+        ArgumentNullException.ThrowIfNull(fragments);
+        ArgumentNullException.ThrowIfNull(diagnostics);
+        Fragments = fragments;
+        Diagnostics = diagnostics;
+    }
+
     /// <summary>A reading that found nothing and reported nothing.</summary>
     public static HostReading Empty { get; } = new([], []);
 
     /// <summary>The fragments, in document order.</summary>
-    public IReadOnlyList<HostedFragment> Fragments { get; } = fragments;
+    public IReadOnlyList<HostedFragment> Fragments { get; }
 
     /// <summary>The diagnostics, in document order.</summary>
-    public IReadOnlyList<HostDiagnostic> Diagnostics { get; } = diagnostics;
+    public IReadOnlyList<HostDiagnostic> Diagnostics { get; }
 }
