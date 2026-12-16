@@ -32,8 +32,9 @@ public static class Lexer
         private readonly string _text = source.Text;
         private int _at;
 
-        // A token is about two characters on average, so this mostly avoids regrowing the list.
-        public List<Token> Tokens { get; } = new((source.Text.Length / 2) + 2);
+        // A token is about two characters on average, so this mostly avoids regrowing the list; capped, so a long
+        // string or comment, which is one token or none, doesn't reserve a slot per two characters.
+        public List<Token> Tokens { get; } = new(Math.Min((source.Text.Length / 2) + 2, 64));
 
         public List<Diagnostic> Diagnostics { get; } = [];
 
