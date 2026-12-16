@@ -31,6 +31,7 @@ public sealed class ClaimLines
     [InlineData("a ── f(a) ──▶ Ok(1)    every failure kept", "when a ── f(a)  then Ok(1)  notes 'every failure kept'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (no step called)", "when a ── f(a)  then Ok(1)  notes '(no step called)'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (bindFunc not called)    (g not called)", "when a ── f(a)  then Ok(1)  notes bindFunc not called & g not called")]
+    [InlineData("a ── f(a) ──▶ Ok(1)    (\"log\" not called)", "when a ── f(a)  then Ok(1)  notes \"log\" not called")]
     [InlineData("a ── f(a) ──▶ Ok(1)    (second step not called)", "when a ── f(a)  then Ok(1)  notes '(second step not called)'")]
     [InlineData("a ── f(a) ──▶ Ok(1)    x    (open", "when a ── f(a)  then Ok(1)  notes 'x' & '(open'")]
     [InlineData("a ── f(a) ──▶ Ok (1, 2)   x", "when a ── f(a)  then ?Ok (1, 2)   x")]

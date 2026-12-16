@@ -1,0 +1,148 @@
+using Xunit;
+
+namespace Proofmark.Scenarios.Tests.Scenarios;
+
+/// <summary>Scenarios Proofmark refuses, each with its whole message and the place in the file it points at.</summary>
+public sealed class ScenarioErrors
+{
+    [Theory]
+    [InlineData(
+        "When f()\nWhen g()\nThen 1",
+        "4:5",
+        "PM0601 a scenario has one call under test; move setup calls into Given")]
+    [InlineData(
+        "When f()\nAnd g()\nThen 1",
+        "4:5",
+        "PM0601 a scenario has one call under test; move setup calls into Given")]
+    [InlineData(
+        "Given the card is declined\nWhen f()\nThen 1",
+        "3:11",
+        "PM0602 'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)")]
+    [InlineData(
+        "Given a() == 1",
+        "2:3",
+        "PM0604 the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)")]
+    [InlineData(
+        "When f()",
+        "2:3",
+        "PM0605 the scenario has no Then; say what the call gives, e.g. Then Ok(1)")]
+    [InlineData(
+        "When f()\nGiven a() == 1\nThen 1",
+        "4:5",
+        "PM0606 a Given can't come after the When; a scenario reads Given, When, Then")]
+    [InlineData(
+        "When f()\nThen 1\nWhen g()",
+        "5:5",
+        "PM0601 a scenario has one call under test; move setup calls into Given")]
+    [InlineData(
+        "Then 1\nWhen f()",
+        "4:5",
+        "PM0606 a When can't come after the Then; a scenario reads Given, When, Then")]
+    [InlineData(
+        "And a() == 1\nWhen f()\nThen 1",
+        "3:5",
+        "PM0607 'And' continues the step before it, but there is none; start with Given, When or Then")]
+    [InlineData(
+        "* f()\nThen 1",
+        "3:5",
+        "PM0607 '*' continues the step before it, but there is none; start with Given, When or Then")]
+    [InlineData(
+        "When f()\n  | a |\nThen 1",
+        "4:7",
+        "PM0609 a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples")]
+    [InlineData(
+        "When f()\nThen 1\n  \"\"\"\n  x\n  \"\"\"",
+        "5:7",
+        "PM0609 a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples")]
+    [InlineData(
+        "When f()\nThen ",
+        "4:5",
+        "PM0627 the step is empty; write an expression after 'Then'")]
+    [InlineData(
+        "When f() ──▶ 1\nThen 1",
+        "3:14",
+        "PM0626 a When has no outcome; move '──▶' and what follows into a Then step")]
+    [InlineData(
+        "When a ── b ── f()\nThen 1",
+        "3:17",
+        "PM0620 a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given")]
+    [InlineData(
+        "When a ──\nThen 1",
+        "3:12",
+        "PM0621 the claim has no operation; write inputs ── operation ──▶ expected")]
+    [InlineData(
+        "Given f() ──▶\nWhen f()\nThen 1",
+        "3:15",
+        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
+    [InlineData(
+        "When await f(1)\nThen 1",
+        "3:10",
+        "PM0511 Proofmark has no async: tasks are awaited for you; write f(1)")]
+    public void A_refused_scenario_says_why_and_where(string steps, string at, string message)
+    {
+        var text = "Feature: f\n  Scenario: s\n    " + steps.Replace("\n", "\n    ", StringComparison.Ordinal) + "\n";
+
+        var result = ScenarioParser.Parse(text);
+
+        var error = Assert.Single(result.Diagnostics);
+        Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+        Assert.Empty(result.Claims);
+    }
+
+    [Theory]
+    [InlineData(
+        "Background:\n    When f()\n  Scenario: s\n    When f()\n    Then 1",
+        "3:5",
+        "PM0608 a Background holds Given steps only; move 'When f()' into a scenario")]
+    [InlineData(
+        "Background:\n    Given a() ──▶\n  Scenario: s\n    When f()\n    Then 1",
+        "3:15",
+        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
+    [InlineData(
+        "Background:\n    Given a() == 1\n    And f()\n    Then 1\n  Scenario: s\n    When f()\n    Then 1",
+        "5:5",
+        "PM0608 a Background holds Given steps only; move 'Then 1' into a scenario")]
+    [InlineData(
+        "Scenario Outline: s\n    When Answer(<step>)\n    Then <result>\n    Examples:\n      | answer | result |\n      | 1      | 2      |",
+        "3:17",
+        "PM0603 '<step>' has no Examples column; the columns are: answer, result")]
+    [InlineData(
+        "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:",
+        "3:12",
+        "PM0603 '<a>' has no Examples column; the columns are: none")]
+    [InlineData(
+        "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a | the result |\n      | 1 | 2 |",
+        "6:13",
+        "PM0630 'the result' is not a name; an Examples column is a name, e.g. answer")]
+    [InlineData(
+        "Scenario Outline: s\n    When f(<a>, a)\n    Then x.a\n    Examples:\n      | a |\n      | 1 |",
+        "3:17",
+        "PM0631 'a' names an Examples column; write <a> for the column, or rename the column")]
+    public void A_refused_feature_says_why_and_where(string body, string at, string message)
+    {
+        var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n");
+
+        var error = Assert.Single(result.Diagnostics);
+        Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+    }
+
+    [Fact]
+    public void A_long_column_list_shows_ten_names_then_a_count()
+    {
+        var columns = string.Join(" | ", Enumerable.Range(1, 12).Select(i => $"c{i}"));
+        var cells = string.Join(" | ", Enumerable.Range(1, 12).Select(i => $"{i}"));
+        var text = $"Feature: f\n  Scenario Outline: s\n    When f(<x>)\n    Then 1\n    Examples:\n      | {columns} |\n      | {cells} |\n";
+
+        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+
+        Assert.Equal("PM0603 '<x>' has no Examples column; the columns are: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10 and 2 more", error.ToString());
+    }
+
+    [Fact]
+    public void A_refused_scenario_leaves_the_others()
+    {
+        var result = ScenarioParser.Parse("Feature: f\n  Scenario: a\n    When f()\n  Scenario: b\n    When f()\n    Then 1\n");
+
+        Assert.Equal(("PM0605", "b"), (Assert.Single(result.Diagnostics).Code, Assert.Single(result.Claims).Origin.Scenario));
+    }
+}
