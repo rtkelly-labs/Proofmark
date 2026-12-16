@@ -33,7 +33,7 @@ internal static class TypeErrors
     }
 
     public static Diagnostic Binary(Source source, CallExpr call, string symbol, ExprType left, ExprType right)
-        => new(BinaryMismatch, Wording.Binary(symbol, left.Describe(), right.Describe(), left.Conversion(), right.Conversion()), source, OperatorSpan(source, call, symbol));
+        => new(BinaryMismatch, Wording.Binary(symbol, left.Describe(), right.Describe(), left.Conversion(), right.Conversion()), source, OperatorSpan(call));
 
     public static Diagnostic Negate(Source source, CallExpr call, ExprType operand)
         => new(BadNegation, $"'-' can't negate {operand.Describe()}", source, call.Span);
@@ -74,14 +74,14 @@ internal static class TypeErrors
         var numeric = left.Conversion() is "int" or "uint" or "double" && right.Conversion() is "int" or "uint" or "double";
         if (!numeric)
         {
-            return new(NeverEqual, $"'{symbol}' compares {left.Describe()} with {right.Describe()}, which are never equal", source, OperatorSpan(source, call, symbol));
+            return new(NeverEqual, $"'{symbol}' compares {left.Describe()} with {right.Describe()}, which are never equal", source, OperatorSpan(call));
         }
 
         var rewritten = Rewrite(call, right) ?? Rewrite(call, left);
         var hint = rewritten is null
             ? $"convert one with {left.Conversion()}() or {right.Conversion()}()"
             : $"write {Quoting.Bounded(rewritten.Value.Text)}, or convert with {rewritten.Value.Conversion}()";
-        return new(MixedNumbers, $"'{symbol}' compares {left.Describe()} with {right.Describe()}; {hint}", source, OperatorSpan(source, call, symbol));
+        return new(MixedNumbers, $"'{symbol}' compares {left.Describe()} with {right.Describe()}; {hint}", source, OperatorSpan(call));
     }
 
     public static Diagnostic Branches(Source source, CallExpr call, ExprType whenTrue, ExprType whenFalse)
@@ -133,14 +133,6 @@ internal static class TypeErrors
         _ => null,
     };
 
-    /// <summary>Where an operator's symbol is, between its operands; the whole call when it can't be found.</summary>
-    private static Span OperatorSpan(Source source, CallExpr call, string symbol)
-    {
-        var gapStart = call.Arguments[0].Span.End;
-        var gapEnd = call.Arguments[1].Span.Start;
-        var at = gapEnd > gapStart && gapEnd <= source.Text.Length
-            ? source.Text.IndexOf(symbol, gapStart, gapEnd - gapStart, StringComparison.Ordinal)
-            : -1;
-        return at < 0 ? call.Span : new Span(at, at + symbol.Length);
-    }
+    /// <summary>Where an operator's symbol is, as the parser recorded it; the whole call for a tree built in code.</summary>
+    private static Span OperatorSpan(CallExpr call) => call.OperatorSpan.Length > 0 ? call.OperatorSpan : call.Span;
 }
