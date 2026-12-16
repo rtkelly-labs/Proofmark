@@ -100,18 +100,21 @@ public static partial class ValueOperations
             return null;
         }
 
-        if (number >= 1.9e19)
+        // Every int and uint lies in [-2^63, 2^64); outside it the double decides alone.
+        if (number >= 18446744073709551616.0)
         {
             return -1;
         }
 
-        if (number <= -1.9e19)
+        if (number < -9223372036854775808.0)
         {
             return 1;
         }
 
+        // Inside it a truncated double is a whole number that a long or a ulong holds exactly; (decimal)double would
+        // round to 15 significant digits on older runtimes.
         var truncated = Math.Truncate(number);
-        var order = whole.CompareTo((decimal)truncated);
+        var order = whole.CompareTo(truncated >= 0 ? (decimal)(ulong)truncated : (long)truncated);
         return order != 0 ? order : -(number - truncated).CompareTo(0.0);
     }
 
