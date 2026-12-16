@@ -24,6 +24,9 @@ internal static class DocText
     private static readonly (string Entity, char Value)[] Entities =
         [("&lt;", '<'), ("&gt;", '>'), ("&amp;", '&'), ("&quot;", '"'), ("&apos;", '\'')];
 
+    // A content line's margin: a doc line's slashes, or a block comment's opening, closing or star.
+    private static readonly string[] Prefixes = ["///", "/**", "*/", "*"];
+
     /// <summary>
     /// The comment's content lines: each line's text after <c>///</c> (or a <c>/** … */</c> margin), with its offset in
     /// <paramref name="comment"/>.
@@ -39,26 +42,31 @@ internal static class DocText
         {
             var end = comment.IndexOf('\n', start);
             end = end < 0 ? comment.Length : end;
-            var line = comment.Substring(start, end - start).TrimEnd('\r');
-            var at = 0;
-            while (at < line.Length && line[at] is ' ' or '\t')
+            var lineEnd = end;
+            while (lineEnd > start && comment[lineEnd - 1] == '\r')
+            {
+                lineEnd--;
+            }
+
+            var at = start;
+            while (at < lineEnd && comment[at] is ' ' or '\t')
             {
                 at++;
             }
 
-            at += Prefix(line, at);
-            lines.Add((line.Substring(at), start + at));
+            at += Prefix(comment, at, lineEnd);
+            lines.Add((comment.Substring(at, lineEnd - at), at));
             start = end + 1;
         }
 
         return lines;
     }
 
-    private static int Prefix(string line, int at)
+    private static int Prefix(string comment, int at, int lineEnd)
     {
-        foreach (var prefix in new[] { "///", "/**", "*/", "*" })
+        foreach (var prefix in Prefixes)
         {
-            if (string.CompareOrdinal(line, at, prefix, 0, prefix.Length) == 0)
+            if (lineEnd - at >= prefix.Length && string.CompareOrdinal(comment, at, prefix, 0, prefix.Length) == 0)
             {
                 return prefix.Length;
             }
