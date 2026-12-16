@@ -7,7 +7,7 @@ most 60 characters of it) and a caret. A message that names another position (PM
 missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
 Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
-generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM09xx hosts.
+generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wiring and fakes, PM09xx hosts.
 
 ## Syntax (PM01xx)
 
@@ -90,6 +90,15 @@ Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands
 | PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
 | PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
 
+## Claims run as tests (PM0501–PM0502)
+
+The verdicts a generated test reports when its claim does not hold (Proofmark.Testing).
+
+| Code | Example | Message |
+|---|---|---|
+| PM0501 | `Some(2) ── Map(x => x + 1) ──▶ Some(4)` gives `Some(3)` | `Some(2) ── Map(x => x + 1) ──▶ Some(4) does not hold: it gave Some(3)` |
+| PM0502 | `(f not called)`, but `f(1)` ran | `f was called once, with (1); the claim says it was not called` |
+
 ## Claim text (PM0510–PM0511)
 
 The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. Examples are one-line claims.
@@ -136,10 +145,32 @@ starts a new line.
 
 | Code | Example | Message |
 |---|---|---|
-| PM0701 | `Given createPet(NewPet(name: "Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet(name: "Rex")) ──▶ Created gave Conflict` |
+| PM0701 | `Given createPet(NewPet("Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet("Rex")) ──▶ Created gave Conflict` |
 | PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
 | PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
 | PM0704 | a Scenario Outline whose `Examples:` has a header row only | `the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario` |
+
+## Wiring and fakes (PM08xx)
+
+PM0801 is a verdict a generated fake reports at run time (Proofmark.Testing); the rest are generator errors at the
+wiring class, method or Given. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
+collaborator nobody names is faked, and a fake's "not called" is PM0502.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0801 | `_inventory.Stock("mug")` runs, but only `Stock("tea")` is given | `_inventory.Stock("mug") has no Given; the conditions cover Stock("tea")` |
+| PM0805 | `[ProofmarkWiring] class OrdersWiring` | `OrdersWiring must be partial, so Proofmark can add to it` |
+| PM0806 | a static wiring class | `a scenario can't make OrdersWiring: it is static; a wiring class needs a constructor without parameters` |
+| PM0807 | a private wiring method | `OrdersWiring.Payments can't wire IPayments: a test can't reach it; make it internal or public` |
+| PM0808 | `Orders()` and `StubOrders()` both return `IOrders` | `OrdersWiring.Orders and OrdersWiring.StubOrders both wire IOrders; keep one` |
+| PM0809 | `Orders(TimeSpan timeout)` | `OrdersWiring.Orders takes 'timeout' as a TimeSpan; a wiring method takes interfaces, each wired or faked` |
+| PM0810 | `Orders(IPayments p)` and `Payments(IOrders o)` | `OrdersWiring wires in a circle: Orders needs IPayments and Payments needs IOrders; fake one of them by removing its wiring method` |
+| PM0811 | `store` is an `IPayments` in one method, an `IInventory` in another | `_store means IPayments in Orders and IInventory in Payments; rename one` |
+| PM0812 | a Given on `_payments`, which `Payments()` wires | `_payments is wired by OrdersWiring.Payments, so a Given can't fake it; remove the Given, or the wiring method so it is faked` |
+| PM0813 | `_shipping` in a scenario, not in the wiring | `_shipping is not in OrdersWiring; its names are _orders, _payments and _audit` |
+| PM0814 | a fake for an interface with a property | `a fake for _clock can't implement IClock.Now: it is a property; wire IClock instead` |
+| PM0815 | `Given _payments.Ping() == 1` for a void `Ping` | `_payments.Ping() returns nothing, so a Given can't give it a value` |
+| PM0816 | `Stock("tea") == 0` and `Stock("tea") == 5` | `_inventory.Stock("tea") is given twice, as 0 and 5; keep one` |
 
 ## Hosts (PM09xx)
 
