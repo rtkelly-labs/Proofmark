@@ -36,13 +36,13 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
         IReadOnlyCollection<string> conditioned,
         SourceSpot? spot)
     {
-        var byService = wiring.Methods.ToDictionary(method => method.Service, StringComparer.Ordinal);
+        var byService = FirstOfEach(wiring.Methods, method => method.Service);
         var unwired = wiring.Methods
             .SelectMany(method => method.Parameters)
             .Where(parameter => !byService.ContainsKey(parameter.Service))
             .GroupBy(parameter => parameter.Name, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        var byName = wiring.Methods.ToDictionary(method => method.Name, StringComparer.Ordinal);
+        var byName = FirstOfEach(wiring.Methods, method => method.Name);
 
         var scenario = SourceRange.At(spot);
         var diagnostics = new List<WiringDiagnostic>();
@@ -118,6 +118,10 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
             }
         }
     }
+
+    /// <summary>The first method for each key; analysis leaves no repeats, but a plan never throws on one.</summary>
+    private static Dictionary<string, WiringMethod> FirstOfEach(EquatableArray<WiringMethod> methods, Func<WiringMethod, string> key) =>
+        methods.GroupBy(key, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
 
     /// <summary>
     /// The composition as C# statements: one local per scenario name, fakes first.
