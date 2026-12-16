@@ -42,6 +42,9 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```
    - The `eng/build.cs` targets run on net10.0, so they need the .NET 10 runtime next to the .NET 11 SDK.
    - Coverage must stay at 100% line and branch; [AGENTS.md](AGENTS.md) has the command CI runs.
+   - A regression is one file in `tests/Proofmark.Regression.Tests/Cases/` with `expect:` lines; review and commit
+     the `.received.txt` it produces as its `.verified.txt`. Suites run in a seeded order: rerun a failure with the
+     `--seed` it prints, and `dotnet run eng/build.cs -- --target=Cultures` reruns them under tr-TR and de-DE.
 
 4. **Pull Requests**:
    - Fill out the PR template completely with linked issues and verification steps.
