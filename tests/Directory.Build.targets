@@ -1,13 +1,12 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
 
-  <!-- TestPacked (-p:UsePackedPackage=true): a suite's direct reference to Proofmark.Scenarios or Proofmark.Hosting becomes
-       the freshly packed package, as Proofmark.Cel's does in Directory.Build.props, so no project reference brings the Cel
-       project back and the packages are tested as they ship: Scenarios reads the spec forms through Cel's internals. -->
-  <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
-    <_ProofmarkPackedReference Include="@(ProjectReference->WithMetadataValue('Filename', 'Proofmark.Scenarios'))" />
-    <_ProofmarkPackedReference Include="@(ProjectReference->WithMetadataValue('Filename', 'Proofmark.Hosting'))" />
-    <ProjectReference Remove="@(_ProofmarkPackedReference)" />
-    <PackageReference Include="@(_ProofmarkPackedReference->'%(Filename)')" Version="$(ProofmarkPackageVersion)" />
+  <!-- -p:ProofmarkAssets=netstandard2.0 runs the suites against the netstandard2.0 builds of the src projects (their
+       polyfill paths), so coverage measures those builds; eng/build.cs's CoverageFrameworks target uses it. Proofmark.Testing
+       has no netstandard2.0 build. -->
+  <ItemGroup Condition="'$(ProofmarkAssets)' == 'netstandard2.0'">
+    <ProjectReference Update="@(ProjectReference)">
+      <SetTargetFramework Condition="'%(Filename)' != 'Proofmark.Testing'">TargetFramework=netstandard2.0</SetTargetFramework>
+    </ProjectReference>
   </ItemGroup>
 </Project>
