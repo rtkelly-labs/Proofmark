@@ -7,17 +7,13 @@ override Proofmark.Expressions.CallExpr.Kind.get -> Proofmark.Expressions.ExprKi
 Proofmark.Expressions.CallExpr.Target.get -> Proofmark.Expressions.Expr?
 Proofmark.Expressions.CheckResult
 Proofmark.Expressions.CheckResult.<Clone>$() -> Proofmark.Expressions.CheckResult!
-Proofmark.Expressions.CheckResult.CheckResult(Proofmark.Expressions.ExprType! Type, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
-Proofmark.Expressions.CheckResult.Deconstruct(out Proofmark.Expressions.ExprType! Type, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Expressions.CheckResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Expressions.CheckResult.Diagnostics.init -> void
 Proofmark.Expressions.CheckResult.Equals(Proofmark.Expressions.CheckResult? other) -> bool
 override Proofmark.Expressions.CheckResult.Equals(object? obj) -> bool
 override Proofmark.Expressions.CheckResult.GetHashCode() -> int
 Proofmark.Expressions.CheckResult.Succeeded.get -> bool
 override Proofmark.Expressions.CheckResult.ToString() -> string!
 Proofmark.Expressions.CheckResult.Type.get -> Proofmark.Expressions.ExprType!
-Proofmark.Expressions.CheckResult.Type.init -> void
 static Proofmark.Expressions.CheckResult.operator !=(Proofmark.Expressions.CheckResult? left, Proofmark.Expressions.CheckResult? right) -> bool
 static Proofmark.Expressions.CheckResult.operator ==(Proofmark.Expressions.CheckResult? left, Proofmark.Expressions.CheckResult? right) -> bool
 Proofmark.Expressions.Checker
@@ -116,16 +112,12 @@ Proofmark.Expressions.LambdaExpr.LambdaExpr(System.Collections.Generic.IReadOnly
 Proofmark.Expressions.LambdaExpr.Parameters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Proofmark.Expressions.LexResult
 Proofmark.Expressions.LexResult.<Clone>$() -> Proofmark.Expressions.LexResult!
-Proofmark.Expressions.LexResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Token>! Tokens, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Expressions.LexResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Expressions.LexResult.Diagnostics.init -> void
 Proofmark.Expressions.LexResult.Equals(Proofmark.Expressions.LexResult? other) -> bool
 override Proofmark.Expressions.LexResult.Equals(object? obj) -> bool
 override Proofmark.Expressions.LexResult.GetHashCode() -> int
-Proofmark.Expressions.LexResult.LexResult(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Token>! Tokens, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 override Proofmark.Expressions.LexResult.ToString() -> string!
 Proofmark.Expressions.LexResult.Tokens.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Token>!
-Proofmark.Expressions.LexResult.Tokens.init -> void
 static Proofmark.Expressions.LexResult.operator !=(Proofmark.Expressions.LexResult? left, Proofmark.Expressions.LexResult? right) -> bool
 static Proofmark.Expressions.LexResult.operator ==(Proofmark.Expressions.LexResult? left, Proofmark.Expressions.LexResult? right) -> bool
 Proofmark.Expressions.Lexer
@@ -174,17 +166,12 @@ const Proofmark.Expressions.Operators.Remainder = "_%_" -> string!
 const Proofmark.Expressions.Operators.Subtract = "_-_" -> string!
 Proofmark.Expressions.ParseResult
 Proofmark.Expressions.ParseResult.<Clone>$() -> Proofmark.Expressions.ParseResult!
-Proofmark.Expressions.ParseResult.Deconstruct(out Proofmark.Expressions.Source! Source, out Proofmark.Expressions.Expr? Expression, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Expressions.ParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
-Proofmark.Expressions.ParseResult.Diagnostics.init -> void
 Proofmark.Expressions.ParseResult.Equals(Proofmark.Expressions.ParseResult? other) -> bool
 override Proofmark.Expressions.ParseResult.Equals(object? obj) -> bool
 Proofmark.Expressions.ParseResult.Expression.get -> Proofmark.Expressions.Expr?
-Proofmark.Expressions.ParseResult.Expression.init -> void
 override Proofmark.Expressions.ParseResult.GetHashCode() -> int
-Proofmark.Expressions.ParseResult.ParseResult(Proofmark.Expressions.Source! Source, Proofmark.Expressions.Expr? Expression, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
 Proofmark.Expressions.ParseResult.Source.get -> Proofmark.Expressions.Source!
-Proofmark.Expressions.ParseResult.Source.init -> void
 Proofmark.Expressions.ParseResult.Succeeded.get -> bool
 override Proofmark.Expressions.ParseResult.ToString() -> string!
 static Proofmark.Expressions.ParseResult.operator !=(Proofmark.Expressions.ParseResult? left, Proofmark.Expressions.ParseResult? right) -> bool
@@ -245,21 +232,15 @@ Proofmark.Expressions.Span.Start.init -> void
 static Proofmark.Expressions.Span.operator !=(Proofmark.Expressions.Span left, Proofmark.Expressions.Span right) -> bool
 static Proofmark.Expressions.Span.operator ==(Proofmark.Expressions.Span left, Proofmark.Expressions.Span right) -> bool
 Proofmark.Expressions.Token
-Proofmark.Expressions.Token.Deconstruct(out Proofmark.Expressions.TokenKind Kind, out Proofmark.Expressions.Span Span, out string! Text, out Proofmark.Values.Value? Literal) -> void
 Proofmark.Expressions.Token.Equals(Proofmark.Expressions.Token other) -> bool
 ~override Proofmark.Expressions.Token.Equals(object obj) -> bool
 override Proofmark.Expressions.Token.GetHashCode() -> int
 Proofmark.Expressions.Token.Kind.get -> Proofmark.Expressions.TokenKind
-Proofmark.Expressions.Token.Kind.init -> void
 Proofmark.Expressions.Token.Literal.get -> Proofmark.Values.Value?
-Proofmark.Expressions.Token.Literal.init -> void
 Proofmark.Expressions.Token.Span.get -> Proofmark.Expressions.Span
-Proofmark.Expressions.Token.Span.init -> void
 Proofmark.Expressions.Token.Text.get -> string!
-Proofmark.Expressions.Token.Text.init -> void
 ~override Proofmark.Expressions.Token.ToString() -> string
 Proofmark.Expressions.Token.Token() -> void
-Proofmark.Expressions.Token.Token(Proofmark.Expressions.TokenKind Kind, Proofmark.Expressions.Span Span, string! Text, Proofmark.Values.Value? Literal) -> void
 static Proofmark.Expressions.Token.operator !=(Proofmark.Expressions.Token left, Proofmark.Expressions.Token right) -> bool
 static Proofmark.Expressions.Token.operator ==(Proofmark.Expressions.Token left, Proofmark.Expressions.Token right) -> bool
 Proofmark.Expressions.TokenKind
