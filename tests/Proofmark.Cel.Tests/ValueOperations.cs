@@ -396,4 +396,14 @@ public sealed class ValueOperations
         Assert.False(Value.Map([new(Value.Of(1L), Value.Of(1L))]).Equals(Value.Map([new(Value.Of(1UL), Value.Of(1L))])));
         Assert.False(Value.Map([new(Value.Of(1L), Value.Of(1L))]).Equals(Value.Map([new(Value.Of(1L), Value.Of(2L))])));
     }
+
+    [Fact]
+    public void A_map_hashes_its_entries_in_any_order_and_keeps_its_own_copy()
+    {
+        var map = (MapValue)Value.Map([new(Value.Of("a"), Value.Of(1L)), new(Value.Of("b"), Value.Of(2L))]);
+        Assert.Equal(map.GetHashCode(), Value.Map([new(Value.Of("b"), Value.Of(2L)), new(Value.Of("a"), Value.Of(1L))]).GetHashCode());
+        Assert.NotEqual(map.GetHashCode(), Value.Map([new(Value.Of("a"), Value.Of(1L)), new(Value.Of("b"), Value.Of(3L))]).GetHashCode());
+        Assert.NotEqual(map.GetHashCode(), Value.Map([new(Value.Of("a"), Value.Of(1L)), new(Value.Of("c"), Value.Of(2L))]).GetHashCode());
+        Assert.True(map.Entries is not System.Collections.IList { IsReadOnly: false });
+    }
 }
