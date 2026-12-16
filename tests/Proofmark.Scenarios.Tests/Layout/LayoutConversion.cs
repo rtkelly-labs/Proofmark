@@ -59,6 +59,7 @@ public sealed class LayoutConversion
                   | a      |
                   | '\|'   |
                   | '\\\\' |
+                  | '''a\nb''' |
 
                 Examples:
                   | a |
@@ -78,6 +79,7 @@ public sealed class LayoutConversion
                   | a |
                   | '\|' |
                   | '\\\\' |
+                  | '''a\nb''' |
 
                 Examples:
                   | a |
@@ -92,6 +94,7 @@ public sealed class LayoutConversion
     [InlineData("Then 1\n    Then 2")]
     [InlineData("Then 1 ==    1")]
     [InlineData("Then f(\"a    b\")", true)]
+    [InlineData("Then f(1,    2)", true)]
     public void A_claim_that_one_line_cant_hold_is_not_printed_as_one(string then, bool fits = false)
     {
         var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    When f()\n    {then}\n", TestContext.Current.CancellationToken).Claims);
@@ -126,6 +129,7 @@ public sealed class LayoutConversion
     [InlineData("givens are kept", true)]
     [InlineData("(an aside)", true)]
     [InlineData("(log not called", true)]
+    [InlineData("it runs)", true)]
     public void Prose_that_reads_back_as_itself_is_printed_as_one_line(string prose, bool fits)
     {
         var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
