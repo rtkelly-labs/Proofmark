@@ -109,6 +109,9 @@ public sealed class Lambdas
         Scenario.Rejected("Apply(x => size(x))", "PM0204 Apply() can't take a lambda; it takes a function", shape);
         Scenario.Rejected("Apply(x => x + 1) + x", "PM0201 'x' isn't declared; nothing is declared here", shape);
         Scenario.Rejected("Apply(1, x => x)", "PM0204 Apply() can't take (an int, a lambda); it takes a function", shape);
+        Assert.Equal(
+            ["PM0201 'y' isn't declared; nothing is declared here", "PM0204 Apply() can't take a lambda; it takes a function"],
+            Checker.Check(Parser.Parse("[y, Apply(x => x + 'a')]"), shape).Diagnostics.Select(d => d.ToString()));
         Assert.True(Checker.Check(Parser.Parse("Apply(x => x + 1)"), shape).Succeeded);
     }
 
