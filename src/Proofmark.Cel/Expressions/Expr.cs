@@ -163,6 +163,9 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
     /// <summary>The arguments, in order.</summary>
     public IReadOnlyList<Expr> Arguments { get; } = arguments ?? [];
 
+    /// <summary>Where a binary operator's symbol is, as the parser read it; empty for any other call or one built in code.</summary>
+    internal Span OperatorSpan { get; init; }
+
     private protected override bool Same(Expr other)
         => other is CallExpr c && string.Equals(c.Function, Function, StringComparison.Ordinal)
             && (c.Target is null ? Target is null : c.Target.Equals(Target))
