@@ -156,6 +156,18 @@ public abstract class Value : IEquatable<Value>
     /// <inheritdoc/>
     public abstract override int GetHashCode();
 
+    /// <summary>A hash of items in order, for values that compare item by item.</summary>
+    private protected static int Ordered<T>(IEnumerable<T> items, Func<T, int> hash)
+    {
+        var total = 17;
+        foreach (var item in items)
+        {
+            total = unchecked((total * 31) + hash(item));
+        }
+
+        return total;
+    }
+
     internal abstract void Write(StringBuilder text);
 }
 
@@ -303,7 +315,7 @@ public sealed class BytesValue : Value
     public override bool Equals(Value? other) => other is BytesValue b && b._bytes.SequenceEqual(_bytes);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => _bytes.Length;
+    public override int GetHashCode() => Ordered(_bytes, static b => b);
 
     internal override void Write(StringBuilder text) => Quoting.Bytes(text, _bytes);
 }
@@ -323,7 +335,7 @@ public sealed class ListValue : Value
     public override bool Equals(Value? other) => other is ListValue l && l.Items.SequenceEqual(Items);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Items.Count;
+    public override int GetHashCode() => Ordered(Items, static i => i.GetHashCode());
 
     internal override void Write(StringBuilder text)
     {
