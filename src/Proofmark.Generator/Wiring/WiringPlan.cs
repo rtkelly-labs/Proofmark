@@ -13,14 +13,15 @@ internal sealed record WiringStep(string Name, string Service, string? Method, b
 
 /// <summary>
 /// How one scenario is composed from a wiring: fakes for the unwired interfaces it names, then the wiring methods
-/// it needs, each after what it takes.
+/// it needs, each after what it takes. An unwired collaborator the scenario never names is faked too, with no
+/// conditions, so any call to it fails the scenario.
 /// </summary>
 /// <remarks>
 /// <code>
 /// OrdersWiring { IOrders Orders(IPayments payments) } and a scenario naming _orders and _payments
 ///   ──▶ var _payments = new PaymentsFake(); var _orders = wiring.Orders(_payments);
 /// OrdersWiring { IOrders Orders(IClock clock) } and a scenario naming only _orders
-///   ──▶ PM0803 OrdersWiring.Orders needs an IClock; wire one, or name it in a Given so it is faked
+///   ──▶ var _clock = new ClockFake(); var _orders = wiring.Orders(_clock);
 /// </code>
 /// </remarks>
 internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArray<WiringDiagnostic> Diagnostics)
@@ -98,24 +99,19 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
                     Place(provider);
                     arguments.Add(provider.Name);
                 }
-                else if (faked.Contains(parameter.Name))
-                {
-                    arguments.Add(parameter.Name);
-                }
                 else
                 {
-                    diagnostics.Add(new(
-                        WiringDiagnostics.NeedsCollaborator,
-                        $"{wiring.Name}.{method.Method} needs {WiringText.WithArticle(parameter.ServiceDisplay)}; "
-                        + $"wire one, or name {parameter.Name} in a Given so it is faked",
-                        scenario ?? method.Spot));
+                    // Named in the scenario, it is already made; otherwise it is faked here, before its first use.
+                    if (faked.Add(parameter.Name))
+                    {
+                        steps.Add(new WiringStep(parameter.Name, parameter.Service, null, false, EquatableArray<string>.Empty));
+                    }
+
+                    arguments.Add(parameter.Name);
                 }
             }
 
-            if (arguments.Count == method.Parameters.Count)
-            {
-                steps.Add(new(method.Name, method.Service, method.Method, method.IsStatic, EquatableArray.From(arguments)));
-            }
+            steps.Add(new(method.Name, method.Service, method.Method, method.IsStatic, EquatableArray.From(arguments)));
         }
     }
 

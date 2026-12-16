@@ -39,18 +39,18 @@ internal sealed record WiringDiagnostic(string Id, string Message, SourceRange? 
     public Diagnostic ToDiagnostic() =>
         Diagnostic.Create(WiringDiagnostics.Descriptor(Id), Spot?.ToLocation() ?? Location.None, Message);
 
-    /// <summary><c>PM0803 OrdersWiring.Orders needs an IClock; …</c></summary>
+    /// <summary><c>PM0813 _x is not in OrdersWiring; …</c></summary>
     public override string ToString() => Id + " " + Message;
 }
 
 /// <summary>
 /// The PM08xx catalogue: wiring and generated fakes. PM0801 is a runtime verdict (Proofmark.Testing); a fake member
 /// that ran when the claim says it was not called fails with PM0502, as any stand-in does. PM0802, the refusal of open
-/// conditions, waits on the core's condition parser.
+/// conditions, waits on the core's condition parser. PM0803 and PM0804 are retired: a collaborator nobody names is
+/// faked, and a fake's "not called" is PM0502.
 /// </summary>
 internal static class WiringDiagnostics
 {
-    public const string NeedsCollaborator = "PM0803";
     public const string NotPartial = "PM0805";
     public const string CantConstruct = "PM0806";
     public const string CantWire = "PM0807";
@@ -66,7 +66,6 @@ internal static class WiringDiagnostics
 
     private static readonly Dictionary<string, (string Title, DiagnosticSeverity Severity)> Catalogue = new(StringComparer.Ordinal)
     {
-        [NeedsCollaborator] = ("A wired collaborator is neither wired nor named in a Given", DiagnosticSeverity.Error),
         [NotPartial] = ("A wiring class must be partial", DiagnosticSeverity.Error),
         [CantConstruct] = ("A scenario can't make the wiring class", DiagnosticSeverity.Error),
         [CantWire] = ("A method returning an interface can't wire it", DiagnosticSeverity.Error),
