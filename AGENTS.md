@@ -4,7 +4,7 @@ Proofmark is a .NET library, written in C# and called from C#, for one-line, mac
 claims about software behaviour. This repository is at establishment stage: it carries the
 project layout, build entry point and checks, with no engine code yet.
 
-## 🛑 Repository Conventions & Workflow Policy
+## Repository Conventions & Workflow Policy
 
 1. **Squash Merge Only**: All pull requests must be merged into `main` using **Squash and Merge** exclusively.
 2. **Delete Branch on Merge**: Feature branches must be automatically deleted immediately upon merge into `main`.
@@ -14,9 +14,8 @@ project layout, build entry point and checks, with no engine code yet.
 6. **Gitignored Local TODO File**: A root `TODO.md` file MUST exist for local task tracking and be gitignored.
 7. **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
 8. **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
-9. **Script Language Policy**: Automation scripts in `scripts/` MUST use the repository's approved
-   language stack (e.g., C# `.cs` for .NET, TypeScript/JavaScript for Node, Python `.py` for Python).
-   Alien scripting runtimes (e.g., `.py` in C# repos, `.sh`/`.ps1` everywhere) are prohibited.
+9. **Build Entry Point**: All build, format, test, coverage, pack and AOT orchestration lives in `eng/build.cs`;
+   add targets there instead of standalone scripts.
 
 ## What Proofmark is
 
@@ -36,25 +35,40 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 
 ## Repository layout
 
-- `src/Proofmark/Proofmark.csproj` — the C# library, NativeAOT- and trim-friendly
-  (`IsAotCompatible`, `IsTrimmable`).
+- `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
+  (`IsAotCompatible`, `IsTrimmable`), with package validation and PublicAPI tracking.
+- `src/Directory.Build.props` — package metadata, `0.0.0-dev` default version and `latest-all` analysis.
 - `tests/Proofmark.Tests/Proofmark.Tests.csproj` — xUnit v3 tests.
-- `tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj` — NativeAOT smoke console app.
+- `tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj` — NativeAOT smoke console app (`net10.0;net11.0`).
+- `tests/Directory.Build.props` — test-only settings and the `UsePackedPackage` switch.
 - `eng/build.cs` — the single Cake.Sdk build entry point (`#:sdk Cake.Sdk@7.0.0`).
 
 ## Commands
 
-Build and test with the .NET SDK pinned in `global.json`:
+Build and test with the .NET 11 SDK pinned in `global.json`:
 
 ```bash
 dotnet run eng/build.cs -- --target=CI
-dotnet build Proofmark.slnx --configuration Release
-dotnet test Proofmark.slnx --configuration Release
+dotnet run eng/build.cs -- --target=Format
+dotnet run eng/build.cs -- --target=Test
+dotnet run eng/build.cs -- --target=Coverage
+dotnet run eng/build.cs -- --target=Pack
+dotnet run eng/build.cs -- --target=TestPacked
 dotnet run eng/build.cs -- --target=AotSmoke
 ```
 
-Run `dotnet format whitespace Proofmark.slnx --verify-no-changes` before opening a pull request.
-`IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
+`Format` runs the full `dotnet format Proofmark.slnx --no-restore --verify-no-changes` check that CI uses.
+`IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths. Coverage is enforced at
+100% line and branch on `[Proofmark]*` in the `Coverage` target.
+
+## Build and release rules
+
+- Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
+  takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
+  Add a new package to `.github/release-packages.json`.
+- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the single
+  `src/Proofmark/PublicAPI.Shipped.txt` / `src/Proofmark/PublicAPI.Unshipped.txt` pair up to date.
+- Suppress analyzer rules only per project or in `tests/Directory.Build.props`, one entry per rule with its reason.
 
 ## Working rules
 

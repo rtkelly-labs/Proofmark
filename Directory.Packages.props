@@ -3,8 +3,15 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Tests: xUnit v3 run through Microsoft Testing Platform v2 (see global.json). Apache-2.0. -->
+    <!-- Public API tracking (src/Proofmark): every public API change appears in a PublicAPI diff. MIT. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+
+    <!-- Build scripts (eng/build.cs). MIT. -->
+    <PackageVersion Include="NuGet.Versioning" Version="7.9.0" />
+
+    <!-- Tests: xUnit v3 on Microsoft Testing Platform v2 (see global.json). Apache-2.0. -->
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <!-- Coverage collector for Microsoft Testing Platform (eng/build.cs Coverage). MIT. -->
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
   </ItemGroup>
 </Project>

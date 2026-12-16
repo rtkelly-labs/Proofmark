@@ -1,12 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <IsPackable>true</IsPackable>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>Proofmark</AssemblyName>
+    <Description>One-line, machine-checked claims about software behaviour: an expression language and engine for .NET.</Description>
+    <PackageId>Proofmark</PackageId>
+    <PackageTags>proofmark;expressions;claims;testing;cel;dotnet</PackageTags>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
-    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
-    <EnableAotAnalyzer>true</EnableAotAnalyzer>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Every public API change shows up as a diff of a PublicAPI.Unshipped.txt in review. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The placeholder suite and the AOT smoke app exercise the internal skeleton without making it public API. -->
+    <InternalsVisibleTo Include="Proofmark.Tests" />
+    <InternalsVisibleTo Include="Proofmark.AotSmoke" />
+  </ItemGroup>
+
 </Project>

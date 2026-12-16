@@ -129,22 +129,3 @@ dotnet_naming_symbols.private_field_symbols.applicable_kinds = field
 dotnet_naming_symbols.private_field_symbols.applicable_accessibilities = private
 dotnet_naming_style.prefix_field_with_underscore.required_prefix = _
 dotnet_naming_style.prefix_field_with_underscore.capitalization = camel_case
-
-# Tests: sentence-style names with underscores, and no ConfigureAwait in test bodies.
-[tests/**/*.cs]
-dotnet_diagnostic.CA1707.severity = none
-dotnet_diagnostic.CA2007.severity = none
-dotnet_diagnostic.CA1002.severity = none
-dotnet_diagnostic.CA1062.severity = none
-dotnet_diagnostic.CA1515.severity = none
-dotnet_diagnostic.IDE1006.severity = none
-dotnet_diagnostic.IDE0005.severity = suggestion
-
-[**/*Tests/**/*.cs]
-dotnet_diagnostic.CA1707.severity = none
-dotnet_diagnostic.CA2007.severity = none
-dotnet_diagnostic.CA1002.severity = none
-dotnet_diagnostic.CA1062.severity = none
-dotnet_diagnostic.CA1515.severity = none
-dotnet_diagnostic.IDE1006.severity = none
-dotnet_diagnostic.IDE0005.severity = suggestion
