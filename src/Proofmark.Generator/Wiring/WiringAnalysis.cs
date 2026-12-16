@@ -39,7 +39,7 @@ internal static class WiringAnalysis
         }
 
         methods = KeepFirstOfEachService(methods, name, diagnostics);
-        methods = WithoutCircles(methods, name, diagnostics);
+        methods = WithoutCircles(methods, name, diagnostics, cancellationToken);
         methods = WithOneMeaningPerName(methods, diagnostics);
 
         return new WiringModel(
@@ -148,13 +148,22 @@ internal static class WiringAnalysis
         return kept;
     }
 
-    private static List<WiringMethod> WithoutCircles(List<WiringMethod> methods, string wiring, List<WiringDiagnostic> diagnostics)
+    /// <summary>
+    /// Leaves out each method on a circle, reporting the circle. Each search from a method visits every method at most
+    /// once, so methods sharing collaborators cost no more than the edges between them.
+    /// </summary>
+    private static List<WiringMethod> WithoutCircles(
+        List<WiringMethod> methods,
+        string wiring,
+        List<WiringDiagnostic> diagnostics,
+        CancellationToken cancellationToken)
     {
         var byService = methods.ToDictionary(method => method.Service, System.StringComparer.Ordinal);
         var inCircle = new HashSet<WiringMethod>();
         foreach (var start in methods)
         {
-            if (inCircle.Contains(start) || FindCircle(start, start, byService, []) is not { } circle)
+            cancellationToken.ThrowIfCancellationRequested();
+            if (inCircle.Contains(start) || FindCircle(start, start, byService, [], []) is not { } circle)
             {
                 continue;
             }
@@ -176,9 +185,10 @@ internal static class WiringAnalysis
         WiringMethod start,
         WiringMethod current,
         Dictionary<string, WiringMethod> byService,
-        List<WiringMethod> path)
+        List<WiringMethod> path,
+        HashSet<WiringMethod> visited)
     {
-        if (path.Contains(current))
+        if (!visited.Add(current))
         {
             return current == start ? path : null;
         }
@@ -186,7 +196,7 @@ internal static class WiringAnalysis
         path.Add(current);
         foreach (var parameter in current.Parameters)
         {
-            if (byService.TryGetValue(parameter.Service, out var next) && FindCircle(start, next, byService, path) is { } circle)
+            if (byService.TryGetValue(parameter.Service, out var next) && FindCircle(start, next, byService, path, visited) is { } circle)
             {
                 return circle;
             }

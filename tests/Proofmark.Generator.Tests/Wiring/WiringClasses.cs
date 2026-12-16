@@ -158,6 +158,24 @@ public sealed class WiringClasses
         Assert.Equal(["Audit", "Inventory"], wiring.Methods.Select(method => method.Method));
     }
 
+    [Fact(Timeout = 30_000)]
+    public async Task Collaborators_shared_by_many_methods_are_searched_for_circles_once_each()
+    {
+        // 40 layers, each two methods taking both of the next layer's: 2^40 paths from the top, and no circle.
+        const int Layers = 40;
+        var interfaces = Enumerable.Range(0, Layers + 1).Select(layer => $"public interface IA{layer} {{ }} public interface IB{layer} {{ }}");
+        var methods = Enumerable.Range(0, Layers).SelectMany(layer => "AB".Select(side =>
+            $"public I{side}{layer} {side}{layer}(IA{layer + 1} a{layer + 1}, IB{layer + 1} b{layer + 1}) => null!;"));
+        var source = "using Proofmark.Testing.Wiring;\n" + string.Join("\n", interfaces)
+            + "\n[ProofmarkWiring] public partial class W {\n" + string.Join("\n", methods) + "\n}\n";
+
+        await Task.Yield();
+        var wiring = WiringAnalysis.Analyze(Sources.WiringClass(Sources.Compile(source)), TestContext.Current.CancellationToken);
+
+        Assert.Empty(wiring.Diagnostics);
+        Assert.Equal(2 * Layers, wiring.Methods.Count);
+    }
+
     [Fact]
     public void A_diagnostic_points_at_what_it_is_about()
     {
