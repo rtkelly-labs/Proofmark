@@ -90,6 +90,10 @@ public sealed class Literals
     [InlineData("'\\400'", "PM0107 '\\4' isn't an escape; write \\\\ for a backslash")]
     [InlineData("'\\18'", "PM0107 '\\1' isn't an escape; write \\\\ for a backslash")]
     [InlineData("'\\", "PM0107 '\\' isn't an escape; write \\\\ for a backslash")]
+    [InlineData("\u0661.\u0662", "PM0101 '\u0661' can't appear in an expression")]
+    [InlineData("1\u0662", "PM0101 '\u0662' can't appear in an expression")]
+    [InlineData("a\u0662", "PM0101 '\u0662' can't appear in an expression")]
+    [InlineData("\uFF11", "PM0101 '\uFF11' can't appear in an expression")]
     public void Out_of_range_or_malformed_is_an_error(string literal, string diagnostic) => Scenario.Refused(literal, diagnostic);
 
     [Fact]
