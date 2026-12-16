@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Proofmark.Values;
 
 namespace Proofmark.Expressions;
@@ -74,6 +75,21 @@ public abstract class Expr : IEquatable<Expr>
     private protected static int Deepest(params Expr?[] children) => 1 + children.Max(static c => c?.Depth ?? 0);
 
     private protected static int Deepest(IEnumerable<Expr> children) => 1 + children.Select(static c => c.Depth).DefaultIfEmpty(0).Max();
+
+    /// <summary>A read-only copy of what a caller passed, so changing their collection later can't change the tree.</summary>
+    private protected static IReadOnlyList<T> Frozen<T>(IEnumerable<T>? items) => new ReadOnlyCollection<T>(items?.ToArray() ?? []);
+
+    /// <summary>A hash of items in order.</summary>
+    private protected static int HashAll<T>(IEnumerable<T> items, Func<T, int> hash)
+    {
+        var total = 17;
+        foreach (var item in items)
+        {
+            total = unchecked((total * 31) + hash(item));
+        }
+
+        return total;
+    }
 
     private protected static bool SameAll(IReadOnlyList<Expr> left, IReadOnlyList<Expr> right)
         => left.Count == right.Count && left.Zip(right, static (a, b) => a.Equals(b)).All(static same => same);
@@ -161,7 +177,7 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
     public string Function { get; } = function ?? string.Empty;
 
     /// <summary>The arguments, in order.</summary>
-    public IReadOnlyList<Expr> Arguments { get; } = arguments ?? [];
+    public IReadOnlyList<Expr> Arguments { get; } = Frozen(arguments);
 
     /// <summary>Where a binary operator's symbol is, as the parser read it; empty for any other call or one built in code.</summary>
     internal Span OperatorSpan { get; init; }
@@ -171,7 +187,8 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
             && (c.Target is null ? Target is null : c.Target.Equals(Target))
             && SameAll(c.Arguments, Arguments);
 
-    private protected override int Hash() => StringComparer.Ordinal.GetHashCode(Function) ^ Arguments.Count;
+    private protected override int Hash()
+        => StringComparer.Ordinal.GetHashCode(Function) ^ (Target?.GetHashCode() ?? 0) ^ HashAll(Arguments, static a => a.GetHashCode());
 }
 
 /// <summary>A list, <c>[1, 2]</c>.</summary>
@@ -183,11 +200,11 @@ public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default) 
     public override ExprKind Kind => ExprKind.List;
 
     /// <summary>The elements, in order.</summary>
-    public IReadOnlyList<Expr> Elements { get; } = elements ?? [];
+    public IReadOnlyList<Expr> Elements { get; } = Frozen(elements);
 
     private protected override bool Same(Expr other) => SameAll(((ListExpr)other).Elements, Elements);
 
-    private protected override int Hash() => Elements.Count;
+    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode());
 }
 
 /// <summary>A map, <c>{"a": 1}</c>.</summary>
@@ -200,7 +217,7 @@ public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default
     public override ExprKind Kind => ExprKind.Map;
 
     /// <summary>The entries, in order.</summary>
-    public IReadOnlyList<MapEntry> Entries { get; } = entries ?? [];
+    public IReadOnlyList<MapEntry> Entries { get; } = Frozen(entries);
 
     private protected override bool Same(Expr other)
     {
@@ -208,7 +225,7 @@ public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default
         return entries.Count == Entries.Count && entries.Zip(Entries, static (a, b) => a.Key.Equals(b.Key) && a.Value.Equals(b.Value)).All(static same => same);
     }
 
-    private protected override int Hash() => Entries.Count;
+    private protected override int Hash() => HashAll(Entries, static e => unchecked((e.Key.GetHashCode() * 397) ^ e.Value.GetHashCode()));
 }
 
 /// <summary>One entry of a map: <c>key: value</c>.</summary>
@@ -287,7 +304,7 @@ public sealed class LambdaExpr(IReadOnlyList<string> parameters, Expr body, Span
     public override ExprKind Kind => ExprKind.Lambda;
 
     /// <summary>The parameter names.</summary>
-    public IReadOnlyList<string> Parameters { get; } = parameters ?? [];
+    public IReadOnlyList<string> Parameters { get; } = Frozen(parameters);
 
     /// <summary>The body.</summary>
     public Expr Body { get; } = body;
@@ -295,7 +312,7 @@ public sealed class LambdaExpr(IReadOnlyList<string> parameters, Expr body, Span
     private protected override bool Same(Expr other)
         => other is LambdaExpr l && l.Parameters.SequenceEqual(Parameters, StringComparer.Ordinal) && l.Body.Equals(Body);
 
-    private protected override int Hash() => Parameters.Count ^ Body.GetHashCode();
+    private protected override int Hash() => HashAll(Parameters, StringComparer.Ordinal.GetHashCode) ^ Body.GetHashCode();
 }
 
 /// <summary>The function names that operators are calls of, as CEL names them.</summary>
