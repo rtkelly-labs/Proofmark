@@ -1,0 +1,10 @@
+# guards: plain, quoted and block items under an operation all reach the round trip
+# expect: nothing
+add:
+  - 1, 2 ── add(a, b) ──▶ 3
+  - "\"a\", \"b\" ── add(a, b) ──▶ \"ab\""
+  - |
+    Feature: add
+    Scenario: adds two numbers
+      When add(1, 2)
+      Then 3

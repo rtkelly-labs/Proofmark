@@ -1,0 +1,13 @@
+host ✓ yaml-claims: 2 fragments
+fragment 1: claims under 'pay' at await-and-prose.claims.yaml:5:5
+  claim ✗ → expression ✓
+    error PM0511 at await-and-prose.claims.yaml:5:5
+      - await pay(1) ──▶ Ok(1)
+        ^ Proofmark has no async: tasks are awaited for you; write pay(1)
+  stopped at claim
+fragment 2: gherkin under 'pay' at await-and-prose.claims.yaml:7:5
+  gherkin ✓ → scenario ✗ → expression ✓
+    error PM0602 at await-and-prose.claims.yaml:10:12
+          Then the card is declined
+               ^ 'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)
+  stopped at scenario
