@@ -49,6 +49,12 @@ We follow a strict, modern GitHub workflow across our repositories:
    - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
      suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
      `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.
+   - The parsers are fuzzed nightly with SharpFuzz and libFuzzer (`.github/workflows/fuzz.yml`; run it on a branch with
+     `gh workflow run fuzz.yml --ref <branch> -f seconds=600 -f forks=2`). A crash's input is uploaded with the run;
+     replay it on any machine, then add it as a regression case to the owning suite:
+     ```bash
+     dotnet run --project tests/Proofmark.Fuzz -c Release -f net11.0 -- replay gherkin path/to/crash-file
+     ```
 
 4. **Pull Requests**:
    - Fill out the PR template completely with linked issues and verification steps.
