@@ -1,3 +1,4 @@
+using Proofmark.Expressions;
 using static Proofmark.Scenarios.Gherkin.GherkinLineKind;
 
 namespace Proofmark.Scenarios.Gherkin;
@@ -87,7 +88,9 @@ internal sealed class GherkinReader
     private static readonly GherkinLineKind[] DocStringKinds = [DocStringDelimiter, OtherLine];
 
     private readonly List<GherkinLine> _lines = [];
-    private readonly List<GherkinError> _errors = [];
+    private readonly List<Diagnostic> _errors = [];
+    private readonly List<GherkinErrorDetail> _details = [];
+    private readonly Source _source;
     private readonly List<Comment> _comments = [];
 
     private State _state;
@@ -105,7 +108,9 @@ internal sealed class GherkinReader
 
     public GherkinReader(string text)
     {
+        _source = new Source(text);
         var raw = text.Split('\n');
+        var offset = 0;
         var count = raw.Length;
         if (text.Length > 0 && text[text.Length - 1] == '\n')
         {
@@ -115,12 +120,14 @@ internal sealed class GherkinReader
         for (var i = 0; i < count; i++)
         {
             var line = raw[i];
+            var start = offset;
+            offset += line.Length + 1;
             if (line.Length > 0 && line[line.Length - 1] == '\r')
             {
                 line = line.Substring(0, line.Length - 1);
             }
 
-            _lines.Add(new GherkinLine(line, i + 1));
+            _lines.Add(new GherkinLine(line, i + 1, start));
         }
     }
 
@@ -186,10 +193,10 @@ internal sealed class GherkinReader
         }
 
         return _errors.Count > 0
-            ? new GherkinParseResult(null, EquatableList.Of(_errors))
+            ? new GherkinParseResult(null, EquatableList.Of(_errors)) { Details = EquatableList.Of(_details) }
             : new GherkinParseResult(
                 new GherkinDocument(_feature?.Build(), EquatableList.Of(_comments)),
-                EquatableList<GherkinError>.Empty);
+                EquatableList<Diagnostic>.Empty);
     }
 
     private static GherkinLineKind[] Header(GherkinLineKind[] next) => [EndOfFile, EmptyLine, CommentLine, .. next, OtherLine];
@@ -290,12 +297,12 @@ internal sealed class GherkinReader
         }
 
         // Cucumber reports the language and reads the line on as a comment.
-        _errors.Add(new GherkinError(
+        Report(
             "PM0614",
-            line.Start,
-            $"PM0614 '{Quote(language)}' is not a supported language; Proofmark reads English Gherkin only",
-            [],
-            null));
+            $"'{Quote(language)}' is not a supported language; Proofmark reads English Gherkin only",
+            line,
+            line.Indent,
+            line.Trimmed.Length);
         return false;
     }
 
@@ -340,7 +347,7 @@ internal sealed class GherkinReader
         switch (kind)
         {
             case CommentLine:
-                _comments.Add(new Comment(new SourceLocation(line.Number, 1), line.Text));
+                _comments.Add(new Comment(new Position(line.Number, 1), line.Text));
                 _state = Describe(_state);
                 break;
             case OtherLine:
@@ -445,12 +452,7 @@ internal sealed class GherkinReader
             }
 
             var tag = line.Text.Substring(badTag, end - badTag).Trim();
-            _errors.Add(new GherkinError(
-                "PM0613",
-                line.At(badTag),
-                $"PM0613 '{Quote(tag)}' is not a tag: a tag can't contain whitespace",
-                [],
-                null));
+            Report("PM0613", $"'{Quote(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length);
         }
 
         switch (_state)
@@ -517,13 +519,13 @@ internal sealed class GherkinReader
         if (rows.Count > 0 && rows[0].Cells.Count != row.Cells.Count)
         {
             var expected = rows[0].Cells.Count;
-            _errors.Add(new GherkinError(
+            Report(
                 "PM0612",
-                row.Location,
-                $"PM0612 this row has {Cells(row.Cells.Count)}, but the table's first row has {Cells(expected)}; " +
+                $"this row has {Cells(row.Cells.Count)}, but the table's first row has {Cells(expected)}; " +
                 "every row needs the same number of cells",
-                [],
-                null));
+                line,
+                line.Indent,
+                line.Trimmed.Length);
         }
 
         rows.Add(row);
@@ -552,22 +554,25 @@ internal sealed class GherkinReader
     private void Unexpected(GherkinLineKind[] expected, GherkinLine line)
     {
         var found = line.Trimmed;
-        _errors.Add(new GherkinError(
-            "PM0610",
-            line.Start,
-            $"PM0610 '{Quote(found)}' can't come here; expected {Describe(expected)}",
-            expected,
-            found));
+        Report("PM0610", $"'{Quote(found)}' can't come here; expected {Describe(expected)}", line, line.Indent, found.Length);
+        _details.Add(new GherkinErrorDetail(EquatableList.Of(expected), found));
     }
 
     private void EndedEarly(GherkinLineKind[] expected)
     {
-        var location = new SourceLocation(_lines.Count + 1, 1);
         var message = _docStringDelimiter is null
-            ? $"PM0611 the text ended too soon; expected {Describe(expected)}"
-            : $"PM0611 the doc string opened at {_step!.DocStringLocation} is never closed; " +
+            ? $"the text ended too soon; expected {Describe(expected)}"
+            : $"the doc string opened at {_step!.DocStringLocation} is never closed; " +
               $"close it with {_docStringDelimiter} on its own line";
-        _errors.Add(new GherkinError("PM0611", location, message, expected, null));
+        var end = _source.Text.Length;
+        _errors.Add(new Diagnostic("PM0611", message, _source, new Span(end, end)));
+        _details.Add(new GherkinErrorDetail(EquatableList.Of(expected), null));
+    }
+
+    private void Report(string code, string message, GherkinLine line, int index, int length)
+    {
+        var start = line.Offset + index;
+        _errors.Add(new Diagnostic(code, message, _source, new Span(start, start + length)));
     }
 
     private static string Cells(int count) =>
@@ -610,11 +615,11 @@ internal sealed class GherkinReader
         return builder.ToString();
     }
 
-    private sealed class NodeBuilder(NodeKind kind, SourceLocation location, List<Tag> tags, string keyword, string name)
+    private sealed class NodeBuilder(NodeKind kind, Position location, List<Tag> tags, string keyword, string name)
     {
         public NodeKind Kind { get; } = kind;
 
-        public SourceLocation Location { get; } = location;
+        public Position Location { get; } = location;
 
         public List<Tag> Tags { get; } = tags;
 
@@ -677,15 +682,15 @@ internal sealed class GherkinReader
     }
 
     private sealed class StepBuilder(
-        SourceLocation location,
+        Position location,
         string keyword,
         StepKeywordType type,
         string text,
-        SourceLocation textLocation)
+        Position textLocation)
     {
         public List<TableRow>? Table { get; set; }
 
-        public SourceLocation DocStringLocation { get; set; }
+        public Position DocStringLocation { get; set; }
 
         public string? DocStringDelimiter { get; set; }
 

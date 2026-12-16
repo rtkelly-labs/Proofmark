@@ -15,9 +15,10 @@ public sealed class GherkinBad
     [MemberData(nameof(Files))]
     public void Gives_Cucumbers_errors(string file)
     {
-        var result = GherkinParser.Parse(CucumberData.Read("bad", file));
+        var text = CucumberData.Read("bad", file);
+        var result = GherkinParser.Parse(text);
 
         Assert.Null(result.Document);
-        Assert.Equal(CucumberData.ExpectedErrors(file), result.Errors.Select(CucumberData.CucumberMessage));
+        Assert.Equal(CucumberData.ExpectedErrors(file), CucumberData.CucumberMessages(result, text));
     }
 }
