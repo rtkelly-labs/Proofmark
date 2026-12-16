@@ -1,3 +1,5 @@
+using Proofmark.Expressions;
+
 namespace Proofmark.Hosting;
 
 /// <summary>
@@ -16,7 +18,7 @@ namespace Proofmark.Hosting;
 /// <param name="hosts">The hosts, in the order messages list them.</param>
 public sealed class HostCatalog(IEnumerable<IHost> hosts)
 {
-    private static readonly SourcePosition Start = new(1, 1);
+    private static readonly Position Start = new(1, 1);
 
     /// <summary>The hosts, in the order messages list them.</summary>
     public IReadOnlyList<IHost> Hosts { get; } = [.. hosts];
