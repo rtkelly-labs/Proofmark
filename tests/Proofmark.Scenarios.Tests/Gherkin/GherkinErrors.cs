@@ -63,11 +63,11 @@ public sealed class GherkinErrors
     [Theory]
     [InlineData(
         "Feature: Pay\n  Scenario: ok\n    Given x\n      ```\n      body",
-        "6:1",
+        "5:11",
         "PM0611 the doc string opened at 4:7 is never closed; close it with ``` on its own line")]
     [InlineData(
         "Feature: Pay\n  Scenario: ok\n    Given x\n  @slow",
-        "5:1",
+        "4:8",
         "PM0611 the text ended too soon; expected tags, 'Rule:', a comment or a blank line")]
     public void An_early_end_says_what_was_still_open(string text, string at, string message) =>
         AssertError(text, "PM0611", at, message);
@@ -109,7 +109,7 @@ public sealed class GherkinErrors
         var result = GherkinParser.Parse(text);
 
         Assert.Null(result.Document);
-        var error = result.Errors[0];
-        Assert.Equal((code, at, message), (error.Code, error.Location.ToString(), error.Message));
+        var error = result.Diagnostics[0];
+        Assert.Equal((code, at, message), (error.Code, error.Position.ToString(), error.ToString()));
     }
 }

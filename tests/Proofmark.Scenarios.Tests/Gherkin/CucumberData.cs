@@ -1,3 +1,4 @@
+using Proofmark.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Proofmark.Scenarios.Gherkin;
@@ -41,15 +42,24 @@ internal static class CucumberData
         return Normalise(json);
     }
 
-    /// <summary>A Proofmark error in Cucumber's words, from its structured parts.</summary>
-    public static string CucumberMessage(GherkinError error) => error.Code switch
+    /// <summary>Proofmark's diagnostics in Cucumber's words, from their structured parts.</summary>
+    public static IReadOnlyList<string> CucumberMessages(GherkinParseResult result, string text)
     {
-        "PM0610" => $"({error.Location}): expected: {Kinds(error.Expected)}, got '{error.Found}'",
-        "PM0611" => $"({error.Location.Line}:0): unexpected end of file, expected: {Kinds(error.Expected)}",
-        "PM0612" => $"({error.Location}): inconsistent cell count within the table",
-        "PM0613" => $"({error.Location}): A tag may not contain whitespace",
-        _ => $"({error.Location}): Language not supported: {error.Message.Split('\'')[1]}",
-    };
+        // Cucumber puts an early end on the line after the last.
+        var lines = text.Split('\n').Length - (text.EndsWith('\n', StringComparison.Ordinal) ? 1 : 0);
+        var details = new Queue<GherkinErrorDetail>(result.Details);
+        return [.. result.Diagnostics.Select(error => error.Code switch
+        {
+            "PM0610" => Unexpected(error, details.Dequeue()),
+            "PM0611" => $"({lines + 1}:0): unexpected end of file, expected: {Kinds(details.Dequeue().Expected)}",
+            "PM0612" => $"({error.Position}): inconsistent cell count within the table",
+            "PM0613" => $"({error.Position}): A tag may not contain whitespace",
+            _ => $"({error.Position}): Language not supported: {error.Message.Split('\'')[1]}",
+        })];
+    }
+
+    private static string Unexpected(Diagnostic error, GherkinErrorDetail detail) =>
+        $"({error.Position}): expected: {Kinds(detail.Expected)}, got '{detail.Found}'";
 
     private static string Kinds(IReadOnlyList<GherkinLineKind> kinds) => string.Join(", ", kinds.Select(kind => kind switch
     {
@@ -178,7 +188,7 @@ internal static class CucumberData
     private static JsonObject Comment(Comment comment) =>
         new() { ["location"] = Location(comment.Location), ["text"] = comment.Text };
 
-    private static JsonObject Location(SourceLocation location) =>
+    private static JsonObject Location(Position location) =>
         new() { ["column"] = location.Column, ["line"] = location.Line };
 
     private static JsonArray Array<T>(IEnumerable<T> items, Func<T, JsonNode> map) => [.. items.Select(map)];
