@@ -75,14 +75,20 @@ public static class ClaimParser
         ArgumentNullException.ThrowIfNull(text);
         List<Diagnostic> diagnostics = [];
         List<IClaimLine> lines = [];
+        var defined = new Dictionary<string, ClaimDefinition>(StringComparer.Ordinal);
         var offset = 0;
         var number = 0;
         foreach (var raw in text.Split('\n'))
         {
             var position = number == 0 ? start : new Position(start.Line + number, 1);
+            var mark = diagnostics.Count;
             if (new ClaimLineReader(raw, offset, position, diagnostics).Read() is { } line)
             {
                 lines.Add(line);
+                if (line is ClaimDefinition definition)
+                {
+                    Define(definition, defined, raw, offset, position, diagnostics, mark);
+                }
             }
 
             offset += raw.Length + 1;
@@ -94,9 +100,12 @@ public static class ClaimParser
         return new ClaimBlockResult(EquatableList.Of(lines), EquatableList.Of(claims), EquatableList.Of(diagnostics));
     }
 
-    /// <summary>Replaces each <c>given name</c> that names a definition with the definition's value.</summary>
+    /// <summary>
+    /// Replaces each <c>given name</c> that names a definition with the definition's value. When two definitions share
+    /// a name, the first stands; <see cref="ParseBlock"/> refuses the second (PM0628).
+    /// </summary>
     /// <param name="claim">The claim.</param>
-    /// <param name="definitions">The definitions in scope.</param>
+    /// <param name="definitions">The definitions in scope, in source order.</param>
     /// <returns><c>given declined</c> with <c>(declined = f() == 1)</c> ──▶ <c>given f() == 1</c>, named <c>declined</c>.</returns>
     public static Claim Resolve(Claim claim, IEnumerable<ClaimDefinition> definitions)
     {
@@ -104,7 +113,10 @@ public static class ClaimParser
         var byName = new Dictionary<string, ClaimDefinition>(StringComparer.Ordinal);
         foreach (var definition in definitions ?? [])
         {
-            byName[definition.Name.Text] = definition;
+            if (!byName.ContainsKey(definition.Name.Text))
+            {
+                byName[definition.Name.Text] = definition;
+            }
         }
 
         return claim with
@@ -114,5 +126,30 @@ public static class ClaimParser
                     ? new GivenCondition(found.Value, found.Name.Text)
                     : given)),
         };
+    }
+
+    /// <summary>Records a definition, refusing a name the block already defines (PM0628) before the line's other errors.</summary>
+    private static void Define(
+        ClaimDefinition definition,
+        Dictionary<string, ClaimDefinition> defined,
+        string raw,
+        int offset,
+        Position position,
+        List<Diagnostic> diagnostics,
+        int mark)
+    {
+        var name = definition.Name;
+        if (!defined.TryGetValue(name.Text, out var first))
+        {
+            defined[name.Text] = definition;
+            return;
+        }
+
+        var at = name.Span.Start - offset;
+        diagnostics.Insert(mark, new Diagnostic(
+            "PM0628",
+            $"'{Strings.Quote(name.Text)}' is already defined at {first.Name.Position}; give each definition its own name",
+            new Source(raw, position.Line, position.Column),
+            new Span(at, at + name.Text.Length)));
     }
 }
