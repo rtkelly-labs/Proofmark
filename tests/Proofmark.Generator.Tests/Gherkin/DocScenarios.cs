@@ -138,6 +138,8 @@ public sealed class DocScenarios
         var scenarios = DocGherkin.Read(member, Assert.Single(member.Blocks, b => b.Lang == "gherkin"));
         var parsed = ScenarioParser.Parse(scenarios.Text);
         Assert.Empty(parsed.Diagnostics);
-        return (scenarios, GherkinPlan.Tests(parsed.Claims, GherkinNames.ClassName(member.Name, 1)));
+        var plan = GherkinPlan.Plan(parsed.Claims, GherkinNames.ClassName(member.Name, 1));
+        Assert.Empty(plan.Problems);
+        return (scenarios, plan.Tests);
     }
 }
