@@ -62,7 +62,7 @@ public sealed class GherkinReading
 
         Assert.Equal(
             "PM0614 'Zz-y_Q' is not a supported language; Proofmark reads English Gherkin only",
-            result.Errors[0].Message);
+            result.Diagnostics[0].ToString());
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class GherkinReading
     private static Feature Feature(string text)
     {
         var result = GherkinParser.Parse(text);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Diagnostics);
         return result.Document!.Feature!;
     }
 }

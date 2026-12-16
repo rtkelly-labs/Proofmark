@@ -32,7 +32,7 @@ public sealed class GherkinGood
     {
         var result = GherkinParser.Parse(CucumberData.Read("good", file));
 
-        Assert.Empty(result.Errors.Select(error => error.Message));
+        Assert.Empty(result.Diagnostics.Select(error => error.ToString()));
         Assert.Equal(CucumberData.ExpectedTree(file), CucumberData.Tree(result.Document!));
     }
 
@@ -43,7 +43,7 @@ public sealed class GherkinGood
         var result = GherkinParser.Parse(CucumberData.Read("good", file));
 
         Assert.Null(result.Document);
-        Assert.StartsWith("PM0614 ", result.Errors[0].Message, StringComparison.Ordinal);
+        Assert.StartsWith("PM0614 ", result.Diagnostics[0].ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -47,7 +47,7 @@ var good = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("Feature: Pay\n  Scen
 Expect(good.Document?.Feature?.Children.Count == 1, "gherkin");
 var bad = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("not gherkin");
 Expect(
-    bad.Errors.Count == 1 && bad.Errors[0].Message == "PM0610 'not gherkin' can't come here; expected the end of the " +
+    bad.Diagnostics.Count == 1 && bad.Diagnostics[0].ToString() == "PM0610 'not gherkin' can't come here; expected the end of the " +
     "text, a '# language:' line, tags, 'Feature:', a comment or a blank line",
     "gherkin error");
 
