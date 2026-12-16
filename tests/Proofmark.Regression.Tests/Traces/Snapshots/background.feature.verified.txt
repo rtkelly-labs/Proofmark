@@ -1,0 +1,5 @@
+host — none: the Gherkin parser reads a .feature file itself
+gherkin ✓ → scenario ✓ → expression ✓
+claim at background.feature:8:5: given _payments.Charge(card, amount) == Ok(1)  when cart, card ── _orders.Place(cart, card)  then Ok(201)  notes _audit.Log not called
+  round trip line ✓; scenario ✓
+check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet

@@ -68,7 +68,8 @@ jobs:
         [{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj"},
          {"shard": "scenarios", "projects": "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj"},
          {"shard": "generator", "projects": "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj"},
-         {"shard": "hosting", "projects": "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj"}]
+         {"shard": "hosting", "projects": "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj"},
+         {"shard": "regression", "projects": "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj"}]
       test-args: >-
         --framework net11.0 --coverlet-include [Proofmark.Cel]* --coverlet-include [Proofmark.Scenarios]*
         --coverlet-include [Proofmark.Generator]* --coverlet-include [Proofmark.Testing]* --coverlet-include [Proofmark.Hosting]*

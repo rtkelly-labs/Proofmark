@@ -1,0 +1,9 @@
+host — none: the Gherkin parser reads a .feature file itself
+gherkin ✓ → scenario ✗ → expression ✗
+  error PM0103 at outline.feature:11:12
+        | 1 +    | 2      |
+             ^ expected a value after '+', but the expression ended
+  error PM0603 at outline.feature:6:17
+      When Answer(<step>)
+                  ^ '<step>' has no Examples column; the columns are: answer, result
+stopped at scenario
