@@ -59,14 +59,15 @@ internal static class FakeEmitter
             {
                 diagnostics.Add(new(
                     WiringDiagnostics.GivenOnNothing,
-                    $"{spec.Name}.{answer.Text} returns nothing, so a Given can't give it a value",
+                    $"{spec.Name}.{WiringText.Bounded(answer.Text)} returns nothing, so a Given can't give it a value",
                     answer.Spot));
             }
             else if (twin is not null)
             {
                 diagnostics.Add(new(
                     WiringDiagnostics.GivenTwice,
-                    $"{spec.Name}.{answer.Text} is given twice, as {twin.ValueText} and {answer.ValueText}; keep one",
+                    $"{spec.Name}.{WiringText.Bounded(answer.Text)} is given twice, as {WiringText.Bounded(twin.ValueText)} and "
+                    + $"{WiringText.Bounded(answer.ValueText)}; keep one",
                     answer.Spot));
             }
             else
