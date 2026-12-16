@@ -1,3 +1,5 @@
+using Proofmark.Expressions;
+
 namespace Proofmark.Hosting;
 
 /// <summary>
@@ -19,7 +21,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
 {
     private readonly Segment[] _segments;
 
-    internal SourceMap(string path, SourcePosition anchor, Segment[] segments)
+    internal SourceMap(string path, Position anchor, Segment[] segments)
     {
         Path = path;
         Anchor = anchor;
@@ -30,7 +32,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
     public string Path { get; }
 
     /// <summary>Where the fragment starts in its document: what a fragment with no text maps to.</summary>
-    public SourcePosition Anchor { get; }
+    public Position Anchor { get; }
 
     /// <summary>
     /// Maps a fragment position to its document location. Positions below 1 count as 1, so any position maps.
@@ -79,7 +81,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
         other is not null
         && string.Equals(Path, other.Path, StringComparison.Ordinal)
         && Anchor == other.Anchor
-        && _segments.AsSpan().SequenceEqual(other._segments);
+        && _segments.SequenceEqual(other._segments);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => Equals(obj as SourceMap);
@@ -87,15 +89,14 @@ public sealed class SourceMap : IEquatable<SourceMap>
     /// <inheritdoc />
     public override int GetHashCode()
     {
-        var hash = new HashCode();
-        hash.Add(Path, StringComparer.Ordinal);
-        hash.Add(Anchor);
+        // netstandard2.0 has no HashCode type.
+        var hash = (StringComparer.Ordinal.GetHashCode(Path) * 31) + Anchor.GetHashCode();
         foreach (var segment in _segments)
         {
-            hash.Add(segment);
+            hash = unchecked((hash * 31) + segment.GetHashCode());
         }
 
-        return hash.ToHashCode();
+        return hash;
     }
 
     /// <summary>A run of fragment characters copied, one for one, from a run of document characters on one line.</summary>

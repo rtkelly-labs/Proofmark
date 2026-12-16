@@ -28,7 +28,7 @@ internal static class Diagnostics
 
     /// <summary>Quotes text, cut to <see cref="MaxQuoted"/> characters: <c>"a.yaml" ──▶ "'a.yaml'"</c>.</summary>
     internal static string Quote(string text) =>
-        text.Length <= MaxQuoted ? $"'{text}'" : $"'{text[..MaxQuoted]}…'";
+        text.Length <= MaxQuoted ? $"'{text}'" : $"'{text.Substring(0, MaxQuoted)}…'";
 
     /// <summary>
     /// Lists names as prose, at most <see cref="MaxNames"/>: <c>[a] ──▶ "a"</c>, <c>[a, b, c] ──▶ "a, b and c"</c>,
@@ -41,6 +41,6 @@ internal static class Diagnostics
             return $"{string.Join(", ", names.Take(MaxNames))} and {names.Count - MaxNames} more";
         }
 
-        return names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
+        return names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[names.Count - 1]}";
     }
 }
