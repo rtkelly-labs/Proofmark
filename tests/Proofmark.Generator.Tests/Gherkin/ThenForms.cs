@@ -2,7 +2,7 @@ using System.Globalization;
 using Proofmark.Testing.Gherkin;
 using Xunit;
 
-namespace Proofmark.Testing.Tests.Gherkin;
+namespace Proofmark.Generator.Tests.Gherkin;
 
 /// <summary>A <c>Then</c> predicate that does not hold shows the values its subject had.</summary>
 public sealed class ThenForms

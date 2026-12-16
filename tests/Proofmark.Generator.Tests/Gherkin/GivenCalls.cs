@@ -1,7 +1,7 @@
 using Proofmark.Testing.Gherkin;
 using Xunit;
 
-namespace Proofmark.Testing.Tests.Gherkin;
+namespace Proofmark.Generator.Tests.Gherkin;
 
 /// <summary>A <c>Given</c> prior call that does not give what it claims fails as setup, naming that <c>Given</c>.</summary>
 public sealed class GivenCalls
