@@ -92,6 +92,11 @@ internal sealed class GherkinReader
         [EndOfFile, TableRowLine, TagLine, ExamplesLine, ScenarioLine, RuleLine, CommentLine, EmptyLine];
     private static readonly GherkinLineKind[] DocStringKinds = [DocStringDelimiter, OtherLine];
 
+    // What may follow a step, by whether a Background is open, then by what the step already has (nothing yet; a table
+    // and a doc string; a doc string): fixed, so built once rather than for every line.
+    private static readonly GherkinLineKind[][] ScenarioStepKinds = StepKindSets(ScenarioNext);
+    private static readonly GherkinLineKind[][] BackgroundStepKinds = StepKindSets(BackgroundNext);
+
     private readonly List<GherkinLine> _lines = [];
     private readonly List<Diagnostic> _errors = [];
     private readonly List<GherkinErrorDetail> _details = [];
@@ -214,6 +219,9 @@ internal sealed class GherkinReader
 
     private static GherkinLineKind[] Description(GherkinLineKind[] next) => [EndOfFile, CommentLine, .. next, OtherLine];
 
+    private static GherkinLineKind[][] StepKindSets(GherkinLineKind[] next) =>
+        [StepKinds(table: true, docString: true, next), StepKinds(table: false, docString: false, next), StepKinds(table: true, docString: false, next)];
+
     private static GherkinLineKind[] StepKinds(bool table, bool docString, GherkinLineKind[] next)
     {
         List<GherkinLineKind> kinds = [EndOfFile];
@@ -239,7 +247,7 @@ internal sealed class GherkinReader
 
     private GherkinLineKind[] Expected()
     {
-        var stepNext = _background is null ? ScenarioNext : BackgroundNext;
+        var step = _background is null ? ScenarioStepKinds : BackgroundStepKinds;
         return _state switch
         {
             State.Start => StartKinds,
@@ -256,9 +264,9 @@ internal sealed class GherkinReader
             State.ExamplesHeader => ExamplesHeaderKinds,
             State.ExamplesDescription => ExamplesDescriptionKinds,
             State.ExamplesTable => ExamplesTableKinds,
-            State.Step or State.StepTable => StepKinds(table: true, docString: true, stepNext),
-            State.StepTableDocStringDone => StepKinds(table: false, docString: false, stepNext),
-            State.StepDocStringDone or State.StepDocStringTable => StepKinds(table: true, docString: false, stepNext),
+            State.Step or State.StepTable => step[0],
+            State.StepTableDocStringDone => step[1],
+            State.StepDocStringDone or State.StepDocStringTable => step[2],
             _ => DocStringKinds,
         };
     }
