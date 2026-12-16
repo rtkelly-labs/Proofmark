@@ -1,0 +1,63 @@
+using Proofmark.Generator.Model;
+
+namespace Proofmark.Generator.DocClaims;
+
+/// <summary>
+/// One line inside a doc comment's <c>&lt;code&gt;</c> block: its text with the XML entities decoded, and where it
+/// starts in the source, so a diagnostic or a failure can point at the column the claim was written in.
+/// <code>
+/// "/// Some(2) ── Map(x =&gt; x + 1) ──▶ Some(3)" ──▶ DocLine("Some(2) ── Map(x => x + 1) ──▶ Some(3)", spot of 'S')
+/// </code>
+/// </summary>
+/// <param name="Text">The decoded line, trimmed.</param>
+/// <param name="Raw">The line as written, trimmed the same way, so decoded columns can be mapped back.</param>
+/// <param name="Spot">Where <paramref name="Raw"/> starts in the source.</param>
+internal sealed record DocLine(string Text, string Raw, SourceSpot Spot)
+{
+    /// <summary>
+    /// The source column of the character at <paramref name="index"/> in <see cref="Text"/>.
+    /// <code>
+    /// DocLine("x => 1", "x =&amp;gt; 1", col 5) ── SourceColumn(5) ──▶ 13    ('1' sits after the 4-character entity)
+    /// </code>
+    /// </summary>
+    public int SourceColumn(int index) => Spot.Column + DocText.RawIndex(Raw, index);
+}
+
+/// <summary>A <c>&lt;code&gt;</c> block: its non-blank lines in order, and its <c>lang</c> attribute if any.</summary>
+/// <param name="Lang">The <c>lang</c> attribute (<c>gherkin</c> blocks belong to the Gherkin front end), or null.</param>
+/// <param name="Lines">The non-blank lines, in order.</param>
+internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines);
+
+/// <summary>
+/// A documented member and the claim blocks of its doc comment, bound by the semantic model. It holds no symbols or
+/// syntax, so the pipeline can cache it.
+/// <code>
+/// /// &lt;code&gt;Some(2) ── Map(f) ──▶ Some(f(2))&lt;/code&gt;
+/// public Option&lt;TOut&gt; Map&lt;TOut&gt;(Func&lt;T, TOut&gt; f)  ──▶ DocMember("M:Resultful.Option`1.Map``1(System.Func{`0,``0})", …)
+/// </code>
+/// </summary>
+/// <param name="DocId">The member's documentation ID, as the compiler writes it in the doc XML.</param>
+/// <param name="Kind">What the member is: a method, a constructor, a property, an operator or a type.</param>
+/// <param name="Name">The member's name in a claim: <c>Map</c>, <c>Option</c> for a type or constructor.</param>
+/// <param name="Spot">Where the member is declared.</param>
+/// <param name="Blocks">Its claim blocks, in order.</param>
+internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, SourceSpot Spot, EquatableArray<DocBlock> Blocks);
+
+/// <summary>What a documented member is.</summary>
+internal enum DocMemberKind
+{
+    /// <summary>An ordinary or extension method.</summary>
+    Method,
+
+    /// <summary>A constructor.</summary>
+    Constructor,
+
+    /// <summary>A property or indexer.</summary>
+    Property,
+
+    /// <summary>A user-defined operator or conversion.</summary>
+    Operator,
+
+    /// <summary>A type: its block is a legend, not a claim.</summary>
+    Type,
+}

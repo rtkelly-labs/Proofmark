@@ -40,7 +40,9 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
   hand-written Gherkin parser (proven against Cucumber's vendored test data), the one-line claim parser
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its suites are
   in `tests/Proofmark.Scenarios.Tests/`, and its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
-- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests (conformance; the mode-marked `ExpressionModes`);
+- `src/Proofmark.Generator/` — netstandard2.0 source generator (`Generator` Paket group): doc claims to xUnit v3 tests.
+- `src/Proofmark.Testing/` — AOT-safe helpers that generated tests call.
+- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` — xUnit v3 suites (the latter also pins Resultful parity);
   `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
@@ -81,15 +83,16 @@ dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
 ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
 in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
-Coverage is 100% line and branch on `[Proofmark.Cel]*`: `CoverageFloor` and `CoverageTarget` are both 100.
+Coverage is 100% line and branch on every `[Proofmark*]` assembly: `CoverageFloor` and `CoverageTarget` are both 100.
 
 ## Build and release rules
 
 - Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
   takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
   Add a new package to `.github/release-packages.json`.
-- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the single
-  `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `src/Proofmark.Cel/PublicAPI.Unshipped.txt` pair up to date.
+- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the
+  `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `src/Proofmark.Cel/PublicAPI.Unshipped.txt` pair, and each other src project's
+  own pair, up to date.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.

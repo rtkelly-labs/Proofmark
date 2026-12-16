@@ -1,0 +1,5 @@
+group Generator
+Microsoft.CodeAnalysis.CSharp
+Microsoft.CodeAnalysis.Analyzers
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.PublicApiAnalyzers

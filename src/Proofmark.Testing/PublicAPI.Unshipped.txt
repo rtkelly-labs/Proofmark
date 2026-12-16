@@ -1,0 +1,26 @@
+#nullable enable
+const Proofmark.Testing.Notation.MaxItems = 10 -> int
+const Proofmark.Testing.Notation.MaxText = 60 -> int
+override Proofmark.Testing.RecordedCall.ToString() -> string!
+Proofmark.Testing.CallLog
+Proofmark.Testing.CallLog.CallLog() -> void
+Proofmark.Testing.CallLog.Calls.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.RecordedCall!>!
+Proofmark.Testing.CallLog.CallsTo(string! name) -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.RecordedCall!>!
+Proofmark.Testing.CallLog.Record(string! name, params object?[]! arguments) -> Proofmark.Testing.RecordedCall!
+Proofmark.Testing.CallLog.WasCalled(string! name) -> bool
+Proofmark.Testing.ClaimFailedException
+Proofmark.Testing.ClaimFailedException.ClaimFailedException(string! code, string! message, System.Exception? inner = null) -> void
+Proofmark.Testing.ClaimFailedException.Code.get -> string!
+Proofmark.Testing.Notation
+Proofmark.Testing.RecordedCall
+Proofmark.Testing.RecordedCall.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
+Proofmark.Testing.RecordedCall.ArgumentText.get -> string!
+Proofmark.Testing.RecordedCall.Matches(params object?[]! arguments) -> bool
+Proofmark.Testing.RecordedCall.Name.get -> string!
+Proofmark.Testing.Verdict
+static Proofmark.Testing.Notation.Describe(object? value) -> string!
+static Proofmark.Testing.Verdict.DidNotRun(string! claim, Proofmark.Testing.CallLog! log, string! name) -> void
+static Proofmark.Testing.Verdict.DidNotThrow(string! claim) -> void
+static Proofmark.Testing.Verdict.Gave(string! claim, object? actual) -> void
+static Proofmark.Testing.Verdict.NotCalled(Proofmark.Testing.CallLog! log, string! name) -> void
+static Proofmark.Testing.Verdict.Threw(string! claim, System.Exception! thrown) -> void
