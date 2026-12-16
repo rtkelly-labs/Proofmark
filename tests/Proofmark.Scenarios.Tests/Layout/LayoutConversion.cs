@@ -125,18 +125,34 @@ public sealed class LayoutConversion
         Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
     }
 
-    /// <summary>Found by fuzzing: a line doesn't split inside an open bracket, so the next note joined the open one.</summary>
+    /// <summary>
+    /// Found by fuzzing: a line splits only outside brackets and strings, so a note that leaves one open joined the
+    /// next piece when read back. A line is printed only when it reads back as the same pieces.
+    /// </summary>
     [Theory]
     [InlineData("[every failure", "kept", false)]
     [InlineData("(an aside", "kept", false)]
+    [InlineData("\"", "it said \"no\"", false)]
     [InlineData("kept", "[every failure", true)]
     [InlineData("[every] failure", "kept", true)]
-    public void Prose_that_leaves_a_bracket_open_is_printed_as_one_line_only_last(string first, string second, bool fits)
+    [InlineData("it's fine", "it's kept", false)]
+    [InlineData("it's fine", "kept", true)]
+    public void Prose_that_would_join_the_next_note_is_not_printed_as_one_line(string first, string second, bool fits)
     {
         var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {first}\n    {second}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out var line));
         Assert.Equal(fits ? $"f() ──▶ 1    {first}    {second}" : string.Empty, line);
+    }
+
+    [Fact]
+    public void A_claim_whose_line_would_hide_the_arrow_is_not_printed_as_one_line()
+    {
+        var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1"));
+        var open = claim with { When = claim.When with { Operation = claim.When.Operation with { Text = "f(" } } };
+
+        Assert.False(ClaimPrinter.TryPrintLine(open, out var line));
+        Assert.Equal(string.Empty, line);
     }
 
     [Theory]
