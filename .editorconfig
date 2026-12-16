@@ -162,3 +162,17 @@ dotnet_diagnostic.CA1064.severity = none
 [tests/Proofmark.Cel.Tests/Printing.cs]
 # CA1724: the suite is named Printing to match the slice's suite list; System.Drawing.Printing is never referenced.
 dotnet_diagnostic.CA1724.severity = none
+
+# Proofmark.Hosting. The same source builds for netstandard2.0, which lacks the span and char overloads these suggest.
+[src/Proofmark.Hosting/**/*.cs]
+dotnet_diagnostic.CA1845.severity = none
+dotnet_diagnostic.CA1846.severity = none
+dotnet_diagnostic.CA1847.severity = none
+dotnet_diagnostic.CA1865.severity = none
+dotnet_diagnostic.CA1866.severity = none
+dotnet_diagnostic.CA1867.severity = none
+
+# The host catalogue catches any exception a plugin host throws and reports it as PM0903, so a faulty host never
+# crashes the build that runs it.
+[src/Proofmark.Hosting/HostCatalog.cs]
+dotnet_diagnostic.CA1031.severity = none
