@@ -98,6 +98,9 @@ public sealed class ClaimErrors
             ("12:4", "PM0628 'd' is already defined at 10:6; give each definition its own name"),
             (error.Position.ToString(), error.ToString()));
         Assert.Equal("given d=f() == 1  when a ── g(a)  then 1", Meaning.Of(Assert.Single(result.Claims)));
+        Assert.Equal(
+            ("10:6", "'d' is already defined at doc.cs:20:6; give each definition its own name"),
+            (error.Related.ToString(), error.MessageWith(p => $"doc.cs:{p.Line + 10}:{p.Column}")));
     }
 
     [Fact]

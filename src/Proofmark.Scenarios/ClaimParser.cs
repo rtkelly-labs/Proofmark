@@ -75,6 +75,7 @@ public static class ClaimParser
         ArgumentNullException.ThrowIfNull(text);
         List<Diagnostic> diagnostics = [];
         List<IClaimLine> lines = [];
+        var block = new Source(text, start.Line, start.Column);
         var defined = new Dictionary<string, ClaimDefinition>(StringComparer.Ordinal);
         var offset = 0;
         var number = 0;
@@ -87,7 +88,7 @@ public static class ClaimParser
                 lines.Add(line);
                 if (line is ClaimDefinition definition)
                 {
-                    Define(definition, defined, raw, offset, position, diagnostics, mark);
+                    Define(definition, defined, block, diagnostics, mark);
                 }
             }
 
@@ -128,13 +129,14 @@ public static class ClaimParser
         };
     }
 
-    /// <summary>Records a definition, refusing a name the block already defines (PM0628) before the line's other errors.</summary>
+    /// <summary>
+    /// Records a definition, refusing a name the block already defines (PM0628) before the line's other errors. The
+    /// first definition's place is <see cref="Diagnostic.Related"/>, for the host to name.
+    /// </summary>
     private static void Define(
         ClaimDefinition definition,
         Dictionary<string, ClaimDefinition> defined,
-        string raw,
-        int offset,
-        Position position,
+        Source block,
         List<Diagnostic> diagnostics,
         int mark)
     {
@@ -145,11 +147,11 @@ public static class ClaimParser
             return;
         }
 
-        var at = name.Span.Start - offset;
         diagnostics.Insert(mark, new Diagnostic(
             "PM0628",
-            $"'{Strings.Quote(name.Text)}' is already defined at {first.Name.Position}; give each definition its own name",
-            new Source(raw, position.Line, position.Column),
-            new Span(at, at + name.Text.Length)));
+            block,
+            name.Span,
+            first.Name.Span,
+            at => $"'{Strings.Quote(name.Text)}' is already defined at {at}; give each definition its own name"));
     }
 }
