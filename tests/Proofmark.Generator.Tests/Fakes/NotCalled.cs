@@ -1,3 +1,4 @@
+using Proofmark.Testing;
 using Proofmark.Testing.Fakes;
 using Xunit;
 
@@ -29,7 +30,7 @@ public sealed class NotCalled
             _ = payments.Record("Charge", "card", amount);
         }
 
-        var failure = Assert.Throws<FakeCallException>(() => payments.NotCalled("Charge"));
+        var failure = Assert.Throws<ClaimFailedException>(() => payments.NotCalled("Charge"));
 
         Assert.Equal(message, failure.Message);
     }
@@ -43,7 +44,7 @@ public sealed class NotCalled
             _ = audit.Record("Log", entry);
         }
 
-        var failure = Assert.Throws<FakeCallException>(() => audit.NotCalled("Log"));
+        var failure = Assert.Throws<ClaimFailedException>(() => audit.NotCalled("Log"));
 
         Assert.Equal(
             "PM0804 _audit.Log was called 12 times, with (1), (2), (3), (4), (5), (6), (7), (8), (9), (10) and 2 more; "
@@ -57,7 +58,7 @@ public sealed class NotCalled
         var audit = new FakeRecord("_audit");
         _ = audit.Record("Log", new string('x', 80));
 
-        var failure = Assert.Throws<FakeCallException>(() => audit.NotCalled("Log"));
+        var failure = Assert.Throws<ClaimFailedException>(() => audit.NotCalled("Log"));
 
         Assert.Equal(
             $"PM0804 _audit.Log was called once, with (\"{new string('x', 57)}…; the scenario says it was not called",

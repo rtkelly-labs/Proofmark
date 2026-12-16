@@ -1,8 +1,6 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
 
 namespace Proofmark.Generator.Fakes;
@@ -87,7 +85,7 @@ internal sealed record FakeShape(
                     WiringDiagnostics.CantFakeMember,
                     $"a fake for {name} can't implement {WiringText.Display(member.ContainingType)}.{member.Name}: {reason}; "
                     + $"wire {WiringText.Display(service)} instead",
-                    SourceSpot.Of(member)));
+                    Spots.Of(member)));
                 continue;
             }
 

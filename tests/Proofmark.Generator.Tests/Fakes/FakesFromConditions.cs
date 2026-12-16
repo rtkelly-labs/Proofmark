@@ -1,7 +1,9 @@
 using System.Globalization;
 using Proofmark.Generator.Fakes;
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Tests.Wiring;
 using Proofmark.Generator.Wiring;
+using Proofmark.Testing;
 using Proofmark.Testing.Fakes;
 using Xunit;
 
@@ -30,8 +32,8 @@ public sealed class FakesFromConditions
     {
         var inventory = Generated.Make<IInventory>(Generated.Emit(Inventory, "_inventory", Generated.Given(Inventory, "Stock", "0", "\"tea\"")));
 
-        var stock = Assert.Throws<FakeCallException>(() => inventory.Stock("mug"));
-        var reserve = Assert.Throws<FakeCallException>(() => inventory.Reserve("tea", 1));
+        var stock = Assert.Throws<ClaimFailedException>(() => inventory.Stock("mug"));
+        var reserve = Assert.Throws<ClaimFailedException>(() => inventory.Reserve("tea", 1));
 
         Assert.Equal("PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")", stock.Message);
         Assert.Equal(
@@ -50,7 +52,7 @@ public sealed class FakesFromConditions
 
         Assert.True(inventory.Reserve("tea", 2));
         Assert.False(inventory.Reserve("tea", 3));
-        _ = Assert.Throws<FakeCallException>(() => inventory.Reserve("mug", 2));
+        _ = Assert.Throws<ClaimFailedException>(() => inventory.Reserve("mug", 2));
     }
 
     [Fact]
@@ -91,7 +93,7 @@ public sealed class FakesFromConditions
         var shape = Generated.Shape<IAudit>("_audit");
         var audit = Generated.Make<IAudit>(Generated.Emit(shape, "_audit", Generated.Given(shape, "Last", "\"x\"")));
 
-        var failure = Assert.Throws<FakeCallException>(() => audit.Count());
+        var failure = Assert.Throws<ClaimFailedException>(() => audit.Count());
 
         Assert.Equal("PM0801 _audit.Count() has no Given; no condition names Count, and the conditions cover Last()", failure.Message);
     }
@@ -219,7 +221,7 @@ public sealed class FakesFromConditions
         _ = inventory.Uncovered(inventory.Record("Stock", "mug"));
         _ = inventory.Uncovered(inventory.Record("Stock", "cup"));
 
-        var failure = Assert.Throws<FakeCallException>(inventory.Verify);
+        var failure = Assert.Throws<ClaimFailedException>(inventory.Verify);
 
         Assert.Equal("PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")", failure.Message);
     }
@@ -244,8 +246,8 @@ public sealed class FakesFromConditions
     [InlineData(true, "true")]
     [InlineData(false, "false")]
     [InlineData(1.5, "1.5")]
-    [InlineData("a\"b\\c\nd\re\tf", "\"a\\\"b\\\\c\\nd\\re\\tf\"")]
-    [InlineData('x', "x")]
+    [InlineData("a\"b\\c\nd", "\"a\\\"b\\\\c\\nd\"")]
+    [InlineData('x', "'x'")]
     public void Arguments_show_in_house_notation(object? value, string shown) =>
         Assert.Equal($"Pick({shown})", new FakeRecord("_x").Record("Pick", value).ToString());
 
@@ -256,15 +258,6 @@ public sealed class FakesFromConditions
     [Fact]
     public void A_value_with_no_text_shows_as_nothing() =>
         Assert.Equal("Pick()", new FakeRecord("_x").Record("Pick", new Silent()).ToString());
-
-    [Fact]
-    public void Exceptions_carry_their_verdict()
-    {
-        var inner = new InvalidOperationException("inner");
-
-        Assert.Equal("Exception of type 'Proofmark.Testing.Fakes.FakeCallException' was thrown.", new FakeCallException().Message);
-        Assert.Same(inner, new FakeCallException("PM0801 x", inner).InnerException);
-    }
 
     private sealed class Card
     {

@@ -1,6 +1,7 @@
 using System.Runtime.Loader;
 using Microsoft.CodeAnalysis;
 using Proofmark.Generator.Fakes;
+using Proofmark.Generator.Model;
 using Proofmark.Generator.Tests.Wiring;
 using Proofmark.Generator.Wiring;
 using Proofmark.Testing.Fakes;
