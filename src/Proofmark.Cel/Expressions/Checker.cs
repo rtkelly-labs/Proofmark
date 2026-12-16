@@ -56,7 +56,6 @@ public static class Checker
     private sealed class Walker(Source source, IShape shape)
     {
         private readonly List<Dictionary<string, ExprType>> _scopes = [];
-        private int _silent;
 
         public List<Diagnostic> Diagnostics { get; } = [];
 
@@ -311,7 +310,10 @@ public static class Checker
             return Types.Substitute(overload.Result, bindings);
         }
 
-        /// <summary>Whether a lambda fits a function parameter; checked silently, then again aloud once it fits.</summary>
+        /// <summary>
+        /// Whether a lambda fits a function parameter. Its body is checked without reporting: a body that doesn't check
+        /// means the overload doesn't fit, and the call reports that once.
+        /// </summary>
         private bool Lambda(LambdaExpr lambda, ExprType function, Dictionary<string, ExprType> bindings)
         {
             if (function.Kind != TypeKind.Function || function.Arguments.Count - 1 != lambda.Parameters.Count)
@@ -326,18 +328,11 @@ public static class Checker
             }
 
             _scopes.Add(scope);
-            _silent++;
             var before = Diagnostics.Count;
             var body = Type(lambda.Body);
             var clean = Diagnostics.Count == before;
             Diagnostics.RemoveRange(before, Diagnostics.Count - before);
-            _silent--;
             var fits = clean && Types.Fits(body, function.Arguments[function.Arguments.Count - 1], bindings);
-            if (fits && _silent == 0)
-            {
-                Type(lambda.Body);
-            }
-
             _scopes.RemoveAt(_scopes.Count - 1);
             return fits;
         }
