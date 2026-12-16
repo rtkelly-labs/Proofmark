@@ -44,6 +44,7 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
+- `tests/*/stryker-*.json` — per-assembly Stryker.NET configs, run nightly by `mutation.yml`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
@@ -83,7 +84,7 @@ dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
 ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
 in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
-Coverage is 100% line and branch on every `[Proofmark*]` assembly: `CoverageFloor` and `CoverageTarget` are both 100.
+Coverage is 100% line and branch on every `[Proofmark*]` assembly and target: `CoverageFloor` and `CoverageTarget` are both 100.
 
 ## Build and release rules
 
@@ -105,4 +106,4 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly: `CoverageFloo
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
   has a reason.
-- Run builds and tests one project at a time with `-m:2`; the machine is shared, and GitHub CI runs the full set.
+- Build and test one project at a time with `-m:2`; GitHub CI runs the full set.
