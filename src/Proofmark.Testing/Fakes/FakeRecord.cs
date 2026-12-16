@@ -1,0 +1,106 @@
+namespace Proofmark.Testing.Fakes;
+
+/// <summary>
+/// What a generated fake knows: its scenario name, the exact conditions it answers, and every call it received.
+/// Generated fakes record each call here, answer the calls a condition covers, and fail the rest.
+/// </summary>
+/// <remarks>
+/// <code>
+/// Given _inventory.Stock("tea") == 0, then _inventory.Stock("mug")
+///   ──▶ PM0801 _inventory.Stock("mug") has no Given; the conditions cover Stock("tea")
+/// Then _payments.Charge not called, but it ran with (card, 120)
+///   ──▶ PM0804 _payments.Charge was called once, with (card, 120); the scenario says it was not called
+/// </code>
+/// </remarks>
+/// <param name="name">The fake's scenario name, such as <c>_inventory</c>.</param>
+/// <param name="conditions">The exact conditions the fake answers.</param>
+public sealed class FakeRecord(string name, params FakeCondition[] conditions)
+{
+    private readonly List<FakeCall> _calls = [];
+    private FakeCall? _firstUncovered;
+
+    /// <summary>The fake's scenario name: <c>_inventory</c>.</summary>
+    public string Name { get; } = name;
+
+    /// <summary>The exact conditions the fake answers, in the order the scenario gave them.</summary>
+    public IReadOnlyList<FakeCondition> Conditions { get; } = conditions;
+
+    /// <summary>Every call the fake received, in order.</summary>
+    public IReadOnlyList<FakeCall> Calls => _calls;
+
+    /// <summary>Records a call before the fake answers it.</summary>
+    /// <param name="member">The interface member called.</param>
+    /// <param name="arguments">The arguments, in order.</param>
+    /// <returns>The recorded call.</returns>
+    public FakeCall Record(string member, params object?[] arguments)
+    {
+        var call = new FakeCall(member, arguments);
+        _calls.Add(call);
+        return call;
+    }
+
+    /// <summary>
+    /// The failure for a call no condition covers, naming the nearest conditions: those for the same member, or
+    /// all of them when none is. <see cref="Verify"/> fails with it too, in case the code under test swallowed it.
+    /// </summary>
+    /// <param name="call">The call no condition covered.</param>
+    /// <returns>
+    /// <c>Stock("mug")</c> given <c>Stock("tea")</c> ──▶
+    /// <c>PM0801 _inventory.Stock("mug") has no Given; the conditions cover Stock("tea")</c>
+    /// </returns>
+    public FakeCallException Uncovered(FakeCall call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        _firstUncovered ??= call;
+        return new FakeCallException(UncoveredMessage(call));
+    }
+
+    /// <summary>Checks <c>_payments.Charge not called</c> against the calls received.</summary>
+    /// <param name="member">The member the scenario says was not called.</param>
+    /// <exception cref="FakeCallException">
+    /// <c>PM0804 _payments.Charge was called twice, with (1) and (2); the scenario says it was not called</c>
+    /// </exception>
+    public void NotCalled(string member)
+    {
+        var calls = _calls.Where(call => string.Equals(call.Member, member, StringComparison.Ordinal)).ToList();
+        if (calls.Count == 0)
+        {
+            return;
+        }
+
+        var with = FakeText.List(calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments))).ToList());
+        throw new FakeCallException(
+            $"PM0804 {Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}; "
+            + "the scenario says it was not called");
+    }
+
+    /// <summary>
+    /// Fails if any call went uncovered, even when the code under test caught the failure it was given.
+    /// </summary>
+    /// <exception cref="FakeCallException">The first uncovered call's <c>PM0801</c> message.</exception>
+    public void Verify()
+    {
+        if (_firstUncovered is not null)
+        {
+            throw new FakeCallException(UncoveredMessage(_firstUncovered));
+        }
+    }
+
+    private string UncoveredMessage(FakeCall call)
+    {
+        var head = $"PM0801 {Name}.{call} has no Given";
+        if (Conditions.Count == 0)
+        {
+            return $"{head}, and no Given names {Name}";
+        }
+
+        var nearest = Conditions
+            .Where(condition => string.Equals(condition.Member, call.Member, StringComparison.Ordinal))
+            .Select(condition => condition.Text)
+            .ToList();
+        return nearest.Count > 0
+            ? $"{head}; the conditions cover {FakeText.List(nearest)}"
+            : $"{head}; no condition names {call.Member}, and the conditions cover "
+              + FakeText.List(Conditions.Select(condition => condition.Text).ToList());
+    }
+}
