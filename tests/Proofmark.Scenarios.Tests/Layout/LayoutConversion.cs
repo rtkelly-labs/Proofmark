@@ -145,6 +145,19 @@ public sealed class LayoutConversion
         Assert.Equal(fits ? $"f() ──▶ 1    {first}    {second}" : string.Empty, line);
     }
 
+    /// <summary>Found by fuzzing: a non-breaking space at the end of a comment is trimmed from a Gherkin step.</summary>
+    [Theory]
+    [InlineData("f() ──▶ 1 // one\u00A0")]
+    [InlineData("f() ──▶ 1    given g() // ready\u00A0")]
+    [InlineData("f() ──▶ 1    (g // twice\u00A0 not called)")]
+    public void A_step_that_Gherkin_would_trim_is_not_printed_as_a_scenario(string line)
+    {
+        var claim = Assert.IsType<Claim>(Parsed(line));
+
+        Assert.False(ClaimPrinter.TryPrintScenario(claim, out var scenario));
+        Assert.Equal(string.Empty, scenario);
+    }
+
     [Fact]
     public void Notes_split_by_a_carriage_return_are_not_printed_as_one_line()
     {
