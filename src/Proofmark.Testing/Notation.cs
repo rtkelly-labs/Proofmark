@@ -29,20 +29,15 @@ public static class Notation
 
     /// <summary>The value in claim notation, bounded for a message.</summary>
     /// <param name="value">The value to describe.</param>
-    public static string Describe(object? value) => Write(value, bounded: true);
-
-    /// <summary>The value in claim notation written in full, for comparing values, never for a message.</summary>
-    internal static string Full(object? value) => Write(value, bounded: false);
-
-    private static string Write(object? value, bool bounded) => value switch
+    public static string Describe(object? value) => value switch
     {
         null => "null",
-        string text => Quote(text, bounded),
+        string text => Quote(text),
         char c => "'" + c + "'",
         bool b => b ? "true" : "false",
-        IDictionary map => Items("{", Entries(map).Select(e => Write(e.Key, bounded) + ": " + Write(e.Value, bounded)), "}", bounded),
-        ITuple tuple => "(" + string.Join(", ", Enumerable.Range(0, tuple.Length).Select(i => Write(tuple[i], bounded))) + ")",
-        IEnumerable items => Items("[", items.Cast<object?>().Select(item => Write(item, bounded)), "]", bounded),
+        IDictionary map => Items("{", Entries(map).Select(e => Describe(e.Key) + ": " + Describe(e.Value)), "}"),
+        ITuple tuple => "(" + string.Join(", ", Enumerable.Range(0, tuple.Length).Select(i => Describe(tuple[i]))) + ")",
+        IEnumerable items => Items("[", items.Cast<object?>().Select(Describe), "]"),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? "",
     };
@@ -68,19 +63,19 @@ public static class Notation
         }
     }
 
-    private static string Quote(string text, bool bounded)
+    private static string Quote(string text)
     {
-        var cut = bounded && text.Length > MaxText;
+        var cut = text.Length > MaxText;
         var shown = cut ? text[..MaxText] : text;
         var quoted = "\"" + shown.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)
             .Replace("\n", "\\n", StringComparison.Ordinal) + "\"";
         return cut ? quoted + $"… ({text.Length} characters)" : quoted;
     }
 
-    private static string Items(string open, IEnumerable<string> items, string close, bool bounded)
+    private static string Items(string open, IEnumerable<string> items, string close)
     {
         var all = items.ToList();
-        var cut = bounded && all.Count > MaxItems;
+        var cut = all.Count > MaxItems;
         return open + string.Join(", ", cut ? all.Take(MaxItems) : all) + (cut ? $", and {all.Count - MaxItems} more" : "") + close;
     }
 }
