@@ -409,4 +409,14 @@ public sealed class ValueOperations
         Assert.NotEqual(Value.OfBytes([1, 2]).GetHashCode(), Value.OfBytes([1, 3]).GetHashCode());
         Assert.NotEqual(Value.OfBytes([1, 2]).GetHashCode(), Value.OfBytes([2, 1]).GetHashCode());
     }
+
+    [Fact]
+    public void A_list_or_bytes_value_hands_out_a_read_only_view()
+    {
+        var list = (ListValue)Value.List(Value.Of(1L));
+        var joined = (ListValue)Ops.Add(list, list);
+        var bytes = (BytesValue)Value.OfBytes([1]);
+        Assert.All<object>([list.Items, joined.Items, bytes.Bytes], static items => Assert.True(items is not System.Collections.IList { IsReadOnly: false }));
+        Assert.True(((ListValue)Scenario.Runs("[1, 2].map(x, x)")).Items is not System.Collections.IList { IsReadOnly: false });
+    }
 }
