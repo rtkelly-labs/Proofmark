@@ -12,6 +12,11 @@
     <TargetFramework></TargetFramework>
   </PropertyGroup>
 
+  <!-- Every suite runs in a seeded random order (its seed in the report) and checks the culture its rerun asked for. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <UsePackedPackage Condition="'$(UsePackedPackage)' == ''">false</UsePackedPackage>
   </PropertyGroup>
