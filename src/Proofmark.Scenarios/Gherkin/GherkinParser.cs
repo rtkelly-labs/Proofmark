@@ -109,6 +109,7 @@ internal sealed class GherkinReader
     private List<string> _description = [];
     private string? _docStringDelimiter;
     private int _docStringIndent;
+    private int _docStringOffset;
 
     // An error read before the node it belongs to: on a bad tag line, or before the tags' node starts.
     private bool _breaksNext;
@@ -555,6 +556,7 @@ internal sealed class GherkinReader
                 _step.MediaType = line.RestTrimmed(delimiter.Length);
                 _docStringDelimiter = delimiter;
                 _docStringIndent = line.Indent;
+                _docStringOffset = line.Offset + line.Indent;
                 _state = _state == State.Step ? State.StepDocString : State.StepTableDocString;
                 break;
             default:
@@ -573,12 +575,16 @@ internal sealed class GherkinReader
 
     private void EndedEarly(GherkinLineKind[] expected)
     {
-        var message = _docStringDelimiter is null
-            ? $"the text ended too soon; expected {Describe(expected)}"
-            : $"the doc string opened at {_step!.DocStringLocation} is never closed; " +
-              $"close it with {_docStringDelimiter} on its own line";
         var end = _source.Text.Length;
-        _errors.Add(new Diagnostic("PM0611", message, _source, new Span(end, end)));
+        var delimiter = _docStringDelimiter;
+        _errors.Add(delimiter is null
+            ? new Diagnostic("PM0611", $"the text ended too soon; expected {Describe(expected)}", _source, new Span(end, end))
+            : new Diagnostic(
+                "PM0611",
+                _source,
+                new Span(end, end),
+                new Span(_docStringOffset, _docStringOffset),
+                at => $"the doc string opened at {at} is never closed; close it with {delimiter} on its own line"));
         _details.Add(new GherkinErrorDetail(EquatableList.Of(expected), null));
         Break(tags: false);
     }

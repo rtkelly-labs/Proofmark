@@ -396,15 +396,35 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics,
         List<Diagnostic> found = [];
         var read = ExpressionReader.Read(located, found, cell.Value);
         var source = new Source(line, cell.Location.Line, 1);
+        var parsed = new Source(cell.Value, cell.Location.Line, cell.Location.Column);
+        int Raw(int offset) => column + map[Math.Min(offset, cell.Value.Length)];
         foreach (var diagnostic in found)
         {
-            var span = diagnostic.Span;
-            var start = column + map[Math.Min(span.Start, cell.Value.Length)];
-            var end = column + map[Math.Min(span.End, cell.Value.Length)];
-            diagnostics.Add(new Diagnostic(diagnostic.Code, diagnostic.Message, source, new Span(start, end)));
+            Span? related = diagnostic.Related is { } at ? new Span(Raw(OffsetOf(parsed, at)), Raw(OffsetOf(parsed, at))) : null;
+            diagnostics.Add(new Diagnostic(
+                diagnostic.Code,
+                source,
+                new Span(Raw(diagnostic.Span.Start), Raw(diagnostic.Span.End)),
+                related,
+                place => diagnostic.MessageWith(_ => place)));
         }
 
         return read;
+    }
+
+    /// <summary>
+    /// The offset in <paramref name="source"/> that <paramref name="position"/> locates. The position came from the same
+    /// source, so the search ends.
+    /// </summary>
+    private static int OffsetOf(Source source, Position position)
+    {
+        var offset = 0;
+        while (source.Locate(offset) != position)
+        {
+            offset++;
+        }
+
+        return offset;
     }
 
     /// <summary>How many characters of its raw row a cell's value takes, escapes included.</summary>
