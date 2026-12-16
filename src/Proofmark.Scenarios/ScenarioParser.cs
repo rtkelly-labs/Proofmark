@@ -357,23 +357,23 @@ internal sealed class ScenarioBuilder(
             return notes;
         }
 
+        // The description's lines are the document's in order, less comments and the blank lines before the first
+        // (blank lines after a comment belong to the description, as in Cucumber's Gherkin).
         var line = scenario.Location.Line;
-        while (IsBlankOrComment(_lines[line]))
+        foreach (var described in scenario.Description.Split('\n'))
         {
-            line++;
-        }
-
-        var count = scenario.Description.Split('\n').Length;
-        for (var i = 0; i < count; i++)
-        {
-            var raw = _lines[line].TrimEnd('\r');
-            var indent = raw.Length - raw.TrimStart().Length;
-            var trimmed = raw.Trim();
-            if (trimmed.Length > 0)
+            var wanted = described.Trim();
+            while (IsComment(_lines[line]) || !string.Equals(_lines[line].Trim(), wanted, StringComparison.Ordinal))
             {
-                var position = new Position(line + 1, indent + 1);
+                line++;
+            }
+
+            var raw = _lines[line].TrimEnd('\r');
+            if (wanted.Length > 0)
+            {
+                var position = new Position(line + 1, raw.Length - raw.TrimStart().Length + 1);
                 var from = Offset(position);
-                notes.Add(new ProseNote(new ClaimText(trimmed, new Span(from, from + trimmed.Length), position, null)));
+                notes.Add(new ProseNote(new ClaimText(wanted, new Span(from, from + wanted.Length), position, null)));
             }
 
             line++;
@@ -382,11 +382,7 @@ internal sealed class ScenarioBuilder(
         return notes;
     }
 
-    private static bool IsBlankOrComment(string line)
-    {
-        var trimmed = line.Trim();
-        return trimmed.Length == 0 || trimmed[0] == '#';
-    }
+    private static bool IsComment(string line) => line.TrimStart() is ['#', ..];
 
     private Outline? ReadOutline(Scenario scenario)
     {
