@@ -1,6 +1,6 @@
+using Proofmark.Expressions;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Model;
-using Proofmark.Expressions;
 
 namespace Proofmark.Generator.Gherkin;
 
