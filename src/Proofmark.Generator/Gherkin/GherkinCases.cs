@@ -30,7 +30,7 @@ internal static class GherkinCases
         {
             Parameters = parameters,
             Rows = EquatableArray.From(test.Rows.Select(row =>
-                new TestRow(row.DisplayName, arguments(row), Spot(path, row.Row.Location)) { Traits = EquatableArray.From(row.Traits) })),
+                new TestRow(row.DisplayName, arguments(row), Spot(path, row.Location)) { Traits = EquatableArray.From(row.Traits) })),
         };
 
     /// <summary>

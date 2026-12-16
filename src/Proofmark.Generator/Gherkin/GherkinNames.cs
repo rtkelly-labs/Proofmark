@@ -95,13 +95,13 @@ internal static class GherkinNames
     /// <para><c>("Checkout", "Declined cards", "Pay") ──▶ "Checkout › Declined cards › Pay"</c></para>
     /// <para><c>("Checkout", "", "Pay") ──▶ "Checkout › Pay"</c></para>
     /// </summary>
-    /// <param name="parts">The feature, rule and scenario titles, outermost first.</param>
-    internal static string DisplayName(params string[] parts)
+    /// <param name="parts">The feature, rule and scenario titles, outermost first; null where there is none.</param>
+    internal static string DisplayName(params string?[] parts)
     {
         var display = new StringBuilder();
         foreach (var part in parts)
         {
-            var trimmed = part.Trim();
+            var trimmed = (part ?? string.Empty).Trim();
             if (trimmed.Length == 0)
             {
                 continue;

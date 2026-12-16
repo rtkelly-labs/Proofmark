@@ -2,6 +2,7 @@ using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Gherkin;
 using Proofmark.Generator.Model;
+using Proofmark.Scenarios;
 using Proofmark.Scenarios.Gherkin;
 using Xunit;
 
@@ -24,7 +25,8 @@ public sealed class DocScenarios
                 /// @checkout
                 /// Scenario: A declined card
                 ///   Given _payments.Charge(card, amount) == Err(Declined)
-                ///   When cart.total &gt; 0 ── Place(cart, card) ──▶ Err(402)
+                ///   When cart.total &gt; 0 ── Place(cart, card)
+                ///   Then Err(402)
                 /// </code>
                 /// </remarks>
                 public int Place(int cart, int card) => 0;
@@ -38,7 +40,8 @@ public sealed class DocScenarios
             /// <code lang="gherkin">
             /// Feature: Checkout
             ///   Scenario: Pay
-            ///     When Place(1, 2) ──▶ 0
+            ///     When Place(1, 2)
+            ///     Then 0
             /// </code>
             public int Place(int cart, int card) => 0;
         }
@@ -66,11 +69,11 @@ public sealed class DocScenarios
     public void Each_step_points_at_its_doc_line_and_column_past_decoded_entities()
     {
         var (scenarios, plan) = Read(Orders);
-        var steps = Assert.Single(plan).Steps;
+        var claim = Assert.Single(plan).Claim;
 
-        Assert.Equal(new SourceSpot("/src/File0.cs", 10, 15), scenarios.Spot(steps[0].Location));
-        Assert.Equal(new SourceSpot("/src/File0.cs", 11, 20), scenarios.Spot(steps[1].TextLocation));
-        Assert.Equal(new SourceSpot("/src/File0.cs", 11, 38), scenarios.Spot(new Position(steps[1].TextLocation.Line, steps[1].TextLocation.Column + "cart.total > 0 ".Length)));
+        Assert.Equal(new SourceSpot("/src/File0.cs", 10, 21), scenarios.Spot(claim.Given[0].Text.Position));
+        Assert.Equal(new SourceSpot("/src/File0.cs", 11, 20), scenarios.Spot(claim.When.Inputs[0].Value.Position));
+        Assert.Equal(new SourceSpot("/src/File0.cs", 11, 41), scenarios.Spot(claim.When.Operation.Position));
     }
 
     [Fact]
@@ -115,6 +118,8 @@ public sealed class DocScenarios
     {
         var member = Assert.Single(Driver.Members(source));
         var scenarios = DocGherkin.Read(member, Assert.Single(member.Blocks, b => b.Lang == "gherkin"));
-        return (scenarios, GherkinPlan.Tests(GherkinParser.Parse(scenarios.Text).Document!.Feature!));
+        var parsed = ScenarioParser.Parse(scenarios.Text);
+        Assert.Empty(parsed.Diagnostics);
+        return (scenarios, GherkinPlan.Tests(parsed.Claims, GherkinNames.ClassName(member.Name, 1)));
     }
 }

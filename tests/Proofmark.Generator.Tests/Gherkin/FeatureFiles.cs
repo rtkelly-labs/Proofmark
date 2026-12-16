@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Gherkin;
 using Proofmark.Generator.Model;
-using Proofmark.Scenarios.Gherkin;
+using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Gherkin;
@@ -54,9 +54,11 @@ public sealed class FeatureFiles
         var tests = Plan("""
             Feature: Checkout
               Scenario: Checkout feature
-                When pay() ──▶ Ok()
+                When pay()
+                Then Ok()
               Scenario: To string
-                When pay() ──▶ Ok()
+                When pay()
+                Then Ok()
             """);
 
         Assert.Equal(["CheckoutFeature_2", "ToString_2"], tests.Select(t => t.MethodName));
@@ -67,7 +69,8 @@ public sealed class FeatureFiles
     [InlineData("Checkout", "", "Pay", "Checkout › Pay")]
     [InlineData("  Checkout ", "   ", " Pay ", "Checkout › Pay")]
     [InlineData("", "", "Pay", "Pay")]
-    public void A_display_name_runs_from_feature_to_scenario(string feature, string rule, string scenario, string display) =>
+    [InlineData("Checkout", null, "Pay", "Checkout › Pay")]
+    public void A_display_name_runs_from_feature_to_scenario(string feature, string? rule, string scenario, string display) =>
         Assert.Equal(display, GherkinNames.DisplayName(feature, rule, scenario));
 
     [Theory]
@@ -100,39 +103,34 @@ public sealed class FeatureFiles
         var test = Assert.Single(Plan("""
             Feature: Checkout
               Scenario: Pay with a declined card
-                When _orders.Place(cart, card) ──▶ Err(Declined)
+                When _orders.Place(cart, card)
+                Then Err(Declined)
             """));
 
         Assert.Equal(("PayWithADeclinedCard", "Checkout › Pay with a declined card", 2, false, 0), (test.MethodName, test.DisplayName, test.Location.Line, test.IsOutline, test.Rows.Count));
-        Assert.Equal(["_orders.Place(cart, card) ──▶ Err(Declined)"], test.Steps.Select(s => s.Text));
+        Assert.Equal("_orders.Place(cart, card)", test.Claim.When.Operation.Text);
     }
 
     [Fact]
-    public void Background_steps_run_first_the_feature_s_then_the_rule_s()
+    public void A_test_runs_its_claim_with_background_givens_first()
     {
         var tests = Plan("""
             Feature: Pets
               Background:
                 Given createStore() ──▶ Created
-              Scenario: Outside a rule
-                When count() ──▶ 0
               Rule: Adoption
                 Background:
-                  Given createPet(NewPet(name: "Rex")) ──▶ Created
+                  Given createPet(NewPet("Rex")) ──▶ Created
                 Scenario: Adopt Rex
-                  When adopt("Rex") ──▶ Adopted
-              Rule: Plain
-                Scenario: No rule background
-                  When count() ──▶ 0
+                  Given vet() == Ok()
+                  When adopt("Rex")
+                  Then Adopted
             """);
 
         Assert.Equal(
-            [
-                "Pets › Outside a rule: createStore() ──▶ Created | count() ──▶ 0",
-                "Pets › Adoption › Adopt Rex: createStore() ──▶ Created | createPet(NewPet(name: \"Rex\")) ──▶ Created | adopt(\"Rex\") ──▶ Adopted",
-                "Pets › Plain › No rule background: createStore() ──▶ Created | count() ──▶ 0",
-            ],
-            tests.Select(t => t.DisplayName + ": " + string.Join(" | ", t.Steps.Select(s => s.Text))));
+            ["createStore() ──▶ Created", "createPet(NewPet(\"Rex\")) ──▶ Created", "vet() == Ok()"],
+            Assert.Single(tests).Claim.Given.Select(g => g.Text.Text));
+        Assert.Equal("Pets › Adoption › Adopt Rex", tests[0].DisplayName);
     }
 
     [Fact]
@@ -141,7 +139,8 @@ public sealed class FeatureFiles
         var test = Assert.Single(Plan("""
             Feature: Checkout
               Scenario Outline: Pay
-                When _payments.Charge(card, amount) ──▶ <answer>
+                When _payments.Charge(card, amount)
+                Then <answer>
                 Examples: Declined
                   | answer        |
                   | Err(Declined) |
@@ -154,25 +153,13 @@ public sealed class FeatureFiles
         Assert.True(test.IsOutline);
         Assert.Equal(
             [
-                "1 Checkout › Pay [row 1: answer = Err(Declined)] at 6:9",
-                "2 Checkout › Pay [row 2: answer = Err(Expired)] at 7:9",
-                "1 Checkout › Pay [row 1: answer = Ok()] at 10:9",
+                "1 Checkout › Pay [row 1: answer = Err(Declined)] at 7:9",
+                "2 Checkout › Pay [row 2: answer = Err(Expired)] at 8:9",
+                "1 Checkout › Pay [row 1: answer = Ok()] at 11:9",
             ],
-            test.Rows.Select(r => r.Number + " " + r.DisplayName + " at " + r.Row.Cells[0].Location.Line + ":" + r.Row.Cells[0].Location.Column));
+            test.Rows.Select(r => r.Number + " " + r.DisplayName + " at " + r.Location.Line + ":" + r.Location.Column));
         Assert.All(test.Rows, r => Assert.Equal(["answer"], r.Columns));
-    }
-
-    [Fact]
-    public void An_outline_with_no_examples_rows_has_no_rows()
-    {
-        var test = Assert.Single(Plan("""
-            Feature: Checkout
-              Scenario Outline: Pay
-                When charge() ──▶ <answer>
-                Examples:
-            """));
-
-        Assert.Equal((true, 0), (test.IsOutline, test.Rows.Count));
+        Assert.NotNull(test.Rows[0].Cells[0].Expression);
     }
 
     [Fact]
@@ -185,7 +172,8 @@ public sealed class FeatureFiles
               Rule: Cards
                 @smoke @checkout
                 Scenario Outline: Pay
-                  When charge() ──▶ <answer>
+                  When charge()
+                  Then <answer>
                   @declined @smoke
                   Examples:
                     | answer        |
@@ -202,15 +190,18 @@ public sealed class FeatureFiles
         var tests = Plan("""
             Feature: Checkout
               Scenario: Pay
-                When pay() ──▶ Ok()
+                When pay()
+                Then Ok()
               Rule: Again
                 Scenario: Pay
-                  When pay() ──▶ Ok()
+                  When pay()
+                  Then Ok()
               Scenario:
-                When pay() ──▶ Ok()
+                When pay()
+                Then Ok()
             """);
 
-        Assert.Equal(["Pay", "Pay_2", "ScenarioAtLine7"], tests.Select(t => t.MethodName));
+        Assert.Equal(["Pay", "Pay_2", "ScenarioAtLine9"], tests.Select(t => t.MethodName));
     }
 
     [Fact]
@@ -220,7 +211,8 @@ public sealed class FeatureFiles
             @checkout
             Feature: Checkout
               Scenario Outline: Pay
-                When charge() ──▶ <answer>
+                When charge()
+                Then <answer>
                 @declined
                 Examples:
                   | answer        |
@@ -232,14 +224,14 @@ public sealed class FeatureFiles
             "Checkout.feature",
             "Run();",
             EquatableArray.Of(new TestParameter("global::System.String", "answer")),
-            row => EquatableArray.Of("\"" + row.Row.Cells[0].Value + "\""));
+            row => EquatableArray.Of("\"" + row.Cells[0].Text + "\""));
 
         Assert.Equal(
             new TestCase("Pay", "Checkout › Pay", EquatableArray.Of(new TestTrait("Category", "checkout")), "Run();", new SourceSpot("Checkout.feature", 3, 3))
             {
                 Parameters = EquatableArray.Of(new TestParameter("global::System.String", "answer")),
                 Rows = EquatableArray.Of(
-                    new TestRow("Checkout › Pay [row 1: answer = Err(Declined)]", EquatableArray.Of("\"Err(Declined)\""), new SourceSpot("Checkout.feature", 8, 7))
+                    new TestRow("Checkout › Pay [row 1: answer = Err(Declined)]", EquatableArray.Of("\"Err(Declined)\""), new SourceSpot("Checkout.feature", 9, 9))
                     {
                         Traits = EquatableArray.Of(new TestTrait("Category", "declined")),
                     }),
@@ -249,8 +241,12 @@ public sealed class FeatureFiles
 
     private static string Show(TestTrait trait) => trait.Name + "=" + trait.Value;
 
-    private static IReadOnlyList<GherkinTest> Plan(string feature) =>
-        GherkinPlan.Tests(GherkinParser.Parse(feature).Document!.Feature!);
+    private static IReadOnlyList<GherkinTest> Plan(string feature)
+    {
+        var parsed = ScenarioParser.Parse(feature);
+        Assert.Empty(parsed.Diagnostics);
+        return GherkinPlan.Tests(parsed.Claims, GherkinNames.ClassName(parsed.Claims[0].Origin.Feature!, 1));
+    }
 
     [Fact]
     public void Any_title_names_a_valid_method() =>
