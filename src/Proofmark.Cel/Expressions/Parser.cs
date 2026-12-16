@@ -114,7 +114,7 @@ public static class Parser
             {
                 var op = Take();
                 var right = level == 4 ? Unary() : Binary(level + 1);
-                left = Made(new CallExpr(null, function, [left, right], Span.Cover(left.Span, right.Span)), op);
+                left = Made(new CallExpr(null, function, [left, right], Span.Cover(left.Span, right.Span)) { OperatorSpan = op.Span }, op);
             }
 
             return left;
