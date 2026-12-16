@@ -663,10 +663,10 @@ internal sealed class GherkinReader
             new(Location, EquatableList.Of(Tags), Keyword, Name, BuildDescription(), Rows.Count > 0 ? Rows[0] : null,
                 EquatableList.Of(Rows.Skip(1)));
 
-        public static EquatableList<FeatureChild> BuildChildren(List<object> children) =>
+        public static EquatableList<IFeatureChild> BuildChildren(List<object> children) =>
             EquatableList.Of(children.ConvertAll(child => child switch
             {
-                NodeBuilder { Kind: NodeKind.Rule } rule => (FeatureChild)rule.BuildRule(),
+                NodeBuilder { Kind: NodeKind.Rule } rule => (IFeatureChild)rule.BuildRule(),
                 NodeBuilder { Kind: NodeKind.Background } background => background.BuildBackground(),
                 _ => ((NodeBuilder)child).BuildScenario(),
             }));

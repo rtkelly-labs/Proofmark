@@ -21,8 +21,12 @@ public sealed record Comment(Position Location, string Text);
 public sealed record Tag(Position Location, string Name);
 
 /// <summary>A child of a feature or rule: a <see cref="Background"/>, a <see cref="Scenario"/> or a <see cref="Rule"/>.</summary>
-/// <param name="Location">Where the child's keyword is.</param>
-public abstract record FeatureChild(Position Location);
+/// <remarks>An interface, not a base record, so the public API is the same on netstandard2.0 and .NET.</remarks>
+public interface IFeatureChild
+{
+    /// <summary>Where the child's keyword is.</summary>
+    Position Location { get; }
+}
 
 /// <summary>The <c>Feature:</c> block.</summary>
 /// <param name="Location">Where the keyword is.</param>
@@ -39,7 +43,7 @@ public sealed record Feature(
     string Keyword,
     string Name,
     string Description,
-    IReadOnlyList<FeatureChild> Children);
+    IReadOnlyList<IFeatureChild> Children);
 
 /// <summary>The <c>Rule:</c> block: a group of scenarios with an optional background of its own.</summary>
 /// <param name="Location">Where the keyword is.</param>
@@ -54,7 +58,7 @@ public sealed record Rule(
     string Keyword,
     string Name,
     string Description,
-    IReadOnlyList<FeatureChild> Children) : FeatureChild(Location);
+    IReadOnlyList<IFeatureChild> Children) : IFeatureChild;
 
 /// <summary>The <c>Background:</c> block: steps that run before each scenario of its feature or rule.</summary>
 /// <param name="Location">Where the keyword is.</param>
@@ -67,7 +71,7 @@ public sealed record Background(
     string Keyword,
     string Name,
     string Description,
-    IReadOnlyList<Step> Steps) : FeatureChild(Location);
+    IReadOnlyList<Step> Steps) : IFeatureChild;
 
 /// <summary>
 /// A <c>Scenario:</c> or <c>Scenario Outline:</c> block. An outline is a scenario with <see cref="Examples"/>, as in
@@ -87,7 +91,7 @@ public sealed record Scenario(
     string Name,
     string Description,
     IReadOnlyList<Step> Steps,
-    IReadOnlyList<Examples> Examples) : FeatureChild(Location);
+    IReadOnlyList<Examples> Examples) : IFeatureChild;
 
 /// <summary>An <c>Examples:</c> block of a scenario outline, with its own tags.</summary>
 /// <param name="Location">Where the keyword is.</param>
