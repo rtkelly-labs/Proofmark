@@ -21,20 +21,20 @@ public sealed record HostDocument(string Path, string Text)
             return null;
         }
 
-        var rest = Text.AsSpan();
+        var start = 0;
         for (var current = 1; current < line; current++)
         {
-            var end = rest.IndexOf('\n');
+            var end = Text.IndexOf("\n", start, StringComparison.Ordinal);
             if (end < 0)
             {
                 return null;
             }
 
-            rest = rest[(end + 1)..];
+            start = end + 1;
         }
 
-        var stop = rest.IndexOf('\n');
-        var text = stop < 0 ? rest : rest[..stop];
-        return (text is [.., '\r'] ? text[..^1] : text).ToString();
+        var stop = Text.IndexOf("\n", start, StringComparison.Ordinal);
+        var text = Text.Substring(start, (stop < 0 ? Text.Length : stop) - start);
+        return text.TrimEnd('\r');
     }
 }

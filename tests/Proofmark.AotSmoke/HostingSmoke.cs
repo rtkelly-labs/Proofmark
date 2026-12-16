@@ -1,3 +1,4 @@
+using Proofmark.Expressions;
 using Proofmark.Hosting;
 
 /// <summary>
@@ -36,7 +37,7 @@ internal static class HostingSmoke
         public HostReading Read(HostDocument document, CancellationToken cancellationToken)
         {
             var text = document.Line(1)!;
-            var start = new SourcePosition(1, text.Length - text.TrimStart().Length + 1);
+            var start = new Position(1, text.Length - text.TrimStart().Length + 1);
             var fragment = new FragmentWriter(document.Path, start).Write(text.Trim(), start).ToFragment(FragmentKind.Claims);
             return new HostReading([fragment], []);
         }

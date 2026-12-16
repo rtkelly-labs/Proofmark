@@ -1,3 +1,4 @@
+using Proofmark.Expressions;
 using Xunit;
 
 namespace Proofmark.Hosting.Tests;
@@ -31,7 +32,7 @@ public sealed class HostContract
     [Fact]
     public void The_one_host_that_reads_a_document_reads_it()
     {
-        var fragment = new FragmentWriter(Add.Path, new SourcePosition(2, 5)).Write("1, 2 ── add(a, b) ──▶ 3", new SourcePosition(2, 5)).ToFragment(FragmentKind.Claims, "add");
+        var fragment = new FragmentWriter(Add.Path, new Position(2, 5)).Write("1, 2 ── add(a, b) ──▶ 3", new Position(2, 5)).ToFragment(FragmentKind.Claims, "add");
         var reading = new HostReading([fragment], []);
         var catalog = new HostCatalog([NotReading("gherkin"), Reading("yaml-claims", _ => reading)]);
 
@@ -119,7 +120,7 @@ public sealed class HostContract
     [Fact]
     public void A_host_maps_text_only_into_the_document_it_read()
     {
-        var stray = new FragmentWriter("other.yaml", new SourcePosition(1, 1)).Write("1 ──▶ 1", new SourcePosition(1, 1)).ToFragment(FragmentKind.Claims);
+        var stray = new FragmentWriter("other.yaml", new Position(1, 1)).Write("1 ──▶ 1", new Position(1, 1)).ToFragment(FragmentKind.Claims);
         var host = Reading("yaml-claims", _ => new HostReading([stray], []));
 
         Assert.Equal(
