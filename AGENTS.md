@@ -41,8 +41,8 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
 - `src/Proofmark.Generator/` — source generator: doc claims to xUnit v3 tests; `src/Proofmark.Testing/` — its helpers.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
-- `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
-  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
+- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
+- `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
@@ -62,7 +62,7 @@ and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request
 
 ## Commands
 
-Restore Paket before anything evaluates a project, then build one project at a time:
+Restore Paket first, then build one project at a time:
 
 ```bash
 dotnet tool restore && dotnet paket restore
