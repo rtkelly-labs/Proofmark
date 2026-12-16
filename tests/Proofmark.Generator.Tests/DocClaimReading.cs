@@ -13,6 +13,8 @@ namespace Proofmark.Generator.Tests;
 /// </summary>
 public sealed class DocClaimReading
 {
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
     private const string Option = """
         namespace Shop
         {
@@ -205,6 +207,50 @@ public sealed class DocClaimReading
                 private int field;
             }
             """));
+    }
+
+    [Theory]
+    [InlineData("/// <code>a ──▶ b</code>", true)]
+    [InlineData("/// <code>\n/// a ──▶ b\n/// </code>", true)]
+    [InlineData("/// <code>a</code>\n/// <code>b ──▶ c</code>", true)]
+    [InlineData("/// <code lang=\"gherkin\">\n/// Given x\n/// </code>", true)]
+    [InlineData("/// <code lang=\"gherkin\">x</code>\n/// <code lang=\"gherkin\">y</code>", true)]
+    [InlineData("/// a ──▶ b", false)]
+    [InlineData("/// <code>a</code>", false)]
+    [InlineData("// <code>a ──▶ b</code>", false)]
+    public void The_syntax_filter_passes_only_members_whose_docs_may_hold_claims(string docs, bool passes)
+    {
+        // Documentation mode None makes each /// line its own trivia, so the filter must gather across lines.
+        var options = CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None);
+        var tree = CSharpSyntaxTree.ParseText($"public class Shop\n{{\n{docs}\npublic void Pay() {{ }}\n}}", options, cancellationToken: Token);
+        var method = tree.GetRoot(Token).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>().Single();
+
+        Assert.Equal(passes, DocReader.MayHaveClaims(method, Token));
+    }
+
+    [Fact]
+    public void The_syntax_filter_stops_when_cancelled()
+    {
+        var tree = CSharpSyntaxTree.ParseText("/// <code>a ──▶ b</code>\npublic class Shop { }", cancellationToken: Token);
+        var type = tree.GetRoot(Token).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax>().Single();
+
+        Assert.Throws<OperationCanceledException>(() => DocReader.MayHaveClaims(type, new CancellationToken(canceled: true)));
+    }
+
+    [Fact]
+    public void A_block_is_read_whole_when_any_line_is_a_claim_and_ordinary_comments_beside_it_are_not()
+    {
+        var member = Assert.Single(Driver.Members("""
+            public class Shop
+            {
+                // <code>x ──▶ y</code>
+                /// <code>prose first
+                /// a ──▶ b</code>
+                public void Pay() { }
+            }
+            """));
+
+        Assert.Equal(["prose first", "a ──▶ b"], Assert.Single(member.Blocks).Lines.Select(l => l.Text));
     }
 
     [Fact]

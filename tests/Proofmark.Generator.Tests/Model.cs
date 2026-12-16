@@ -16,6 +16,7 @@ public sealed class Model
         Assert.False(a.Equals(EquatableArray.Of(2, 1)));
         Assert.True(a.Equals((object)EquatableArray.Of(1, 2)));
         Assert.False(a.Equals("not an array"));
+        Assert.False(EquatableArray<int>.Empty.Equals("not an array"));
         Assert.Equal(a.GetHashCode(), EquatableArray.Of(1, 2).GetHashCode());
         Assert.NotEqual(a.GetHashCode(), EquatableArray.Of(2, 1).GetHashCode());
         Assert.Equal([1, 2], a);

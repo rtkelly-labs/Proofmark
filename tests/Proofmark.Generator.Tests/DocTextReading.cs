@@ -32,6 +32,7 @@ public sealed class DocTextReading
     [InlineData("<code lang=>a</code>")]
     [InlineData("<code lang=\"x>a</code>")]
     [InlineData("<code lang=x>a</code>")]
+    [InlineData("<code lang=xax>a</code>")]
     public void Malformed_blocks_give_no_block_or_no_lang(string text)
     {
         var blocks = DocText.CodeBlocks(DocText.ContentLines("/// " + text));
@@ -49,6 +50,29 @@ public sealed class DocTextReading
     [Fact]
     public void An_unclosed_block_is_dropped() =>
         Assert.Empty(DocText.CodeBlocks(DocText.ContentLines("/// <code>\n/// a ──▶ b\n")));
+
+    [Theory]
+    [InlineData("<code lang=\"gherkin\">a</code>", "gherkin")]
+    [InlineData("<code x=\"a\" lang=\"b\">a</code>", "b")]
+    [InlineData("<code langs lang=\"b\">a</code>", "b")]
+    public void The_lang_attribute_is_found_by_its_name(string text, string lang) =>
+        Assert.Equal(lang, Assert.Single(DocText.CodeBlocks(DocText.ContentLines("/// " + text))).Lang);
+
+    [Fact]
+    public void A_block_may_open_and_close_at_the_start_of_a_line()
+    {
+        var block = Assert.Single(DocText.CodeBlocks([("<code>", 0), ("a", 10), ("</code>", 20)]));
+        var oneLine = Assert.Single(DocText.CodeBlocks([("<code>a</code>", 0)]));
+
+        Assert.Equal([("", 6), ("a", 10), ("", 20)], block.Lines);
+        Assert.Equal([("a", 6)], oneLine.Lines);
+    }
+
+    [Theory]
+    [InlineData("/// a\n", " a|3", "|6")]
+    [InlineData("\n/// a", "|0", " a|4")]
+    public void A_line_break_at_either_end_still_splits_lines(string comment, string first, string second) =>
+        Assert.Equal([first, second], DocText.ContentLines(comment).Select(line => $"{line.Text}|{line.Offset}"));
 
     [Fact]
     public void Content_lines_strip_the_comment_margin_and_keep_offsets() =>
