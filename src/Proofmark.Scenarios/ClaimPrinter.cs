@@ -64,10 +64,11 @@ public static class ClaimPrinter
 
     /// <summary>Prints a claim as a Gherkin scenario, indented two spaces, with its prose notes as its description.</summary>
     /// <param name="claim">The claim.</param>
-    /// <param name="scenario">The scenario, or empty when a prose note would not read back as itself.</param>
+    /// <param name="scenario">The scenario, or empty when a prose note or a step would not read back as itself.</param>
     /// <returns>
     /// <see langword="false"/> when a prose note starts like a Gherkin line (<c>Given …</c>, <c>#</c>, <c>|</c>, …), or
-    /// starts or ends with white space a Gherkin reader trims (a non-breaking space), even before such a line.
+    /// a note or a step starts or ends with white space a Gherkin reader trims (a non-breaking space, as at the end of
+    /// a <c>//</c> comment).
     /// </returns>
     public static bool TryPrintScenario(Claim claim, out string scenario)
     {
@@ -119,7 +120,11 @@ public static class ClaimPrinter
     private static bool TryPrintScenario(Claim claim, HashSet<string> defined, out string scenario)
     {
         scenario = string.Empty;
-        if (!claim.Notes.OfType<ProseNote>().All(note => DescriptionSafe(note.Text.Text)))
+        var steps = claim.Given.Select(given => given.Text.Text)
+            .Concat([When(claim.When)])
+            .Concat(claim.Then.Select(outcome => outcome.Text.Text))
+            .Concat(claim.Notes.OfType<NotCalledNote>().Select(note => note.Callee.Text));
+        if (!claim.Notes.OfType<ProseNote>().All(note => DescriptionSafe(note.Text.Text)) || !steps.All(Untrimmed))
         {
             return false;
         }
@@ -206,11 +211,11 @@ public static class ClaimPrinter
     }
 
     /// <summary>Whether prose reads back as itself as a description line, which Gherkin trims and reads for keywords.</summary>
-    private static bool DescriptionSafe(string prose)
-    {
-        var trimmed = prose.Trim();
-        return trimmed.Length == prose.Length && !GherkinStarts.Any(start => trimmed.StartsWith(start, StringComparison.Ordinal));
-    }
+    private static bool DescriptionSafe(string prose) =>
+        Untrimmed(prose) && !GherkinStarts.Any(start => prose.StartsWith(start, StringComparison.Ordinal));
+
+    /// <summary>Whether Gherkin, which trims every line, would leave the text as it is.</summary>
+    private static bool Untrimmed(string text) => text.Trim().Length == text.Length;
 
     /// <summary>Whether a note reads back as itself after a four-space gap.</summary>
     private static bool LineSafe(IClaimNote note)
