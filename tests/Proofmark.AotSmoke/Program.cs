@@ -101,6 +101,13 @@ catch (ClaimFailedException failure)
     Expect(failure.Message == "PM0702 Then response.total > 0 does not hold: total is -5", "predicate failed");
 }
 
+// Proofmark.Testing.Fakes: a fake shaped as the generator writes one answers, fails an uncovered call, and checks
+// not called.
+if (Proofmark.AotSmoke.FakesSmoke.Run() is { } fakeFailure)
+{
+    failures.Add(fakeFailure);
+}
+
 foreach (var failure in failures)
 {
     Console.Error.WriteLine($"AOT smoke failed: {failure}");
