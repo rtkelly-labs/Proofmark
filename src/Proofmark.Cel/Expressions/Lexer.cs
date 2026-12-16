@@ -32,7 +32,8 @@ public static class Lexer
         private readonly string _text = source.Text;
         private int _at;
 
-        public List<Token> Tokens { get; } = [];
+        // A token is about two characters on average, so this mostly avoids regrowing the list.
+        public List<Token> Tokens { get; } = new((source.Text.Length / 2) + 2);
 
         public List<Diagnostic> Diagnostics { get; } = [];
 
@@ -155,8 +156,39 @@ public static class Lexer
                 _ => (TokenKind.Unknown, char.IsSurrogatePair(_text[_at], Peek(1)) ? 2 : 1),
             };
             _at += length;
-            return new Token(kind, new Span(start, _at), _text.Substring(start, length), null);
+            return new Token(kind, new Span(start, _at), kind == TokenKind.Unknown ? _text.Substring(start, length) : OperatorText(kind), null);
         }
+
+        // The text of an operator token, which is always the same: no copy of the source per token.
+        private static string OperatorText(TokenKind kind) => kind switch
+        {
+            TokenKind.EqualEqual => "==",
+            TokenKind.BangEqual => "!=",
+            TokenKind.LessEqual => "<=",
+            TokenKind.GreaterEqual => ">=",
+            TokenKind.AndAnd => "&&",
+            TokenKind.OrOr => "||",
+            TokenKind.Arrow => "=>",
+            TokenKind.Plus => "+",
+            TokenKind.Minus => "-",
+            TokenKind.Star => "*",
+            TokenKind.Slash => "/",
+            TokenKind.Percent => "%",
+            TokenKind.Bang => "!",
+            TokenKind.Less => "<",
+            TokenKind.Greater => ">",
+            TokenKind.Question => "?",
+            TokenKind.Colon => ":",
+            TokenKind.Dot => ".",
+            TokenKind.Comma => ",",
+            TokenKind.OpenParen => "(",
+            TokenKind.CloseParen => ")",
+            TokenKind.OpenBracket => "[",
+            TokenKind.CloseBracket => "]",
+            TokenKind.OpenBrace => "{",
+            TokenKind.CloseBrace => "}",
+            _ => "=",
+        };
 
         private Token Number()
         {

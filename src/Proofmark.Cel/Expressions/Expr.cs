@@ -73,9 +73,32 @@ public abstract class Expr : IEquatable<Expr>
     /// <returns>The printed expression.</returns>
     public override string ToString() => Printer.Print(this);
 
-    private protected static int Deepest(params Expr?[] children) => 1 + children.Max(static c => c?.Depth ?? 0);
+    // Every node is built through these, so they take no params array, iterator or delegate.
+    private protected static int Deepest(Expr? child) => 1 + (child?.Depth ?? 0);
 
-    private protected static int Deepest(IEnumerable<Expr> children) => 1 + children.Select(static c => c.Depth).DefaultIfEmpty(0).Max();
+    private protected static int Deepest(params Expr[] children) => Deepest((IReadOnlyList<Expr>)children);
+
+    private protected static int Deepest(IReadOnlyList<Expr> children)
+    {
+        var deepest = 0;
+        for (var i = 0; i < children.Count; i++)
+        {
+            deepest = Math.Max(deepest, children[i].Depth);
+        }
+
+        return 1 + deepest;
+    }
+
+    private protected static int Deepest(IReadOnlyList<MapEntry> entries)
+    {
+        var deepest = 0;
+        for (var i = 0; i < entries.Count; i++)
+        {
+            deepest = Math.Max(deepest, Math.Max(entries[i].Key.Depth, entries[i].Value.Depth));
+        }
+
+        return 1 + deepest;
+    }
 
     /// <summary>A read-only copy of what a caller passed, so changing their collection later can't change the tree.</summary>
     private protected static IReadOnlyList<T> Frozen<T>(IEnumerable<T>? items) => new ReadOnlyCollection<T>(items?.ToArray() ?? []);
@@ -227,7 +250,7 @@ public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default) 
 /// <param name="entries">The entries, in order.</param>
 /// <param name="span">Where it is in the source.</param>
 public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default)
-    : Expr(span, Deepest((entries ?? []).SelectMany(static e => new[] { e.Key, e.Value })))
+    : Expr(span, Deepest(entries ?? []))
 {
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.Map;
