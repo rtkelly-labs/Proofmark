@@ -382,7 +382,11 @@ internal sealed class ScenarioBuilder(
         return notes;
     }
 
-    private static bool IsComment(string line) => line.TrimStart() is ['#', ..];
+    private static bool IsComment(string line)
+    {
+        var trimmed = line.TrimStart();
+        return trimmed.Length > 0 && trimmed[0] == '#';
+    }
 
     private Outline? ReadOutline(Scenario scenario)
     {
