@@ -1,8 +1,8 @@
 # AGENTS.md: Proofmark
 
 Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked
-claims about software behaviour. This repository is at establishment stage: it carries the
-project layout, build entry point and checks, with no engine code yet.
+claims about software behaviour. The core expressions layer (lexer, parser, printer, checker and
+runtime value operations, in `src/Proofmark.Cel/Expressions`, `Values` and `Evaluation`) is in place.
 
 ## Repository Conventions & Workflow Policy
 
@@ -35,14 +35,16 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 
 ## Repository layout
 
-- `src/Proofmark.Cel/Proofmark.Cel.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
-  (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
+- `src/Proofmark.Cel/Proofmark.Cel.csproj` — the C# library (`netstandard2.0;net10.0;net11.0`), NativeAOT- and
+  trim-friendly (`IsAotCompatible`, `IsTrimmable` on net10.0 and up), with package validation, a `.snupkg` and PublicAPI tracking.
 - `tests/Proofmark.Cel.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for the project frameworks) and the `Build` group of foundations
-  files, restored into gitignored `paket-files/`. Each project lists its packages in `paket.references`.
+- `paket.dependencies` — packages (Main group for net11.0, `Net10` group mirroring it for net10.0, `NetStandard`
+  analyzers for netstandard2.0) and the
+  `Build` group of foundations files, restored into gitignored `paket-files/`. Each project lists its packages
+  in `paket.references`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
 - `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
 
@@ -93,5 +95,7 @@ Coverage is 100% line and branch on `[Proofmark.Cel]*`: `CoverageFloor` and `Cov
   onto `main`; history stays linear and pull requests are squash-merged.
 - Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
-- This stage adds no engine code or parser dependency.
+- The parser is hand-written: add no parser dependency. Conformance data in
+  `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
+  has a reason.
 - Run builds and tests one project at a time with `-m:2`; the machine is shared, and GitHub CI runs the full set.

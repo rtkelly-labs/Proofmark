@@ -155,3 +155,7 @@ dotnet_diagnostic.CA2249.severity = none
 [src/Proofmark.Cel/Expressions/Parser.cs]
 dotnet_diagnostic.CA1032.severity = none
 dotnet_diagnostic.CA1064.severity = none
+
+[tests/Proofmark.Cel.Tests/Printing.cs]
+# CA1724: the suite is named Printing to match the slice's suite list; System.Drawing.Printing is never referenced.
+dotnet_diagnostic.CA1724.severity = none
