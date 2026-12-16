@@ -25,15 +25,15 @@ public static class ClaimPrinter
     /// <param name="line">The line, or empty when the claim doesn't fit on one.</param>
     /// <returns>
     /// <c>when cart ── Place(cart), then Err(402), given f() == 1 ──▶ "cart ── Place(cart) ──▶ Err(402)    given f() == 1"</c>;
-    /// <see langword="false"/> for two outcomes, examples, a piece with four spaces in a row, or a prose note that
-    /// would read back as a given or a check.
+    /// <see langword="false"/> for two outcomes, examples, a piece with four spaces in a row, a prose note that
+    /// would read back as a given or a check, or one that leaves a bracket open before another note.
     /// </returns>
     public static bool TryPrintLine(Claim claim, out string line)
     {
         ArgumentNullException.ThrowIfNull(claim);
         line = string.Empty;
         if (claim.Then.Count != 1 || claim.Examples.Count > 0 || !claim.Notes.All(LineSafe) ||
-            Pieces(claim).Any(HasGap))
+            Pieces(claim).Any(HasGap) || claim.Notes.Take(claim.Notes.Count - 1).Any(note => LeavesOpen(note.Text.Text)))
         {
             return false;
         }
@@ -219,6 +219,18 @@ public static class ClaimPrinter
             !(parenthesised && (text.EndsWith(" not called)", StringComparison.Ordinal) ||
                 text.EndsWith(" runs)", StringComparison.Ordinal) ||
                 text.StartsWith("(await ", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Whether a piece leaves a bracket open, so a claim line would not split at the gap after it.</summary>
+    private static bool LeavesOpen(string piece)
+    {
+        var depth = 0;
+        foreach (var token in ClaimLineReader.Split(piece))
+        {
+            depth = ClaimLineReader.Nest(depth, token.Kind);
+        }
+
+        return depth > 0;
     }
 
     /// <summary>Whether four or more spaces separate two top-level tokens, where a claim line would split.</summary>

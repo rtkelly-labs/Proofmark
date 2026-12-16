@@ -125,6 +125,20 @@ public sealed class LayoutConversion
         Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
     }
 
+    /// <summary>Found by fuzzing: a line doesn't split inside an open bracket, so the next note joined the open one.</summary>
+    [Theory]
+    [InlineData("[every failure", "kept", false)]
+    [InlineData("(an aside", "kept", false)]
+    [InlineData("kept", "[every failure", true)]
+    [InlineData("[every] failure", "kept", true)]
+    public void Prose_that_leaves_a_bracket_open_is_printed_as_one_line_only_last(string first, string second, bool fits)
+    {
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {first}\n    {second}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
+
+        Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out var line));
+        Assert.Equal(fits ? $"f() ──▶ 1    {first}    {second}" : string.Empty, line);
+    }
+
     [Theory]
     [InlineData("givens are kept", true)]
     [InlineData("(an aside)", true)]
