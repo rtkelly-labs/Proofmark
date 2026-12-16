@@ -118,6 +118,18 @@ public sealed class ParseErrors
     }
 
     [Fact]
+    public void Another_layer_can_name_a_position_as_data_too()
+    {
+        var source = new Source("Given a\n\"\"\"\nopen", 3, 1);
+        var diagnostic = new Diagnostic("PM0611", source, new Span(source.Text.Length, source.Text.Length), new Span(8, 11), at => $"the doc string opened at {at} is never closed");
+        Assert.Equal(new Position(4, 1), diagnostic.Related);
+        Assert.Equal(new Position(5, 5), diagnostic.Position);
+        Assert.Equal("PM0611 the doc string opened at 4:1 is never closed", diagnostic.ToString());
+        Assert.Equal("the doc string opened at pets.feature:14:1 is never closed", diagnostic.MessageWith(static p => $"pets.feature:{p.Line + 10}:{p.Column}"));
+        Assert.Null(new Diagnostic("PM0611", null!, default, null, static _ => "m").Related);
+    }
+
+    [Fact]
     public void A_message_naming_no_other_position_has_none()
     {
         var diagnostic = Parser.Parse("1 +").Diagnostics[0];

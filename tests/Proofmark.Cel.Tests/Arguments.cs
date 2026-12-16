@@ -105,4 +105,25 @@ public sealed class Arguments
     [Fact]
     public void The_interpreter_has_no_named_functions_yet()
         => Assert.Equal("error(PM0313 there is no function 'size')", Scenario.Runs("size(of: 'a')").ToString());
+
+    [Fact]
+    public void An_operator_built_in_code_with_names_is_a_plain_function_call()
+    {
+        var one = new ConstantExpr(Value.Of(1L));
+        var yes = new ConstantExpr(Value.True);
+        CallExpr[] calls =
+        [
+            new(null, Operators.And, [yes, yes], names: ["b"]), new(null, Operators.Not, [yes], names: ["a"]),
+            new(null, Operators.Conditional, [yes, one, one], names: ["c"]), new(null, Operators.Equal, [one, one], names: ["b"]),
+        ];
+        Assert.All(calls, static c => Assert.Equal(
+            $"PM0203 there is no function '{c.Function}'",
+            Assert.Single(Checker.Check(c, new Source(string.Empty), Shape.Empty).Diagnostics).ToString()));
+        Assert.Equal(
+            "PM0204 _+_() can't take (an int, b: an int); it takes (an int, an int), (a uint, a uint), (a double, a double), (a string, a string), (bytes, bytes) or (a list, a list)",
+            Checker.Check(new CallExpr(null, Operators.Add, [one, one], names: ["b"]), new Source(string.Empty), Shape.Empty).Diagnostics[0].ToString());
+        Assert.All(calls, static c => Assert.Equal(
+            $"error(PM0313 there is no function '{c.Function}')",
+            Evaluation.Evaluator.Evaluate(c, new Dictionary<string, Value>()).ToString()));
+    }
 }
