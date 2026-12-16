@@ -13,8 +13,9 @@ internal static class ExpressionReader
     /// <param name="diagnostics">Where refusals go.</param>
     /// <param name="parseText">The text to parse in its place, the same length: an outline step with its
     /// placeholders blanked, <c>&lt;x&gt;</c> ──▶ <c> x </c>.</param>
+    /// <param name="definition">Whether this is a definition's value, which may be a lambda: <c>x => x + 1</c>.</param>
     /// <returns>The text, with its expression when it parsed.</returns>
-    public static ClaimText Read(ClaimText text, List<Diagnostic> diagnostics, string parseText)
+    public static ClaimText Read(ClaimText text, List<Diagnostic> diagnostics, string parseText, bool definition = false)
     {
         var source = new Source(parseText, text.Position.Line, text.Position.Column);
         var tokens = Lexer.Tokenize(source).Tokens;
@@ -32,7 +33,7 @@ internal static class ExpressionReader
             }
         }
 
-        var parsed = Parser.Parse(source);
+        var parsed = definition ? Parser.ParseDefinitionValue(source) : Parser.Parse(source);
         if (parsed.Expression is { } expression)
         {
             return text with { Expression = expression };
