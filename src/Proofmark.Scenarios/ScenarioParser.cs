@@ -163,6 +163,11 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
             }
         }
 
+        if (diagnostics.Count > start)
+        {
+            return null;
+        }
+
         if (whenStep is null)
         {
             Refuse(
@@ -170,18 +175,16 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
                 "the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)",
                 scenario.Location,
                 scenario.Keyword.Length);
+            return null;
         }
-        else if (reached != StepKeywordType.Outcome)
+
+        if (reached != StepKeywordType.Outcome)
         {
             Refuse(
                 "PM0605",
                 "the scenario has no Then; say what the call gives, e.g. Then Ok(1)",
                 scenario.Location,
                 scenario.Keyword.Length);
-        }
-
-        if (diagnostics.Count > start)
-        {
             return null;
         }
 

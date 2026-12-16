@@ -89,7 +89,7 @@ internal sealed class ClaimLineReader(
     public NotCalledNote? ReadNote()
     {
         var whole = Located(0, text.Length);
-        return whole.Text.Length > NotCalled.Length && whole.Text.EndsWith(NotCalled, StringComparison.Ordinal)
+        return whole.Text.EndsWith(NotCalled, StringComparison.Ordinal)
             ? new NotCalledNote(whole, Expression(0, FirstNonBlank(0) + whole.Text.Length - NotCalled.Length))
             : null;
     }
