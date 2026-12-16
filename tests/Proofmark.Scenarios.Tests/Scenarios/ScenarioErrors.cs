@@ -156,6 +156,19 @@ public sealed class ScenarioErrors
     }
 
     [Fact]
+    public void An_unclosed_bracket_in_an_escaped_cell_names_its_raw_opener()
+    {
+        var text = "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + f(1 |\n";
+
+        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+
+        Assert.Equal(
+            ("7:19", "7:19", "PM0104 '(' at 7:19 is never closed; expected ')'"),
+            (error.Related.ToString(), error.Position.ToString(), error.ToString()));
+        Assert.Equal("'(' at row 7:19 is never closed; expected ')'", error.MessageWith(p => $"row {p}"));
+    }
+
+    [Fact]
     public void A_long_column_list_shows_ten_names_then_a_count()
     {
         var columns = string.Join(" | ", Enumerable.Range(1, 12).Select(i => $"c{i}"));
