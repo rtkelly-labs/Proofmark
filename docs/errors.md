@@ -7,7 +7,7 @@ most 60 characters of it) and a caret. A message that names another position (PM
 missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
 Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
-generator, PM06xx scenarios.
+generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests.
 
 ## Syntax (PM01xx)
 
@@ -131,3 +131,11 @@ starts a new line.
 | PM0628 | `(d = f() == 1)⏎(d = f() == 2)` in one block | `'d' is already defined at 1:2; give each definition its own name` |
 | PM0630 | an Examples column `the result` | `'the result' is not a name; an Examples column is a name, e.g. answer` |
 | PM0631 | `When f(<a>, a)` with a column `a` | `'a' names an Examples column; write <a> for the column, or rename the column` |
+
+## Gherkin scenarios as tests (PM07xx)
+
+| Code | Example | Message |
+|---|---|---|
+| PM0701 | `Given createPet(NewPet(name: "Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet(name: "Rex")) ──▶ Created gave Conflict` |
+| PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
+| PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
