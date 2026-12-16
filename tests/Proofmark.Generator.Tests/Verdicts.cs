@@ -42,7 +42,7 @@ public sealed class Verdicts
         var log = new CallLog();
         Assert.Equal($"PM0501 {Runs} does not hold: f was not called", Message(() => Verdict.DidNotRun(Runs, log, "f")));
 
-        _ = log.Record("f", 2);
+        _ = log.Record("f", [2]);
         Assert.Equal($"PM0501 {Runs} does not hold: f was called once, with (2)", Message(() => Verdict.DidNotRun(Runs, log, "f")));
         Assert.Throws<ArgumentNullException>(() => Verdict.DidNotRun(Runs, null!, "f"));
     }
@@ -51,7 +51,7 @@ public sealed class Verdicts
     public void A_not_called_note_passes_when_the_stand_in_was_not_called()
     {
         var log = new CallLog();
-        _ = log.Record("g", 1);
+        _ = log.Record("g", [1]);
 
         Verdict.NotCalled(log, "f");
         Assert.Throws<ArgumentNullException>(() => Verdict.NotCalled(null!, "f"));
@@ -67,7 +67,7 @@ public sealed class Verdicts
         var log = new CallLog();
         for (var i = 1; i <= calls; i++)
         {
-            _ = log.Record("f", i);
+            _ = log.Record("f", [i]);
         }
 
         Assert.Equal(message, Message(() => Verdict.NotCalled(log, "f")));

@@ -71,7 +71,7 @@ Expect(
 
 // Proofmark.Testing: a stand-in records a call, and a (f not called) note fails with its whole message.
 var log = new CallLog();
-_ = log.Record("f", 1, "a", new List<int> { 2, 3 }, (4, "b"));
+_ = log.Record("f", [1, "a", new List<int> { 2, 3 }, (4, "b")]);
 try
 {
     Verdict.NotCalled(log, "f");

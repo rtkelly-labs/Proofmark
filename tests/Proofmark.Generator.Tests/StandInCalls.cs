@@ -11,9 +11,9 @@ public sealed class StandInCalls
     {
         var log = new CallLog();
 
-        var first = log.Record("f", 1, "a");
-        _ = log.Record("g");
-        _ = log.Record("f", 2, null);
+        var first = log.Record("f", [1, "a"]);
+        _ = log.Record("g", []);
+        _ = log.Record("f", [2, null]);
 
         Assert.Equal("f(1, \"a\")", first.ToString());
         Assert.Equal(["f(1, \"a\")", "g()", "f(2, null)"], log.Calls.Select(c => c.ToString()));
@@ -26,12 +26,35 @@ public sealed class StandInCalls
     [Fact]
     public void A_call_matches_the_arguments_a_claim_names()
     {
-        var call = new CallLog().Record("errorFunc", new List<string> { "sold out" });
+        var call = new CallLog().Record("errorFunc", [new List<string> { "sold out" }]);
 
-        Assert.True(call.Matches(new List<string> { "sold out" }));
-        Assert.False(call.Matches(new List<string> { "declined" }));
-        Assert.False(call.Matches());
+        Assert.True(call.Matches([new List<string> { "sold out" }]));
+        Assert.False(call.Matches([new List<string> { "declined" }]));
+        Assert.False(call.Matches([]));
         Assert.False(call.Matches(null!));
+    }
+
+    [Fact]
+    public void An_array_or_null_argument_stays_one_argument()
+    {
+        var log = new CallLog();
+        string[] errors = ["sold out", "declined"];
+
+        Assert.Equal("f([\"sold out\", \"declined\"])", log.Record("f", [errors]).ToString());
+        Assert.Equal("g(null)", log.Record("g", [null]).ToString());
+        Assert.True(log.Calls[1].Matches([null]));
+    }
+
+    [Fact]
+    public void Matching_compares_values_in_full_not_as_bounded_for_messages()
+    {
+        var eleven = Enumerable.Range(1, 11).ToList();
+        var call = new CallLog().Record("f", [eleven, new string('a', 61)]);
+
+        Assert.False(call.Matches([Enumerable.Range(1, 10).Append(99).ToList(), new string('a', 61)]));
+        Assert.False(call.Matches([eleven, new string('a', 60) + "b"]));
+        Assert.True(call.Matches([Enumerable.Range(1, 11).ToList(), new string('a', 61)]));
+        Assert.True(new CallLog().Record("g", [new Dictionary<string, int> { ["a"] = 1 }]).Matches([new Dictionary<string, int> { ["a"] = 1 }]));
     }
 
     [Fact]
@@ -39,7 +62,7 @@ public sealed class StandInCalls
     {
         var log = new CallLog();
 
-        Assert.Throws<ArgumentNullException>(() => log.Record(null!));
+        Assert.Throws<ArgumentNullException>(() => log.Record(null!, []));
         Assert.Throws<ArgumentNullException>(() => log.Record("f", null!));
     }
 }

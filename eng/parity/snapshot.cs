@@ -43,6 +43,11 @@ var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Sp
 var compilation = CSharpCompilation.Create("Resultful", trees, references, new(OutputKind.DynamicallyLinkedLibrary));
 
 var members = new List<(string DocId, List<string> Lines)>();
+
+// A member that returns nothing (void, Task, ValueTask): the emulator read `await f(..)` on it as `f(..) runs`.
+static bool ReturnsNothing(ISymbol symbol) => symbol is IMethodSymbol { ReturnsVoid: true }
+    || symbol is IMethodSymbol { ReturnType: INamedTypeSymbol { Name: "Task" or "ValueTask", IsGenericType: false, ContainingNamespace: { } ns } } && ns.ToDisplayString() == "System.Threading.Tasks";
+
 foreach (var tree in trees)
 {
     var model = compilation.GetSemanticModel(tree);
@@ -59,14 +64,14 @@ foreach (var tree in trees)
             .ToList();
         if (lines.Any(l => l.Contains(Arrow, StringComparison.Ordinal)))
         {
-            members.Add((symbol.GetDocumentationCommentId()!, lines));
+            members.Add((symbol.GetDocumentationCommentId()! + (ReturnsNothing(symbol) ? " (returns nothing)" : ""), lines));
         }
     }
 }
 
 var claims = members.Sum(m => m.Lines.Count(l => l.Contains(Arrow, StringComparison.Ordinal)));
 var text = new System.Text.StringBuilder()
-    .Append($"# Resultful's claim blocks at {commit}, as written: a doc ID, then its block lines indented by four spaces.\n")
+    .Append($"# Resultful's claim blocks at {commit}, as written: a doc ID (marked when the member returns nothing), then its\n# block lines indented by four spaces.\n")
     .Append("# Written by eng/parity/snapshot.cs; do not edit.\n");
 foreach (var (docId, lines) in members.OrderBy(m => m.DocId, StringComparer.Ordinal))
 {
