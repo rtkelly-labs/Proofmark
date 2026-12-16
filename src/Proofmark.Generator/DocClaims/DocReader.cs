@@ -41,11 +41,25 @@ internal static class DocReader
     }
 
     /// <summary>
-    /// The documented member and its claim blocks, or null when no block holds a claim arrow or is Gherkin, or the
-    /// declaration is in broken code, its symbol inside a type the compiler declared implicitly (or missing).
+    /// The declaration bound to its symbol, or null when the declaration is in broken code: its symbol inside a type
+    /// the compiler declared implicitly (or missing). Binding is redone in every compilation, since an edit elsewhere
+    /// can change a member's ID; reading the comment is not.
     /// </summary>
-    public static DocMember? Read(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)
+    public static DocSite? Bind(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken) =>
+        // A member of broken code sits in a type the compiler made up to recover (<invalid-global-code>), which generated
+        // code can't name. The null check is defensive: no declaration this filter passes is known to lack a symbol.
+        model.GetDeclaredSymbol(node, cancellationToken) is { ContainingType: not { IsImplicitlyDeclared: true } } symbol
+            // A declared method, property or type always has an ID; only symbols such as locals and labels lack one.
+            ? new DocSite(node, symbol.GetDocumentationCommentId()!, Kind(symbol), Name(symbol))
+            : null;
+
+    /// <summary>
+    /// The documented member and its claim blocks, or null when no block holds a claim arrow or is Gherkin. It reads
+    /// syntax alone, so Roslyn reuses it for every declaration in a file an edit did not touch.
+    /// </summary>
+    public static DocMember? Read(DocSite site, CancellationToken cancellationToken)
     {
+        var node = site.Node;
         var leading = node.GetLeadingTrivia();
         var start = leading.FullSpan.Start;
         var blocks = new List<DocBlock>();
@@ -61,15 +75,9 @@ internal static class DocReader
             }
         }
 
-        // A member of broken code sits in a type the compiler made up to recover (<invalid-global-code>), which generated
-        // code can't name. The null check is defensive: no declaration this filter passes is known to lack a symbol.
-        if (blocks.Count == 0 || model.GetDeclaredSymbol(node, cancellationToken) is not { ContainingType: not { IsImplicitlyDeclared: true } } symbol)
-        {
-            return null;
-        }
-
-        // A declared method, property or type always has an ID; only symbols such as locals and labels lack one.
-        return new DocMember(symbol.GetDocumentationCommentId()!, Kind(symbol), Name(symbol), Spot(node.SyntaxTree, node.SpanStart, cancellationToken), EquatableArray.From(blocks));
+        return blocks.Count == 0
+            ? null
+            : new DocMember(site.DocId, site.Kind, site.Name, Spot(node.SyntaxTree, node.SpanStart, cancellationToken), EquatableArray.From(blocks));
     }
 
     /// <summary>
