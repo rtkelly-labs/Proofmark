@@ -88,6 +88,14 @@ public sealed class StepExpressions
     }
 
     [Fact]
+    public void A_named_argument_label_is_not_a_column()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    When NewPet(name: <name>)\n    Then Ok\n    Examples:\n      | name |\n      | \"Rex\" |\n";
+
+        Assert.Equal("NewPet(name: name)", Assert.Single(ClaimRecord.Claims(Feature)).When.Operation.Expression!.ToString());
+    }
+
+    [Fact]
     public void A_name_a_lambda_or_macro_binds_is_not_a_column_inside_it()
     {
         const string Feature = "Feature: f\n  Scenario Outline: s\n" +
