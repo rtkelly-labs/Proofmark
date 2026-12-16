@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Generator.Emit;
 using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Generator.Gherkin;
@@ -17,7 +18,7 @@ namespace Proofmark.Generator.Gherkin;
 internal sealed class GherkinTest(
     string methodName,
     string displayName,
-    IReadOnlyList<GherkinTrait> traits,
+    IReadOnlyList<TestTrait> traits,
     Position location,
     IReadOnlyList<Step> steps,
     IReadOnlyList<GherkinRow> rows,
@@ -30,7 +31,7 @@ internal sealed class GherkinTest(
     internal string DisplayName { get; } = displayName;
 
     /// <summary>The traits of the feature's, rule's and scenario's tags.</summary>
-    internal IReadOnlyList<GherkinTrait> Traits { get; } = traits;
+    internal IReadOnlyList<TestTrait> Traits { get; } = traits;
 
     /// <summary>Where the scenario is written.</summary>
     internal Position Location { get; } = location;
@@ -51,7 +52,7 @@ internal sealed class GherkinTest(
 /// <param name="columns">The Examples header's column names.</param>
 /// <param name="row">The row, with each cell's location.</param>
 /// <param name="traits">The traits of the Examples block's own tags, beyond those on the test.</param>
-internal sealed class GherkinRow(string displayName, int number, IReadOnlyList<string> columns, TableRow row, IReadOnlyList<GherkinTrait> traits)
+internal sealed class GherkinRow(string displayName, int number, IReadOnlyList<string> columns, TableRow row, IReadOnlyList<TestTrait> traits)
 {
     /// <summary>What the test explorer shows for the row.</summary>
     internal string DisplayName { get; } = displayName;
@@ -66,7 +67,7 @@ internal sealed class GherkinRow(string displayName, int number, IReadOnlyList<s
     internal TableRow Row { get; } = row;
 
     /// <summary>The traits of the Examples block's own tags, beyond those on the test.</summary>
-    internal IReadOnlyList<GherkinTrait> Traits { get; } = traits;
+    internal IReadOnlyList<TestTrait> Traits { get; } = traits;
 }
 
 /// <summary>
