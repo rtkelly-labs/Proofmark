@@ -91,7 +91,10 @@ public static partial class ValueOperations
     /// <param name="text">The string tested.</param>
     /// <param name="pattern">The regular expression.</param>
     /// <returns><c>"tea".matches("^t.a$") ──▶ true</c>, <c>"tea".matches("(") ──▶ error</c>.</returns>
-    public static Value Matches(Value text, Value pattern)
+    public static Value Matches(Value text, Value pattern) => Matches(text, pattern, PatternTimeout);
+
+    /// <summary>As <see cref="Matches(Value, Value)"/>, with the time a pattern may run; tests shorten it.</summary>
+    internal static Value Matches(Value text, Value pattern, TimeSpan limit)
     {
         if (Failed(text, pattern) is { } failed)
         {
@@ -105,7 +108,7 @@ public static partial class ValueOperations
 
         try
         {
-            return Value.Of(Regex.IsMatch(s.Text, p.Text, RegexOptions.CultureInvariant, PatternTimeout));
+            return Value.Of(Regex.IsMatch(s.Text, p.Text, RegexOptions.CultureInvariant, limit));
         }
         catch (RegexMatchTimeoutException)
         {
@@ -117,8 +120,8 @@ public static partial class ValueOperations
         }
     }
 
-    /// <summary>How long a pattern may run; tests shorten it.</summary>
-    internal static TimeSpan PatternTimeout { get; set; } = TimeSpan.FromSeconds(1);
+    /// <summary>How long a pattern may run.</summary>
+    private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
 
     private static Value Text(Value text, Value part, string function, Func<string, string, bool> test)
         => Failed(text, part) ?? (text, part) switch
