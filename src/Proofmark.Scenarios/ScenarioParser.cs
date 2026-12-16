@@ -4,16 +4,27 @@ using Proofmark.Scenarios.Gherkin;
 namespace Proofmark.Scenarios;
 
 /// <summary>The outcome of <see cref="ScenarioParser.Parse"/>.</summary>
-/// <param name="Document">The Gherkin document, with every line that could be read.</param>
-/// <param name="Claims">
-/// One claim per scenario, in source order. A scenario gives none when it is refused, when a Gherkin error falls in it,
-/// or when its Background (or its feature) could not be read whole: a claim never runs on part of its setup.
-/// </param>
-/// <param name="Diagnostics">Every diagnostic, Gherkin's and the scenarios', in source order.</param>
-public sealed record ScenarioParseResult(
-    GherkinDocument Document,
-    IReadOnlyList<Claim> Claims,
-    IReadOnlyList<Diagnostic> Diagnostics);
+public sealed record ScenarioParseResult
+{
+    internal ScenarioParseResult(GherkinDocument document, IReadOnlyList<Claim> claims, IReadOnlyList<Diagnostic> diagnostics)
+    {
+        Document = document;
+        Claims = claims;
+        Diagnostics = diagnostics;
+    }
+
+    /// <summary>The Gherkin document, with every line that could be read.</summary>
+    public GherkinDocument Document { get; }
+
+    /// <summary>
+    /// One claim per scenario, in source order. A scenario gives none when it is refused, when a Gherkin error falls in
+    /// it, or when its Background (or its feature) could not be read whole: a claim never runs on part of its setup.
+    /// </summary>
+    public IReadOnlyList<Claim> Claims { get; }
+
+    /// <summary>Every diagnostic, Gherkin's and the scenarios', in source order.</summary>
+    public IReadOnlyList<Diagnostic> Diagnostics { get; }
+}
 
 /// <summary>
 /// Reads a <c>.feature</c> text into claims. Every step is an expression: <c>Given</c> a condition or a prior call,
@@ -67,7 +78,9 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics,
         return claims;
     }
 
-    /// <summary>Reads a feature's or rule's children; with <paramref name="whole"/> false they are checked only.</summary>
+    /// <summary>
+    /// Reads a feature's or rule's children; with <paramref name="whole"/> false they are checked only.
+    /// </summary>
     private void Children(IReadOnlyList<IFeatureChild> children, Rule? rule, List<IClaimGiven> background, bool whole, List<Claim> claims)
     {
         List<IClaimGiven> given = [.. background];
