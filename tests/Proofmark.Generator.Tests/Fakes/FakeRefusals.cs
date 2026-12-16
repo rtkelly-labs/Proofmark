@@ -1,0 +1,85 @@
+using Proofmark.Generator.Fakes;
+using Proofmark.Generator.Tests.Wiring;
+using Proofmark.Generator.Wiring;
+using Xunit;
+
+namespace Proofmark.Generator.Tests.Fakes;
+
+/// <summary>
+/// A fake is generated only when every member can be answered from exact conditions; anything else is a build error
+/// that says what to do instead.
+/// </summary>
+public sealed class FakeRefusals
+{
+    [Theory]
+    [InlineData("System.DateTime Now { get; }", "PM0814 a fake for _clock can't implement IClock.Now: it is a property; wire IClock instead")]
+    [InlineData("int this[int index] { get; }", "PM0814 a fake for _clock can't implement IClock.this[]: it is an indexer; wire IClock instead")]
+    [InlineData("event System.EventHandler Ticked;", "PM0814 a fake for _clock can't implement IClock.Ticked: it is an event; wire IClock instead")]
+    [InlineData("static abstract IClock Create();", "PM0814 a fake for _clock can't implement IClock.Create: it is static; wire IClock instead")]
+    [InlineData("T Read<T>();", "PM0814 a fake for _clock can't implement IClock.Read: it is generic; wire IClock instead")]
+    [InlineData("void Read(out int ticks);", "PM0814 a fake for _clock can't implement IClock.Read: it takes 'ticks' by reference; wire IClock instead")]
+    [InlineData("ref int Ticks();", "PM0814 a fake for _clock can't implement IClock.Ticks: it returns by reference; wire IClock instead")]
+    [InlineData("ref readonly int Ticks();", "PM0814 a fake for _clock can't implement IClock.Ticks: it returns by reference; wire IClock instead")]
+    public void A_member_a_fake_cant_answer_stops_the_fake(string member, string message)
+    {
+        var shape = Shape("public interface IClock { " + member + " }");
+
+        var output = FakeEmitter.Emit(new FakeSpec(null, "Fake", "_clock", shape, EquatableArray<FakeAnswer>.Empty));
+
+        Assert.Null(output.Source);
+        Assert.Equal([message], output.Diagnostics.Select(diagnostic => diagnostic.ToString()));
+    }
+
+    [Fact]
+    public void A_Given_cant_give_a_value_to_a_member_that_returns_nothing()
+    {
+        var shape = Generated.Shape<IPayments>("_payments");
+
+        var output = Generated.Emit(shape, "_payments", Generated.Given(shape, "Refund", "true", "\"card\""), Generated.Given(shape, "Ping", "1"));
+
+        Assert.Null(output.Source);
+        Assert.Equal(
+            [
+                "PM0815 _payments.Refund(\"card\") returns nothing, so a Given can't give it a value",
+                "PM0815 _payments.Ping() returns nothing, so a Given can't give it a value",
+            ],
+            output.Diagnostics.Select(diagnostic => diagnostic.ToString()));
+    }
+
+    [Fact]
+    public void The_same_call_given_twice_is_refused()
+    {
+        var shape = Generated.Shape<IInventory>("_inventory");
+
+        var output = Generated.Emit(
+            shape,
+            "_inventory",
+            Generated.Given(shape, "Stock", "0", "\"tea\""),
+            Generated.Given(shape, "Stock", "1", "\"mug\""),
+            Generated.Given(shape, "Stock", "5", "\"tea\""));
+
+        Assert.Equal(
+            ["PM0816 _inventory.Stock(\"tea\") is given twice, as 0 and 5; keep one"],
+            output.Diagnostics.Select(diagnostic => diagnostic.ToString()));
+    }
+
+    [Fact]
+    public void Reading_a_shape_stops_when_the_build_is_cancelled()
+    {
+        var service = Sources.Compile("public interface IClock { int Ticks(); }").GetTypeByMetadataName("IClock")!;
+
+        _ = Assert.Throws<OperationCanceledException>(() => FakeShape.Read(service, "_clock", new CancellationToken(canceled: true)));
+    }
+
+    [Fact]
+    public void The_same_interface_gives_an_equal_shape_so_the_generator_can_cache_it()
+    {
+        Assert.Equal(Generated.Shape<IPayments>("_payments"), Generated.Shape<IPayments>("_payments"));
+        Assert.Equal(
+            ["M:Proofmark.Generator.Tests.Fakes.IInventory.Stock(System.String)", "M:Proofmark.Generator.Tests.Fakes.IInventory.Reserve(System.String,System.Int32)"],
+            Generated.Shape<IInventory>("_inventory").Members.Select(member => member.Key));
+    }
+
+    private static FakeShape Shape(string source) =>
+        FakeShape.Read(Sources.Compile(source).GetTypeByMetadataName("IClock")!, "_clock", CancellationToken.None);
+}
