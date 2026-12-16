@@ -27,9 +27,35 @@ internal sealed class ClaimLineReader(
 
     private const string NotCalled = " not called";
 
+    /// <summary>The characters the lexer skips between tokens.</summary>
+    private static readonly char[] Spaces = [' ', '\t', '\n', '\r', '\f'];
+
     private readonly string _parsed = parsed ?? text;
 
-    private readonly IReadOnlyList<Token> _tokens = Lexer.Tokenize(new Source(parsed ?? text)).Tokens;
+    private readonly IReadOnlyList<Token> _tokens = Split(parsed ?? text);
+
+    /// <summary>
+    /// The tokens a line splits on. A quote that opens a string never closed, like the apostrophe in the prose note
+    /// <c>it's fine</c>, is read as a lone character, so it can't swallow the parts after it.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The tokens, ending with <see cref="TokenKind.End"/>.</returns>
+    public static IReadOnlyList<Token> Split(string text)
+    {
+        while (true)
+        {
+            var lexed = Lexer.Tokenize(new Source(text));
+            var unclosed = lexed.Diagnostics.FirstOrDefault(static d => d.Code == "PM0102");
+            if (unclosed is null)
+            {
+                return lexed.Tokens;
+            }
+
+            var chars = text.ToCharArray();
+            chars[unclosed.Span.Start] = '`';
+            text = new string(chars);
+        }
+    }
 
     /// <summary>A When step: <c>inputs ── operation</c>, or the operation alone.</summary>
     public ClaimWhen? ReadWhen()
@@ -390,12 +416,12 @@ internal sealed class ClaimLineReader(
     /// </summary>
     private ClaimText Located(int from, int to)
     {
-        while (char.IsWhiteSpace(text[from]))
+        while (IsSpace(text[from]))
         {
             from++;
         }
 
-        while (char.IsWhiteSpace(text[to - 1]))
+        while (IsSpace(text[to - 1]))
         {
             to--;
         }
@@ -416,7 +442,7 @@ internal sealed class ClaimLineReader(
 
     private int FirstNonBlank(int from)
     {
-        while (from < text.Length && char.IsWhiteSpace(text[from]))
+        while (from < text.Length && IsSpace(text[from]))
         {
             from++;
         }
@@ -433,6 +459,9 @@ internal sealed class ClaimLineReader(
         index < _tokens.Count && _tokens[index].Kind == TokenKind.Unknown && _tokens[index].Text == unknown;
 
     private bool Joined(int left, int right) => _tokens[left].Span.End == _tokens[right].Span.Start;
+
+    /// <summary>Whether the lexer skips <paramref name="c"/> between tokens.</summary>
+    private static bool IsSpace(char c) => Array.IndexOf(Spaces, c) >= 0;
 
     /// <summary>The bracket depth after a token of <paramref name="kind"/>.</summary>
     public static int Nest(int depth, TokenKind kind) => kind switch
