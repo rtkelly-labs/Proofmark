@@ -120,7 +120,7 @@ internal sealed record WiringPlan(EquatableArray<WiringStep> Steps, EquatableArr
         methods.GroupBy(key, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
 
     /// <summary>
-    /// The composition as C# statements: one local per scenario name, fakes first.
+    /// The composition as C# statements: one local per scenario name, each made before its first use.
     /// </summary>
     /// <param name="wiring">The wiring class's model.</param>
     /// <param name="fakeType">The generated fake class for each faked name.</param>
