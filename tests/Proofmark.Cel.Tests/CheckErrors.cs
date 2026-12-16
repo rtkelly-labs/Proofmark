@@ -81,10 +81,17 @@ public sealed class CheckErrors
     [InlineData("xs + [1]", "list(int)")]
     [InlineData("[] + [1]", "list(int)")]
     [InlineData("[1, 'a']", "list(dyn)")]
-    [InlineData("[[1], []]", "list(list(int))")]
+    [InlineData("[[1], []]", "list(list(dyn))")]
+    [InlineData("[j, 1]", "list(dyn)")]
+    [InlineData("[1, j]", "list(dyn)")]
+    [InlineData("[[1], ['a'], [2]]", "list(list(dyn))")]
+    [InlineData("[{'a': 1}, {'a': 'b'}, {'a': 2}]", "list(map(string, dyn))")]
+    [InlineData("{1: j, 2: 1}", "map(int, dyn)")]
+    [InlineData("[j, 1].exists(e, e == 'a')", "bool")]
+    [InlineData("(true ? j : 1) == 'a'", "bool")]
     [InlineData("{'a': 1}", "map(string, int)")]
     [InlineData("{'a': 1, 2: 's'}", "map(dyn, dyn)")]
-    [InlineData("{'a': [1], 'b': []}", "map(string, list(int))")]
+    [InlineData("{'a': [1], 'b': []}", "map(string, list(dyn))")]
     [InlineData("{}", "map(dyn, dyn)")]
     [InlineData("1 < 1.5", "bool")]
     [InlineData("u < n", "bool")]
@@ -101,7 +108,7 @@ public sealed class CheckErrors
     [InlineData("j.all(x, x)", "bool")]
     [InlineData("j.map(x, x)", "list(dyn)")]
     [InlineData("j ? 1 : 2", "int")]
-    [InlineData("true ? j : 2", "int")]
+    [InlineData("true ? j : 2", "dyn")]
     [InlineData("1 in xs", "bool")]
     [InlineData("'a' in m", "bool")]
     [InlineData("x == null", "bool")]
@@ -171,6 +178,24 @@ public sealed class CheckErrors
         Assert.Equal("map(dyn, dyn)", Checker.Check(new ConstantExpr(Value.Map([])), new Source(""), Shape.Empty).Type.ToString());
         Assert.Equal(ExprType.Error, Checker.Check(new ConstantExpr(Value.Error("PM0302", "x")), new Source(""), Shape.Empty).Type);
         Assert.Equal("PM0202", Checker.Check(new CallExpr(null, Operators.Add, [new ConstantExpr(Value.Of(1L)), new ConstantExpr(Value.Of("a"))]), new Source(""), Shape.Empty).Diagnostics[0].Code);
+    }
+
+    [Fact]
+    public void Join_takes_the_specific_side_where_dyn_means_not_yet_known_and_unify_widens()
+    {
+        var listDyn = ExprType.ListOf(ExprType.Dyn);
+        var listInt = ExprType.ListOf(ExprType.Int);
+        Assert.Equal(ExprType.Error, Types.Join(ExprType.Error, ExprType.Int));
+        Assert.Equal(ExprType.Error, Types.Join(ExprType.Int, ExprType.Error));
+        Assert.Equal(ExprType.Int, Types.Join(ExprType.Dyn, ExprType.Int));
+        Assert.Equal(ExprType.Int, Types.Join(ExprType.Int, ExprType.Dyn));
+        Assert.Equal(ExprType.Int, Types.Join(ExprType.Int, ExprType.Int));
+        Assert.Equal(ExprType.Dyn, Types.Join(ExprType.Int, ExprType.String));
+        Assert.Equal(listInt, Types.Join(listDyn, listInt));
+        Assert.Equal(ExprType.MapOf(ExprType.String, ExprType.Int), Types.Join(ExprType.MapOf(ExprType.String, ExprType.Dyn), ExprType.MapOf(ExprType.Dyn, ExprType.Int)));
+        Assert.Equal(listDyn, Types.Unify(listDyn, listInt));
+        Assert.Equal(ExprType.Error, Types.Unify(ExprType.Int, ExprType.Error));
+        Assert.Equal(ExprType.Error, Types.Unify(ExprType.Error, ExprType.Int));
     }
 
     [Fact]

@@ -330,7 +330,7 @@ public static class Checker
             }
 
             return Types.Compatible(whenTrue, whenFalse)
-                ? Types.Join(whenTrue, whenFalse)
+                ? Types.Unify(whenTrue, whenFalse)
                 : Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
         }
 
