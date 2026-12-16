@@ -170,6 +170,7 @@ public sealed class ValueOperations
     [InlineData("[1, 2][2]", "error(PM0304 index 2 is out of range for a list of 2 items)")]
     [InlineData("[1][-1]", "error(PM0304 index -1 is out of range for a list of 1 item)")]
     [InlineData("[1][18446744073709551615u]", "error(PM0304 index 18446744073709551615u is out of range for a list of 1 item)")]
+    [InlineData("[1][9223372036854775808u]", "error(PM0304 index 9223372036854775808u is out of range for a list of 1 item)")]
     [InlineData("[1][0.5]", "error(PM0315 a list index must be a whole number, but it was 0.5)")]
     [InlineData("[1][1e19]", "error(PM0304 index 1e+19 is out of range for a list of 1 item)")]
     [InlineData("[1][-1e19]", "error(PM0304 index -1e+19 is out of range for a list of 1 item)")]
