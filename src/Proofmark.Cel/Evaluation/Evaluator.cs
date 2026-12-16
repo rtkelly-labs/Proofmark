@@ -87,7 +87,7 @@ internal static class Evaluator
                     return ValueOperations.Conditional(Value(args[0]), () => Value(args[1]), () => Value(args[2]));
             }
 
-            if (args.Any(static a => a is LambdaExpr))
+            if (call.Names.Count > 0 || args.Any(static a => a is LambdaExpr))
             {
                 return Errors.NoFunction(call.Function);
             }

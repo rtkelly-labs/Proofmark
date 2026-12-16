@@ -9,9 +9,10 @@ about software behaviour: a small expression language plus an engine.
 
 ## What exists today
 
-The expressions layer: a faithful port of a subset of CEL, plus lambdas as call arguments
-(`f(x => x + 1)`). It is a port, not a dependency on CEL, and CEL is never part of a name in this
-repository. An expression such as
+The expressions layer: a faithful port of a subset of CEL, plus named call arguments
+(`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`) as call arguments or a definition's
+value. It is a port, not a dependency on CEL, and CEL is never part of a name in this repository.
+An expression such as
 
 ```text
 size(items) <= 10 && items.all(i, i > 0)
