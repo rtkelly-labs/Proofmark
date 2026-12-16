@@ -121,10 +121,12 @@ public static class Evaluator
                 _scope.Add(new(loop.Variable, item));
                 _scope.Add(new(loop.Accumulator, accumulator));
                 var go = Value(loop.Condition) is not BoolValue { Truth: false };
+                // Stryker disable once Conditional : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                 accumulator = go ? Value(loop.Step) : accumulator;
                 _scope.RemoveRange(_scope.Count - 2, 2);
                 if (!go)
                 {
+                    // Stryker disable once Statement : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                     break;
                 }
             }
@@ -143,9 +145,11 @@ public static class Evaluator
             {
                 case Operators.And when plain && args.Count == 2:
                     var left = Value(args[0]);
+                    // Stryker disable once Conditional : short-circuiting only saves work: && absorbs errors in either order (Logic's law)
                     return left is BoolValue { Truth: false } ? left : ValueOperations.And(left, Value(args[1]));
                 case Operators.Or when plain && args.Count == 2:
                     var first = Value(args[0]);
+                    // Stryker disable once Conditional : short-circuiting only saves work: || absorbs errors in either order (Logic's law)
                     return first is BoolValue { Truth: true } ? first : ValueOperations.Or(first, Value(args[1]));
                 case Operators.Conditional when plain && args.Count == 3:
                     return ValueOperations.Conditional(Value(args[0]), () => Value(args[1]), () => Value(args[2]));

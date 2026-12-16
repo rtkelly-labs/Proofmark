@@ -133,6 +133,7 @@ public sealed class ExprType : IEquatable<ExprType>
     public override bool Equals(object? obj) => obj is ExprType other && Equals(other);
 
     /// <inheritdoc/>
+    // Stryker disable once Arithmetic : GetHashCode only promises equal types equal hashes
     public override int GetHashCode() => ((int)Kind * 31) + Arguments.Count;
 
     /// <summary>The type in CEL's notation.</summary>

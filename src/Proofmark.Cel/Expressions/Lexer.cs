@@ -218,6 +218,7 @@ public static class Lexer
             var fits = ulong.TryParse(text, style, CultureInfo.InvariantCulture, out var magnitude);
             if (isUint)
             {
+                // Stryker disable once Conditional : a uint too large is refused with a diagnostic, so its token's value is never read
                 var token = new Token(TokenKind.UintLiteral, span, written, fits ? Value.Of(magnitude) : null);
                 if (!fits)
                 {

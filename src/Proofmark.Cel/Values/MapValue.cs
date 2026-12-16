@@ -129,6 +129,7 @@ internal readonly record struct MapKey(ValueKind Kind, decimal Number, string? T
             var whole = Math.Truncate(d.Number);
             // In [-2^63, 2^64) a whole double converts exactly through long or ulong; (decimal)double rounds.
             var integral = whole.Equals(d.Number) && whole >= -9223372036854775808.0 && whole < 18446744073709551616.0;
+            // Stryker disable once Equality : 0 converts alike through long or ulong
             mapKey = integral ? new MapKey(ValueKind.Int, whole >= 0 ? (decimal)(ulong)whole : (long)whole, null) : default;
             return integral;
         }

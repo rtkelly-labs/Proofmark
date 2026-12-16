@@ -137,6 +137,7 @@ public static partial class ValueOperations
     private static long? Position(Value index) => index switch
     {
         IntValue i => i.Number,
+        // Stryker disable once all : any uint past the int range is out of bounds, clamped or wrapped negative
         UintValue u => u.Number > long.MaxValue ? long.MaxValue : (long)u.Number,
         DoubleValue d when !double.IsInfinity(d.Number) && Math.Truncate(d.Number) == d.Number => (long)Math.Max(-9.2e18, Math.Min(9.2e18, d.Number)),
         _ => null,
@@ -151,6 +152,7 @@ public static partial class ValueOperations
             if (char.IsSurrogatePair(text[i], text[i + 1]))
             {
                 count--;
+                // Stryker disable once Statement : a low surrogate never starts a pair, so not skipping it counts the same
                 i++;
             }
         }
