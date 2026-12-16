@@ -127,12 +127,15 @@ public static partial class ValueOperations
             _ => Errors.Needs(function, "two strings", text is StringValue ? part : text),
         };
 
-    /// <summary>A list position from an index value, or <c>null</c> when it isn't a whole number.</summary>
+    /// <summary>
+    /// A list position from an index value, or <c>null</c> when it isn't a whole number. A whole number past the long
+    /// range is clamped to it, so it is out of range rather than not whole; NaN and the infinities aren't whole.
+    /// </summary>
     private static long? Position(Value index) => index switch
     {
         IntValue i => i.Number,
         UintValue u => u.Number > long.MaxValue ? long.MaxValue : (long)u.Number,
-        DoubleValue d when Math.Truncate(d.Number).Equals(d.Number) && Math.Abs(d.Number) < 9.2e18 => (long)d.Number,
+        DoubleValue d when !double.IsInfinity(d.Number) && Math.Truncate(d.Number) == d.Number => (long)Math.Max(-9.2e18, Math.Min(9.2e18, d.Number)),
         _ => null,
     };
 
