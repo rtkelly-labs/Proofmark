@@ -278,7 +278,7 @@ public static class Checker
 
             for (var i = 0; i < args.Count; i++)
             {
-                if (args[i] is LambdaExpr lambda && !Lambda(lambda, Types.Substitute(overload.Parameters[i], bindings), bindings))
+                if (args[i] is LambdaExpr lambda && !Lambda(lambda, Types.Substitute(overload.Parameters[i], bindings, keepUnbound: true), bindings))
                 {
                     return null;
                 }
@@ -298,7 +298,7 @@ public static class Checker
             var scope = new Dictionary<string, ExprType>(StringComparer.Ordinal);
             for (var i = 0; i < lambda.Parameters.Count; i++)
             {
-                scope[lambda.Parameters[i]] = function.Arguments[i];
+                scope[lambda.Parameters[i]] = function.Arguments[i].Kind == TypeKind.Parameter ? ExprType.Dyn : function.Arguments[i];
             }
 
             _scopes.Add(scope);
