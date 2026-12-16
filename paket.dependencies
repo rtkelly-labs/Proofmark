@@ -74,15 +74,25 @@ group Generator
   nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 group Build
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.props github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.globalconfig github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.TargetFramework.targets github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Pack.props github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Pack.targets github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Tests.props github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.targets github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/BannedSymbols.txt github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/base-packages.json github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/coverage-floor.cs github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/require-jobs-succeeded.cs github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/check-conformance.cs github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.props github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.Pack.props github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.Tests.props github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.targets github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/BannedSymbols.txt github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/base-packages.json github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/coverage-floor.cs github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/require-jobs-succeeded.cs github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/check-conformance.cs github
+
+// Benchmarks (benchmarks/Proofmark.Benchmarks), run in benchmarks.yml, never in the PR gate. Their own group, so the
+// Main and Net10 groups the suites restore don't move; Roslyn stays the version the generator is built against.
+group Benchmarks
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: net11.0
+
+  nuget BenchmarkDotNet = 0.15.8
+  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
