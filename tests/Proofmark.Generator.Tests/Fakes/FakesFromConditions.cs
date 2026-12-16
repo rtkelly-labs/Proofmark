@@ -321,6 +321,18 @@ public sealed class FakesFromConditions
     }
 
     [Fact]
+    public void A_condition_of_sixty_characters_is_echoed_whole()
+    {
+        var sixty = "Stock(\"" + new string('x', 51) + "\")";
+        var inventory = new FakeRecord("_inventory", new FakeCondition("Stock", sixty));
+
+        var failure = inventory.Uncovered(inventory.Record("Stock", "mug"));
+
+        Assert.Equal($"PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover {sixty}", failure.Message);
+        Assert.Equal("call", Assert.Throws<ArgumentNullException>(() => inventory.Uncovered(null!)).ParamName);
+    }
+
+    [Fact]
     public void An_uncovered_call_fails_verification_even_when_the_code_under_test_swallows_it()
     {
         var inventory = new FakeRecord("_inventory", StockTea);

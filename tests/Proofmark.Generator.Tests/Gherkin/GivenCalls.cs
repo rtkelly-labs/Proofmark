@@ -38,6 +38,6 @@ public sealed class GivenCalls
 
         Assert.Equal("PM0701 setup failed: Given createPet(NewPet(name: \"Rex\")) ──▶ Created threw InvalidOperationException: store is closed", failure.Message);
         Assert.Same(thrown, failure.InnerException);
-        Assert.Throws<ArgumentNullException>(() => ScenarioVerdict.SetupThrew(Given, null!));
+        Assert.Equal("thrown", Assert.Throws<ArgumentNullException>(() => ScenarioVerdict.SetupThrew(Given, null!)).ParamName);
     }
 }
