@@ -9,6 +9,7 @@ NUGET
       Microsoft.Extensions.Configuration.Json (>= 10.0.14)
       Microsoft.Extensions.DependencyInjection (>= 10.0.14)
       Microsoft.Testing.Platform (>= 2.5.2)
+    CsCheck (5.0.2)
     Microsoft.ApplicationInsights (2.23)
       System.Diagnostics.DiagnosticSource (>= 5.0)
     Microsoft.Bcl.AsyncInterfaces (6.0)
@@ -108,6 +109,7 @@ NUGET
       Microsoft.Extensions.Configuration.Json (>= 10.0.14)
       Microsoft.Extensions.DependencyInjection (>= 10.0.14)
       Microsoft.Testing.Platform (>= 2.5.2)
+    CsCheck (5.0.2)
     Microsoft.ApplicationInsights (2.23)
       System.Diagnostics.DiagnosticSource (>= 5.0)
     Microsoft.Bcl.AsyncInterfaces (6.0)
@@ -181,3 +183,13 @@ NUGET
     xunit.v3.runner.inproc.console (4.0.3)
       xunit.v3.extensibility.core (4.0.3)
       xunit.v3.runner.common (4.0.3)
+
+GROUP NetStandard
+STORAGE: NONE
+STRATEGY: MIN
+LOWEST_MATCHING: TRUE
+RESTRICTION: == netstandard2.0
+NUGET
+  remote: https://api.nuget.org/v3/index.json
+    Microsoft.CodeAnalysis.BannedApiAnalyzers (5.6)
+    Microsoft.CodeAnalysis.PublicApiAnalyzers (5.6)

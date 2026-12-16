@@ -1,1 +1,438 @@
 #nullable enable
+Proofmark.Expressions.CallExpr
+Proofmark.Expressions.CallExpr.Arguments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>!
+Proofmark.Expressions.CallExpr.CallExpr(Proofmark.Expressions.Expr? target, string! function, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>! arguments, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.CallExpr.Function.get -> string!
+override Proofmark.Expressions.CallExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.CallExpr.Target.get -> Proofmark.Expressions.Expr?
+Proofmark.Expressions.CheckResult
+Proofmark.Expressions.CheckResult.<Clone>$() -> Proofmark.Expressions.CheckResult!
+Proofmark.Expressions.CheckResult.CheckResult(Proofmark.Expressions.ExprType! Type, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Expressions.CheckResult.Deconstruct(out Proofmark.Expressions.ExprType! Type, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Expressions.CheckResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Expressions.CheckResult.Diagnostics.init -> void
+Proofmark.Expressions.CheckResult.Equals(Proofmark.Expressions.CheckResult? other) -> bool
+override Proofmark.Expressions.CheckResult.Equals(object? obj) -> bool
+override Proofmark.Expressions.CheckResult.GetHashCode() -> int
+Proofmark.Expressions.CheckResult.Succeeded.get -> bool
+override Proofmark.Expressions.CheckResult.ToString() -> string!
+Proofmark.Expressions.CheckResult.Type.get -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.CheckResult.Type.init -> void
+static Proofmark.Expressions.CheckResult.operator !=(Proofmark.Expressions.CheckResult? left, Proofmark.Expressions.CheckResult? right) -> bool
+static Proofmark.Expressions.CheckResult.operator ==(Proofmark.Expressions.CheckResult? left, Proofmark.Expressions.CheckResult? right) -> bool
+Proofmark.Expressions.Checker
+static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.Expr! expression, Proofmark.Expressions.Source! source, Proofmark.Expressions.IShape! shape) -> Proofmark.Expressions.CheckResult!
+static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.ParseResult! parsed, Proofmark.Expressions.IShape! shape) -> Proofmark.Expressions.CheckResult!
+Proofmark.Expressions.ComprehensionExpr
+Proofmark.Expressions.ComprehensionExpr.Accumulator.get -> string!
+Proofmark.Expressions.ComprehensionExpr.ComprehensionExpr(string! variable, Proofmark.Expressions.Expr! range, string! accumulator, Proofmark.Expressions.Expr! initial, Proofmark.Expressions.Expr! condition, Proofmark.Expressions.Expr! step, Proofmark.Expressions.Expr! result, Proofmark.Expressions.CallExpr! macro, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.ComprehensionExpr.Condition.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.ComprehensionExpr.Initial.get -> Proofmark.Expressions.Expr!
+override Proofmark.Expressions.ComprehensionExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ComprehensionExpr.Macro.get -> Proofmark.Expressions.CallExpr!
+Proofmark.Expressions.ComprehensionExpr.Range.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.ComprehensionExpr.Result.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.ComprehensionExpr.Step.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.ComprehensionExpr.Variable.get -> string!
+Proofmark.Expressions.ConstantExpr
+Proofmark.Expressions.ConstantExpr.ConstantExpr(Proofmark.Values.Value! value, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+override Proofmark.Expressions.ConstantExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ConstantExpr.Value.get -> Proofmark.Values.Value!
+Proofmark.Expressions.Diagnostic
+Proofmark.Expressions.Diagnostic.Code.get -> string!
+Proofmark.Expressions.Diagnostic.Message.get -> string!
+Proofmark.Expressions.Diagnostic.Position.get -> Proofmark.Expressions.Position
+Proofmark.Expressions.Diagnostic.Render() -> string!
+Proofmark.Expressions.Diagnostic.Span.get -> Proofmark.Expressions.Span
+override Proofmark.Expressions.Diagnostic.ToString() -> string!
+Proofmark.Expressions.Expr
+Proofmark.Expressions.Expr.Equals(Proofmark.Expressions.Expr? other) -> bool
+override Proofmark.Expressions.Expr.Equals(object? obj) -> bool
+override Proofmark.Expressions.Expr.GetHashCode() -> int
+abstract Proofmark.Expressions.Expr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.Expr.Span.get -> Proofmark.Expressions.Span
+override Proofmark.Expressions.Expr.ToString() -> string!
+Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Call = 3 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Comprehension = 6 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Constant = 0 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Identifier = 1 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Lambda = 7 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.List = 4 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Map = 5 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprKind.Select = 2 -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ExprType
+Proofmark.Expressions.ExprType.Arguments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>!
+static Proofmark.Expressions.ExprType.Bool.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.Bytes.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.Double.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.Dyn.get -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.ExprType.Equals(Proofmark.Expressions.ExprType? other) -> bool
+override Proofmark.Expressions.ExprType.Equals(object? obj) -> bool
+static Proofmark.Expressions.ExprType.Error.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.FunctionOf(Proofmark.Expressions.ExprType! result, params Proofmark.Expressions.ExprType![]! parameters) -> Proofmark.Expressions.ExprType!
+override Proofmark.Expressions.ExprType.GetHashCode() -> int
+static Proofmark.Expressions.ExprType.Int.get -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.ExprType.Kind.get -> Proofmark.Expressions.TypeKind
+static Proofmark.Expressions.ExprType.ListOf(Proofmark.Expressions.ExprType! element) -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.MapOf(Proofmark.Expressions.ExprType! key, Proofmark.Expressions.ExprType! value) -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.ExprType.Name.get -> string!
+static Proofmark.Expressions.ExprType.Null.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.ParameterOf(string! name) -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.String.get -> Proofmark.Expressions.ExprType!
+override Proofmark.Expressions.ExprType.ToString() -> string!
+static Proofmark.Expressions.ExprType.Uint.get -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.FunctionOverload
+Proofmark.Expressions.FunctionOverload.<Clone>$() -> Proofmark.Expressions.FunctionOverload!
+Proofmark.Expressions.FunctionOverload.Deconstruct(out string! Name, out Proofmark.Expressions.ExprType? Receiver, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>! Parameters, out Proofmark.Expressions.ExprType! Result) -> void
+Proofmark.Expressions.FunctionOverload.Equals(Proofmark.Expressions.FunctionOverload? other) -> bool
+override Proofmark.Expressions.FunctionOverload.Equals(object? obj) -> bool
+Proofmark.Expressions.FunctionOverload.FunctionOverload(string! Name, Proofmark.Expressions.ExprType? Receiver, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>! Parameters, Proofmark.Expressions.ExprType! Result) -> void
+override Proofmark.Expressions.FunctionOverload.GetHashCode() -> int
+Proofmark.Expressions.FunctionOverload.Name.get -> string!
+Proofmark.Expressions.FunctionOverload.Name.init -> void
+Proofmark.Expressions.FunctionOverload.Parameters.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>!
+Proofmark.Expressions.FunctionOverload.Parameters.init -> void
+Proofmark.Expressions.FunctionOverload.Receiver.get -> Proofmark.Expressions.ExprType?
+Proofmark.Expressions.FunctionOverload.Receiver.init -> void
+Proofmark.Expressions.FunctionOverload.Result.get -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.FunctionOverload.Result.init -> void
+override Proofmark.Expressions.FunctionOverload.ToString() -> string!
+static Proofmark.Expressions.FunctionOverload.operator !=(Proofmark.Expressions.FunctionOverload? left, Proofmark.Expressions.FunctionOverload? right) -> bool
+static Proofmark.Expressions.FunctionOverload.operator ==(Proofmark.Expressions.FunctionOverload? left, Proofmark.Expressions.FunctionOverload? right) -> bool
+Proofmark.Expressions.IShape
+Proofmark.Expressions.IShape.Functions(string! name) -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.FunctionOverload!>!
+Proofmark.Expressions.IShape.Variable(string! name) -> Proofmark.Expressions.ExprType?
+Proofmark.Expressions.IShape.VariableNames.get -> System.Collections.Generic.IEnumerable<string!>!
+Proofmark.Expressions.IdentifierExpr
+Proofmark.Expressions.IdentifierExpr.IdentifierExpr(string! name, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+override Proofmark.Expressions.IdentifierExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.IdentifierExpr.Name.get -> string!
+Proofmark.Expressions.LambdaExpr
+Proofmark.Expressions.LambdaExpr.Body.get -> Proofmark.Expressions.Expr!
+override Proofmark.Expressions.LambdaExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.LambdaExpr.LambdaExpr(System.Collections.Generic.IReadOnlyList<string!>! parameters, Proofmark.Expressions.Expr! body, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.LambdaExpr.Parameters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Proofmark.Expressions.LexResult
+Proofmark.Expressions.LexResult.<Clone>$() -> Proofmark.Expressions.LexResult!
+Proofmark.Expressions.LexResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Token>! Tokens, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Expressions.LexResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Expressions.LexResult.Diagnostics.init -> void
+Proofmark.Expressions.LexResult.Equals(Proofmark.Expressions.LexResult? other) -> bool
+override Proofmark.Expressions.LexResult.Equals(object? obj) -> bool
+override Proofmark.Expressions.LexResult.GetHashCode() -> int
+Proofmark.Expressions.LexResult.LexResult(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Token>! Tokens, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+override Proofmark.Expressions.LexResult.ToString() -> string!
+Proofmark.Expressions.LexResult.Tokens.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Token>!
+Proofmark.Expressions.LexResult.Tokens.init -> void
+static Proofmark.Expressions.LexResult.operator !=(Proofmark.Expressions.LexResult? left, Proofmark.Expressions.LexResult? right) -> bool
+static Proofmark.Expressions.LexResult.operator ==(Proofmark.Expressions.LexResult? left, Proofmark.Expressions.LexResult? right) -> bool
+Proofmark.Expressions.Lexer
+static Proofmark.Expressions.Lexer.Tokenize(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.LexResult!
+Proofmark.Expressions.ListExpr
+Proofmark.Expressions.ListExpr.Elements.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>!
+override Proofmark.Expressions.ListExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.ListExpr.ListExpr(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>! elements, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.MapEntry
+Proofmark.Expressions.MapEntry.<Clone>$() -> Proofmark.Expressions.MapEntry!
+Proofmark.Expressions.MapEntry.Deconstruct(out Proofmark.Expressions.Expr! Key, out Proofmark.Expressions.Expr! Value) -> void
+Proofmark.Expressions.MapEntry.Equals(Proofmark.Expressions.MapEntry? other) -> bool
+override Proofmark.Expressions.MapEntry.Equals(object? obj) -> bool
+override Proofmark.Expressions.MapEntry.GetHashCode() -> int
+Proofmark.Expressions.MapEntry.Key.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.MapEntry.Key.init -> void
+Proofmark.Expressions.MapEntry.MapEntry(Proofmark.Expressions.Expr! Key, Proofmark.Expressions.Expr! Value) -> void
+override Proofmark.Expressions.MapEntry.ToString() -> string!
+Proofmark.Expressions.MapEntry.Value.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.MapEntry.Value.init -> void
+static Proofmark.Expressions.MapEntry.operator !=(Proofmark.Expressions.MapEntry? left, Proofmark.Expressions.MapEntry? right) -> bool
+static Proofmark.Expressions.MapEntry.operator ==(Proofmark.Expressions.MapEntry? left, Proofmark.Expressions.MapEntry? right) -> bool
+Proofmark.Expressions.MapExpr
+Proofmark.Expressions.MapExpr.Entries.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.MapEntry!>!
+override Proofmark.Expressions.MapExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.MapExpr.MapExpr(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.MapEntry!>! entries, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.Operators
+const Proofmark.Expressions.Operators.Add = "_+_" -> string!
+const Proofmark.Expressions.Operators.And = "_&&_" -> string!
+const Proofmark.Expressions.Operators.Conditional = "_?_:_" -> string!
+const Proofmark.Expressions.Operators.Divide = "_/_" -> string!
+const Proofmark.Expressions.Operators.Equal = "_==_" -> string!
+const Proofmark.Expressions.Operators.Greater = "_>_" -> string!
+const Proofmark.Expressions.Operators.GreaterOrEqual = "_>=_" -> string!
+const Proofmark.Expressions.Operators.In = "@in" -> string!
+const Proofmark.Expressions.Operators.Index = "_[_]" -> string!
+const Proofmark.Expressions.Operators.Less = "_<_" -> string!
+const Proofmark.Expressions.Operators.LessOrEqual = "_<=_" -> string!
+const Proofmark.Expressions.Operators.Multiply = "_*_" -> string!
+const Proofmark.Expressions.Operators.Negate = "-_" -> string!
+const Proofmark.Expressions.Operators.Not = "!_" -> string!
+const Proofmark.Expressions.Operators.NotEqual = "_!=_" -> string!
+const Proofmark.Expressions.Operators.NotStrictlyFalse = "@not_strictly_false" -> string!
+const Proofmark.Expressions.Operators.Or = "_||_" -> string!
+const Proofmark.Expressions.Operators.Remainder = "_%_" -> string!
+const Proofmark.Expressions.Operators.Subtract = "_-_" -> string!
+Proofmark.Expressions.ParseResult
+Proofmark.Expressions.ParseResult.<Clone>$() -> Proofmark.Expressions.ParseResult!
+Proofmark.Expressions.ParseResult.Deconstruct(out Proofmark.Expressions.Source! Source, out Proofmark.Expressions.Expr? Expression, out System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Expressions.ParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Expressions.ParseResult.Diagnostics.init -> void
+Proofmark.Expressions.ParseResult.Equals(Proofmark.Expressions.ParseResult? other) -> bool
+override Proofmark.Expressions.ParseResult.Equals(object? obj) -> bool
+Proofmark.Expressions.ParseResult.Expression.get -> Proofmark.Expressions.Expr?
+Proofmark.Expressions.ParseResult.Expression.init -> void
+override Proofmark.Expressions.ParseResult.GetHashCode() -> int
+Proofmark.Expressions.ParseResult.ParseResult(Proofmark.Expressions.Source! Source, Proofmark.Expressions.Expr? Expression, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>! Diagnostics) -> void
+Proofmark.Expressions.ParseResult.Source.get -> Proofmark.Expressions.Source!
+Proofmark.Expressions.ParseResult.Source.init -> void
+Proofmark.Expressions.ParseResult.Succeeded.get -> bool
+override Proofmark.Expressions.ParseResult.ToString() -> string!
+static Proofmark.Expressions.ParseResult.operator !=(Proofmark.Expressions.ParseResult? left, Proofmark.Expressions.ParseResult? right) -> bool
+static Proofmark.Expressions.ParseResult.operator ==(Proofmark.Expressions.ParseResult? left, Proofmark.Expressions.ParseResult? right) -> bool
+Proofmark.Expressions.Parser
+static Proofmark.Expressions.Parser.Parse(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Expressions.Parser.Parse(string! text) -> Proofmark.Expressions.ParseResult!
+Proofmark.Expressions.Position
+Proofmark.Expressions.Position.Column.get -> int
+Proofmark.Expressions.Position.Column.init -> void
+Proofmark.Expressions.Position.Deconstruct(out int Line, out int Column) -> void
+Proofmark.Expressions.Position.Equals(Proofmark.Expressions.Position other) -> bool
+~override Proofmark.Expressions.Position.Equals(object obj) -> bool
+override Proofmark.Expressions.Position.GetHashCode() -> int
+Proofmark.Expressions.Position.Line.get -> int
+Proofmark.Expressions.Position.Line.init -> void
+Proofmark.Expressions.Position.Position() -> void
+Proofmark.Expressions.Position.Position(int Line, int Column) -> void
+override Proofmark.Expressions.Position.ToString() -> string!
+static Proofmark.Expressions.Position.operator !=(Proofmark.Expressions.Position left, Proofmark.Expressions.Position right) -> bool
+static Proofmark.Expressions.Position.operator ==(Proofmark.Expressions.Position left, Proofmark.Expressions.Position right) -> bool
+Proofmark.Expressions.Printer
+static Proofmark.Expressions.Printer.Print(Proofmark.Expressions.Expr! expression) -> string!
+Proofmark.Expressions.SelectExpr
+Proofmark.Expressions.SelectExpr.Field.get -> string!
+Proofmark.Expressions.SelectExpr.IsTest.get -> bool
+override Proofmark.Expressions.SelectExpr.Kind.get -> Proofmark.Expressions.ExprKind
+Proofmark.Expressions.SelectExpr.Operand.get -> Proofmark.Expressions.Expr!
+Proofmark.Expressions.SelectExpr.SelectExpr(Proofmark.Expressions.Expr! operand, string! field, bool isTest = false, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.Shape
+static Proofmark.Expressions.Shape.Empty.get -> Proofmark.Expressions.Shape!
+Proofmark.Expressions.Shape.Functions(string! name) -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.FunctionOverload!>!
+Proofmark.Expressions.Shape.Variable(string! name) -> Proofmark.Expressions.ExprType?
+Proofmark.Expressions.Shape.VariableNames.get -> System.Collections.Generic.IEnumerable<string!>!
+Proofmark.Expressions.Shape.WithFunction(Proofmark.Expressions.FunctionOverload! overload) -> Proofmark.Expressions.Shape!
+Proofmark.Expressions.Shape.WithVariable(string! name, Proofmark.Expressions.ExprType! type) -> Proofmark.Expressions.Shape!
+Proofmark.Expressions.Source
+Proofmark.Expressions.Source.Column.get -> int
+Proofmark.Expressions.Source.Line.get -> int
+Proofmark.Expressions.Source.Locate(int offset) -> Proofmark.Expressions.Position
+Proofmark.Expressions.Source.Source(string! text) -> void
+Proofmark.Expressions.Source.Source(string! text, int line, int column) -> void
+Proofmark.Expressions.Source.Text.get -> string!
+Proofmark.Expressions.Span
+static Proofmark.Expressions.Span.Cover(Proofmark.Expressions.Span first, Proofmark.Expressions.Span last) -> Proofmark.Expressions.Span
+Proofmark.Expressions.Span.Deconstruct(out int Start, out int End) -> void
+Proofmark.Expressions.Span.End.get -> int
+Proofmark.Expressions.Span.End.init -> void
+Proofmark.Expressions.Span.Equals(Proofmark.Expressions.Span other) -> bool
+~override Proofmark.Expressions.Span.Equals(object obj) -> bool
+override Proofmark.Expressions.Span.GetHashCode() -> int
+Proofmark.Expressions.Span.Length.get -> int
+Proofmark.Expressions.Span.Span() -> void
+Proofmark.Expressions.Span.Span(int Start, int End) -> void
+Proofmark.Expressions.Span.Start.get -> int
+Proofmark.Expressions.Span.Start.init -> void
+~override Proofmark.Expressions.Span.ToString() -> string
+static Proofmark.Expressions.Span.operator !=(Proofmark.Expressions.Span left, Proofmark.Expressions.Span right) -> bool
+static Proofmark.Expressions.Span.operator ==(Proofmark.Expressions.Span left, Proofmark.Expressions.Span right) -> bool
+Proofmark.Expressions.Token
+Proofmark.Expressions.Token.Deconstruct(out Proofmark.Expressions.TokenKind Kind, out Proofmark.Expressions.Span Span, out string! Text, out Proofmark.Values.Value? Literal) -> void
+Proofmark.Expressions.Token.Equals(Proofmark.Expressions.Token other) -> bool
+~override Proofmark.Expressions.Token.Equals(object obj) -> bool
+override Proofmark.Expressions.Token.GetHashCode() -> int
+Proofmark.Expressions.Token.Kind.get -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.Token.Kind.init -> void
+Proofmark.Expressions.Token.Literal.get -> Proofmark.Values.Value?
+Proofmark.Expressions.Token.Literal.init -> void
+Proofmark.Expressions.Token.Span.get -> Proofmark.Expressions.Span
+Proofmark.Expressions.Token.Span.init -> void
+Proofmark.Expressions.Token.Text.get -> string!
+Proofmark.Expressions.Token.Text.init -> void
+~override Proofmark.Expressions.Token.ToString() -> string
+Proofmark.Expressions.Token.Token() -> void
+Proofmark.Expressions.Token.Token(Proofmark.Expressions.TokenKind Kind, Proofmark.Expressions.Span Span, string! Text, Proofmark.Values.Value? Literal) -> void
+static Proofmark.Expressions.Token.operator !=(Proofmark.Expressions.Token left, Proofmark.Expressions.Token right) -> bool
+static Proofmark.Expressions.Token.operator ==(Proofmark.Expressions.Token left, Proofmark.Expressions.Token right) -> bool
+Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.AndAnd = 24 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Arrow = 36 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Assign = 37 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Bang = 17 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.BangEqual = 19 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.BytesLiteral = 7 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.CloseBrace = 35 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.CloseBracket = 33 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.CloseParen = 31 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Colon = 27 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Comma = 29 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Dot = 28 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.DoubleLiteral = 5 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.End = 0 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.EqualEqual = 18 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.False = 9 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Greater = 22 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.GreaterEqual = 23 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Identifier = 2 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.In = 11 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.IntLiteral = 3 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Less = 20 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.LessEqual = 21 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Minus = 13 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Null = 10 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.OpenBrace = 34 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.OpenBracket = 32 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.OpenParen = 30 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.OrOr = 25 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Percent = 16 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Plus = 12 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Question = 26 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Slash = 15 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Star = 14 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.StringLiteral = 6 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.True = 8 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.UintLiteral = 4 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TokenKind.Unknown = 1 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Bool = 2 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Bytes = 7 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Double = 5 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Dyn = 0 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Error = 12 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Function = 10 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Int = 3 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.List = 8 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Map = 9 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Null = 1 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Parameter = 11 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.String = 6 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Uint = 4 -> Proofmark.Expressions.TypeKind
+Proofmark.Values.BoolValue
+Proofmark.Values.BoolValue.BoolValue(bool truth) -> void
+override Proofmark.Values.BoolValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.BoolValue.GetHashCode() -> int
+override Proofmark.Values.BoolValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.BoolValue.Truth.get -> bool
+Proofmark.Values.BytesValue
+Proofmark.Values.BytesValue.Bytes.get -> System.Collections.Generic.IReadOnlyList<byte>!
+override Proofmark.Values.BytesValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.BytesValue.GetHashCode() -> int
+override Proofmark.Values.BytesValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.DoubleValue
+Proofmark.Values.DoubleValue.DoubleValue(double number) -> void
+override Proofmark.Values.DoubleValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.DoubleValue.GetHashCode() -> int
+override Proofmark.Values.DoubleValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.DoubleValue.Number.get -> double
+Proofmark.Values.ErrorValue
+Proofmark.Values.ErrorValue.Code.get -> string!
+override Proofmark.Values.ErrorValue.Equals(Proofmark.Values.Value? other) -> bool
+Proofmark.Values.ErrorValue.ErrorValue(string! code, string! message) -> void
+override Proofmark.Values.ErrorValue.GetHashCode() -> int
+override Proofmark.Values.ErrorValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.ErrorValue.Message.get -> string!
+Proofmark.Values.IntValue
+override Proofmark.Values.IntValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.IntValue.GetHashCode() -> int
+Proofmark.Values.IntValue.IntValue(long number) -> void
+override Proofmark.Values.IntValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.IntValue.Number.get -> long
+Proofmark.Values.ListValue
+override Proofmark.Values.ListValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.ListValue.GetHashCode() -> int
+Proofmark.Values.ListValue.Items.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Values.Value!>!
+override Proofmark.Values.ListValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.MapValue
+Proofmark.Values.MapValue.Count.get -> int
+Proofmark.Values.MapValue.Entries.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<Proofmark.Values.Value!, Proofmark.Values.Value!>>!
+override Proofmark.Values.MapValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.MapValue.GetHashCode() -> int
+override Proofmark.Values.MapValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.MapValue.TryGet(Proofmark.Values.Value! key, out Proofmark.Values.Value? value) -> bool
+Proofmark.Values.StringValue
+override Proofmark.Values.StringValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.StringValue.GetHashCode() -> int
+override Proofmark.Values.StringValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.StringValue.StringValue(string! text) -> void
+Proofmark.Values.StringValue.Text.get -> string!
+Proofmark.Values.UintValue
+override Proofmark.Values.UintValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.UintValue.GetHashCode() -> int
+override Proofmark.Values.UintValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.UintValue.Number.get -> ulong
+Proofmark.Values.UintValue.UintValue(ulong number) -> void
+Proofmark.Values.Value
+abstract Proofmark.Values.Value.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.Value.Equals(object? obj) -> bool
+static Proofmark.Values.Value.Error(string! code, string! message) -> Proofmark.Values.ErrorValue!
+static Proofmark.Values.Value.False.get -> Proofmark.Values.BoolValue!
+override abstract Proofmark.Values.Value.GetHashCode() -> int
+abstract Proofmark.Values.Value.Kind.get -> Proofmark.Values.ValueKind
+static Proofmark.Values.Value.List(System.Collections.Generic.IEnumerable<Proofmark.Values.Value!>! items) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.List(params Proofmark.Values.Value![]! items) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Map(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<Proofmark.Values.Value!, Proofmark.Values.Value!>>! entries) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Null.get -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Of(bool truth) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Of(double number) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Of(long number) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Of(string? text) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Of(ulong number) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.OfBytes(System.Collections.Generic.IEnumerable<byte>? bytes) -> Proofmark.Values.Value!
+override Proofmark.Values.Value.ToString() -> string!
+static Proofmark.Values.Value.True.get -> Proofmark.Values.BoolValue!
+Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Bool = 1 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Bytes = 6 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Double = 4 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Error = 9 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Int = 2 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.List = 7 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Map = 8 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Null = 0 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.String = 5 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Uint = 3 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueOperations
+static Proofmark.Values.ValueOperations.Add(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.All(Proofmark.Values.Value! range, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! predicate) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.And(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Conditional(Proofmark.Values.Value! condition, System.Func<Proofmark.Values.Value!>! whenTrue, System.Func<Proofmark.Values.Value!>! whenFalse) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Contains(Proofmark.Values.Value! text, Proofmark.Values.Value! part) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Divide(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.EndsWith(Proofmark.Values.Value! text, Proofmark.Values.Value! suffix) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Equal(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Exists(Proofmark.Values.Value! range, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! predicate) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ExistsOne(Proofmark.Values.Value! range, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! predicate) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Filter(Proofmark.Values.Value! range, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! predicate) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Greater(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.GreaterOrEqual(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Has(Proofmark.Values.Value! operand, string! field) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.In(Proofmark.Values.Value! item, Proofmark.Values.Value! container) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Index(Proofmark.Values.Value! container, Proofmark.Values.Value! index) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Less(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.LessOrEqual(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Map(Proofmark.Values.Value! range, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! filter, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! transform) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Map(Proofmark.Values.Value! range, System.Func<Proofmark.Values.Value!, Proofmark.Values.Value!>! transform) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Matches(Proofmark.Values.Value! text, Proofmark.Values.Value! pattern) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Multiply(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Negate(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Not(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.NotEqual(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Or(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Remainder(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Select(Proofmark.Values.Value! operand, string! field) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Size(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.StartsWith(Proofmark.Values.Value! text, Proofmark.Values.Value! prefix) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Subtract(Proofmark.Values.Value! left, Proofmark.Values.Value! right) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToBool(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToBytes(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToDouble(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToInt(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToText(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToUint(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
