@@ -33,10 +33,11 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
 
 ## Repository layout
 
-- `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
-  checker and rules, values, evaluator; NativeAOT- and trim-friendly, with package validation and PublicAPI tracking.
-- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests (conformance; the mode-marked `ExpressionModes`);
-  `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `src/Proofmark.Cel/Proofmark.Cel.csproj` — the C# library (`netstandard2.0;net10.0;net11.0`), NativeAOT- and
+  trim-friendly (`IsAotCompatible`, `IsTrimmable` on net10.0 and up), with package validation, a `.snupkg` and PublicAPI tracking.
+- `src/Proofmark.Scenarios/` — the scenario model (`netstandard2.0;net10.0;net11.0`, for the generator): a
+  hand-written Gherkin parser, proven by `tests/Proofmark.Scenarios.Tests/` against Cucumber's vendored test data.
+- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.

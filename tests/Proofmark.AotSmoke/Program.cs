@@ -42,6 +42,15 @@ var rendered = refused.Diagnostics[0].Render();
 Expect(rendered == "error PM0103 at 1:4\n1 +\n   ^ expected a value after '+', but the expression ended", "diagnostic");
 Console.Out.WriteLine(rendered);
 
+// Proofmark.Scenarios: a Gherkin text parses to its tree, and a bad one gives its exact error.
+var good = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given f(1) == 2\n");
+Expect(good.Document?.Feature?.Children.Count == 1, "gherkin");
+var bad = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("not gherkin");
+Expect(
+    bad.Errors.Count == 1 && bad.Errors[0].Message == "PM0610 'not gherkin' can't come here; expected the end of the " +
+    "text, a '# language:' line, tags, 'Feature:', a comment or a blank line",
+    "gherkin error");
+
 foreach (var failure in failures)
 {
     Console.Error.WriteLine($"AOT smoke failed: {failure}");
