@@ -148,6 +148,17 @@ public sealed class CheckErrors
     }
 
     [Fact]
+    public void An_operator_in_a_comment_is_not_the_operator()
+    {
+        Assert.Equal(
+            "error PM0202 at 2:1\n+ 'a'\n^ '+' can't add an int and a string; convert one with int() or string()",
+            Checker.Check(Parser.Parse("1 // +\n+ 'a'"), Data).Diagnostics[0].Render());
+        Assert.Equal(
+            "error PM0208 at 2:3\n  == 1.0 // ==\n  ^ '==' compares an int with a double; write 1.0 == 1.0, or convert with double()",
+            Checker.Check(Parser.Parse("1 // ==\n  == 1.0 // =="), Data).Diagnostics[0].Render());
+    }
+
+    [Fact]
     public void A_list_of_names_is_bounded_to_ten()
     {
         var shape = Enumerable.Range(0, 12).Aggregate(Shape.Empty, (s, i) => s.WithVariable($"v{i:00}", ExprType.Int));
@@ -223,8 +234,8 @@ public sealed class CheckErrors
         Scenario.Rejected("x == 1", "PM0201 'x' isn't declared; nothing is declared here");
         Scenario.Rejected("'a'.contains(x)", "PM0201 'x' isn't declared; nothing is declared here");
         Assert.Equal("list(map(string, dyn))", Checker.Check(Parser.Parse("[{'a': 1}, {'a': 'b'}]"), Shape.Empty).Type.ToString());
-        var longer = Parser.Parse("1 + 'a'").Expression!;
-        Assert.Equal(longer.Span, Checker.Check(longer, new Source("1"), Shape.Empty).Diagnostics[0].Span);
+        var parsed = Parser.Parse("1 + 'a'").Expression!;
+        Assert.Equal(new Span(2, 3), Checker.Check(parsed, new Source("1"), Shape.Empty).Diagnostics[0].Span);
     }
 
     [Theory]
