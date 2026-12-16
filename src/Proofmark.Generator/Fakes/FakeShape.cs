@@ -107,8 +107,16 @@ internal sealed record FakeShape(
         IMethodSymbol method when method.Parameters.FirstOrDefault(parameter => parameter.RefKind != RefKind.None) is { } byReference
             => $"it takes '{byReference.Name}' by reference",
         IMethodSymbol { ReturnsByRef: true } or IMethodSymbol { ReturnsByRefReadonly: true } => "it returns by reference",
+        IMethodSymbol method when method.Parameters.FirstOrDefault(parameter => CantHold(parameter.Type)) is { } unheld
+            => $"'{unheld.Name}' is {WiringText.WithArticle(WiringText.Display(unheld.Type))}, which a fake can't record",
+        IMethodSymbol method when CantHold(method.ReturnType)
+            => $"it returns {WiringText.WithArticle(WiringText.Display(method.ReturnType))}, which a fake can't hold",
         _ => null,
     };
+
+    /// <summary>A ref struct or a pointer can't be boxed, compared or kept.</summary>
+    private static bool CantHold(ITypeSymbol type) =>
+        type.IsRefLikeType || type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer;
 
     private static FakeMember Read(IMethodSymbol method)
     {

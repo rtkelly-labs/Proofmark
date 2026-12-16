@@ -202,6 +202,17 @@ public sealed class FakesFromConditions
     }
 
     [Fact]
+    public void Echoed_conditions_are_bounded()
+    {
+        var long_ = "Stock(\"" + new string('x', 70) + "\")";
+        var inventory = new FakeRecord("_inventory", new FakeCondition("Stock", long_));
+
+        var failure = inventory.Uncovered(inventory.Record("Stock", "mug"));
+
+        Assert.Equal($"PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"{new string('x', 52)}…", failure.Message);
+    }
+
+    [Fact]
     public void An_uncovered_call_fails_verification_even_when_the_code_under_test_swallows_it()
     {
         var inventory = new FakeRecord("_inventory", StockTea);

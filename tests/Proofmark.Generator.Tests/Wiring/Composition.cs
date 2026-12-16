@@ -49,6 +49,14 @@ public sealed class Composition
     }
 
     [Fact]
+    public void A_scenario_ends_by_verifying_each_fake()
+    {
+        var plan = WiringPlan.Resolve(Orders, ["_clock", "_stock", "_inventory"], ["_stock"], spot: null);
+
+        Assert.Equal("_stock.Calls.Verify();\n_inventory.Calls.Verify();\n", plan.EmitVerify(), ignoreLineEndingDifferences: true);
+    }
+
+    [Fact]
     public void A_scenario_that_needs_only_static_wiring_makes_no_wiring_object()
     {
         var plan = WiringPlan.Resolve(Orders, ["_audit", "_audit"], [], spot: null);
