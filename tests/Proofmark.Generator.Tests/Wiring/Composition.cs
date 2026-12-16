@@ -50,6 +50,24 @@ public sealed class Composition
     }
 
     [Fact]
+    public void A_model_that_names_a_method_or_service_twice_plans_with_the_first_without_throwing()
+    {
+        var first = Orders.Methods.Single(method => method.Name == "_audit");
+        var twice = Orders with
+        {
+            Methods = EquatableArray.Of(first, first with { Method = "OtherAudit" }, first with { Name = "_other" }),
+        };
+
+        var plan = WiringPlan.Resolve(twice, ["_audit", "_other"], [], spot: null);
+
+        Assert.Empty(plan.Diagnostics);
+        Assert.Equal(
+            "var _audit = global::Shop.OrdersWiring.Audit();\nvar _other = global::Shop.OrdersWiring.Audit();\n",
+            plan.Emit(twice, _ => "Fake"),
+            ignoreLineEndingDifferences: true);
+    }
+
+    [Fact]
     public void A_scenario_ends_by_verifying_each_fake()
     {
         var plan = WiringPlan.Resolve(Orders, ["_clock", "_stock", "_inventory"], ["_stock"], spot: null);
