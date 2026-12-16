@@ -26,7 +26,9 @@ public sealed class Source
     public Source(string text, int line, int column)
     {
         Text = text ?? string.Empty;
+        // Stryker disable once Equality : a line of 1 stays 1 either way
         Line = line < 1 ? 1 : line;
+        // Stryker disable once Equality : a column of 1 stays 1 either way
         Column = column < 1 ? 1 : column;
     }
 

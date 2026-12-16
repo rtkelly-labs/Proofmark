@@ -418,6 +418,7 @@ public static class Parser
         }
 
         /// <summary>Whether a lambda starts here: <c>x =&gt;</c>, <c>(a, b) =&gt;</c> or <c>() =&gt;</c>.</summary>
+        // Stryker disable once Equality : a lambda's arrow is never the first token
         private bool LambdaAhead() => LambdaEnd() >= 0;
 
         /// <summary>The index of the lambda's <c>=&gt;</c> token, or -1 when no lambda starts here.</summary>
