@@ -49,18 +49,26 @@ internal enum GherkinLineKind
 }
 
 /// <summary>
-/// The outcome of <see cref="GherkinParser.Parse(string)"/>: a document, or the diagnostics that refused it. Bad input
-/// gives diagnostics, never an exception.
+/// The outcome of <see cref="GherkinParser.Parse"/>: the document, and the diagnostics for any line it could not
+/// read. Bad input gives diagnostics, never an exception.
 /// </summary>
 /// <remarks>
-/// <c>"Feature: Pay" ──▶ a document</c>; <c>"not gherkin" ──▶ PM0610 at 1:1</c>.
+/// <c>"Feature: Pay" ──▶ a document</c>; <c>"not gherkin" ──▶ an empty document, and PM0610 at 1:1</c>.
 /// </remarks>
-/// <param name="Document">The document, or <see langword="null"/> when there are diagnostics.</param>
-/// <param name="Diagnostics">Every diagnostic, in source order; empty when <see cref="Document"/> is set.</param>
-public sealed record GherkinParseResult(GherkinDocument? Document, IReadOnlyList<Diagnostic> Diagnostics)
+/// <param name="Document">
+/// The document. With diagnostics it holds what could be read: a line that can't come where it is, is left out.
+/// </param>
+/// <param name="Diagnostics">Every diagnostic, in source order.</param>
+public sealed record GherkinParseResult(GherkinDocument Document, IReadOnlyList<Diagnostic> Diagnostics)
 {
     /// <summary>For each PM0610 and PM0611, the line kinds Cucumber's grammar expected and the line found.</summary>
     internal IReadOnlyList<GherkinErrorDetail> Details { get; init; } = EquatableList<GherkinErrorDetail>.Empty;
+
+    /// <summary>
+    /// Where each feature, rule, background or scenario starts that a diagnostic falls in, so it can't be read as
+    /// whole. A bad tag line belongs to the node it tags; an Examples block's errors belong to its scenario.
+    /// </summary>
+    internal IReadOnlyList<Position> Broken { get; init; } = EquatableList<Position>.Empty;
 }
 
 /// <summary>What one unexpected line or early end expected, in Cucumber's order, and what was found.</summary>

@@ -140,6 +140,7 @@ public sealed class ScenarioErrors
 
         var error = Assert.Single(result.Diagnostics);
         Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
+        Assert.Empty(result.Claims);
     }
 
     [Fact]
@@ -164,6 +165,73 @@ public sealed class ScenarioErrors
         var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
 
         Assert.Equal("PM0603 '<x>' has no Examples column; the columns are: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10 and 2 more", error.ToString());
+    }
+
+    [Theory]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n  Scenario: b\n    When f()\n    Then 1\n    | x |\n    | y | z |\n  Scenario: c\n    When f()\n    Then 1",
+        "a c",
+        "9:5 PM0612")]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n    stray\n  Scenario: b\n    When f()\n    Then 1",
+        "b",
+        "5:5 PM0610")]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n  @bad tag\n  Scenario: b\n    When f()\n    Then 1",
+        "a",
+        "5:3 PM0613")]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n  @t\n    Then 2",
+        "",
+        "6:5 PM0610, 7:1 PM0611")]
+    [InlineData(
+        "Scenario Outline: a\n    When f(<x>)\n    Then 1\n    @bad tag\n    Examples:\n      | x |\n      | 1 |\n  Scenario: b\n    When f()\n    Then 1",
+        "b",
+        "5:5 PM0613")]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n      \"\"\"\n      open",
+        "",
+        "7:1 PM0611")]
+    [InlineData(
+        "Background:\n    Given a() == 1\n    | x |\n    | y | z |\n  Scenario: a\n    When f()\n    Then 1\n  Rule: r\n    Scenario: b\n      When f()\n      Then 1",
+        "",
+        "5:5 PM0612")]
+    [InlineData(
+        "Rule: r\n    Background:\n      Given a() == 1\n      stray\n    Scenario: a\n      When f()\n      Then 1\n  Rule: s\n    Scenario: b\n      When f()\n      Then 1",
+        "b",
+        "5:7 PM0610")]
+    [InlineData(
+        "Background:\n    Given a() ──▶\n  Scenario: a\n    When f()\n    Then \n  Scenario: b\n    When f()\n    Then 1",
+        "",
+        "3:15 PM0625, 6:5 PM0627")]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n  stray\n  Scenario: b\n    When g(\n    Then 1",
+        "",
+        "5:3 PM0610, 7:12 PM0103")]
+    [InlineData(
+        "Scenario: a\n    When f()\n    Then 1\n  Rule: r\n  @t\n  stray",
+        "a",
+        "7:3 PM0610, 8:1 PM0611")]
+    public void An_error_drops_only_the_scenarios_it_touches(string body, string kept, string errors)
+    {
+        var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n");
+
+        Assert.Equal(kept, string.Join(" ", result.Claims.Select(claim => claim.Origin.Scenario)));
+        Assert.Equal(errors, string.Join(", ", result.Diagnostics.Select(error => $"{error.Position} {error.Code}")));
+        Assert.NotNull(result.Document.Feature);
+    }
+
+    [Theory]
+    [InlineData("stray\n", "1:1 PM0610, 5:5 PM0627")]
+    [InlineData("# language: en\nstray\n", "2:1 PM0610, 6:5 PM0627")]
+    [InlineData("@t\nstray\n", "2:1 PM0610, 6:5 PM0627")]
+    [InlineData("# language: fr\n", "1:1 PM0614, 5:5 PM0627")]
+    public void Text_before_the_feature_drops_every_scenario_but_is_still_read(string before, string errors)
+    {
+        var result = ScenarioParser.Parse(before + "Feature: f\n  Scenario: a\n    When f()\n    Then \n  Scenario: b\n    When f()\n    Then 1\n");
+
+        Assert.Equal(errors, string.Join(", ", result.Diagnostics.Select(error => $"{error.Position} {error.Code}")));
+        Assert.Empty(result.Claims);
     }
 
     [Fact]

@@ -18,7 +18,8 @@ public sealed class GherkinBad
         var text = CucumberData.Read("bad", file);
         var result = GherkinParser.Parse(text);
 
-        Assert.Null(result.Document);
+        Assert.NotNull(result.Document);
         Assert.Equal(CucumberData.ExpectedErrors(file), CucumberData.CucumberMessages(result, text));
+        Assert.Equal(result.Document, ScenarioParser.Parse(text).Document);
     }
 }

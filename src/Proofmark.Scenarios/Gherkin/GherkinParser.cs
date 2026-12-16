@@ -9,7 +9,10 @@ namespace Proofmark.Scenarios.Gherkin;
 /// </summary>
 public static class GherkinParser
 {
-    /// <summary>Parses a <c>.feature</c> text. Bad input gives errors, never an exception.</summary>
+    /// <summary>
+    /// Parses a <c>.feature</c> text. Bad input gives errors, never an exception; the document keeps every line that
+    /// could be read.
+    /// </summary>
     /// <param name="text">The text, with <c>\n</c> or <c>\r\n</c> line breaks.</param>
     /// <returns>
     /// <c>"Feature: Pay\n  Scenario: ok\n    Given x" ──▶ a document</c>;
@@ -92,6 +95,7 @@ internal sealed class GherkinReader
     private readonly List<GherkinErrorDetail> _details = [];
     private readonly Source _source;
     private readonly List<Comment> _comments = [];
+    private readonly List<Position> _broken = [];
 
     private State _state;
     private int _index;
@@ -105,6 +109,9 @@ internal sealed class GherkinReader
     private List<string> _description = [];
     private string? _docStringDelimiter;
     private int _docStringIndent;
+
+    // An error read before the node it belongs to: on a bad tag line, or before the tags' node starts.
+    private bool _breaksNext;
 
     public GherkinReader(string text)
     {
@@ -192,11 +199,11 @@ internal sealed class GherkinReader
             EndedEarly(atEnd);
         }
 
-        return _errors.Count > 0
-            ? new GherkinParseResult(null, EquatableList.Of(_errors)) { Details = EquatableList.Of(_details) }
-            : new GherkinParseResult(
-                new GherkinDocument(_feature?.Build(), EquatableList.Of(_comments)),
-                EquatableList<Diagnostic>.Empty);
+        return new GherkinParseResult(new GherkinDocument(_feature?.Build(), EquatableList.Of(_comments)), EquatableList.Of(_errors))
+        {
+            Details = EquatableList.Of(_details),
+            Broken = EquatableList.Of(_broken),
+        };
     }
 
     private static GherkinLineKind[] Header(GherkinLineKind[] next) => [EndOfFile, EmptyLine, CommentLine, .. next, OtherLine];
@@ -420,6 +427,12 @@ internal sealed class GherkinReader
     {
         var keyword = TitleKeyword(line, keywords)!;
         var node = new NodeBuilder(kind, line.Start, _tags, keyword, line.RestTrimmed(keyword.Length + 1));
+        if (_breaksNext)
+        {
+            _breaksNext = false;
+            _broken.Add(kind == NodeKind.Examples ? _scenario!.Location : node.Location);
+        }
+
         _tags = [];
         _description = node.Description;
         return node;
@@ -452,7 +465,7 @@ internal sealed class GherkinReader
             }
 
             var tag = line.Text.Substring(badTag, end - badTag).Trim();
-            Report("PM0613", $"'{Strings.Quote(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length);
+            Report("PM0613", $"'{Strings.Quote(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length, tags: true);
         }
 
         switch (_state)
@@ -567,12 +580,38 @@ internal sealed class GherkinReader
         var end = _source.Text.Length;
         _errors.Add(new Diagnostic("PM0611", message, _source, new Span(end, end)));
         _details.Add(new GherkinErrorDetail(EquatableList.Of(expected), null));
+        Break(tags: false);
     }
 
-    private void Report(string code, string message, GherkinLine line, int index, int length)
+    private void Report(string code, string message, GherkinLine line, int index, int length, bool tags = false)
     {
         var start = line.Offset + index;
         _errors.Add(new Diagnostic(code, message, _source, new Span(start, start + length)));
+        Break(tags);
+    }
+
+    /// <summary>
+    /// Marks the node an error falls in. A bad tag line breaks the node it tags. Before the feature, or between tags
+    /// and their node, an error breaks the node to come and the one open, since the line could belong to either.
+    /// </summary>
+    private void Break(bool tags)
+    {
+        if (tags)
+        {
+            _breaksNext = true;
+            return;
+        }
+
+        // Tags go to ScenarioTags or ExamplesTags only when that title is the next line, so no error lands there.
+        if (_state is State.Start or State.AfterLanguage or State.FeatureTags or State.RuleTags)
+        {
+            _breaksNext = true;
+        }
+
+        if ((_background ?? _scenario ?? _rule ?? _feature?.Node) is { } current)
+        {
+            _broken.Add(current.Location);
+        }
     }
 
     private static string Cells(int count) =>
@@ -649,6 +688,8 @@ internal sealed class GherkinReader
 
     private sealed class FeatureBuilder(NodeBuilder node)
     {
+        public NodeBuilder Node => node;
+
         public List<object> Children => node.Children;
 
         public Feature Build() =>

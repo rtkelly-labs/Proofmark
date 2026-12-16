@@ -4,11 +4,14 @@ using Proofmark.Scenarios.Gherkin;
 namespace Proofmark.Scenarios;
 
 /// <summary>The outcome of <see cref="ScenarioParser.Parse"/>.</summary>
-/// <param name="Document">The Gherkin document, or <see langword="null"/> when the text isn't valid Gherkin.</param>
-/// <param name="Claims">One claim per scenario, in source order; a scenario that was refused gives none.</param>
-/// <param name="Diagnostics">Every diagnostic: the Gherkin ones, or else the scenarios' ones in source order.</param>
+/// <param name="Document">The Gherkin document, with every line that could be read.</param>
+/// <param name="Claims">
+/// One claim per scenario, in source order. A scenario gives none when it is refused, when a Gherkin error falls in it,
+/// or when its Background (or its feature) could not be read whole: a claim never runs on part of its setup.
+/// </param>
+/// <param name="Diagnostics">Every diagnostic, Gherkin's and the scenarios', in source order.</param>
 public sealed record ScenarioParseResult(
-    GherkinDocument? Document,
+    GherkinDocument Document,
     IReadOnlyList<Claim> Claims,
     IReadOnlyList<Diagnostic> Diagnostics);
 
@@ -29,19 +32,24 @@ public static class ScenarioParser
     {
         ArgumentNullException.ThrowIfNull(text);
         var gherkin = GherkinParser.Parse(text);
-        if (gherkin.Document is not { Feature: { } feature } document)
+        if (gherkin.Document.Feature is not { } feature)
         {
             return new ScenarioParseResult(gherkin.Document, EquatableList<Claim>.Empty, gherkin.Diagnostics);
         }
 
         List<Diagnostic> diagnostics = [];
-        var claims = new ScenarioBuilder(text, diagnostics).Feature(feature);
-        return new ScenarioParseResult(document, EquatableList.Of(claims), EquatableList.Of(diagnostics));
+        var claims = new ScenarioBuilder(text, diagnostics, [.. gherkin.Broken]).Feature(feature);
+        var all = gherkin.Diagnostics.Concat(diagnostics).OrderBy(static d => d.Position.Line).ThenBy(static d => d.Position.Column);
+        return new ScenarioParseResult(gherkin.Document, EquatableList.Of(claims), EquatableList.Of(all));
     }
 }
 
-/// <summary>Builds claims from a valid Gherkin tree, with spans into the whole text.</summary>
-internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
+/// <summary>
+/// Builds claims from a Gherkin tree, with spans into the whole text. A node Gherkin could not read whole is
+/// <paramref name="broken"/>: a broken scenario is skipped, and a broken feature, rule or Background leaves the
+/// scenarios under it checked but without claims.
+/// </summary>
+internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics, HashSet<Position> broken)
 {
     private const int MostNamesShown = 10;
 
@@ -55,25 +63,32 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics)
     {
         _feature = feature;
         List<Claim> claims = [];
-        Children(feature.Children, null, [], claims);
+        Children(feature.Children, null, [], !broken.Contains(feature.Location), claims);
         return claims;
     }
 
-    private void Children(IReadOnlyList<IFeatureChild> children, Rule? rule, List<IClaimGiven> background, List<Claim> claims)
+    /// <summary>Reads a feature's or rule's children; with <paramref name="whole"/> false they are checked only.</summary>
+    private void Children(IReadOnlyList<IFeatureChild> children, Rule? rule, List<IClaimGiven> background, bool whole, List<Claim> claims)
     {
         List<IClaimGiven> given = [.. background];
         foreach (var child in children)
         {
             switch (child)
             {
+                case Background own when broken.Contains(own.Location):
+                    whole = false;
+                    break;
                 case Background own:
+                    var start = diagnostics.Count;
                     given = [.. given, .. Background(own)];
+                    whole &= diagnostics.Count == start;
                     break;
                 case Rule nested:
-                    Children(nested.Children, nested, given, claims);
+                    Children(nested.Children, nested, given, whole && !broken.Contains(nested.Location), claims);
                     break;
                 default:
-                    if (Scenario((Scenario)child, rule, given) is { } claim)
+                    var scenario = (Scenario)child;
+                    if (!broken.Contains(scenario.Location) && Scenario(scenario, rule, given) is { } claim && whole)
                     {
                         claims.Add(claim);
                     }
