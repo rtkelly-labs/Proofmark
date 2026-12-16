@@ -4,28 +4,35 @@ Each question comes with a recommendation. Reply with a number and an answer.
 
 ## 1. Resultful parity means a rewrite, not "accept every line"
 
-Resultful's 1169 claim lines use a grammar that is already a small C#-flavoured language. Accepting it as-is is
-exactly how Proofmark would end up as a language of its own. Some of it also clashes with CEL:
-`Fail ["sold out"]` (241 lines) is valid CEL that means *index `Fail` by "sold out"*.
+Resultful's 1169 claim lines are written in a grammar that is already a small C#-flavoured language. Accepting it
+as it stands is exactly how Proofmark would end up as a language of its own, and part of it clashes with CEL:
+`Fail ["sold out"]` (241 lines) is valid CEL that means *index `Fail` by `"sold out"`*.
 
-**Recommendation:** parity means that every line holds after a mechanical rewrite done by a C# script in
-Resultful when it switches, with the line count unchanged. The rewrite:
+**Recommendation:** parity means every line holds after a mechanical rewrite, which a C# script in Resultful
+performs when Resultful switches. The line count stays the same. Every shape in the corpus gets a verdict:
 
-| Resultful today | Lines | Proofmark |
-|---|---|---|
-| `Fail ["sold out"]`, `Ok -1` | ~241 | `Fail(["sold out"])`, `Ok(-1)` (CEL clash) |
-| `task of 5` | ~13 | `Task 5` (a plugin tag) |
-| `seed 10, [5, 2, 3]` | 114 | `seed: 10, [5, 2, 3]` (a named slot in the claim record, not an expression) |
-| `(Ok 1, Ok 2) ── Plus(merge)` | 114 | `Ok 1, Ok 2 ── Plus(merge)` (input slots, no tuple syntax) |
-| `new Money(5)`, `Unit.Value`, `new None()` | ~35 | `Money(5)`, `Unit`, `None` (plugin functions and tags) |
-| `(TCast)"x"`, `null!` | ~9 | `TCast "x"` (a tag), `null` |
-| `cap at 9` | 9 | `capAt9` |
-| `async (a, b) => a + b` | 263 | `(a, b) => a + b`; the delegate type decides whether it returns a task |
-| `code => code.Length` | 8 | `code => size(code)` |
-| `Ok (1, 2, 3)` tuple results | few | `Ok [1, 2, 3]`, or a `Tuple(...)` plugin function |
-
-Free-text notes stay free text. Lines that look checked, such as `(log(1) runs)`, become real checks or plain
-prose.
+| Resultful today | Lines | Verdict | Proofmark |
+|---|---|---|---|
+| `Ok 1`, `Fail "x"`, `Some x`, `None`, `T0 x`, nested `Some (Some x)` | most | plugin tags | unchanged |
+| `Fail ["sold out"]` | 241 | rewritten (clashes with CEL) | `Fail(["sold out"])` |
+| `[5, 2, 3]`, `[Ok 1, Fail e1]` | 158 | core | unchanged |
+| `(Ok 1, Ok 2) ── Plus(merge)` tuple spread | 114 | claim inputs, not a tuple | `Ok 1, Ok 2 ── Plus(merge)` |
+| `seed 10, [5, 2, 3]` | 114 | claim named slot | `seed: 10, [5, 2, 3]` |
+| `task of 5` | ~13 | plugin tag | `Task 5` |
+| `a`, `b`, `e1` symbols | ~53 | stand-ins, declared like `f` | unchanged |
+| `f`, `g`, `log`, `merge`, `decline`, parameter names | — | stand-ins | unchanged |
+| `(cap at 9 = …)` | 9 | rewritten: names are identifiers | `(capAt9 = …)` |
+| `async (a, b) => a + b` | 263 | rewritten: the delegate decides | `(a, b) => a + b` |
+| `code => code.Length` | 8 | rewritten: CEL function | `code => size(code)` |
+| `Fail e1.Plus(e2)`, `Ok 1.Plus(2)` | 34 | core: a CEL receiver call | unchanged |
+| `new Money(5)`, `new None()`, `Unit.Value` | ~35 | plugin functions and tags | `Money(5)`, `None`, `Unit` |
+| `(TCast)"x"`, `null!` | ~9 | rewritten | `TCast "x"` (a plugin tag), `null` |
+| `Map(3)`, `MapAsync(task of 3)` (a value where a function could go) | few | Reflective overload binding | `Map(3)`, `MapAsync(Task 3)` |
+| `params` arguments, `Fail("a", "b")` | few | Reflective binding | unchanged |
+| `throws X`, `throws f(…)`, `f(…) runs`, `await f(…)` | 96 | claim outcome forms | unchanged |
+| `(x not called)` | 333 | checked note | unchanged |
+| `(log(1) runs)` and other notes that look checked | ~14 | rewritten | moved to the outcome, or reworded as prose |
+| other free-text notes | ~200 | prose | unchanged |
 
 ## 2. Where the Reflective boundary lives
 
@@ -57,11 +64,12 @@ double). Undeclared JSON numbers follow CEL's JSON mapping and become double. He
 
 **Recommendation:** units are a fixed list, not something plugins extend:
 
-- durations: `ms`, `s`, `m`, `h`, `d`;
-- sizes: `B`, `KB`, `MB`, `GB` (in 1,024s, or 1,000s; say which);
-- percentages: `pct`.
+- durations: `ms`, `s`, `m`, `h`. These are CEL `duration()` units; CEL has no `d`, so Proofmark has none.
+- percentages: `pct`, for Diffra's `delta above 5pct`.
+- sizes: `B`, `KB`, `MB`, `GB` only if Diffra confirms it needs them. Otherwise they are dropped, which also drops
+  `bytesize()`. If they are kept, say whether a KB is 1,024 bytes or 1,000.
 
-These are the units Diffra needs. Anything else waits for a consumer.
+No unit may be `u`, `U`, `e` or `E`, because `2u` and `1e3` are already CEL literals.
 
 ## 6. Limits for untrusted input (Closed)
 
@@ -74,9 +82,18 @@ These are the units Diffra needs. Anything else waits for a consumer.
 
 ## 7. Where the parity check runs
 
-**Recommendation:** in Proofmark's tests, against a pinned Resultful package version and its `Resultful.xml`.
-Resultful itself is not touched until it switches. If Resultful isn't on a feed yet, the alternative is a pinned
-snapshot of its doc XML plus a built reference.
+The 1169 lines exist only on Resultful's unmerged PR #107, which is open at `6d71010`. They also depend on `Money`
+and `TestError`, which are test-project types. Resultful `0.2.0-beta08` on NuGet doesn't carry those lines, and
+may not carry the API they document.
+
+**Recommendation:** a pinned snapshot. A C# script in `scripts/` takes Resultful at a named commit and writes the
+rewritten claim lines, with their doc IDs, into `tests/Proofmark.Parity.Tests/`. That project builds against
+Resultful as a package once the documented API ships; until then it builds against a pinned source build.
+`Money` and `TestError` are ported as fixtures.
+
+The snapshot belongs to Proofmark. Resultful's own copy and emulator stay untouched until Resultful switches.
+
+**Question:** should parity wait for PR #107 to merge, or pin the PR commit now?
 
 ## 8. Conformance source
 
@@ -85,3 +102,15 @@ The conformance tests moved from cel-spec to `cel-expr/cel-conformance` on 2026-
 **Recommendation:** vendor the in-subset `.textproto` files at `52622f3`, with the Apache-2.0 notice. The tests
 read them with a small hand-written text-format reader inside the test project, so no protobuf dependency is
 added.
+
+## 9. Diffra's phrases stay in Diffra
+
+Diffra's phrases, such as `above 0` and `delta above 5pct`, are English-like. Parsing them in Proofmark would add
+a second grammar.
+
+**Recommendation:** Diffra turns each phrase into a Proofmark expression in its own repo, and Proofmark supplies:
+
+- the Closed host functions;
+- diagnostics mapped to a source location.
+
+Slice 6 then needs a short note from Diffra listing its phrases and functions.

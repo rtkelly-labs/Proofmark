@@ -41,15 +41,18 @@ The message contract, checked by a test over the error catalogue:
 
 1. **Where**: line and column, the source line, and a caret under the fault.
 2. **What was expected and what was found**, in Proofmark's words: `a number`, `a list`, `the end of the
-   expression`. Never a .NET type (`JsonNode`, `Int64`), an exception name or a stack trace.
+   expression`. Never a .NET type (`JsonNode`, `Int64`), an exception name or a stack trace. The one exception:
+   Reflective claim errors may name a .NET signature, because it is the reader's own code.
 3. **One sentence, then an optional hint** when the fix is known:
    `'%' is remainder; for a percentage write 5pct`.
-4. **Out-of-scope syntax says it is out of scope**, and what to use instead:
+4. **Syntax outside the DSL says so**, and what to use instead:
    `Proofmark has no loops; use all(), exists(), map() or filter()`.
 5. **A stable code** (`PM0103`). Each code lives in one catalogue (`docs/errors.md`), has at least one failure
    scenario, and a test fails if a code is unused, undocumented or duplicated.
 6. **Errors are values.** Parse, type and evaluation errors come back as results; the public API never throws for
    bad input. A test feeds every catalogue scenario through every public entry point and asserts no exception.
+7. **Bounded echo.** A message that lists names (fields, functions, states) shows at most 10, then "and N more",
+   and quotes at most 60 characters of the input, so untrusted input can't flood a log or a PR comment.
 
 ## Laws (CsCheck), where they fit
 

@@ -1,55 +1,87 @@
-# Scope: what Proofmark is for, and what it refuses
+# Scope: a verification DSL that is a superset of CEL
 
-Proofmark checks one-line claims about behaviour: a value, a rule or a call and what it gives. It is not a
-language. The risk is drifting into one, one convenient piece of syntax at a time. These rules are there to stop
-that.
+Proofmark is a domain-specific language for one job: stating behaviour and checking it. Each statement is a value,
+a rule or a call, and what it gives. Proofmark is CEL plus the smallest set of additions that verification needs,
+and nothing a general-purpose language has.
 
-## The one rule: no syntax of Proofmark's own
+The risk is drift. Each convenient form ("just let me name this", "just a loop here") turns the DSL into a
+programming language. The rules below exist to stop that, and every one is enforced by a test.
 
-1. **Expressions are CEL's.** Every supported CEL expression parses and means exactly what it means in CEL. When
-   Proofmark and CEL disagree, Proofmark is wrong.
-2. **Extensions add only syntax that CEL rejects, and each one desugars to a call that CEL could already write.**
-   The syntax tree has CEL's node kinds plus exactly one more, the lambda:
+## Rule 1: CEL is the base, unchanged
 
-   ```text
-   Ok 1              ──▶  Ok(1)
-   30s               ──▶  duration("30s")
-   2KB               ──▶  bytesize(2048)
-   5pct              ──▶  percent(5)
-   pending -> paid   ──▶  transition(pending, paid)    (claims own ──▶; see questions.md #4)
-   x => x + 1        ──▶  lambda: the one new node kind, only as a call argument
-   ```
+Every supported CEL expression parses and means exactly what it means in CEL. When Proofmark and CEL disagree,
+Proofmark is wrong. The subset grows only when a consumer needs more, and what is left out is listed, never
+hidden.
 
-   An extension that cannot be written as a CEL call tree is not added.
-3. **The grammar is closed and counted.** A test lists every token kind and every node kind. Adding one fails that
-   test, and the fix is a change to this plan, not to the test.
-4. **Plugins add vocabulary, not grammar.** A domain adds tags, functions, defaults and printing through plain C#.
-   It cannot add an operator, a keyword, a literal form or a precedence level.
-5. **A claim is a record, not an expression.** `input ── Call(args) ──▶ expected    (f not called)` has fixed
-   slots, each filled by an expression. Claims don't nest, compose or bind names beyond a block's `(name = lambda)`
-   definitions.
+## Rule 2: every addition serves verification
+
+An addition beyond CEL needs a consumer and a verification job:
+
+| Addition | Verification job | Consumer |
+|---|---|---|
+| Claims `in ── Call(args) ──▶ out` | state what a call gives | Resultful |
+| Stand-ins, `(x not called)` | check what was and wasn't called | Resultful |
+| Outcomes `throws`, `runs`, `await` | check effects, not just values | Resultful |
+| Lambdas `x => …` (claim arguments only) | pass behaviour into the call under test | Resultful |
+| Tags `Ok 1`, `Some 5` | write expected values the way the docs print them | Resultful |
+| Transitions `a -> b` | state an allowed or forbidden change | Diffra |
+| Quantities `30s`, `5pct` | state thresholds | Diffra |
+
+Nothing else is added. "Someone might want it" is not a consumer.
+
+## Rule 3: additions desugar to CEL calls
+
+Each expression-level addition is syntax that CEL rejects, and it desugars to a call tree that CEL could already
+write. The tree has CEL's node kinds plus exactly one more, the lambda:
+
+```text
+Ok 1              ──▶  Ok(1)
+30s               ──▶  duration('30s')
+5pct              ──▶  percent(5)
+a -> b            ──▶  transition(a, b)
+x => x + 1        ──▶  lambda: the one new node kind, only as a claim's call argument
+```
+
+Claims are not expressions. A claim is a record with fixed slots (inputs, call, outcome, notes), and each slot is
+filled by an expression. Claims don't nest, compose or bind names beyond a block's `(name = lambda)` definitions.
+
+## Rule 4: the grammar is closed and counted
+
+A test lists every token kind, node kind, claim slot and outcome form. Adding one fails that test, and the fix is a
+change to this plan, not to the test. Plugins add vocabulary (tags, functions, printers) through plain C#. They
+never add an operator, keyword, literal form, unit or precedence level, and the plugin API has no way to do so.
 
 ## Never in Proofmark
 
-Each of these is a failure scenario with its own message, so a user who reaches for one is told why it is missing
-and what to use instead:
+These are what a user most often reaches for. Each one has a failure scenario and message in slice 1 or slice 4
+that says why it is missing and what to write instead.
 
-- Statements, assignment, `let`, blocks, sequencing.
-- Loops, recursion, user-defined functions. Use `all`, `exists`, `exists_one`, `map` and `filter`.
-- Declared types, classes, records and modules. Types come from the host (JSON, .NET or host functions).
-- Imports, includes, file or network access, clocks and randomness in the Data and Closed evaluators.
-- Mutation. Every value is immutable.
-- Exceptions as control flow. Errors are values.
-- English-like phrases in expressions (`at most`, `task of`, `seed 10`). Where a consumer needs one, it is a plugin
-  tag or function with a call form (see the questions on Resultful's diagram shapes).
-- String formatting or templating languages, pattern matching, destructuring and pipelines (`|>`).
+| Reached for | Instead |
+|---|---|
+| assignment, `let`, `var`, statements `a; b` | write the value where it is used |
+| loops (`for`, `while`), recursion | `all`, `exists`, `exists_one`, `map`, `filter` |
+| user-defined functions (`function`, `return`) | the host supplies functions; a claim block may define `(name = lambda)` |
+| `if`/`else` | `c ? a : b` |
+| `import`, `package`, `namespace` | the host decides what is in scope |
+| pipelines `\|>` | call the function |
+| lambdas in rules | the macro form `xs.map(x, …)` |
 
-## What each consumer gets, and no more
+These are not in Proofmark, and are never added:
 
-| Consumer | Layer | Evaluator | Trust |
-|----------|-------|-----------|-------|
-| Matchmark (OpenAPI rules) | expressions | Data | the spec author's |
-| Diffra (YAML config) | expressions plus a fixed vocabulary | Closed | untrusted: config changes come in through PRs |
-| Resultful (doc claims) | expressions, extensions, claims | Reflective | trusted, test-time only |
+- declared types, classes and modules;
+- mutation;
+- exceptions as control flow;
+- clocks, randomness and I/O in the Data and Closed evaluators;
+- templating;
+- pattern matching and destructuring;
+- English-like phrases in expressions.
 
-A feature no consumer above needs today is not built. "Someone might want it" is not a consumer.
+There is no syntax to reach these, so CEL's own parse errors cover them.
+
+## Who gets what
+
+| Consumer | Uses | Evaluator | Trust |
+|---|---|---|---|
+| Matchmark (OpenAPI rules) | the CEL subset only | Data | the spec author's |
+| Diffra (YAML config) | the CEL subset, transitions and quantities | Closed | untrusted: config changes arrive in PRs |
+| Resultful (doc claims) | the CEL subset, claims, lambdas and tags | Reflective | trusted, test time only |
