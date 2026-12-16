@@ -60,11 +60,21 @@ jobs:
           FILTER: ${{ inputs.filter || '*' }}
         run: dotnet run eng/build.cs -- --target=Benchmarks --smoke="${SMOKE}" --filter="${FILTER}"
 
+      # Each mode in a fresh process: the heap the claim generator's driver keeps alive, against a generator that does
+      # nothing, and each process's peak working set.
+      - name: Report retained memory
+        run: |
+          set -euo pipefail
+          for mode in empty claims; do
+            dotnet run --project benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj --configuration Release \
+              --no-build -- --memory "${mode}" | tail -n 1 | tee -a artifacts/benchmarks/results/memory.md
+          done
+
       - name: Write the results to the job summary
         if: always()
         run: |
           shopt -s nullglob
-          for report in artifacts/benchmarks/results/*-report-github.md; do
+          for report in artifacts/benchmarks/results/memory.md artifacts/benchmarks/results/*-report-github.md; do
             cat "${report}" >> "${GITHUB_STEP_SUMMARY}"
           done
 

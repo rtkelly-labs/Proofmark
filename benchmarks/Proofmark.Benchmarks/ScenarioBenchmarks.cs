@@ -15,6 +15,7 @@ public class ScenarioBenchmarks
     private string[] _blocks = [];
     private string[] _features = [];
     private string _veryLong = string.Empty;
+    private string _brokenTable = string.Empty;
 
     /// <summary>Flattens the corpora into the inputs each reader takes.</summary>
     [GlobalSetup]
@@ -24,6 +25,8 @@ public class ScenarioBenchmarks
         _blocks = [.. Corpus.ClaimMembers.Select(member => string.Join("\n", member.Lines))];
         _features = [.. Corpus.Features.Values];
         _veryLong = Corpus.Features["very_long.feature"];
+        _brokenTable = "Feature: f\n  Scenario: s\n    Given a\n"
+            + string.Concat(Enumerable.Range(0, 4000).Select(row => row % 2 == 0 ? "    | a |\n" : "    | a | b |\n"));
     }
 
     /// <summary>Reads every parity claim line on its own.</summary>
@@ -55,6 +58,10 @@ public class ScenarioBenchmarks
     /// <summary>Parses Cucumber's very_long.feature.</summary>
     [Benchmark]
     public int GherkinVeryLong() => GherkinParser.Parse(_veryLong).Diagnostics.Count;
+
+    /// <summary>A 4000-row table with every other row the wrong width: 2000 diagnostics, each located in the file.</summary>
+    [Benchmark]
+    public int GherkinBrokenTable() => GherkinParser.Parse(_brokenTable).Diagnostics.Count;
 
     /// <summary>Parses every good Cucumber feature file.</summary>
     [Benchmark]

@@ -33,7 +33,7 @@ public class GeneratorBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _trees = [.. Corpus.ClaimSources(Files).Select((source, i) => CSharpSyntaxTree.ParseText(source, ParseOptions, path: $"/src/Part{i}.cs"))];
+        _trees = Trees();
         _library = Library(_trees);
         _warm = Driver().RunGenerators(_library);
         _bodyEdit = Edit(_trees[0], "var y = x * 2;", "var y = x * 3;");
@@ -57,14 +57,18 @@ public class GeneratorBenchmarks
     [Benchmark]
     public GeneratorDriver AddFile() => _warm.RunGenerators(_library.AddSyntaxTrees(_newFile));
 
-    private static CSharpCompilation Library(IEnumerable<SyntaxTree> trees) =>
+    /// <summary>The library's files, parsed.</summary>
+    internal static SyntaxTree[] Trees() =>
+        [.. Corpus.ClaimSources(Files).Select((source, i) => CSharpSyntaxTree.ParseText(source, ParseOptions, path: $"/src/Part{i}.cs"))];
+
+    internal static CSharpCompilation Library(IEnumerable<SyntaxTree> trees) =>
         CSharpCompilation.Create("Consumer", trees, References, CompilationOptions);
 
-    private static CSharpGeneratorDriver Driver() =>
-        CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], parseOptions: ParseOptions);
+    internal static CSharpGeneratorDriver Driver(ISourceGenerator? generator = null) =>
+        CSharpGeneratorDriver.Create([generator ?? new ClaimGenerator().AsSourceGenerator()], parseOptions: ParseOptions);
 
     /// <summary>The tree with the first <paramref name="find"/> replaced, reparsed incrementally as the IDE does.</summary>
-    private static SyntaxTree Edit(SyntaxTree tree, string find, string replace)
+    internal static SyntaxTree Edit(SyntaxTree tree, string find, string replace)
     {
         var text = tree.GetText();
         var at = text.ToString().IndexOf(find, StringComparison.Ordinal);
