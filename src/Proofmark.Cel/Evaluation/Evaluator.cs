@@ -121,10 +121,8 @@ public static class Evaluator
                 _scope.Add(new(loop.Variable, item));
                 _scope.Add(new(loop.Accumulator, accumulator));
                 var go = Value(loop.Condition) is not BoolValue { Truth: false };
-                // Stryker disable once Conditional : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                 accumulator = go ? Value(loop.Step) : accumulator;
                 _scope.RemoveRange(_scope.Count - 2, 2);
-                // Stryker disable once Block,Statement : the condition only stops a loop early; a step after it leaves a decided accumulator as it was
                 if (!go)
                 {
                     break;
