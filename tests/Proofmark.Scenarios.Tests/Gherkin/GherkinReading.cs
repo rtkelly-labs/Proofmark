@@ -1,0 +1,80 @@
+using Proofmark.Scenarios.Gherkin;
+using Xunit;
+
+namespace Proofmark.Scenarios.Tests.Gherkin;
+
+/// <summary>Reading rules that Cucumber's test data does not pin on its own.</summary>
+public sealed class GherkinReading
+{
+    [Fact]
+    public void Columns_count_code_points_not_utf16_units()
+    {
+        var feature = Feature("Feature: Pay\n  Scenario: ok\n    Given x\n      | 💳 | 💶 |");
+
+        var cells = Assert.IsType<Scenario>(feature.Children[0]).Steps[0].DataTable!.Rows[0].Cells;
+
+        Assert.Equal(["4:9 💳", "4:13 💶"], cells.Select(cell => $"{cell.Location} {cell.Value}"));
+    }
+
+    [Theory]
+    [InlineData("# language: en")]
+    [InlineData("#language:en")]
+    [InlineData("  #  language  :  en  ")]
+    public void The_language_line_may_name_English(string line) =>
+        Assert.Equal("Pay", Feature($"{line}\nFeature: Pay").Name);
+
+    [Theory]
+    [InlineData("# a comment")]
+    [InlineData("# language")]
+    [InlineData("# language en")]
+    [InlineData("# language:")]
+    [InlineData("# language: en gb")]
+    [InlineData("# language: Ab9")]
+    public void Other_comment_lines_are_comments(string line)
+    {
+        var result = GherkinParser.Parse($"{line}\nFeature: Pay");
+
+        Assert.Equal([line], result.Document!.Comments.Select(comment => comment.Text));
+    }
+
+    [Fact]
+    public void Language_names_may_hold_letters_dashes_and_underscores()
+    {
+        var result = GherkinParser.Parse("# language: Zz-y_Q\nFeature: Pay");
+
+        Assert.Equal(
+            "PM0614 'Zz-y_Q' is not a supported language; Proofmark reads English Gherkin only",
+            result.Errors[0].Message);
+    }
+
+    [Fact]
+    public void A_bare_at_sign_is_not_a_tag() =>
+        Assert.Equal(["@a"], Feature("@ @a\nFeature: Pay").Tags.Select(tag => tag.Name));
+
+    [Fact]
+    public void Tags_may_follow_a_language_line() =>
+        Assert.Equal(["@a"], Feature("# language: en\n@a\nFeature: Pay").Tags.Select(tag => tag.Name));
+
+    [Fact]
+    public void Tags_may_span_lines_at_every_level()
+    {
+        var feature = Feature(
+            "@f1\n@f2\nFeature: Pay\n  @r1\n  @r2\n  Rule: r\n    @s1\n    @s2\n    Scenario Outline: s\n" +
+            "      Given <x>\n    @e1\n    @e2\n    Examples:\n      | x |");
+
+        var rule = Assert.IsType<Rule>(feature.Children[0]);
+        var scenario = Assert.IsType<Scenario>(rule.Children[0]);
+        Assert.Equal(
+            ["@f1 @f2", "@r1 @r2", "@s1 @s2", "@e1 @e2"],
+            [Names(feature.Tags), Names(rule.Tags), Names(scenario.Tags), Names(scenario.Examples[0].Tags)]);
+    }
+
+    private static string Names(IReadOnlyList<Tag> tags) => string.Join(" ", tags.Select(tag => tag.Name));
+
+    private static Feature Feature(string text)
+    {
+        var result = GherkinParser.Parse(text);
+        Assert.Empty(result.Errors);
+        return result.Document!.Feature!;
+    }
+}
