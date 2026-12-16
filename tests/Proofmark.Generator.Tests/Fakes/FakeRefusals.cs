@@ -101,6 +101,21 @@ public sealed class FakeRefusals
             Generated.Shape<IInventory>("_inventory").Members.Select(member => member.Key));
     }
 
+    [Theory]
+    [InlineData("System.Threading.Tasks.Task<int> Read();", "TaskOf int")]
+    [InlineData("System.Threading.Tasks.ValueTask<int> Read();", "ValueTaskOf int")]
+    [InlineData("System.Threading.Tasks.Task Read();", "Task void")]
+    [InlineData("System.Threading.Tasks.ValueTask Read();", "ValueTask void")]
+    [InlineData("Mine.Task Read();", "Value global::Mine.Task")]
+    [InlineData("Mine.Task<int> Read();", "Value global::Mine.Task<int>")]
+    public void Only_the_system_task_types_are_awaited(string member, string answered)
+    {
+        var shape = Shape("namespace Mine { public class Task { } public class Task<T> { } }\npublic interface IClock { " + member + " }");
+
+        var read = Assert.Single(shape.Members);
+        Assert.Equal(answered, $"{read.Return} {read.AnswerType}");
+    }
+
     private static FakeShape Shape(string source) =>
         FakeShape.Read(Sources.Compile(source).GetTypeByMetadataName("IClock")!, "_clock", CancellationToken.None);
 }
