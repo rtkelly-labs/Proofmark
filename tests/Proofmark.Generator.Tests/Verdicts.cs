@@ -27,7 +27,7 @@ public sealed class Verdicts
         Assert.Equal("PM0501 [] ── First() ──▶ 1 does not hold: it threw InvalidOperationException: sold out", failure.Message);
         Assert.Same(thrown, failure.InnerException);
         Assert.Equal("PM0501", failure.Code);
-        Assert.Throws<ArgumentNullException>(() => Verdict.Threw(Claim, null!));
+        Assert.Equal("thrown", Assert.Throws<ArgumentNullException>(() => Verdict.Threw(Claim, null!)).ParamName);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class Verdicts
 
         _ = log.Record("f", [2]);
         Assert.Equal($"PM0501 {Runs} does not hold: f was called once, with (2)", Message(() => Verdict.DidNotRun(Runs, log, "f")));
-        Assert.Throws<ArgumentNullException>(() => Verdict.DidNotRun(Runs, null!, "f"));
+        Assert.Equal("log", Assert.Throws<ArgumentNullException>(() => Verdict.DidNotRun(Runs, null!, "f")).ParamName);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class Verdicts
         _ = log.Record("g", [1]);
 
         Verdict.NotCalled(log, "f");
-        Assert.Throws<ArgumentNullException>(() => Verdict.NotCalled(null!, "f"));
+        Assert.Equal("log", Assert.Throws<ArgumentNullException>(() => Verdict.NotCalled(null!, "f")).ParamName);
     }
 
     [Theory]
@@ -78,6 +78,7 @@ public sealed class Verdicts
         { null, "null" },
         { "sold out", "\"sold out\"" },
         { "say \"hi\"\\\n", "\"say \\\"hi\\\"\\\\\\n\"" },
+        { new string('a', 60), "\"" + new string('a', 60) + "\"" },
         { new string('a', 61), "\"" + new string('a', 60) + "\"… (61 characters)" },
         { 'c', "'c'" },
         { true, "true" },
@@ -85,6 +86,7 @@ public sealed class Verdicts
         { 2.5, "2.5" },
         { -3, "-3" },
         { new List<int> { 1, 2, 3 }, "[1, 2, 3]" },
+        { Enumerable.Range(1, 10).ToArray(), "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]" },
         { Enumerable.Range(1, 12).ToArray(), "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 2 more]" },
         { (1, "a"), "(1, \"a\")" },
         { new Dictionary<string, int> { ["a"] = 1 }, "{\"a\": 1}" },
