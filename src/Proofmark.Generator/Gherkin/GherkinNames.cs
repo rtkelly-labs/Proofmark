@@ -44,16 +44,22 @@ internal static class GherkinNames
         return char.IsDigit(name[0]) ? name.Insert(0, '_').ToString() : name.ToString();
     }
 
+    /// <summary>The members every generated test class inherits from <see cref="object" />, which a test must not hide.</summary>
+    internal static readonly IReadOnlyList<string> ObjectMembers =
+        ["Equals", "Finalize", "GetHashCode", "GetType", "MemberwiseClone", "ReferenceEquals", "ToString"];
+
     /// <summary>
-    /// Makes names unique in order: a repeat gets the first free suffix from <c>_2</c>, so no name is lost and the
-    /// first of each keeps its own.
+    /// Makes names unique in order: a repeat, or a reserved name, gets the first free suffix from <c>_2</c>, so no
+    /// name is lost and the first of each keeps its own.
     /// <para><c>[Pay, Pay, Pay_2] ──▶ [Pay, Pay_3, Pay_2]</c></para>
+    /// <para><c>[ToString, Checkout] reserving [ToString, Checkout] ──▶ [ToString_2, Checkout_2]</c></para>
     /// </summary>
     /// <param name="names">The names, in source order.</param>
-    internal static IReadOnlyList<string> Unique(IReadOnlyList<string> names)
+    /// <param name="reserved">Names already taken in the class: its own name and what it inherits.</param>
+    internal static IReadOnlyList<string> Unique(IReadOnlyList<string> names, params string[] reserved)
     {
-        var taken = new HashSet<string>(names, StringComparer.Ordinal);
-        var used = new HashSet<string>(StringComparer.Ordinal);
+        var taken = new HashSet<string>(names.Concat(reserved), StringComparer.Ordinal);
+        var used = new HashSet<string>(reserved, StringComparer.Ordinal);
         var result = new List<string>(names.Count);
         foreach (var name in names)
         {
@@ -73,6 +79,16 @@ internal static class GherkinNames
 
         return result;
     }
+
+    /// <summary>
+    /// The class a feature's tests are generated into: the feature's title as a name, then <c>Feature</c>.
+    /// <para><c>"Checkout" ──▶ CheckoutFeature</c></para>
+    /// <para><c>"" at line 1 ──▶ FeatureAtLine1</c></para>
+    /// </summary>
+    /// <param name="title">The feature's title, possibly empty.</param>
+    /// <param name="line">The feature's line.</param>
+    internal static string ClassName(string title, int line) =>
+        title.Any(char.IsLetterOrDigit) ? MethodName(title, line) + "Feature" : "FeatureAtLine" + line.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
     /// The display name of a scenario: its feature, rule and own title, leaving out any that are blank.
