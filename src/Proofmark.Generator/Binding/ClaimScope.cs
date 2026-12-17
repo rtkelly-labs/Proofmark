@@ -138,7 +138,7 @@ internal sealed class ClaimScope
     public IReadOnlyList<Registered> Find(string name) => _names.TryGetValue(name, out var list) ? list : [];
 
     /// <summary>
-    /// The public, non-generic classes of <paramref name="assembly"/> (the documented member's) that no registration names
+    /// The public, non-generic types of <paramref name="assembly"/> (the documented member's: a static class, an enum) that no registration names
     /// and that have a public static member called <paramref name="name"/>, as <c>typeof</c> names them, in order: what
     /// a PM0520 tells the user to register. Looked up only for a name nothing defines, once per name.
     /// </summary>
