@@ -121,7 +121,7 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 | PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
 | PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
-## Claims bound to their members (PM0520–PM0528, PM0531)
+## Claims bound to their members (PM0520–PM0529, PM0531)
 
 Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
 the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
@@ -139,6 +139,7 @@ can't find, its hint names them instead: `Lib.Sums defines it: register it with 
 | PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a generic projection takes a generic type over its own type parameters, each without constraints, such as CompareAs<T>(Result<T> result)` |
 | PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what T is, nor does [], so Sums.Any<T>(IEnumerable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type` |
 | PM0528 | `2, 3 -- Add() --> 5`, `Add` marked `[Obsolete("use Sum")]` (a warning) | `'2, 3 -- Add() --> 5' compiles with C#'s warning CS0618: 'Calc.Add(int, int)' is obsolete: 'use Sum'` |
+| PM0529 | a `.claims` file header `T:Lib.Calc` | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
 | PM0531 | `Count("a", "b") --> 2`, documenting `Count<TError>(params TError[])` beside `Count<T>(params string[])` | `'Count("a", "b") --> 2' calls Errors.Count<T>(params string[]), not Errors.Count<TError>(params TError[]): C# picks that overload for these arguments whatever types the call writes; give arguments only Errors.Count<TError>(params TError[]) takes` |
 
 A claim runs the member it documents, never another overload of its name. The documented member's type parameters
@@ -170,6 +171,10 @@ unless the call infers a type argument from what it returns (`Map(f)`), which on
 as PM0502 when the stand-in ran, and `f(1) runs` as PM0501 when no call had those arguments; a check on a name
 nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log not called)` gives `'(log not called)'
 checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
+A `.claims` file ([claims-files.md](claims-files.md)) names each member by documentation ID: a header no referenced
+assembly has is PM0523 at the header's line (`M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this
+project references; …`), and a line that names no member (a type, field or event header, a margin line that is no ID,
+or a claim under no header) is PM0529.
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
 equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection. A generic one
 takes a generic type over its own type parameters (`CompareAs<T>(Result<T> result)`, each without constraints, one for
