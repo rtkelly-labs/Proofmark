@@ -8,7 +8,7 @@ namespace Proofmark.Generator.Emit;
 /// Writes test classes as xUnit v3 tests. A case is a <c>[Fact]</c>; a case with rows is a <c>[Theory]</c> fed by a
 /// static method of <c>TheoryDataRow</c>s, because row values are C# expressions, not attribute constants.
 /// <code>
-/// TestCase("Map_1", "Some(2) ── Map(f) ──▶ Some(f(2))", [], [body], Option.cs(21,13)) ──▶ [Fact(DisplayName = "…")] public void Map_1()
+/// TestCase("Map_1", "Some(2) -- Map(f) --> Some(f(2))", [], [body], Option.cs(21,13)) ──▶ [Fact(DisplayName = "…")] public void Map_1()
 /// TestCase(…) { IsAsync = true }                                                     ──▶ public async Task Map_1()
 /// TestCase(…) { Parameters = [int x], Rows = [row(1)] }                              ──▶ [Theory] [MemberData(nameof(Map_1_Rows))] …
 /// </code>
