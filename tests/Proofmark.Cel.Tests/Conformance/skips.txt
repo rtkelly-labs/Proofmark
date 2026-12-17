@@ -75,36 +75,7 @@ comparisons/ne_literal/ne_proto2_any_unpack  proto message literals are outside 
 comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  proto message literals are outside the subset
 comparisons/ne_literal/ne_proto3_any_unpack  proto message literals are outside the subset
 comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  proto message literals are outside the subset
-conversions/dyn  type values and type() are outside the subset
 conversions/int/timestamp  timestamps and durations are outside the subset
-conversions/type/bool  type values and type() are outside the subset
-conversions/type/bool_denotation  type values and type() are outside the subset
-conversions/type/int  type values and type() are outside the subset
-conversions/type/int_denotation  type values and type() are outside the subset
-conversions/type/eq_same  type values and type() are outside the subset
-conversions/type/uint  type values and type() are outside the subset
-conversions/type/uint_denotation  type values and type() are outside the subset
-conversions/type/double  type values and type() are outside the subset
-conversions/type/double_denotation  type values and type() are outside the subset
-conversions/type/null_type  type values and type() are outside the subset
-conversions/type/null_type_denotation  type values and type() are outside the subset
-conversions/type/string  type values and type() are outside the subset
-conversions/type/string_denotation  type values and type() are outside the subset
-conversions/type/bytes  type values and type() are outside the subset
-conversions/type/bytes_denotation  type values and type() are outside the subset
-conversions/type/list  type values and type() are outside the subset
-conversions/type/list_denotation  type values and type() are outside the subset
-conversions/type/lists_monomorphic  type values and type() are outside the subset
-conversions/type/map  type values and type() are outside the subset
-conversions/type/map_denotation  type values and type() are outside the subset
-conversions/type/map_monomorphic  type values and type() are outside the subset
-conversions/type/eq_diff  type values and type() are outside the subset
-conversions/type/neq_same  type values and type() are outside the subset
-conversions/type/neq_diff  type values and type() are outside the subset
-conversions/type/meta  type values and type() are outside the subset
-conversions/type/type  type values and type() are outside the subset
-conversions/type/type_denotation  type values and type() are outside the subset
-conversions/type/type_type  type values and type() are outside the subset
 conversions/identity/duration  timestamps and durations are outside the subset
 conversions/identity/timestamp  timestamps and durations are outside the subset
 fields/quoted_map_fields  backtick-quoted field names are outside the subset

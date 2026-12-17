@@ -11,7 +11,8 @@ internal static class Types
             return true;
         }
 
-        return left.Kind == right.Kind && left.Arguments.Count == right.Arguments.Count && All(left.Arguments, right.Arguments, null);
+        // Any two type values may be compared: type(x) == int is well typed whatever x is.
+        return left.Kind == right.Kind && (left.Kind == TypeKind.Type || (left.Arguments.Count == right.Arguments.Count && All(left.Arguments, right.Arguments, null)));
     }
 
     // Pairwise Compatible, or Fits when there are bindings, stopping at the first pair that fails: the checker runs
@@ -66,6 +67,7 @@ internal static class Types
         {
             (TypeKind.List, TypeKind.List) => ExprType.ListOf(Unify(left.Arguments[0], right.Arguments[0])),
             (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Unify(left.Arguments[0], right.Arguments[0]), Unify(left.Arguments[1], right.Arguments[1])),
+            (TypeKind.Type, TypeKind.Type) => ExprType.TypeOf(Unify(left.Arguments[0], right.Arguments[0])),
             _ => ExprType.Dyn,
         };
     }
@@ -78,6 +80,7 @@ internal static class Types
         (_, TypeKind.Dyn) => left,
         (TypeKind.List, TypeKind.List) => ExprType.ListOf(Join(left.Arguments[0], right.Arguments[0])),
         (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Join(left.Arguments[0], right.Arguments[0]), Join(left.Arguments[1], right.Arguments[1])),
+        (TypeKind.Type, TypeKind.Type) => ExprType.TypeOf(Join(left.Arguments[0], right.Arguments[0])),
         _ => left.Equals(right) ? left : ExprType.Dyn,
     };
 
@@ -116,6 +119,7 @@ internal static class Types
         TypeKind.Parameter => bindings.TryGetValue(type.Name, out var bound) ? bound : keepUnbound ? type : ExprType.Dyn,
         TypeKind.List => ExprType.ListOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
         TypeKind.Map => ExprType.MapOf(Substitute(type.Arguments[0], bindings, keepUnbound), Substitute(type.Arguments[1], bindings, keepUnbound)),
+        TypeKind.Type => ExprType.TypeOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
         TypeKind.Function => ExprType.FunctionOf(
             Substitute(type.Arguments[type.Arguments.Count - 1], bindings, keepUnbound),
             [.. type.Arguments.Take(type.Arguments.Count - 1).Select(a => Substitute(a, bindings, keepUnbound))]),
@@ -166,6 +170,7 @@ internal static class Builtins
 
             // dyn(x) is x, typed as any value: the checker stops assuming, as for data whose type is only known when it runs.
             ["dyn"] = [Global("dyn", ExprType.Dyn, A)],
+            ["type"] = [Global("type", ExprType.TypeOf(A), A)],
         };
         foreach (var op in new[] { Operators.Less, Operators.LessOrEqual, Operators.Greater, Operators.GreaterOrEqual })
         {
@@ -182,4 +187,30 @@ internal static class Builtins
     private static FunctionOverload Global(string name, ExprType result, params ExprType[] parameters) => new(name, null, parameters, result);
 
     private static FunctionOverload Receiver(string name, ExprType receiver, ExprType result, params ExprType[] parameters) => new(name, receiver, parameters, result);
+}
+
+/// <summary>The type names that denote type values: <c>int</c> is a value of type <c>type(int)</c>. <c>dyn</c> isn't one.</summary>
+internal static class Denotations
+{
+    private static readonly Dictionary<string, ExprType> Named = new(StringComparer.Ordinal)
+    {
+        ["bool"] = ExprType.Bool,
+        ["int"] = ExprType.Int,
+        ["uint"] = ExprType.Uint,
+        ["double"] = ExprType.Double,
+        ["string"] = ExprType.String,
+        ["bytes"] = ExprType.Bytes,
+        ["list"] = ExprType.ListOf(ExprType.Dyn),
+        ["map"] = ExprType.MapOf(ExprType.Dyn, ExprType.Dyn),
+        ["null_type"] = ExprType.Null,
+        ["type"] = ExprType.TypeOf(ExprType.Dyn),
+    };
+
+    /// <summary>The type a name denotes, from the root (<c>.int</c> too), or <c>null</c> when it denotes none.</summary>
+    public static ExprType? Of(string name) => Named.TryGetValue(Unrooted(name), out var type) ? type : null;
+
+    /// <summary>The type value a name denotes, or <c>null</c>.</summary>
+    public static Values.Value? Value(string name) => Of(name) is null ? null : Values.Value.Type(Unrooted(name));
+
+    private static string Unrooted(string name) => QualifiedNames.Rooted(name) ? name.Substring(1) : name;
 }

@@ -35,6 +35,9 @@ public enum ValueKind
 
     /// <summary>An error, carried as a value: errors never throw.</summary>
     Error,
+
+    /// <summary>A type, as a value: <c>int</c>, <c>list</c>, or what <c>type(x)</c> gives.</summary>
+    Type,
 }
 
 /// <summary>
@@ -131,6 +134,11 @@ public abstract class Value : IEquatable<Value>
     /// <param name="entries">The entries, in order.</param>
     /// <returns><c>Value.Map([new(Value.Of("a"), Value.Of(1))]) ──▶ {"a": 1}</c>.</returns>
     public static Value Map(IEnumerable<KeyValuePair<Value, Value>> entries) => MapValue.Create(entries ?? []);
+
+    /// <summary>A type, as a value: what <c>type(x)</c> gives and what <c>int</c> or <c>list</c> denote.</summary>
+    /// <param name="name">The type's name, such as <c>int</c>, <c>list</c> or <c>null_type</c>.</param>
+    /// <returns><c>Value.Type("int") ──▶ int</c>.</returns>
+    public static TypeValue Type(string name) => new(name ?? string.Empty);
 
     /// <summary>An error with a stable code and a message.</summary>
     /// <param name="code">The code, such as <c>PM0302</c>.</param>
@@ -380,4 +388,26 @@ public sealed class ErrorValue(string code, string message) : Value
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Code);
 
     internal override void Write(StringBuilder text) => text.Append("error(").Append(Code).Append(' ').Append(Message).Append(')');
+}
+
+/// <summary>
+/// A type, as a value. Type parameters are erased, as in CEL: <c>type([1]) == type(['a'])</c>, and both are <c>list</c>.
+/// </summary>
+public sealed class TypeValue : Value
+{
+    internal TypeValue(string name) => Name = name;
+
+    /// <inheritdoc/>
+    public override ValueKind Kind => ValueKind.Type;
+
+    /// <summary>The type's name, such as <c>int</c>, <c>list</c> or <c>null_type</c>.</summary>
+    public string Name { get; }
+
+    /// <inheritdoc/>
+    public override bool Equals(Value? other) => other is TypeValue t && string.Equals(t.Name, Name, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+
+    internal override void Write(StringBuilder text) => text.Append(Name);
 }

@@ -114,7 +114,7 @@ public static class Checker
             var declared = container.Length == 0 && !QualifiedNames.Rooted(identifier.Name)
                 ? shape.Variable(identifier.Name)
                 : QualifiedNames.Resolve(identifier.Name, container, shape.Variable);
-            return declared ?? Report(TypeErrors.Undeclared(source, identifier, shape.VariableNames));
+            return declared ?? (Denotations.Of(identifier.Name) is { } denoted ? ExprType.TypeOf(denoted) : null) ?? Report(TypeErrors.Undeclared(source, identifier, shape.VariableNames));
         }
 
         private ExprType Select(SelectExpr select)
