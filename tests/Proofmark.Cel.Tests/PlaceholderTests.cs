@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Proofmark.Tests;
+namespace Proofmark.Cel.Tests;
 
 public sealed class PlaceholderTests
 {
