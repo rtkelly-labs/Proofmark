@@ -72,6 +72,38 @@ public sealed class ClaimRecord
     }
 
     [Fact]
+    public void A_named_given_in_a_Background_is_a_definition_its_scenarios_use_by_name()
+    {
+        const string Feature = """
+            Feature: Limits
+              Background:
+                Given (big = Limit() == 100)
+                And a() == 1
+
+              Scenario: uses it
+                Given big
+                When f()
+                Then 1
+
+              Rule: r
+                Background:
+                  Given (small = Limit() < 10)
+
+                Scenario: inner
+                  Given small
+                  And big
+                  And (tiny = Limit() < 2)
+                  And other
+                  When g()
+                  Then 2
+            """;
+
+        Assert.Equal(
+            ["given a() == 1 & big=Limit() == 100  when f()  then 1", "given a() == 1 & small=Limit() < 10 & big=Limit() == 100 & tiny=Limit() < 2 & other  when g()  then 2"],
+            Claims(Feature).Select(Meaning.Of));
+    }
+
+    [Fact]
     public void Description_lines_are_prose_notes_where_they_sit()
     {
         const string Feature = "Feature: f\n  Scenario: s\n\n    # why\n    every failure kept\n\n      in order\n    When f()\n    Then 1\n";
