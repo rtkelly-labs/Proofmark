@@ -355,8 +355,8 @@ internal static class ClaimBinder
         var classes = bound.Select(b => b.Class).ToList();
         var checks = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
 
-        // Each claim's place in its candidates: a claim C# refuses moves to its next body, and only the classes that
-        // hold one are checked again, so a claim that compiled is never disturbed by its siblings' retries.
+        // Each claim's place in its candidates: a claim C# refuses moves to its next body, and only those claims are
+        // checked again, each in a class of the retried alone, so a claim that compiled is never checked twice.
         var attempts = new Dictionary<SourceSpot, int>();
         int Attempt(TestCase test) => attempts.TryGetValue(test.Spot, out var attempt) ? attempt : 0;
         bool Retries(TestCase test) => Attempt(test) + 1 < pending.Claims[test.Spot].Bodies.Count;
@@ -370,12 +370,12 @@ internal static class ClaimBinder
         {
             var again = retried.Select(i => checks[i].Class with
             {
-                Cases = EquatableArray.From(checks[i].Class.Cases.Select(c => checks[i].Failures.ContainsKey(c) && Retries(c) ? Next(c) : c).ToList()),
+                Cases = EquatableArray.From(checks[i].Class.Cases.Where(c => checks[i].Failures.ContainsKey(c) && Retries(c)).Select(Next).ToList()),
             }).ToList();
             var rechecked = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
             for (var r = 0; r < retried.Count; r++)
             {
-                checks[retried[r]] = rechecked[r];
+                checks[retried[r]] = Merged(checks[retried[r]], rechecked[r]);
             }
         }
 
@@ -407,11 +407,26 @@ internal static class ClaimBinder
             if (kept.Count > 0)
             {
                 var keptClass = testClass with { Cases = EquatableArray.From(kept) };
-                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 && warned.Count == 0 ? checks[i].Text : Text(keptClass, emitter, pending, []).Text));
+                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 && warned.Count == 0 && checks[i].Text is { } checkedText ? checkedText : Text(keptClass, emitter, pending, []).Text));
             }
         }
 
         return new BindResult(EquatableArray.From(sources), EquatableArray.From(diagnostics));
+    }
+
+    /// <summary>
+    /// The class with its retried claims, checked alone in <paramref name="retried"/>, in their places: what C# said of
+    /// each replaces what it said of that claim before, and the class's source is written again at the end.
+    /// </summary>
+    private static ClassCheck Merged(ClassCheck check, ClassCheck retried)
+    {
+        var again = retried.Class.Cases.ToDictionary(test => test.Spot);
+        bool Kept(TestCase test) => !again.ContainsKey(test.Spot);
+        return new ClassCheck(
+            check.Class with { Cases = EquatableArray.From(check.Class.Cases.Select(test => again.TryGetValue(test.Spot, out var next) ? next : test).ToList()) },
+            null,
+            check.Failures.Where(failure => Kept(failure.Key)).Concat(retried.Failures).ToDictionary(failure => failure.Key, failure => failure.Value),
+            check.Warnings.Where(warning => Kept(warning.Key)).Concat(retried.Warnings).ToDictionary(warning => warning.Key, warning => warning.Value));
     }
 
     /// <summary>The claim, its mapped warnings each reported as a PM0528 at the claim and silenced in its body.</summary>
@@ -614,10 +629,13 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
 /// <param name="OpenBare">The bare input whose place has a type argument the claim never fixes; null for none.</param>
 internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyList<string> Fakes, string? OpenBare);
 
-/// <summary>One class compiled: its tests as checked, its source, the claims C# refused, and those it warned on.</summary>
+/// <summary>
+/// One class compiled: its tests as checked, its source (null once some of its claims were checked again alone), the
+/// claims C# refused, and those it warned on.
+/// </summary>
 internal sealed record ClassCheck(
     TestClass Class,
-    string Text,
+    string? Text,
     Dictionary<TestCase, (string Id, string Message)> Failures,
     Dictionary<TestCase, List<(string Id, string Message)>> Warnings);
 
