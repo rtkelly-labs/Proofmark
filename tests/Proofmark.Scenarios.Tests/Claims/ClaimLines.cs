@@ -106,7 +106,7 @@ public sealed class ClaimLines
         const string Block = "(declined = pay() == Err(Declined))\n\nevery claim below is about paying\n" +
             "a ── f(a) ──▶ Err(402)    given declined\nb ── f(b) ──▶ Ok    given other";
 
-        var result = ClaimParser.ParseBlock(Block, new Position(10, 5));
+        var result = ClaimParser.ParseBlock(Block, new Position(10, 5), TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Diagnostics);
         Assert.Equal(
@@ -129,10 +129,14 @@ public sealed class ClaimLines
     }
 
     [Fact]
+    public void A_cancelled_block_read_stops() =>
+        Assert.Throws<OperationCanceledException>(() => ClaimParser.ParseBlock("f() ──▶ 1", new Position(1, 1), new CancellationToken(canceled: true)));
+
+    [Fact]
     public void Text_is_required()
     {
         Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseLine(null!, new Position(1, 1)));
-        Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseBlock(null!, new Position(1, 1)));
+        Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseBlock(null!, new Position(1, 1), TestContext.Current.CancellationToken));
     }
 
     private static string ShapeOf(string line) => Meaning.Of(Claim(line, new Position(1, 1)));

@@ -30,8 +30,8 @@ public sealed class GherkinReading
         const string Text = "@a\nFeature: Pay\n  Rule: r\n    Background:\n      Given a\n    Scenario Outline: s\n" +
             "      Given <x>\n        | 1 |\n        \"\"\"\n        doc\n        \"\"\"\n    Examples:\n      | x |\n      | 1 |\n# c";
 
-        Assert.Equal(GherkinParser.Parse(Text), GherkinParser.Parse(Text));
-        Assert.NotEqual(GherkinParser.Parse(Text), GherkinParser.Parse(Text + "!"));
+        Assert.Equal(GherkinParser.Parse(Text, TestContext.Current.CancellationToken), GherkinParser.Parse(Text, TestContext.Current.CancellationToken));
+        Assert.NotEqual(GherkinParser.Parse(Text, TestContext.Current.CancellationToken), GherkinParser.Parse(Text + "!", TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public sealed class GherkinReading
     [InlineData("# language: Ab9")]
     public void Other_comment_lines_are_comments(string line)
     {
-        var result = GherkinParser.Parse($"{line}\nFeature: Pay");
+        var result = GherkinParser.Parse($"{line}\nFeature: Pay", TestContext.Current.CancellationToken);
 
         Assert.Equal([line], result.Document!.Comments.Select(comment => comment.Text));
     }
@@ -58,7 +58,7 @@ public sealed class GherkinReading
     [Fact]
     public void Language_names_may_hold_letters_dashes_and_underscores()
     {
-        var result = GherkinParser.Parse("# language: Zz-y_Q\nFeature: Pay");
+        var result = GherkinParser.Parse("# language: Zz-y_Q\nFeature: Pay", TestContext.Current.CancellationToken);
 
         Assert.Equal(
             "PM0614 'Zz-y_Q' is not a supported language; Proofmark reads English Gherkin only",
@@ -91,7 +91,7 @@ public sealed class GherkinReading
 
     private static Feature Feature(string text)
     {
-        var result = GherkinParser.Parse(text);
+        var result = GherkinParser.Parse(text, TestContext.Current.CancellationToken);
         Assert.Empty(result.Diagnostics);
         return result.Document!.Feature!;
     }

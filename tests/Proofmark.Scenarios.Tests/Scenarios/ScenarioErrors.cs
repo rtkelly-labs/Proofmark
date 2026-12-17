@@ -82,7 +82,7 @@ public sealed class ScenarioErrors
     {
         var text = "Feature: f\n  Scenario: s\n    " + steps.Replace("\n", "\n    ", StringComparison.Ordinal) + "\n";
 
-        var result = ScenarioParser.Parse(text);
+        var result = ScenarioParser.Parse(text, TestContext.Current.CancellationToken);
 
         var error = Assert.Single(result.Diagnostics);
         Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
@@ -136,7 +136,7 @@ public sealed class ScenarioErrors
         "PM0103 expected a value after '+', but the expression ended")]
     public void A_refused_feature_says_why_and_where(string body, string at, string message)
     {
-        var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n");
+        var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n", TestContext.Current.CancellationToken);
 
         var error = Assert.Single(result.Diagnostics);
         Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
@@ -148,7 +148,7 @@ public sealed class ScenarioErrors
     {
         var text = "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + |\n";
 
-        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+        var error = Assert.Single(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Diagnostics);
 
         Assert.Equal(
             "error PM0103 at 7:17\n      | \"x\\|y\" + |\n                ^ expected a value after '+', but the expression ended",
@@ -160,7 +160,7 @@ public sealed class ScenarioErrors
     {
         var text = "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + f(1 |\n";
 
-        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+        var error = Assert.Single(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Diagnostics);
 
         Assert.Equal(
             ("7:19", "7:19", "PM0104 '(' at 7:19 is never closed; expected ')'"),
@@ -175,7 +175,7 @@ public sealed class ScenarioErrors
         var cells = string.Join(" | ", Enumerable.Range(1, 12).Select(i => $"{i}"));
         var text = $"Feature: f\n  Scenario Outline: s\n    When f(<x>)\n    Then 1\n    Examples:\n      | {columns} |\n      | {cells} |\n";
 
-        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+        var error = Assert.Single(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Diagnostics);
 
         Assert.Equal("PM0603 '<x>' has no Examples column; the columns are: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10 and 2 more", error.ToString());
     }
@@ -227,7 +227,7 @@ public sealed class ScenarioErrors
         "7:3 PM0610, 8:1 PM0611")]
     public void An_error_drops_only_the_scenarios_it_touches(string body, string kept, string errors)
     {
-        var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n");
+        var result = ScenarioParser.Parse("Feature: f\n  " + body + "\n", TestContext.Current.CancellationToken);
 
         Assert.Equal(kept, string.Join(" ", result.Claims.Select(claim => claim.Origin.Scenario)));
         Assert.Equal(errors, string.Join(", ", result.Diagnostics.Select(error => $"{error.Position} {error.Code}")));
@@ -241,7 +241,7 @@ public sealed class ScenarioErrors
     [InlineData("# language: fr\n", "1:1 PM0614, 5:5 PM0627")]
     public void Text_before_the_feature_drops_every_scenario_but_is_still_read(string before, string errors)
     {
-        var result = ScenarioParser.Parse(before + "Feature: f\n  Scenario: a\n    When f()\n    Then \n  Scenario: b\n    When f()\n    Then 1\n");
+        var result = ScenarioParser.Parse(before + "Feature: f\n  Scenario: a\n    When f()\n    Then \n  Scenario: b\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken);
 
         Assert.Equal(errors, string.Join(", ", result.Diagnostics.Select(error => $"{error.Position} {error.Code}")));
         Assert.Empty(result.Claims);
@@ -250,7 +250,7 @@ public sealed class ScenarioErrors
     [Fact]
     public void A_refused_scenario_leaves_the_others()
     {
-        var result = ScenarioParser.Parse("Feature: f\n  Scenario: a\n    When f()\n  Scenario: b\n    When f()\n    Then 1\n");
+        var result = ScenarioParser.Parse("Feature: f\n  Scenario: a\n    When f()\n  Scenario: b\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken);
 
         Assert.Equal(("PM0605", "b"), (Assert.Single(result.Diagnostics).Code, Assert.Single(result.Claims).Origin.Scenario));
     }
