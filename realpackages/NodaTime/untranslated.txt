@@ -1,0 +1,122 @@
+# NodaTime.Test tests with no claim (!) or only some asserts as claims (~): test | category | reason.
+
+## 11-localdate-compare
+~ LocalDateTest.Comparison.cs:119 CompareTo_DifferentCalendars_Throws | SYNTAX | second assert calls the explicit IComparable.CompareTo through a cast `((IComparable) date1)`
+! LocalDateTest.Comparison.cs:133 IComparableCompareTo_SameCalendar | SYNTAX | every assert calls the explicit-interface IComparable.CompareTo(object) via cast `(IComparable)instance`; no cast in claims
+! LocalDateTest.Comparison.cs:151 IComparableCompareTo_Null_Positive | SYNTAX | needs cast `(IComparable)` to reach the explicit IComparable.CompareTo(null)
+! LocalDateTest.Comparison.cs:164 IComparableCompareTo_WrongType_ArgumentException | SYNTAX | needs cast `(IComparable)` to pass a LocalDateTime to the explicit IComparable.CompareTo
+
+## 12-localdate-construct
+! LocalDateTest.Construction.cs:18 Constructor_WithDays | INTERNAL | LocalDate(int daysSinceEpoch) and DaysSinceEpoch are internal; also a 366-iteration loop per row (LOOP)
+! LocalDateTest.Construction.cs:33 Constructor_WithDaysAndCalendar | INTERNAL | LocalDate(int daysSinceEpoch, CalendarSystem) and DaysSinceEpoch are internal; also a 366-iteration loop per row (LOOP)
+
+## 20-period
+! PeriodTest.cs:55 BetweenLocalDateTimes_MovingForwardWithHoursAndMinutes_RoundsTowardsStart | SYNTAX | units are the bitwise-or of PeriodUnits.Hours and PeriodUnits.Minutes (no named enum member for that pair)
+! PeriodTest.cs:63 BetweenLocalDateTimes_MovingBackwardWithHoursAndMinutes_RoundsTowardsStart | SYNTAX | units are the bitwise-or of PeriodUnits.Hours and PeriodUnits.Minutes
+! PeriodTest.cs:79 BetweenLocalDateTimes_AcrossDays_MinutesAndSeconds | SYNTAX | units are the bitwise-or of PeriodUnits.Minutes and PeriodUnits.Seconds
+! PeriodTest.cs:87 BetweenLocalDateTimes_StartIsLaterDayLaterTime | SYNTAX | units are the bitwise-or of PeriodUnits.Days and PeriodUnits.Hours
+~ PeriodTest.cs:103 BetweenLocalDateTimes_NotInt64Representable | INTERNAL | the precondition Assert.False((end.ToLocalInstant().TimeSinceLocalEpoch - ...).IsInt64Representable) uses internal ToLocalInstant/TimeSinceLocalEpoch
+! PeriodTest.cs:124 BetweenLocalDateTimes_NotInt64Representable_SubsecondUnits | SYNTAX | all 3 [TestCase] rows pass units that are bitwise-ors (Hours+Nanoseconds, Hours+Ticks, Hours+Ticks+Nanoseconds; no named member), and the backward assert negates a Period
+~ PeriodTest.cs:140 BetweenLocalDates_InvalidUnits | SYNTAX | asserts 2 and 4 need a cast (PeriodUnits)(-1) and the bitwise-or of PeriodUnits.Years and PeriodUnits.Hours
+~ PeriodTest.cs:346 BetweenLocalDateTimes_InvalidUnits | SYNTAX | assert 2 needs a cast (PeriodUnits)(-1)
+~ PeriodTest.cs:372 BetweenLocalTimes_InvalidUnits | SYNTAX | asserts 2 and 4 need a cast (PeriodUnits)(-1) and the bitwise-or of PeriodUnits.Years and PeriodUnits.Hours
+~ PeriodTest.cs:1046 Between_ExtremeValues | OTHER | asserts only "does not throw"; the claims state "!= null --> true" because there is no does-not-throw outcome
+~ PeriodTest.cs:1082 Between_LocalDateTime_SameValue | OTHER | the test asserts reference identity (Assert.AreSame with the Period.Zero singleton); the claim checks value equality only
+~ PeriodTest.cs:1099 BetweenYearMonth_InvalidUnits | SYNTAX | asserts 2, 5, 6, 7 need a cast (PeriodUnits)(-1) and bitwise-ors of Years with Days, Weeks and Hours
+~ PeriodTest.cs:1145 BetweenYearMonth_BothUnits | SYNTAX | the two asserts per row that pass units explicitly as the bitwise-or of PeriodUnits.Years and PeriodUnits.Months; the no-units overload asserts are covered (that overload passes the same units)
+
+## 21-duration-ops
+! DurationTest.Operators.cs:218 UnaryAddition | SYNTAX | unary + (CEL has no unary plus operator; +duration cannot be written)
+
+## 22-instant-ops
+~ InstantTest.Operators.cs:13 Equality | SYNTAX | object.Equals with a boxed equal/unequal Instant (needs a cast to object to pick this overload) and Equals(new object()) (needs new)
+~ InstantTest.Operators.cs:27 Comparison | SYNTAX | TestNonGenericCompareTo goes through the explicit IComparable.CompareTo(object) (needs a cast to IComparable): CompareTo(null) > 0, the same ordering, and CompareTo(new object()) throws ArgumentException (also needs new)
+! InstantTest.Operators.cs:79 OperatorPlusOffset_Zero_IsNeutralElement | INTERNAL | Instant.Plus(Offset) is internal and returns the internal LocalInstant (built with new LocalInstant(...))
+
+## 30-zoned
+~ ZonedDateTimeTest.cs:62 Add_AroundTimeZoneTransition | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime: the zone reference can't be shared (definitions re-evaluate per use; DateTimeZone has reference equality)
+~ ZonedDateTimeTest.cs:76 Add_MethodEquivalents | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime (zone reference, as above)
+~ ZonedDateTimeTest.cs:109 Subtract_AroundTimeZoneTransition | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime (zone reference, as above)
+~ ZonedDateTimeTest.cs:123 SubtractDuration_MethodEquivalents | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime (zone reference, as above)
+~ ZonedDateTimeTest.cs:334 Equality | SETUP | zone identity (as above); also LAW: TestHelper.TestEqualsStruct/TestOperatorEquality need sample and fromUtc (equal values) in ONE zone instance; SETUP: AreNotEqual(sample, later / different local time / different calendar) would pass vacuously because each side gets its own zone, so they are left out; kept: Equals/==/!= against the UTC value, same LocalDateTime and different Offset for First()/Last()
+~ ZonedDateTimeTest.cs:370 Construct_FromLocal_ValidUnambiguousOffset | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime (zone reference, as above)
+~ ZonedDateTimeTest.cs:380 Construct_FromLocal_ValidEarlierOffset | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime (zone reference, as above)
+~ ZonedDateTimeTest.cs:393 Construct_FromLocal_ValidLaterOffset | SETUP | compares ToOffsetDateTime(), not the ZonedDateTime (zone reference, as above)
+~ ZonedDateTimeTest.cs:480 ZonedDateTime_ToString | CULTURE | ToString() formats with CultureInfo.CurrentCulture (ZonedDateTime.cs:549-550) and the test doesn't pin it; the claim assumes the runner's culture formats the "G" pattern like the invariant one
+! ZonedDateTimeTest.cs:428 XmlSerialization_Iso | SERIAL | TestHelper.AssertXmlRoundtrip and the static XmlSerializationSettings.DateTimeZoneProvider (Tzdb)
+! ZonedDateTimeTest.cs:437 XmlSerialization_Bcl | SERIAL | XML round trip; also TZDATA: DateTimeZoneProviders.Bcl["Eastern Standard Time"] is a host OS zone (Assert.Ignore when missing)
+! ZonedDateTimeTest.cs:458 XmlSerialization_NonIso | SERIAL | TestHelper.AssertXmlRoundtrip with XmlSerializationSettings (Tzdb)
+! ZonedDateTimeTest.cs:473 XmlSerialization_Invalid | SERIAL | 4 [TestCase] rows of TestHelper.AssertXmlInvalid<ZonedDateTime>(xml, typeof(...)): generic type argument and typeof too
+! ZonedDateTimeTest.cs:552 Deconstruction | OUTPARAM | tuple deconstruction var (a, b, c) = value (Deconstruct out parameters); Tzdb America/Sao_Paulo
+
+## 31-localdate-pattern
+! Text/LocalDatePatternTest.cs:245 BclLongDatePatternGivesSameResultsInNoda | LOOP | [TestCaseSource] over Cultures.AllCultures (every specific culture on the host, CULTURE too), comparing with DateTime.ToString via the test helper BclCalendars and early returns
+! Text/LocalDatePatternTest.cs:252 BclShortDatePatternGivesSameResultsInNoda | LOOP | same as above for ShortDatePattern
+! Text/LocalDatePatternTest.cs:266 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.FrFr / Cultures.FrCa; CreateWithCurrentCulture reads CurrentCulture
+~ Text/LocalDatePatternTest.cs:20 InvalidPatternData[0] | MSG | message TextErrorMessages.FormatStringEmpty not checked
+~ Text/LocalDatePatternTest.cs:21 InvalidPatternData[1] | MSG | message TextErrorMessages.UnknownStandardFormat not checked
+~ Text/LocalDatePatternTest.cs:22 InvalidPatternData[2] | MSG | message TextErrorMessages.UnknownStandardFormat not checked
+~ Text/LocalDatePatternTest.cs:23 InvalidPatternData[3] | MSG | message TextErrorMessages.UnknownStandardFormat not checked
+~ Text/LocalDatePatternTest.cs:24 InvalidPatternData[4] | MSG | message TextErrorMessages.PercentDoubled not checked
+~ Text/LocalDatePatternTest.cs:25 InvalidPatternData[5] | MSG | message TextErrorMessages.EscapeAtEndOfString not checked
+~ Text/LocalDatePatternTest.cs:26 InvalidPatternData[6] | MSG | message TextErrorMessages.RepeatCountExceeded not checked
+~ Text/LocalDatePatternTest.cs:27 InvalidPatternData[7] | MSG | message TextErrorMessages.RepeatCountExceeded not checked
+~ Text/LocalDatePatternTest.cs:28 InvalidPatternData[8] | MSG | message TextErrorMessages.PercentAtEndOfString not checked
+~ Text/LocalDatePatternTest.cs:29 InvalidPatternData[9] | MSG | message TextErrorMessages.RepeatCountExceeded not checked
+~ Text/LocalDatePatternTest.cs:30 InvalidPatternData[10] | MSG | message TextErrorMessages.RepeatCountExceeded not checked
+~ Text/LocalDatePatternTest.cs:31 InvalidPatternData[11] | MSG | message TextErrorMessages.RepeatCountExceeded not checked
+~ Text/LocalDatePatternTest.cs:32 InvalidPatternData[12] | MSG | message TextErrorMessages.MissingEndQuote not checked
+~ Text/LocalDatePatternTest.cs:33 InvalidPatternData[13] | MSG | message TextErrorMessages.EscapeAtEndOfString not checked
+~ Text/LocalDatePatternTest.cs:34 InvalidPatternData[14] | MSG | message TextErrorMessages.MissingEndQuote not checked
+~ Text/LocalDatePatternTest.cs:36 InvalidPatternData[15] | MSG | message TextErrorMessages.EraWithoutYearOfEra not checked
+~ Text/LocalDatePatternTest.cs:38 InvalidPatternData[16] | MSG | message TextErrorMessages.CalendarAndEra not checked
+~ Text/LocalDatePatternTest.cs:42 InvalidPatternData[17] | MSG | message TextErrorMessages.MissingEndQuote not checked
+~ Text/LocalDatePatternTest.cs:43 InvalidPatternData[18] | MSG | message TextErrorMessages.EscapeAtEndOfString not checked
+~ Text/LocalDatePatternTest.cs:46 InvalidPatternData[19] | MSG | message TextErrorMessages.UnquotedLiteral not checked
+~ Text/LocalDatePatternTest.cs:48 InvalidPatternData[20] | MSG | message TextErrorMessages.UnquotedLiteral not checked
+~ Text/LocalDatePatternTest.cs:51 InvalidPatternData[21] | MSG | message TextErrorMessages.InvalidRepeatCount not checked
+~ Text/LocalDatePatternTest.cs:52 InvalidPatternData[22] | MSG | message TextErrorMessages.InvalidRepeatCount not checked
+~ Text/LocalDatePatternTest.cs:56 ParseFailureData[0] | MSG | message prefix TextErrorMessages.MismatchedText and e.Value not checked
+~ Text/LocalDatePatternTest.cs:57 ParseFailureData[1] | MSG | message prefix TextErrorMessages.InconsistentValues2 and e.Value not checked
+~ Text/LocalDatePatternTest.cs:58 ParseFailureData[2] | MSG | message prefix TextErrorMessages.InconsistentDayOfWeekTextValue and e.Value not checked
+~ Text/LocalDatePatternTest.cs:59 ParseFailureData[3] | MSG | message prefix TextErrorMessages.InconsistentDayOfWeekTextValue and e.Value not checked
+~ Text/LocalDatePatternTest.cs:60 ParseFailureData[4] | MSG | message prefix TextErrorMessages.InconsistentMonthTextValue and e.Value not checked
+~ Text/LocalDatePatternTest.cs:61 ParseFailureData[5] | MSG | message prefix TextErrorMessages.MismatchedText and e.Value not checked
+~ Text/LocalDatePatternTest.cs:62 ParseFailureData[6] | MSG | message prefix TextErrorMessages.MismatchedText and e.Value not checked
+~ Text/LocalDatePatternTest.cs:63 ParseFailureData[7] | MSG | message prefix TextErrorMessages.DateSeparatorMismatch and e.Value not checked
+~ Text/LocalDatePatternTest.cs:65 ParseFailureData[8] | MSG | message prefix TextErrorMessages.MismatchedText and e.Value not checked
+~ Text/LocalDatePatternTest.cs:67 ParseFailureData[9] | MSG | message prefix TextErrorMessages.MismatchedCharacter and e.Value not checked
+! Text/LocalDatePatternTest.cs:70 ParseFailureData[10] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+~ Text/LocalDatePatternTest.cs:73 ParseFailureData[11] | MSG | message prefix TextErrorMessages.FieldValueOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:74 ParseFailureData[12] | MSG | message prefix TextErrorMessages.MonthOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:75 ParseFailureData[13] | MSG | message prefix TextErrorMessages.DayOfMonthOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:77 ParseFailureData[14] | MSG | message prefix TextErrorMessages.UnexpectedNegative and e.Value not checked
+~ Text/LocalDatePatternTest.cs:80 ParseFailureData[15] | MSG | message prefix TextErrorMessages.DayOfMonthOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:81 ParseFailureData[16] | MSG | message prefix TextErrorMessages.DayOfMonthOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:84 ParseFailureData[17] | MSG | message prefix TextErrorMessages.InconsistentValues2 and e.Value not checked
+~ Text/LocalDatePatternTest.cs:87 ParseFailureData[18] | MSG | message prefix TextErrorMessages.NoMatchingCalendarSystem and e.Value not checked
+~ Text/LocalDatePatternTest.cs:90 ParseFailureData[19] | MSG | message prefix TextErrorMessages.FieldValueOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:91 ParseFailureData[20] | MSG | message prefix TextErrorMessages.YearOfEraOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:92 ParseFailureData[21] | MSG | message prefix TextErrorMessages.FieldValueOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:93 ParseFailureData[22] | MSG | message prefix TextErrorMessages.FieldValueOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:96 ParseFailureData[23] | MSG | message prefix TextErrorMessages.FieldValueOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:97 ParseFailureData[24] | MSG | message prefix TextErrorMessages.FieldValueOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:100 ParseFailureData[25] | MSG | message prefix TextErrorMessages.NoMatchingCalendarSystem and e.Value not checked
+~ Text/LocalDatePatternTest.cs:103 ParseFailureData[26] | MSG | message prefix TextErrorMessages.MonthOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:104 ParseFailureData[27] | MSG | message prefix TextErrorMessages.TemplateYearOutOfRange and e.Value not checked
+~ Text/LocalDatePatternTest.cs:105 ParseFailureData[28] | MSG | message prefix TextErrorMessages.DayOfMonthOutOfRange and e.Value not checked
+! Text/LocalDatePatternTest.cs:124 ParseOnlyData[7] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
+! Text/LocalDatePatternTest.cs:125 ParseOnlyData[8] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
+! Text/LocalDatePatternTest.cs:126 ParseOnlyData[9] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
+! Text/LocalDatePatternTest.cs:127 ParseOnlyData[10] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
+~ Text/LocalDatePatternTest.cs:153 FormatAndParseData[6] | CULTURE | Cultures.FrCa (test-pinned fr-CA clone) replaced by the host ICU CultureInfo.GetCultureInfo("fr-CA"); passes only if its DateSeparator is "-"
+! Text/LocalDatePatternTest.cs:173 FormatAndParseData[17] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+! Text/LocalDatePatternTest.cs:174 FormatAndParseData[18] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+! Text/LocalDatePatternTest.cs:175 FormatAndParseData[19] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+! Text/LocalDatePatternTest.cs:176 FormatAndParseData[20] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+! Text/LocalDatePatternTest.cs:178 FormatAndParseData[21] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+! Text/LocalDatePatternTest.cs:180 FormatAndParseData[22] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
+! Text/LocalDatePatternTest.cs:225 FormatAndParseData[47] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
+! Text/LocalDatePatternTest.cs:226 FormatAndParseData[48] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
+! Text/LocalDatePatternTest.cs:228 FormatAndParseData[49] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
+! Text/LocalDatePatternTest.cs:229 FormatAndParseData[50] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
