@@ -23,13 +23,25 @@ public sealed class LayoutConversion
     });
 
     [Fact]
+    public void Both_spellings_of_the_arrows_read_as_the_same_claim_and_print_in_ASCII() => ClaimLines.Spellings.Sample(static lines =>
+    {
+        var ascii = ClaimParser.ParseLine(lines.Ascii, new Position(1, 1));
+        var unicode = ClaimParser.ParseLine(lines.Unicode, new Position(1, 1));
+
+        Assert.Equal(Meaning.Of(Assert.IsType<Claim>(ascii.Line)), Meaning.Of(Assert.IsType<Claim>(unicode.Line)));
+        Assert.Equal(ascii.Diagnostics.Select(static d => d.Render()), unicode.Diagnostics.Select(static d => d.Render()));
+        Assert.True(ClaimPrinter.TryPrintLine((Claim)unicode.Line!, out var printed), lines.Unicode);
+        Assert.Equal(lines.Ascii, printed);
+    });
+
+    [Fact]
     public void A_line_prints_back_with_its_givens_before_its_notes()
     {
         var claim = Assert.IsType<Claim>(Parsed("f() ──▶ 1    (g not called)    given h() == 1    in order"));
 
         Assert.True(ClaimPrinter.TryPrintLine(claim, out var line));
 
-        Assert.Equal("f() ──▶ 1    given h() == 1    (g not called)    in order", line);
+        Assert.Equal("f() --> 1    given h() == 1    (g not called)    in order", line);
     }
 
     [Fact]
@@ -40,7 +52,7 @@ public sealed class LayoutConversion
         Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
 
         Assert.Equal(
-            "  Scenario: Fold(f)\n    in order\n    Given g() == 1\n    And h(1) ──▶ Ok\n    When seed: 1, xs ── Fold(f)\n    Then 6\n    And f not called\n",
+            "  Scenario: Fold(f)\n    in order\n    Given g() == 1\n    And h(1) --> Ok\n    When seed: 1, xs -- Fold(f)\n    Then 6\n    And f not called\n",
             scenario);
     }
 
@@ -142,7 +154,7 @@ public sealed class LayoutConversion
         var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {first}\n    {second}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out var line));
-        Assert.Equal(fits ? $"f() ──▶ 1    {first}    {second}" : string.Empty, line);
+        Assert.Equal(fits ? $"f() --> 1    {first}    {second}" : string.Empty, line);
     }
 
     /// <summary>Found by fuzzing: a non-breaking space at the end of a comment is trimmed from a Gherkin step.</summary>
@@ -187,7 +199,7 @@ public sealed class LayoutConversion
         var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out var line));
-        Assert.Equal($"f() ──▶ 1    {prose}", line);
+        Assert.Equal($"f() --> 1    {prose}", line);
     }
 
     [Theory]
@@ -246,7 +258,7 @@ public sealed class LayoutConversion
         Assert.True(ClaimPrinter.TryPrintFeature("Pair", claims, out var feature));
 
         Assert.Equal(
-            "Feature: Pair\n\n  Scenario: f()\n    When f()\n    Then 1\n\n  Scenario: g(x)\n    in order\n    When x ── g(x)\n    Then 2\n",
+            "Feature: Pair\n\n  Scenario: f()\n    When f()\n    Then 1\n\n  Scenario: g(x)\n    in order\n    When x -- g(x)\n    Then 2\n",
             feature);
     }
 
@@ -259,8 +271,8 @@ public sealed class LayoutConversion
         Assert.True(ClaimPrinter.TryPrintLine(claim, out var line));
         Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
 
-        Assert.Equal("2 ── Map(x => x + 1) ──▶ 3    given (big = Limit() == 100)", line);
-        Assert.Equal("  Scenario: Map(x => x + 1)\n    Given (big = Limit() == 100)\n    When 2 ── Map(x => x + 1)\n    Then 3\n", scenario);
+        Assert.Equal("2 -- Map(x => x + 1) --> 3    given (big = Limit() == 100)", line);
+        Assert.Equal("  Scenario: Map(x => x + 1)\n    Given (big = Limit() == 100)\n    When 2 -- Map(x => x + 1)\n    Then 3\n", scenario);
         Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.IsType<Claim>(Parsed(line))));
         Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.Single(ScenarioParser.Parse("Feature: f\n" + scenario, TestContext.Current.CancellationToken).Claims)));
     }
@@ -276,9 +288,9 @@ public sealed class LayoutConversion
 
         Assert.Equal(
             "Feature: Limits\n\n  Background:\n    Given (big = Limit() == 100)\n    And (small = Limit() < 10)\n" +
-            "\n  Scenario: Map(f)\n    Given big\n    When 2 ── Map(f)\n    Then 3\n" +
-            "\n  Scenario: Map(f)\n    Given small\n    And big\n    When 4 ── Map(f)\n    Then 5\n" +
-            "\n  Scenario: Map(f)\n    When 6 ── Map(f)\n    Then 7\n",
+            "\n  Scenario: Map(f)\n    Given big\n    When 2 -- Map(f)\n    Then 3\n" +
+            "\n  Scenario: Map(f)\n    Given small\n    And big\n    When 4 -- Map(f)\n    Then 5\n" +
+            "\n  Scenario: Map(f)\n    When 6 -- Map(f)\n    Then 7\n",
             feature);
         Assert.Equal(claims.Select(Meaning.Of), ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims.Select(Meaning.Of));
     }
@@ -323,7 +335,7 @@ internal static class ClaimLines
     private static readonly Gen<string> Atom = Gen.OneOf(
         Gen.Int[-9, 99].Select(static i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         Pick("a", "b", "xs", "card", "true", "null", "Ok", "None"),
-        Pick("\"──▶\"", "\"a    b\"", "\"(x not called)\"", "\"given\"", "'|'", "\"\\\\\""));
+        Pick("\"──▶\"", "\" --> \"", "\"a    b\"", "\"(x not called)\"", "\"given\"", "'|'", "\"\\\\\"", "1--2", "a--b"));
 
     private static readonly Gen<string> Expression = Gen.Recursive<string>((depth, inner) => depth > 2
         ? Atom
@@ -348,13 +360,17 @@ internal static class ClaimLines
 
     private static readonly Gen<string> Given = Gen.OneOf(
         Expression.Select(static e => $"given g({e}) == 1"),
-        Expression.Select(static e => $"given createPet({e}) ──▶ Created"));
+        Expression.Select(static e => $"given createPet({e}){To}Created"));
 
     private static readonly Gen<string> Check = Pick("(log not called)", "(_store.Save not called)");
 
     private static readonly Gen<string> Prose = Pick("every failure kept", "in order, then stop");
 
-    public static readonly Gen<string> Lines = Gen.Select(
+    // Where the arrows go, filled in with one spelling or the other; no expression holds these characters.
+    private const char Call = '\u0001';
+    private const char To = '\u0002';
+
+    private static readonly Gen<string> Shapes = Gen.Select(
         Input.Array[0, 3],
         Pick("Op", "_orders.Place", "Parse"),
         Expression.Array[0, 2],
@@ -362,6 +378,16 @@ internal static class ClaimLines
         Given.Array[0, 2],
         Gen.Select(Check.Array[0, 2], Prose.Array[0, 2], static (checks, prose) => checks.Concat(prose)),
         static (inputs, op, args, outcome, given, notes) =>
-            (inputs.Length == 0 ? "" : string.Join(", ", inputs) + " ── ") + $"{op}({string.Join(", ", args)}) ──▶ {outcome}" +
+            (inputs.Length == 0 ? "" : string.Join(", ", inputs) + Call) + $"{op}({string.Join(", ", args)}){To}{outcome}" +
             string.Concat(given.Concat(notes).Select(static part => "    " + part)));
+
+    /// <summary>Lines in ASCII, the spelling the printer writes.</summary>
+    public static readonly Gen<string> Lines = Shapes.Select(static shape => Spell(shape, " -- ", " --> "));
+
+    /// <summary>Each line in both spellings: ASCII, then Unicode.</summary>
+    public static readonly Gen<(string Ascii, string Unicode)> Spellings =
+        Shapes.Select(static shape => (Spell(shape, " -- ", " --> "), Spell(shape, " ── ", " ──▶ ")));
+
+    private static string Spell(string shape, string call, string to) =>
+        shape.Replace(Call.ToString(), call, StringComparison.Ordinal).Replace(To.ToString(), to, StringComparison.Ordinal);
 }

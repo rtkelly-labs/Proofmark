@@ -35,7 +35,7 @@ internal static class DocReader
                 // Searched in place: the filter runs on every declaration of an edited file, so it copies nothing.
                 source ??= node.SyntaxTree.GetText(cancellationToken);
                 code |= Contains(source, trivia.FullSpan, "<code");
-                arrow |= Contains(source, trivia.FullSpan, DocText.Arrow);
+                arrow |= ContainsAny(source, trivia.FullSpan, DocText.RawArrows);
                 gherkin |= Contains(source, trivia.FullSpan, DocText.GherkinTag) | Contains(source, trivia.FullSpan, DocText.GherkinTagSingleQuoted);
             }
         }
@@ -73,7 +73,7 @@ internal static class DocReader
                 .Select(line => Line(source, node.SyntaxTree.FilePath, start, line.Text, line.Offset))
                 .Where(line => line.Text.Length > 0)
                 .ToList();
-            if (lang == DocText.Gherkin || docLines.Any(line => line.Text.Contains(DocText.Arrow)))
+            if (lang == DocText.Gherkin || docLines.Any(line => DocText.Arrows.Any(line.Text.Contains)))
             {
                 blocks.Add(new DocBlock(lang, EquatableArray.From(docLines)));
             }
@@ -82,6 +82,19 @@ internal static class DocReader
         return blocks.Count == 0
             ? null
             : new DocMember(site.DocId, site.Kind, site.Name, Spot(node.SyntaxTree.FilePath, source, node.SpanStart), EquatableArray.From(blocks));
+    }
+
+    private static bool ContainsAny(SourceText source, TextSpan span, string[] values)
+    {
+        foreach (var value in values)
+        {
+            if (Contains(source, span, value))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool Contains(SourceText source, TextSpan span, string value)

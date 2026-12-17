@@ -39,7 +39,7 @@ public static class ScenarioParser
     /// <param name="text">The text.</param>
     /// <param name="cancellationToken">Checked before each line, scenario and step.</param>
     /// <returns>
-    /// <c>"Feature: f\n Scenario: s\n  When 1 ── Inc()\n  Then 2" ──▶ one claim: when 1 ── Inc(), then 2</c>.
+    /// <c>"Feature: f\n Scenario: s\n  When 1 -- Inc()\n  Then 2" ──▶ one claim: when 1 -- Inc(), then 2</c>.
     /// </returns>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static ScenarioParseResult Parse(string text, CancellationToken cancellationToken = default)
@@ -231,7 +231,7 @@ internal sealed class ScenarioBuilder(
         {
             Refuse(
                 "PM0604",
-                "the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)",
+                $"the scenario has no When; a scenario has one call under test, e.g. When cart, card {ClaimArrows.Call} _orders.Place(cart, card)",
                 scenario.Location,
                 scenario.Keyword.Length);
             return null;
