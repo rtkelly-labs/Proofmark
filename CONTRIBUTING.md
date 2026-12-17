@@ -53,8 +53,9 @@ We follow a strict, modern GitHub workflow across our repositories:
      passing one to prove it fails. `PROOFMARK_UPDATE_SAMPLES=1` rewrites `samples.ladder.txt`.
    - `dotnet run eng/build.cs -- --target=RealPackages` fetches each real library in `realpackages/` at its pinned
      commit into `artifacts/`, runs its doc claims through the packed Proofmark.Testing and compares its
-     `scoreboard.txt`: a claim that stops passing or a rung that falls fails it; an improvement is a warning, re-pinned
-     with `PROOFMARK_UPDATE_PARITY=1`. CI runs it weekly, on dispatch and on pull requests labelled `real-packages`.
+     `scoreboard.txt`: a claim that stops passing or a rung that falls fails it; an improvement fails a pull request
+     until it is re-pinned with `PROOFMARK_UPDATE_PARITY=1`, and only warns on the weekly run. CI runs it weekly, on
+     dispatch, and on pull requests labelled `real-packages` or changing `realpackages/` or the parity `.claims` files.
      [realpackages/README.md](realpackages/README.md) says how to add a library.
    - Proofmark dogfoods its notation. Claims in a member's `<code>` block in `src/Proofmark.Cel` are tests:
      `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the

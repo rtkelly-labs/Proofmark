@@ -312,9 +312,10 @@ Task("Samples")
 // artifacts/realpackages/ (never vendored), its claim lines rewritten by a scripted line map, and its claims run by the
 // freshly packed Proofmark.Testing through a consumer project, as a user runs theirs. Each member's scoreboard
 // (realpackages/<member>/scoreboard.txt) is compared with the run: a claim that passed and no longer does, a change
-// in the claim lines found, or a rung count that falls fails the target; anything else that moved is reported, and
-// re-pinned deliberately with PROOFMARK_UPDATE_PARITY=1. It fetches external code, so CI runs it on a schedule, on
-// dispatch and on a pull request labelled real-packages (.github/workflows/real-packages.yml).
+// in the claim lines found, or a rung count that falls fails the target; anything else that moved is reported (and
+// fails too with --strict-pin=true, as on pull requests), and re-pinned deliberately with PROOFMARK_UPDATE_PARITY=1.
+// It fetches external code, so CI runs it on a schedule, on dispatch, and on a pull request labelled real-packages or
+// changing the suite or its rewrite input (.github/workflows/real-packages.yml).
 //   dotnet run eng/build.cs -- --target=RealPackages [--member=Resultful]
 Task("RealPackages")
     .IsDependentOn("Restore")
@@ -322,6 +323,9 @@ Task("RealPackages")
     {
         var only = Argument("member", "");
         var update = EnvironmentVariable("PROOFMARK_UPDATE_PARITY") == "1";
+        // --strict-pin=true (pull requests): a scoreboard that moved without regressing fails too, so the change that
+        // moved it re-pins in the same pull request; a scheduled or dispatched run only warns.
+        var strictPin = Argument("strict-pin", false);
         var suffix = $"realpackages.{runId}.{runAttempt}";
         var version = $"0.0.0-{suffix}";
         var root = System.IO.Path.Combine(tempRoot, "realpackages");
@@ -416,7 +420,15 @@ Task("RealPackages")
             else
             {
                 var changes = board.ChangesFrom(pinned!);
-                Console.WriteLine($"::warning::{name} moved without regressing: {string.Join("; ", changes)}. Re-pin with PROOFMARK_UPDATE_PARITY=1.");
+                if (strictPin)
+                {
+                    regressions.Add($"{name}: moved without regressing, but not re-pinned ({string.Join("; ", changes)}); re-pin with PROOFMARK_UPDATE_PARITY=1 in this pull request");
+                }
+                else
+                {
+                    Console.WriteLine($"::warning::{name} moved without regressing: {string.Join("; ", changes)}. Re-pin with PROOFMARK_UPDATE_PARITY=1.");
+                }
+
                 summary.Append("**Moved, no regression** (re-pin with `PROOFMARK_UPDATE_PARITY=1`):\n\n").AppendJoin("", changes.Select(c => $"- {c}\n")).Append('\n');
             }
 
@@ -428,7 +440,7 @@ Task("RealPackages")
 
         if (regressions.Count > 0)
         {
-            throw new InvalidOperationException($"RealPackages: regressed against the pinned scoreboard:\n{string.Join("\n", regressions)}");
+            throw new InvalidOperationException($"RealPackages: does not hold to the pinned scoreboard:\n{string.Join("\n", regressions)}");
         }
     });
 
