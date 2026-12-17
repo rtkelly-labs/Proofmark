@@ -1,0 +1,3 @@
+<Project>
+  <!-- See Directory.Build.props: the doc tests import nothing from the repository. -->
+</Project>
