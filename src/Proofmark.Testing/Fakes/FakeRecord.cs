@@ -91,10 +91,14 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
         return new ClaimFailedException(Uncovered801, UncoveredMessage(call));
     }
 
-    /// <summary>Checks <c>_payments.Charge not called</c> against the calls received.</summary>
+    /// <summary>
+    /// Checks <c>_payments.Charge not called</c> against the calls received. A property not called was neither read
+    /// nor set.
+    /// </summary>
     /// <param name="member">The member the scenario says was not called.</param>
     /// <exception cref="ClaimFailedException">
-    /// <c>PM0502 _payments.Charge was called twice, with (1) and (2); the claim says it was not called</c>
+    /// <c>PM0502 _payments.Charge was called twice, with (1) and (2); the claim says it was not called</c>, or
+    /// <c>PM0502 _clock.Zone was read once and set once (_clock.Zone = "UTC"); the claim says it was not called</c>
     /// </exception>
     public void NotCalled(string member)
     {
@@ -104,11 +108,21 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
             return;
         }
 
-        var with = Notation.Prose([.. calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments)))]);
-        throw new ClaimFailedException(
-            "PM0502",
-            $"{Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}; the claim says it was not called");
+        if (calls.TrueForAll(call => call.Kind == FakeCall.CallKind.Method))
+        {
+            var with = Notation.Prose([.. calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments)))]);
+            throw NotCalledFailure($"{Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}");
+        }
+
+        var reads = calls.Count(call => call.Kind == FakeCall.CallKind.Get);
+        var sets = calls.Where(call => call.Kind == FakeCall.CallKind.Set).Select(call => $"{Name}.{call}").ToList();
+        var accesses = new[] { reads > 0 ? "read " + FakeText.Times(reads) : null, sets.Count > 0 ? "set " + FakeText.Times(sets.Count) : null };
+        var echoed = sets.Count > 0 ? $" ({Notation.Prose(sets)})" : "";
+        throw NotCalledFailure($"{Name}.{member} was {string.Join(" and ", accesses.OfType<string>())}{echoed}");
     }
+
+    private static ClaimFailedException NotCalledFailure(string what) =>
+        new("PM0502", what + "; the claim says it was not called");
 
     /// <summary>
     /// Fails if any call went uncovered, even when the code under test caught the failure it was given.

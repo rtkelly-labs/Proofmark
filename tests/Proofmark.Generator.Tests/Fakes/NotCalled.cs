@@ -36,6 +36,39 @@ public sealed class NotCalled
     }
 
     [Fact]
+    public void A_property_not_called_was_neither_read_nor_set()
+    {
+        var clock = new FakeRecord("_clock");
+        _ = clock.RecordGet("Now");
+
+        clock.NotCalled("Zone");
+
+        Assert.Single(clock.Calls);
+    }
+
+    [Theory]
+    [InlineData(1, 1, "PM0502 _clock.Zone was read once and set once (_clock.Zone = \"UTC\"); the claim says it was not called")]
+    [InlineData(2, 0, "PM0502 _clock.Zone was read twice; the claim says it was not called")]
+    [InlineData(0, 2, "PM0502 _clock.Zone was set twice (_clock.Zone = \"UTC\" and _clock.Zone = \"UTC\"); the claim says it was not called")]
+    public void A_property_that_was_read_or_set_fails_with_each_access(int reads, int sets, string message)
+    {
+        var clock = new FakeRecord("_clock");
+        for (var read = 0; read < reads; read++)
+        {
+            _ = clock.RecordGet("Zone");
+        }
+
+        for (var set = 0; set < sets; set++)
+        {
+            _ = clock.RecordSet("Zone", "UTC");
+        }
+
+        var failure = Assert.Throws<ClaimFailedException>(() => clock.NotCalled("Zone"));
+
+        Assert.Equal(message, failure.Message);
+    }
+
+    [Fact]
     public void Lists_at_most_ten_calls()
     {
         var audit = new FakeRecord("_audit");
