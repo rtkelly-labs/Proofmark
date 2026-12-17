@@ -14,6 +14,8 @@
 "in order"
 "seed: "
 "(f = x => x)"
+"() => "
+"(a: "
 "Ok("
 "Err("
 "Some("
