@@ -55,6 +55,47 @@ public sealed class WalkingSkeleton
         Assert.Contains($"{DocProject.LibPath}:line 7", failure.StackTrace, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A claim on a conversion operator converts its operand, as the operator documents; a claim with inputs calls as any
+    /// other does, and a claim on an ordinary member has its type fixed by the call alone, so an unconverted value does
+    /// not hold.
+    /// </summary>
+    [Fact]
+    public async Task A_claim_on_a_conversion_operator_converts_its_operand()
+    {
+        const string Meters = """
+            namespace Lib;
+
+            public readonly record struct Meters(int Value)
+            {
+                /// <summary>Whole meters.</summary>
+                /// <code>
+                /// 3 ──▶ M(3)
+                /// 3 ── CompareTo(3) ──▶ 0
+                /// </code>
+                public static implicit operator Meters(int value) => new(value);
+
+                /// <summary>The same meters.</summary>
+                /// <code>
+                /// 3 ──▶ M(3)
+                /// </code>
+                public Meters Same() => this;
+            }
+
+            public static class Units
+            {
+                public static Meters M(int value) => new(value);
+            }
+            """;
+        var generated = DocProject.Of(Meters).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Units))]");
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Null(outcomes["Meters_op_Implicit_Claims.Line_7"]);
+        Assert.Null(outcomes["Meters_op_Implicit_Claims.Line_8"]);
+        Assert.Equal($"PM0501 {Printed("3 ──▶ M(3)")} does not hold: it gave 3", outcomes["Meters_Same_Claims.Line_14"]!.Message);
+    }
+
     [Fact]
     public async Task A_value_CSharp_cannot_give_the_calls_type_is_compared_as_any_value()
     {

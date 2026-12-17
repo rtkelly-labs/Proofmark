@@ -66,7 +66,7 @@ internal sealed class DocProject
     {
         var compilation = CSharpCompilation.Create(
             "Lib.Tests",
-            testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs")),
+            testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs", System.Text.Encoding.UTF8)),
             referenced ? [.. Platform.Value, LibraryReference] : Platform.Value,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         var additional = new Text(LibPath, LibSource);
