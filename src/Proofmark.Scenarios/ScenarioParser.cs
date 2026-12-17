@@ -36,20 +36,22 @@ public static class ScenarioParser
 {
     /// <summary>Reads a <c>.feature</c> text.</summary>
     /// <param name="text">The text.</param>
+    /// <param name="cancellationToken">Checked before each line, scenario and step.</param>
     /// <returns>
     /// <c>"Feature: f\n Scenario: s\n  When 1 ── Inc()\n  Then 2" ──▶ one claim: when 1 ── Inc(), then 2</c>.
     /// </returns>
-    public static ScenarioParseResult Parse(string text)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static ScenarioParseResult Parse(string text, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var gherkin = GherkinParser.Parse(text);
+        var gherkin = GherkinParser.Parse(text, cancellationToken);
         if (gherkin.Document.Feature is not { } feature)
         {
             return new ScenarioParseResult(gherkin.Document, EquatableList<Claim>.Empty, gherkin.Diagnostics);
         }
 
         List<Diagnostic> diagnostics = [];
-        var claims = new ScenarioBuilder(text, diagnostics, [.. gherkin.Broken]).Feature(feature);
+        var claims = new ScenarioBuilder(text, diagnostics, [.. gherkin.Broken], cancellationToken).Feature(feature);
         var all = gherkin.Diagnostics.Concat(diagnostics).OrderBy(static d => d.Position.Line).ThenBy(static d => d.Position.Column);
         return new ScenarioParseResult(gherkin.Document, EquatableList.Of(claims), EquatableList.Of(all));
     }
@@ -60,7 +62,11 @@ public static class ScenarioParser
 /// <paramref name="broken"/>: a broken scenario is skipped, and a broken feature, rule or Background leaves the
 /// scenarios under it checked but without claims.
 /// </summary>
-internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics, HashSet<Position> broken)
+internal sealed class ScenarioBuilder(
+    string text,
+    List<Diagnostic> diagnostics,
+    HashSet<Position> broken,
+    CancellationToken cancellationToken)
 {
     private const int MostNamesShown = 10;
 
@@ -86,6 +92,7 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics,
         List<IClaimGiven> given = [.. background];
         foreach (var child in children)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             switch (child)
             {
                 case Background own when broken.Contains(own.Location):
@@ -154,6 +161,7 @@ internal sealed class ScenarioBuilder(string text, List<Diagnostic> diagnostics,
         var reached = StepKeywordType.Unknown;
         foreach (var step in scenario.Steps)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (Kind(step, ref kind) is not { } stepKind || !InOrder(step, stepKind, whenStep, ref reached))
             {
                 continue;
