@@ -156,6 +156,30 @@ public static class Cel
         return map.ContainsKey(key);
     }
 
+    /// <summary>How <paramref name="left"/> orders against <paramref name="right"/>, ordinally, as CEL orders strings.</summary>
+    /// <param name="left">The left string.</param>
+    /// <param name="right">The right string.</param>
+    /// <returns><c>"a" &lt; "b"</c> ──▶ less than zero.</returns>
+    public static int Compare(string left, string right) => string.CompareOrdinal(left, right);
+
+    /// <summary>The two strings joined: CEL's <c>+</c> on strings, which takes only strings.</summary>
+    /// <param name="left">The first string.</param>
+    /// <param name="right">The second string.</param>
+    /// <returns><c>"a" + "b"</c> ──▶ <c>"ab"</c>.</returns>
+    public static string Concat(string left, string right) => left + right;
+
+    /// <summary>The two lists joined, in order: CEL's <c>+</c> on lists.</summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="left">The first list.</param>
+    /// <param name="right">The second list.</param>
+    /// <returns><c>[1] + [2]</c> ──▶ <c>[1, 2]</c>.</returns>
+    public static IReadOnlyList<T> Concat<T>(IEnumerable<T> left, IEnumerable<T> right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        return [.. left, .. right];
+    }
+
     /// <summary>A map of <paramref name="entries"/>, in order; a repeated key throws, as CEL refuses it.</summary>
     /// <typeparam name="TKey">The key type.</typeparam>
     /// <typeparam name="TValue">The value type.</typeparam>
