@@ -45,7 +45,7 @@ value or an error value.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
-- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz, generator included); `security.yml`.
+- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz); `security.yml`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.

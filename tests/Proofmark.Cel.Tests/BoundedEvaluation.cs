@@ -121,6 +121,7 @@ public sealed class BoundedEvaluation
     // Security findings EV-2 and EV-4: each of these read a whole operand for one step, so a loop over a large bound
     // string ran unbounded; an error quoting it wrote all of it before cutting the quote to 60 characters.
     [InlineData("size(s) >= 0")]
+    [InlineData("s.size() >= 0")]
     [InlineData("s < s")]
     [InlineData("int(s) == 1")]
     [InlineData("timestamp(s) == timestamp(s)")]
@@ -139,6 +140,7 @@ public sealed class BoundedEvaluation
     // These read a fixed part of what they are given, so a large value costs them nothing more.
     [InlineData("size(xs) == 1000", "true")]
     [InlineData("xs.size() == 1000", "true")]
+    [InlineData("{'a': 1}.size() == 1 && size({'a': 1}) == 1", "true")]
     [InlineData("xs[999]", "999")]
     [InlineData("xs[?0].value()", "0")]
     [InlineData("type(dyn(xs)) == list", "true")]
