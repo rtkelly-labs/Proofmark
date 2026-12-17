@@ -70,6 +70,30 @@ public sealed class BindingCosts
         GC.KeepAlive(driver);
     }
 
+    /// <summary>The tests are an implementation output: the IDE, which turns those off, never binds on a keystroke.</summary>
+    [Fact]
+    public void The_IDE_does_not_bind()
+    {
+        var project = DocProject.Of(Calc);
+        var additional = new DocProject.Text(DocProject.LibPath, Calc);
+        var compilation = CSharpCompilation.Create(
+            "Lib.Tests",
+            [CSharpSyntaxTree.ParseText(Tests, Parse, "/tests/Helper.cs", cancellationToken: Token)],
+            [.. project.Library.References, project.LibraryReference],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var ide = CSharpGeneratorDriver.Create(
+            [new ClaimGenerator().AsSourceGenerator()],
+            [additional],
+            Parse,
+            new DocProject.Options(additional),
+            new GeneratorDriverOptions(IncrementalGeneratorOutputKind.Implementation));
+
+        var run = ide.RunGenerators(compilation, Token).GetRunResult().Results.Single();
+
+        Assert.Empty(run.GeneratedSources);
+        Assert.Empty(run.Diagnostics);
+    }
+
     [Fact]
     public void A_keystroke_in_the_test_project_allocates_within_its_budget()
     {
