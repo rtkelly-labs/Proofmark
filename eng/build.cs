@@ -23,8 +23,9 @@ var artifactsDir = Argument("artifacts", "artifacts");
 var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 
 const string Solution = "Proofmark.slnx";
-const string PackageProject = "src/Proofmark/Proofmark.csproj";
-const string TestProject = "tests/Proofmark.Tests/Proofmark.Tests.csproj";
+// The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
+// for its package.
+var packedSuites = new[] { "tests/Proofmark.Tests/Proofmark.Tests.csproj" };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
 var targetFrameworks = new[] { "net10.0", "net11.0" };
 
@@ -37,8 +38,19 @@ void RunDotNet(string args)
     }
 }
 
-string WritePackedNuGetConfig(string configPath, string sourceDir)
+// Every package in .github/release-packages.json, by key, with its project; a release run packs only the planned ones.
+IReadOnlyList<(string Key, string PackageId, string Project)> Packages(bool planned)
 {
+    var manifest = ReadReleaseManifest();
+    var keys = planned && Environment.GetEnvironmentVariable("PLAN_JSON") is { Length: > 0 }
+        ? ReadReleasePlan().Select(p => p.Key)
+        : manifest.Keys;
+    return [.. keys.Select(k => (k, manifest[k].PackageId, $"src/{k}/{k}.csproj"))];
+}
+
+string WritePackedNuGetConfig(string configPath, string sourceDir, IEnumerable<string> packageIds)
+{
+    var patterns = string.Concat(packageIds.Select(id => $"\n          <package pattern=\"{id}\" />"));
     var fullSource = System.IO.Path.GetFullPath(sourceDir);
     var escapedSource = System.Security.SecurityElement.Escape(fullSource) ?? fullSource;
     var xml = $"""
@@ -50,8 +62,7 @@ string WritePackedNuGetConfig(string configPath, string sourceDir)
             <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
           </packageSources>
           <packageSourceMapping>
-            <packageSource key="packed">
-              <package pattern="Proofmark" />
+            <packageSource key="packed">{patterns}
             </packageSource>
             <packageSource key="nuget.org">
               <package pattern="*" />
@@ -90,7 +101,10 @@ Task("Build")
     .Does(() =>
     {
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"build {PackageProject} --configuration {configuration} -m:2 --no-restore{ciProp}");
+        foreach (var package in Packages(planned: false))
+        {
+            RunDotNet($"build {package.Project} --configuration {configuration} -m:2 --no-restore{ciProp}");
+        }
     });
 
 Task("AotSmoke")
@@ -110,9 +124,14 @@ Task("Pack")
     .IsDependentOn("Build")
     .Does(() =>
     {
-        EnsureDirectoryExists(artifactsDir);
+        // artifacts/<key>/ per package, the layout ReleaseCheckArtifacts requires.
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"pack {PackageProject} --configuration {configuration} -m:2 --no-build{ciProp} -o \"{artifactsDir}\"");
+        foreach (var package in Packages(planned: true))
+        {
+            var output = System.IO.Path.Combine(artifactsDir, package.Key);
+            EnsureDirectoryExists(output);
+            RunDotNet($"pack {package.Project} --configuration {configuration} -m:2 --no-build{ciProp} -o \"{output}\"");
+        }
     });
 
 Task("TestPacked")
@@ -129,15 +148,23 @@ Task("TestPacked")
         EnsureDirectoryExists(sourceDir);
 
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"pack {PackageProject} --configuration {configuration} -m:2 --no-build{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
-        var config = WritePackedNuGetConfig(System.IO.Path.Combine(packedRoot, "nuget.config"), sourceDir);
+        var packages = Packages(planned: false);
+        foreach (var package in packages)
+        {
+            RunDotNet($"pack {package.Project} --configuration {configuration} -m:2 --no-build{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
+        }
+
+        var config = WritePackedNuGetConfig(System.IO.Path.Combine(packedRoot, "nuget.config"), sourceDir, packages.Select(p => p.PackageId));
         var props = $"-p:UsePackedPackage=true -p:ProofmarkPackageVersion={version}";
 
-        RunDotNet($"restore {TestProject} --configfile \"{config}\" --packages \"{packagesDir}\" {props}");
-        RunDotNet($"build {TestProject} --configuration {configuration} -m:2 --no-restore {props}");
-        foreach (var tfm in targetFrameworks)
+        foreach (var suite in packedSuites)
         {
-            RunDotNet($"run --project {TestProject} --configuration {configuration} --no-build -f {tfm} {props}");
+            RunDotNet($"restore {suite} --configfile \"{config}\" --packages \"{packagesDir}\" {props}");
+            RunDotNet($"build {suite} --configuration {configuration} -m:2 --no-restore {props}");
+            foreach (var tfm in targetFrameworks)
+            {
+                RunDotNet($"run --project {suite} --configuration {configuration} --no-build -f {tfm} {props}");
+            }
         }
 
         RunDotNet($"restore {AotSmokeProject} --configfile \"{config}\" --packages \"{packagesDir}\" -r {rid} {props}");

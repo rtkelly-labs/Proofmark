@@ -111,7 +111,7 @@ jobs:
         run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
 
       - name: Build and pack (Cake)
-        run: dotnet run eng/build.cs -- --target=Pack --ci=true --artifacts=artifacts/Proofmark
+        run: dotnet run eng/build.cs -- --target=Pack --ci=true --artifacts=artifacts
 
       # Last before the upload, so nothing after it can add a file that publish would push.
       - name: Exactly the planned packages were packed
