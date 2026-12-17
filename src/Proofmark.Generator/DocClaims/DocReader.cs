@@ -73,7 +73,8 @@ internal static class DocReader
                 .Select(line => Line(source, node.SyntaxTree.FilePath, start, line.Text, line.Offset))
                 .Where(line => line.Text.Length > 0)
                 .ToList();
-            if (lang == DocText.Gherkin || docLines.Any(line => DocText.Arrows.Any(line.Text.Contains)))
+            // A block in another language (csharp, mermaid) is code to show, even when it has an arrow such as A --> B.
+            if (lang == DocText.Gherkin || ((lang is null or DocText.Claims) && docLines.Any(line => DocText.Arrows.Any(line.Text.Contains))))
             {
                 blocks.Add(new DocBlock(lang, EquatableArray.From(docLines)));
             }

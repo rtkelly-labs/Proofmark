@@ -22,6 +22,12 @@ internal static class DocText
     /// <summary>The <c>lang</c> of a Gherkin scenario block, which is read whether or not it has an arrow.</summary>
     public const string Gherkin = "gherkin";
 
+    /// <summary>
+    /// The <c>lang</c> that marks a block of claim lines explicitly. A block with no <c>lang</c> holds claims too; one with
+    /// any other <c>lang</c> (<c>csharp</c>, <c>mermaid</c>) is never read as claims, whatever arrows it shows.
+    /// </summary>
+    public const string Claims = "claims";
+
     /// <summary>A Gherkin block's <c>lang</c> attribute in double quotes; the syntactic filter looks for it.</summary>
     public const string GherkinTag = "lang=\"gherkin\"";
 
