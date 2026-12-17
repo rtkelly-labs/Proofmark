@@ -1,0 +1,129 @@
+using Proofmark.Testing;
+using Xunit;
+
+namespace Proofmark.Generator.Tests.Runtime;
+
+/// <summary>
+/// What a generated test calls (<see cref="ClaimCheck"/>) and the CEL functions a lowered claim uses (<see cref="Cel"/>):
+/// a value, a task or a value task is awaited and compared under the equality contract; a throw where a value was
+/// claimed, a value where a throw was claimed, and the wrong exception each fail with PM0501, asserted whole.
+/// </summary>
+public sealed class ClaimChecks
+{
+    private const string Claim = "2, 3 ── Add() ──▶ 5";
+
+    private static async Task<string> Fails(Func<Task> check) =>
+        (await Assert.ThrowsAsync<ClaimFailedException>(check)).Message;
+
+    [Fact]
+    public async Task A_value_a_task_and_a_value_task_that_hold_pass()
+    {
+        await ClaimCheck.Gives(Claim, () => 5, () => 5L);
+        await ClaimCheck.Gives(Claim, () => Task.FromResult(5), () => 5.0);
+        await ClaimCheck.Gives(Claim, () => new ValueTask<int>(5), () => 5);
+    }
+
+    [Fact]
+    public async Task A_value_that_does_not_hold_says_what_it_gave()
+    {
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Gives(Claim, () => 6, () => 5)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Gives(Claim, () => Task.FromResult(6), () => 5)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Gives(Claim, () => new ValueTask<int>(6), () => 5)));
+    }
+
+    [Fact]
+    public async Task A_call_that_throws_where_a_value_is_claimed_says_what_it_threw()
+    {
+        const string threw = "PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw InvalidOperationException: sold out";
+        Func<int> soldOut = () => throw new InvalidOperationException("sold out");
+        Assert.Equal(threw, await Fails(() => ClaimCheck.Gives(Claim, soldOut, () => 5)));
+        Assert.Equal(threw, await Fails(() => ClaimCheck.Gives(Claim, () => Task.FromException<int>(new InvalidOperationException("sold out")), () => 5)));
+        Assert.Equal(threw, await Fails(() => ClaimCheck.Gives(Claim, () => ValueTask.FromException<int>(new InvalidOperationException("sold out")), () => 5)));
+    }
+
+    [Fact]
+    public async Task A_failure_inside_the_call_is_not_wrapped()
+    {
+        var inner = new ClaimFailedException("PM0502", "f was called once, with (1); the claim says it was not called");
+
+        Func<int> failing = () => throw inner;
+        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Gives(Claim, failing, () => 5)));
+        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Gives(Claim, () => Task.FromException<int>(inner), () => 5)));
+    }
+
+    [Fact]
+    public async Task A_claimed_throw_passes_for_the_exception_or_a_subtype_whether_or_not_awaited()
+    {
+        await ClaimCheck.Throws(Claim, typeof(ArgumentException), () => throw new ArgumentNullException("a"));
+        await ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => Task.FromException(new InvalidOperationException()));
+        await ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => ValueTask.FromException(new InvalidOperationException()));
+        await ClaimCheck.Throws<int>(Claim, typeof(InvalidOperationException), () => throw new InvalidOperationException());
+    }
+
+    [Fact]
+    public async Task A_claimed_throw_that_does_not_happen_or_is_another_exception_fails()
+    {
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw nothing", await Fails(() => ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => 5)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw nothing", await Fails(() => ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => Task.CompletedTask)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw nothing", await Fails(() => ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => ValueTask.CompletedTask)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw nothing", await Fails(() => ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => { })));
+        Assert.Equal(
+            "PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw FormatException: bad",
+            await Fails(() => ClaimCheck.Throws(Claim, typeof(InvalidOperationException), () => throw new FormatException("bad"))));
+    }
+
+    [Fact]
+    public async Task Null_arguments_are_refused()
+    {
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, (Func<int>)null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, (Func<Task<int>>)null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, (Func<ValueTask<int>>)null!, () => 5))).ParamName);
+        Assert.Equal("expected", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, () => 5, (Func<int>)null!))).ParamName);
+        Assert.Equal("exception", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws<int>(Claim, typeof(Exception), null!))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, typeof(Exception), (Action)null!))).ParamName);
+    }
+
+    [Fact]
+    public void Registration_names_its_classes() =>
+        Assert.Equal([typeof(Cel), typeof(ClaimCheck)], new ProofmarkFunctionsAttribute(typeof(Cel), typeof(ClaimCheck)).Types);
+
+    [Fact]
+    public void Cel_size_counts_code_points_and_items()
+    {
+        Assert.Equal(3, Cel.Size("a😀b"));
+        Assert.Equal(2, Cel.Size("a\uD800"));
+        Assert.Equal(0, Cel.Size(""));
+        Assert.Equal(2, Cel.Size(new List<int> { 1, 2 }));
+        Assert.Equal(3, Cel.Size(Enumerable.Range(0, 3)));
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => Cel.Size((string)null!)).ParamName);
+        Assert.Equal("items", Assert.Throws<ArgumentNullException>(() => Cel.Size((System.Collections.IEnumerable)null!)).ParamName);
+    }
+
+    [Fact]
+    public void Cel_string_functions_are_ordinal()
+    {
+        Assert.True(Cel.Contains("sold out", "d o"));
+        Assert.False(Cel.Contains("sold out", "D O"));
+        Assert.True(Cel.StartsWith("sold out", "sold"));
+        Assert.False(Cel.StartsWith("sold out", "Sold"));
+        Assert.True(Cel.EndsWith("sold out", "out"));
+        Assert.False(Cel.EndsWith("sold out", "OUT"));
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => Cel.Contains(null!, "a")).ParamName);
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => Cel.StartsWith(null!, "a")).ParamName);
+        Assert.Equal("text", Assert.Throws<ArgumentNullException>(() => Cel.EndsWith(null!, "a")).ParamName);
+    }
+
+    [Fact]
+    public void Cel_in_and_maps()
+    {
+        Assert.True(Cel.In(2L, new List<long> { 1, 2 }));
+        Assert.False(Cel.In(3L, new List<long> { 1, 2 }));
+        Assert.True(Cel.In("a", Cel.Map(("a", 1))));
+        Assert.False(Cel.In("b", Cel.Map(("a", 1))));
+        Assert.Equal("items", Assert.Throws<ArgumentNullException>(() => Cel.In(1, (IEnumerable<int>)null!)).ParamName);
+        Assert.Equal("map", Assert.Throws<ArgumentNullException>(() => Cel.In("a", (IReadOnlyDictionary<string, int>)null!)).ParamName);
+        Assert.Equal("entries", Assert.Throws<ArgumentNullException>(() => Cel.Map<string, int>(null!)).ParamName);
+        Assert.Throws<ArgumentException>(() => Cel.Map(("a", 1), ("a", 2)));
+    }
+}
