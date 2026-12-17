@@ -33,6 +33,8 @@ nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
 nuget Verify.XunitV3 = 33.8.0
 // Coverage-guided fuzzing of the parsers (tests/Proofmark.Fuzz), run by .github/workflows/fuzz.yml on Linux.
 nuget SharpFuzz = 2.3.0
+// Resultful's own dependency, so the parity corpus (tests/Proofmark.Generator.Tests/Parity) compiles its vendored source.
+nuget OneOf = 3.0.271
 
 // The source generator (src/Proofmark.Generator) is a netstandard2.0 compiler component. Roslyn 4.14 is the oldest
 // compiler it supports (the .NET 9.0.300 SDK); a newer one would refuse to load in older SDKs.
