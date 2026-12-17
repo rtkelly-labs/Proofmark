@@ -1,0 +1,5 @@
+<Project>
+  <!-- The real-package consumers install the packed Proofmark.Testing as a user does, so they import nothing from the
+       repository's Directory.Build.props (foundations, Paket, analyzers). eng/build.cs, target RealPackages, copies this
+       folder out of the repository and runs each member (README.md). -->
+</Project>
