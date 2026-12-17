@@ -1,33 +1,24 @@
 # Resultful's claim lines that never say a type (PM0527), rewritten with types in resultful.typed.claims and run
 # again (ParityTyped; do not edit). Resultful is unchanged; the typed tags are the consumer's registration.
 
-lines that never say a type                                    246
-… rewritten with types                                         236
-… passing                                                      133
-… still refused                                                113
-… … needs a Resultful doc change (PM0527)                       18
-… … needs an engine change (PM0524)                             40
-… … needs an engine change: generic projections (PM0501)        55
+lines that never say a type                                                        246
+… rewritten with types                                                             245
+… passing                                                                          134
+… still refused                                                                    112
+… … needs a Resultful doc change: say the type (PM0527)                             10
+… … needs a Resultful doc change: values meeting the constraint (PM0524)             7
+… … needs a notation decision: name a type argument (PM0524)                        11
+… … needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)    22
+… … needs an engine change: async lambdas at overloaded task delegates (PM0524)      5
+… … needs an engine change: generic projections (PM0501)                            57
 
-## still refused, needs a Resultful doc change (PM0527) (18)
+## still refused, needs a Resultful doc change: say the type (PM0527) (10)
 180: Some(5), Some(2) -- Plus() --> Some(5.Plus(2))
     (not rewritten)
     PM0527 'Some(5), Some(2) -- Plus() --> Some(5.Plus(2))' never says what type Some(5.Plus(2)) is, so Option.Plus<TLeft, TRight, TResult>(Option<TLeft>, Option<TRight>) has nothing to take its type arguments from; give the input a value of th…
 270: [Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None
     [Some(5), NoneInt, Some(3)] -- WhenAll() --> NoneInt    one None makes it None
     PM0527 '[Some(5), NoneInt, Some(3)] -- WhenAll() --> NoneInt    one None makes it None' never says what type NoneInt is, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has nothing to take its type arguments from; give the input a value …
-541: Ok -- Flatten() --> Ok
-    (not rewritten)
-    PM0527 'Ok -- Flatten() --> Ok' never says what type Ok is, so Result.Flatten<TError>(VoidResult<VoidResult<TError>>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)
-542: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
-    (not rewritten)
-    PM0527 'Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)' never says what type Ok is, so Result.Flatten<TError>(VoidResult<VoidResult<TError>>) has nothing to take its type arguments from; give the input a value of the t…
-553: Ok -- Flatten() --> Ok
-    (not rewritten)
-    PM0527 'Ok -- Flatten() --> Ok' never says what type Ok is, so Result.Flatten<TError>(Task<VoidResult<VoidResult<TError>>>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)
-554: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
-    (not rewritten)
-    PM0527 'Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)' never says what type Ok is, so Result.Flatten<TError>(Task<VoidResult<VoidResult<TError>>>) has nothing to take its type arguments from; give the input a value of…
 849: Ok(1), Fail(["sold out"]), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
     Ok(1), Fail(["sold out"]), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
     PM0527 'Ok(1), Fail(["sold out"]), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what type FailInt(["sold out", "declined"]) is, so Result.Plus<T0, T1, T2>(Result<T0>, Result<…
@@ -46,29 +37,37 @@ lines that never say a type                                    246
 935: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
     Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
     PM0527 'Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what type FailInt(["sold out", "declined"]) is, so Result.P…
-985: [Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> Ok(1.Plus(2).Plus(3))
-    (not rewritten)
-    PM0527 '[Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> Ok(1.Plus(2).Plus(3))' never says what type Ok(1.Plus(2).Plus(3)) is, so Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take its type arguments from; give the …
-1014: [Ok(1), Ok(2), Ok(3)] -- Reduce() --> Ok(1.Plus(2).Plus(3))
-    (not rewritten)
-    PM0527 '[Ok(1), Ok(2), Ok(3)] -- Reduce() --> Ok(1.Plus(2).Plus(3))' never says what type Ok(1.Plus(2).Plus(3)) is, so Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take its type arguments from; give the input a va…
-1180: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
-    (not rewritten)
-    PM0527 'Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' never says what type Ok is, so Result.ThenAsync<TError>(VoidResult<TError>, params Func<Task<VoidResult<TError>>>[]) has nothing to take its type arguments f…
-1191: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
-    (not rewritten)
-    PM0527 'Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' never says what type Ok is, so Result.ThenAsync<TError>(Task<VoidResult<TError>>, params Func<Task<VoidResult<TError>>>[]) has nothing to take its type argum…
+1322: Fail("sold out") -- Unfold() --> Some(Fail("sold out"))
+    Fail("sold out") -- Unfold() --> Some(FailInt("sold out"))
+    PM0527 'Fail("sold out") -- Unfold() --> Some(FailInt("sold out"))' never says what type Some(FailInt("sold out")) is, so Result.Unfold<T, TError>(Result<Option<T>, TError>) has nothing to take its type arguments from; give the input a valu…
 1330: [] -- UnrollUntil() --> Ok([])
-    [] -- UnrollUntil() --> Ok(NoInts)
-    PM0527 '[] -- UnrollUntil() --> Ok(NoInts)' never says what type Ok(NoInts) is, so Result.UnrollUntil<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take its type arguments from; give the input a value of the type it means, such …
-1656: Ok -- CastError() --> Ok
-    (not rewritten)
-    PM0527 'Ok -- CastError() --> Ok' never says what type Ok is, so VoidResult<TError>.CastError<TCast>() has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)
+    [] -- UnrollUntil() --> OkIntOf(NoInts)
+    PM0527 '[] -- UnrollUntil() --> OkIntOf(NoInts)' never says what type OkIntOf(NoInts) is, so Result.UnrollUntil<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take its type arguments from; give the input a value of the type it me…
 
-## still refused, needs an engine change (PM0524) (40)
+## still refused, needs a Resultful doc change: values meeting the constraint (PM0524) (7)
 208: [] -- Reduce() --> throws ArgumentException
     NoOptions -- Reduce() --> throws ArgumentException
     PM0524 'NoOptions -- Reduce() --> throws ArgumentException' does not compile against Option.Reduce<T>(IEnumerable<Option<T>>): The type 'int' cannot be used as type parameter 'T' in the generic type or method 'Option.Reduce<T>(IEnumerable<O…
+674: seed: 0, [] -- Fold((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResultsOfString -- Fold((a, b) => a + b) --> OkIntOf(0)
+    PM0524 'seed: 0, NoResultsOfString -- Fold((a, b) => a + b) --> OkIntOf(0)' does not compile against Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, TResult>): The type 'string' cannot be used as ty…
+985: [Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> Ok(1.Plus(2).Plus(3))
+    [Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> OkIntOf(1.Plus(2).Plus(3))
+    PM0524 '[Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> OkIntOf(1.Plus(2).Plus(3))' does not compile against Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>): The type 'int' cannot be used as type parameter 'T' in the generic type o…
+986: [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure
+    [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure
+    PM0524 '[Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure' does not compile against Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>): The type 'int' cann…
+1014: [Ok(1), Ok(2), Ok(3)] -- Reduce() --> Ok(1.Plus(2).Plus(3))
+    [Ok(1), Ok(2), Ok(3)] -- Reduce() --> OkIntOf(1.Plus(2).Plus(3))
+    PM0524 '[Ok(1), Ok(2), Ok(3)] -- Reduce() --> OkIntOf(1.Plus(2).Plus(3))' does not compile against Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>): The type 'string' cannot be used as type parameter 'TError' in the generic type or …
+1020: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
+    NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException
+    PM0524 'NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException' does not compile against Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>): The type 'int' cannot be used as type parameter 'T' in the …
+1310: [] -- TryReduce((a, b) => a + b) --> None    where Reduce throws
+    NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws
+    PM0524 'NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws' does not compile against Result.TryReduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>): The type 'string' cannot be used as type parameter…
+
+## still refused, needs a notation decision: name a type argument (PM0524) (11)
 236: null -- ToOption() --> None
     null -- ToOption() --> NoneInt
     PM0524 'null -- ToOption() --> NoneInt' does not compile against Option.ToOption<T>(Task<T>): The type arguments for method 'Task.FromResult<TResult>(TResult)' cannot be inferred from the usage. Try specifying the type arguments explicitly.
@@ -81,6 +80,29 @@ lines that never say a type                                    246
 284: None -- Cast() --> None
     NoneInt -- Cast() --> NoneInt
     PM0524 'NoneInt -- Cast() --> NoneInt' does not compile against Option<T>.Cast<TCast>(): The type arguments for method 'Option<int>.Cast<TCast>()' cannot be inferred from the usage. Try specifying the type arguments explicitly.
+1364: Fail(["sold out"]) -- Cast() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- Cast() --> FailInt(["sold out"])
+    PM0524 'FailInt(["sold out"]) -- Cast() --> FailInt(["sold out"])' does not compile against Result<T>.Cast<TCast>(): The type arguments for method 'Result<int>.Cast<TCast>()' cannot be inferred from the usage. Try specifying the type argume…
+1457: Ok(1) -- CastError() --> Ok(1)
+    OkIntOf(1) -- CastError() --> OkIntOf(1)
+    PM0524 'OkIntOf(1) -- CastError() --> OkIntOf(1)' does not compile against Result<T, TError>.CastError<TCast>(): The type arguments for method 'Result<int, string>.CastError<TCast>()' cannot be inferred from the usage. Try specifying the ty…
+1461: Fail("sold out") -- Cast() --> Fail("sold out")
+    FailIntOf("sold out") -- Cast() --> FailIntOf("sold out")
+    PM0524 'FailIntOf("sold out") -- Cast() --> FailIntOf("sold out")' does not compile against Result<T, TError>.Cast<TCast>(): The type arguments for method 'Result<int, string>.Cast<TCast>()' cannot be inferred from the usage. Try specifying…
+1649: Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")
+    Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")
+    PM0524 'Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")' does not compile against VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TError>>>): The type arguments for method 'VoidResult.BindValueAsync<T>(F…
+1653: Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")
+    Ok -- BindValue(_ => FailIntOf("declined")) --> Fail("declined")
+    PM0524 'Ok -- BindValue(_ => FailIntOf("declined")) --> Fail("declined")' does not compile against VoidResult<TError>.BindValue<T>(Func<Unit, Result<T, TError>>): The type arguments for method 'VoidResult.BindValue<T>(Func<Unit, Result<T>>)…
+1656: Ok -- CastError() --> Ok
+    OkOf -- CastError() --> OkOf
+    PM0524 'OkOf -- CastError() --> OkOf' does not compile against VoidResult<TError>.CastError<TCast>(): The type arguments for method 'VoidResult<string>.CastError<TCast>()' cannot be inferred from the usage. Try specifying the type arguments…
+1668: Ok -- MapAsync(3) --> Ok(3)
+    Ok -- MapAsync(3) --> OkIntOf(3)
+    PM0524 'Ok -- MapAsync(3) --> OkIntOf(3)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try speci…
+
+## still refused, needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524) (22)
 381: Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")
     Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")
     PM0524 'Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")' does not compile against Result.BindValueAsync<T, TError>(Task<VoidResult<TError>>, Func<Unit, Task<Result<T, TError>>>): Argument 1: cannot convert from 'System…
@@ -105,30 +127,15 @@ lines that never say a type                                    246
 547: Fail(["sold out"]) -- Flatten() --> Fail(["sold out"])
     FailInt(["sold out"]) -- Flatten() --> FailInt(["sold out"])
     PM0524 'FailInt(["sold out"]) -- Flatten() --> FailInt(["sold out"])' does not compile against Result.Flatten<T>(Task<Result<Result<T>>>): Argument 1: cannot convert from 'System.Threading.Tasks.Task<Resultful.Result<int>>' to 'System.Threa…
-581: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
-    seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)
-    PM0524 'seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T, Task<TResult>>): Ca…
-591: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
-    seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)
-    PM0524 'seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Task<Result<TResult, TError>>, Func<TResult, T, Task<TResult>…
-601: seed: 0, [] -- FoldAsync((a, b) => a + b) --> Ok(0)
-    seed: 0, NoResultsOfString -- FoldAsync((a, b) => a + b) --> OkIntOf(0)
-    PM0524 'seed: 0, NoResultsOfString -- FoldAsync((a, b) => a + b) --> OkIntOf(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, Task<TResult>>): Cannot convert async l…
 664: seed: Ok(0), [] -- Fold((a, b) => a + b) --> Ok(0)
     seed: OkIntOf(0), NoResultsOfString -- Fold((a, b) => a + b) --> Ok(0)
     PM0524 'seed: OkIntOf(0), NoResultsOfString -- Fold((a, b) => a + b) --> Ok(0)' does not compile against Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T, TResult>): Operator '+' canno…
-674: seed: 0, [] -- Fold((a, b) => a + b) --> Ok(0)
-    seed: 0, NoResultsOfString -- Fold((a, b) => a + b) --> OkIntOf(0)
-    PM0524 'seed: 0, NoResultsOfString -- Fold((a, b) => a + b) --> OkIntOf(0)' does not compile against Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, TResult>): The type 'string' cannot be used as ty…
-955: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
-    NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
-    PM0524 'NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException' does not compile against Result.ReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to d…
-986: [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure
-    [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure
-    PM0524 '[Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure' does not compile against Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>): The type 'int' cann…
-1020: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
-    NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException
-    PM0524 'NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException' does not compile against Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>): The type 'int' cannot be used as type parameter 'T' in the …
+1180: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    PM0524 'OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync<TError>(VoidResult<TError>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly convert type 'Resultful.V…
+1191: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    PM0524 'OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync<TError>(Task<VoidResult<TError>>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly convert type 'Resul…
 1202: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
     Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
     PM0524 'Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)' does not compile against Result.ThenAsync<T, TError>(Result<T, TError>, params Func<T, Task<Result<T, TError>>>[]): Cannot implicitly convert type 'Resultful.Resul…
@@ -141,12 +148,6 @@ lines that never say a type                                    246
 1211: Ok(2) -- ThenAsync(x => Fail("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
     Ok(2) -- ThenAsync(x => FailIntOf("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
     PM0524 'Ok(2) -- ThenAsync(x => FailIntOf("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)' does not compile against Result.ThenAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<Result<T, TError>>>[]…
-1282: [] -- TryReduceAsync((a, b) => a + b) --> None
-    NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None
-    PM0524 'NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None' does not compile against Result.TryReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to delegate type '…
-1310: [] -- TryReduce((a, b) => a + b) --> None    where Reduce throws
-    NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws
-    PM0524 'NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws' does not compile against Result.TryReduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>): The type 'string' cannot be used as type parameter…
 1347: Fail(["sold out"]) -- UnwrapAsync() --> Fail(["sold out"])
     FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])
     PM0524 'FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])' does not compile against Result.UnwrapAsync<T>(Result<Task<T>>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful.Result<System.Threading.Tasks.T…
@@ -154,40 +155,39 @@ lines that never say a type                                    246
     OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)    (task awaited)
     PM0524 'OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)    (task awaited)' does not compile against Result.UnwrapAsync<T, TError>(Result<Task<T>, TError>): Argument 1: cannot convert from 'Resultful.Result<int, string>' to 'Resultful.Result<Syst…
 1350: Fail("sold out") -- UnwrapAsync() --> Fail("sold out")
-    FailIntOf("sold out") -- UnwrapAsync() --> FailIntOf("sold out")
-    PM0524 'FailIntOf("sold out") -- UnwrapAsync() --> FailIntOf("sold out")' does not compile against Result.UnwrapAsync<T, TError>(Result<Task<T>, TError>): Argument 1: cannot convert from 'Resultful.Result<int, string>' to 'Resultful.Result<…
+    FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")
+    PM0524 'FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")' does not compile against Result.UnwrapAsync<T, TError>(Result<Task<T>, TError>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful.Result<System.Thr…
 1352: Ok(1) -- UnwrapAsync() --> Ok(1)
     OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)
     PM0524 'OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)' does not compile against Result.UnwrapAsync<T, TError>(Result<T, Task<TError>>): Argument 1: cannot convert from 'Resultful.Result<int, string>' to 'Resultful.Result<System.Threading.Tasks…
 1353: Fail("sold out") -- UnwrapAsync() --> Fail("sold out")    (task awaited)
-    FailIntOf("sold out") -- UnwrapAsync() --> FailIntOf("sold out")    (task awaited)
-    PM0524 'FailIntOf("sold out") -- UnwrapAsync() --> FailIntOf("sold out")    (task awaited)' does not compile against Result.UnwrapAsync<T, TError>(Result<T, Task<TError>>): Argument 1: cannot convert from 'Resultful.Result<int, string>' to …
-1364: Fail(["sold out"]) -- Cast() --> Fail(["sold out"])
-    FailInt(["sold out"]) -- Cast() --> FailInt(["sold out"])
-    PM0524 'FailInt(["sold out"]) -- Cast() --> FailInt(["sold out"])' does not compile against Result<T>.Cast<TCast>(): The type arguments for method 'Result<int>.Cast<TCast>()' cannot be inferred from the usage. Try specifying the type argume…
-1457: Ok(1) -- CastError() --> Ok(1)
-    OkIntOf(1) -- CastError() --> OkIntOf(1)
-    PM0524 'OkIntOf(1) -- CastError() --> OkIntOf(1)' does not compile against Result<T, TError>.CastError<TCast>(): The type arguments for method 'Result<int, string>.CastError<TCast>()' cannot be inferred from the usage. Try specifying the ty…
-1461: Fail("sold out") -- Cast() --> Fail("sold out")
-    FailIntOf("sold out") -- Cast() --> FailIntOf("sold out")
-    PM0524 'FailIntOf("sold out") -- Cast() --> FailIntOf("sold out")' does not compile against Result<T, TError>.Cast<TCast>(): The type arguments for method 'Result<int, string>.Cast<TCast>()' cannot be inferred from the usage. Try specifying…
+    FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")    (task awaited)
+    PM0524 'FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")    (task awaited)' does not compile against Result.UnwrapAsync<T, TError>(Result<T, Task<TError>>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful…
 1477: Fail("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)
     PM0524 'FailIntOf("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)' does not compile against Result<T, TError>.DiscardValue(Func<T, VoidResult<TError>>): Cannot implicitly convert type 'Resultful.VoidResult…
 1481: Fail("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
     PM0524 'FailIntOf("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)' does not compile against Result<T, TError>.DiscardValueAsync(Func<T, Task<VoidResult<TError>>>): Cannot implicitly convert type 'Resu…
-1649: Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")
-    Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")
-    PM0524 'Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")' does not compile against VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TError>>>): The type arguments for method 'VoidResult.BindValueAsync<T>(F…
-1653: Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")
-    Ok -- BindValue(_ => FailIntOf("declined")) --> Fail("declined")
-    PM0524 'Ok -- BindValue(_ => FailIntOf("declined")) --> Fail("declined")' does not compile against VoidResult<TError>.BindValue<T>(Func<Unit, Result<T, TError>>): The type arguments for method 'VoidResult.BindValue<T>(Func<Unit, Result<T>>)…
-1668: Ok -- MapAsync(3) --> Ok(3)
-    Ok -- MapAsync(3) --> OkIntOf(3)
-    PM0524 'Ok -- MapAsync(3) --> OkIntOf(3)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try speci…
 
-## still refused, needs an engine change: generic projections (PM0501) (55)
+## still refused, needs an engine change: async lambdas at overloaded task delegates (PM0524) (5)
+581: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)
+    PM0524 'seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T, Task<TResult>>): Ca…
+591: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)
+    PM0524 'seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Task<Result<TResult, TError>>, Func<TResult, T, Task<TResult>…
+601: seed: 0, [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResultsOfString -- FoldAsync((a, b) => a + b) --> OkIntOf(0)
+    PM0524 'seed: 0, NoResultsOfString -- FoldAsync((a, b) => a + b) --> OkIntOf(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, Task<TResult>>): Cannot convert async l…
+955: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    PM0524 'NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException' does not compile against Result.ReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to d…
+1282: [] -- TryReduceAsync((a, b) => a + b) --> None
+    NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None
+    PM0524 'NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None' does not compile against Result.TryReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to delegate type '…
+
+## still refused, needs an engine change: generic projections (PM0501) (57)
 56: Ok(2) -- SelectMany(x => Fail(["declined"])) --> Fail(["declined"])
     Ok(2) -- SelectMany(x => FailInt(["declined"])) --> Fail(["declined"])
     PM0501 Ok(2) -- SelectMany(x => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
@@ -242,6 +242,12 @@ lines that never say a type                                    246
 494: Fail("sold out") -- DiscardValue() --> Fail("sold out")
     FailIntOf("sold out") -- DiscardValue() --> Fail("sold out")
     PM0501 FailIntOf("sold out") -- DiscardValue() --> Fail("sold out") does not hold: it gave Resultful.VoidResult`1[System.String]
+542: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
+    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
+    PM0501 Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result) does not hold: it gave Resultful.VoidResult`1[System.String]
+554: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
+    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
+    PM0501 Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result) does not hold: it gave Resultful.VoidResult`1[System.String]
 568: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
     seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
     PM0501 seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
@@ -511,6 +517,10 @@ lines that never say a type                                    246
     FailInt(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
 491: Fail(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
     FailInt(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+541: Ok -- Flatten() --> Ok
+    OkOf -- Flatten() --> OkOf
+553: Ok -- Flatten() --> Ok
+    OkOf -- Flatten() --> OkOf
 559: Fail("sold out") -- Flatten() --> Fail("sold out")
     FailIntOf("sold out") -- Flatten() --> FailIntOf("sold out")
 563: Fail("sold out") -- Flatten() --> Fail("sold out")
@@ -599,8 +609,6 @@ lines that never say a type                                    246
     Ok(NoneInt) -- Unfold() --> None
 1321: Ok(None) -- Unfold() --> None
     Ok(NoneInt) -- Unfold() --> None
-1322: Fail("sold out") -- Unfold() --> Some(Fail("sold out"))
-    Fail("sold out") -- Unfold() --> Some(FailIntOf("sold out"))
 1329: [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- UnrollUntil() --> Fail("sold out")    stops at the first failure
     [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- UnrollUntil() --> Fail("sold out")    stops at the first failure
 1367: Fail(["sold out"]) -- DiscardError() --> None
