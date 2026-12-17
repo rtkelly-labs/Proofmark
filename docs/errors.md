@@ -134,7 +134,10 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 A bare input, a tag such as `None` or an empty list `[]`, has no type of its own. When a claim doesn't compile as
 written, each bare input is cast to the closed type of its place in the documented member (`None` becomes
 `(Option<int>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`); when that type has a type argument nothing in the claim
-fixes, the claim is PM0527. A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
+fixes, the claim is PM0527. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
+does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
+A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
 equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
 
 ## Scenarios (PM06xx)

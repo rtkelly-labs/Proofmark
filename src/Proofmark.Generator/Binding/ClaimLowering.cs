@@ -32,6 +32,7 @@ internal sealed class ClaimLowering
     private readonly DocTarget target;
     private readonly IReadOnlyDictionary<string, ClaimText> definitions;
     private readonly List<(Expr Root, int Offset)> _roots = [];
+    private readonly ClaimTypes _types = new();
 
     /// <summary>Lowers claims against <paramref name="target"/>, with the block's <paramref name="definitions"/>.</summary>
     public ClaimLowering(ClaimScope scope, DocTarget target, IReadOnlyDictionary<string, ClaimText> definitions)
@@ -41,7 +42,7 @@ internal sealed class ClaimLowering
         this.definitions = definitions;
         foreach (var definition in definitions.Values)
         {
-            _roots.Add((definition.Expression!, definition.Span.Start));
+            Root((definition.Expression!, definition.Span.Start));
         }
     }
 
@@ -53,6 +54,13 @@ internal sealed class ClaimLowering
 
     /// <summary>Whether a bare input (<c>None</c>, <c>[]</c>) is given the closed type of its place in the documented member.</summary>
     public bool CastsBare { get; init; }
+
+    /// <summary>A piece of the claim (an input, the operation, the outcome, a definition) and its offset, typed by CEL's rules.</summary>
+    private void Root((Expr Root, int Offset) piece)
+    {
+        _roots.Add(piece);
+        _types.Infer(piece.Root);
+    }
 
     /// <summary>The scenario names the claim's composition defines as locals: <c>_orders</c>.</summary>
     public void Scenario(IEnumerable<string> names) => _scenario.UnionWith(names);
@@ -70,7 +78,7 @@ internal sealed class ClaimLowering
     /// </summary>
     public string? Untyped(Expr expression, int offset)
     {
-        _roots.Add((expression, offset));
+        Root((expression, offset));
         return Untyped(expression);
     }
 
@@ -82,10 +90,10 @@ internal sealed class ClaimLowering
     {
         foreach (var input in inputs)
         {
-            _roots.Add((input.Value.Expression!, input.Value.Span.Start));
+            Root((input.Value.Expression!, input.Value.Span.Start));
         }
 
-        _roots.Add((operationText.Expression!, operationText.Span.Start));
+        Root((operationText.Expression!, operationText.Span.Start));
         var operation = operationText.Expression!;
         if (inputs.Count == 0)
         {
@@ -181,6 +189,12 @@ internal sealed class ClaimLowering
     /// <summary>The expression as C#, or null with <see cref="Failure"/> set.</summary>
     private string? Lower(Expr expression)
     {
+        if (_types.Refusal(expression) is { } refusal)
+        {
+            // CEL refuses the piece, as the Checker says, at the operator it names.
+            return Fail(refusal.Code, refusal.Message, expression, refusal.Span.Start);
+        }
+
         var bare = _bare.FirstOrDefault(entry => ReferenceEquals(entry.Input, expression));
         if (bare.Place is { } place)
         {
@@ -198,6 +212,7 @@ internal sealed class ClaimLowering
 
         return expression switch
         {
+            ConstantExpr constant when _types.IsWide(constant) => Wide(constant),
             ConstantExpr constant => Constant(constant.Value),
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
@@ -210,11 +225,14 @@ internal sealed class ClaimLowering
         };
     }
 
-    private string? Fail(string id, string message, Expr node)
+    private string? Fail(string id, string message, Expr node) => Fail(id, message, node, node.Span.Start);
+
+    /// <summary>Fails at <paramref name="start"/>, an offset in the piece of the claim that holds <paramref name="node"/>.</summary>
+    private string? Fail(string id, string message, Expr node, int start)
     {
         // A node's span counts from the start of its own piece of the claim (an input, the operation, the outcome or a
         // definition), so the piece that holds it gives the offset.
-        Failure ??= (id, message, _roots.First(root => Holds(root.Root, node)).Offset + node.Span.Start);
+        Failure ??= (id, message, _roots.First(root => Holds(root.Root, node)).Offset + start);
         return null;
     }
 
@@ -267,6 +285,7 @@ internal sealed class ClaimLowering
 
             return call.Function switch
             {
+                "size" when call.Names.Count == 0 && _types.IsWide(call) => $"((long){Testing}Cel.Size({receiver}))",
                 "contains" or "startsWith" or "endsWith" or "size" when call.Names.Count == 0
                     => $"{Testing}Cel.{char.ToUpperInvariant(call.Function[0])}{call.Function.Substring(1)}({receiver}{(arguments.Length > 0 ? ", " + arguments : "")})",
                 _ => $"{Receiver(receiver)}.{Escape(call.Function)}({arguments})",
@@ -275,8 +294,16 @@ internal sealed class ClaimLowering
 
         return call.Function switch
         {
-            Operators.Add when call.Arguments.Any(IsList) => Helper("Cel.Concat", call),
-            Operators.Add when call.Arguments.Any(IsString) => Helper("Cel.Concat", call),
+            Operators.Add when call.Arguments.Any(IsList) || Is(call, TypeKind.List) => Helper("Cel.Concat", call),
+            Operators.Add when call.Arguments.Any(IsString) || Is(call, TypeKind.String) => Helper("Cel.Concat", call),
+            // CEL arithmetic through the checked Cel helpers, its int literals 64-bit (see ClaimTypes.IsWide): overflow
+            // and division by zero throw at run time, where C# would refuse a constant one or wrap.
+            Operators.Add when Numeric(call) => Helper("Cel.Add", call),
+            Operators.Subtract when Numeric(call) => Helper("Cel.Subtract", call),
+            Operators.Multiply when Numeric(call) => Helper("Cel.Multiply", call),
+            Operators.Divide when Numeric(call) => Helper("Cel.Divide", call),
+            Operators.Remainder when Numeric(call) => Helper("Cel.Remainder", call),
+            Operators.Negate when Numeric(call) => Helper("Cel.Negate", call),
             Operators.Add => Binary(call, "+"),
             Operators.Subtract => Binary(call, "-"),
             Operators.Multiply => Binary(call, "*"),
@@ -295,7 +322,7 @@ internal sealed class ClaimLowering
             Operators.In => Helper("Cel.In", call),
             Operators.Conditional => Conditional(call),
             Operators.Index => Lower(call.Arguments[0]) is { } indexed && Lower(call.Arguments[1]) is { } index ? $"{Receiver(indexed)}[{index}]" : null,
-            "size" when call.Arguments.Count == 1 && call.Names.Count == 0 => Helper("Cel.Size", call),
+            "size" when call.Arguments.Count == 1 && call.Names.Count == 0 => Helper("Cel.Size", call) is not { } size ? null : _types.IsWide(call) ? $"((long){size})" : size,
             _ => Function(call),
         };
     }
@@ -367,9 +394,18 @@ internal sealed class ClaimLowering
     /// through <c>Cel.Compare</c>.
     /// </summary>
     private string? Relation(CallExpr call, string op) =>
-        call.Arguments.Any(IsString)
+        call.Arguments.Any(argument => IsString(argument) || _types.Of(argument) is { Kind: TypeKind.String })
             ? Helper("Cel.Compare", call) is { } compared ? $"({compared} {op} 0)" : null
             : Binary(call, op);
+
+    /// <summary>Whether CEL's rules type the node as <paramref name="kind"/>.</summary>
+    private bool Is(Expr node, TypeKind kind) => _types.Of(node)?.Kind == kind;
+
+    /// <summary>Whether CEL's rules type the operator as int, uint or double arithmetic, which CEL checks and C# folds.</summary>
+    private bool Numeric(CallExpr call) => _types.Of(call)?.Kind is TypeKind.Int or TypeKind.Uint or TypeKind.Double;
+
+    /// <summary>An int literal as a 64-bit C# literal: <c>(2147483647L)</c>.</summary>
+    private static string Wide(ConstantExpr constant) => $"({((IntValue)constant.Value).Number.ToString(CultureInfo.InvariantCulture)}L)";
 
     /// <summary>Whether the operand is a string literal, which makes <c>+</c> CEL's string concatenation and <c>&lt;</c> its string order.</summary>
     private static bool IsString(Expr operand) => operand is ConstantExpr { Value: StringValue };

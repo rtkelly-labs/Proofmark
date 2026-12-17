@@ -156,6 +156,100 @@ public static class Cel
         return map.ContainsKey(key);
     }
 
+    /// <summary>CEL's <c>+</c> on ints: the sum, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The sum.</returns>
+    public static long Add(long left, long right) => checked(left + right);
+
+    /// <summary>CEL's <c>+</c> on uints: the sum, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The sum.</returns>
+    public static ulong Add(ulong left, ulong right) => checked(left + right);
+
+    /// <summary>CEL's <c>+</c> on doubles: the sum, IEEE 754, which never throws.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The sum.</returns>
+    public static double Add(double left, double right) => left + right;
+
+    /// <summary>CEL's <c>-</c> on ints: the difference, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The difference.</returns>
+    public static long Subtract(long left, long right) => checked(left - right);
+
+    /// <summary>CEL's <c>-</c> on uints: the difference, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The difference.</returns>
+    public static ulong Subtract(ulong left, ulong right) => checked(left - right);
+
+    /// <summary>CEL's <c>-</c> on doubles: the difference, IEEE 754, which never throws.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The difference.</returns>
+    public static double Subtract(double left, double right) => left - right;
+
+    /// <summary>CEL's <c>*</c> on ints: the product, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The product.</returns>
+    public static long Multiply(long left, long right) => checked(left * right);
+
+    /// <summary>CEL's <c>*</c> on uints: the product, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The product.</returns>
+    public static ulong Multiply(ulong left, ulong right) => checked(left * right);
+
+    /// <summary>CEL's <c>*</c> on doubles: the product, IEEE 754, which never throws.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The product.</returns>
+    public static double Multiply(double left, double right) => left * right;
+
+    /// <summary>CEL's <c>/</c> on ints: the quotient, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The quotient.</returns>
+    public static long Divide(long left, long right) => checked(left / right);
+
+    /// <summary>CEL's <c>/</c> on uints: the quotient, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The quotient.</returns>
+    public static ulong Divide(ulong left, ulong right) => checked(left / right);
+
+    /// <summary>CEL's <c>/</c> on doubles: the quotient, IEEE 754, which never throws.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The quotient.</returns>
+    public static double Divide(double left, double right) => left / right;
+
+    /// <summary>CEL's <c>%</c> on ints: the remainder, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The remainder.</returns>
+    public static long Remainder(long left, long right) => checked(left % right);
+
+    /// <summary>CEL's <c>%</c> on uints: the remainder, an error (thrown) where it overflows or divides by zero.</summary>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <returns>The remainder.</returns>
+    public static ulong Remainder(ulong left, ulong right) => checked(left % right);
+
+    /// <summary>CEL's unary <c>-</c> on an int: an error (thrown) for the smallest int, which has no negation.</summary>
+    /// <param name="operand">The operand.</param>
+    /// <returns>The negation.</returns>
+    public static long Negate(long operand) => checked(-operand);
+
+    /// <summary>CEL's unary <c>-</c> on a double.</summary>
+    /// <param name="operand">The operand.</param>
+    /// <returns>The negation.</returns>
+    public static double Negate(double operand) => -operand;
+
     /// <summary>How <paramref name="left"/> orders against <paramref name="right"/>, ordinally, as CEL orders strings.</summary>
     /// <param name="left">The left string.</param>
     /// <param name="right">The right string.</param>

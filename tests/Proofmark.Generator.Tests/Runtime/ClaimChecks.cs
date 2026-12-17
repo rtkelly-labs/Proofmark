@@ -194,6 +194,20 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public void Cel_arithmetic_is_checked_as_CELs_is()
+    {
+        Assert.Equal((5L, 1L, 6L, 3L, 1L, -2L), (Cel.Add(2L, 3L), Cel.Subtract(3L, 2L), Cel.Multiply(2L, 3L), Cel.Divide(7L, 2L), Cel.Remainder(7L, 2L), Cel.Negate(2L)));
+        Assert.Equal((5UL, 1UL, 6UL, 3UL, 1UL), (Cel.Add(2UL, 3UL), Cel.Subtract(3UL, 2UL), Cel.Multiply(2UL, 3UL), Cel.Divide(7UL, 2UL), Cel.Remainder(7UL, 2UL)));
+        Assert.Equal((2.5, 0.5, 3.0, 0.75, -1.5), (Cel.Add(1.0, 1.5), Cel.Subtract(1.0, 0.5), Cel.Multiply(2.0, 1.5), Cel.Divide(1.5, 2.0), Cel.Negate(1.5)));
+        _ = Assert.Throws<OverflowException>(() => Cel.Add(long.MaxValue, 1L));
+        _ = Assert.Throws<OverflowException>(() => Cel.Negate(long.MinValue));
+        _ = Assert.Throws<OverflowException>(() => Cel.Subtract(0UL, 1UL));
+        _ = Assert.Throws<DivideByZeroException>(() => Cel.Divide(1L, 0L));
+        _ = Assert.Throws<DivideByZeroException>(() => Cel.Remainder(1UL, 0UL));
+        Assert.Equal(double.PositiveInfinity, Cel.Divide(1.0, 0.0));
+    }
+
+    [Fact]
     public void Cel_orders_strings_ordinally_and_joins_strings_and_lists()
     {
         Assert.True(Cel.Compare("Z", "a") < 0);
