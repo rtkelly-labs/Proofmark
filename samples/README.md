@@ -27,3 +27,6 @@ PROOFMARK_UPDATE_SAMPLES=1 dotnet test --project tests/Proofmark.Generator.Tests
 Resultful, typed: Resultful's 246 claim lines that never say a type (PM0527) are rewritten with typed inputs and
 tags in Proofmark's own copy and run again (`ParityTyped`; the result per line is
 [resultful.typed.txt](../tests/Proofmark.Generator.Tests/Parity/resultful.typed.txt)). Resultful is unchanged.
+Typed tags such as `NoneInt` and `FailInt([..])` stand in for claim typing hints (`None as Option<int>`,
+`Map<_, _, string>`; Decision Log, 2026-12-17) until those land. The 11 lines under "name a type argument" there
+(`Cast()`, `CastError()`, `BindValue`, `MapAsync`, `ToOption`, `UnwrapAsync`) wait for method hints.
