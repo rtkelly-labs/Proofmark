@@ -188,12 +188,16 @@ public sealed class ParityCorpus
         MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
     ];
 
-    /// <summary>Each member of resultful.claims, its lines at their own lines of the file, read as a forwarded .claims file is.</summary>
+    /// <summary>
+    /// Each member of resultful.claims, its lines at their own lines of the file, read as a forwarded .claims file is.
+    /// The corpus transcribes Resultful's doc comments, where a note such as (plusFunc runs only when both have a value)
+    /// is legal prose; a .claims file reports each as PM0530, and the corpus, which counts only claims, leaves them out.
+    /// </summary>
     private static List<DocMember> Members()
     {
         var path = Path.Combine(Folder, "resultful.claims");
         var read = ClaimsFile.Read(path, Microsoft.CodeAnalysis.Text.SourceText.From(File.ReadAllText(path)), Token);
-        Assert.Empty(read.Problems);
+        Assert.All(read.Problems, static problem => Assert.Equal(ClaimsFileProblemKind.NotAClaim, problem.Kind));
         return [.. read.Members];
     }
 

@@ -49,9 +49,10 @@ P:Lib.Box.Value
   every assembly the project references.
 - The **indented lines** under it (spaces or a tab) are that member's claims: one block, so a definition such as
   `(two = 2)` is in scope for the block's claims. The notation is the doc claims' own.
-- A **blank line**, or a line starting `#` at the margin, is skipped.
+- A **blank line**, or a `#` comment line, is skipped.
 - A property claim needs a typed receiver, as a doc claim does: a literal is no `Box`, so `B(3)` gives one.
-- An indented line with no claim arrow is prose, as in a doc comment, and checks nothing.
+- A claims file has **no prose**: an indented line that is neither a claim nor a definition (a mistyped arrow such as
+  `->`, a note) is PM0530, so no claim silently checks nothing. Put notes in `#` comments.
 
 Every position is the file's own: a test's `#line`, a failure's stack trace (`lib.claims:line 3`) and a build
 diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line.
@@ -62,6 +63,7 @@ diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line
 |---|---|---|
 | PM0523 | a header no referenced assembly has: `M:Lib.Calc.Ad(System.Int32,System.Int32)` | `M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID` |
 | PM0529 | a type, field or event header (`T:Lib.Calc`), a margin line that is no documentation ID, or a claim under no header | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
+| PM0530 | an indented line under a header that is neither a claim nor a definition: `adds two numbers` | `'adds two numbers' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment` |
 
 Every other code (PM0501, PM052x, a claim's parse and type codes) is the doc claims' own; see
 [errors.md](errors.md). Claims under a header that names no member are not read.
