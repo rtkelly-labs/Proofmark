@@ -36,6 +36,15 @@ public sealed class WalkingSkeleton
     }
 
     [Fact]
+    public async Task A_member_in_the_global_namespace_is_bound()
+    {
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 5").Replace("namespace Lib;", "// The global namespace.", StringComparison.Ordinal)).Generate();
+
+        Assert.Empty(generated.Diagnostics);
+        Assert.Null((await generated.RunTests())["Calc_Add_Claims.Line_7"]);
+    }
+
+    [Fact]
     public async Task An_altered_claim_fails_with_PM0501_at_its_doc_line()
     {
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 6")).Generate();
