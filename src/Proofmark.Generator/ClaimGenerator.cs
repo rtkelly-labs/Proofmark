@@ -29,11 +29,13 @@ public sealed class ClaimGenerator : IIncrementalGenerator
         // generated tests are compiled once against it so a claim that doesn't compile is a PM0524, never a CSxxxx.
         // Binding runs in every compilation (an edit anywhere can change what a claim binds to), and gives an
         // equatable result, so the output, which adds the tests, runs only when the tests or diagnostics change.
+        // A .claims file's members bind with the project's own, by doc ID, which resolves in referenced assemblies too.
         var bound = DocMembers(context).Collect()
+            .Combine(ClaimsFiles(context).Collect())
             .Combine(LibraryMembers(context).Collect())
             .Combine(Wirings(context).Collect())
             .Combine(context.CompilationProvider)
-            .Select(static (input, cancellationToken) => ClaimBinder.Bind(input.Right, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right, cancellationToken))
+            .Select(static (input, cancellationToken) => Bind(input.Right, input.Left.Left.Left.Left, input.Left.Left.Left.Right, input.Left.Left.Right, input.Left.Right, cancellationToken))
             .WithTrackingName(TrackingNames.Bind);
         // An implementation output: the IDE never runs binding on a keystroke (it measured about 300 ms on Resultful's
         // corpus), so the tests and their PM052x appear when the project builds.
@@ -52,9 +54,43 @@ public sealed class ClaimGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// The members with claims in each library source file that <c>&lt;ProofmarkDocProject&gt;</c> forwarded as an
-    /// AdditionalFile; a file is read again only when its text changes.
+    /// Binds the own members and each <c>.claims</c> file's together, in one call, so the tests are compiled and named
+    /// once; a file's PM0529 come first, at its lines.
     /// </summary>
+    private static BindResult Bind(
+        Compilation compilation,
+        System.Collections.Immutable.ImmutableArray<DocMember> own,
+        System.Collections.Immutable.ImmutableArray<ClaimsFileRead> files,
+        System.Collections.Immutable.ImmutableArray<LibraryMember> library,
+        System.Collections.Immutable.ImmutableArray<WiringModel> wirings,
+        CancellationToken cancellationToken)
+    {
+        var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, cancellationToken);
+        return files.All(static file => file.Problems.Count == 0)
+            ? result
+            : result with
+            {
+                Diagnostics = EquatableArray.From([
+                    .. files.SelectMany(static file => file.Problems).Select(static problem => new ClaimDiagnostic(ClaimDiagnostics.NoHeader, problem.Message, problem.Spot)),
+                    .. result.Diagnostics,
+                ]),
+            };
+    }
+
+    /// <summary>
+    /// Each <c>.claims</c> file that <c>&lt;ProofmarkClaimsFile&gt;</c> forwarded as an AdditionalFile, read into its
+    /// members; a file is read again only when its text changes, and an edit to one file reads no other.
+    /// </summary>
+    internal static IncrementalValuesProvider<ClaimsFileRead> ClaimsFiles(IncrementalGeneratorInitializationContext context) =>
+        context.AdditionalTextsProvider
+            .Combine(context.AnalyzerConfigOptionsProvider)
+            .Where(static pair => pair.Right.GetOptions(pair.Left).TryGetValue(ClaimsFile.Metadata, out var value)
+                && string.Equals(value, "true", System.StringComparison.OrdinalIgnoreCase))
+            .Select(static (pair, cancellationToken) => pair.Left.GetText(cancellationToken) is { } text
+                ? ClaimsFile.Read(pair.Left.Path, text, cancellationToken)
+                : ClaimsFileRead.Empty)
+            .WithTrackingName(TrackingNames.ClaimsFiles);
+
     /// <summary>Each <c>[ProofmarkWiring]</c> class, read into an equatable model that holds no symbol.</summary>
     internal static IncrementalValuesProvider<WiringModel> Wirings(IncrementalGeneratorInitializationContext context) =>
         context.SyntaxProvider
@@ -64,6 +100,10 @@ public sealed class ClaimGenerator : IIncrementalGenerator
                 static (attributed, cancellationToken) => WiringAnalysis.Analyze((INamedTypeSymbol)attributed.TargetSymbol, cancellationToken))
             .WithTrackingName(TrackingNames.Wirings);
 
+    /// <summary>
+    /// The members with claims in each library source file that <c>&lt;ProofmarkDocProject&gt;</c> forwarded as an
+    /// AdditionalFile; a file is read again only when its text changes.
+    /// </summary>
     internal static IncrementalValuesProvider<LibraryMember> LibraryMembers(IncrementalGeneratorInitializationContext context) =>
         context.AdditionalTextsProvider
             .Combine(context.AnalyzerConfigOptionsProvider)
@@ -107,6 +147,9 @@ internal static class TrackingNames
 
     /// <summary>The members with claims in each forwarded library source file.</summary>
     public const string LibraryMembers = nameof(LibraryMembers);
+
+    /// <summary>Each forwarded <c>.claims</c> file, read into its members and its PM0529.</summary>
+    public const string ClaimsFiles = nameof(ClaimsFiles);
 
     public const string Wirings = nameof(Wirings);
 
