@@ -10,6 +10,7 @@ using Proofmark.Evaluation;
 using Proofmark.Expressions;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
+using Proofmark.Scenarios;
 using Proofmark.Values;
 using Xunit;
 
@@ -128,8 +129,8 @@ public sealed class Differential
         Assert.True(parsed.Expression is not null, expression);
         var scope = ClaimScope.Of(CSharpCompilation.Create("Empty"));
         var target = new DocTarget("Pure", "Echo", DocMemberKind.Method, IsStatic: true, IsExtension: false, [], "", "", "Pure.Echo()");
-        var lowering = new ClaimLowering(scope, target, new Dictionary<string, Expr>());
-        var csharp = lowering.Untyped(parsed.Expression!);
+        var lowering = new ClaimLowering(scope, target, new Dictionary<string, ClaimText>());
+        var csharp = lowering.Untyped(parsed.Expression!, 0);
         Assert.True(csharp is not null, $"{expression}: {lowering.Failure}");
         return csharp!;
     }
