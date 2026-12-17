@@ -72,6 +72,11 @@ internal static class ClaimDiagnostics
     /// <summary>The descriptor for <paramref name="id"/>: one of the codes above, or a claim parser's own code.</summary>
     public static DiagnosticDescriptor Descriptor(string id)
     {
+        if (id.StartsWith("PM08", StringComparison.Ordinal))
+        {
+            return Wiring.WiringDiagnostics.Descriptor(id);
+        }
+
         lock (Descriptors)
         {
             if (!Descriptors.TryGetValue(id, out var descriptor))
