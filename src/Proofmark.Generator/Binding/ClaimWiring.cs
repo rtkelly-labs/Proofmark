@@ -16,7 +16,7 @@ namespace Proofmark.Generator.Binding;
 /// </summary>
 /// <remarks>
 /// <code>
-/// _orders.Place("tea", "card") ──▶ "out of stock"    given _inventory.Stock("tea") == 0    (_payments.Charge not called)
+/// _orders.Place("tea", "card") --> "out of stock"    given _inventory.Stock("tea") == 0    (_payments.Charge not called)
 ///   ──▶ var _inventory = new Fake0_inventory(); var _payments = new Fake0_payments();
 ///       var _orders = wiring.Orders(_payments, _inventory);
 ///       await ClaimCheck.Of(() => _orders.Place("tea", "card")).Gives(…, () => "out of stock");

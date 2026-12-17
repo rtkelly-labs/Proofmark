@@ -14,7 +14,7 @@ namespace Proofmark.Generator.Binding;
 /// meaning where C#'s differs (<c>==</c> compares values, as Proofmark.Testing's <c>ClaimEquality</c> says), and
 /// .NET calls are left to C#, which infers generics, picks overloads and finds extension methods.
 /// <code>
-/// Some(2) ── Map(x => x + 1)   with Some registered, Map on Option ──▶ global::Lib.ResultTags.Some(2).Map(x => (x + 1))
+/// Some(2) -- Map(x => x + 1)   with Some registered, Map on Option ──▶ global::Lib.ResultTags.Some(2).Map(x => (x + 1))
 /// [1, 2] == [1, 2]                                                 ──▶ global::Proofmark.Testing.ClaimEquality.Equal(…)
 /// </code>
 /// </summary>
@@ -133,7 +133,7 @@ internal sealed class ClaimLowering
             return null;
         }
 
-        // A name without parentheses is a property: `Some(1) ── IsSome ──▶ true`.
+        // A name without parentheses is a property: `Some(1) -- IsSome --> true`.
         return operation is IdentifierExpr
             ? $"{Receiver(receiver)}.{Escape(name)}"
             : $"{Receiver(receiver)}.{Escape(name)}({rest})";
