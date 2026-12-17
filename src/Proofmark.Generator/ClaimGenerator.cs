@@ -2,6 +2,7 @@ using Microsoft.CodeAnalysis;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Model;
+using Proofmark.Generator.Wiring;
 
 namespace Proofmark.Generator;
 
@@ -30,8 +31,9 @@ public sealed class ClaimGenerator : IIncrementalGenerator
         // equatable result, so the output, which adds the tests, runs only when the tests or diagnostics change.
         var bound = DocMembers(context).Collect()
             .Combine(LibraryMembers(context).Collect())
+            .Combine(Wirings(context).Collect())
             .Combine(context.CompilationProvider)
-            .Select(static (input, cancellationToken) => ClaimBinder.Bind(input.Right, input.Left.Left, input.Left.Right, cancellationToken));
+            .Select(static (input, cancellationToken) => ClaimBinder.Bind(input.Right, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right, cancellationToken));
         context.RegisterSourceOutput(bound, static (output, result) =>
         {
             foreach (var diagnostic in result.Diagnostics)
@@ -50,6 +52,15 @@ public sealed class ClaimGenerator : IIncrementalGenerator
     /// The members with claims in each library source file that <c>&lt;ProofmarkDocProject&gt;</c> forwarded as an
     /// AdditionalFile; a file is read again only when its text changes.
     /// </summary>
+    /// <summary>Each <c>[ProofmarkWiring]</c> class, read into an equatable model that holds no symbol.</summary>
+    internal static IncrementalValuesProvider<WiringModel> Wirings(IncrementalGeneratorInitializationContext context) =>
+        context.SyntaxProvider
+            .ForAttributeWithMetadataName(
+                WiringAnalysis.AttributeName,
+                static (node, _) => node is Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax,
+                static (attributed, cancellationToken) => WiringAnalysis.Analyze((INamedTypeSymbol)attributed.TargetSymbol, cancellationToken))
+            .WithTrackingName(TrackingNames.Wirings);
+
     internal static IncrementalValuesProvider<LibraryMember> LibraryMembers(IncrementalGeneratorInitializationContext context) =>
         context.AdditionalTextsProvider
             .Combine(context.AnalyzerConfigOptionsProvider)
@@ -93,4 +104,6 @@ internal static class TrackingNames
 
     /// <summary>The members with claims in each forwarded library source file.</summary>
     public const string LibraryMembers = nameof(LibraryMembers);
+
+    public const string Wirings = nameof(Wirings);
 }

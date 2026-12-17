@@ -25,6 +25,7 @@ internal sealed class ClaimLowering
     private const int MaxDepth = 32;
 
     private readonly List<string> _parameters = [];
+    private readonly HashSet<string> _scenario = new(StringComparer.Ordinal);
     private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
     private readonly ClaimScope scope;
     private readonly DocTarget target;
@@ -48,6 +49,9 @@ internal sealed class ClaimLowering
     /// (an expression's spans count from its own piece of the claim, so its piece's offset is added).
     /// </summary>
     public (string Id, string Message, int Offset)? Failure { get; private set; }
+
+    /// <summary>The scenario names the claim's composition defines as locals: <c>_orders</c>.</summary>
+    public void Scenario(IEnumerable<string> names) => _scenario.UnionWith(names);
 
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
@@ -170,7 +174,7 @@ internal sealed class ClaimLowering
     private string? Identifier(IdentifierExpr identifier)
     {
         var name = identifier.Name;
-        if (_parameters.Contains(name))
+        if (_parameters.Contains(name) || _scenario.Contains(name))
         {
             return Escape(name);
         }
