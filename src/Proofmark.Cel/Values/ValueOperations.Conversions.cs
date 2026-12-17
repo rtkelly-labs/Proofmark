@@ -87,6 +87,30 @@ public static partial class ValueOperations
         _ => Errors.Needs("bool()", "a bool or a string", operand),
     };
 
+    /// <summary><c>type()</c>: the type of a value, its type parameters erased.</summary>
+    /// <param name="operand">The value.</param>
+    /// <returns><c>type(1) ──▶ int</c>, <c>type([1]) ──▶ list</c>, <c>type(null) ──▶ null_type</c>, <c>type(int) ──▶ type</c>.</returns>
+    public static Value TypeOf(Value operand) => operand switch
+    {
+        ErrorValue => operand,
+        _ => Value.Type(TypeName(operand.Kind)),
+    };
+
+    /// <summary>The name of the type of a value of a kind; never asked for an error's.</summary>
+    internal static string TypeName(ValueKind kind) => kind switch
+    {
+        ValueKind.Null => "null_type",
+        ValueKind.Bool => "bool",
+        ValueKind.Int => "int",
+        ValueKind.Uint => "uint",
+        ValueKind.Double => "double",
+        ValueKind.String => "string",
+        ValueKind.Bytes => "bytes",
+        ValueKind.List => "list",
+        ValueKind.Map => "map",
+        _ => "type",
+    };
+
     private static string? Utf8(IReadOnlyList<byte> bytes)
     {
         try

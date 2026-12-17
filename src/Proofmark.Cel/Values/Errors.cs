@@ -99,6 +99,7 @@ internal static class Wording
         ValueKind.Bytes => "bytes",
         ValueKind.List => "a list",
         ValueKind.Map => "a map",
+        ValueKind.Type => "a type",
         _ => "an error",
     };
 

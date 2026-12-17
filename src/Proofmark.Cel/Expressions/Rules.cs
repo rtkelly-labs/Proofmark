@@ -33,6 +33,7 @@ public static class TypeRules
         ValueKind.Null => ExprType.Null,
         ValueKind.List => ExprType.ListOf(ExprType.Dyn),
         ValueKind.Map => ExprType.MapOf(ExprType.Dyn, ExprType.Dyn),
+        ValueKind.Type => ExprType.TypeOf(Denotations.Of(((TypeValue)value).Name) ?? ExprType.Dyn),
         _ => ExprType.Error,
     };
 
