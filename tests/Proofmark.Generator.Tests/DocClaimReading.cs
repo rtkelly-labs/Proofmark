@@ -215,6 +215,9 @@ public sealed class DocClaimReading
     [InlineData("/// <code>a</code>\n/// <code>b ──▶ c</code>", true)]
     [InlineData("/// <code lang=\"gherkin\">\n/// Given x\n/// </code>", true)]
     [InlineData("/// <code lang=\"gherkin\">x</code>\n/// <code lang=\"gherkin\">y</code>", true)]
+    [InlineData("/// <code>a -- f(a) --> b</code>", true)]
+    [InlineData("/// <code>a -- f(a) --&gt; b</code>", true)]
+    [InlineData("/// <code>a -- f(a)</code>", false)]
     [InlineData("/// a ──▶ b", false)]
     [InlineData("/// <code>a</code>", false)]
     [InlineData("// <code>a ──▶ b</code>", false)]
@@ -226,6 +229,17 @@ public sealed class DocClaimReading
         var method = tree.GetRoot(Token).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>().Single();
 
         Assert.Equal(passes, DocReader.MayHaveClaims(method, Token));
+    }
+
+    [Theory]
+    [InlineData("/// <code>a -- f(a) --&gt; b</code>", "a -- f(a) --> b")]
+    [InlineData("/// <code>a -- f(a) --> b</code>", "a -- f(a) --> b")]
+    [InlineData("/// <code>a ── f(a) ──▶ b</code>", "a ── f(a) ──▶ b")]
+    public void A_block_holds_claims_when_a_line_has_an_outcome_arrow_in_either_spelling(string docs, string line)
+    {
+        var member = Assert.Single(Driver.Members($"public class Shop\n{{\n{docs}\npublic void Pay() {{ }}\n}}"));
+
+        Assert.Equal(line, Assert.Single(Assert.Single(member.Blocks).Lines).Text);
     }
 
     [Fact]

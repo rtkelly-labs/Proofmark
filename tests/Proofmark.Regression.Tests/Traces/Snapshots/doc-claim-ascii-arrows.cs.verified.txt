@@ -1,0 +1,11 @@
+doc ✓ the generator bound 1 member with claim blocks
+member Add (Method) at doc-claim-ascii-arrows.cs:10:5
+  block 1: claims, 3 lines, at doc-claim-ascii-arrows.cs:6:9
+    claim ✓ → expression ✓
+    claim at doc-claim-ascii-arrows.cs:6:9: when 1, 2 ── Add(a, b)  then 3
+      round trip line ✓; scenario ✓
+    claim at doc-claim-ascii-arrows.cs:7:9: when 1 - -2  then -1
+      round trip line ✓; scenario ✓
+    claim at doc-claim-ascii-arrows.cs:8:9: given f(1 - -2) ──▶ Ok  when x ── Sub(x, 1 - -2)  then x + 3
+      round trip line ✓; scenario ✓
+check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet

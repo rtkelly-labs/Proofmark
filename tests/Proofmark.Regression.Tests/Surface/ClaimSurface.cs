@@ -31,9 +31,9 @@ public sealed class ClaimSurface
         Assert.True(ClaimPrinter.TryPrintLine(claim, out var line));
         Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
 
-        Assert.Equal("seed: 1, xs ── Fold(f) ──▶ 6    given g() == 1    given h(1) ──▶ Ok    (f not called)    in order", line);
+        Assert.Equal("seed: 1, xs -- Fold(f) --> 6    given g() == 1    given h(1) --> Ok    (f not called)    in order", line);
         Assert.Equal(
-            "  Scenario: Fold(f)\n    in order\n    Given g() == 1\n    And h(1) ──▶ Ok\n    When seed: 1, xs ── Fold(f)\n    Then 6\n    And f not called\n",
+            "  Scenario: Fold(f)\n    in order\n    Given g() == 1\n    And h(1) --> Ok\n    When seed: 1, xs -- Fold(f)\n    Then 6\n    And f not called\n",
             scenario);
         Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.IsType<Claim>(ClaimParser.ParseLine(line, new Position(1, 1)).Line)));
         Assert.Equal(
@@ -53,7 +53,7 @@ public sealed class ClaimSurface
         Assert.True(ClaimPrinter.TryPrintLine(threw, out var threwLine));
 
         Assert.Equal(
-            ("Some(1) ── Switch(f, g) ──▶ f(1) runs    (g not called)", "[] ── Reduce(f) ──▶ throws ArgumentException"),
+            ("Some(1) -- Switch(f, g) --> f(1) runs    (g not called)", "[] -- Reduce(f) --> throws ArgumentException"),
             (ranLine, threwLine));
         Assert.Equal(Meaning.Of(ran), Meaning.Of(Assert.IsType<Claim>(ClaimParser.ParseLine(ranLine, new Position(1, 1)).Line)));
         Assert.Equal(Meaning.Of(threw), Meaning.Of(Assert.IsType<Claim>(ClaimParser.ParseLine(threwLine, new Position(1, 1)).Line)));
