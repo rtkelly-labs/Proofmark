@@ -20,7 +20,8 @@ public static partial class ValueOperations
         StringValue s => long.TryParse(s.Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n)
             ? Value.Of(n)
             : Errors.ConversionUnreadable("int", operand, "an int"),
-        _ => Errors.Needs("int()", "an int, a uint, a double or a string", operand),
+        TimestampValue t => Value.Of(t.Seconds),
+        _ => Errors.Needs("int()", "an int, a uint, a double, a string or a timestamp", operand),
     };
 
     /// <summary><c>uint()</c>: from a non-negative int, a uint, a double (truncated toward zero) in range, or a decimal string.</summary>
@@ -62,7 +63,9 @@ public static partial class ValueOperations
         DoubleValue d => Value.Of(Shortest(d.Number)),
         BoolValue b => Value.Of(b.Truth ? "true" : "false"),
         BytesValue b => Utf8(b.Bytes) is { } text ? Value.Of(text) : Errors.NotUtf8(),
-        _ => Errors.Needs("string()", "a number, a bool, a string or bytes", operand),
+        TimestampValue t => Value.Of(Time.Format(t)),
+        DurationValue d => Value.Of(Time.Format(d)),
+        _ => Errors.Needs("string()", "a number, a bool, a string, bytes, a timestamp or a duration", operand),
     };
 
     /// <summary><c>bytes()</c>: a string as UTF-8, or bytes unchanged.</summary>
@@ -108,7 +111,30 @@ public static partial class ValueOperations
         ValueKind.Bytes => "bytes",
         ValueKind.List => "list",
         ValueKind.Map => "map",
+        ValueKind.Timestamp => "google.protobuf.Timestamp",
+        ValueKind.Duration => "google.protobuf.Duration",
         _ => "type",
+    };
+
+    /// <summary><c>timestamp()</c>: from an RFC 3339 string, from seconds since the Unix epoch, or a timestamp unchanged.</summary>
+    /// <param name="operand">The value to convert.</param>
+    /// <returns><c>timestamp('2009-02-13T23:31:30Z') ──▶ timestamp("2009-02-13T23:31:30Z")</c>, <c>timestamp(0)</c> is 1970-01-01, <c>timestamp('x') ──▶ error</c>.</returns>
+    public static Value ToTimestamp(Value operand) => operand switch
+    {
+        ErrorValue or TimestampValue => operand,
+        IntValue i => Time.Timestamp(i.Number * Time.Billion),
+        StringValue s => Time.ParseTimestamp(s.Text) is { } nanos ? Time.Timestamp(nanos) : Errors.ConversionUnreadable("timestamp", operand, "a timestamp"),
+        _ => Errors.Needs("timestamp()", "a string, an int or a timestamp", operand),
+    };
+
+    /// <summary><c>duration()</c>: from a string of numbers and units (<c>1h30m</c>, <c>-1.5s</c>, <c>100ms</c>), or a duration unchanged.</summary>
+    /// <param name="operand">The value to convert.</param>
+    /// <returns><c>duration('90s') ──▶ duration("90s")</c>, <c>duration('1h') == duration('3600s') ──▶ true</c>, <c>duration('x') ──▶ error</c>.</returns>
+    public static Value ToDuration(Value operand) => operand switch
+    {
+        ErrorValue or DurationValue => operand,
+        StringValue s => Time.ParseDuration(s.Text) is { } nanos ? Time.Duration(nanos) : Errors.ConversionUnreadable("duration", operand, "a duration"),
+        _ => Errors.Needs("duration()", "a string or a duration", operand),
     };
 
     private static string? Utf8(IReadOnlyList<byte> bytes)
