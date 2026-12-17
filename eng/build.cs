@@ -239,6 +239,20 @@ Task("Skeleton")
             && !System.Text.RegularExpressions.Regex.IsMatch(lenientOutput, @"\berror\b|\bwarning CS\d{4}"),
             "with ProofmarkClaimSeverity=warning the unbindable claim is warning PM0520 at Calc.cs(8,…) and the build succeeds", lenientOutput);
         Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line, a warning with ProofmarkClaimSeverity=warning.");
+
+        // Central package management (docs/getting-started.md): tests/SkeletonCpm laid over a fresh copy gives a
+        // Directory.Packages.props and a test project whose PackageReferences carry no version, and the claim passes.
+        var cpm = System.IO.Path.Combine(root, "cpm");
+        CopyDirectory("tests/Skeleton", cpm);
+        CopyDirectory("tests/SkeletonCpm", cpm);
+        WritePackedNuGetConfig(System.IO.Path.Combine(cpm, "nuget.config"), sourceDir, ["Proofmark.Testing"]);
+        var cpmTests = System.IO.Path.Combine(cpm, "Lib.Tests", "Lib.Tests.csproj");
+        RunDotNet($"restore \"{cpmTests}\" {props}");
+        var (_, central) = Capture($"msbuild \"{cpmTests}\" {props} -getProperty:ManagePackageVersionsCentrally");
+        Require(central.Trim() == "true", "the CPM variant manages its package versions centrally", central);
+        var (cpmPassed, cpmOutput) = Capture($"test --project \"{cpmTests}\" {props}");
+        Require(cpmPassed == 0 && cpmOutput.Contains("succeeded: 1", StringComparison.Ordinal), "under central package management the claim passes, as its one test", cpmOutput);
+        Information("Walking skeleton: under central package management the claim passes.");
     });
 
 // Dogfood (Spec/Evidence.md, rung 8; Spec/Sweep/Dogfooding, L1): Proofmark.Cel's own doc claims, run as a user runs

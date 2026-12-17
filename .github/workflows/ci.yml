@@ -144,7 +144,8 @@ jobs:
 
   # The walking skeleton (eng/build.cs, target Skeleton): a library and its test project installing the packed
   # Proofmark.Testing with <ProofmarkDocProject>, built and tested as a user would; its claim passes, the claim altered
-  # fails with PM0501 at its doc line, and a claim that can't bind fails the build with a PM code and no CS diagnostic.
+  # fails with PM0501 at its doc line, and a claim that can't bind fails the build with a PM code and no CS diagnostic,
+  # or warns with ProofmarkClaimSeverity=warning; the same project under central package management passes too.
   skeleton:
     name: skeleton
     needs: changes
