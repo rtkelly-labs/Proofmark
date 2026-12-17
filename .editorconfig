@@ -161,11 +161,6 @@ dotnet_diagnostic.CA1064.severity = none
 dotnet_diagnostic.CA1032.severity = none
 dotnet_diagnostic.CA1064.severity = none
 
-# The one host dependence strict CEL has: a named time zone is read from the host's zone database
-# (src/Proofmark.Cel/BannedSymbols.txt bans TimeZoneInfo everywhere else; docs/security.md, trust tiers).
-[src/Proofmark.Cel/Values/Time.cs]
-dotnet_diagnostic.RS0030.severity = none
-
 [tests/Proofmark.Cel.Tests/Printing.cs]
 # CA1724: the suite is named Printing to match the slice's suite list; System.Drawing.Printing is never referenced.
 dotnet_diagnostic.CA1724.severity = none
