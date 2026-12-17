@@ -5,7 +5,7 @@ using Xunit;
 namespace Proofmark.Cel.Tests;
 
 /// <summary>
-/// Named call arguments, <c>NewPet(name: "Rex")</c>: positional arguments first, then named ones, each name once. The
+/// The spec surface's named call arguments, <c>NewPet(name: "Rex")</c>, which strict CEL refuses (PM0409): positional arguments first, then named ones, each name once. The
 /// checker binds a name to the overload's parameter of that name, as C# does.
 /// </summary>
 public sealed class Arguments
@@ -25,7 +25,7 @@ public sealed class Arguments
     [InlineData("f(a: b ? c : d)", "(f a:(_?_:_ b c d))")]
     [InlineData("f(if: 1)", "(f if:1)")]
     [InlineData("f(a ? b : c)", "(f (_?_:_ a b c))")]
-    public void Follow_the_positional_ones(string expression, string tree) => Assert.Equal(tree, Scenario.Tree(expression));
+    public void Follow_the_positional_ones(string expression, string tree) => Assert.Equal(tree, SpecScenario.Tree(expression));
 
     [Theory]
     [InlineData("NewPet(name: \"Rex\")", "NewPet(name: \"Rex\")")]
@@ -34,9 +34,9 @@ public sealed class Arguments
     [InlineData("f(by: x => x)", "f(by: x => x)")]
     public void Print_back_with_their_names(string expression, string printed)
     {
-        var tree = Parser.Parse(expression).Expression!;
+        var tree = Spec.Parse(expression).Expression!;
         Assert.Equal(printed, tree.ToString());
-        Assert.Equal(tree, Parser.Parse(printed).Expression);
+        Assert.Equal(tree, Spec.Parse(printed).Expression);
     }
 
     [Theory]
@@ -49,13 +49,13 @@ public sealed class Arguments
     [InlineData("xs.all(x, by: x)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0)")]
     [InlineData("xs.map(x, by: x)", "PM0401 map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform")]
     [InlineData("has(field: a.b)", "PM0402 has() takes a field selection, as in has(order.discount)")]
-    public void Are_refused_out_of_order_twice_or_on_a_macro(string expression, string diagnostic) => Scenario.Refused(expression, diagnostic);
+    public void Are_refused_out_of_order_twice_or_on_a_macro(string expression, string diagnostic) => SpecScenario.Refused(expression, diagnostic);
 
     [Fact]
     public void A_refusal_points_at_the_argument_at_fault()
     {
-        Assert.Equal(new Position(1, 9), Parser.Parse("f(a: 1, 2)").Diagnostics[0].Position);
-        Assert.Equal(new Position(1, 9), Parser.Parse("f(a: 1, a: 2)").Diagnostics[0].Position);
+        Assert.Equal(new Position(1, 9), Spec.Parse("f(a: 1, 2)").Diagnostics[0].Position);
+        Assert.Equal(new Position(1, 9), Spec.Parse("f(a: 1, a: 2)").Diagnostics[0].Position);
     }
 
     [Theory]
@@ -65,10 +65,10 @@ public sealed class Arguments
     [InlineData("NewPet(\"Rex\", 3)")]
     public void Bind_by_parameter_name(string expression)
     {
-        var result = Checker.Check(Parser.Parse(expression), Pets);
+        var result = Checker.Check(Spec.Parse(expression), Pets);
         Assert.True(result.Succeeded, string.Join("\n", result.Diagnostics));
         Assert.Equal(ExprType.String, result.Type);
-        Assert.Equal(ExprType.Bool, Checker.Check(Parser.Parse("pets.Add(pet: \"Rex\")"), Pets).Type);
+        Assert.Equal(ExprType.Bool, Checker.Check(Spec.Parse("pets.Add(pet: \"Rex\")"), Pets).Type);
     }
 
     [Theory]
@@ -78,7 +78,7 @@ public sealed class Arguments
     [InlineData("NewPet(\"Rex\", colour: 3)", "PM0204 NewPet() can't take (a string, colour: an int); it takes (name: a string, age: an int)")]
     [InlineData("Pick(n: 1)", "PM0204 Pick() can't take n: an int; it takes an int")]
     [InlineData("size(of: 'a')", "PM0204 size() can't take of: a string; it takes a string, bytes, a list or a map")]
-    public void Are_refused_when_no_parameter_has_the_name(string expression, string diagnostic) => Scenario.Rejected(expression, diagnostic, Pets);
+    public void Are_refused_when_no_parameter_has_the_name(string expression, string diagnostic) => SpecScenario.Rejected(expression, diagnostic, Pets);
 
     [Fact]
     public void Names_are_part_of_a_tree()
@@ -104,7 +104,7 @@ public sealed class Arguments
 
     [Fact]
     public void The_interpreter_has_no_named_functions_yet()
-        => Assert.Equal("error(PM0313 there is no function 'size')", Scenario.Runs("size(of: 'a')").ToString());
+        => Assert.Equal("error(PM0313 there is no function 'size')", SpecScenario.Runs("size(of: 'a')").ToString());
 
     [Fact]
     public void An_operator_built_in_code_with_names_is_a_plain_function_call()
