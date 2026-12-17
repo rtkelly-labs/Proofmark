@@ -24,6 +24,11 @@
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>
+    <!-- It reads untrusted text, so it shares strict CEL's capability bans: no files, network, processes, clock or
+         randomness (docs/security.md). -->
+    <AdditionalFiles Include="../Proofmark.Cel/BannedSymbols.txt" Link="BannedSymbols.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Proofmark.Cel\Proofmark.Cel.csproj" />
   </ItemGroup>
   <ItemGroup>
