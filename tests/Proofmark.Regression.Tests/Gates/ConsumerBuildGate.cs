@@ -11,7 +11,8 @@ namespace Proofmark.Regression.Tests.Gates;
 public sealed class ConsumerBuildGate
 {
     private static readonly string[] Allowed =
-        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "AdditionalFiles", "_ProofmarkCompile"];
+        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "AdditionalFiles", "_ProofmarkCompile",
+            "_ProofmarkTargetFramework", "RemoveDuplicates"];
 
     [Fact]
     public void The_packed_build_files_declare_items_and_call_only_the_consumers_projects()
@@ -26,9 +27,11 @@ public sealed class ConsumerBuildGate
             .Select(static element => element.Name.LocalName)
             .Where(static name => !Allowed.Contains(name))
             .Select(name => $"{Path.GetFileName(path)}: <{name}>")));
-        Assert.All(
-            files.SelectMany(static path => XDocument.Load(path).Descendants("MSBuild")),
-            static call => Assert.Equal("@(ProofmarkDocProject)", (string?)call.Attribute("Projects")));
+        // The package's targets call the opted-in libraries; the file imported into a library calls only that library.
+        Assert.Equal(
+            ["Proofmark.Testing.targets: @(ProofmarkDocProject)", "ProofmarkDocProject.targets: $(MSBuildProjectFullPath)"],
+            files.SelectMany(static path => XDocument.Load(path).Descendants("MSBuild")
+                .Select(call => $"{Path.GetFileName(path)}: {(string?)call.Attribute("Projects")}")));
         Assert.False(Directory.Exists(Path.Combine(Repo.Root, "src", "Proofmark.Testing", "buildTransitive")));
     }
 
