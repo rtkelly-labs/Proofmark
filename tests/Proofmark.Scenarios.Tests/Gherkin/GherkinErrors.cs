@@ -75,7 +75,7 @@ public sealed class GherkinErrors
     [Fact]
     public void An_unclosed_doc_string_carries_its_opener_as_data_for_the_host()
     {
-        var error = Assert.Single(GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given x\n      ```\n      body").Diagnostics);
+        var error = Assert.Single(GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given x\n      ```\n      body", TestContext.Current.CancellationToken).Diagnostics);
 
         Assert.Equal(
             ("4:7", "the doc string opened at pay.feature:14:7 is never closed; close it with ``` on its own line"),
@@ -111,12 +111,16 @@ public sealed class GherkinErrors
             "PM0614 'fr' is not a supported language; Proofmark reads English Gherkin only");
 
     [Fact]
+    public void A_cancelled_read_stops() =>
+        Assert.Throws<OperationCanceledException>(() => GherkinParser.Parse("Feature: f\n", new CancellationToken(canceled: true)));
+
+    [Fact]
     public void Null_text_is_a_programming_error() =>
-        Assert.Throws<ArgumentNullException>(() => GherkinParser.Parse(null!));
+        Assert.Throws<ArgumentNullException>(() => GherkinParser.Parse(null!, TestContext.Current.CancellationToken));
 
     private static void AssertError(string text, string code, string at, string message)
     {
-        var result = GherkinParser.Parse(text);
+        var result = GherkinParser.Parse(text, TestContext.Current.CancellationToken);
 
         Assert.NotNull(result.Document);
         var error = result.Diagnostics[0];

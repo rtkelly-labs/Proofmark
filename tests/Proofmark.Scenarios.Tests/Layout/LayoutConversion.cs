@@ -14,7 +14,7 @@ public sealed class LayoutConversion
         var claim = Assert.IsType<Claim>(Parsed(line));
 
         Assert.True(ClaimPrinter.TryPrintFeature("Law", [claim], out var feature), line);
-        var result = ScenarioParser.Parse(feature);
+        var result = ScenarioParser.Parse(feature, TestContext.Current.CancellationToken);
         Assert.True(result.Diagnostics.Count == 0, feature + "\n" + string.Join("\n", result.Diagnostics));
         var back = Assert.Single(result.Claims);
         Assert.Equal(Meaning.Of(claim), Meaning.Of(back));
@@ -63,7 +63,7 @@ public sealed class LayoutConversion
                 Examples:
                   | a |
             """;
-        var claim = Assert.Single(ScenarioParser.Parse(Feature).Claims);
+        var claim = Assert.Single(ScenarioParser.Parse(Feature, TestContext.Current.CancellationToken).Claims);
 
         Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
 
@@ -94,7 +94,7 @@ public sealed class LayoutConversion
     [InlineData("Then f(\"a    b\")", true)]
     public void A_claim_that_one_line_cant_hold_is_not_printed_as_one(string then, bool fits = false)
     {
-        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    When f()\n    {then}\n").Claims);
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    When f()\n    {then}\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out _) && claim.Then.Count == 1);
     }
@@ -102,7 +102,7 @@ public sealed class LayoutConversion
     [Fact]
     public void An_outline_is_not_printed_as_one_line()
     {
-        var claim = Assert.Single(ScenarioParser.Parse("Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | 1 |\n").Claims);
+        var claim = Assert.Single(ScenarioParser.Parse("Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | 1 |\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
     }
@@ -117,7 +117,7 @@ public sealed class LayoutConversion
     [InlineData("it's    split")]
     public void Prose_that_would_read_back_as_something_else_is_not_printed_as_one_line(string prose)
     {
-        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n").Claims);
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.False(ClaimPrinter.TryPrintLine(claim, out _));
     }
@@ -128,7 +128,7 @@ public sealed class LayoutConversion
     [InlineData("(log not called", true)]
     public void Prose_that_reads_back_as_itself_is_printed_as_one_line(string prose, bool fits)
     {
-        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n").Claims);
+        var claim = Assert.Single(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {prose}\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
 
         Assert.Equal(fits, ClaimPrinter.TryPrintLine(claim, out var line));
         Assert.Equal($"f() ──▶ 1    {prose}", line);

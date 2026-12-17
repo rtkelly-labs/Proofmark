@@ -30,7 +30,7 @@ public sealed class GherkinGood
     [MemberData(nameof(Supported))]
     public void Gives_Cucumbers_tree(string file)
     {
-        var result = GherkinParser.Parse(CucumberData.Read("good", file));
+        var result = GherkinParser.Parse(CucumberData.Read("good", file), TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Diagnostics.Select(error => error.ToString()));
         Assert.Equal(CucumberData.ExpectedTree(file), CucumberData.Tree(result.Document!));
@@ -41,9 +41,9 @@ public sealed class GherkinGood
     public void Left_out_files_are_refused(string file)
     {
         var text = CucumberData.Read("good", file);
-        var result = GherkinParser.Parse(text);
+        var result = GherkinParser.Parse(text, TestContext.Current.CancellationToken);
 
-        Assert.Empty(ScenarioParser.Parse(text).Claims);
+        Assert.Empty(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Claims);
         Assert.StartsWith("PM0614 ", result.Diagnostics[0].ToString(), StringComparison.Ordinal);
     }
 
