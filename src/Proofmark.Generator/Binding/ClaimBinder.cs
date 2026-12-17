@@ -119,7 +119,7 @@ internal static class ClaimBinder
             var definitions = parsed.Lines.OfType<ClaimDefinition>()
                 .Where(definition => definition.Value.Expression is not null)
                 .GroupBy(definition => definition.Name.Text, StringComparer.Ordinal)
-                .ToDictionary(group => group.Key, group => group.First().Value.Expression!, StringComparer.Ordinal);
+                .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
                 if (Case(claim, block, text, target, scope, definitions, diagnostics) is { } test)
@@ -138,7 +138,7 @@ internal static class ClaimBinder
         string text,
         DocTarget target,
         ClaimScope scope,
-        IReadOnlyDictionary<string, Expr> definitions,
+        IReadOnlyDictionary<string, ClaimText> definitions,
         List<ClaimDiagnostic> diagnostics)
     {
         var spot = Spot(block, claim.Location);
