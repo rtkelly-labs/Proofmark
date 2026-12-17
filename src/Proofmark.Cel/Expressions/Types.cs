@@ -163,6 +163,9 @@ internal static class Builtins
             ["string"] = Conversion("string", ExprType.String, [.. Numbers, ExprType.String, ExprType.Bytes, ExprType.Bool]),
             ["bytes"] = Conversion("bytes", ExprType.Bytes, [ExprType.String, ExprType.Bytes]),
             ["bool"] = Conversion("bool", ExprType.Bool, [ExprType.Bool, ExprType.String]),
+
+            // dyn(x) is x, typed as any value: the checker stops assuming, as for data whose type is only known when it runs.
+            ["dyn"] = [Global("dyn", ExprType.Dyn, A)],
         };
         foreach (var op in new[] { Operators.Less, Operators.LessOrEqual, Operators.Greater, Operators.GreaterOrEqual })
         {
