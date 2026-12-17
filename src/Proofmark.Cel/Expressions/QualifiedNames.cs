@@ -46,6 +46,20 @@ internal static class QualifiedNames
         return new string(name);
     }
 
+    /// <summary>Whether any of the names is dotted, so a selection could spell it.</summary>
+    public static bool AnyDotted(IEnumerable<string> names)
+    {
+        foreach (var name in names)
+        {
+            if (name.IndexOf(".", StringComparison.Ordinal) >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Whether a name starts with <c>.</c>, and so is resolved only from the root.</summary>
     public static bool Rooted(string name) => name.StartsWith(".", StringComparison.Ordinal);
 
