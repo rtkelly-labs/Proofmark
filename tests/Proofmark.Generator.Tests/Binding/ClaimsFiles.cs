@@ -27,7 +27,7 @@ public sealed class ClaimsFiles
             public static int Add(int a, int b) => a + b;
         }
 
-        public sealed record Box(int Value)
+        public readonly record struct Box(int Value)
         {
             public static implicit operator Box(int value) => new(value);
         }
@@ -54,20 +54,33 @@ public sealed class ClaimsFiles
         Assert.Null(outcomes["Calc_Add_Claims.Line_3"]);
     }
 
-    /// <summary>A constructor and a conversion are named by their IDs, and claimed as their doc comments would claim them.</summary>
+    /// <summary>A property, a constructor and a conversion are named by their IDs and claimed as their doc comments would claim them; a helper the test project registers gives the property its receiver.</summary>
     [Fact]
-    public async Task A_constructor_and_a_conversion_are_claimed_by_their_IDs()
+    public async Task A_property_a_constructor_and_a_conversion_are_claimed_by_their_IDs()
     {
         var generated = Library.Value.GenerateClaims("""
+            P:Lib.Box.Value
+                B(3) -- Value --> 3
             M:Lib.Box.#ctor(System.Int32)
                 Box(3) -- ToString() --> "Box { Value = 3 }"
             M:Lib.Box.op_Implicit(System.Int32)~Lib.Box
                 3 --> 3
+            """,
+            DocProject.ClaimsPath,
+            """
+            [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Tests.Boxes))]
+
+            namespace Lib.Tests;
+
+            public static class Boxes
+            {
+                public static Lib.Box B(int value) => new(value);
+            }
             """);
 
         Assert.Empty(generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Equal(2, outcomes.Count);
+        Assert.Equal(3, outcomes.Count);
         Assert.All(outcomes.Values, Assert.Null);
     }
 
@@ -164,6 +177,16 @@ public sealed class ClaimsFiles
                 $"PM0523 {Path}(4,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in",
             ],
             generated.Diagnostics);
+    }
+
+    /// <summary>An indented line with no claim arrow is prose, as in a doc comment: it checks nothing and reports nothing.</summary>
+    [Fact]
+    public async Task A_line_with_no_claim_arrow_is_prose_and_checks_nothing()
+    {
+        var generated = Library.Value.GenerateClaims(Claims("2, 3 -> Add() -> 6") + "\n    2, 3 -- Add() --> 5\n");
+
+        Assert.Empty(generated.Diagnostics);
+        Assert.Equal(["Calc_Add_Claims.Line_4"], (await generated.RunTests()).Keys);
     }
 
     [Theory]
