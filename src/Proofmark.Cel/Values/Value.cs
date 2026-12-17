@@ -206,6 +206,16 @@ public abstract class Value : IEquatable<Value>
     }
 
     internal abstract void Write(StringBuilder text);
+
+    /// <summary>
+    /// How much the value holds: one for a scalar, plus a string's or bytes' length, plus what each item, key or held
+    /// value holds; at most <see cref="long.MaxValue"/>. Items can be shared, so <c>[a, a]</c> holds <c>a</c> twice and a
+    /// handful of steps can build a value whose weight doubles with each level; the evaluator charges by weight.
+    /// </summary>
+    internal virtual long Weight => 1;
+
+    /// <summary>The sum of two weights, saturating at <see cref="long.MaxValue"/>.</summary>
+    private protected static long Sum(long left, long right) => left > long.MaxValue - right ? long.MaxValue : left + right;
 }
 
 /// <summary><c>null</c>.</summary>
@@ -336,6 +346,8 @@ public sealed class StringValue(string text) : Value
     /// <inheritdoc/>
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Text);
 
+    internal override long Weight => 1L + Text.Length;
+
     internal override void Write(StringBuilder text) => Quoting.String(text, Text);
 }
 
@@ -361,6 +373,8 @@ public sealed class BytesValue : Value
     /// <inheritdoc/>
     public override int GetHashCode() => Ordered(_bytes, static b => b);
 
+    internal override long Weight => 1L + _bytes.Length;
+
     internal override void Write(StringBuilder text) => Quoting.Bytes(text, _bytes);
 }
 
@@ -371,9 +385,25 @@ public sealed class ListValue : Value
     private readonly Prefix<Value>? _prefix;
 
     /// <summary>A list that owns <paramref name="items"/>: callers pass a list nothing else holds.</summary>
-    internal ListValue(IList<Value> items) => Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
+    internal ListValue(IList<Value> items)
+    {
+        Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
+        var weight = 1L;
+        foreach (var item in items)
+        {
+            weight = Sum(weight, item.Weight);
+        }
 
-    private ListValue(Prefix<Value> prefix) => Items = _prefix = prefix;
+        Weight = weight;
+    }
+
+    internal override long Weight { get; }
+
+    private ListValue(Prefix<Value> prefix, long weight)
+    {
+        Items = _prefix = prefix;
+        Weight = weight;
+    }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.List;
@@ -393,13 +423,13 @@ public sealed class ListValue : Value
         if (_prefix is { } prefix && prefix.IsWholeFor(owner))
         {
             Append(prefix.Buffer, right.Items);
-            return new ListValue(new Prefix<Value>(prefix.Buffer, owner));
+            return new ListValue(new Prefix<Value>(prefix.Buffer, owner), Sum(Weight, right.Weight - 1));
         }
 
         var buffer = new List<Value>(Items.Count + right.Items.Count);
         Append(buffer, Items);
         Append(buffer, right.Items);
-        return new ListValue(new Prefix<Value>(buffer, owner));
+        return new ListValue(new Prefix<Value>(buffer, owner), Sum(Weight, right.Weight - 1));
     }
 
     // By index up to the count read first: the buffer may be the one being appended to (xs + xs).
@@ -479,7 +509,13 @@ public sealed class TypeValue : Value
 /// <summary>An optional, from CEL's optional types: a value (<c>optional.of(1)</c>) or none (<c>optional.none()</c>).</summary>
 public sealed class OptionalValue : Value
 {
-    internal OptionalValue(Value? inner) => Inner = inner;
+    internal OptionalValue(Value? inner)
+    {
+        Inner = inner;
+        Weight = Sum(1, inner?.Weight ?? 0);
+    }
+
+    internal override long Weight { get; }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Optional;
