@@ -86,7 +86,7 @@ checks the generator's promises on random claim blocks.
 | GEN-1 | generator | low | A quoted field was written as member access: ``x.`Length - 1` `` became `x.Length - 1`. A claim can call members anyway, so the harm is a claim that reads as a map key but runs as arithmetic. | `HostileClaims.A_quoted_field_is_PM0522_never_member_access` | fixed |
 | GEN-2 | generator | low | The text after `throws` went into `typeof(…)` as written, comments and all. No compiling escape was found: anything that isn't a type fails as PM0524. | `HostileClaims.A_throws_claim_…` | fixed |
 | GEN-3 | generator | low | `#line` takes its file name without escapes. Backslashes were doubled, so no Windows path mapped back, and a quote in a path broke the file (CS1025). | `HostileClaims.A_line_directive_maps_back…` | fixed |
-| GEN-4 | generator | medium | Definitions that each use the previous one twice doubled the C# at each line: 30 lines ran 86 s in the compiler and then threw, and a generator throw drops every test with only warning CS8785. | `Lowering.Definitions_that_each_use_the_last_twice…` | fixed |
+| GEN-4 | generator | medium | Definitions that each use the previous one twice doubled the C# at each line: 30 lines ran 86 s in the compiler and then threw, and a generator throw drops every test with only warning CS8785. | `Lowering.Definitions_that_each_use_the_last_twice…`; `ConsumerBuildGate` and the walking skeleton make CS8785 an error | fixed |
 | GEN-5 | claim reader | low | A line of n inputs took n² time: 200,000 inputs took 37 s. | `HostileLines.A_line_of_many_inputs_is_read_once` | fixed |
 | GEN-6 | generator | low | String literals passed U+2028, U+2029, bidi and zero-width characters through raw. A line separator ended the literal, and the others can make generated code read differently from what it does. | `HostileClaims.A_literal_escapes_exactly…`, `…Any_text_is_one_string_literal…` (CsCheck) | fixed |
 | HOST-1 | hosts | info | Source maps and host documents open no file; the YAML host is test-only. | `HostCapabilities`, `BannedSymbols.txt` | holds |
@@ -97,7 +97,7 @@ checks the generator's promises on random claim blocks.
 | CI-4 | repo | low | The ruleset requires a `build` check that no job reports, and it allows merge and rebase as well as squash. | `gh api repos/rtkelly-labs/Proofmark/rulesets/29636582` | open (settings) |
 | CI-5, CI-6 | workflows | low | A mislabelled pin comment; `pr-title.yml` had no permission comments, concurrency or timeout. | zizmor (auditor) | fixed |
 | CI-9 | workflows | low | The read-only `PAKET_GITHUB_TOKEN` is visible to third-party actions in the same job. | review | accepted |
-| CI-10 | workflows | low | `setup-uv` floats to the latest uv, and the dotnet tools are pinned by version but not by hash. | review | open |
+| CI-10 | workflows | low | `setup-uv` floated to the latest uv; it is now pinned. The dotnet tools are pinned by version but not by hash. | review | uv fixed; tool hashes open |
 | CI-7, CI-8, CI-11 to CI-14 | supply chain | none | No template injection, `pull_request_target`, artifact or cache poisoning path, known-vulnerable package (OSV, 88 locked packages) or secret in the history (gitleaks, 781 commits). | zizmor, OSV, gitleaks | none found |
 
 Tools: zizmor 1.33.1, gitleaks 8.30.1, osv-scanner 2.7.1 with the OSV batch API, and actionlint 1.7.12. Semgrep's
