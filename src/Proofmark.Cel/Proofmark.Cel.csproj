@@ -19,21 +19,17 @@
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
-  <!-- PublicApiAnalyzers comes from paket.references; every public API change shows up as a diff of
+  <!-- PublicApiAnalyzers comes from paket.references, and its targets add PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt
+       as AdditionalFiles (here, and in each src project that has them); every public API change shows up as a diff of
        PublicAPI.Unshipped.txt in review. -->
-  <ItemGroup>
-    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
-    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
-  </ItemGroup>
   <ItemGroup>
     <!-- The spec surface's front end (Proofmark.Scenarios.SpecParser) reads the spec forms over the shared grammar through
          the internal Parser.Parse(source, spec, definition), so Proofmark.Cel exports no syntax beyond CEL. The two
          packages are released together (coupled_with in .github/release-packages.json). -->
     <InternalsVisibleTo Include="Proofmark.Scenarios" />
-    <!-- The suites, the AOT smoke app and the benchmarks reach internals: the spec mode, depths and the catalogues. -->
+    <!-- The suite reaches internals: the spec mode, depths and the catalogues. The AOT smoke app and the benchmarks use
+         only the public API, as a consumer does (tests/Proofmark.Architecture.Tests holds the grants to this list). -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
-    <InternalsVisibleTo Include="Proofmark.AotSmoke" />
-    <InternalsVisibleTo Include="Proofmark.Benchmarks" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
