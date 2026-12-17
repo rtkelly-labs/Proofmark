@@ -66,9 +66,10 @@ public sealed class AllocationBudgets
     public void The_inputs_read_as_intended()
     {
         Assert.IsType<Claim>(ClaimParser.ParseLine("seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20", new Position(1, 1)).Line);
-        Assert.Equal(3, ClaimParser.ParseBlock(Block, new Position(1, 1)).Claims.Count);
-        Assert.Empty(GherkinParser.Parse(Feature).Diagnostics);
-        var scenarios = ScenarioParser.Parse(Feature);
+        var token = TestContext.Current.CancellationToken;
+        Assert.Equal(3, ClaimParser.ParseBlock(Block, new Position(1, 1), token).Claims.Count);
+        Assert.Empty(GherkinParser.Parse(Feature, token).Diagnostics);
+        var scenarios = ScenarioParser.Parse(Feature, token);
         Assert.Empty(scenarios.Diagnostics);
         Assert.Equal(2, scenarios.Claims.Count);
     }
