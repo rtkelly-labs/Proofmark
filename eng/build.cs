@@ -180,7 +180,7 @@ Task("Default")
     .IsDependentOn("TestPacked");
 
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
-//   ReleasePlan            validate PACKAGES (e.g. "Proofmark=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
+//   ReleasePlan            validate PACKAGES (e.g. "Proofmark.Cel=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT
 //   ReleaseProps           write the gitignored release-versions.props from $PLAN_JSON
 //   ReleaseCheckArtifacts  require artifacts/<key>/ to hold exactly the planned packages
@@ -381,7 +381,7 @@ static List<KeyValuePair<string, string>> ParseMap(string text)
 
     if (entries.Count == 0)
     {
-        throw new ReleaseException("packages is empty; give e.g. Proofmark=0.1.0.");
+        throw new ReleaseException("packages is empty; give e.g. Proofmark.Cel=0.1.0.");
     }
 
     var duplicates = entries.GroupBy(e => e.Key, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();

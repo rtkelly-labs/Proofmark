@@ -21,7 +21,7 @@
     A unique package version is required so the run can't silently restore a cached or published package.
   -->
   <Target Name="_RequireProofmarkPackageVersionForPackedRun" BeforeTargets="CollectPackageReferences;Restore;Build" Condition="'$(UsePackedPackage)' == 'true' and '$(ProofmarkPackageVersion)' == ''">
-    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed Proofmark.Cel package." />
+    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed packages." />
   </Target>
 
   <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">

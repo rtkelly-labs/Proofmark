@@ -4,7 +4,10 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Token kinds, node kinds, value kinds and type kinds are exactly the listed sets.</summary>
+/// <summary>
+/// Token kinds, node kinds, value kinds, type kinds and the spec surface's additions to CEL are exactly the listed sets.
+/// A new spec form is counted here, and recorded in the Decision Log, before it is admitted.
+/// </summary>
 public sealed class GrammarInventory
 {
     [Fact]
@@ -25,6 +28,26 @@ public sealed class GrammarInventory
     [Fact]
     public void Type_kinds_are_exactly_these()
         => Assert.Equal("Dyn Null Bool Int Uint Double String Bytes List Map Function Parameter Error", string.Join(" ", Enum.GetNames<TypeKind>()));
+
+    [Fact]
+    public void Spec_surface_additions_are_exactly_these_each_refused_by_strict_cel()
+    {
+        Assert.Equal("NamedArgument Lambda ZeroArgumentLambda DefinitionLambda", string.Join(" ", Enum.GetNames<SpecForm>()));
+        var examples = new Dictionary<SpecForm, (string Text, bool Definition, string Strict)>
+        {
+            [SpecForm.NamedArgument] = ("NewPet(name: \"Rex\")", false, "PM0409 named arguments aren't CEL; pass 'name' by position"),
+            [SpecForm.Lambda] = ("Map(xs, x => x + 1)", false, "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)"),
+            [SpecForm.ZeroArgumentLambda] = ("Later(() => Ok)", false, "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)"),
+            [SpecForm.DefinitionLambda] = ("x => x + 1", true, "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)"),
+        };
+        Assert.Equal(Enum.GetValues<SpecForm>(), examples.Keys);
+        foreach (var (text, definition, strict) in examples.Values)
+        {
+            var source = new Source(text);
+            Assert.True((definition ? Spec.ParseDefinitionValue(source) : Spec.Parse(source)).Succeeded, text);
+            Assert.Equal(strict, Parser.Parse(source).Diagnostics[0].ToString());
+        }
+    }
 
     [Fact]
     public void Every_operator_and_punctuation_lexes_to_its_kind()

@@ -421,7 +421,25 @@ static Proofmark.Values.ValueOperations.ToUint(Proofmark.Values.Value! operand) 
 Proofmark.Expressions.CallExpr.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Proofmark.Expressions.FunctionOverload.ParameterNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Proofmark.Expressions.FunctionOverload.ParameterNames.init -> void
-static Proofmark.Expressions.Parser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
 Proofmark.Expressions.Diagnostic.Related.get -> Proofmark.Expressions.Position?
 Proofmark.Expressions.Diagnostic.MessageWith(System.Func<Proofmark.Expressions.Position, string!>! place) -> string!
 Proofmark.Expressions.Diagnostic.Diagnostic(string! code, Proofmark.Expressions.Source! source, Proofmark.Expressions.Span span, Proofmark.Expressions.Span? related, System.Func<string!, string!>! message) -> void
+Proofmark.Expressions.MacroRules
+Proofmark.Expressions.OperatorRules
+Proofmark.Expressions.TypeRules
+static Proofmark.Expressions.MacroRules.Item(Proofmark.Expressions.ExprType! range) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.MacroRules.Result(string! macro, Proofmark.Expressions.ExprType! item, Proofmark.Expressions.ExprType? transform) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.OperatorRules.Overloads(string! function) -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.FunctionOverload!>!
+static Proofmark.Expressions.OperatorRules.Resolve(string! function, Proofmark.Expressions.ExprType? receiver, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>! arguments) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.TypeRules.Branches(Proofmark.Expressions.ExprType! whenTrue, Proofmark.Expressions.ExprType! whenFalse) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.TypeRules.Equality(Proofmark.Expressions.ExprType! left, Proofmark.Expressions.ExprType! right) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.TypeRules.Field(Proofmark.Expressions.ExprType! operand) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.TypeRules.IsCondition(Proofmark.Expressions.ExprType! type) -> bool
+static Proofmark.Expressions.TypeRules.IsKey(Proofmark.Expressions.ExprType! key) -> bool
+static Proofmark.Expressions.TypeRules.List(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>! elements) -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.TypeRules.Literal(Proofmark.Values.Value! value) -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.TypeRules.Map(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>! keys, System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.ExprType!>! values) -> Proofmark.Expressions.ExprType!
+Proofmark.Evaluation.Evaluator
+const Proofmark.Evaluation.Evaluator.DefaultStepLimit = 1000000 -> long
+static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings) -> Proofmark.Values.Value!
+static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit) -> Proofmark.Values.Value!

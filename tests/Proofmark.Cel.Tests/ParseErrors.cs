@@ -21,7 +21,7 @@ public sealed class ParseErrors
         static text =>
         {
             Assert.Equal(TokenKind.End, Lexer.Tokenize(new Source(text)).Tokens[^1].Kind);
-            foreach (var diagnostic in Parser.Parse(text).Diagnostics.Concat(Parser.ParseDefinitionValue(new Source(text)).Diagnostics))
+            foreach (var diagnostic in Parser.Parse(text).Diagnostics.Concat(Spec.ParseDefinitionValue(new Source(text)).Diagnostics))
             {
                 Assert.NotEmpty(diagnostic.Render());
             }
@@ -63,20 +63,27 @@ public sealed class ParseErrors
     [InlineData("a ── b", "PM0101 '─' can't appear in an expression")]
     [InlineData("a.+", "PM0112 expected a field name after '.', but found '+'")]
     [InlineData("a.1", "PM0105 expected the end of the expression, but found '.1'")]
-    [InlineData("f(x => y => x)", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
+    [InlineData("f(x => y => x)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
     [InlineData("a.", "PM0112 expected a field name after '.', but the expression ended")]
     [InlineData("a.?b", "PM0112 expected a field name after '.', but found '?'")]
     [InlineData("a.true", "PM0112 expected a field name after '.', but found 'true'")]
     [InlineData("Msg{a: 1}", "PM0113 Proofmark has no message construction; write a map, as in {\"name\": value}")]
     [InlineData(".a", "PM0114 a name can't start with '.'; Proofmark has no namespaces")]
-    [InlineData("x => x", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
-    [InlineData("(a, b) => a", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
-    [InlineData("[x => x]", "PM0407 a lambda can only be an argument to a call or the value of a definition")]
-    [InlineData("f((a, a) => a)", "PM0408 the lambda names 'a' twice; give each parameter its own name")]
+    [InlineData("x => x", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("(a, b) => a", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("() => Ok", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("[x => x]", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("f((a, a) => a)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("f(() => Ok)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("1 + (x => x)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
+    [InlineData("f(a: 1)", "PM0409 named arguments aren't CEL; pass 'a' by position")]
+    [InlineData("NewPet(\"Rex\", age: 3)", "PM0409 named arguments aren't CEL; pass 'age' by position")]
+    [InlineData("f(a: 1, 2)", "PM0409 named arguments aren't CEL; pass 'a' by position")]
+    [InlineData("xs.all(x, by: x)", "PM0409 named arguments aren't CEL; pass 'by' by position")]
     [InlineData("xs.all(x)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0)")]
     [InlineData("xs.exists(1, true)", "PM0401 exists() takes a variable name and a condition, as in xs.exists(x, x > 0)")]
     [InlineData("xs.exists_one(x, a, b)", "PM0401 exists_one() takes a variable name and a condition, as in xs.exists_one(x, x > 0)")]
-    [InlineData("xs.map(x => x * 2)", "PM0401 map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform")]
+    [InlineData("xs.map(x => x * 2)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
     [InlineData("xs.filter(x)", "PM0401 filter() takes a variable name and a condition, as in xs.filter(x, x > 0)")]
     [InlineData("has(a)", "PM0402 has() takes a field selection, as in has(order.discount)")]
     [InlineData("has(a.b, c)", "PM0402 has() takes a field selection, as in has(order.discount)")]
@@ -179,7 +186,6 @@ public sealed class ParseErrors
     [InlineData("-")]
     [InlineData("[")]
     [InlineData("a[")]
-    [InlineData("f(x => ")]
     public void Deep_prefixes_and_brackets_are_bounded(string unit)
         => Assert.Equal("PM0109", Parser.Parse(string.Concat(Enumerable.Repeat(unit, 300)) + "1").Diagnostics[0].Code);
 

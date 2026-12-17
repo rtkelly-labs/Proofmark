@@ -4,21 +4,83 @@ using Proofmark.Values;
 namespace Proofmark.Evaluation;
 
 /// <summary>
-/// Runs a tree over the value operations. It is internal by design: every Proofmark text ends in a verdict, so no
-/// public entry point returns a value. The conformance suite runs through it, and the closed interpreter will
-/// build on it.
+/// Runs a strict CEL tree over the value operations, with no side effects. The result is a value or an error value
+/// (<c>Value | Error</c>): a fault such as <c>1 / 0</c> is an <see cref="ErrorValue"/>, not an exception. Evaluation is
+/// bounded: a tree built in code that nests deeper than the parser allows (PM0317), or a run past its step limit
+/// (PM0318), stops with an error. A step is a node evaluated or a loop turn, and <c>+</c> on lists, strings and bytes
+/// costs one more per element it builds, so repeated joins count their copying. One operation on a large bound value
+/// (<c>in</c>, <c>==</c>, <c>contains</c>) is one step, and <c>matches</c> gives up after a second (PM0311).
 /// </summary>
-internal static class Evaluator
+/// <example>
+/// <code>
+/// Evaluator.Evaluate(Parser.Parse("[1, 2, 3].map(x, x * 2)").Expression!, bindings)  ──▶ [2, 4, 6]
+/// Evaluator.Evaluate(Parser.Parse("size(items) > 2").Expression!, { items: [1, 2, 3] }) ──▶ true
+/// Evaluator.Evaluate(Parser.Parse("1 / 0").Expression!, bindings)                  ──▶ error(PM0302 1 / 0 divides by zero)
+/// Evaluator.Evaluate(Parser.Parse("xs.all(x, xs.all(y, true))").Expression!, { xs: 10,000 items }, 1000)
+///     ──▶ error(PM0318 the evaluation took more than 1000 steps; it does too much work to finish)
+/// </code>
+/// </example>
+public static class Evaluator
 {
-    /// <summary>The value of an expression, given the values of its free names; errors are values.</summary>
-    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings)
-        => new Run(bindings).Value(expression);
+    /// <summary>The steps an evaluation may take unless its caller gives another limit: a million.</summary>
+    public const long DefaultStepLimit = 1_000_000;
 
-    private sealed class Run(IReadOnlyDictionary<string, Value> bindings)
+    /// <summary>The value of an expression, given the values of its free names, within <see cref="DefaultStepLimit"/> steps.</summary>
+    /// <param name="expression">The tree, from <see cref="Parser"/> or built in code.</param>
+    /// <param name="bindings">The values of its free names; a name with none gives PM0312.</param>
+    /// <returns>The value, or an error value saying what went wrong.</returns>
+    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings) => Evaluate(expression, bindings, DefaultStepLimit);
+
+    /// <summary>The value of an expression, given the values of its free names, within <paramref name="stepLimit"/> steps.</summary>
+    /// <param name="expression">The tree, from <see cref="Parser"/> or built in code.</param>
+    /// <param name="bindings">The values of its free names; a name with none gives PM0312.</param>
+    /// <param name="stepLimit">The most steps the run may take; past it the whole run stops with PM0318.</param>
+    /// <returns>The value, or an error value saying what went wrong.</returns>
+    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+    {
+        if (expression.Depth > SyntaxErrors.DepthLimit)
+        {
+            return Errors.Deep(SyntaxErrors.DepthLimit);
+        }
+
+        try
+        {
+            return new Run(bindings ?? Empty, stepLimit).Value(expression);
+        }
+        catch (Spent)
+        {
+            // The whole run stops: an error caught by || or && part way would make the answer depend on the limit.
+            return Errors.Steps(stepLimit);
+        }
+    }
+
+    private static readonly IReadOnlyDictionary<string, Value> Empty = new Dictionary<string, Value>(StringComparer.Ordinal);
+
+    /// <summary>Why a run stopped: its steps were spent. Private, and always caught by <see cref="Evaluate(Expr, IReadOnlyDictionary{string, Value}, long)"/>.</summary>
+    private sealed class Spent : Exception;
+
+    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit)
     {
         private readonly List<KeyValuePair<string, Value>> _scope = [];
+        private long _steps;
 
-        public Value Value(Expr expression) => expression switch
+        /// <summary>Spends steps, stopping the run once more than the limit are spent.</summary>
+        private void Spend(long steps)
+        {
+            _steps += steps;
+            if (_steps > stepLimit)
+            {
+                throw new Spent();
+            }
+        }
+
+        public Value Value(Expr expression)
+        {
+            Spend(1);
+            return Node(expression);
+        }
+
+        private Value Node(Expr expression) => expression switch
         {
             ConstantExpr c => c.Value,
             IdentifierExpr i => Name(i.Name),
@@ -55,6 +117,7 @@ internal static class Evaluator
             var accumulator = Value(loop.Initial);
             foreach (var item in items)
             {
+                Spend(1);
                 _scope.Add(new(loop.Variable, item));
                 _scope.Add(new(loop.Accumulator, accumulator));
                 var go = Value(loop.Condition) is not BoolValue { Truth: false };
@@ -95,7 +158,20 @@ internal static class Evaluator
 
             var target = call.Target is null ? null : Value(call.Target);
             var values = args.Select(Value).ToList();
-            return Functions.Apply(call.Function, target, values);
+            var result = Functions.Apply(call.Function, target, values);
+            if (call.Function == Operators.Add)
+            {
+                // A join copies what it builds; charging for it keeps a loop of joins (map, filter) from running quadratic unbounded.
+                Spend(result switch
+                {
+                    ListValue l => l.Items.Count,
+                    StringValue s => s.Text.Length,
+                    BytesValue b => b.Length,
+                    _ => 0,
+                });
+            }
+
+            return result;
         }
     }
 }

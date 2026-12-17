@@ -1,7 +1,7 @@
 name: release
 
 # Publishing is a manual run of this workflow. Give the packages to release and their versions, e.g.
-# `Proofmark=0.1.0` (or JSON {"Proofmark":"0.1.0"}); versions are never committed. A dry run (the
+# `Proofmark.Cel=0.1.0` (or JSON {"Proofmark.Cel":"0.1.0"}); versions are never committed. A dry run (the
 # default) plans, checks and packs without publishing, on any branch. A real run publishes from main only, and only a
 # commit whose `ci` check passed. It stages the packages on nuget.org: they go public only when promoted there (signed
 # in with 2FA), and then approving `release-verify` tags them. If a run fails part way, use "Re-run failed jobs".
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: 'Packages and versions, e.g. Proofmark=0.1.0 (no "v")'
+        description: 'Packages and versions, e.g. Proofmark.Cel=0.1.0 (no "v")'
         type: string
         required: true
       dry_run:

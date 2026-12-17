@@ -311,6 +311,9 @@ public sealed class BytesValue : Value
     /// <summary>The bytes, as a read-only view.</summary>
     public IReadOnlyList<byte> Bytes => new System.Collections.ObjectModel.ReadOnlyCollection<byte>(_bytes);
 
+    /// <summary>How many bytes there are, without a view.</summary>
+    internal int Length => _bytes.Length;
+
     /// <inheritdoc/>
     public override bool Equals(Value? other) => other is BytesValue b && b._bytes.SequenceEqual(_bytes);
 

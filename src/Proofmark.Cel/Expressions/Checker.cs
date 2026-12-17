@@ -1,5 +1,3 @@
-using Proofmark.Values;
-
 namespace Proofmark.Expressions;
 
 /// <summary>The type of a checked expression, or why it doesn't fit its shape, as the <see cref="Checker"/> gives it.</summary>
@@ -64,7 +62,7 @@ public static class Checker
 
         public ExprType Type(Expr expression) => expression switch
         {
-            ConstantExpr c => Constant(c.Value),
+            ConstantExpr c => TypeRules.Literal(c.Value),
             IdentifierExpr i => Name(i),
             SelectExpr s => Select(s),
             ListExpr l => List(l),
@@ -72,20 +70,6 @@ public static class Checker
             ComprehensionExpr c => Comprehension(c),
             CallExpr c => Call(c),
             _ => Report(TypeErrors.Lambda(source, expression.Span)),
-        };
-
-        private static ExprType Constant(Value value) => value.Kind switch
-        {
-            ValueKind.Bool => ExprType.Bool,
-            ValueKind.Int => ExprType.Int,
-            ValueKind.Uint => ExprType.Uint,
-            ValueKind.Double => ExprType.Double,
-            ValueKind.String => ExprType.String,
-            ValueKind.Bytes => ExprType.Bytes,
-            ValueKind.Null => ExprType.Null,
-            ValueKind.List => ExprType.ListOf(ExprType.Dyn),
-            ValueKind.Map => ExprType.MapOf(ExprType.Dyn, ExprType.Dyn),
-            _ => ExprType.Error,
         };
 
         private ExprType Name(IdentifierExpr identifier)
@@ -104,17 +88,12 @@ public static class Checker
         private ExprType Select(SelectExpr select)
         {
             var operand = Type(select.Operand);
-            var field = operand.Kind switch
-            {
-                TypeKind.Error or TypeKind.Dyn => operand,
-                TypeKind.Map when operand.Arguments[0].Kind is TypeKind.String or TypeKind.Dyn => operand.Arguments[1],
-                _ => Report(TypeErrors.Fieldless(source, select, operand)),
-            };
+            var field = TypeRules.Field(operand) ?? Report(TypeErrors.Fieldless(source, select, operand));
             return select.IsTest && field.Kind != TypeKind.Error ? ExprType.Bool : field;
         }
 
         private ExprType List(ListExpr list)
-            => ExprType.ListOf(Types.JoinAll([.. list.Elements.Select(Type)]));
+            => TypeRules.List([.. list.Elements.Select(Type)]);
 
         private ExprType Map(MapExpr map)
         {
@@ -123,7 +102,7 @@ public static class Checker
             foreach (var entry in map.Entries)
             {
                 var k = Type(entry.Key);
-                if (k.Kind is not (TypeKind.Int or TypeKind.Uint or TypeKind.Bool or TypeKind.String or TypeKind.Dyn or TypeKind.Error))
+                if (!TypeRules.IsKey(k))
                 {
                     Report(TypeErrors.KeyType(source, entry.Key, k));
                 }
@@ -132,29 +111,22 @@ public static class Checker
                 values.Add(Type(entry.Value));
             }
 
-            return ExprType.MapOf(Types.JoinAll(keys), Types.JoinAll(values));
+            return TypeRules.Map(keys, values);
         }
 
         private ExprType Comprehension(ComprehensionExpr loop)
         {
             var macro = loop.Macro.Function;
             var range = Type(loop.Range);
-            var item = range.Kind switch
-            {
-                TypeKind.List => range.Arguments[0],
-                TypeKind.Map => range.Arguments[0],
-                TypeKind.Dyn or TypeKind.Error => range,
-                _ => Report(TypeErrors.Range(source, loop.Range, macro, range)),
-            };
+            var item = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
 
             _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
             var arguments = loop.Macro.Arguments;
             var result = macro switch
             {
-                "all" or "exists" or "exists_one" => Condition(arguments[1], macro, ExprType.Bool),
-                "filter" => Condition(arguments[1], macro, ExprType.ListOf(item)),
-                "map" when arguments.Count == 3 => Condition(arguments[1], macro, ExprType.ListOf(Type(arguments[2]))),
-                "map" => ExprType.ListOf(Type(arguments[1])),
+                "all" or "exists" or "exists_one" or "filter" => Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!),
+                "map" when arguments.Count == 3 => Condition(arguments[1], macro, MacroRules.Result(macro, item, Type(arguments[2]))!),
+                "map" => MacroRules.Result(macro, item, Type(arguments[1]))!,
                 _ => Loop(loop),
             };
             _scopes.RemoveAt(_scopes.Count - 1);
@@ -177,13 +149,13 @@ public static class Checker
         private ExprType Condition(Expr condition, string macro, ExprType result)
         {
             var type = Type(condition);
-            return type.Kind is TypeKind.Bool or TypeKind.Dyn or TypeKind.Error ? result : Report(TypeErrors.MacroCondition(source, condition, macro, type));
+            return TypeRules.IsCondition(type) ? result : Report(TypeErrors.MacroCondition(source, condition, macro, type));
         }
 
         private void Bool(Expr expression, string what)
         {
             var type = Type(expression);
-            if (type.Kind is not (TypeKind.Bool or TypeKind.Dyn or TypeKind.Error))
+            if (!TypeRules.IsCondition(type))
             {
                 Report(TypeErrors.NotBool(source, expression, what, type));
             }
@@ -219,7 +191,7 @@ public static class Checker
                 return ExprType.Error;
             }
 
-            var overloads = Builtins.Of(call.Function).Concat(shape.Functions(call.Function))
+            var overloads = OperatorRules.Overloads(call.Function).Concat(shape.Functions(call.Function))
                 .Where(o => (o.Receiver is null) == (target is null))
                 .ToList();
             if (overloads.Count == 0)
@@ -283,6 +255,11 @@ public static class Checker
                 return null;
             }
 
+            if (call.Names.Count == 0)
+            {
+                return OperatorRules.Identity(count);
+            }
+
             var order = Enumerable.Range(0, count).ToArray();
             var firstNamed = count - call.Names.Count;
             var taken = Enumerable.Range(0, count).Select(p => p < firstNamed).ToArray();
@@ -318,17 +295,9 @@ public static class Checker
         private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order)
         {
             var bindings = new Dictionary<string, ExprType>(StringComparer.Ordinal);
-            if (target is not null && !Types.Fits(target, overload.Receiver!, bindings))
+            if (!OperatorRules.Fits(overload, target, types, order, bindings))
             {
                 return null;
-            }
-
-            for (var i = 0; i < args.Count; i++)
-            {
-                if (types[order[i]] is { } type && !Types.Fits(type, overload.Parameters[i], bindings))
-                {
-                    return null;
-                }
             }
 
             for (var i = 0; i < args.Count; i++)
@@ -374,31 +343,10 @@ public static class Checker
         }
 
         private ExprType Branches(CallExpr call, ExprType whenTrue, ExprType whenFalse)
-        {
-            if (whenTrue.Kind == TypeKind.Error || whenFalse.Kind == TypeKind.Error)
-            {
-                return ExprType.Error;
-            }
-
-            return Types.Compatible(whenTrue, whenFalse)
-                ? Types.Unify(whenTrue, whenFalse)
-                : Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
-        }
+            => TypeRules.Branches(whenTrue, whenFalse) ?? Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
 
         private ExprType Equality(CallExpr call, ExprType left, ExprType right)
-        {
-            if (left.Kind == TypeKind.Error || right.Kind == TypeKind.Error)
-            {
-                return ExprType.Error;
-            }
-
-            if (Types.Compatible(left, right) || left.Kind == TypeKind.Null || right.Kind == TypeKind.Null)
-            {
-                return ExprType.Bool;
-            }
-
-            return Report(TypeErrors.Equality(source, call, left, right));
-        }
+            => TypeRules.Equality(left, right) ?? Report(TypeErrors.Equality(source, call, left, right));
 
         private ExprType Report(Diagnostic diagnostic)
         {
