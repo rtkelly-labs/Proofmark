@@ -133,5 +133,5 @@ public sealed class ExpressionSurface
             scenario.Steps.Select(static s => s.KeywordType));
     }
 
-    private static Expr Parse(string text) => Parser.Parse(new Source(text)).Expression!;
+    private static Expr Parse(string text) => Proofmark.Scenarios.SpecParser.Parse(new Source(text)).Expression!;
 }

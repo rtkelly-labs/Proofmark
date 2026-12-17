@@ -190,7 +190,7 @@ Task("Cultures")
         var cultures = Argument("cultures", "tr-TR,de-DE").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var suites = new[]
         {
-            TestProject,
+            "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
             "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
             "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
             "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
