@@ -1,0 +1,57 @@
+# Claims files
+
+Doc claims live in the doc comments of the code they describe. A test project can also hold claims about a library it
+references but does not own (a NuGet package, the BCL, a vendor's assembly) in standalone `.claims` files. They are
+bound, lowered and run exactly as doc claims are; only where the claims come from differs.
+
+## Opting in
+
+Install `Proofmark.Testing` in an xUnit v3 test project, reference the library, and list the files:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="Lib" Version="1.2.0" />
+  <ProofmarkClaimsFile Include="claims/**/*.claims" />
+</ItemGroup>
+```
+
+Each file reaches the generator as an AdditionalFile marked `ProofmarkClaimsFile`. Register the helpers a claim calls
+with `[assembly: ProofmarkFunctions(typeof(...))]`, as for doc claims.
+
+## Format
+
+```text
+# Lib's arithmetic, claimed from outside.
+M:Lib.Calc.Add(System.Int32,System.Int32)
+    2, 3 -- Add() --> 5
+    1, two -- Add() --> 3    (two = 2)
+
+M:Lib.Box.#ctor(System.Int32)
+    Box(3) -- ToString() --> "Box { Value = 3 }"
+```
+
+- A line at the margin is a member's **documentation ID**, as the compiler writes it in a doc XML file: `M:` for a
+  method, constructor (`M:Lib.Box.#ctor(System.Int32)`) or operator, `P:` for a property. It is resolved against
+  every assembly the project references.
+- The **indented lines** under it (spaces or a tab) are that member's claims: one block, so a definition such as
+  `(two = 2)` is in scope for the block's claims. The notation is the doc claims' own.
+- A **blank line**, or a line starting `#` at the margin, is skipped.
+
+Every position is the file's own: a test's `#line`, a failure's stack trace (`lib.claims:line 3`) and a build
+diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line.
+
+## Codes
+
+| Code | When | Message |
+|---|---|---|
+| PM0523 | a header no referenced assembly has: `M:Lib.Calc.Ad(System.Int32,System.Int32)` | `M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in` |
+| PM0529 | a type, field or event header (`T:Lib.Calc`), a margin line that is no documentation ID, or a claim under no header | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
+
+Every other code (PM0501, PM052x, a claim's parse and type codes) is the doc claims' own; see
+[errors.md](errors.md). Claims under a header that names no member are not read.
+
+## Caching
+
+Each `.claims` file is its own pipeline input: an edit to one file reads that file again and no other, an edit to the
+test project's code reads none, and an edit that leaves a file's members equal (trailing spaces, a blank line after
+the last claim) adds no test again. Binding itself runs once per compilation over every member, as for doc claims.

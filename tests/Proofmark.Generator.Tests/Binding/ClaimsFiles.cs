@@ -26,6 +26,11 @@ public sealed class ClaimsFiles
         {
             public static int Add(int a, int b) => a + b;
         }
+
+        public sealed record Box(int Value)
+        {
+            public static implicit operator Box(int value) => new(value);
+        }
         """;
 
     private static readonly Lazy<DocProject> Library = new(() => DocProject.Of(Lib));
@@ -47,6 +52,23 @@ public sealed class ClaimsFiles
         var outcomes = await generated.RunTests();
         Assert.Equal(["Calc_Add_Claims.Line_3"], outcomes.Keys);
         Assert.Null(outcomes["Calc_Add_Claims.Line_3"]);
+    }
+
+    /// <summary>A constructor and a conversion are named by their IDs, and claimed as their doc comments would claim them.</summary>
+    [Fact]
+    public async Task A_constructor_and_a_conversion_are_claimed_by_their_IDs()
+    {
+        var generated = Library.Value.GenerateClaims("""
+            M:Lib.Box.#ctor(System.Int32)
+                Box(3) -- ToString() --> "Box { Value = 3 }"
+            M:Lib.Box.op_Implicit(System.Int32)~Lib.Box
+                3 --> 3
+            """);
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(2, outcomes.Count);
+        Assert.All(outcomes.Values, Assert.Null);
     }
 
     [Fact]
@@ -113,6 +135,21 @@ public sealed class ClaimsFiles
         var outcomes = await generated.RunTests();
         Assert.Equal(["Calc_Add_Claims.Line_4"], outcomes.Keys);
         Assert.Null(outcomes["Calc_Add_Claims.Line_4"]);
+    }
+
+    /// <summary>Each catalogue row about a <c>.claims</c> file gives the whole message its example reports.</summary>
+    [Theory]
+    [InlineData("errors.md", "PM0529", "T:Lib.Calc")]
+    [InlineData("claims-files.md", "PM0529", "T:Lib.Calc")]
+    [InlineData("claims-files.md", "PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32)")]
+    public void A_documented_message_is_the_one_its_example_reports(string doc, string code, string header)
+    {
+        var row = File.ReadAllLines(System.IO.Path.Combine(Dogfood.OwnDocs.Root, "docs", doc)).Single(line => line.StartsWith($"| {code} |", StringComparison.Ordinal));
+        var message = row.Split(" | ")[^1].TrimEnd('|', ' ').Trim('`');
+
+        var generated = Library.Value.GenerateClaims($"{header}\n    2, 3 -- Add() --> 5\n");
+
+        Assert.Equal([$"{code} {Path}(1,1): {message}"], generated.Diagnostics);
     }
 
     [Fact]
