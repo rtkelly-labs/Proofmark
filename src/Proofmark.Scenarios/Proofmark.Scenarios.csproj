@@ -32,6 +32,8 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Scenarios.Tests" />
+    <!-- The generator finds claim blocks by the arrow spellings in ClaimArrows. -->
+    <InternalsVisibleTo Include="Proofmark.Generator" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

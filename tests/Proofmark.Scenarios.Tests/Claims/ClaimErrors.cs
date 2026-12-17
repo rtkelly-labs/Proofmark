@@ -12,17 +12,32 @@ public sealed class ClaimErrors
         "a ── f(a) ── g() ──▶ 1",
         "PM0620",
         "3:15 10-12",
-        "PM0620 a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given")]
+        "PM0620 a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given")]
     [InlineData(
         "a ── ──▶ 1",
         "PM0621",
         "3:10 5-8",
-        "PM0621 the claim has no operation; write inputs ── operation ──▶ expected")]
+        "PM0621 the claim has no operation; write inputs -- operation --> expected")]
     [InlineData(
         "f() ──▶    ",
         "PM0622",
         "3:9 4-7",
-        "PM0622 the claim has nothing after '──▶'; write the expected outcome")]
+        "PM0622 the claim has nothing after '-->'; write the expected outcome")]
+    [InlineData(
+        "a -- f(a) -- g() --> 1",
+        "PM0620",
+        "3:15 10-12",
+        "PM0620 a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given")]
+    [InlineData(
+        "a -- --> 1",
+        "PM0621",
+        "3:10 5-8",
+        "PM0621 the claim has no operation; write inputs -- operation --> expected")]
+    [InlineData(
+        "f() -->",
+        "PM0622",
+        "3:9 4-7",
+        "PM0622 the claim has nothing after '-->'; write the expected outcome")]
     [InlineData(
         "f() ──▶ 1    given",
         "PM0623",
@@ -32,12 +47,12 @@ public sealed class ClaimErrors
         "f() ──▶ 1    given g() ──▶",
         "PM0625",
         "3:28 23-26",
-        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
+        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) --> Created")]
     [InlineData(
         "f() ──▶ 1    given ──▶ Created",
         "PM0625",
         "3:24 19-22",
-        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
+        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) --> Created")]
     [InlineData(
         "f() ──▶ None    (log(1) runs)",
         "PM0510",
@@ -67,7 +82,7 @@ public sealed class ClaimErrors
         "a, , b ── f() ──▶ 1",
         "PM0624",
         "3:8 3-4",
-        "PM0624 an input is missing before this comma; write inputs as a, b ── operation")]
+        "PM0624 an input is missing before this comma; write inputs as a, b -- operation")]
     [InlineData(
         "f() ──▶ 1    given 1 a",
         "PM0105",

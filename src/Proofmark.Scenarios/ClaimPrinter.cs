@@ -25,7 +25,7 @@ public static class ClaimPrinter
     /// <param name="claim">The claim.</param>
     /// <param name="line">The line, or empty when the claim doesn't fit on one.</param>
     /// <returns>
-    /// <c>when cart ── Place(cart), then Err(402), given f() == 1 ──▶ "cart ── Place(cart) ──▶ Err(402)    given f() == 1"</c>;
+    /// <c>when cart -- Place(cart), then Err(402), given f() == 1 ──▶ "cart -- Place(cart) --&gt; Err(402)    given f() == 1"</c>;
     /// <see langword="false"/> for two outcomes, examples, a piece with four spaces in a row, a prose note that
     /// would read back as a given or a check, or pieces that would join when read back.
     /// </returns>
@@ -39,7 +39,7 @@ public static class ClaimPrinter
             return false;
         }
 
-        var text = new StringBuilder(When(claim.When)).Append(" ──▶ ").Append(claim.Then[0].Text.Text);
+        var text = new StringBuilder(When(claim.When)).Append(' ').Append(ClaimArrows.Outcome).Append(' ').Append(claim.Then[0].Text.Text);
         foreach (var given in claim.Given)
         {
             text.Append(Gap).Append("given ").Append(Given(given, NoNames));
@@ -176,7 +176,11 @@ public static class ClaimPrinter
     private static string Given(IClaimGiven given, HashSet<string> defined) =>
         given is GivenCondition { Name: { } name }
             ? defined.Contains(name) ? name : $"({name} = {given.Text.Text})"
-            : given.Text.Text;
+            : Written(given);
+
+    /// <summary>A Given as printed: a prior call with the ASCII arrow, whichever its author typed.</summary>
+    private static string Written(IClaimGiven given) =>
+        given is GivenPriorCall prior ? $"{prior.Call.Text} {ClaimArrows.Outcome} {prior.Expected.Text}" : given.Text.Text;
 
     /// <summary>The named Givens that have one value across <paramref name="claims"/>, in the order first met.</summary>
     private static List<GivenCondition> Definitions(List<Claim> claims)
@@ -191,7 +195,7 @@ public static class ClaimPrinter
     private static string When(ClaimWhen when) =>
         when.Inputs.Count == 0
             ? when.Operation.Text
-            : $"{string.Join(", ", when.Inputs.Select(input => input.Name is null ? input.Value.Text : $"{input.Name.Text}: {input.Value.Text}"))} ── {when.Operation.Text}";
+            : $"{string.Join(", ", when.Inputs.Select(input => input.Name is null ? input.Value.Text : $"{input.Name.Text}: {input.Value.Text}"))} {ClaimArrows.Call} {when.Operation.Text}";
 
     private static void Step(StringBuilder text, ref string keyword, string kind, string step)
     {
@@ -260,6 +264,6 @@ public static class ClaimPrinter
     private static IEnumerable<string> Pieces(Claim claim) =>
         claim.When.Inputs.Select(input => input.Value.Text)
             .Concat([claim.When.Operation.Text, claim.Then[0].Text.Text])
-            .Concat(claim.Given.Select(given => given.Text.Text))
+            .Concat(claim.Given.Select(Written))
             .Concat(claim.Notes.Select(note => note.Text.Text));
 }
