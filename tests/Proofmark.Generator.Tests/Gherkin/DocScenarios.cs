@@ -123,9 +123,9 @@ public sealed class DocScenarios
             """";
         var member = Assert.Single(Driver.Members(Unfinished));
         var scenarios = DocGherkin.Read(member, Assert.Single(member.Blocks));
-        var parsed = GherkinParser.Parse(scenarios.Text);
+        var parsed = GherkinParser.Parse(scenarios.Text, TestContext.Current.CancellationToken);
 
-        Assert.Null(parsed.Document);
+        Assert.Equal("Place", parsed.Document.Feature?.Name);
         var diagnostic = Assert.Single(parsed.Diagnostics);
         Assert.Equal("PM0611", diagnostic.Code);
         Assert.Equal(new SourceSpot("/src/File0.cs", 7, 25), scenarios.Spot(diagnostic.Position));
@@ -136,7 +136,7 @@ public sealed class DocScenarios
     {
         var member = Assert.Single(Driver.Members(source));
         var scenarios = DocGherkin.Read(member, Assert.Single(member.Blocks, b => b.Lang == "gherkin"));
-        var parsed = ScenarioParser.Parse(scenarios.Text);
+        var parsed = ScenarioParser.Parse(scenarios.Text, TestContext.Current.CancellationToken);
         Assert.Empty(parsed.Diagnostics);
         var plan = GherkinPlan.Plan(parsed.Claims, GherkinNames.ClassName(member.Name, 1));
         Assert.Empty(plan.Problems);
