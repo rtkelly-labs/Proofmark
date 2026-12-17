@@ -26,7 +26,11 @@
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The suites, the AOT smoke app and the benchmarks reach the internal evaluator, which is never public API. -->
+    <!-- The spec surface's front end (Proofmark.Scenarios.SpecParser) reads the spec forms over the shared grammar through
+         the internal Parser.Parse(source, spec, definition), so Proofmark.Cel exports no syntax beyond CEL. The two
+         packages are released together (coupled_with in .github/release-packages.json). -->
+    <InternalsVisibleTo Include="Proofmark.Scenarios" />
+    <!-- The suites, the AOT smoke app and the benchmarks reach internals: the spec mode, depths and the catalogues. -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
     <InternalsVisibleTo Include="Proofmark.AotSmoke" />
     <InternalsVisibleTo Include="Proofmark.Benchmarks" />
