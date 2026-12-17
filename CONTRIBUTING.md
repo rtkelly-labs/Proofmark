@@ -49,6 +49,10 @@ We follow a strict, modern GitHub workflow across our repositories:
    - `dotnet run eng/build.cs -- --target=Skeleton` packs Proofmark.Testing and builds `tests/Skeleton` (a library and
      its test project) against the package: a claim passes, an altered one fails at its doc line, an unbindable one
      fails the build with a PM code. `PROOFMARK_UPDATE_PARITY=1` rewrites the Resultful parity counts.
+   - Hand-written source never uses `#pragma`. Generated output is the one exception: a claim whose C# uses an obsolete
+     member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
+     `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
+     the user unchanged.
    - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
      suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
      `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.

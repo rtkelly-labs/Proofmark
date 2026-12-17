@@ -62,13 +62,20 @@ internal sealed class DocProject
     public Generated Generate(params string[] testSources) => Generate(referenced: true, testSources);
 
     /// <summary>Runs the generator over a test project holding <paramref name="testSources"/>, which references the library only when <paramref name="referenced"/>.</summary>
-    public Generated Generate(bool referenced, params string[] testSources)
+    public Generated Generate(bool referenced, params string[] testSources) =>
+        Generate(referenced, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary), testSources);
+
+    /// <summary>Runs the generator over a test project with nullable reference types on, as most projects have them.</summary>
+    public Generated GenerateNullable(params string[] testSources) =>
+        Generate(referenced: true, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable), testSources);
+
+    private Generated Generate(bool referenced, CSharpCompilationOptions options, string[] testSources)
     {
         var compilation = CSharpCompilation.Create(
             "Lib.Tests",
             testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs", System.Text.Encoding.UTF8)),
             referenced ? [.. Platform.Value, LibraryReference] : Platform.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            options);
         var additional = new Text(LibPath, LibSource);
         var driver = CSharpGeneratorDriver.Create(
             [new ClaimGenerator().AsSourceGenerator()],
@@ -127,6 +134,14 @@ internal sealed class Generated(DocProject project, GeneratorDriverRunResult run
         Run.Results.Single().GeneratedSources.ToDictionary(s => s.HintName, s => s.SourceText.ToString());
 
     /// <summary>The compiler's errors over the test project with the generated tests in it.</summary>
+    /// <summary>The compiler's warnings on the generated tests, as <c>CS1718 /lib/Lib.cs(12): message</c>.</summary>
+    public IReadOnlyList<string> Warnings =>
+    [
+        .. Output.GetDiagnostics(TestContext.Current.CancellationToken)
+            .Where(d => d.Severity == DiagnosticSeverity.Warning && d.Location.SourceTree?.FilePath.EndsWith(".g.cs", StringComparison.Ordinal) == true)
+            .Select(d => $"{d.Id} {d.Location.GetMappedLineSpan().Path}({d.Location.GetMappedLineSpan().StartLinePosition.Line + 1}): {d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}"),
+    ];
+
     public IReadOnlyList<Diagnostic> Errors => [.. Output.GetDiagnostics(TestContext.Current.CancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error)];
 
     /// <summary>
