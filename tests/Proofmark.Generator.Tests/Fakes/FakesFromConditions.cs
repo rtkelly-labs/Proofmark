@@ -84,9 +84,9 @@ public sealed class FakesFromConditions
 
         Assert.Equal(new DateTime(2026, 12, 16), clock.Now);
         Assert.Equal(
-            "PM0801 _clock.Zone() has no Given; no condition names Zone, and the conditions cover Now()",
+            "PM0801 _clock.Zone has no Given; no condition names Zone, and the conditions cover Now",
             Assert.Throws<ClaimFailedException>(() => clock.Zone).Message);
-        Assert.Equal(["Now()", "Zone()"], Generated.Calls(clock).Calls.Select(call => call.ToString()));
+        Assert.Equal(["Now", "Zone"], Generated.Calls(clock).Calls.Select(call => call.ToString()));
     }
 
     [Fact]
@@ -96,10 +96,9 @@ public sealed class FakesFromConditions
 
         clock.Zone = "UTC";
 
-        Assert.Equal(["set_Zone(\"UTC\")"], Generated.Calls(clock).Calls.Select(call => call.ToString()));
-        Assert.Equal(
-            "PM0502 _clock.set_Zone was called once, with (\"UTC\"); the claim says it was not called",
-            Assert.Throws<ClaimFailedException>(() => Generated.Calls(clock).NotCalled("set_Zone")).Message);
+        var set = Assert.Single(Generated.Calls(clock).Calls);
+        Assert.Equal(("Zone = \"UTC\"", "Zone"), (set.ToString(), set.Member));
+        Assert.Equal(["UTC"], set.Arguments);
         Assert.Equal(
             ["Now: Get", "Zone: Get", "set_Zone: Set", "Label: Get", "set_Label: Init"],
             Clock.Members.Select(member => $"{member.Name}: {member.Accessor}"));
@@ -114,7 +113,7 @@ public sealed class FakesFromConditions
 
         Assert.Empty(Sources.Compile([Dial, output.Source!]).GetDiagnostics(TestContext.Current.CancellationToken));
         Assert.Contains(
-            "int global::IDial.Level\n    {\n        set\n        {\n            this.Calls.Record(\"set_Level\", new object?[] { value });",
+            "int global::IDial.Level\n    {\n        set\n        {\n            this.Calls.RecordSet(\"Level\", value);",
             output.Source!.Replace("\r\n", "\n", StringComparison.Ordinal),
             StringComparison.Ordinal);
     }
@@ -136,13 +135,13 @@ public sealed class FakesFromConditions
 
             internal sealed class Clock : global::Proofmark.Generator.Tests.Fakes.IClock
             {
-                public global::Proofmark.Testing.Fakes.FakeRecord Calls { get; } = new global::Proofmark.Testing.Fakes.FakeRecord("_clock", new global::Proofmark.Testing.Fakes.FakeCondition("Now", "Now()"));
+                public global::Proofmark.Testing.Fakes.FakeRecord Calls { get; } = new global::Proofmark.Testing.Fakes.FakeRecord("_clock", new global::Proofmark.Testing.Fakes.FakeCondition("Now", "Now"));
 
                 global::System.DateTime global::Proofmark.Generator.Tests.Fakes.IClock.Now
                 {
                     get
                     {
-                        _ = this.Calls.Record("Now", new object?[] {  });
+                        _ = this.Calls.RecordGet("Now");
                         return default;
                     }
                 }
@@ -151,13 +150,13 @@ public sealed class FakesFromConditions
                 {
                     get
                     {
-                        var call = this.Calls.Record("Zone", new object?[] {  });
+                        var call = this.Calls.RecordGet("Zone");
                         throw this.Calls.Uncovered(call);
                     }
 
                     set
                     {
-                        this.Calls.Record("set_Zone", new object?[] { value });
+                        this.Calls.RecordSet("Zone", value);
                     }
                 }
 
@@ -165,13 +164,13 @@ public sealed class FakesFromConditions
                 {
                     get
                     {
-                        var call = this.Calls.Record("Label", new object?[] {  });
+                        var call = this.Calls.RecordGet("Label");
                         throw this.Calls.Uncovered(call);
                     }
 
                     init
                     {
-                        this.Calls.Record("set_Label", new object?[] { value });
+                        this.Calls.RecordSet("Label", value);
                     }
                 }
             }

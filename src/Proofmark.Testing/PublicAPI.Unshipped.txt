@@ -43,6 +43,8 @@ Proofmark.Testing.Fakes.FakeRecord.FakeRecord(string! name, params Proofmark.Tes
 Proofmark.Testing.Fakes.FakeRecord.Name.get -> string!
 Proofmark.Testing.Fakes.FakeRecord.NotCalled(string! member) -> void
 Proofmark.Testing.Fakes.FakeRecord.Record(string! member, params object?[]! arguments) -> Proofmark.Testing.Fakes.FakeCall!
+Proofmark.Testing.Fakes.FakeRecord.RecordGet(string! property) -> Proofmark.Testing.Fakes.FakeCall!
+Proofmark.Testing.Fakes.FakeRecord.RecordSet(string! property, object? value) -> Proofmark.Testing.Fakes.FakeCall!
 Proofmark.Testing.Fakes.FakeRecord.Uncovered(Proofmark.Testing.Fakes.FakeCall! call) -> Proofmark.Testing.ClaimFailedException!
 Proofmark.Testing.Fakes.FakeRecord.Verify() -> void
 Proofmark.Testing.Wiring.ProofmarkWiringAttribute

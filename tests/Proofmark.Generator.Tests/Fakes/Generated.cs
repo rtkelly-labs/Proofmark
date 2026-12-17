@@ -24,7 +24,7 @@ internal static class Generated
             shape.Members.Single(candidate => candidate.Name == member),
             EquatableArray.From(arguments),
             value,
-            $"{member}({string.Join(", ", arguments)})",
+            shape.Members.Single(candidate => candidate.Name == member).Accessor == FakeAccessor.Get ? member : $"{member}({string.Join(", ", arguments)})",
             value,
             null);
 
