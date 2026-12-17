@@ -1,4 +1,3 @@
-using System.Text;
 using Proofmark.Cel.Tests.Conformance;
 
 namespace Proofmark.Benchmarks;
@@ -46,33 +45,5 @@ internal static class Corpus
         }
 
         return [.. members.Select(m => (m.DocId, (IReadOnlyList<string>)m.Lines))];
-    }
-
-    /// <summary>
-    /// A consumer library shaped like Resultful: the parity claims as the doc comments of <paramref name="files"/>
-    /// classes, each member beside an undocumented one with a body, so the generator's filter sees ordinary code too.
-    /// </summary>
-    public static IReadOnlyList<string> ClaimSources(int files)
-    {
-        var sources = Enumerable.Range(0, files).Select(_ => new StringBuilder()).ToArray();
-        for (var i = 0; i < files; i++)
-        {
-            _ = sources[i].Append("namespace Consumer;\n\n/// <summary>Claims, part ").Append(i).Append(".</summary>\npublic static class Part").Append(i).Append("\n{\n");
-        }
-
-        for (var m = 0; m < ClaimMembers.Count; m++)
-        {
-            var source = sources[m % files];
-            _ = source.Append("    /// <summary>Member ").Append(m).Append(".</summary>\n    /// <code>\n");
-            foreach (var line in ClaimMembers[m].Lines)
-            {
-                _ = source.Append("    /// ").Append(line.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal)).Append('\n');
-            }
-
-            _ = source.Append("    /// </code>\n    public static int Member").Append(m).Append("(int x) => x + ").Append(m).Append(";\n\n")
-                .Append("    private static int Helper").Append(m).Append("(int x)\n    {\n        var y = x * 2;\n        return y > 10 ? y : x;\n    }\n\n");
-        }
-
-        return [.. sources.Select(s => s.Append("}\n").ToString())];
     }
 }

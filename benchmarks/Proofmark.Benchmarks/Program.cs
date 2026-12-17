@@ -35,7 +35,10 @@ internal static class Program
             .AddLogger(BenchmarkDotNet.Loggers.ConsoleLogger.Default)
             .WithOptions(ConfigOptions.DisableOptimizationsValidator | ConfigOptions.StopOnFirstError);
         var summaries = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly)
-            .Run([.. args.Where(arg => arg != "--smoke")], config);
-        return summaries.Any(summary => summary.HasCriticalValidationErrors || summary.Reports.Any(report => !report.Success)) ? 1 : 0;
+            .Run([.. args.Where(arg => arg != "--smoke")], config).ToList();
+        // A setup that throws (a benchmark that did not do its pinned work) can leave a case without a report.
+        return summaries.Count == 0 || summaries.Any(summary => summary.HasCriticalValidationErrors
+            || summary.Reports.Length != summary.BenchmarksCases.Length
+            || summary.Reports.Any(report => !report.Success)) ? 1 : 0;
     }
 }
