@@ -6,10 +6,12 @@
     <ProjectReference Include="../../src/Proofmark.Cel/Proofmark.Cel.csproj" />
     <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
     <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The corpora stay where their suites keep them; they are linked, not copied. -->
     <None Include="../../tests/Proofmark.Generator.Tests/Parity/resultful.claims" Link="Corpus/resultful.claims" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/Proofmark.Generator.Tests/Parity/Resultful/*.cs.txt" Link="Corpus/resultful/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../tests/Proofmark.Cel.Tests/Conformance/testdata/*.textproto" Link="Corpus/conformance/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../tests/Proofmark.Scenarios.Tests/Gherkin/testdata/good/*.feature" Link="Corpus/gherkin/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The conformance suite's schema-less text-format reader, to pull the expressions out of its test files. -->

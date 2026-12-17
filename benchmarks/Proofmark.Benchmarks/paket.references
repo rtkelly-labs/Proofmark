@@ -2,3 +2,5 @@ group Benchmarks
 BenchmarkDotNet
 Microsoft.CodeAnalysis.CSharp
 Microsoft.CodeAnalysis.BannedApiAnalyzers
+OneOf
+xunit.v3.extensibility.core

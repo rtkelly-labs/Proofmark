@@ -674,6 +674,7 @@ NUGET
     CommandLineParser (2.9.1)
     Gee.External.Capstone (2.3)
     Iced (1.21)
+    Microsoft.Bcl.AsyncInterfaces (6.0)
     Microsoft.CodeAnalysis.Analyzers (3.11)
     Microsoft.CodeAnalysis.BannedApiAnalyzers (5.6)
     Microsoft.CodeAnalysis.Common (4.14)
@@ -718,6 +719,7 @@ NUGET
     Microsoft.Win32.Registry (5.0)
       System.Security.AccessControl (>= 5.0)
       System.Security.Principal.Windows (>= 5.0)
+    OneOf (3.0.271)
     Perfolizer (0.6.1)
       Pragmastat (>= 3.2.4)
     Pragmastat (3.2.4)
@@ -735,6 +737,10 @@ NUGET
       System.Security.Principal.Windows (>= 5.0)
     System.Security.Principal.Windows (5.0)
     System.Text.Json (8.0.5)
+    xunit.v3.common (4.0.3)
+      Microsoft.Bcl.AsyncInterfaces (>= 6.0)
+    xunit.v3.extensibility.core (4.0.3)
+      xunit.v3.common (4.0.3)
 
 GROUP Build
 
