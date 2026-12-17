@@ -79,7 +79,7 @@ public sealed class WiredClaims
 
         Assert.Empty(generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Equal("PM0501 _orders.Place(\"tea\", \"card\") ──▶ \"placed\"    given _inventory.Stock(\"tea\") == 0 does not hold: it gave \"out of stock\"", outcomes["IOrders_Place_Claims.Line_13"]!.Message);
+        Assert.Equal($"PM0501 {WalkingSkeleton.Printed("_orders.Place(\"tea\", \"card\") ──▶ \"placed\"    given _inventory.Stock(\"tea\") == 0")} does not hold: it gave \"out of stock\"", outcomes["IOrders_Place_Claims.Line_13"]!.Message);
         Assert.Equal("PM0502 _payments.Charge was called once, with (\"card\", 120); the claim says it was not called", outcomes["IOrders_Place_Claims.Line_14"]!.Message);
         Assert.Equal("PM0801 _inventory.Stock(\"mug\") has no Given; the conditions cover Stock(\"tea\")", outcomes["IOrders_Place_Claims.Line_15"]!.Message);
     }
@@ -105,7 +105,7 @@ public sealed class WiredClaims
             [
                 $"PM0813 {DocProject.LibPath}(13,9): _clock is not in OrdersWiring; its names are _orders, _payments and _inventory",
                 $"PM0812 {DocProject.LibPath}(14,9): _orders is wired by OrdersWiring.Orders, so a Given can't fake it; remove the Given, or the wiring method so it is faked",
-                $"PM0520 {DocProject.LibPath}(15,9): 'Count' is not a member of IInventory that takes 1 arguments",
+                $"PM0520 {DocProject.LibPath}(15,9): 'Count' is not a member of IInventory that takes 1 argument",
                 $"PM0522 {DocProject.LibPath}(16,9): 'given 1 == 1' is not an exact condition on a fake, such as given _inventory.Stock(\"tea\") == 0",
                 $"PM0816 {DocProject.LibPath}(17,9): _inventory.Stock(\"tea\") is given twice, as 1 and 2; keep one",
                 $"PM0525 {DocProject.LibPath}(18,77): 'nope' is a stand-in, which is not run as a test yet; define it in the block, such as (nope = x => x + 1)",
@@ -113,7 +113,7 @@ public sealed class WiredClaims
                 $"PM0522 {DocProject.LibPath}(21,9): 'given _inventory.Stock(\"tea\") > 0' is not an exact condition on a fake, such as given _inventory.Stock(\"tea\") == 0",
                 $"PM0522 {DocProject.LibPath}(22,9): 'given _inventory.Level' is not an exact condition on a fake, such as given _inventory.Stock(\"tea\") == 0",
                 $"PM0522 {DocProject.LibPath}(23,9): 'given _inventory.Stock(\"tea\")' is not an exact condition on a fake, such as given _inventory.Stock(\"tea\") == 0",
-                $"PM0524 {DocProject.LibPath}(19,9): '_orders.Place(\"tea\", \"card\") ──▶ \"placed\"    given _inventory.Stock(\"tea\") == \"many\"' does not compile against IOrders.Place(string, string): Cannot implicitly convert type 'string' to 'int'",
+                $"PM0524 {DocProject.LibPath}(19,9): '{WalkingSkeleton.Printed("_orders.Place(\"tea\", \"card\") ──▶ \"placed\"    given _inventory.Stock(\"tea\") == \"many\"")}' does not compile against IOrders.Place(string, string): Cannot implicitly convert type 'string' to 'int'",
             ],
             generated.Diagnostics);
     }

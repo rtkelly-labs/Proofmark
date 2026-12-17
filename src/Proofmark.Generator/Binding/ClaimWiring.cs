@@ -104,7 +104,7 @@ internal static class ClaimWiring
                 {
                     diagnostics.Add(new ClaimDiagnostic(
                         ClaimDiagnostics.UnknownName,
-                        $"'{condition.Member}' is not a member of {WiringText.Display(service)} that takes {condition.Arguments?.Count ?? 0} arguments",
+                        $"'{condition.Member}' is not a member of {WiringText.Display(service)} that takes {Count(condition.Arguments?.Count ?? 0, "argument")}",
                         spot));
                     return null;
                 }
@@ -167,6 +167,8 @@ internal static class ClaimWiring
             _ => null,
         };
     }
+
+    private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
 
     private static bool IsScenarioName(string name) => name.Length > 1 && name[0] == '_';
 
