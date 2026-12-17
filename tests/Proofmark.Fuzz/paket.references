@@ -1,2 +1,3 @@
 SharpFuzz
 Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.CSharp
