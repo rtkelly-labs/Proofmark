@@ -79,7 +79,7 @@ public sealed class HostContract
             $"""
             error PM0901 at {document.Path}:1:1
             x
-            ^ no host reads '{new string('a', 60)}…'; the hosts are gherkin
+            ^ no host reads '{new string('a', 59)}…'; the hosts are gherkin
             """,
             Rendered(new HostCatalog([NotReading("gherkin")]), document));
     }

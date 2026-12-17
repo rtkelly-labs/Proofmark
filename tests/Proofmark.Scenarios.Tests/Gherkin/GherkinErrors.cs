@@ -62,7 +62,7 @@ public sealed class GherkinErrors
             new string('x', 70),
             "PM0610",
             "1:1",
-            $"PM0610 '{new string('x', 60)}…' can't come here; expected the end of the text, a '# language:' line, " +
+            $"PM0610 '{new string('x', 59)}…' can't come here; expected the end of the text, a '# language:' line, " +
             "tags, 'Feature:', a comment or a blank line");
 
     [Theory]

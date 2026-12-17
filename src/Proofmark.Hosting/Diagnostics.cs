@@ -6,7 +6,6 @@ namespace Proofmark.Hosting;
 /// </summary>
 internal static class Diagnostics
 {
-    internal const int MaxQuoted = 60;
     internal const int MaxNames = 10;
 
     internal static (string Code, string Message) NoHost(string path, IEnumerable<string> hosts)
@@ -26,9 +25,8 @@ internal static class Diagnostics
     internal static (string Code, string Message) StrayFragment(string host, string elsewhere, string path) =>
         ("PM0904", $"the {host} host mapped text to {Quote(elsewhere)} while reading {Quote(path)}; a host maps text into the document it read");
 
-    /// <summary>Quotes text, cut to <see cref="MaxQuoted"/> characters: <c>"a.yaml" ──▶ "'a.yaml'"</c>.</summary>
-    internal static string Quote(string text) =>
-        text.Length <= MaxQuoted ? $"'{text}'" : $"'{text.Substring(0, MaxQuoted)}…'";
+    /// <summary>Quotes text, cut as an <see cref="Excerpt"/>: <c>"a.yaml" ──▶ "'a.yaml'"</c>.</summary>
+    internal static string Quote(string text) => $"'{Excerpt.Of(text)}'";
 
     /// <summary>
     /// Lists names as prose, at most <see cref="MaxNames"/>: <c>[a] ──▶ "a"</c>, <c>[a, b, c] ──▶ "a, b and c"</c>,

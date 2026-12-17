@@ -48,6 +48,6 @@ internal static class Quoting
     /// <summary>At most 60 characters of a value as written, for messages that quote untrusted input.</summary>
     public static string Bounded(Value value) => Bounded(value.ToString());
 
-    /// <summary>At most 60 characters of a text, ending with an ellipsis when cut.</summary>
-    public static string Bounded(string text) => text.Length <= 60 ? text : text.Substring(0, 57) + "...";
+    /// <summary>At most 60 characters of a text, ending with an ellipsis when cut (<see cref="Excerpt"/>).</summary>
+    public static string Bounded(string text) => Excerpt.Of(text);
 }

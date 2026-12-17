@@ -19,9 +19,6 @@ internal static class WiringText
     /// </summary>
     public static string Service(ITypeSymbol type) => Code(type.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
 
-    /// <summary>Text over 60 characters ──▶ its first 59 and <c>…</c></summary>
-    public static string Bounded(string text) => text.Length <= 60 ? text : text.Substring(0, 59) + "…";
-
     /// <summary><c>Shop.IRepository&lt;Shop.Order&gt;</c> ──▶ <c>IRepository&lt;Order&gt;</c></summary>
     public static string Display(ISymbol symbol) => symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat);
 
