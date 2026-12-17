@@ -77,6 +77,82 @@ public sealed class BoundedEvaluation
         Assert.Equal("-1", Evaluator.Evaluate(((CallExpr)deep).Arguments[0], new Dictionary<string, Value>()).ToString());
     }
 
+    // [[0]].map(a, [a, a]).map(a, [a, a])…: each level costs a few steps and holds its item twice, so the value doubles.
+    private static string Doubled(int levels) => "[[0]]" + string.Concat(Enumerable.Repeat(".map(a, [a, a])", levels));
+
+    private static Dictionary<string, Value> Text(int length) => new() { ["s"] = Value.Of(new string('a', length)) };
+
+    private const string Spent1000 = "error(PM0318 the evaluation took more than 1000 steps; it does too much work to finish)";
+
+    [Fact]
+    public void A_value_that_shares_its_items_may_hold_no_more_than_the_step_limit()
+    {
+        // Security finding EV-1: 24 levels held 2^24 items for 150 steps, and comparing two of them took seconds,
+        // doubling with every level, all within a 1,000-step limit.
+        Assert.Equal("true", Run($"{Doubled(3)} == {Doubled(3)}", 1000).ToString());
+        Assert.Equal("[[[[0], [0]], [[0], [0]]]]", Run(Doubled(2), 1000).ToString());
+        Assert.Equal(Spent1000, Run(Doubled(24), 1000).ToString());
+        Assert.Equal(Spent1000, Run($"{Doubled(24)} == {Doubled(24)}", 1000).ToString());
+        // Eight levels hold 768 items, within the limit; two of them in one map or list do not fit.
+        Assert.Equal("true", Run($"size({Doubled(8)}) == 1", 1000).ToString());
+        Assert.Equal(Spent1000, Run("{'a': " + Doubled(8) + ", 'b': " + Doubled(8) + "}", 1000).ToString());
+        Assert.Equal(Spent1000, Run(Doubled(8) + " + " + Doubled(8), 1000).ToString());
+        Assert.Equal(Spent1000, Run("[1, 2].transformMap(i, v, " + Doubled(8) + ")", 1000).ToString());
+    }
+
+    [Fact]
+    public void Comparing_or_searching_a_value_costs_a_step_for_each_item_it_may_visit()
+    {
+        // Security finding EV-2: these were one step each, so a loop over a large bound value ran quadratic unbounded.
+        Assert.Equal("true", Run("xs == xs && 1 in xs && !(xs != xs)", 1000, Items(200)).ToString());
+        Assert.Equal(Spent1000, Run("xs == xs", 1000, Items(1000)).ToString());
+        Assert.Equal(Spent1000, Run("xs != xs", 1000, Items(1000)).ToString());
+        Assert.Equal(Spent1000, Run("1 in xs", 1000, Items(1000)).ToString());
+        Assert.Equal("true", Run("'a' in {'a': 1}", 1000).ToString());
+        Assert.Equal("true", Run("s.contains('a') && s.startsWith('a') && s.endsWith('a') && s.matches('a')", 1000, Text(200)).ToString());
+        Assert.Equal(Spent1000, Run("s.contains('b')", 1000, Text(1000)).ToString());
+        Assert.Equal(Spent1000, Run("s.startsWith('b')", 1000, Text(1000)).ToString());
+        Assert.Equal(Spent1000, Run("s.endsWith('b')", 1000, Text(1000)).ToString());
+        Assert.Equal(Spent1000, Run("s.matches('b')", 1000, Text(1000)).ToString());
+        Assert.Equal(Spent1000, Run("matches(s, 'b')", 1000, Text(1000)).ToString());
+    }
+
+    [Fact]
+    public void A_weight_too_large_to_count_saturates_and_is_still_refused()
+    {
+        var shared = Value.List(Value.Of(1L));
+        for (var i = 0; i < 70; i++)
+        {
+            shared = Value.List(shared, shared);
+        }
+
+        var bound = new Dictionary<string, Value> { ["x"] = shared, ["m"] = Value.Map([new(Value.Of("a"), shared), new(Value.Of("b"), shared)]) };
+        Assert.Equal(
+            "error(PM0318 the evaluation took more than 1000000 steps; it does too much work to finish)",
+            Evaluator.Evaluate(Parser.Parse("x == x").Expression!, bound).ToString());
+        Assert.Equal(
+            "error(PM0318 the evaluation took more than 1000000 steps; it does too much work to finish)",
+            Evaluator.Evaluate(Parser.Parse("m == m").Expression!, bound).ToString());
+        Assert.Equal(
+            "error(PM0318 the evaluation took more than 1000000 steps; it does too much work to finish)",
+            Evaluator.Evaluate(Parser.Parse("optional.of(x) == optional.of(x)").Expression!, bound).ToString());
+    }
+
+    [Fact]
+    public void All_of_a_runs_patterns_share_one_time_limit_and_using_it_up_stops_the_run()
+    {
+        // Security finding EV-3: each matches had a second of its own, so a loop of slow patterns ran one second a turn.
+        var empty = new Dictionary<string, Value>();
+        Assert.Equal("true", Evaluator.Evaluate(Parser.Parse("'tea'.matches('^t.a$')").Expression!, empty, 1000, "", TimeSpan.FromSeconds(10)).ToString());
+        Assert.Equal(
+            "error(PM0311 matches() gave up on \"b\": it took longer than a second)",
+            Evaluator.Evaluate(Parser.Parse("s.matches('b') || true").Expression!, Text(100_000), 1_000_000, "", TimeSpan.FromTicks(1)).ToString());
+        Assert.Equal(
+            "error(PM0311 matches() gave up on \"^(a+)+$\": it took longer than a second)",
+            Evaluator.Evaluate(Parser.Parse("[1, 2, 3].exists(i, s.matches('^(a+)+$')) || true").Expression!, Text(10_000_000), 100_000_000, "", TimeSpan.FromTicks(1)).ToString());
+        Assert.Equal("error(PM0305 matches() needs two strings, but got an int)", Run("'a'.matches(1)", 1000).ToString());
+    }
+
     [Fact]
     public void Missing_bindings_mean_no_names_have_values()
         => Assert.Equal("error(PM0312 'x' has no value)", Evaluator.Evaluate(Parser.Parse("x").Expression!, null!).ToString());
