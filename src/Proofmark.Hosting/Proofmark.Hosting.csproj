@@ -21,10 +21,6 @@
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>
-    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
-    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\Proofmark.Cel\Proofmark.Cel.csproj" />
   </ItemGroup>
   <ItemGroup>
