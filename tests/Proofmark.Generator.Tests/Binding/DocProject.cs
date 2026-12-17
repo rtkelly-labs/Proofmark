@@ -21,7 +21,7 @@ internal sealed class DocProject
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
-    private static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
+    internal static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
     [
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
@@ -94,7 +94,7 @@ internal sealed class DocProject
         public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text);
     }
 
-    /// <summary>The analyzer options the <c>.targets</c> write: forwarded files carry <c>ProofmarkDocSource=true</c>.</summary>
+    /// <summary>The analyzer options the <c>.targets</c> write: forwarded files, by path, carry <c>ProofmarkDocSource=true</c>.</summary>
     internal sealed class Options(params AdditionalText[] forwarded) : AnalyzerConfigOptionsProvider
     {
         public override AnalyzerConfigOptions GlobalOptions { get; } = new Values([]);
@@ -102,7 +102,7 @@ internal sealed class DocProject
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new Values([]);
 
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) =>
-            new Values(forwarded.Contains(textFile) ? [new(DocSource.Metadata, "true")] : []);
+            new Values(forwarded.Any(f => f.Path == textFile.Path) ? [new(DocSource.Metadata, "true")] : []);
 
         private sealed class Values(KeyValuePair<string, string>[] values) : AnalyzerConfigOptions
         {
