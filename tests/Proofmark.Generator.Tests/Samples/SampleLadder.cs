@@ -48,14 +48,14 @@ public sealed partial class SampleLadder
             .Append("# The samples' claims, rung by rung (SampleLadder; do not edit). A claim in a pending block is counted with\n")
             .Append("# the code it gets once opened; an altered claim has its outcome changed (SampleMutation).\n\n")
             .Append(Row("claim lines", lines.Count))
-            .Append(Row("… passing", verdicts.Count(static v => v.Value == "passes")))
+            .Append(Row("… passing", verdicts.Count(static v => !v.Key.Pending && v.Value == "passes")))
             .Append(Row("… refused (pending blocks)", verdicts.Count(static v => v.Key.Pending && v.Value != "passes")))
             .Append(Row("… failing as written", verdicts.Count(static v => !v.Key.Pending && v.Value != "passes")))
             .Append(Row("passing claims altered", mutants.Count))
             .Append(Row("… failing with PM0501", mutants.Count(static m => m.Failure is ClaimFailedException { Code: "PM0501" })))
             .Append(Row("… failing otherwise", mutants.Count(static m => m.Failure is not null and not ClaimFailedException { Code: "PM0501" })))
             .Append(Row("… still passing", mutants.Count(static m => m.Failure is null)))
-            .Append(Row("passing claims with no alteration", verdicts.Count(static v => v.Value == "passes") - mutants.Count))
+            .Append(Row("passing claims with no alteration", verdicts.Count(static v => !v.Key.Pending && v.Value == "passes") - mutants.Count))
             .Append('\n')
             .Append(CultureInfo.InvariantCulture, $"{"sample",-20}{"claims",8}{"pass",8}{"refused",9}  refused by code\n");
         foreach (var sample in SampleProjects.Names)
@@ -86,6 +86,8 @@ public sealed partial class SampleLadder
         }
 
         Assert.All(lines.Where(static l => !l.Pending), l => Assert.True(verdicts[l] == "passes", $"{Key(l)}: {l.Text}: {verdicts[l]}"));
+        // A pending claim that passes once opened belongs in its claims block, where the packed run counts it.
+        Assert.All(lines.Where(static l => l.Pending), l => Assert.True(verdicts[l] != "passes", $"{Key(l)}: {l.Text} passes now; move it out of its pending block"));
         Assert.All(mutants, m => Assert.True(m.Failure is ClaimFailedException { Code: "PM0501" }, $"{Key(m.Line)}: {m.Altered}: {m.Failure?.Message ?? "still passes"}"));
         ParityFiles.Pinned("Samples", "PROOFMARK_UPDATE_SAMPLES", "samples.ladder.txt", text.ToString());
     }
