@@ -4,8 +4,8 @@ claim lines                               1169
 … parsed                                  1102
 … on a type (a legend, not run)              0
 … bound                                    606
-… compiled                                 202
-… ran                                      202
+… compiled                                 200
+… ran                                      200
 … passing                                  142
 
 ## PM0525 '…' checks a stand-in, which is not run as a test yet (333)
@@ -676,7 +676,7 @@ claim lines                               1169
 1710: Ok ── TeeErrorAsync(log) ──▶ Ok    (log not called)
     PM0525 '(log not called)' checks a stand-in, which is not run as a test yet
 
-## PM0524 The type arguments for method '…' cannot be inferred from the usage. Try specifying the type argumen… (180)
+## PM0524 The type arguments for method '…' cannot be inferred from the usage. Try specifying the type argumen… (182)
 4: seed: 10, [] ── FoldAsync((a, b) => a + b) ──▶ 10
     PM0524 'seed: 10, [] ── FoldAsync((a, b) => a + b) ──▶ 10' does not compile against EnumerableExtensions.FoldAsync<TResult, T>(IEnumerable<T>, TResult, Func<TResult, T, Task<TResult>>): The type arguments for method 'EnumerableExtensions.Fo…
 7: seed: 0, [] ── FoldUntilAsync(capAt9) ──▶ 0
@@ -1025,6 +1025,8 @@ claim lines                               1169
     PM0524 'Ok ── MapAsync(3) ──▶ Ok(3)' does not compile against VoidResult.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try specifying the typ…
 1573: Fail(["sold out"]) ── MapAsync(3) ──▶ Fail(["sold out"])    (task not awaited)
     PM0524 'Fail(["sold out"]) ── MapAsync(3) ──▶ Fail(["sold out"])    (task not awaited)' does not compile against VoidResult.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot…
+1627: null ──▶ Ok
+    PM0524 'null ──▶ Ok' does not compile against VoidResult.implicit operator VoidResult(Unit?): The type arguments for method 'ClaimCheck.GivesEqual<T, TExpected>(string, Func<T>, Func<TExpected>)' cannot be inferred from the usage. Try speci…
 1648: Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)
     PM0524 'Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)' does not compile against VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TError>>>): The type arguments for method 'VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>)…
 1649: Ok ── BindValueAsync(_ => Fail("declined")) ──▶ Fail("declined")
@@ -1037,6 +1039,8 @@ claim lines                               1169
     PM0524 'Ok ── MapAsync(3) ──▶ Ok(3)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try specifying…
 1669: Fail("sold out") ── MapAsync(3) ──▶ Fail("sold out")    (task not awaited)
     PM0524 'Fail("sold out") ── MapAsync(3) ──▶ Fail("sold out")    (task not awaited)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' ca…
+1720: null ──▶ Ok
+    PM0524 'null ──▶ Ok' does not compile against VoidResult<TError>.implicit operator VoidResult<TError>(Unit?): The type arguments for method 'ClaimCheck.GivesEqual<T, TExpected>(string, Func<T>, Func<TExpected>)' cannot be inferred from the …
 
 ## PM0524 Cannot implicitly convert type '…' to '…' (84)
 3: seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20
@@ -2025,12 +2029,6 @@ claim lines                               1169
     PM0525 'b' is a stand-in, which is not run as a test yet; define it in the block, such as (b = x => x + 1)
 881: Fail("sold out"), Ok(b) ── Plus(merge, plusFunc) ──▶ Fail("sold out")
     PM0525 'b' is a stand-in, which is not run as a test yet; define it in the block, such as (b = x => x + 1)
-
-## PM0501 it threw NullReferenceException (2)
-1627: null ──▶ Ok
-    PM0501 null ──▶ Ok does not hold: it threw NullReferenceException: Object reference not set to an instance of an object.
-1720: null ──▶ Ok
-    PM0501 null ──▶ Ok does not hold: it threw NullReferenceException: Object reference not set to an instance of an object.
 
 ## PM0511 Proofmark has no async: tasks are awaited for you; write log("SAVE10") (2)
 226: Some("SAVE10") ── TeeAsync(log) ──▶ Some("SAVE10")    (await log("SAVE10"))

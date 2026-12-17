@@ -17,7 +17,7 @@ namespace Proofmark.Generator.Binding;
 /// generated line that fails, so no <c>CSxxxx</c> reaches the user.
 /// <code>
 /// /// 2, 3 ── Add() ──▶ 5   on static int Add(int a, int b)
-///   ──▶ [Fact] async Task Line_12() { await ClaimCheck.Gives("2, 3 ── Add() ──▶ 5", () => Calc.Add(2, 3), () => 5); }
+///   ──▶ [Fact] async Task Line_12() { await ClaimCheck.Of(() => Calc.Add(2, 3)).Gives("2, 3 ── Add() ──▶ 5", () => 5); }
 /// </code>
 /// </summary>
 internal static class ClaimBinder
@@ -26,8 +26,6 @@ internal static class ClaimBinder
     public const string Namespace = "Proofmark.Claims";
 
     private const string Check = "global::Proofmark.Testing.ClaimCheck.";
-    private const string TypedCheck = Check + "Gives(";
-    private const string UntypedCheck = Check + "GivesEqual(";
 
     /// <summary>
     /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
@@ -53,6 +51,7 @@ internal static class ClaimBinder
             .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
             .ThenBy(m => m.Item1.Spot.Line);
         var names = new HashSet<string>(StringComparer.Ordinal);
+        var untyped = new Dictionary<SourceSpot, string>();
         foreach (var (member, symbol, key) in members)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -72,7 +71,7 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
-            var cases = Cases(member, target, scope, diagnostics, cancellationToken);
+            var cases = Cases(member, target, scope, diagnostics, untyped, cancellationToken);
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
@@ -83,7 +82,7 @@ internal static class ClaimBinder
             }
         }
 
-        return Compile(compilation, bound, diagnostics, cancellationToken);
+        return Compile(compilation, bound, diagnostics, untyped, cancellationToken);
     }
 
     /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
@@ -101,7 +100,13 @@ internal static class ClaimBinder
             && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters)
         : key.Kind == DocMemberKind.Property && member is IPropertySymbol;
 
-    private static List<TestCase> Cases(DocMember member, DocTarget target, ClaimScope scope, List<ClaimDiagnostic> diagnostics, CancellationToken cancellationToken)
+    private static List<TestCase> Cases(
+        DocMember member,
+        DocTarget target,
+        ClaimScope scope,
+        List<ClaimDiagnostic> diagnostics,
+        Dictionary<SourceSpot, string> untyped,
+        CancellationToken cancellationToken)
     {
         var cases = new List<TestCase>();
         foreach (var block in member.Blocks.Where(block => block.Lang != DocText.Gherkin))
@@ -121,7 +126,7 @@ internal static class ClaimBinder
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
-                if (Case(claim, block, text, target, scope, definitions, diagnostics) is { } test)
+                if (Case(claim, block, text, target, scope, definitions, diagnostics, untyped) is { } test)
                 {
                     cases.Add(test);
                 }
@@ -138,7 +143,8 @@ internal static class ClaimBinder
         DocTarget target,
         ClaimScope scope,
         IReadOnlyDictionary<string, ClaimText> definitions,
-        List<ClaimDiagnostic> diagnostics)
+        List<ClaimDiagnostic> diagnostics,
+        Dictionary<SourceSpot, string> untyped)
     {
         var spot = Spot(block, claim.Location);
         var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
@@ -155,7 +161,7 @@ internal static class ClaimBinder
             ({ } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
             (_, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
             (_, ThenThrows throws) => Throws(lowering, claim, throws, printed),
-            (_, var outcome) => Gives(lowering, claim, outcome.Text, printed),
+            (_, var outcome) => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, spot, untyped),
         };
         if (code is null)
         {
@@ -173,10 +179,24 @@ internal static class ClaimBinder
         };
     }
 
-    private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed) =>
-        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.Expected(expected) is { } value
-            ? $"checked\n{{\n    await {TypedCheck}{XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
-            : null;
+    /// <summary>
+    /// The check that the call gives the claim's value, as the call's type: <c>Of</c> fixes the type from the call alone.
+    /// A claim on a conversion operator with no inputs converts its operand instead (<c>Converts</c>), as the operator
+    /// documents. The same check comparing values of any two types (<c>GivesEqual</c>) is kept aside, for when C# can't
+    /// give the claim's value the call's type.
+    /// </summary>
+    private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed, bool conversion, SourceSpot spot, Dictionary<SourceSpot, string> untyped)
+    {
+        if (lowering.Call(claim.When.Inputs, claim.When.Operation) is not { } call || lowering.Expected(expected) is not { } value)
+        {
+            return null;
+        }
+
+        untyped[spot] = $"checked\n{{\n    await {Check}GivesEqual({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});";
+        return conversion && claim.When.Inputs.Count == 0
+            ? $"checked\n{{\n    await {Check}Converts({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
+            : $"checked\n{{\n    await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
+    }
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
         lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
@@ -186,21 +206,25 @@ internal static class ClaimBinder
     /// <summary>
     /// Compiles the tests against the compilation, and leaves out each one that does not compile: its claim gets
     /// PM0524 at its line, with what C# said, and every other test is kept. A claim's value is first given the call's
-    /// type (<c>ClaimCheck.Gives</c>), so a value C# converts implicitly compares as the call's type; a claim whose value
+    /// type (<c>ClaimCheck.Of(call).Gives</c>), so a value C# converts implicitly compares as the call's type; a claim whose value
     /// C# can't give that type is checked again comparing any two types (<c>ClaimCheck.GivesEqual</c>).
     /// </summary>
     private static BindResult Compile(
         Compilation compilation,
         List<(TestClass Class, DocTarget Target)> bound,
         List<ClaimDiagnostic> diagnostics,
+        Dictionary<SourceSpot, string> untyped,
         CancellationToken cancellationToken)
     {
         var emitter = new XunitV3Emitter();
         var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
         var classes = bound.Select(b => b.Class).ToList();
         var (texts, failures) = CompileCheck(compilation, classes, emitter, options, cancellationToken);
-        var retried = Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(Typed)).ToList();
-        var again = retried.Select(i => classes[i] with { Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && Typed(c) ? Untyped(c) : c).ToList()) }).ToList();
+        var retried = Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(c => untyped.ContainsKey(c.Spot))).ToList();
+        var again = retried.Select(i => classes[i] with
+        {
+            Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && untyped.TryGetValue(c.Spot, out var code) ? c with { Body = EquatableArray.From([c.Body[0] with { Code = code }, .. c.Body.Skip(1)]) } : c).ToList()),
+        }).ToList();
         var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, options, cancellationToken);
         for (var r = 0; r < retried.Count; r++)
         {
@@ -268,13 +292,6 @@ internal static class ClaimBinder
 
         return (texts, failures);
     }
-
-    /// <summary>Whether the test gives the claim's value the call's type.</summary>
-    private static bool Typed(TestCase test) => test.Body[0].Code.Contains(TypedCheck);
-
-    /// <summary>The test comparing the claim's value as any type.</summary>
-    private static TestCase Untyped(TestCase test) =>
-        test with { Body = EquatableArray.From(test.Body.Select(s => s with { Code = s.Code.Replace(TypedCheck, UntypedCheck) }).ToList()) };
 
     private static string Hint(TestClass testClass) => $"{testClass.Namespace}.{testClass.Name}.g.cs";
 

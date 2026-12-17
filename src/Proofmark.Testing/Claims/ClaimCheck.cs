@@ -6,11 +6,12 @@ namespace Proofmark.Testing;
 /// What a test generated from a claim line runs: the call, then a verdict. The call is a delegate, so a task it returns
 /// is awaited for the claim (claims never say <c>await</c>), and an exception it throws becomes the verdict
 /// <c>PM0501 … it threw …</c>, never an unexplained test failure. Values compare with <see cref="ClaimEquality"/>.
-/// <see cref="Gives{T}(string, Func{T}, Func{T})"/> gives the claim's value the call's type, so a value C# converts
-/// implicitly (<c>None</c> to <c>Option&lt;int&gt;</c>) is compared as the call's type; <c>GivesEqual</c> compares values
-/// of any two types, for a claim whose value C# can't give the call's type.
+/// <see cref="Of{T}(Func{T})"/> fixes the type from the call alone and <see cref="ClaimCall{T}.Gives"/> gives the claim's
+/// value that type, so a value C# converts implicitly (<c>None</c> to <c>Option&lt;int&gt;</c>) is compared as the call's
+/// type, and a call's result is never converted to the claim's. <c>GivesEqual</c> compares values of any two types, for
+/// a claim whose value C# can't give the call's type.
 /// <code>
-/// await ClaimCheck.Gives("Some(2) ── Map(x => x + 1) ──▶ Some(3)", () => Some(2).Map(x => x + 1), () => Some(3))
+/// await ClaimCheck.Of(() => Some(2).Map(x => x + 1)).Gives("Some(2) ── Map(x => x + 1) ──▶ Some(3)", () => Some(3))
 /// await ClaimCheck.Throws("[] ── Reduce(f) ──▶ throws ArgumentException", typeof(ArgumentException), () => …)
 /// </code>
 /// Every method is hidden from the stack trace, so a failure's top frame is the generated line, which <c>#line</c>
@@ -18,32 +19,47 @@ namespace Proofmark.Testing;
 /// </summary>
 public static class ClaimCheck
 {
-    /// <summary>Checks that <paramref name="actual"/> gives what <paramref name="expected"/> gives, as the call's type.</summary>
-    /// <typeparam name="T">What the call returns, which the claim's value converts to.</typeparam>
-    /// <param name="claim">The claim line, as written.</param>
+    /// <summary>The call under test, whose return type a claim's value is given.</summary>
+    /// <typeparam name="T">What the call returns.</typeparam>
     /// <param name="actual">The call under test.</param>
-    /// <param name="expected">The claim's value.</param>
-    /// <returns>A task that fails with PM0501 when the claim does not hold.</returns>
-    [StackTraceHidden]
-    public static Task Gives<T>(string claim, Func<T> actual, Func<T> expected) => GivesEqual(claim, actual, expected);
+    /// <returns>The call, to check with <see cref="ClaimCall{T}.Gives"/>.</returns>
+    public static ClaimCall<T> Of<T>(Func<T> actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        return new ClaimCall<T>(claim => Task.FromResult(Run(claim, actual)));
+    }
 
-    /// <summary>Checks that the task <paramref name="actual"/> returns gives what <paramref name="expected"/> gives, as the call's type.</summary>
-    /// <typeparam name="T">What the task gives, which the claim's value converts to.</typeparam>
-    /// <param name="claim">The claim line, as written.</param>
+    /// <summary>The call under test, whose task's result type a claim's value is given; the task is awaited.</summary>
+    /// <typeparam name="T">What the task gives.</typeparam>
     /// <param name="actual">The call under test.</param>
-    /// <param name="expected">The claim's value.</param>
-    /// <returns>A task that fails with PM0501 when the claim does not hold.</returns>
-    [StackTraceHidden]
-    public static Task Gives<T>(string claim, Func<Task<T>> actual, Func<T> expected) => GivesEqual(claim, actual, expected);
+    /// <returns>The call, to check with <see cref="ClaimCall{T}.Gives"/>.</returns>
+    public static ClaimCall<T> Of<T>(Func<Task<T>> actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        return new ClaimCall<T>(claim => RunAsync(claim, async () => await actual().ConfigureAwait(false)));
+    }
 
-    /// <summary>Checks that the value task <paramref name="actual"/> returns gives what <paramref name="expected"/> gives, as the call's type.</summary>
-    /// <typeparam name="T">What the value task gives, which the claim's value converts to.</typeparam>
-    /// <param name="claim">The claim line, as written.</param>
+    /// <summary>The call under test, whose value task's result type a claim's value is given; the task is awaited.</summary>
+    /// <typeparam name="T">What the value task gives.</typeparam>
     /// <param name="actual">The call under test.</param>
+    /// <returns>The call, to check with <see cref="ClaimCall{T}.Gives"/>.</returns>
+    public static ClaimCall<T> Of<T>(Func<ValueTask<T>> actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        return new ClaimCall<T>(claim => RunAsync(claim, async () => await actual().ConfigureAwait(false)));
+    }
+
+    /// <summary>
+    /// Checks a claim on a conversion operator: <paramref name="operand"/> and <paramref name="expected"/> are given one
+    /// type, so C# applies the operator the claim documents, and the two compare as that type.
+    /// </summary>
+    /// <typeparam name="T">The type C# converts the operand to.</typeparam>
+    /// <param name="claim">The claim line, as written: <c>"SAVE10" ──▶ Some("SAVE10")</c>.</param>
+    /// <param name="operand">The operand, converted.</param>
     /// <param name="expected">The claim's value.</param>
     /// <returns>A task that fails with PM0501 when the claim does not hold.</returns>
     [StackTraceHidden]
-    public static Task Gives<T>(string claim, Func<ValueTask<T>> actual, Func<T> expected) => GivesEqual(claim, actual, expected);
+    public static Task Converts<T>(string claim, Func<T> operand, Func<T> expected) => GivesEqual(claim, operand, expected);
 
     /// <summary>Checks that <paramref name="actual"/> gives what <paramref name="expected"/> gives.</summary>
     /// <typeparam name="T">What the call returns.</typeparam>
@@ -140,7 +156,7 @@ public static class ClaimCheck
     }
 
     [StackTraceHidden]
-    private static Task Judge<T, TExpected>(string claim, T actual, Func<TExpected> expected)
+    internal static Task Judge<T, TExpected>(string claim, T actual, Func<TExpected> expected)
     {
         ArgumentNullException.ThrowIfNull(expected);
         if (!ClaimEquality.Equal(expected(), actual))
