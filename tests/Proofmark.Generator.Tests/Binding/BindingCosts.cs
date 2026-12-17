@@ -134,6 +134,15 @@ public sealed class BindingCosts
         var own = ResultfulWorkload.Driver([]).RunGeneratorsAndUpdateCompilation(
             ResultfulWorkload.OwnProject(ResultfulWorkload.Trees(sources, Token), platform, ResultfulWorkload.RegistrationTree()), out var ownOutput, out _, Token).GetRunResult().Results.Single();
         Emit(ownOutput);
+        var rewritten = ResultfulWorkload.Rewritten(
+            sources,
+            File.ReadAllText(Path.Combine(ParityCorpus.Folder, "resultful.raw.claims")),
+            File.ReadAllText(Path.Combine(ParityCorpus.Folder, "resultful.claims")));
+        var rewrittenRun = ResultfulWorkload.Driver(ResultfulWorkload.Forwarded(rewritten)).RunGeneratorsAndUpdateCompilation(Project(), out var rewrittenOutput, out _, Token).GetRunResult().Results.Single();
+        Emit(rewrittenOutput);
+        var rewrittenOwn = ResultfulWorkload.Driver([]).RunGeneratorsAndUpdateCompilation(
+            ResultfulWorkload.OwnProject(ResultfulWorkload.Trees(rewritten, Token), platform, ResultfulWorkload.RegistrationTree()), out var rewrittenOwnOutput, out _, Token).GetRunResult().Results.Single();
+        Emit(rewrittenOwnOutput);
 
         var warm = ResultfulWorkload.Driver(forwarded).RunGenerators(Project(), Token);
         var project = Project();
@@ -148,7 +157,8 @@ public sealed class BindingCosts
             "resultful.workload.txt",
             "# One generator run over Resultful's own doc claims, binding on (BindingCosts; do not edit). The benchmarks check\n"
             + "# every run they time against these counts.\n\n"
-            + ResultfulWorkload.Counts("forwarded", run) + "\n" + ResultfulWorkload.Counts("own", own));
+            + ResultfulWorkload.Counts("forwarded", run) + "\n" + ResultfulWorkload.Counts("own", own) + "\n"
+            + ResultfulWorkload.Counts("rewritten, forwarded", rewrittenRun) + "\n" + ResultfulWorkload.Counts("rewritten, own", rewrittenOwn));
     }
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);

@@ -16,7 +16,7 @@ namespace Proofmark.Benchmarks;
 /// </summary>
 public class GeneratorBenchmarks
 {
-    private const string Own = "own";
+    private const string Own = "rewritten, own";
     private const string Edited = "/Resultful/Option.cs";
 
     private ImmutableArray<SyntaxTree> _trees;
@@ -38,10 +38,12 @@ public class GeneratorBenchmarks
         _editor = Pinned.Nothing(ResultfulWorkload.Driver([], new GeneratorDriverOptions(IncrementalGeneratorOutputKind.Implementation)).RunGenerators(_project), "the first run");
         _file = _trees.Single(tree => tree.FilePath == Edited);
         _bodyEdit = Pinned.Edit(_file, "return value;", "return (value);");
-        _claimEdit = Pinned.Edit(_file, "──▶ Some \"SAVE10\"", "──▶  Some \"SAVE10\"");
+        _claimEdit = Pinned.Edit(_file, "-- Tee(log) --&gt;", "--  Tee(log) --&gt;");
         _newFile = CSharpSyntaxTree.ParseText("namespace Resultful;\n\ninternal static class Unrelated\n{\n    public const int Value = 1;\n}\n", ResultfulWorkload.Parse, path: "/Resultful/Unrelated.cs");
 
         _ = Pinned.Work(Own, Cold(), nameof(Cold));
+        _ = Pinned.Work(Own, ResultfulWorkload.Driver([]).RunGeneratorsAndUpdateCompilation(Project(_trees), out var output, out _), "a build");
+        _ = Pinned.Emits(output, "a build");
         _ = Pinned.Work(Own, CompilerEditBody(), nameof(CompilerEditBody));
         _ = Pinned.Work(Own, CompilerEditClaim(), nameof(CompilerEditClaim));
         _ = Pinned.Work(Own, CompilerAddFile(), nameof(CompilerAddFile));

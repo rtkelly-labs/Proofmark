@@ -63,6 +63,34 @@ internal static partial class ResultfulWorkload
     public static ImmutableArray<(string Path, string Text)> Sources(string folder) =>
         [.. Directory.GetFiles(folder, "*.cs.txt").Order(StringComparer.Ordinal).Select(path => ("/Resultful/" + System.IO.Path.GetFileName(path)[..^4], File.ReadAllText(path)))];
 
+    /// <summary>
+    /// Resultful's files with each doc claim line replaced by its agreed rewrite, as Resultful will read once it
+    /// switches: each raw line of resultful.raw.claims (<paramref name="raw"/>) is paired with the line at the same place
+    /// in resultful.claims (<paramref name="rewritten"/>), and a doc comment line that reads as a raw line is given its
+    /// rewrite (the first, where one raw line was rewritten two ways).
+    /// </summary>
+    public static ImmutableArray<(string Path, string Text)> Rewritten(ImmutableArray<(string Path, string Text)> sources, string raw, string rewritten)
+    {
+        static IEnumerable<string> Lines(string claims) =>
+            claims.ReplaceLineEndings("\n").Split('\n').Where(line => line.StartsWith("    ", StringComparison.Ordinal)).Select(line => line[4..]);
+        var rewrites = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (before, after) in Lines(raw).Zip(Lines(rewritten)))
+        {
+            rewrites.TryAdd(before, after);
+        }
+
+        return [.. sources.Select(source => (source.Path, string.Join("\n", source.Text.ReplaceLineEndings("\n").Split('\n').Select(line =>
+        {
+            var at = line.IndexOf("/// ", StringComparison.Ordinal);
+            return at >= 0 && line[..at].Trim().Length == 0 && rewrites.TryGetValue(Unescape(line[(at + 4)..]), out var after)
+                ? line[..(at + 4)] + Escape(after)
+                : line;
+        }))))];
+
+        static string Unescape(string text) => text.Replace("&lt;", "<", StringComparison.Ordinal).Replace("&gt;", ">", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal);
+        static string Escape(string text) => text.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
+    }
+
     /// <summary>Resultful's files, parsed as Resultful builds them.</summary>
     public static ImmutableArray<SyntaxTree> Trees(ImmutableArray<(string Path, string Text)> sources, CancellationToken cancellationToken) =>
     [
