@@ -85,3 +85,19 @@ Proofmark.Testing.ProofmarkProjectionAttribute
 Proofmark.Testing.ProofmarkProjectionAttribute.ProofmarkProjectionAttribute() -> void
 static Proofmark.Testing.ClaimProjections.Project(object? value) -> object?
 static Proofmark.Testing.ClaimProjections.Register<T>(System.Func<T, object?>! projection) -> void
+static Proofmark.Testing.Cel.Add(long left, long right) -> long
+static Proofmark.Testing.Cel.Add(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Add(double left, double right) -> double
+static Proofmark.Testing.Cel.Subtract(long left, long right) -> long
+static Proofmark.Testing.Cel.Subtract(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Subtract(double left, double right) -> double
+static Proofmark.Testing.Cel.Multiply(long left, long right) -> long
+static Proofmark.Testing.Cel.Multiply(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Multiply(double left, double right) -> double
+static Proofmark.Testing.Cel.Divide(long left, long right) -> long
+static Proofmark.Testing.Cel.Divide(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Divide(double left, double right) -> double
+static Proofmark.Testing.Cel.Remainder(long left, long right) -> long
+static Proofmark.Testing.Cel.Remainder(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Negate(long operand) -> long
+static Proofmark.Testing.Cel.Negate(double operand) -> double
