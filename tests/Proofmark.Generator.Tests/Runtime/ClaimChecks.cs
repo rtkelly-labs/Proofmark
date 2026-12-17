@@ -89,10 +89,39 @@ public sealed class ClaimChecks
         Assert.Equal([typeof(Cel), typeof(ClaimCheck)], new ProofmarkFunctionsAttribute(typeof(Cel), typeof(ClaimCheck)).Types);
 
     [Fact]
+    public void Cel_logic_decides_when_either_side_does_even_if_the_other_fails()
+    {
+        static bool Fails() => throw new DivideByZeroException();
+        static bool Unrun() => throw new InvalidOperationException("the deciding side ran the other");
+
+        Assert.False(Cel.And(Fails, static () => false));
+        Assert.False(Cel.And(static () => false, Unrun));
+        Assert.True(Cel.And(static () => true, static () => true));
+        Assert.False(Cel.And(static () => true, static () => false));
+        Assert.Throws<DivideByZeroException>(() => Cel.And(Fails, static () => true));
+        Assert.Throws<DivideByZeroException>(() => Cel.And(static () => true, Fails));
+        Assert.True(Cel.Or(Fails, static () => true));
+        Assert.True(Cel.Or(static () => true, Unrun));
+        Assert.False(Cel.Or(static () => false, static () => false));
+        Assert.Throws<DivideByZeroException>(() => Cel.Or(Fails, static () => false));
+        Assert.Equal("left", Assert.Throws<ArgumentNullException>(() => Cel.And(null!, Fails)).ParamName);
+        Assert.Equal("right", Assert.Throws<ArgumentNullException>(() => Cel.Or(Fails, null!)).ParamName);
+    }
+
+    [Fact]
+    public void Cel_logic_does_not_absorb_a_claim_that_failed()
+    {
+        var failed = new ClaimFailedException("PM0502", "f was called once, with (1); the claim says it was not called");
+
+        Assert.Same(failed, Assert.Throws<ClaimFailedException>(() => Cel.And(() => throw failed, static () => false)));
+    }
+
+    [Fact]
     public void Cel_size_counts_code_points_and_items()
     {
         Assert.Equal(3, Cel.Size("a😀b"));
         Assert.Equal(2, Cel.Size("a\uD800"));
+        Assert.Equal(2, Cel.Size("\uD800a"));
         Assert.Equal(0, Cel.Size(""));
         Assert.Equal(2, Cel.Size(new List<int> { 1, 2 }));
         Assert.Equal(3, Cel.Size(Enumerable.Range(0, 3)));

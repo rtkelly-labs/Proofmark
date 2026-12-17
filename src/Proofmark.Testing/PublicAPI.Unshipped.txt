@@ -55,11 +55,13 @@ Proofmark.Testing.ClaimEquality
 Proofmark.Testing.ProofmarkFunctionsAttribute
 Proofmark.Testing.ProofmarkFunctionsAttribute.ProofmarkFunctionsAttribute(params System.Type![]! types) -> void
 Proofmark.Testing.ProofmarkFunctionsAttribute.Types.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+static Proofmark.Testing.Cel.And(System.Func<bool>! left, System.Func<bool>! right) -> bool
 static Proofmark.Testing.Cel.Contains(string! text, string! part) -> bool
 static Proofmark.Testing.Cel.EndsWith(string! text, string! part) -> bool
 static Proofmark.Testing.Cel.In<T>(T item, System.Collections.Generic.IEnumerable<T>! items) -> bool
 static Proofmark.Testing.Cel.In<TKey, TValue>(TKey key, System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! map) -> bool
 static Proofmark.Testing.Cel.Map<TKey, TValue>(params (TKey Key, TValue Value)[]! entries) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static Proofmark.Testing.Cel.Or(System.Func<bool>! left, System.Func<bool>! right) -> bool
 static Proofmark.Testing.Cel.Size(string! text) -> int
 static Proofmark.Testing.Cel.Size(System.Collections.IEnumerable! items) -> int
 static Proofmark.Testing.Cel.StartsWith(string! text, string! part) -> bool

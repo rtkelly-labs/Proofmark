@@ -102,6 +102,9 @@ public sealed class Differential
     [InlineData("{\"a\": 1}")]
     [InlineData("1 == 1.0")]
     [InlineData("0.0 / 0.0")]
+    [InlineData("1 / size(\"\") == 1 && false")]
+    [InlineData("1 / size(\"\") == 1 || true")]
+    [InlineData("1 / size(\"\") == 1 && true")]
     public void Edge_cases_agree(string expression) => Agree([expression]);
 
     /// <summary>Evaluates and runs each expression and fails with every one on which the two back ends differ.</summary>
