@@ -97,12 +97,15 @@ internal sealed class DocProject
     /// <summary>The analyzer options the <c>.targets</c> write: forwarded files, by path, carry <c>ProofmarkDocSource=true</c>.</summary>
     internal sealed class Options(params AdditionalText[] forwarded) : AnalyzerConfigOptionsProvider
     {
-        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values([]);
+        private static readonly Values None = new([]);
+        private static readonly Values Marked = new([new(DocSource.Metadata, "true")]);
+        private readonly HashSet<string> _paths = new(forwarded.Select(f => f.Path), StringComparer.Ordinal);
 
-        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new Values([]);
+        public override AnalyzerConfigOptions GlobalOptions => None;
 
-        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) =>
-            new Values(forwarded.Any(f => f.Path == textFile.Path) ? [new(DocSource.Metadata, "true")] : []);
+        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => None;
+
+        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _paths.Contains(textFile.Path) ? Marked : None;
 
         private sealed class Values(KeyValuePair<string, string>[] values) : AnalyzerConfigOptions
         {
