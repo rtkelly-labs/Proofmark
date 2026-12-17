@@ -47,7 +47,8 @@ We follow a strict, modern GitHub workflow across our repositories:
      `dotnet run eng/build.cs -- --target=Cultures` reruns the suites under tr-TR and de-DE.
    - `dotnet run eng/build.cs -- --target=Skeleton` packs Proofmark.Testing and builds `tests/Skeleton` (a library and
      its test project) against the package: a claim passes, an altered one fails at its doc line, an unbindable one
-     fails the build with a PM code. `PROOFMARK_UPDATE_PARITY=1` rewrites the Resultful parity counts.
+     fails the build with a PM code, or warns with `ProofmarkClaimSeverity=warning`; `tests/SkeletonCpm` runs it
+     again under central package management. `PROOFMARK_UPDATE_PARITY=1` rewrites the Resultful parity counts.
    - Proofmark dogfoods its notation. Claims in a member's `<code>` block in `src/Proofmark.Cel` are tests:
      `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the
      target's pinned count), and `Generator.Tests`' `Dogfood/` runs them in process, requires each to fail with PM0501
