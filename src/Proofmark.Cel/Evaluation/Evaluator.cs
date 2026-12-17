@@ -108,24 +108,11 @@ public static class Evaluator
         /// <summary>The value bound to the dotted name a selection spells (see <see cref="QualifiedNames"/>), or <c>null</c>.</summary>
         /// <remarks>Without a container or a dotted binding no selection can name a variable, so it costs nothing then.</remarks>
         private Value? Qualified(SelectExpr select)
-            => (container.Length > 0 || (_dotted ??= Dotted(bindings))) && QualifiedNames.Of(select, out var root) is { } name && Local(root) is null
+            => (container.Length > 0 || (_dotted ??= QualifiedNames.AnyDotted(bindings.Keys))) && QualifiedNames.Of(select, out var root) is { } name && Local(root) is null
                 ? QualifiedNames.Resolve(name, container, Bound)
                 : null;
 
         private bool? _dotted;
-
-        private static bool Dotted(IReadOnlyDictionary<string, Value> bindings)
-        {
-            foreach (var binding in bindings)
-            {
-                if (binding.Key.IndexOf(".", StringComparison.Ordinal) >= 0)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
 
         private Value? Local(string name)
         {

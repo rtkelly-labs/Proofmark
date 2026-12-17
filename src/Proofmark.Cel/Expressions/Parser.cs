@@ -519,6 +519,9 @@ public static class Parser
                 : throw Refused(SyntaxErrors.Has(source, span));
         }
 
+        // A macro variable is a plain name: '.x' names the root, which a variable can't be.
+        private static bool IsVariable(Expr argument) => argument is IdentifierExpr { Name: var name } && !QualifiedNames.Rooted(name);
+
         private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
             var call = new CallExpr(target, name, arguments, span, names);
@@ -533,11 +536,12 @@ public static class Parser
                 || (name is "all" or "exists" && arguments.Count == 3 && arguments[1] is IdentifierExpr);
             var bodies = arguments.Count - (two ? 2 : 1);
             var shaped = bodies == 1 || (bodies == 2 && name is "map" or "transformList" or "transformMap");
-            if (!shaped || names.Count > 0 || arguments[0] is not IdentifierExpr variable || (two && arguments[1] is not IdentifierExpr))
+            if (!shaped || names.Count > 0 || !IsVariable(arguments[0]) || (two && !IsVariable(arguments[1])))
             {
                 throw Refused(SyntaxErrors.Macro(source, span, name));
             }
 
+            var variable = (IdentifierExpr)arguments[0];
             var second = two ? ((IdentifierExpr)arguments[1]).Name : string.Empty;
             if (string.Equals(second, variable.Name, StringComparison.Ordinal))
             {

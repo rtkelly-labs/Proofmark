@@ -25,6 +25,7 @@ public sealed class AllocationBudgets
         { "[1, 2, 3].map(x, x * 2) == [2, 4, 6]",                 "true",    4300, 7600, 1900, 5400 },
         { "{'a': 1, 'b': 2}['b'] > 1 ? 'big' : 'small'",          "\"big\"", 4200, 5900, 2000, 1800 },
         { "'proof' + 'mark' in ['proofmark'] && size('ab') == 2", "true",    4300, 6700, 2400, 2000 },
+        { "[{'b': {'c': 1}}].all(a, a.b.c == 1 && has(a.b))",     "true",    5000, 9500, 2000, 2900 },
     };
 
     [Theory]
