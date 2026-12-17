@@ -47,7 +47,11 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     /// <returns>The recorded call.</returns>
     public FakeCall Record(string member, params object?[] arguments)
     {
-        var call = new FakeCall(member, arguments);
+        return Add(new FakeCall(member, arguments));
+    }
+
+    private FakeCall Add(FakeCall call)
+    {
         lock (_gate)
         {
             _calls.Add(call);
@@ -55,6 +59,17 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
 
         return call;
     }
+
+    /// <summary>Records a property read before the fake answers it: <c>_clock.Now</c>.</summary>
+    /// <param name="property">The interface property read.</param>
+    /// <returns>The recorded call, shown as <c>Now</c>.</returns>
+    public FakeCall RecordGet(string property) => Add(new FakeCall(property, [], FakeCall.CallKind.Get));
+
+    /// <summary>Records a property assignment: <c>_clock.Zone = "UTC"</c>.</summary>
+    /// <param name="property">The interface property assigned.</param>
+    /// <param name="value">The value assigned.</param>
+    /// <returns>The recorded call, shown as <c>Zone = "UTC"</c>.</returns>
+    public FakeCall RecordSet(string property, object? value) => Add(new FakeCall(property, [value], FakeCall.CallKind.Set));
 
     /// <summary>
     /// The failure for a call no condition covers, naming the nearest conditions: those for the same member, or

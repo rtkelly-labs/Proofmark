@@ -33,10 +33,10 @@ internal enum FakeAccessor
     /// <summary>A method: <c>int Stock(string item)</c>.</summary>
     Method,
 
-    /// <summary>A property's getter, faked as a call without arguments: <c>DateTime Now { get; }</c> ──▶ <c>Now()</c>.</summary>
+    /// <summary>A property's getter, answered as a call without arguments: <c>DateTime Now { get; }</c> ──▶ <c>Now</c>.</summary>
     Get,
 
-    /// <summary>A property's setter, recorded as a call: <c>Zone = "UTC"</c> ──▶ <c>set_Zone("UTC")</c>.</summary>
+    /// <summary>A property's setter, recorded as its assignment: <c>Zone = "UTC"</c>.</summary>
     Set,
 
     /// <summary>A property's init accessor, recorded as its setter is.</summary>
@@ -49,11 +49,12 @@ internal sealed record FakeParameter(string Name, string Type);
 /// <summary>
 /// A method a fake implements: <c>int IInventory.Stock(string item)</c>, keyed by its documentation id so a bound
 /// condition can name it. A property is one member per accessor: its getter is a method without parameters named
-/// for the property, and its setter one taking <c>value</c>, named <c>set_</c> and the property.
+/// for the property, and its setter one taking <c>value</c>, keyed <c>set_</c> and the property; both record calls
+/// under the property's name.
 /// </summary>
 /// <param name="Key">The method's documentation id: <c>M:Shop.IInventory.Stock(System.String)</c>.</param>
 /// <param name="Interface">The interface that declares it, as code: <c>global::Shop.IInventory</c>.</param>
-/// <param name="Name">The name calls are recorded under: <c>Stock</c>, <c>Now</c>, <c>set_Zone</c>.</param>
+/// <param name="Name">The member's name, as a condition names it: <c>Stock</c>, <c>Now</c>, <c>set_Zone</c>.</param>
 /// <param name="ReturnType">Its return type, as code: <c>int</c>.</param>
 /// <param name="Return">How it gives back an answer.</param>
 /// <param name="AnswerType">The type of a condition's value: <c>int</c> for both <c>int</c> and <c>Task&lt;int&gt;</c>.</param>
@@ -78,7 +79,7 @@ internal sealed record FakeMember(
 /// <remarks>
 /// <code>
 /// interface IInventory { int Stock(string item); }   ──▶ Stock(string) returning int
-/// interface IClock { DateTime Now { get; } }        ──▶ Now() returning DateTime
+/// interface IClock { DateTime Now { get; } }        ──▶ Now returning DateTime
 /// interface IClock { int this[int i] { get; } }     ──▶ PM0814 a fake can't implement IClock.this[]: it is an indexer; …
 /// </code>
 /// </remarks>
@@ -150,7 +151,7 @@ internal sealed record FakeShape(
     private static bool CantHold(ITypeSymbol type) =>
         type.IsRefLikeType || type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer;
 
-    /// <summary><c>string Zone { get; set; }</c> ──▶ <c>Zone()</c> and <c>set_Zone(value)</c></summary>
+    /// <summary><c>string Zone { get; set; }</c> ──▶ <c>Zone</c> and <c>set_Zone</c></summary>
     private static IEnumerable<FakeMember> Accessors(IPropertySymbol property)
     {
         if (property.GetMethod is { } getter)
