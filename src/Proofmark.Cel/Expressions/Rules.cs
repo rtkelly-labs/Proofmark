@@ -204,16 +204,34 @@ public static class MacroRules
         _ => null,
     };
 
+    /// <summary>
+    /// The types a two-variable macro's variables take: over a list, an int index and the items; over a map, the keys
+    /// and the values.
+    /// </summary>
+    /// <param name="range">The type looped over.</param>
+    /// <returns>The two types; <c>dyn</c> or an error passes through to both; <c>null</c> when the type can't be looped over.</returns>
+    public static (ExprType Key, ExprType Value)? Pair(ExprType range) => range.Kind switch
+    {
+        TypeKind.List => (ExprType.Int, range.Arguments[0]),
+        TypeKind.Map => (range.Arguments[0], range.Arguments[1]),
+        TypeKind.Dyn or TypeKind.Error => (range, range),
+        _ => null,
+    };
+
     /// <summary>The type a macro gives, once its condition (if any) is a bool.</summary>
-    /// <param name="macro">The macro: <c>all</c>, <c>exists</c>, <c>exists_one</c>, <c>filter</c> or <c>map</c>.</param>
-    /// <param name="item">The variable's type, from <see cref="Item"/>.</param>
-    /// <param name="transform">The type of <c>map</c>'s transform; unused by the other macros.</param>
+    /// <param name="macro">
+    /// The macro: <c>all</c>, <c>exists</c>, <c>exists_one</c>, <c>existsOne</c>, <c>filter</c>, <c>map</c>,
+    /// <c>transformList</c> or <c>transformMap</c>.
+    /// </param>
+    /// <param name="item">The variable's type, from <see cref="Item"/>; for <c>transformMap</c>, the key's, from <see cref="Pair"/>.</param>
+    /// <param name="transform">The type of the transform of <c>map</c>, <c>transformList</c> or <c>transformMap</c>; unused by the other macros.</param>
     /// <returns>The result type, or <c>null</c> for a name that is no macro.</returns>
     public static ExprType? Result(string macro, ExprType item, ExprType? transform) => macro switch
     {
-        "all" or "exists" or "exists_one" => ExprType.Bool,
+        "all" or "exists" or "exists_one" or "existsOne" => ExprType.Bool,
         "filter" => ExprType.ListOf(item),
-        "map" => ExprType.ListOf(transform ?? ExprType.Dyn),
+        "map" or "transformList" => ExprType.ListOf(transform ?? ExprType.Dyn),
+        "transformMap" => ExprType.MapOf(item, transform ?? ExprType.Dyn),
         _ => null,
     };
 }

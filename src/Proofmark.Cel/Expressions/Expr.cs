@@ -274,58 +274,83 @@ public sealed record MapEntry(Expr Key, Expr Value);
 
 /// <summary>
 /// A loop over a list's items or a map's keys, as CEL defines it. Each macro (<c>all</c>, <c>exists</c>,
-/// <c>exists_one</c>, <c>map</c>, <c>filter</c>) expands into one, keeping the call it came from in <see cref="Macro"/>.
+/// <c>exists_one</c>, <c>map</c>, <c>filter</c>, and the two-variable <c>all</c>, <c>exists</c>, <c>existsOne</c>,
+/// <c>transformList</c> and <c>transformMap</c>) expands into one, keeping the call it came from in <see cref="Macro"/>.
 /// </summary>
-/// <param name="variable">The name bound to each item.</param>
-/// <param name="range">The list or map looped over.</param>
-/// <param name="accumulator">The name of the running result.</param>
-/// <param name="initial">The running result's first value.</param>
-/// <param name="condition">Evaluated before each item; the loop stops when it is <c>false</c>.</param>
-/// <param name="step">The running result's next value, for each item.</param>
-/// <param name="result">The loop's value, from the final running result.</param>
-/// <param name="macro">The macro call this loop came from; it is what the printer writes.</param>
-/// <param name="span">Where it is in the source.</param>
-public sealed class ComprehensionExpr(
-    string variable,
-    Expr range,
-    string accumulator,
-    Expr initial,
-    Expr condition,
-    Expr step,
-    Expr result,
-    CallExpr macro,
-    Span span = default) : Expr(span, Deepest(range, initial, condition, step, result, macro))
+public sealed class ComprehensionExpr : Expr
 {
+    /// <summary>
+    /// A loop with one variable, bound to each item of a list or each key of a map; or, given <paramref name="variable2"/>,
+    /// with two: over a list, the index and the item; over a map, the key and the value.
+    /// </summary>
+    /// <param name="variable">The name bound to each item; in a two-variable loop, to each index or key.</param>
+    /// <param name="range">The list or map looped over.</param>
+    /// <param name="accumulator">The name of the running result.</param>
+    /// <param name="initial">The running result's first value.</param>
+    /// <param name="condition">Evaluated before each item; the loop stops when it is <c>false</c>.</param>
+    /// <param name="step">The running result's next value, for each item.</param>
+    /// <param name="result">The loop's value, from the final running result.</param>
+    /// <param name="macro">The macro call this loop came from; it is what the printer writes.</param>
+    /// <param name="span">Where it is in the source.</param>
+    /// <param name="variable2">The name bound to each item or value in a two-variable loop; empty for a one-variable loop.</param>
+    public ComprehensionExpr(
+        string variable,
+        Expr range,
+        string accumulator,
+        Expr initial,
+        Expr condition,
+        Expr step,
+        Expr result,
+        CallExpr macro,
+        Span span = default,
+        string variable2 = "")
+        : base(span, Deepest(range, initial, condition, step, result, macro))
+    {
+        Variable = variable ?? string.Empty;
+        Variable2 = variable2 ?? string.Empty;
+        Range = range;
+        Accumulator = accumulator ?? string.Empty;
+        Initial = initial;
+        Condition = condition;
+        Step = step;
+        Result = result;
+        Macro = macro;
+    }
+
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.Comprehension;
 
-    /// <summary>The name bound to each item.</summary>
-    public string Variable { get; } = variable ?? string.Empty;
+    /// <summary>The name bound to each item; in a two-variable loop, to each index or key.</summary>
+    public string Variable { get; }
+
+    /// <summary>In a two-variable loop, the name bound to each item or value; empty in a one-variable loop.</summary>
+    public string Variable2 { get; }
 
     /// <summary>The list or map looped over.</summary>
-    public Expr Range { get; } = range;
+    public Expr Range { get; }
 
     /// <summary>The name of the running result.</summary>
-    public string Accumulator { get; } = accumulator ?? string.Empty;
+    public string Accumulator { get; }
 
     /// <summary>The running result's first value.</summary>
-    public Expr Initial { get; } = initial;
+    public Expr Initial { get; }
 
     /// <summary>Evaluated before each item; the loop stops when it is <c>false</c>.</summary>
-    public Expr Condition { get; } = condition;
+    public Expr Condition { get; }
 
     /// <summary>The running result's next value, for each item.</summary>
-    public Expr Step { get; } = step;
+    public Expr Step { get; }
 
     /// <summary>The loop's value, from the final running result.</summary>
-    public Expr Result { get; } = result;
+    public Expr Result { get; }
 
     /// <summary>The macro call this loop came from.</summary>
-    public CallExpr Macro { get; } = macro;
+    public CallExpr Macro { get; }
 
     private protected override bool Same(Expr other)
         => other is ComprehensionExpr c
             && string.Equals(c.Variable, Variable, StringComparison.Ordinal)
+            && string.Equals(c.Variable2, Variable2, StringComparison.Ordinal)
             && string.Equals(c.Accumulator, Accumulator, StringComparison.Ordinal)
             && c.Range.Equals(Range) && c.Initial.Equals(Initial) && c.Condition.Equals(Condition)
             && c.Step.Equals(Step) && c.Result.Equals(Result) && c.Macro.Equals(Macro);

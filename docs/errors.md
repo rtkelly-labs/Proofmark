@@ -81,7 +81,7 @@ Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands
 
 | Code | Example | Message |
 |---|---|---|
-| PM0401 | `xs.all(x)` | `all() takes a variable name and a condition, as in xs.all(x, x > 0)` |
+| PM0401 | `xs.all(x)` | `all() takes a variable name and a condition, as in xs.all(x, x > 0), or two names and a condition, as in m.all(k, v, v > 0)` |
 | PM0402 | `has(a)` | `has() takes a field selection, as in has(order.discount)` |
 | PM0403 | `f(a: 1, 2)` | `a positional argument can't follow the named argument 'a'; name it too, or move it before 'a'` |
 | PM0404 | `f(a: 1, a: 2)` | `the call names the argument 'a' twice; pass each argument once` |
@@ -89,6 +89,7 @@ Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands
 | PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |
 | PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
 | PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
+| PM0411 | `m.all(k, k, true)` | `all() names 'k' twice; give each variable its own name` |
 
 ## Claims run as tests (PM0501–PM0502)
 

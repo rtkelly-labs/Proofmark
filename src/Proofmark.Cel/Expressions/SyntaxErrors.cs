@@ -21,6 +21,7 @@ internal static class SyntaxErrors
     public const string LeadingDot = "PM0114";
     public const string DoubleRange = "PM0115";
     public const string MacroShape = "PM0401";
+    public const string MacroNameRepeat = "PM0411";
     public const string HasShape = "PM0402";
     public const string PositionalAfterNamed = "PM0403";
     public const string NameRepeat = "PM0404";
@@ -96,8 +97,14 @@ internal static class SyntaxErrors
     public static Diagnostic Macro(Source source, Span span, string macro) => new(MacroShape, macro switch
     {
         "map" => "map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform",
+        "all" or "exists" => $"{macro}() takes a variable name and a condition, as in xs.{macro}(x, x > 0), or two names and a condition, as in m.{macro}(k, v, v > 0)",
+        "existsOne" => "existsOne() takes two variable names and a condition, as in m.existsOne(k, v, v > 0)",
+        "transformList" or "transformMap" => $"{macro}() takes two variable names and a transform, as in xs.{macro}(i, x, x * i), or two names, a filter and a transform",
         _ => $"{macro}() takes a variable name and a condition, as in xs.{macro}(x, x > 0)",
     }, source, span);
+
+    public static Diagnostic MacroNames(Source source, Span span, string macro, string name)
+        => new(MacroNameRepeat, $"{macro}() names '{name}' twice; give each variable its own name", source, span);
 
     public static Diagnostic Has(Source source, Span span)
         => new(HasShape, "has() takes a field selection, as in has(order.discount)", source, span);

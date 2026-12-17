@@ -44,6 +44,12 @@ public static class Parser
 {
     private const string Accumulator = "@result";
 
+    /// <summary>
+    /// The step of <c>transformMap</c>: the running map with one more entry. No text can name it; the checker and the
+    /// evaluator know it only inside a comprehension.
+    /// </summary>
+    internal const string MapInsert = "@mapInsert";
+
     private static readonly HashSet<string> ReservedWords = new(StringComparer.Ordinal)
     {
         "as", "break", "const", "continue", "else", "for", "function", "if", "import", "let", "loop", "package",
@@ -516,37 +522,44 @@ public static class Parser
         private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
             var call = new CallExpr(target, name, arguments, span, names);
-            var isMacro = name is "all" or "exists" or "exists_one" or "map" or "filter";
-            if (!isMacro)
+            if (name is not ("all" or "exists" or "exists_one" or "map" or "filter" or "existsOne" or "transformList" or "transformMap"))
             {
                 return call;
             }
 
-            var shaped = arguments.Count == 2 || (arguments.Count == 3 && string.Equals(name, "map", StringComparison.Ordinal));
-            if (!shaped || names.Count > 0 || arguments[0] is not IdentifierExpr variable)
+            // Two variables (an index or key, and an item or value) when the first two arguments are names and there is
+            // room for them: the two-variable comprehensions cel-go ships as an extension.
+            var two = name is "existsOne" or "transformList" or "transformMap"
+                || (name is "all" or "exists" && arguments.Count == 3 && arguments[1] is IdentifierExpr);
+            var bodies = arguments.Count - (two ? 2 : 1);
+            var shaped = bodies == 1 || (bodies == 2 && name is "map" or "transformList" or "transformMap");
+            if (!shaped || names.Count > 0 || arguments[0] is not IdentifierExpr variable || (two && arguments[1] is not IdentifierExpr))
             {
                 throw Refused(SyntaxErrors.Macro(source, span, name));
+            }
+
+            var second = two ? ((IdentifierExpr)arguments[1]).Name : string.Empty;
+            if (string.Equals(second, variable.Name, StringComparison.Ordinal))
+            {
+                throw Refused(SyntaxErrors.MacroNames(source, arguments[1].Span, name, second));
             }
 
             var result = new IdentifierExpr(Accumulator, span);
             Expr Op(string function, params Expr[] args) => new CallExpr(null, function, args, span);
             Expr Lit(Value value) => new ConstantExpr(value, span);
-            var item = arguments[1];
+            var item = arguments[two ? 2 : 1];
+            var last = arguments[arguments.Count - 1];
             return name switch
             {
                 "all" => Loop(Lit(Value.True), Op(Operators.NotStrictlyFalse, result), Op(Operators.And, result, item), result),
                 "exists" => Loop(Lit(Value.False), Op(Operators.NotStrictlyFalse, Op(Operators.Not, result)), Op(Operators.Or, result, item), result),
-                "exists_one" => Loop(
+                "exists_one" or "existsOne" => Loop(
                     Lit(Value.Of(0L)),
                     Lit(Value.True),
                     Op(Operators.Conditional, item, Op(Operators.Add, result, Lit(Value.Of(1L))), result),
                     Op(Operators.Equal, result, Lit(Value.Of(1L)))),
-                "map" when arguments.Count == 3 => Loop(
-                    new ListExpr([], span),
-                    Lit(Value.True),
-                    Op(Operators.Conditional, item, Op(Operators.Add, result, new ListExpr([arguments[2]], span)), result),
-                    result),
-                "map" => Loop(new ListExpr([], span), Lit(Value.True), Op(Operators.Add, result, new ListExpr([item], span)), result),
+                "map" or "transformList" => Loop(new ListExpr([], span), Lit(Value.True), Filtered(Op(Operators.Add, result, new ListExpr([last], span))), result),
+                "transformMap" => Loop(new MapExpr([], span), Lit(Value.True), Filtered(Op(MapInsert, result, new IdentifierExpr(variable.Name, span), last)), result),
                 _ => Loop(
                     new ListExpr([], span),
                     Lit(Value.True),
@@ -554,8 +567,11 @@ public static class Parser
                     result),
             };
 
+            // A transform with a filter before it adds only the items the filter keeps.
+            Expr Filtered(Expr step) => bodies == 2 ? Op(Operators.Conditional, item, step, result) : step;
+
             ComprehensionExpr Loop(Expr initial, Expr condition, Expr step, Expr outcome)
-                => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span);
+                => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span, second);
         }
 
         /// <summary>Counts one level of nesting, refusing input that nests too deep for the stack.</summary>
