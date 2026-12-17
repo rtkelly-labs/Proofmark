@@ -39,6 +39,14 @@ public sealed class BindingCosts
         {
             public static int Value() => 1;
         }
+
+        public interface IClock { int Now(); }
+
+        [Proofmark.Testing.Wiring.ProofmarkWiring]
+        public partial class ClockWiring
+        {
+            public IClock Clock() => null!;
+        }
         """;
 
     // Measured: a keystroke in the test project, with two claims bound, compiled and unchanged, allocates 630 KB
