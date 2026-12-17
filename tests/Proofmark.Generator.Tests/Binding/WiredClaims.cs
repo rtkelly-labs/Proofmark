@@ -54,6 +54,55 @@ public sealed class WiredClaims
         """;
 
     [Fact]
+    public async Task A_generic_or_nested_collaborator_is_faked_from_its_symbol()
+    {
+        const string library = """
+            namespace Shop;
+
+            public interface IRepo<T> { T Find(string key); }
+
+            public static class Outer
+            {
+                public interface IClock { int Hour(); }
+            }
+
+            public interface IDesk
+            {
+                /// <summary>Greets.</summary>
+                /// <code>
+                /// _desk.Greet("tea") --> 9    given _repo.Find("tea") == 1    given _clock.Hour() == 9
+                /// </code>
+                int Greet(string key);
+            }
+
+            public sealed class Desk(IRepo<int> repo, Outer.IClock clock) : IDesk
+            {
+                public int Greet(string key) => repo.Find(key) == 1 ? clock.Hour() : 0;
+            }
+            """;
+        const string wiring = """
+            using Proofmark.Testing.Wiring;
+
+            namespace Shop.Tests;
+
+            public static class Holder
+            {
+                [ProofmarkWiring]
+                public partial class DeskWiring
+                {
+                    public Shop.IDesk Desk(Shop.IRepo<int> repo, Shop.Outer.IClock clock) => new Shop.Desk(repo, clock);
+                }
+            }
+            """;
+
+        var generated = DocProject.Of(library).Generate(wiring);
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal([("IDesk_Greet_Claims.Line_14", (string?)null)], outcomes.Select(o => (o.Key, o.Value?.Message)));
+    }
+
+    [Fact]
     public async Task A_wired_claim_with_a_generated_fake_passes()
     {
         var generated = DocProject.Of(Shop(

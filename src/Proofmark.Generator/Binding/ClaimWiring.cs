@@ -89,9 +89,26 @@ internal static class ClaimWiring
         lowering.Scenario(names);
         var fakeTypes = new Dictionary<string, string>(StringComparer.Ordinal);
         var fakes = new List<string>();
+        // Each unwired collaborator's interface, from the wiring class's own parameters: its text names a generic
+        // (IRepo<int>) or a nested (Outer.IClock) interface, which no metadata name could.
+        var simple = wiring.TypeName.Substring(wiring.TypeName.LastIndexOf('.') + 1);
+        var parameters = compilation.GetSymbolsWithName(simple, SymbolFilter.Type, cancellationToken)
+            .OfType<INamedTypeSymbol>()
+            .Where(type => WiringText.Code(type) == wiring.TypeName)
+            .SelectMany(type => type.GetMembers().OfType<IMethodSymbol>())
+            .SelectMany(method => method.Parameters)
+            .ToList();
         foreach (var step in plan.Steps.Where(step => step.Method is null))
         {
-            var service = (INamedTypeSymbol)compilation.GetTypeByMetadataName(step.Service.Substring("global::".Length))!;
+            if (parameters.Select(parameter => parameter.Type).FirstOrDefault(type => WiringText.Service(type) == step.Service) is not INamedTypeSymbol service)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    WiringDiagnostics.Unresolved,
+                    $"{wiring.Name} takes {step.Name} as {step.Service.Substring("global::".Length)}, which this test project can't find; build the wiring class in it",
+                    spot));
+                return null;
+            }
+
             var shape = FakeShape.Read(service, step.Name, cancellationToken);
             var answers = new List<FakeAnswer>();
             foreach (var condition in conditions.Where(condition => condition.Name == step.Name))
