@@ -1,0 +1,75 @@
+name: real-packages
+
+# Real packages (realpackages/README.md): real libraries' doc claims run by the packed Proofmark.Testing, as a user
+# runs theirs, each against its pinned scoreboard. It fetches each library at its pinned commit from GitHub, so it is
+# not on every pull request: weekly, on dispatch, and on a pull request labelled `real-packages`. A claim that stops
+# passing, or a rung count that falls, fails the run; an improvement is a warning, re-pinned deliberately with
+# PROOFMARK_UPDATE_PARITY=1. Each scoreboard is uploaded and written to the job summary.
+on:
+  pull_request: # on main only, as ci.yml: stacked pull requests run it when they reach main
+    branches: [ main ]
+    types: [ opened, synchronize, reopened, labeled ]
+  schedule:
+    - cron: '41 4 * * 2'
+  workflow_dispatch:
+    inputs:
+      member:
+        description: 'One member (a folder of realpackages/), or empty for all'
+        required: false
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  real-packages:
+    name: real-packages
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'real-packages')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for the consumers' net10.0 tests
+
+      # Paket needs the token for foundations' files. It is stored, used, and deleted in this step, before any external
+      # code is fetched and built.
+      - name: Restore (Paket and the solution)
+        env:
+          PAKET_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          dotnet tool restore
+          dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+          dotnet run eng/build.cs -- --target=Restore --ci=true
+          rm -f "${HOME}/.config/Paket/paket.config"
+
+      - name: Run the real packages against their scoreboards (Cake)
+        env:
+          MEMBER: ${{ inputs.member || '' }}
+        run: |
+          if [ -n "${MEMBER}" ]; then set -- --member="${MEMBER}"; fi
+          dotnet run eng/build.cs -- --target=RealPackages --exclusive --ci=true "$@"
+
+      - name: Upload the scoreboards
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: real-packages-scoreboards
+          path: artifacts/realpackages-scoreboards/
+          if-no-files-found: ignore
