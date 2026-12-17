@@ -278,8 +278,8 @@ internal static class ClaimBinder
         string.Concat((lines ?? "").Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
-        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
-            ? $"await {Check}Throws({XunitV3Emitter.Literal(printed)}, typeof({throws.Exception.Text}), () => {call});"
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.ExceptionType(throws.Exception) is { } exception
+            ? $"await {Check}Throws({XunitV3Emitter.Literal(printed)}, typeof({exception}), () => {call});"
             : null;
 
     /// <summary>

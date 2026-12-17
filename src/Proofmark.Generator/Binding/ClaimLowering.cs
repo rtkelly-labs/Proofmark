@@ -24,6 +24,12 @@ internal sealed class ClaimLowering
     private const string Linq = "global::System.Linq.Enumerable.";
     private const int MaxDepth = 32;
 
+    /// <summary>
+    /// The most C# one definition may write where it is used. Each use writes the definition in place, so definitions
+    /// that each use the last twice double the C# at every line; past this the claim is refused, not built.
+    /// </summary>
+    internal const int MaxDefinitionLength = 1 << 16;
+
     private readonly List<string> _parameters = [];
     private readonly HashSet<string> _scenario = new(StringComparer.Ordinal);
     private readonly List<(Expr Input, BareInput Place)> _bare = [];
@@ -216,6 +222,7 @@ internal sealed class ClaimLowering
             ConstantExpr constant => Constant(constant.Value),
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
+            SelectExpr select when !SyntaxFacts.IsValidIdentifier(select.Field) => Quoted(select),
             SelectExpr select => Lower(select.Operand) is { } operand ? $"{Receiver(operand)}.{Escape(select.Field)}" : null,
             CallExpr call => Call(call),
             ListExpr list => List(list),
@@ -226,6 +233,34 @@ internal sealed class ClaimLowering
     }
 
     private string? Fail(string id, string message, Expr node) => Fail(id, message, node, node.Span.Start);
+
+    /// <summary>
+    /// A backtick-quoted field, <c>x.`a-b`</c>, names a map key, not a C# member: written as C# member access its text
+    /// would be code (<c>x.`a - b`</c> as <c>x.a - b</c>), so it is refused.
+    /// </summary>
+    private string? Quoted(SelectExpr select) =>
+        Fail(ClaimDiagnostics.NotRunYet, $"'`{select.Field}`' is a quoted field, which has no C# member to read; write a plain name", select);
+
+    /// <summary>
+    /// The exception type a <c>throws</c> outcome names, as C#: a name or a dotted name, each part a C# identifier, and
+    /// never the claim's text itself, which could carry anything into <c>typeof(…)</c>.
+    /// </summary>
+    public string? ExceptionType(ClaimText text)
+    {
+        Root((text.Expression!, text.Span.Start));
+        return TypeName(text.Expression!) ?? Fail(
+            ClaimDiagnostics.NotRunYet,
+            $"'{text.Text}' after throws is not a type name; write one such as throws ArgumentException",
+            text.Expression!);
+    }
+
+    private static string? TypeName(Expr expression) => expression switch
+    {
+        IdentifierExpr identifier => Escape(identifier.Name),
+        SelectExpr { IsTest: false } select when SyntaxFacts.IsValidIdentifier(select.Field) && TypeName(select.Operand) is { } qualifier
+            => $"{qualifier}.{Escape(select.Field)}",
+        _ => null,
+    };
 
     /// <summary>Fails at <paramref name="start"/>, an offset in the piece of the claim that holds <paramref name="node"/>.</summary>
     private string? Fail(string id, string message, Expr node, int start)
@@ -264,7 +299,12 @@ internal sealed class ClaimLowering
 
             var lowered = Lower(definition.Expression!);
             _ = _expanding.Remove(name);
-            return lowered is null ? null : $"({lowered})";
+            return lowered is null ? null
+                : lowered.Length > MaxDefinitionLength ? Fail(
+                    ClaimDiagnostics.NotRunYet,
+                    $"'{name}' writes more than {MaxDefinitionLength} characters of C# where it is used; use each definition fewer times",
+                    identifier)
+                : $"({lowered})";
         }
 
         return Registered(name, identifier, call: null) is { } found
