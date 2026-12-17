@@ -8,6 +8,12 @@
     marked ProofmarkDocSource, so every diagnostic and failure points at the library's own doc line. Nothing is added to
     the library. (The reference can't be implied: restore reads the project before this package's targets exist.)
   -->
+  <!-- A generator that throws drops every generated test with only warning CS8785, so the run would pass with no claim
+       checked: make it fail the build instead (docs/security.md, GEN-4). -->
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);CS8785</WarningsAsErrors>
+  </PropertyGroup>
+
   <ItemGroup>
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkDocSource" />
   </ItemGroup>
