@@ -155,9 +155,11 @@ internal static class ClaimBinder
             return null;
         }
 
-        // A one-line claim has no Given: Givens come from Gherkin, whose blocks are not bound yet.
+        // A Given sets up a stand-in or a fake, which nothing generates yet: running the claim without it would test
+        // something else, so the claim is refused rather than run.
         var code = (claim.Notes.OfType<NotCalledNote>().FirstOrDefault(), claim.Then[0]) switch
         {
+            _ when claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
             ({ } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
             (_, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
             (_, ThenThrows throws) => Throws(lowering, claim, throws, printed),
