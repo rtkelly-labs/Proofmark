@@ -9,7 +9,7 @@ internal sealed record Target(string Name, Action<string> Oracle)
     public void Check(ReadOnlySpan<byte> bytes) => Oracle(Encoding.UTF8.GetString(bytes));
 }
 
-/// <summary>The targets: one per hand-written parser, and the host source maps.</summary>
+/// <summary>The targets: one per hand-written parser, the host source maps, and the claim generator's output.</summary>
 internal static class Targets
 {
     public static IReadOnlyList<Target> All { get; } =
@@ -18,6 +18,7 @@ internal static class Targets
         new("claims", ClaimOracle.Check),
         new("gherkin", GherkinOracle.Check),
         new("sourcemaps", SourceMapOracle.Check),
+        new("generator", GeneratorOracle.Check),
     ];
 
     public static Target? Find(string name) => All.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.Ordinal));
