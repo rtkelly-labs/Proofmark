@@ -120,7 +120,7 @@ internal sealed class DocProject
 }
 
 /// <summary>One generator run over a test project: its sources, its diagnostics, and the compiled tests.</summary>
-internal sealed class Generated(DocProject? project, GeneratorDriverRunResult run, Compilation output)
+internal sealed class Generated(DocProject? project, GeneratorDriverRunResult run, Compilation output, IReadOnlyList<Compilation>? libraries = null)
 {
     public GeneratorDriverRunResult Run { get; } = run;
 
@@ -162,10 +162,11 @@ internal sealed class Generated(DocProject? project, GeneratorDriverRunResult ru
         try
         {
             // A library compiled here loads beside its tests; one already loaded (Proofmark.Cel) resolves from the default context.
-            if (project is not null)
+            IEnumerable<Compilation> compiledLibraries = project is null ? libraries ?? [] : [project.Library, .. libraries ?? []];
+            foreach (var compiled in compiledLibraries)
             {
                 using var library = new MemoryStream();
-                _ = project.Library.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
+                _ = compiled.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
                 _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
             }
 
