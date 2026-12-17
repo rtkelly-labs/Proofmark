@@ -38,6 +38,12 @@ public enum ValueKind
 
     /// <summary>A type, as a value: <c>int</c>, <c>list</c>, or what <c>type(x)</c> gives.</summary>
     Type,
+
+    /// <summary>A point in time, <c>google.protobuf.Timestamp</c>: <c>timestamp('2009-02-13T23:31:30Z')</c>.</summary>
+    Timestamp,
+
+    /// <summary>A span of time, <c>google.protobuf.Duration</c>: <c>duration('1h30m')</c>.</summary>
+    Duration,
 }
 
 /// <summary>
@@ -139,6 +145,18 @@ public abstract class Value : IEquatable<Value>
     /// <param name="name">The type's name, such as <c>int</c>, <c>list</c> or <c>null_type</c>.</param>
     /// <returns><c>Value.Type("int") ──▶ int</c>.</returns>
     public static TypeValue Type(string name) => new(name ?? string.Empty);
+
+    /// <summary>A timestamp, from seconds since 1970-01-01T00:00:00Z and the nanoseconds past them.</summary>
+    /// <param name="seconds">Whole seconds since the Unix epoch.</param>
+    /// <param name="nanos">Nanoseconds past them, which may be negative or more than a second.</param>
+    /// <returns><c>Value.Timestamp(0, 0) ──▶ timestamp("1970-01-01T00:00:00Z")</c>; an error outside the years 1 to 9999.</returns>
+    public static Value Timestamp(long seconds, int nanos) => Time.Timestamp((seconds * Time.Billion) + nanos);
+
+    /// <summary>A duration, from seconds and nanoseconds.</summary>
+    /// <param name="seconds">Whole seconds.</param>
+    /// <param name="nanos">Nanoseconds more, which may be negative or more than a second.</param>
+    /// <returns><c>Value.Duration(90, 0) ──▶ duration("90s")</c>; an error beyond ten thousand years either way.</returns>
+    public static Value Duration(long seconds, int nanos) => Time.Duration((seconds * Time.Billion) + nanos);
 
     /// <summary>An error with a stable code and a message.</summary>
     /// <param name="code">The code, such as <c>PM0302</c>.</param>

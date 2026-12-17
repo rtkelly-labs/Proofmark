@@ -458,3 +458,25 @@ static Proofmark.Values.ValueOperations.TypeOf(Proofmark.Values.Value! operand) 
 Proofmark.Expressions.TokenKind.QuotedName = 38 -> Proofmark.Expressions.TokenKind
 Proofmark.Expressions.ComprehensionExpr.Variable2.get -> string!
 static Proofmark.Expressions.MacroRules.Pair(Proofmark.Expressions.ExprType! range) -> (Proofmark.Expressions.ExprType! Key, Proofmark.Expressions.ExprType! Value)?
+Proofmark.Expressions.TypeKind.Duration = 15 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Timestamp = 14 -> Proofmark.Expressions.TypeKind
+Proofmark.Values.DurationValue
+Proofmark.Values.DurationValue.Nanos.get -> int
+Proofmark.Values.DurationValue.Seconds.get -> long
+Proofmark.Values.TimestampValue
+Proofmark.Values.TimestampValue.Nanos.get -> int
+Proofmark.Values.TimestampValue.Seconds.get -> long
+Proofmark.Values.ValueKind.Duration = 12 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Timestamp = 11 -> Proofmark.Values.ValueKind
+override Proofmark.Values.DurationValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.DurationValue.GetHashCode() -> int
+override Proofmark.Values.DurationValue.Kind.get -> Proofmark.Values.ValueKind
+override Proofmark.Values.TimestampValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.TimestampValue.GetHashCode() -> int
+override Proofmark.Values.TimestampValue.Kind.get -> Proofmark.Values.ValueKind
+static Proofmark.Expressions.ExprType.Duration.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.Timestamp.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Values.Value.Duration(long seconds, int nanos) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Timestamp(long seconds, int nanos) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToDuration(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToTimestamp(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!

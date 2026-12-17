@@ -47,6 +47,7 @@ Expect(Evaluator.Evaluate(Parser.Parse("dyn(1) == 1.0").Expression!, bindings).E
 Expect(Evaluator.Evaluate(Parser.Parse("type([1]) == list && type(int) == type").Expression!, bindings).Equals(Value.True), "type values");
 Expect(Evaluator.Evaluate(Parser.Parse("{'content-type': 1}.`content-type`").Expression!, bindings).Equals(Value.Of(1L)), "backtick field");
 Expect(Evaluator.Evaluate(Parser.Parse("{'a': 1}.transformMap(k, v, v + 1) == {'a': 2} && [5].exists(i, v, i == 0)").Expression!, bindings).Equals(Value.True), "two-variable macros");
+Expect(Evaluator.Evaluate(Parser.Parse("timestamp('2009-02-13T23:31:30Z') + duration('1h') > timestamp(0) && timestamp(0).getHours('Asia/Kathmandu') == 5 && type(duration('1s')) == google.protobuf.Duration").Expression!, bindings).Equals(Value.True), "timestamps and durations");
 
 // Proofmark.Scenarios: the spec surface reads what strict CEL refuses.
 Expect(Proofmark.Scenarios.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");

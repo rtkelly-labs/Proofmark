@@ -17,7 +17,7 @@ public static partial class ValueOperations
     /// <returns><c>1 != 2 ──▶ true</c>, <c>1 != 1u ──▶ false</c>.</returns>
     public static Value NotEqual(Value left, Value right) => Failed(left, right) ?? Value.Of(!Same(left, right));
 
-    /// <summary>Less than, over numbers (across kinds), strings (by code point), bytes and bools.</summary>
+    /// <summary>Less than, over numbers (across kinds), strings (by code point), bytes, bools, timestamps and durations.</summary>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <returns><c>1 &lt; 1.5 ──▶ true</c>, <c>"a" &lt; "b" ──▶ true</c>, <c>[1] &lt; [2] ──▶ error</c>.</returns>
@@ -70,6 +70,8 @@ public static partial class ValueOperations
             (StringValue a, StringValue b) => CodePointOrder(a.Text, b.Text),
             (BytesValue a, BytesValue b) => BytesOrder(a.Bytes, b.Bytes),
             (BoolValue a, BoolValue b) => a.Truth.CompareTo(b.Truth),
+            (TimestampValue a, TimestampValue b) => a.Total.CompareTo(b.Total),
+            (DurationValue a, DurationValue b) => a.Total.CompareTo(b.Total),
             _ => int.MinValue,
         };
         return order == int.MinValue ? Errors.Binary(op, left, right) : Value.Of(order is { } o && holds(o));
