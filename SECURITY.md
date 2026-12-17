@@ -6,6 +6,10 @@
 | ------- | ------------------ |
 | Latest  | :white_check_mark: |
 
+## Threat Model
+
+What Proofmark defends, against whom, and the findings of each security pass: [docs/security.md](docs/security.md).
+
 ## Reporting a Vulnerability
 
 We take the security of `rtkelly-labs/Proofmark` seriously. If you believe you have found a security vulnerability, please report it responsibly:
