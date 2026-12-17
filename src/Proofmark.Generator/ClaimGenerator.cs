@@ -33,7 +33,8 @@ public sealed class ClaimGenerator : IIncrementalGenerator
             .Combine(LibraryMembers(context).Collect())
             .Combine(Wirings(context).Collect())
             .Combine(context.CompilationProvider)
-            .Select(static (input, cancellationToken) => ClaimBinder.Bind(input.Right, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right, cancellationToken));
+            .Select(static (input, cancellationToken) => ClaimBinder.Bind(input.Right, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right, cancellationToken))
+            .WithTrackingName(TrackingNames.Bind);
         // An implementation output: the IDE never runs binding on a keystroke (it measured about 300 ms on Resultful's
         // corpus), so the tests and their PM052x appear when the project builds.
         context.RegisterImplementationSourceOutput(bound, static (output, result) =>
@@ -108,4 +109,10 @@ internal static class TrackingNames
     public const string LibraryMembers = nameof(LibraryMembers);
 
     public const string Wirings = nameof(Wirings);
+
+    /// <summary>
+    /// The claims bound to the compilation and compile-checked: the generated tests and every claim's diagnostic. It
+    /// takes the compilation, so it runs again in every compilation that has claims.
+    /// </summary>
+    public const string Bind = nameof(Bind);
 }
