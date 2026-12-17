@@ -368,12 +368,12 @@ public sealed class BytesValue : Value
 public sealed class ListValue : Value
 {
     /// <summary>The buffer this list is the start of, when a run may append to it; else <c>null</c>.</summary>
-    private readonly Prefix? _prefix;
+    private readonly Prefix<Value>? _prefix;
 
     /// <summary>A list that owns <paramref name="items"/>: callers pass a list nothing else holds.</summary>
     internal ListValue(IList<Value> items) => Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
 
-    private ListValue(Prefix prefix) => Items = _prefix = prefix;
+    private ListValue(Prefix<Value> prefix) => Items = _prefix = prefix;
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.List;
@@ -390,16 +390,16 @@ public sealed class ListValue : Value
     /// </summary>
     internal ListValue Join(ListValue right, object owner)
     {
-        if (_prefix is { } prefix && ReferenceEquals(prefix.Owner, owner) && prefix.Count == prefix.Buffer.Count)
+        if (_prefix is { } prefix && prefix.IsWholeFor(owner))
         {
             Append(prefix.Buffer, right.Items);
-            return new ListValue(new Prefix(prefix.Buffer, owner));
+            return new ListValue(new Prefix<Value>(prefix.Buffer, owner));
         }
 
         var buffer = new List<Value>(Items.Count + right.Items.Count);
         Append(buffer, Items);
         Append(buffer, right.Items);
-        return new ListValue(new Prefix(buffer, owner));
+        return new ListValue(new Prefix<Value>(buffer, owner));
     }
 
     // By index up to the count read first: the buffer may be the one being appended to (xs + xs).
@@ -427,28 +427,6 @@ public sealed class ListValue : Value
         }
 
         _ = text.Append(']');
-    }
-
-    /// <summary>The first items of a buffer, as many as it held when the view was made; read-only.</summary>
-    private sealed class Prefix(List<Value> buffer, object owner) : IReadOnlyList<Value>
-    {
-        public List<Value> Buffer { get; } = buffer;
-
-        public object Owner { get; } = owner;
-
-        public int Count { get; } = buffer.Count;
-
-        public Value this[int index] => (uint)index < (uint)Count ? Buffer[index] : throw new ArgumentOutOfRangeException(nameof(index));
-
-        public IEnumerator<Value> GetEnumerator()
-        {
-            for (var i = 0; i < Count; i++)
-            {
-                yield return Buffer[i];
-            }
-        }
-
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
 

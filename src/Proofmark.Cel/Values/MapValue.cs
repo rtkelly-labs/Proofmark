@@ -8,12 +8,14 @@ namespace Proofmark.Values;
 /// </summary>
 public sealed class MapValue : Value
 {
-    private readonly System.Collections.ObjectModel.ReadOnlyCollection<KeyValuePair<Value, Value>> _entries;
-    private readonly Dictionary<MapKey, Value> _lookup;
+    private readonly Prefix<KeyValuePair<Value, Value>> _entries;
 
-    private MapValue(List<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, Value> lookup)
+    /// <summary>Each key's index in the entries' buffer; a key at or past <see cref="Count"/> is a later map's.</summary>
+    private readonly Dictionary<MapKey, int> _lookup;
+
+    private MapValue(Prefix<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, int> lookup)
     {
-        _entries = entries.AsReadOnly();
+        _entries = entries;
         _lookup = lookup;
     }
 
@@ -32,8 +34,8 @@ public sealed class MapValue : Value
     /// <returns>Whether the map has the key.</returns>
     public bool TryGet(Value key, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Value? value)
     {
-        value = null;
-        return MapKey.TryLookup(key, out var lookup) && _lookup.TryGetValue(lookup, out value);
+        value = MapKey.TryLookup(key, out var lookup) && _lookup.TryGetValue(lookup, out var at) && at < Count ? _entries[at].Value : null;
+        return value is not null;
     }
 
     /// <inheritdoc/>
@@ -57,7 +59,7 @@ public sealed class MapValue : Value
     internal static Value Create(IEnumerable<KeyValuePair<Value, Value>> entries)
     {
         var list = new List<KeyValuePair<Value, Value>>();
-        var lookup = new Dictionary<MapKey, Value>();
+        var lookup = new Dictionary<MapKey, int>();
         foreach (var entry in entries)
         {
             var key = entry.Key ?? Null;
@@ -82,11 +84,55 @@ public sealed class MapValue : Value
                 return Errors.RepeatedKey(key);
             }
 
-            lookup.Add(mapKey, value);
+            lookup.Add(mapKey, list.Count);
             list.Add(new KeyValuePair<Value, Value>(key, value));
         }
 
-        return new MapValue(list, lookup);
+        return new MapValue(new Prefix<KeyValuePair<Value, Value>>(list, null), lookup);
+    }
+
+    /// <summary>
+    /// This map with one more entry, as <c>transformMap</c> builds its result, for an evaluation run that passes the same
+    /// <paramref name="owner"/> each time. When this map is the whole of a buffer that run owns, the entry is appended
+    /// to the buffer and its index shared, so a loop of inserts copies each entry once; otherwise the entries are
+    /// copied. A key that is an error, of the wrong type or already in the map gives the error <see cref="Create"/> does.
+    /// </summary>
+    internal Value Insert(Value key, Value value, object owner)
+    {
+        if (key is ErrorValue)
+        {
+            return key;
+        }
+
+        if (!MapKey.TryCreate(key, out var mapKey))
+        {
+            return Errors.MapKeyType(key);
+        }
+
+        if (_lookup.TryGetValue(mapKey, out var at) && at < Count)
+        {
+            return Errors.RepeatedKey(key);
+        }
+
+        if (_entries.IsWholeFor(owner))
+        {
+            _lookup[mapKey] = Count;
+            _entries.Buffer.Add(new KeyValuePair<Value, Value>(key, value));
+            return new MapValue(new Prefix<KeyValuePair<Value, Value>>(_entries.Buffer, owner), _lookup);
+        }
+
+        var entries = new List<KeyValuePair<Value, Value>>(Count + 1);
+        var lookup = new Dictionary<MapKey, int>(Count + 1);
+        for (var i = 0; i < Count; i++)
+        {
+            entries.Add(_entries[i]);
+            _ = MapKey.TryCreate(_entries[i].Key, out var existing);
+            lookup.Add(existing, i);
+        }
+
+        lookup.Add(mapKey, Count);
+        entries.Add(new KeyValuePair<Value, Value>(key, value));
+        return new MapValue(new Prefix<KeyValuePair<Value, Value>>(entries, owner), lookup);
     }
 
     internal override void Write(StringBuilder text)
