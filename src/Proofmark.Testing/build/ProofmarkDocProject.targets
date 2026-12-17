@@ -1,9 +1,22 @@
 <Project>
   <!-- Imported only into the evaluation Proofmark.Testing.targets makes of a <ProofmarkDocProject>: the library's own
-       source files, with full paths, so the generator's positions are the files' own. -->
+       source files, with full paths, so the generator's positions are the files' own. A multi-targeted library's outer
+       evaluation has no Compile items, so it asks each of its target frameworks and keeps each file once. -->
   <Target Name="ProofmarkCompileItems" Returns="@(_ProofmarkCompile)">
-    <ItemGroup>
+    <ItemGroup Condition="'$(IsCrossTargetingBuild)' != 'true'">
       <_ProofmarkCompile Include="@(Compile->'%(FullPath)')" />
     </ItemGroup>
+    <ItemGroup Condition="'$(IsCrossTargetingBuild)' == 'true'">
+      <_ProofmarkTargetFramework Include="$(TargetFrameworks)" />
+    </ItemGroup>
+    <MSBuild Condition="'$(IsCrossTargetingBuild)' == 'true'"
+             Projects="$(MSBuildProjectFullPath)"
+             Targets="ProofmarkCompileItems"
+             Properties="TargetFramework=%(_ProofmarkTargetFramework.Identity)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ProofmarkEachCompile" />
+    </MSBuild>
+    <RemoveDuplicates Condition="'$(IsCrossTargetingBuild)' == 'true'" Inputs="@(_ProofmarkEachCompile)">
+      <Output TaskParameter="Filtered" ItemName="_ProofmarkCompile" />
+    </RemoveDuplicates>
   </Target>
 </Project>
