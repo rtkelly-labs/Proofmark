@@ -45,6 +45,18 @@ public sealed class ClaimLines
         Assert.Equal(shape, ShapeOf(line));
 
     [Theory]
+    [InlineData("a.?b -- f(a.?b) --> [?x, 1]", "when a.?b ── f(a.?b)  then [?x, 1]")]
+    [InlineData("{?k: v} ── Get(m[?k]) ──▶ optional.of(1)", "when {?k: v} ── Get(m[?k])  then optional.of(1)")]
+    [InlineData("m[?k]--1 --> {?\"k\": v}", "when m[?k] - -1  then {?\"k\": v}")]
+    [InlineData("[?a -- b] --> 1", "when [?a - -b]  then 1")]
+    [InlineData("m[?a -- b] --> 1", "when m[?a - -b]  then 1")]
+    [InlineData("{?k: a -- b} --> 1", "when {?k: a - -b}  then 1")]
+    [InlineData("x -- f([?a --> b]) --> 1", "when x ── ?f([?a --> b])  then 1")]
+    [InlineData("a.?b -- f(a) --> 1    given g(a.?b) --> [?y]", "given g(a.?b) ──▶ [?y]  when a.?b ── f(a)  then 1")]
+    public void Optional_selections_elements_and_entries_leave_the_arrows_alone(string line, string shape) =>
+        Assert.Equal(shape, ShapeOf(line));
+
+    [Theory]
     [InlineData("a -- f(a) ---> 1")]
     [InlineData("a -- f(a)-->1")]
     [InlineData("a -- f(a) -->= 1")]
