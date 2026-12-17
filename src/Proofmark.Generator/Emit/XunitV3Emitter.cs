@@ -67,6 +67,13 @@ internal sealed class XunitV3Emitter : ITestEmitter
         }
 
         _ = text.Append(")\n").Append("        {\n");
+        var silenced = string.Join(", ", test.Silenced);
+        if (silenced.Length > 0)
+        {
+            // Generated output only: exactly the warnings the claim's PM0528 already reports, around this body alone.
+            _ = text.Append("#pragma warning disable ").Append(silenced).Append('\n');
+        }
+
         // #line numbers the lines after it in turn, so each line of a statement gets its own directive.
         foreach (var statement in test.Body)
         {
@@ -76,7 +83,13 @@ internal sealed class XunitV3Emitter : ITestEmitter
             }
         }
 
-        _ = text.Append("#line default\n").Append("        }\n");
+        _ = text.Append("#line default\n");
+        if (silenced.Length > 0)
+        {
+            _ = text.Append("#pragma warning restore ").Append(silenced).Append('\n');
+        }
+
+        _ = text.Append("        }\n");
         if (isTheory)
         {
             Rows(text, test);

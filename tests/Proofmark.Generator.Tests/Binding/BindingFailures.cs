@@ -88,6 +88,16 @@ public sealed class BindingFailures
     }
 
     [Fact]
+    public void A_claim_CEL_refuses_is_the_Checkers_code_at_its_operator()
+    {
+        var generated = DocProject.Of(Calc("2, 3 -- Add() --> 5 + 0.5")).Generate();
+
+        Assert.Equal([$"PM0202 {DocProject.LibPath}(7,29): '+' can't add an int and a double; convert one with int() or double()"], generated.Diagnostics);
+        Assert.Equal(("A doc claim's CEL is ill-typed", Microsoft.CodeAnalysis.DiagnosticSeverity.Error), (generated.Run.Diagnostics[0].Descriptor.Title.ToString(System.Globalization.CultureInfo.InvariantCulture), generated.Run.Diagnostics[0].Severity));
+        Assert.Empty(generated.Sources);
+    }
+
+    [Fact]
     public void A_note_that_a_stand_in_is_not_called_is_PM0525()
     {
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 5    (log not called)")).Generate();
