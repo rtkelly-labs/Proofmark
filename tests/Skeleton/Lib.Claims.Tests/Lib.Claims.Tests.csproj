@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Claims about a library this project installs as a package and does not own: no ProjectReference, no
+       <ProofmarkDocProject>, only a .claims file. eng/build.cs packs Lib and Proofmark.Testing fresh and passes both
+       versions. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+    <PackageReference Include="Lib" Version="$(LibPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProofmarkClaimsFile Include="claims/**/*.claims" />
+  </ItemGroup>
+</Project>
