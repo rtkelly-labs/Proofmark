@@ -34,6 +34,10 @@ public sealed class ParityCorpus
                 public static OneOf.Types.None None => default;
 
                 public static Resultful.Unit Unit => Resultful.Unit.Value;
+
+                /// <summary>A VoidResult compares as Unit or its errors: its own Equals compares the errors by reference.</summary>
+                [Proofmark.Testing.ProofmarkProjection]
+                public static object CompareAs(Resultful.VoidResult result) => result.Match<object>(unit => unit, errors => System.Linq.Enumerable.ToList(errors));
             }
         }
         """;
@@ -66,8 +70,8 @@ public sealed class ParityCorpus
 
         var legends = members.Where(m => m.Kind == DocMemberKind.Type).SelectMany(m => m.Blocks.SelectMany(b => b.Lines)).Select(l => l.Spot.Line).ToHashSet();
         var parseCodes = bound.Diagnostics.Where(d => !d.Id.StartsWith("PM052", StringComparison.Ordinal)).Select(d => d.Spot.Line).ToHashSet();
-        var unbound = bound.Diagnostics.Where(d => d.Id is not ClaimDiagnostics.DoesNotBind && d.Id.StartsWith("PM052", StringComparison.Ordinal)).Select(d => d.Spot.Line).ToHashSet();
-        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind).Select(d => d.Spot.Line).ToHashSet();
+        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType) && d.Id.StartsWith("PM052", StringComparison.Ordinal)).Select(d => d.Spot.Line).ToHashSet();
+        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType).Select(d => d.Spot.Line).ToHashSet();
         var passing = ran.Where(r => r.Value is null).Select(r => r.Key).ToHashSet();
         foreach (var (line, thrown) in ran.Where(r => r.Value is not null))
         {
