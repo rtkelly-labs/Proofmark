@@ -100,19 +100,20 @@ public sealed class ParityLadder
     private static string Row(string name, int count) => $"{name,-40}{count,6}\n";
 }
 
-/// <summary>The pinned parity files: compared, or rewritten with <c>PROOFMARK_UPDATE_PARITY=1</c>.</summary>
+/// <summary>The pinned ladder files: compared, or rewritten with <c>PROOFMARK_UPDATE_PARITY=1</c> (or the folder's own variable).</summary>
 internal static class ParityFiles
 {
-    private static readonly bool Update = Environment.GetEnvironmentVariable("PROOFMARK_UPDATE_PARITY") == "1";
+    public static void Pinned(string file, string text) => Pinned("Parity", "PROOFMARK_UPDATE_PARITY", file, text);
 
-    public static void Pinned(string file, string text)
+    /// <summary>A pinned file in <paramref name="folder"/>, rewritten when <paramref name="variable"/> is <c>1</c>.</summary>
+    public static void Pinned(string folder, string variable, string file, string text)
     {
-        if (Update)
+        if (Environment.GetEnvironmentVariable(variable) == "1")
         {
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "../../../Parity", file), text);
+            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "../../..", folder, file), text);
             return;
         }
 
-        Assert.Equal(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Parity", file)).ReplaceLineEndings("\n"), text);
+        Assert.Equal(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, folder, file)).ReplaceLineEndings("\n"), text);
     }
 }

@@ -1,0 +1,75 @@
+# Proofmark's own claims, rung by rung (DogfoodLadder; do not edit).
+# Spec/Evidence.md rung 8; Spec/Sweep/Dogfooding L1-L4. An altered claim has its first literal changed.
+
+claim lines in Proofmark.Cel's read blocks      47
+… on a member, run as tests                      8
+… passing                                        8
+… failing with PM0501 when altered               8
+self claims (Self/*.claims)                     40
+… the Evaluator agrees                          40
+… the lowered C# agrees                         29
+… with a conformance twin                        4
+… … whose value agrees                           4
+… failing when altered                          40
+catalogue rows (docs/errors.md)                121
+… PM01-PM04                                     61
+… … Example run to its Message (PM0311 exempt)    60
+
+## own claims, as written and altered
+src/Proofmark.Cel/Expressions/Parser.cs:64
+    "1 + 2 * 3" -- Parse() --> "1 + 2 * 3"
+    PM0501 "1 + 2 * 3" -- Parse() --> "1 + 2 * 3x" does not hold: it gave "1 + 2 * 3"
+src/Proofmark.Cel/Expressions/Parser.cs:65
+    "(1 + 2" -- Parse() --> "PM0104 '(' at 1:1 is never closed; expected ')'"
+    PM0501 "(1 + 2" -- Parse() --> "PM0104 '(' at 1:1 is never closed; expected ')'x" does not hold: it gave "PM0104 '(' at 1:1 is never closed; expected ')'"
+src/Proofmark.Cel/Expressions/Parser.cs:66
+    "f(a: 1)" -- Parse() --> "PM0409 named arguments aren't CEL; pass 'a' by position"
+    PM0501 "f(a: 1)" -- Parse() --> "PM0409 named arguments aren't CEL; pass 'a' by positionx" does not hold: it gave "PM0409 named arguments aren't CEL; pass 'a' by position"
+src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:19
+    Of(1), Of(2) -- Add() --> Of(3)
+    PM0501 Of(1), Of(2) -- Add() --> Of(4) does not hold: it gave 3
+src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:20
+    Of("a"), Of("b") -- Add() --> Of("ab")
+    PM0501 Of("a"), Of("b") -- Add() --> Of("abx") does not hold: it gave "ab"
+src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:21
+    List(Of(1)), List(Of(2)) -- Add() --> List(Of(1), Of(2))
+    PM0501 List(Of(1)), List(Of(2)) -- Add() --> List(Of(2), Of(2)) does not hold: it gave [1, 2]
+src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:22
+    Of(9223372036854775807), Of(1) -- Add() --> Error("PM0301", "9223372036854775807 + 1 is out of the int range")
+    PM0501 Of(9223372036854775807), Of(1) -- Add() --> Error("PM0301x", "9223372036854775807 + 1 is out of the int range") does not hold: it gave error(PM0301 9223372036854775807 + 1 is out of the int range)
+src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:48
+    Of(3), Of(5) -- Subtract() --> Of(-2)
+    PM0501 Of(3), Of(5) -- Subtract() --> Of(-1) does not hold: it gave -2
+
+## self claims the lowered C# gives as: refused by C# (2)
+    {"a": 1}.a --> 1
+    "tea".matches("^t.a$") --> true
+
+## self claims the lowered C# gives as: not lowered: PM0522 (1)
+    has({"a": 1}.a) --> true
+        PM0522 has({"a": 1}.a) is not run as a test yet
+
+## self claims the lowered C# gives as: not lowered: PM0525 (7)
+    int(2.9) --> 2
+        PM0525 'int' is a stand-in, which is not run as a test yet; define it in the block, such as (int = x => x + 1)
+    int("-12") --> -12
+        PM0525 'int' is a stand-in, which is not run as a test yet; define it in the block, such as (int = x => x + 1)
+    uint(2) --> 2u
+        PM0525 'uint' is a stand-in, which is not run as a test yet; define it in the block, such as (uint = x => x + 1)
+    double(2) --> 2.0
+        PM0525 'double' is a stand-in, which is not run as a test yet; define it in the block, such as (double = x => x + 1)
+    string(12u) --> "12"
+        PM0525 'string' is a stand-in, which is not run as a test yet; define it in the block, such as (string = x => x + 1)
+    bool("t") --> true
+        PM0525 'bool' is a stand-in, which is not run as a test yet; define it in the block, such as (bool = x => x + 1)
+    optional.none().orValue(2) --> 2
+        PM0525 'optional' is a stand-in, which is not run as a test yet; define it in the block, such as (optional = x => x + 1)
+
+## self claims the lowered C# gives as: error (1)
+    [0, -1].all(x, 1 / x > 0) --> false
+
+## self claims with a conformance twin
+    "a" < "b" --> true    (agrees)
+    bool("t") --> true    (agrees)
+    !true --> false    (agrees)
+    true ? 1 : 2 --> 1    (agrees)

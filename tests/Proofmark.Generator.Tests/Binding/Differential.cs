@@ -163,7 +163,7 @@ public sealed class Differential
     /// The expression as CEL runs a program: checked first, so one the Checker refuses (<c>1 == 1.0</c>) is an error,
     /// then evaluated; written as the Evaluator writes values.
     /// </summary>
-    private static string Cel(string expression)
+    internal static string Cel(string expression)
     {
         var parsed = Parser.Parse(expression);
         if (!Checker.Check(parsed, Shape.Empty).Succeeded)
@@ -177,13 +177,29 @@ public sealed class Differential
 
     private static string Lower(string expression)
     {
+        var csharp = TryLower(expression, out var failure);
+        Assert.True(failure is null, $"{expression}: {failure}");
+        return csharp;
+    }
+
+    /// <summary>
+    /// The C# the binder lowers a strict CEL expression to, or <see cref="Refused"/> when CEL's rules refuse it; any other
+    /// failure (a text that doesn't parse, a construct the lowering doesn't take) is <paramref name="failure"/>.
+    /// </summary>
+    internal static string TryLower(string expression, out string? failure)
+    {
         var parsed = Parser.Parse(expression);
-        Assert.True(parsed.Expression is not null, expression);
+        if (parsed.Expression is null)
+        {
+            failure = string.Join("; ", parsed.Diagnostics);
+            return Refused;
+        }
+
         var scope = ClaimScope.Of(CSharpCompilation.Create("Empty"));
         var target = new DocTarget("Pure", "Echo", DocMemberKind.Method, IsStatic: true, IsExtension: false, [], "", "", "Pure.Echo()");
         var lowering = new ClaimLowering(scope, target, new Dictionary<string, ClaimText>());
-        var csharp = lowering.Untyped(parsed.Expression!, 0);
-        Assert.True(csharp is not null || lowering.Failure?.Id.StartsWith("PM02", StringComparison.Ordinal) == true, $"{expression}: {lowering.Failure}");
+        var csharp = lowering.Untyped(parsed.Expression, 0);
+        failure = csharp is null && lowering.Failure?.Id.StartsWith("PM02", StringComparison.Ordinal) != true ? $"{lowering.Failure?.Id} {lowering.Failure?.Message}" : null;
         return csharp ?? Refused;
     }
 
@@ -191,7 +207,7 @@ public sealed class Differential
     /// Compiles each lowered expression as a checked method returning object and runs it: each result written as the
     /// Evaluator writes values, or <c>error</c> when it threw or C# refused to compile it.
     /// </summary>
-    private static List<string> Run(List<string> lowered)
+    internal static List<string> Run(List<string> lowered)
     {
         // A claim CEL's rules refuse never reaches C#: an error, as the Evaluator's is. C# refusing one CEL accepts is
         // a difference of its own, never an agreement.
@@ -250,10 +266,10 @@ public sealed class Differential
     }
 
     /// <summary>What <see cref="Lower"/> gives for an expression CEL's rules refuse, with the Checker's PM02xx.</summary>
-    private const string Refused = "refused by CEL's rules";
+    internal const string Refused = "refused by CEL's rules";
 
     /// <summary>What <see cref="Run"/> gives for an expression C# refused to compile.</summary>
-    private const string CSharpRefused = "refused by C#";
+    internal const string CSharpRefused = "refused by C#";
 
     /// <summary>A C# result as the Evaluator writes the same value.</summary>
     private static string Written(object? result) => ToValue(result).ToString();
