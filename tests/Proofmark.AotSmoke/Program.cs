@@ -2,8 +2,8 @@ using Proofmark.Evaluation;
 using Proofmark.Expressions;
 using Proofmark.Values;
 
-// Exercises each AOT-safe entry point under NativeAOT: lex, parse, check, print, the value operations, and one
-// rendered diagnostic. The exit code is the result; Console.WriteLine is a banned API.
+// Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL), check, the composed
+// rules, print, bounded evaluation, the value operations, and one rendered diagnostic. The exit code is the result; Console.WriteLine is a banned API.
 var failures = new List<string>();
 
 void Expect(bool holds, string what)
@@ -27,6 +27,15 @@ Expect(ValueOperations.Equal(Value.Of(1L), Value.Of(1.0)).Equals(Value.True), "h
 Expect(ValueOperations.Add(Value.Of(long.MaxValue), Value.Of(1L)) is ErrorValue, "overflow is an error");
 Expect(ValueOperations.Matches(Value.Of("tea"), Value.Of("^t.a$")).Equals(Value.True), "matches");
 Expect(ValueOperations.Map(bindings["items"], static x => ValueOperations.Multiply(x, Value.Of(2L))).ToString() == "[2, 4, 6]", "map");
+
+// Proofmark.Cel: strict CEL refuses the spec forms, the composed rules give CEL's types, and evaluation is bounded.
+Expect(Parser.Parse("f(a: 1)").Diagnostics[0].ToString() == "PM0409 named arguments aren't CEL; pass 'a' by position", "strict named argument");
+Expect(Parser.Parse("f(() => 1)").Diagnostics[0].Code == "PM0410", "strict lambda");
+Expect(OperatorRules.Resolve(Operators.Add, null, [ExprType.Int, ExprType.Int])?.Equals(ExprType.Int) == true, "operator rules");
+Expect(MacroRules.Item(ExprType.ListOf(ExprType.String))?.Equals(ExprType.String) == true && TypeRules.Literal(Value.True).Equals(ExprType.Bool), "type and macro rules");
+Expect(
+    Evaluator.Evaluate(Parser.Parse("items.all(x, items.all(y, true))").Expression!, bindings, 10) is ErrorValue { Code: "PM0318" },
+    "step limit");
 
 var refused = Parser.Parse("1 +");
 var rendered = refused.Diagnostics[0].Render();

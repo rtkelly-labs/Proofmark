@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Proofmark.Values;
 
 /// <summary>The runtime errors (PM03xx), each a value with a stable code and one sentence in Proofmark's words.</summary>
@@ -19,6 +21,8 @@ internal static class Errors
     public const string InvalidUtf8 = "PM0314";
     public const string BadIndex = "PM0315";
     public const string NoFields = "PM0316";
+    public const string TooDeep = "PM0317";
+    public const string StepLimit = "PM0318";
 
     public static ErrorValue OutOfRange(string expression, string kind)
         => new(Overflow, $"{Quoting.Bounded(expression)} is out of the {kind} range");
@@ -70,6 +74,12 @@ internal static class Errors
 
     public static ErrorValue NotWhole(Value index)
         => new(BadIndex, $"a list index must be a whole number, but it was {Quoting.Bounded(index)}");
+
+    public static ErrorValue Deep(int limit)
+        => new(TooDeep, $"the expression nests more than {limit.ToString(CultureInfo.InvariantCulture)} levels deep");
+
+    public static ErrorValue Steps(long limit)
+        => new(StepLimit, $"the evaluation took more than {limit.ToString(CultureInfo.InvariantCulture)} steps; it does too much work to finish");
 
     public static ErrorValue Fieldless(Value operand, string field)
         => new(NoFields, $"'.{Quoting.Bounded(field)}' needs a map, but got {Wording.Describe(operand.Kind)}");
