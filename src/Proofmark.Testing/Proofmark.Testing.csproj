@@ -33,4 +33,8 @@
     <None Include="build/Proofmark.Testing.targets;build/ProofmarkDocProject.targets" Pack="true" PackagePath="build" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
+  <ItemGroup>
+    <!-- One convention for quoting text in messages, shared by the assemblies that can't see each other's internals. -->
+    <Compile Include="../Shared/Excerpt.cs" Link="Shared/Excerpt.cs" />
+  </ItemGroup>
 </Project>
