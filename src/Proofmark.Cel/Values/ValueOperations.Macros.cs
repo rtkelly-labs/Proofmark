@@ -8,7 +8,7 @@ public static partial class ValueOperations
     /// </summary>
     /// <param name="range">The list or map.</param>
     /// <param name="predicate">The condition, given each item.</param>
-    /// <returns><c>[1, 2].all(x, x > 0) ──▶ true</c>, <c>[0, 1].all(x, 1 / x > 0) ──▶ false</c>.</returns>
+    /// <returns><c>[1, 2].all(x, x > 0) ──▶ true</c>, <c>[0, -1].all(x, 1 / x > 0) ──▶ false</c>.</returns>
     public static Value All(Value range, Func<Value, Value> predicate) => Quantify(range, predicate, absorbing: false, "all()");
 
     /// <summary>
