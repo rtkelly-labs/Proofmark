@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Spike</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- List every library's trim and AOT warnings one by one, not one IL2104 per assembly. -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Spike.Library/Spike.Library.csproj" />
+    <Compile Include="../../../tests/Proofmark.Cel.Tests/Conformance/TextProto.cs" Link="TextProto.cs" />
+    <None Include="../testdata/*.textproto" CopyToOutputDirectory="PreserveNewest" LinkBase="testdata" />
+  </ItemGroup>
+</Project>

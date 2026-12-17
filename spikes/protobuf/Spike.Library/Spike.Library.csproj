@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Rule 3: the same APIs from a netstandard2.0 library, consumed by the net10.0 app. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Spike</RootNamespace>
+    <!-- The generated C# is protoc's, verbatim. -->
+    <NoWarn>$(NoWarn);CS1591;CS0612</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.37.0" />
+    <ProjectReference Include="../../../src/Proofmark.Cel/Proofmark.Cel.csproj" />
+    <Compile Include="../Generated/**/*.cs" />
+    <!-- TestTypes.cs names the generated reflection classes; it compiles once Generated/ holds them. -->
+    <Compile Remove="TestTypes.cs" Condition="!Exists('$(MSBuildThisFileDirectory)../Generated/proto3/TestAllTypes.cs')" />
+  </ItemGroup>
+</Project>
