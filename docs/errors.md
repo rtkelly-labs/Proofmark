@@ -173,7 +173,7 @@ nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log 
 checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
 A `.claims` file ([claims-files.md](claims-files.md)) names each member by documentation ID: a header no referenced
 assembly has is PM0523 at the header's line (`M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this
-project references; …`), and a line that names no member (a type, field or event header, a margin line that is no ID,
+project references; check the package reference and the documentation ID`), and a line that names no member (a type, field or event header, a margin line that is no ID,
 or a claim under no header) is PM0529.
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
 equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection. A generic one
