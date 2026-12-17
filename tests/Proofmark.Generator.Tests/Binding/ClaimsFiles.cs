@@ -113,7 +113,7 @@ public sealed class ClaimsFiles
         var generated = Library.Value.GenerateClaims("M:Lib.Calc.Ad(System.Int32,System.Int32)\n    2, 3 -- Ad() --> 5\n");
 
         Assert.Equal(
-            [$"PM0523 {Path}(1,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in"],
+            [$"PM0523 {Path}(1,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID"],
             generated.Diagnostics);
         Assert.Empty(generated.Sources);
     }
@@ -130,7 +130,7 @@ public sealed class ClaimsFiles
         var generated = Library.Value.GenerateClaims($"{header}\n    2, 3 -- Add() --> 5\n");
 
         Assert.Equal(
-            [$"PM0523 {Path}(1,1): {header} is not in the assemblies this project references; reference the project it is documented in"],
+            [$"PM0523 {Path}(1,1): {header} is not in the assemblies this project references; check the package reference and the documentation ID"],
             generated.Diagnostics);
     }
 
@@ -175,7 +175,7 @@ public sealed class ClaimsFiles
             [
                 $"PM0529 {Path}(2,2): '2, 3 -- Add() --> 5' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)",
                 $"PM0529 {Path}(3,3): '1, 1 -- Add() --> 2' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)",
-                $"PM0523 {Path}(4,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in",
+                $"PM0523 {Path}(4,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID",
             ],
             generated.Diagnostics);
     }
@@ -315,7 +315,7 @@ public sealed class ClaimsFiles
         var result = ClaimBinder.Bind(compilation, [member], [], [], Token);
 
         Assert.Equal(
-            [new ClaimDiagnostic("PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in", header)],
+            [new ClaimDiagnostic("PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID", header)],
             result.Diagnostics);
         Assert.Empty(result.Tests);
     }
