@@ -2,7 +2,7 @@ using Proofmark.Evaluation;
 using Proofmark.Expressions;
 using Proofmark.Values;
 
-// Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL), check, the composed
+// Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL and the spec surface), check, the composed
 // rules, print, bounded evaluation, the value operations, and one rendered diagnostic. The exit code is the result; Console.WriteLine is a banned API.
 var failures = new List<string>();
 
@@ -36,6 +36,10 @@ Expect(MacroRules.Item(ExprType.ListOf(ExprType.String))?.Equals(ExprType.String
 Expect(
     Evaluator.Evaluate(Parser.Parse("items.all(x, items.all(y, true))").Expression!, bindings, 10) is ErrorValue { Code: "PM0318" },
     "step limit");
+
+// Proofmark.Scenarios: the spec surface reads what strict CEL refuses.
+Expect(Proofmark.Scenarios.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");
+Expect(Proofmark.Scenarios.SpecParser.ParseDefinitionValue(new Source("() => 1")).Succeeded, "spec definition lambda");
 
 var refused = Parser.Parse("1 +");
 var rendered = refused.Diagnostics[0].Render();

@@ -87,6 +87,8 @@ Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands
 | PM0404 | `f(a: 1, a: 2)` | `the call names the argument 'a' twice; pass each argument once` |
 | PM0407 | `x => x` | `a lambda can only be an argument to a call or the value of a definition` |
 | PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |
+| PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
+| PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
 
 ## Claim text (PM0510–PM0511)
 

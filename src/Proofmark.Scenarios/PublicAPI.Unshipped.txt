@@ -466,3 +466,7 @@ static Proofmark.Scenarios.ThenThrows.operator !=(Proofmark.Scenarios.ThenThrows
 static Proofmark.Scenarios.ThenThrows.operator ==(Proofmark.Scenarios.ThenThrows? left, Proofmark.Scenarios.ThenThrows? right) -> bool
 static Proofmark.Scenarios.ThenValue.operator !=(Proofmark.Scenarios.ThenValue? left, Proofmark.Scenarios.ThenValue? right) -> bool
 static Proofmark.Scenarios.ThenValue.operator ==(Proofmark.Scenarios.ThenValue? left, Proofmark.Scenarios.ThenValue? right) -> bool
+Proofmark.Scenarios.SpecParser
+static Proofmark.Scenarios.SpecParser.Parse(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Scenarios.SpecParser.Parse(string! text) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Scenarios.SpecParser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
