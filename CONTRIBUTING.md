@@ -53,6 +53,9 @@ We follow a strict, modern GitHub workflow across our repositories:
      member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
      `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
      the user unchanged.
+   - `tests/Proofmark.Architecture.Tests` holds the layering, InternalsVisibleTo, sealed-class, static-state and
+     cached-model rules. A new grant, layer edge or changing static field is a decision: add it to the rule's list
+     with its reason in the same commit.
    - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
      suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
      `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.
