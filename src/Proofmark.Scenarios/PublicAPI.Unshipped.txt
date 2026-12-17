@@ -408,7 +408,7 @@ static Proofmark.Scenarios.ClaimLineResult.operator !=(Proofmark.Scenarios.Claim
 static Proofmark.Scenarios.ClaimLineResult.operator ==(Proofmark.Scenarios.ClaimLineResult? left, Proofmark.Scenarios.ClaimLineResult? right) -> bool
 static Proofmark.Scenarios.ClaimOrigin.operator !=(Proofmark.Scenarios.ClaimOrigin? left, Proofmark.Scenarios.ClaimOrigin? right) -> bool
 static Proofmark.Scenarios.ClaimOrigin.operator ==(Proofmark.Scenarios.ClaimOrigin? left, Proofmark.Scenarios.ClaimOrigin? right) -> bool
-static Proofmark.Scenarios.ClaimParser.ParseBlock(string! text, Proofmark.Expressions.Position start) -> Proofmark.Scenarios.ClaimBlockResult!
+static Proofmark.Scenarios.ClaimParser.ParseBlock(string! text, Proofmark.Expressions.Position start, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Scenarios.ClaimBlockResult!
 static Proofmark.Scenarios.ClaimParser.ParseLine(string! text, Proofmark.Expressions.Position start) -> Proofmark.Scenarios.ClaimLineResult!
 static Proofmark.Scenarios.ClaimParser.Resolve(Proofmark.Scenarios.Claim! claim, System.Collections.Generic.IEnumerable<Proofmark.Scenarios.ClaimDefinition!>! definitions) -> Proofmark.Scenarios.Claim!
 static Proofmark.Scenarios.ClaimPrinter.TryPrintFeature(string! title, System.Collections.Generic.IEnumerable<Proofmark.Scenarios.Claim!>! claims, out string! feature) -> bool
@@ -436,7 +436,7 @@ static Proofmark.Scenarios.Gherkin.GherkinDocument.operator !=(Proofmark.Scenari
 static Proofmark.Scenarios.Gherkin.GherkinDocument.operator ==(Proofmark.Scenarios.Gherkin.GherkinDocument? left, Proofmark.Scenarios.Gherkin.GherkinDocument? right) -> bool
 static Proofmark.Scenarios.Gherkin.GherkinParseResult.operator !=(Proofmark.Scenarios.Gherkin.GherkinParseResult? left, Proofmark.Scenarios.Gherkin.GherkinParseResult? right) -> bool
 static Proofmark.Scenarios.Gherkin.GherkinParseResult.operator ==(Proofmark.Scenarios.Gherkin.GherkinParseResult? left, Proofmark.Scenarios.Gherkin.GherkinParseResult? right) -> bool
-static Proofmark.Scenarios.Gherkin.GherkinParser.Parse(string! text) -> Proofmark.Scenarios.Gherkin.GherkinParseResult!
+static Proofmark.Scenarios.Gherkin.GherkinParser.Parse(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Scenarios.Gherkin.GherkinParseResult!
 static Proofmark.Scenarios.Gherkin.Rule.operator !=(Proofmark.Scenarios.Gherkin.Rule? left, Proofmark.Scenarios.Gherkin.Rule? right) -> bool
 static Proofmark.Scenarios.Gherkin.Rule.operator ==(Proofmark.Scenarios.Gherkin.Rule? left, Proofmark.Scenarios.Gherkin.Rule? right) -> bool
 static Proofmark.Scenarios.Gherkin.Scenario.operator !=(Proofmark.Scenarios.Gherkin.Scenario? left, Proofmark.Scenarios.Gherkin.Scenario? right) -> bool
@@ -459,7 +459,7 @@ static Proofmark.Scenarios.ProseNote.operator !=(Proofmark.Scenarios.ProseNote? 
 static Proofmark.Scenarios.ProseNote.operator ==(Proofmark.Scenarios.ProseNote? left, Proofmark.Scenarios.ProseNote? right) -> bool
 static Proofmark.Scenarios.ScenarioParseResult.operator !=(Proofmark.Scenarios.ScenarioParseResult? left, Proofmark.Scenarios.ScenarioParseResult? right) -> bool
 static Proofmark.Scenarios.ScenarioParseResult.operator ==(Proofmark.Scenarios.ScenarioParseResult? left, Proofmark.Scenarios.ScenarioParseResult? right) -> bool
-static Proofmark.Scenarios.ScenarioParser.Parse(string! text) -> Proofmark.Scenarios.ScenarioParseResult!
+static Proofmark.Scenarios.ScenarioParser.Parse(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Scenarios.ScenarioParseResult!
 static Proofmark.Scenarios.ThenRuns.operator !=(Proofmark.Scenarios.ThenRuns? left, Proofmark.Scenarios.ThenRuns? right) -> bool
 static Proofmark.Scenarios.ThenRuns.operator ==(Proofmark.Scenarios.ThenRuns? left, Proofmark.Scenarios.ThenRuns? right) -> bool
 static Proofmark.Scenarios.ThenThrows.operator !=(Proofmark.Scenarios.ThenThrows? left, Proofmark.Scenarios.ThenThrows? right) -> bool

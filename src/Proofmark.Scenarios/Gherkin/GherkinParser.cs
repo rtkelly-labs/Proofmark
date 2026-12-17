@@ -14,14 +14,16 @@ public static class GherkinParser
     /// could be read.
     /// </summary>
     /// <param name="text">The text, with <c>\n</c> or <c>\r\n</c> line breaks.</param>
+    /// <param name="cancellationToken">Checked before each line.</param>
     /// <returns>
     /// <c>"Feature: Pay\n  Scenario: ok\n    Given x" ──▶ a document</c>;
     /// <c>"not gherkin" ──▶ PM0610 at 1:1</c>.
     /// </returns>
-    public static GherkinParseResult Parse(string text)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static GherkinParseResult Parse(string text, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return new GherkinReader(text).Read();
+        return new GherkinReader(text).Read(cancellationToken);
     }
 }
 
@@ -178,10 +180,11 @@ internal sealed class GherkinReader
         StepDocStringTable,
     }
 
-    public GherkinParseResult Read()
+    public GherkinParseResult Read(CancellationToken cancellationToken)
     {
         for (_index = 0; _index < _lines.Count; _index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var line = _lines[_index];
             var expected = Expected();
             if (Match(expected, line) is { } kind)

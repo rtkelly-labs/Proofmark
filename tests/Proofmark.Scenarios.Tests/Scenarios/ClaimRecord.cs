@@ -130,28 +130,39 @@ public sealed class ClaimRecord
     [Fact]
     public void A_feature_with_no_scenarios_has_no_claims()
     {
-        var result = ScenarioParser.Parse("Feature: f\n");
+        var result = ScenarioParser.Parse("Feature: f\n", TestContext.Current.CancellationToken);
 
         Assert.Equal((0, 0), (result.Claims.Count, result.Diagnostics.Count));
-        Assert.Empty(ScenarioParser.Parse("# nothing\n").Claims);
+        Assert.Empty(ScenarioParser.Parse("# nothing\n", TestContext.Current.CancellationToken).Claims);
     }
 
     [Fact]
     public void Gherkin_errors_keep_the_document()
     {
-        var result = ScenarioParser.Parse("Feature: f\n  Scenario: s\n    When f()\n  | a |\n  | b | c |\n");
+        var result = ScenarioParser.Parse("Feature: f\n  Scenario: s\n    When f()\n  | a |\n  | b | c |\n", TestContext.Current.CancellationToken);
 
         Assert.Equal(("s", "PM0612"), (Assert.IsType<Scenario>(Assert.Single(result.Document.Feature!.Children)).Name, Assert.Single(result.Diagnostics).Code));
         Assert.Empty(result.Claims);
     }
 
     [Fact]
+    public void A_cancelled_read_stops()
+    {
+        using var cancel = new CancellationTokenSource();
+        const string Feature = "Feature: f\n  Scenario: s\n    When f()\n    Then 1\n";
+
+        Assert.Single(ScenarioParser.Parse(Feature, cancel.Token).Claims);
+        cancel.Cancel();
+        Assert.Throws<OperationCanceledException>(() => ScenarioParser.Parse(Feature, cancel.Token));
+    }
+
+    [Fact]
     public void Text_is_required() =>
-        Assert.Throws<ArgumentNullException>(() => ScenarioParser.Parse(null!));
+        Assert.Throws<ArgumentNullException>(() => ScenarioParser.Parse(null!, TestContext.Current.CancellationToken));
 
     internal static IReadOnlyList<Claim> Claims(string feature)
     {
-        var result = ScenarioParser.Parse(feature);
+        var result = ScenarioParser.Parse(feature, TestContext.Current.CancellationToken);
         Assert.Empty(result.Diagnostics);
         return result.Claims;
     }

@@ -100,8 +100,10 @@ public static class ClaimParser
     /// </summary>
     /// <param name="text">The block.</param>
     /// <param name="start">The host position of <paramref name="text"/>'s first character; later lines start at column 1.</param>
+    /// <param name="cancellationToken">Checked before each line.</param>
     /// <returns>Every line, and the resolved claims.</returns>
-    public static ClaimBlockResult ParseBlock(string text, Position start)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static ClaimBlockResult ParseBlock(string text, Position start, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
         List<Diagnostic> diagnostics = [];
@@ -112,6 +114,7 @@ public static class ClaimParser
         var number = 0;
         foreach (var raw in text.Split('\n'))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var position = number == 0 ? start : new Position(start.Line + number, 1);
             var mark = diagnostics.Count;
             if (new ClaimLineReader(raw, offset, position, diagnostics).Read() is { } line)

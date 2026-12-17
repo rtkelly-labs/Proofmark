@@ -33,7 +33,7 @@ public sealed class StepExpressions
             at = "4" + at[1..];
         }
 
-        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+        var error = Assert.Single(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Diagnostics);
 
         Assert.Equal((at, message), (error.Position.ToString(), error.ToString()));
     }
@@ -43,7 +43,7 @@ public sealed class StepExpressions
     {
         const string Feature = "Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a   |\n      | 1 + |\n      |     |\n";
 
-        var errors = ScenarioParser.Parse(Feature).Diagnostics;
+        var errors = ScenarioParser.Parse(Feature, TestContext.Current.CancellationToken).Diagnostics;
 
         Assert.Equal(
             ["7:12 PM0103 expected a value after '+', but the expression ended", "8:13 PM0103 expected a value, but the expression ended"],
@@ -113,7 +113,7 @@ public sealed class StepExpressions
     [InlineData("When f(<a>)\n    Then g(a:", "PM0103")]
     public void Odd_lambdas_in_an_outline_are_read_without_guessing(string steps, string code)
     {
-        var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | a |\n      | 1 |\n");
+        var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | a |\n      | 1 |\n", TestContext.Current.CancellationToken);
 
         Assert.Equal(code, string.Join(", ", result.Diagnostics.Select(d => d.Code)));
     }
@@ -126,7 +126,7 @@ public sealed class StepExpressions
     [InlineData("y.[a]")]
     public void Only_a_macro_variable_binds_a_name(string then)
     {
-        var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then {then}\n    Examples:\n      | a |\n      | 1 |\n");
+        var result = ScenarioParser.Parse($"Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then {then}\n    Examples:\n      | a |\n      | 1 |\n", TestContext.Current.CancellationToken);
 
         Assert.Contains("PM0631 'a' names an Examples column; write <a> for the column, or rename the column", result.Diagnostics.Select(d => d.ToString()));
     }

@@ -18,10 +18,10 @@ public sealed class ValidGherkin
 
         Assert.True(ClaimPrinter.TryPrintFeature("Valid", claims, out var feature));
 
-        var gherkin = GherkinParser.Parse(feature);
+        var gherkin = GherkinParser.Parse(feature, TestContext.Current.CancellationToken);
         Assert.True(gherkin.Diagnostics.Count == 0, feature + "\n" + string.Join("\n", gherkin.Diagnostics));
         Assert.Equal(claims.Count, gherkin.Document!.Feature!.Children.Count);
-        Assert.Equal(claims.Count, ScenarioParser.Parse(feature).Claims.Count);
+        Assert.Equal(claims.Count, ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims.Count);
     });
 
     [Theory]
@@ -30,7 +30,7 @@ public sealed class ValidGherkin
     [InlineData("Claims: f\n", "PM0610")]
     public void Proofmark_adds_no_keywords(string text, string? code)
     {
-        var result = ScenarioParser.Parse(text);
+        var result = ScenarioParser.Parse(text, TestContext.Current.CancellationToken);
 
         Assert.Equal(code, result.Diagnostics.Count == 0 ? null : result.Diagnostics[0].Code);
         Assert.Empty(result.Claims);
@@ -42,8 +42,8 @@ public sealed class ValidGherkin
         var claim = Assert.IsType<Claim>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
         Assert.True(ClaimPrinter.TryPrintFeature("Valid", [claim], out var feature));
 
-        var accepted = ScenarioParser.Parse(feature);
+        var accepted = ScenarioParser.Parse(feature, TestContext.Current.CancellationToken);
 
-        Assert.Equal(GherkinParser.Parse(feature).Document, accepted.Document);
+        Assert.Equal(GherkinParser.Parse(feature, TestContext.Current.CancellationToken).Document, accepted.Document);
     });
 }

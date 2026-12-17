@@ -49,13 +49,13 @@ public sealed partial class Catalogue
         foreach (var example in examples)
         {
             var steps = example.Replace("\n", "\n    ", StringComparison.Ordinal);
-            var block = ClaimParser.ParseBlock(example, new Position(3, 5));
+            var block = ClaimParser.ParseBlock(example, new Position(3, 5), TestContext.Current.CancellationToken);
             _ = ClaimParser.ParseLine(example, new Position(3, 5)).Diagnostics.Select(static d => d.Render()).ToList();
-            _ = GherkinParser.Parse(example);
+            _ = GherkinParser.Parse(example, TestContext.Current.CancellationToken);
             var claims = block.Claims
-                .Concat(ScenarioParser.Parse(example).Claims)
-                .Concat(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {steps}\n").Claims)
-                .Concat(ScenarioParser.Parse($"Feature: f\n  Background:\n    {steps}\n  Scenario: s\n    When f()\n    Then 1\n").Claims);
+                .Concat(ScenarioParser.Parse(example, TestContext.Current.CancellationToken).Claims)
+                .Concat(ScenarioParser.Parse($"Feature: f\n  Scenario: s\n    {steps}\n", TestContext.Current.CancellationToken).Claims)
+                .Concat(ScenarioParser.Parse($"Feature: f\n  Background:\n    {steps}\n  Scenario: s\n    When f()\n    Then 1\n", TestContext.Current.CancellationToken).Claims);
             foreach (var claim in claims)
             {
                 _ = ClaimPrinter.TryPrintLine(claim, out _);
