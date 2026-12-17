@@ -4,7 +4,7 @@ namespace Proofmark.Scenarios;
 /// The claim arrows' spellings, in one place while the notation is provisional. ASCII is canonical: the printer,
 /// diagnostics and docs write <c>--</c> before the call and <c>--&gt;</c> before the outcome, and a ligature font can
 /// draw them as arrows. The Unicode <c>──</c> and <c>──▶</c> are read as well. Because <c>1--2</c> is CEL
-/// (<c>1 - -2</c>), an ASCII arrow counts only with white space, or the line's edge, on both sides.
+/// (<c>1 - -2</c>), an ASCII arrow counts only with white space, the line's edge or a Unicode arrow on both sides.
 /// <code>
 /// x -- f(x) --> 1--2    the call f(x) on x, expected 1 - -2
 /// x ── f(x) ──▶ 1--2    the same claim
