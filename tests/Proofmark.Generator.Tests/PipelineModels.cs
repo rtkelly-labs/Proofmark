@@ -1,11 +1,7 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
-using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
-using Proofmark.Generator.Emit;
-using Proofmark.Generator.Fakes;
 using Proofmark.Generator.Model;
-using Proofmark.Generator.Wiring;
 using Xunit;
 
 namespace Proofmark.Generator.Tests;
@@ -13,31 +9,11 @@ namespace Proofmark.Generator.Tests;
 /// <summary>
 /// What a pipeline model may hold, so Roslyn can cache it: strings, numbers, enums, value-equal records and
 /// <see cref="EquatableArray{T}"/>, and Roslyn structs of numbers alone (<c>TextSpan</c>). Never a symbol, a node, a tree, a location or a compilation (they compare by
-/// reference and keep a whole compilation alive), and never a list or array (they compare by reference too).
+/// reference and keep a whole compilation alive), and never a list or array (they compare by reference too). Which
+/// models the pipeline carries is read from the generator's IL by tests/Proofmark.Architecture.Tests (PipelineModels).
 /// </summary>
 public sealed class PipelineModels
 {
-    /// <summary>
-    /// The models the pipeline carries: each step's output (a library's doc member, the bound tests and their
-    /// diagnostics) and the values they are built from. The Gherkin plan's classes live inside the binding step alone.
-    /// </summary>
-    public static TheoryData<Type> Models() =>
-    [
-        typeof(DocMember), typeof(LibraryMember), typeof(BindResult), typeof(TestClass), typeof(WiringModel), typeof(WiringPlan), typeof(FakeSpec), typeof(FakeOutput),
-    ];
-
-    [Theory]
-    [MemberData(nameof(Models))]
-    public void A_model_holds_only_values(Type model)
-    {
-        var faults = new List<string>();
-        var seen = new HashSet<Type>();
-        Walk(model, model.Name, seen, faults);
-
-        Assert.Empty(faults);
-        Assert.True(seen.Count > 1, $"{model.Name} has no fields to check");
-    }
-
     [Fact]
     public void The_bound_site_is_the_only_step_that_holds_syntax()
     {

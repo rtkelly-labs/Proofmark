@@ -35,18 +35,18 @@ value or an error value.
 
 - `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
   checker and rules, values, evaluator; NativeAOT- and trim-friendly. Its spec mode is internal, for
-  `Proofmark.Scenarios`, so the two release together (`coupled_with`).
+  `Proofmark.Scenarios`, released with it (`coupled_with`).
 - `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
-  hand-written Gherkin parser (Cucumber-proven), the one-line claim parser
-  (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
+  Gherkin parser (Cucumber-proven), `ClaimParser`, `ScenarioParser` (scenarios as claims) and `ClaimPrinter`; its
+  codes (PM0510–0511, PM06xx) in `docs/errors.md`.
 - `src/Proofmark.Generator/` — doc claims to xUnit v3 tests (PM052x), packed in
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` proves it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
-  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
+  `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
-- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public value shape, static state, side effects and
-  collection snapshots.
+- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules: layers, cycles, grants, public value shape, static state,
+  side effects, collection snapshots and cached models.
 - `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz).
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
