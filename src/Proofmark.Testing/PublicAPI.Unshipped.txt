@@ -56,6 +56,9 @@ Proofmark.Testing.ProofmarkFunctionsAttribute
 Proofmark.Testing.ProofmarkFunctionsAttribute.ProofmarkFunctionsAttribute(params System.Type![]! types) -> void
 Proofmark.Testing.ProofmarkFunctionsAttribute.Types.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
 static Proofmark.Testing.Cel.And(System.Func<bool>! left, System.Func<bool>! right) -> bool
+static Proofmark.Testing.Cel.Compare(string! left, string! right) -> int
+static Proofmark.Testing.Cel.Concat(string! left, string! right) -> string!
+static Proofmark.Testing.Cel.Concat<T>(System.Collections.Generic.IEnumerable<T>! left, System.Collections.Generic.IEnumerable<T>! right) -> System.Collections.Generic.IReadOnlyList<T>!
 static Proofmark.Testing.Cel.Contains(string! text, string! part) -> bool
 static Proofmark.Testing.Cel.EndsWith(string! text, string! part) -> bool
 static Proofmark.Testing.Cel.In<T>(T item, System.Collections.Generic.IEnumerable<T>! items) -> bool

@@ -250,15 +250,17 @@ internal sealed class ClaimLowering
 
         return call.Function switch
         {
+            Operators.Add when call.Arguments.Any(IsList) => Helper("Cel.Concat", call),
+            Operators.Add when call.Arguments.Any(IsString) => Helper("Cel.Concat", call),
             Operators.Add => Binary(call, "+"),
             Operators.Subtract => Binary(call, "-"),
             Operators.Multiply => Binary(call, "*"),
             Operators.Divide => Binary(call, "/"),
             Operators.Remainder => Binary(call, "%"),
-            Operators.Less => Binary(call, "<"),
-            Operators.LessOrEqual => Binary(call, "<="),
-            Operators.Greater => Binary(call, ">"),
-            Operators.GreaterOrEqual => Binary(call, ">="),
+            Operators.Less => Relation(call, "<"),
+            Operators.LessOrEqual => Relation(call, "<="),
+            Operators.Greater => Relation(call, ">"),
+            Operators.GreaterOrEqual => Relation(call, ">="),
             Operators.And => Logic("Cel.And", call),
             Operators.Or => Logic("Cel.Or", call),
             Operators.Negate => Lower(call.Arguments[0]) is { } negated ? $"(-{negated})" : null,
@@ -334,6 +336,21 @@ internal sealed class ClaimLowering
                 ClaimDiagnostics.UnknownName,
                 $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
                 node);
+
+    /// <summary>
+    /// CEL orders strings, ordinally, where C# has no <c>&lt;</c> on them: a comparison with a string literal compares
+    /// through <c>Cel.Compare</c>.
+    /// </summary>
+    private string? Relation(CallExpr call, string op) =>
+        call.Arguments.Any(IsString)
+            ? Helper("Cel.Compare", call) is { } compared ? $"({compared} {op} 0)" : null
+            : Binary(call, op);
+
+    /// <summary>Whether the operand is a string literal, which makes <c>+</c> CEL's string concatenation and <c>&lt;</c> its string order.</summary>
+    private static bool IsString(Expr operand) => operand is ConstantExpr { Value: StringValue };
+
+    /// <summary>Whether the operand is a list literal, which makes <c>+</c> CEL's list concatenation.</summary>
+    private static bool IsList(Expr operand) => operand is ListExpr;
 
     private string? Binary(CallExpr call, string op) =>
         Lower(call.Arguments[0]) is { } left && Lower(call.Arguments[1]) is { } right ? $"({left} {op} {right})" : null;

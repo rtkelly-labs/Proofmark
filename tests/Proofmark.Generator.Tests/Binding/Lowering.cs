@@ -90,6 +90,7 @@ public sealed class Lowering
     [InlineData(Add, "b: 2 ── Add() ──▶ 3", "global::Lib.Calc.Add(b: 2) ──▶ 3")]
     [InlineData(Add, "1 ── Add(c: 2) ──▶ 3", "PM0520 @12: 'c' is not a parameter of Calc.Add(int, int)")]
     [InlineData(Add, "f(1), 2 ── Add() ──▶ 3", "PM0525 @0: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
+    [InlineData(Add, "2, 3 ── Add() ──▶ \"a\" < f", "PM0525 @24: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
     [InlineData(Twice, "2 ── Twice() ──▶ 4", "global::Lib.Calc.Twice(2) ──▶ 4")]
     [InlineData(Add, "1 ── 2 + 3 ──▶ 5", "PM0522 @5: '2 + 3' after inputs is not a call; write the member the claim documents, such as Add(…)")]
     // An instance member: the first input is the receiver.
