@@ -175,7 +175,7 @@ internal static class ClaimBinder
     }
 
     private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed) =>
-        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.Lower(expected) is { } value
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.Expected(expected) is { } value
             ? $"checked\n{{\n    await {Check}Gives({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
             : null;
 
