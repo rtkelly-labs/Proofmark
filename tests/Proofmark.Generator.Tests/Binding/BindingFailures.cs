@@ -98,22 +98,22 @@ public sealed class BindingFailures
     }
 
     [Fact]
-    public void A_note_that_a_stand_in_is_not_called_is_PM0525()
+    public void A_note_on_a_stand_in_nothing_records_is_PM0525()
     {
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 5    (log not called)")).Generate();
 
         Assert.Equal(
-            [$"PM0525 {DocProject.LibPath}(7,9): '(log not called)' checks a stand-in, which is not run as a test yet"],
+            [$"PM0525 {DocProject.LibPath}(7,9): '(log not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet"],
             generated.Diagnostics);
     }
 
     [Fact]
-    public void A_claim_that_a_stand_in_runs_is_PM0525()
+    public void A_claim_that_a_stand_in_nothing_records_runs_is_PM0525()
     {
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ log(5) runs")).Generate();
 
         Assert.Equal(
-            [$"PM0525 {DocProject.LibPath}(7,9): 'log(5) runs' checks a stand-in, which is not run as a test yet"],
+            [$"PM0525 {DocProject.LibPath}(7,9): 'log(5) runs' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet"],
             generated.Diagnostics);
     }
 

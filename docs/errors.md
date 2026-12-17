@@ -138,6 +138,13 @@ written, each bare input is cast to the closed type of its place in the document
 fixes, the claim is PM0527. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
+A claim checks a stand-in at a delegate parameter of the documented member: `(f not called)` and `f(1) runs` name it
+by the parameter or by the name the claim passes. A lambda or a definition passed there records its calls; a name the
+claim never defines becomes a delegate that records its calls and returns a default (a completed task for a task),
+unless the call infers a type argument from what it returns (`Map(f)`), which only a definition can give. A note fails
+as PM0502 when the stand-in ran, and `f(1) runs` as PM0501 when no call had those arguments; a check on a name
+nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log not called)` gives `'(log not called)'
+checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
 equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
 
@@ -206,6 +213,7 @@ collaborator nobody names is faked, and a fake's "not called" is PM0502.
 | PM0814 | a fake for an interface with a property | `a fake for _clock can't implement IClock.Now: it is a property; wire IClock instead` |
 | PM0815 | `Given _payments.Ping() == 1` for a void `Ping` | `_payments.Ping() returns nothing, so a Given can't give it a value` |
 | PM0816 | `Stock("tea") == 0` and `Stock("tea") == 5` | `_inventory.Stock("tea") is given twice, as 0 and 5; keep one` |
+| PM0817 | a wiring class the test project doesn't hold | `DeskWiring takes _clock as Shop.IClock, which this test project can't find; build the wiring class in it` |
 
 ## Hosts (PM09xx)
 
@@ -213,7 +221,6 @@ Reported by `HostCatalog` at the document's first line; a host's own reading err
 
 | Code | Example | Message |
 |---|---|---|
-| PM0817 | a wiring class the test project doesn't hold | `DeskWiring takes _clock as Shop.IClock, which this test project can't find; build the wiring class in it` |
 | PM0901 | `notes.txt`, no host reads it | `no host reads 'notes.txt'; the hosts are yaml-claims` |
 | PM0902 | two hosts read `add.claims.yaml` | `a and b each read 'add.claims.yaml'; a document has one host, so narrow what all but one of them read` |
 | PM0903 | the host throws | `the yaml-claims host failed on 'add.claims.yaml'; the fault is in the host, not in the document` |

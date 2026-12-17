@@ -104,6 +104,8 @@ catch (ClaimFailedException failure)
 // Proofmark.Testing claims: a generated test's checks, the equality contract and CEL's functions. The calls here
 // complete synchronously, so each task's outcome is read without awaiting.
 Expect(ClaimCheck.Of(() => Task.FromResult(5L)).Gives("2, 3 ── Add() ──▶ 5", () => 5).IsCompletedSuccessfully, "gives");
+var ran = new CallLog();
+Expect(ClaimCheck.Runs("Ok(1) -- Switch(onOk) --> onOk(1) runs", ran, "onOk", [1], () => ran.Record("onOk", [1])).IsCompletedSuccessfully, "runs");
 Expect(ClaimEquality.Equal(new List<int> { 1, 2 }, new List<long> { 1, 2 }) && ClaimEquality.Equal(Cel.Map(("a", 1)), new Dictionary<string, double> { ["a"] = 1.0 }), "claim equality");
 ClaimProjections.Register<int[]>(items => items.ToList());
 Expect(ClaimEquality.Equal(Enumerable.Repeat(1, 1).ToArray(), Enumerable.Repeat(1, 1).ToArray()), "claim projection");

@@ -113,11 +113,63 @@ internal sealed record BareInput(string Cast)
     /// <summary>The bare input for a place of <paramref name="type"/>; null when the type is open.</summary>
     public static BareInput? Of(ITypeSymbol type) => Open(type) ? null : new BareInput(ClaimScope.Display(type));
 
-    private static bool Open(ITypeSymbol type) => type switch
+    /// <summary>Whether the type has a type parameter in it, which generated code can't name.</summary>
+    internal static bool Open(ITypeSymbol type) => type switch
     {
         ITypeParameterSymbol => true,
         IArrayTypeSymbol array => Open(array.ElementType),
         _ => type is INamedTypeSymbol named && named.TypeArguments.Any(Open),
+    };
+}
+
+/// <summary>
+/// A parameter of the documented member whose type is a delegate, which a claim's stand-in can stand in for: a lambda
+/// the claim passes records its calls, and a name the claim never defines becomes a delegate that records its calls
+/// and returns <see cref="Result"/>.
+/// </summary>
+/// <param name="Arity">How many parameters the delegate takes.</param>
+/// <param name="ReturnsVoid">Whether it returns nothing.</param>
+/// <param name="Result">
+/// What a stand-in returns: <c>default</c>, a completed task; null when its type is a type argument the call infers from
+/// it, so only the stand-in's own result could fix it (<c>Map(f)</c>), which a claim must then define.
+/// </param>
+/// <param name="Types">Each of its parameters' types, as a cast names them; null for one with a type parameter in it.</param>
+internal sealed record DelegateSlot(int Arity, bool ReturnsVoid, string? Result, IReadOnlyList<string?> Types)
+{
+    private const string Tasks = "global::System.Threading.Tasks.";
+
+    /// <summary>The slot for a parameter of <paramref name="method"/> of <paramref name="type"/>; null when it is not a delegate.</summary>
+    public static DelegateSlot? Of(ITypeSymbol type, IMethodSymbol method)
+    {
+        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Delegate, DelegateInvokeMethod: { } invoke })
+        {
+            return null;
+        }
+
+        var types = invoke.Parameters.Select(p => BareInput.Open(p.Type) ? null : ClaimScope.Display(p.Type)).ToList();
+        var returned = invoke.ReturnType;
+        var result = returned switch
+        {
+            _ when invoke.ReturnsVoid => null,
+            _ when Names(returned, method) => null,
+            INamedTypeSymbol { Name: "Task", Arity: 0 } when InTasks(returned) => Tasks + "Task.CompletedTask",
+            INamedTypeSymbol { Name: "Task", Arity: 1 } task when InTasks(returned) => BareInput.Open(task.TypeArguments[0])
+                ? null
+                : $"{Tasks}Task.FromResult<{ClaimScope.Display(task.TypeArguments[0])}>(default)",
+            _ => "default",
+        };
+        return new DelegateSlot(invoke.Parameters.Length, invoke.ReturnsVoid, result, types);
+    }
+
+    private static bool InTasks(ITypeSymbol type) => type.ContainingNamespace.ToDisplayString() == "System.Threading.Tasks";
+
+    /// <summary>Whether <paramref name="type"/> has one of <paramref name="method"/>'s own type parameters in it.</summary>
+    private static bool Names(ITypeSymbol type, IMethodSymbol method) => type switch
+    {
+        ITypeParameterSymbol parameter => SymbolEqualityComparer.Default.Equals(parameter.DeclaringMethod, method),
+        IArrayTypeSymbol array => Names(array.ElementType, method),
+        INamedTypeSymbol named => named.TypeArguments.Any(argument => Names(argument, method)),
+        _ => false,
     };
 }
 
@@ -167,6 +219,9 @@ internal sealed record DocTarget(
     /// </summary>
     public IReadOnlyList<BareInput?> Places { get; init; } = [];
 
+    /// <summary>Each parameter's delegate slot, in order; null for a parameter that is not a delegate.</summary>
+    public IReadOnlyList<DelegateSlot?> Delegates { get; init; } = [];
+
     /// <summary>The target for <paramref name="symbol"/>.</summary>
     public static DocTarget Of(ISymbol symbol, DocMemberKind kind, string name) => new(
         ClaimScope.Display(symbol.ContainingType),
@@ -183,5 +238,6 @@ internal sealed record DocTarget(
         Places = symbol is IMethodSymbol invoked
             ? [.. (invoked.IsStatic ? [] : new[] { (ITypeSymbol)invoked.ContainingType }).Concat(invoked.Parameters.Select(p => p.Type)).Select(BareInput.Of)]
             : symbol.IsStatic ? [] : [BareInput.Of(symbol.ContainingType)],
+        Delegates = symbol is IMethodSymbol owner ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p.Type, owner))] : [],
     };
 }
