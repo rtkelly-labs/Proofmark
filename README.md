@@ -15,8 +15,8 @@ size(items) <= 10 && items.all(i, i > 0)
 
 ## Two front ends over one expression tree
 
-- **Strict CEL** (`Proofmark.Cel`): a hand-written port of CEL without proto messages or cel-go's extension
-  libraries, proven against the vendored cel-conformance suite (each case it skips listed with a reason) and frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates
+- **Strict CEL** (`Proofmark.Cel`): a hand-written port of CEL, with its optional types (`m.?key.orValue(0)`) but
+  without proto messages or cel-go's other extension libraries, proven against the vendored cel-conformance suite (each case it skips listed with a reason) and frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates
   with no side effects: a bounded run that gives a value or an error value. It reads no syntax beyond CEL, so
   `f(a: 1)` and `xs.Map(x => x + 1)` are refused with exact diagnostics. NativeAOT- and trim-safe.
 - **The spec surface** (`Proofmark.Scenarios`): one-line claims, `.claims` blocks and Gherkin scenarios, whose

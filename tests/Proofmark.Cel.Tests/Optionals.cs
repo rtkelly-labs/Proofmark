@@ -173,7 +173,10 @@ public sealed class Optionals
     public void Optional_values_compare_by_content()
     {
         var one = Value.OptionalOf(Value.Of(1L));
-        Assert.Equal(ValueKind.Optional, one.Kind);
+        var none = Value.OptionalNone;
+        Assert.Equal(ValueKind.Optional, none.Kind);
+        Assert.True(none.Equals(Value.OptionalNone));
+        Assert.False(none.Equals(one));
         Assert.Equal(one, Value.OptionalOf(Value.Of(1L)));
         Assert.Equal(one.GetHashCode(), Value.OptionalOf(Value.Of(1L)).GetHashCode());
         Assert.NotEqual(one, Value.OptionalNone);
@@ -244,6 +247,8 @@ public sealed class Optionals
         Assert.Equal(ExprType.Int, Types.Join(ExprType.Int, ExprType.Open));
         Assert.Equal(ExprType.Dyn, Types.Join(ExprType.Dyn, ExprType.Open));
         Assert.Equal(optionalInt, Types.Join(ExprType.OptionalOf(ExprType.Dyn), optionalInt));
+        Assert.Equal(ExprType.TypeOf(ExprType.Int), Types.Join(ExprType.TypeOf(ExprType.Dyn), ExprType.TypeOf(ExprType.Int)));
+        Assert.Equal(ExprType.Dyn, Types.Join(optionalInt, ExprType.Int));
         Assert.Equal(ExprType.Int, Types.Unify(ExprType.Open, ExprType.Int));
         Assert.Equal(ExprType.Dyn, Types.Settled(ExprType.Open));
         Assert.Equal(ExprType.TypeOf(ExprType.Dyn), Types.Settled(ExprType.TypeOf(ExprType.Open)));
@@ -259,6 +264,7 @@ public sealed class Optionals
         Assert.False(list.IsOptional(0));
         Assert.Empty(new ListExpr([a], optionalIndices: []).OptionalIndices);
         Assert.NotEqual<Expr>(list, new ListExpr([a, a]));
+        Assert.NotEqual<Expr>(list, new ListExpr([a, new IdentifierExpr("b")], optionalIndices: [1]));
         Assert.Equal<Expr>(list, new ListExpr([a, a], optionalIndices: [1]));
         var entry = new MapEntry(a, a) { IsOptional = true };
         Assert.True(entry.IsOptional);
