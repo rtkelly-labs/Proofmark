@@ -123,11 +123,13 @@ public sealed class NoThrow
                 case Kind.Expression:
                     var source = new Source(text, ExpressionStart.Line, ExpressionStart.Column);
                     Inside(text, ExpressionStart, Lexer.Tokenize(source).Diagnostics);
-                    var parsed = Parser.Parse(source);
-                    Inside(text, ExpressionStart, parsed.Diagnostics);
-                    if (parsed.Expression is { } tree)
+                    foreach (var parsed in new[] { Parser.Parse(source), SpecParser.Parse(source), SpecParser.ParseDefinitionValue(source) })
                     {
-                        _ = Printer.Print(tree);
+                        Inside(text, ExpressionStart, parsed.Diagnostics);
+                        if (parsed.Expression is { } tree)
+                        {
+                            _ = Printer.Print(tree);
+                        }
                     }
 
                     break;
