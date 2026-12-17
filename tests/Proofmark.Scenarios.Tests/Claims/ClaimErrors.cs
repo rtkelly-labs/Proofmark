@@ -34,6 +34,16 @@ public sealed class ClaimErrors
         "3:10 5-8",
         "PM0621 the claim has no operation; write inputs -- operation --> expected")]
     [InlineData(
+        "Some ──-- Map(x => x + 2) --> Some(3)",
+        "PM0620",
+        "3:12 7-9",
+        "PM0620 a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given")]
+    [InlineData(
+        "a --──▶ 1",
+        "PM0621",
+        "3:9 4-7",
+        "PM0621 the claim has no operation; write inputs -- operation --> expected")]
+    [InlineData(
         "f() -->",
         "PM0622",
         "3:9 4-7",
