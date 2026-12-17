@@ -356,6 +356,11 @@ public static class Evaluator
         /// size of a list or map, <c>dyn</c>, <c>type</c> and the optionals; <c>+</c> pays for what it builds;
         /// <c>==</c> reads no further than the smaller side, and <c>in</c> on a map hashes only the key.
         /// </summary>
+        private static readonly HashSet<string> Fixed = new(StringComparer.Ordinal)
+        {
+            Operators.Add, "dyn", "type", Optionals.Of, Optionals.OfNonZeroValue, Operators.OptionalSelect, "hasValue", "value",
+        };
+
         private Value Apply(string function, Value? target, List<Value> values)
         {
             switch (function, target, values.Count)
@@ -364,30 +369,41 @@ public static class Evaluator
                     return Matches(text, values[0]);
                 case ("matches", null, 2):
                     return Matches(values[0], values[1]);
-                case (Operators.Equal or Operators.NotEqual, null, 2):
-                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
-                    break;
-                case (Operators.In, null, 2):
-                    Spend((values[1] is ListValue ? values[1] : values[0]).Weight - 1);
-                    break;
-                case (Operators.Index or Operators.OptionalIndex, null, 2):
-                    Spend(values[1].Weight - 1);
-                    break;
-                case ("size", null, 1) when values[0] is not StringValue:
-                case ("size", { } sized, 0) when sized is not StringValue:
-                case (Operators.Add or "dyn" or "type" or Optionals.Of or Optionals.OfNonZeroValue or Operators.OptionalSelect or "hasValue" or "value", _, _):
-                    break;
                 default:
-                    Spend((target?.Weight ?? 1) - 1);
-                    foreach (var value in values)
-                    {
-                        Spend(value.Weight - 1);
-                    }
+                    Charge(function, target, values);
+                    return Functions.Apply(function, target, values);
+            }
+        }
 
-                    break;
+        /// <summary>What <see cref="Apply"/> charges a function other than <c>matches</c>; operators always have their operands.</summary>
+        private void Charge(string function, Value? target, List<Value> values)
+        {
+            // Kept under seven labels, so the compiler writes no hash table with branches no input can reach.
+            switch (function)
+            {
+                case Operators.Equal or Operators.NotEqual:
+                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
+                    return;
+                case Operators.In:
+                    Spend((values[1] is ListValue ? values[1] : values[0]).Weight - 1);
+                    return;
+                case Operators.Index or Operators.OptionalIndex:
+                    Spend(values[1].Weight - 1);
+                    return;
+                case "size" when !values.Append(target).Any(static value => value is StringValue):
+                    return;
             }
 
-            return Functions.Apply(function, target, values);
+            if (Fixed.Contains(function))
+            {
+                return;
+            }
+
+            Spend((target?.Weight ?? 1) - 1);
+            foreach (var value in values)
+            {
+                Spend(value.Weight - 1);
+            }
         }
 
         /// <summary>
