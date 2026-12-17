@@ -184,6 +184,66 @@ Task("TestPacked")
 Task("Default")
     .IsDependentOn("TestPacked");
 
+// The walking skeleton (Spec/Evidence.md, rung 5): Proofmark as a user installs it. tests/Skeleton holds a library with a
+// doc claim and its test project, which installs the freshly packed Proofmark.Testing and opts the library in with
+// <ProofmarkDocProject>. It is copied out of the repository and run three ways, asserting the code, file and line of
+// each outcome (never the arrow glyph, which the notation may change): the claim as written passes; the claim altered
+// fails its test with PM0501 at the library's doc line; a claim that can't bind fails the build with a PM code at its
+// line and no CS diagnostic.
+Task("Skeleton")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var suffix = $"skeleton.{runId}.{runAttempt}";
+        var version = $"0.0.0-{suffix}";
+        var root = System.IO.Path.Combine(tempRoot, "skeleton");
+        var sourceDir = System.IO.Path.Combine(root, "source");
+        var work = System.IO.Path.Combine(root, "work");
+        CleanDirectory(root);
+        EnsureDirectoryExists(sourceDir);
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        RunDotNet($"pack src/Proofmark.Testing/Proofmark.Testing.csproj --configuration {configuration} -m:2{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
+        CopyDirectory("tests/Skeleton", work);
+        WritePackedNuGetConfig(System.IO.Path.Combine(work, "nuget.config"), sourceDir, ["Proofmark.Testing"]);
+        var packages = System.IO.Path.Combine(root, "packages");
+        var tests = System.IO.Path.Combine(work, "Lib.Tests", "Lib.Tests.csproj");
+        var calc = System.IO.Path.Combine(work, "Lib", "Calc.cs");
+        var claim = System.IO.File.ReadAllText(calc);
+        var props = $"-p:ProofmarkPackageVersion={version} -p:RestorePackagesPath=\"{packages}\"";
+
+        var (passed, passOutput) = Capture($"test --project \"{tests}\" {props}");
+        Require(passed == 0 && passOutput.Contains("succeeded: 1", StringComparison.Ordinal), "the claim as written passes, as its one test", passOutput);
+
+        System.IO.File.WriteAllText(calc, claim.Replace(" 5\n", " 6\n", StringComparison.Ordinal));
+        var (failed, failOutput) = Capture($"test --project \"{tests}\" {props}");
+        Require(failed != 0 && failOutput.Contains("PM0501", StringComparison.Ordinal)
+            && System.Text.RegularExpressions.Regex.IsMatch(failOutput, @"Lib[/\\]Calc\.cs:(line )?8\b"),
+            "the altered claim fails with PM0501 at Lib/Calc.cs:8", failOutput);
+
+        System.IO.File.WriteAllText(calc, claim.Replace(" 5\n", " Sum(5)\n", StringComparison.Ordinal));
+        var (broken, buildOutput) = Capture($"build \"{tests}\" {props}");
+        Require(broken != 0 && System.Text.RegularExpressions.Regex.IsMatch(buildOutput, @"Lib[/\\]Calc\.cs\(8,\d+\): error PM0520") 
+            && !System.Text.RegularExpressions.Regex.IsMatch(buildOutput, @"\b(error|warning) CS\d{4}"),
+            "the unbindable claim fails the build with PM0520 at Calc.cs(8,…) and no CS diagnostic", buildOutput);
+        Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line.");
+    });
+
+(int Exit, string Output) Capture(string args)
+{
+    var exit = StartProcess("dotnet", new ProcessSettings { Arguments = args, RedirectStandardOutput = true, RedirectStandardError = true }, out var stdout, out var stderr);
+    var output = string.Join("\n", stdout.Concat(stderr));
+    Information(output);
+    return (exit, output);
+}
+
+void Require(bool holds, string what, string output)
+{
+    if (!holds)
+    {
+        throw new InvalidOperationException($"Walking skeleton: expected {what}.\n{output}");
+    }
+}
+
 // Culture reruns: every suite again under each culture (xUnit's --culture, for the whole run), named in
 // PROOFMARK_TEST_CULTURE so each suite's CultureCheck proves the culture took effect. tr-TR breaks casing ('i' ──▶ 'İ'),
 // de-DE number printing (1,5), so a culture-sensitive message or printer fails here.

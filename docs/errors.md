@@ -114,6 +114,21 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 | PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
 | PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
+## Claims bound to their members (PM0520–PM0525)
+
+Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
+the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
+`static int Add(int a, int b)` in `Calc`.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0520 | `2, 3 ── Add() ──▶ Sum(5)`, nothing defines `Sum` | `'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]` |
+| PM0521 | `Some(1)`, registered by `Tags` and `Others` | `'Some' is registered by Tags and Others; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]` |
+| PM0522 | `2, 3 ── Add() ──▶ 5    given f() == 1` | `'given f() == 1' is not run as a test yet` |
+| PM0523 | the test project doesn't reference the library | `Lib.Calc.Add(int,int) is not in the assemblies this project references; reference the project it is documented in` |
+| PM0524 | `2, "three" ── Add() ──▶ 5` | `'2, "three" ── Add() ──▶ 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |
+| PM0525 | `Some(5) ── Map(f) ──▶ Some(f(5))` | `'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)` |
+
 ## Scenarios (PM06xx)
 
 PM060x are scenario shapes, PM061x Gherkin syntax, PM062x claim lines and PM063x outlines. In the examples, `⏎`
