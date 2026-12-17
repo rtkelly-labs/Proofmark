@@ -448,7 +448,8 @@ public static class Checker
                 }
             }
 
-            return Types.Substitute(overload.Result, bindings);
+            // A parameter nothing bound (optional.none()'s) stays open while the walk goes on, and is settled at the end.
+            return Types.Substitute(overload.Result, bindings, open: true);
         }
 
         /// <summary>

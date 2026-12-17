@@ -1,3 +1,4 @@
+using CsCheck;
 using Proofmark.Evaluation;
 using Proofmark.Expressions;
 using Proofmark.Values;
@@ -240,6 +241,7 @@ public sealed class Optionals
 
         // What optional.none() holds is open while the checker works, and settled to dyn for anyone asking the rules.
         Assert.Equal(ExprType.OptionalOf(ExprType.Dyn), OperatorRules.Resolve("optional.none", null, []));
+        Assert.Equal(ExprType.OptionalOf(ExprType.ParameterOf("A")), Assert.Single(OperatorRules.Overloads("optional.none")).Result);
         Assert.Equal(ExprType.Int, OperatorRules.Resolve("orValue", ExprType.OptionalOf(ExprType.Int), [ExprType.Int]));
         Assert.Equal(ExprType.Dyn, OperatorRules.Resolve("orValue", ExprType.Dyn, [ExprType.Int]));
         Assert.Equal(ExprType.ListOf(ExprType.Dyn), OperatorRules.Resolve(Operators.Add, null, [ExprType.ListOf(ExprType.Int), ExprType.Dyn]));
@@ -254,6 +256,27 @@ public sealed class Optionals
         Assert.Equal(ExprType.TypeOf(ExprType.Dyn), Types.Settled(ExprType.TypeOf(ExprType.Open)));
     }
 
+    /// <summary>The types a literal's elements join over: scalars, null, dyn, the open type and an error, nested in lists, maps, optionals and type values.</summary>
+    private static readonly Gen<ExprType> JoinedTypes = Gen.Recursive<ExprType>((depth, type) =>
+    {
+        var leaf = Gen.OneOf(new[] { ExprType.Int, ExprType.String, ExprType.Null, ExprType.Dyn, ExprType.Open, ExprType.Error }.Select(Gen.Const).ToArray());
+        return depth > 3 ? leaf : Gen.OneOf(
+            leaf,
+            type.Select(ExprType.ListOf),
+            Gen.Select(type, type, ExprType.MapOf),
+            type.Select(ExprType.OptionalOf),
+            type.Select(ExprType.TypeOf));
+    });
+
+    [Fact]
+    public void Unify_is_commutative_and_associative_with_optionals_null_and_the_open_type() => Gen.Select(JoinedTypes, JoinedTypes, JoinedTypes).Sample(
+        static (a, b, c) =>
+        {
+            Assert.Equal(Types.Unify(a, b), Types.Unify(b, a));
+            Assert.Equal(Types.Unify(Types.Unify(a, b), c), Types.Unify(a, Types.Unify(b, c)));
+        },
+        iter: 2000);
+
     [Fact]
     public void Optional_elements_and_entries_are_part_of_the_tree()
     {
@@ -264,6 +287,10 @@ public sealed class Optionals
         Assert.False(list.IsOptional(0));
         Assert.Empty(new ListExpr([a], optionalIndices: []).OptionalIndices);
         Assert.NotEqual<Expr>(list, new ListExpr([a, a]));
+        Assert.NotEqual<Expr>(new ListExpr([a, a]), list);
+        Assert.NotEqual<Expr>(list, new ListExpr([a, a], optionalIndices: [0]));
+        Assert.False(list.IsOptional(-1));
+        Assert.False(list.IsOptional(2));
         Assert.NotEqual<Expr>(list, new ListExpr([a, new IdentifierExpr("b")], optionalIndices: [1]));
         Assert.Equal<Expr>(list, new ListExpr([a, a], optionalIndices: [1]));
         var entry = new MapEntry(a, a) { IsOptional = true };

@@ -166,7 +166,7 @@ public static class OperatorRules
             bindings.Clear();
             if ((overload.Receiver is null) == (receiver is null) && Fits(overload, receiver, arguments, order, bindings))
             {
-                return Types.Settled(Types.Substitute(overload.Result, bindings));
+                return Types.Substitute(overload.Result, bindings);
             }
         }
 
