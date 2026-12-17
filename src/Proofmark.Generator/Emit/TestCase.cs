@@ -28,6 +28,12 @@ internal sealed record TestCase(string Name, string DisplayName, EquatableArray<
 
     /// <summary>Whether <see cref="Body"/> awaits; only then is the test method <c>async</c>.</summary>
     public bool IsAsync { get; init; }
+
+    /// <summary>
+    /// The C# warnings the body gives that the binder already reported at the claim (PM0528): disabled around the
+    /// body, and only there, so the user sees each one once, in claim terms.
+    /// </summary>
+    public EquatableArray<string> Silenced { get; init; } = EquatableArray<string>.Empty;
 }
 
 /// <summary>

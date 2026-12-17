@@ -51,6 +51,9 @@ internal static class ClaimDiagnostics
     /// <summary>A type argument of the documented member that nothing in the claim fixes.</summary>
     public const string UnfixedType = "PM0527";
 
+    /// <summary>A claim whose C# compiles with a warning the binder maps to the claim: a member marked obsolete.</summary>
+    public const string CompilesWithWarning = "PM0528";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -61,6 +64,7 @@ internal static class ClaimDiagnostics
         [StandIn] = "A claim uses a stand-in, which is not run as a test yet",
         [BadProjection] = "A projection method has a shape that can't project",
         [UnfixedType] = "A type argument nothing in the claim fixes",
+        [CompilesWithWarning] = "A claim compiles with a C# warning",
     };
 
     private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = new(StringComparer.Ordinal);
@@ -74,10 +78,10 @@ internal static class ClaimDiagnostics
             {
                 descriptor = new DiagnosticDescriptor(
                     id,
-                    Titles.TryGetValue(id, out var title) ? title : "A doc claim does not parse",
+                    Titles.TryGetValue(id, out var title) ? title : id.StartsWith("PM02", StringComparison.Ordinal) ? "A doc claim's CEL is ill-typed" : "A doc claim does not parse",
                     "{0}",
                     "Proofmark.Claims",
-                    DiagnosticSeverity.Error,
+                    id == CompilesWithWarning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
                     isEnabledByDefault: true);
                 Descriptors[id] = descriptor;
             }
