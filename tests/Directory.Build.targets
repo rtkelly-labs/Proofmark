@@ -1,0 +1,12 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- TestPacked (-p:UsePackedPackage=true): a suite's direct reference to Proofmark.Scenarios becomes the freshly packed
+       package, as Proofmark.Cel's does in Directory.Build.props, so no project reference brings the Cel project back and
+       the packages are tested as they ship: Scenarios reads the spec forms through Cel's internals. -->
+  <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
+    <_ProofmarkPackedReference Include="@(ProjectReference->WithMetadataValue('Filename', 'Proofmark.Scenarios'))" />
+    <ProjectReference Remove="@(_ProofmarkPackedReference)" />
+    <PackageReference Include="@(_ProofmarkPackedReference->'%(Filename)')" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
+</Project>

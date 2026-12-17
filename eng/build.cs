@@ -23,9 +23,9 @@ var artifactsDir = Argument("artifacts", "artifacts");
 var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 
 const string Solution = "Proofmark.slnx";
-const string PackageProject = "src/Proofmark.Cel/Proofmark.Cel.csproj";
-const string ScenariosProject = "src/Proofmark.Scenarios/Proofmark.Scenarios.csproj";
-const string TestProject = "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj";
+// The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
+// for its package. Proofmark.Scenarios reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together.
+var packedSuites = new[] { "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj", "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj" };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
 var targetFrameworks = new[] { "net10.0", "net11.0" };
 
@@ -101,8 +101,10 @@ Task("Build")
     .Does(() =>
     {
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"build {PackageProject} --configuration {configuration} -m:2 --no-restore{ciProp}");
-        RunDotNet($"build {ScenariosProject} --configuration {configuration} -m:2 --no-restore{ciProp}");
+        foreach (var package in Packages(planned: false))
+        {
+            RunDotNet($"build {package.Project} --configuration {configuration} -m:2 --no-restore{ciProp}");
+        }
     });
 
 Task("AotSmoke")
@@ -124,8 +126,12 @@ Task("Pack")
     {
         // artifacts/<key>/ per package, the layout ReleaseCheckArtifacts requires.
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
-        RunDotNet($"pack {PackageProject} --configuration {configuration} -m:2 --no-build{ciProp} -o \"{artifactsDir}\"");
-        RunDotNet($"pack {ScenariosProject} --configuration {configuration} -m:2 --no-build{ciProp} -o \"{artifactsDir}\"");
+        foreach (var package in Packages(planned: true))
+        {
+            var output = System.IO.Path.Combine(artifactsDir, package.Key);
+            EnsureDirectoryExists(output);
+            RunDotNet($"pack {package.Project} --configuration {configuration} -m:2 --no-build{ciProp} -o \"{output}\"");
+        }
     });
 
 Task("TestPacked")
