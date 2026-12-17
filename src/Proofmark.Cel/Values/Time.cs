@@ -281,9 +281,9 @@ internal static class Time
             var instant = new DateTime(Math.Max(DateTime.MinValue.Ticks, Math.Min(DateTime.MaxValue.Ticks, 621_355_968_000_000_000L + (seconds * 10_000_000L))), DateTimeKind.Utc);
             return (long)info.GetUtcOffset(instant).TotalSeconds;
         }
-        catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException)
+        catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException or System.Security.SecurityException)
         {
-            // Not in the host's zone database, or the database's entry is unreadable.
+            // Not in the host's zone database, its entry is unreadable, or it is a folder of zones, such as America.
             return null;
         }
     }
