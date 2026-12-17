@@ -23,7 +23,7 @@ public sealed class ParityCorpus
 {
     private const string Arrow = "──▶";
 
-    private const string Registration = """
+    internal const string Registration = """
         [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Resultful.Option), typeof(Resultful.Result), typeof(Corpus.ResultfulTags))]
 
         namespace Corpus
@@ -38,7 +38,7 @@ public sealed class ParityCorpus
         }
         """;
 
-    private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Parity");
+    internal static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Parity");
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -102,7 +102,7 @@ public sealed class ParityCorpus
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
     /// <summary>Resultful at the parity commit, compiled from the vendored source, as a reference and as an image.</summary>
-    private static (MetadataReference Reference, byte[] Image) Resultful()
+    internal static (MetadataReference Reference, byte[] Image) Resultful()
     {
         var trees = Directory.GetFiles(Path.Combine(Folder, "Resultful"), "*.cs.txt").Order(StringComparer.Ordinal)
             .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), Parse.WithPreprocessorSymbols("NET", "NET10_0_OR_GREATER", "NETCOREAPP"), path, Encoding.UTF8, Token));
@@ -119,7 +119,7 @@ public sealed class ParityCorpus
         return (MetadataReference.CreateFromImage(image.ToArray()), image.ToArray());
     }
 
-    private static ImmutableArray<MetadataReference> Platform() =>
+    internal static ImmutableArray<MetadataReference> Platform() =>
     [
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
