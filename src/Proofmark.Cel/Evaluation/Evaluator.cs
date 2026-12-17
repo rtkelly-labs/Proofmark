@@ -156,18 +156,26 @@ public static class Evaluator
             }
 
             var accumulator = Value(loop.Initial);
-            foreach (var item in items)
+            if (loop.Variable2.Length == 0)
             {
-                Spend(1);
-                _scope.Add(new(loop.Variable, item));
-                _scope.Add(new(loop.Accumulator, accumulator));
-                var go = Value(loop.Condition) is not BoolValue { Truth: false };
-                accumulator = go ? Value(loop.Step) : accumulator;
-                _scope.RemoveAt(_scope.Count - 1);
-                _scope.RemoveAt(_scope.Count - 1);
-                if (!go)
+                foreach (var item in items)
                 {
-                    break;
+                    if (!Turn(loop, ref accumulator, item, null))
+                    {
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                // Over a list, the index and the item; over a map, the key and its value.
+                var pairs = range is MapValue map ? map.Entries : items.Select(static (item, i) => new KeyValuePair<Value, Value>(Values.Value.Of((long)i), item));
+                foreach (var pair in pairs)
+                {
+                    if (!Turn(loop, ref accumulator, pair.Key, pair.Value))
+                    {
+                        break;
+                    }
                 }
             }
 
@@ -175,6 +183,27 @@ public static class Evaluator
             var result = Value(loop.Result);
             _scope.RemoveAt(_scope.Count - 1);
             return result;
+        }
+
+        /// <summary>One turn of a loop, with its variables bound; whether the loop goes on.</summary>
+        private bool Turn(ComprehensionExpr loop, ref Value accumulator, Value first, Value? second)
+        {
+            Spend(1);
+            var bound = second is null ? 2 : 3;
+            _scope.Add(new(loop.Variable, first));
+            if (second is not null)
+            {
+                _scope.Add(new(loop.Variable2, second));
+            }
+
+            _scope.Add(new(loop.Accumulator, accumulator));
+            var go = Value(loop.Condition) is not BoolValue { Truth: false };
+            accumulator = go ? Value(loop.Step) : accumulator;
+            for (var i = 0; i < bound; i++)
+            {
+                _scope.RemoveAt(_scope.Count - 1);
+            }
+            return go;
         }
 
         private Value Call(CallExpr call)
@@ -198,6 +227,14 @@ public static class Evaluator
             if (call.Names.Count > 0 || args.Any(static a => a is LambdaExpr))
             {
                 return Errors.NoFunction(call.Function);
+            }
+
+            if (call.Function == Parser.MapInsert && plain && args.Count == 3)
+            {
+                // transformMap's step: the running map, copied with one more entry, so it is charged like a join.
+                var built = ValueOperations.Insert(Value(args[0]), Value(args[1]), Value(args[2]));
+                Spend(built is MapValue m ? m.Count : 0);
+                return built;
             }
 
             var target = call.Target is null ? null : Value(call.Target);

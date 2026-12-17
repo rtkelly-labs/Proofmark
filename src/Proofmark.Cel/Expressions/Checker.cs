@@ -155,16 +155,32 @@ public static class Checker
         {
             var macro = loop.Macro.Function;
             var range = Type(loop.Range);
-            var item = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
+            var two = loop.Variable2.Length > 0;
+            var scope = new Dictionary<string, ExprType>(StringComparer.Ordinal);
+            if (two)
+            {
+                var (key, value) = MacroRules.Pair(range) ?? (Report(TypeErrors.Range(source, loop.Range, macro, range)), ExprType.Error);
+                scope[loop.Variable] = key;
+                scope[loop.Variable2] = value;
+            }
+            else
+            {
+                scope[loop.Variable] = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
+            }
 
-            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
+            var item = scope[loop.Variable];
+            _scopes.Add(scope);
+
+            // The macro's own arguments, after its variables: a condition, a transform, or a filter and a transform.
             var arguments = loop.Macro.Arguments;
+            var first = two ? 2 : 1;
             var result = macro switch
             {
-                "all" or "exists" or "exists_one" or "filter" => Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!),
-                "map" when arguments.Count == 3 => Condition(arguments[1], macro, MacroRules.Result(macro, item, Type(arguments[2]))!),
+                "all" or "exists" or "exists_one" or "existsOne" or "filter" => Condition(arguments[first], macro, MacroRules.Result(macro, item, null)!),
+                "map" or "transformList" or "transformMap" when arguments.Count == first + 2
+                    => Condition(arguments[first], macro, MacroRules.Result(macro, item, Type(arguments[first + 1]))!),
                 // Stryker disable once String : without this arm the general loop check gives the same list type
-                "map" => MacroRules.Result(macro, item, Type(arguments[1]))!,
+                "map" or "transformList" or "transformMap" => MacroRules.Result(macro, item, Type(arguments[first]))!,
                 _ => Loop(loop),
             };
             _scopes.RemoveAt(_scopes.Count - 1);

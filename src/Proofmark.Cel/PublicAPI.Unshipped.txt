@@ -21,7 +21,7 @@ static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.Expr! expressio
 static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.ParseResult! parsed, Proofmark.Expressions.IShape! shape) -> Proofmark.Expressions.CheckResult!
 Proofmark.Expressions.ComprehensionExpr
 Proofmark.Expressions.ComprehensionExpr.Accumulator.get -> string!
-Proofmark.Expressions.ComprehensionExpr.ComprehensionExpr(string! variable, Proofmark.Expressions.Expr! range, string! accumulator, Proofmark.Expressions.Expr! initial, Proofmark.Expressions.Expr! condition, Proofmark.Expressions.Expr! step, Proofmark.Expressions.Expr! result, Proofmark.Expressions.CallExpr! macro, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.ComprehensionExpr.ComprehensionExpr(string! variable, Proofmark.Expressions.Expr! range, string! accumulator, Proofmark.Expressions.Expr! initial, Proofmark.Expressions.Expr! condition, Proofmark.Expressions.Expr! step, Proofmark.Expressions.Expr! result, Proofmark.Expressions.CallExpr! macro, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span), string! variable2 = "") -> void
 Proofmark.Expressions.ComprehensionExpr.Condition.get -> Proofmark.Expressions.Expr!
 Proofmark.Expressions.ComprehensionExpr.Initial.get -> Proofmark.Expressions.Expr!
 override Proofmark.Expressions.ComprehensionExpr.Kind.get -> Proofmark.Expressions.ExprKind
@@ -456,3 +456,5 @@ override Proofmark.Values.TypeValue.Equals(Proofmark.Values.Value? other) -> boo
 override Proofmark.Values.TypeValue.GetHashCode() -> int
 static Proofmark.Values.ValueOperations.TypeOf(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
 Proofmark.Expressions.TokenKind.QuotedName = 38 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.ComprehensionExpr.Variable2.get -> string!
+static Proofmark.Expressions.MacroRules.Pair(Proofmark.Expressions.ExprType! range) -> (Proofmark.Expressions.ExprType! Key, Proofmark.Expressions.ExprType! Value)?
