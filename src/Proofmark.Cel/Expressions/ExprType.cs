@@ -46,6 +46,12 @@ public enum TypeKind
 
     /// <summary>The type of a type value: <c>type(int)</c> for <c>int</c> or <c>type(1)</c>.</summary>
     Type,
+
+    /// <summary><c>google.protobuf.Timestamp</c>: a point in time.</summary>
+    Timestamp,
+
+    /// <summary><c>google.protobuf.Duration</c>: a span of time.</summary>
+    Duration,
 }
 
 /// <summary>A type, as the checker sees it.</summary>
@@ -90,6 +96,12 @@ public sealed class ExprType : IEquatable<ExprType>
 
     /// <summary>The type of an expression that already failed to check.</summary>
     public static ExprType Error { get; } = new(TypeKind.Error);
+
+    /// <summary><c>google.protobuf.Timestamp</c>.</summary>
+    public static ExprType Timestamp { get; } = new(TypeKind.Timestamp);
+
+    /// <summary><c>google.protobuf.Duration</c>.</summary>
+    public static ExprType Duration { get; } = new(TypeKind.Duration);
 
     /// <summary>What kind of type this is.</summary>
     public TypeKind Kind { get; }
@@ -190,6 +202,8 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.Function => "a function",
         TypeKind.Parameter => "a value",
         TypeKind.Type => "a type",
+        TypeKind.Timestamp => "a timestamp",
+        TypeKind.Duration => "a duration",
         _ => "an error",
     };
 
@@ -212,6 +226,8 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.Map => "maps",
         TypeKind.Function => "functions",
         TypeKind.Type => "types",
+        TypeKind.Timestamp => "timestamps",
+        TypeKind.Duration => "durations",
         _ => Keyword() + "s",
     };
 
@@ -225,6 +241,8 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.Double => "double",
         TypeKind.String => "string",
         TypeKind.Bytes => "bytes",
+        TypeKind.Timestamp => "google.protobuf.Timestamp",
+        TypeKind.Duration => "google.protobuf.Duration",
         _ => "error",
     };
 }

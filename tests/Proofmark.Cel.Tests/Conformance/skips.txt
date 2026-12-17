@@ -2,10 +2,8 @@
 # <file>/<section>[/<test>], two spaces, then the reason. A whole section is listed when every case in it is out.
 # Each listed case must still fail, and each entry must match a case: delete an entry when its case starts passing.
 comparisons/eq_literal/eq_dyn_json_null  proto message literals are outside the subset
-comparisons/eq_literal/not_eq_dyn_duration_null  timestamps and durations are outside the subset
 comparisons/eq_literal/not_eq_dyn_proto2_msg_null  proto message literals are outside the subset
 comparisons/eq_literal/not_eq_dyn_proto3_msg_null  proto message literals are outside the subset
-comparisons/eq_literal/not_eq_dyn_timestamp_null  timestamps and durations are outside the subset
 comparisons/eq_wrapper/eq_bool  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool_not_null  proto message literals are outside the subset
@@ -75,9 +73,6 @@ comparisons/ne_literal/ne_proto2_any_unpack  proto message literals are outside 
 comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  proto message literals are outside the subset
 comparisons/ne_literal/ne_proto3_any_unpack  proto message literals are outside the subset
 comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  proto message literals are outside the subset
-conversions/int/timestamp  timestamps and durations are outside the subset
-conversions/identity/duration  timestamps and durations are outside the subset
-conversions/identity/timestamp  timestamps and durations are outside the subset
 parse/nest/message_literal  proto message literals are outside the subset
 parse/repeat/select  proto message literals are outside the subset
 parse/repeat/message_literal  proto message literals are outside the subset

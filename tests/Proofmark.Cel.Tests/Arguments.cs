@@ -120,7 +120,7 @@ public sealed class Arguments
             $"PM0203 there is no function '{c.Function}'",
             Assert.Single(Checker.Check(c, new Source(string.Empty), Shape.Empty).Diagnostics).ToString()));
         Assert.Equal(
-            "PM0204 _+_() can't take (an int, b: an int); it takes (an int, an int), (a uint, a uint), (a double, a double), (a string, a string), (bytes, bytes) or (a list, a list)",
+            "PM0204 _+_() can't take (an int, b: an int); it takes (an int, an int), (a uint, a uint), (a double, a double), (a string, a string), (bytes, bytes), (a list, a list), (a timestamp, a duration), (a duration, a timestamp) or (a duration, a duration)",
             Checker.Check(new CallExpr(null, Operators.Add, [one, one], names: ["b"]), new Source(string.Empty), Shape.Empty).Diagnostics[0].ToString());
         Assert.All(calls, static c => Assert.Equal(
             $"error(PM0313 there is no function '{c.Function}')",

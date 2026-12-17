@@ -72,8 +72,8 @@ public sealed class TypeValues
         Assert.Equal(Value.Type("int").GetHashCode(), Value.Type("int").GetHashCode());
         Assert.True(Value.Type("int").Equals(Value.Type("int")));
         Assert.False(Value.Type("int").Equals(Value.Of("int")));
-        Assert.Equal("type", Ops.TypeOf(Value.Type("google.protobuf.Duration")).ToString());
-        Assert.Equal(ExprType.TypeOf(ExprType.Dyn), TypeRules.Literal(Value.Type("google.protobuf.Duration")));
+        Assert.Equal("type", Ops.TypeOf(Value.Type("google.protobuf.Any")).ToString());
+        Assert.Equal(ExprType.TypeOf(ExprType.Dyn), TypeRules.Literal(Value.Type("google.protobuf.Any")));
         Assert.Equal(ExprType.TypeOf(ExprType.Int), TypeRules.Literal(Value.Type("int")));
         Assert.Equal("a type", ExprType.TypeOf(ExprType.Int).Describe());
         Assert.Equal("type(dyn)", ExprType.TypeOf(null!).ToString());

@@ -137,19 +137,28 @@ internal static class Builtins
     private static readonly ExprType MapKv = ExprType.MapOf(K, V);
     private static readonly ExprType[] Numbers = [ExprType.Int, ExprType.Uint, ExprType.Double];
 
+    /// <summary>The accessors of a timestamp's parts, which the evaluator routes to <c>ValueOperations.TimePart</c>.</summary>
+    public static readonly string[] Accessors =
+        ["getFullYear", "getMonth", "getDate", "getDayOfMonth", "getDayOfWeek", "getDayOfYear", "getHours", "getMinutes", "getSeconds", "getMilliseconds"];
+
     private static readonly Dictionary<string, FunctionOverload[]> Table = Build();
 
     public static IReadOnlyList<FunctionOverload> Of(string name) => Table.TryGetValue(name, out var overloads) ? overloads : [];
 
     private static Dictionary<string, FunctionOverload[]> Build()
     {
-        var ordered = new[] { ExprType.String, ExprType.Bytes, ExprType.Bool }.Concat(Numbers).ToArray();
+        var ordered = new[] { ExprType.String, ExprType.Bytes, ExprType.Bool, ExprType.Timestamp, ExprType.Duration }.Concat(Numbers).ToArray();
+        ExprType ts = ExprType.Timestamp, du = ExprType.Duration;
         var ordering = ordered.Select(t => (t, t)).Concat(
             from l in Numbers from r in Numbers where !l.Equals(r) select (l, r)).ToArray();
         var table = new Dictionary<string, FunctionOverload[]>(StringComparer.Ordinal)
         {
-            [Operators.Add] = [.. Numbers.Concat([ExprType.String, ExprType.Bytes, ListA]).Select(t => Global(Operators.Add, t, t, t))],
-            [Operators.Subtract] = Arithmetic(Operators.Subtract, Numbers),
+            [Operators.Add] = [
+                .. Numbers.Concat([ExprType.String, ExprType.Bytes, ListA]).Select(t => Global(Operators.Add, t, t, t)),
+                Global(Operators.Add, ts, ts, du), Global(Operators.Add, ts, du, ts), Global(Operators.Add, du, du, du)],
+            [Operators.Subtract] = [
+                .. Arithmetic(Operators.Subtract, Numbers),
+                Global(Operators.Subtract, ts, ts, du), Global(Operators.Subtract, du, ts, ts), Global(Operators.Subtract, du, du, du)],
             [Operators.Multiply] = Arithmetic(Operators.Multiply, Numbers),
             [Operators.Divide] = Arithmetic(Operators.Divide, Numbers),
             [Operators.Remainder] = Arithmetic(Operators.Remainder, [ExprType.Int, ExprType.Uint]),
@@ -161,10 +170,12 @@ internal static class Builtins
             ["startsWith"] = [Receiver("startsWith", ExprType.String, ExprType.Bool, ExprType.String)],
             ["endsWith"] = [Receiver("endsWith", ExprType.String, ExprType.Bool, ExprType.String)],
             ["matches"] = [Receiver("matches", ExprType.String, ExprType.Bool, ExprType.String), Global("matches", ExprType.Bool, ExprType.String, ExprType.String)],
-            ["int"] = Conversion("int", ExprType.Int, [.. Numbers, ExprType.String]),
+            ["int"] = Conversion("int", ExprType.Int, [.. Numbers, ExprType.String, ts]),
             ["uint"] = Conversion("uint", ExprType.Uint, [.. Numbers, ExprType.String]),
             ["double"] = Conversion("double", ExprType.Double, [.. Numbers, ExprType.String]),
-            ["string"] = Conversion("string", ExprType.String, [.. Numbers, ExprType.String, ExprType.Bytes, ExprType.Bool]),
+            ["string"] = Conversion("string", ExprType.String, [.. Numbers, ExprType.String, ExprType.Bytes, ExprType.Bool, ts, du]),
+            ["timestamp"] = Conversion("timestamp", ts, [ExprType.String, ExprType.Int, ts]),
+            ["duration"] = Conversion("duration", du, [ExprType.String, du]),
             ["bytes"] = Conversion("bytes", ExprType.Bytes, [ExprType.String, ExprType.Bytes]),
             ["bool"] = Conversion("bool", ExprType.Bool, [ExprType.Bool, ExprType.String]),
 
@@ -172,6 +183,15 @@ internal static class Builtins
             ["dyn"] = [Global("dyn", ExprType.Dyn, A)],
             ["type"] = [Global("type", ExprType.TypeOf(A), A)],
         };
+        // A timestamp's parts, in UTC or in a time zone; a duration's whole hours, minutes and seconds, and its milliseconds.
+        foreach (var accessor in Accessors)
+        {
+            var onDuration = accessor is "getHours" or "getMinutes" or "getSeconds" or "getMilliseconds";
+            table[accessor] = [
+                Receiver(accessor, ts, ExprType.Int), Receiver(accessor, ts, ExprType.Int, ExprType.String),
+                .. onDuration ? [Receiver(accessor, du, ExprType.Int)] : Array.Empty<FunctionOverload>()];
+        }
+
         foreach (var op in new[] { Operators.Less, Operators.LessOrEqual, Operators.Greater, Operators.GreaterOrEqual })
         {
             table[op] = [.. ordering.Select(p => Global(op, ExprType.Bool, p.Item1, p.Item2))];
@@ -204,7 +224,12 @@ internal static class Denotations
         ["map"] = ExprType.MapOf(ExprType.Dyn, ExprType.Dyn),
         ["null_type"] = ExprType.Null,
         ["type"] = ExprType.TypeOf(ExprType.Dyn),
+        ["google.protobuf.Timestamp"] = ExprType.Timestamp,
+        ["google.protobuf.Duration"] = ExprType.Duration,
     };
+
+    /// <summary>Whether a dotted type name starts with this part, so a selection from it may name a type.</summary>
+    public static bool StartsDotted(string root) => root is "google" or ".google";
 
     /// <summary>The type a name denotes, from the root (<c>.int</c> too), or <c>null</c> when it denotes none.</summary>
     public static ExprType? Of(string name) => Named.TryGetValue(Unrooted(name), out var type) ? type : null;

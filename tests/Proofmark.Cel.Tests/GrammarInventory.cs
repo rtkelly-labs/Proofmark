@@ -23,11 +23,11 @@ public sealed class GrammarInventory
 
     [Fact]
     public void Value_kinds_are_exactly_these()
-        => Assert.Equal("Null Bool Int Uint Double String Bytes List Map Error Type", string.Join(" ", Enum.GetNames<ValueKind>()));
+        => Assert.Equal("Null Bool Int Uint Double String Bytes List Map Error Type Timestamp Duration", string.Join(" ", Enum.GetNames<ValueKind>()));
 
     [Fact]
     public void Type_kinds_are_exactly_these()
-        => Assert.Equal("Dyn Null Bool Int Uint Double String Bytes List Map Function Parameter Error Type", string.Join(" ", Enum.GetNames<TypeKind>()));
+        => Assert.Equal("Dyn Null Bool Int Uint Double String Bytes List Map Function Parameter Error Type Timestamp Duration", string.Join(" ", Enum.GetNames<TypeKind>()));
 
     [Fact]
     public void Spec_surface_additions_are_exactly_these_each_refused_by_strict_cel()

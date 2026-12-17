@@ -9,32 +9,17 @@ namespace Proofmark.Expressions;
 /// </summary>
 internal static class QualifiedNames
 {
-    /// <summary>
-    /// The dotted name a selection spells, <c>a.b.c</c>, with its first part; <c>null</c> when it isn't a chain of plain
-    /// names (a presence test, a backticked field, or a selection from a call or a literal).
-    /// </summary>
-    public static string? Of(SelectExpr select, out string root)
+    /// <summary>The dotted name a selection spells, <c>a.b.c</c>, given its first part from <see cref="Root"/>.</summary>
+    public static string Of(SelectExpr select, string root)
     {
-        root = string.Empty;
-        var plain = Lexer.IsPlainName(select.Field);
-        var length = select.Field.Length;
-        var operand = select.Operand;
-        while (operand is SelectExpr { IsTest: false } inner)
+        var length = root.Length;
+        for (Expr part = select; part is SelectExpr s; part = s.Operand)
         {
-            plain &= Lexer.IsPlainName(inner.Field);
-            length += inner.Field.Length + 1;
-            operand = inner.Operand;
+            length += s.Field.Length + 1;
         }
 
-        // A backticked field (`a.b`) is only ever a field, never part of a dotted name.
-        if (select.IsTest || !plain || operand is not IdentifierExpr identifier)
-        {
-            return null;
-        }
-
-        root = identifier.Name;
-        var name = new char[root.Length + 1 + length];
-        var at = name.Length;
+        var name = new char[length];
+        var at = length;
         for (Expr part = select; part is SelectExpr s; part = s.Operand)
         {
             at -= s.Field.Length;
@@ -44,6 +29,26 @@ internal static class QualifiedNames
 
         root.CopyTo(0, name, 0, root.Length);
         return new string(name);
+    }
+
+    /// <summary>
+    /// The first part of the dotted name a selection spells, without spelling it; <c>null</c> when it isn't a chain of
+    /// plain names (a presence test, a backticked field, which is only ever a field, or a selection from a call or a literal).
+    /// </summary>
+    public static string? Root(SelectExpr select)
+    {
+        Expr part = select;
+        while (part is SelectExpr s)
+        {
+            if (s.IsTest || !Lexer.IsPlainName(s.Field))
+            {
+                return null;
+            }
+
+            part = s.Operand;
+        }
+
+        return (part as IdentifierExpr)?.Name;
     }
 
     /// <summary>Whether any of the names is dotted, so a selection could spell it.</summary>
