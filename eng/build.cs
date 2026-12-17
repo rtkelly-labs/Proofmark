@@ -223,6 +223,46 @@ Task("Skeleton")
         Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line.");
     });
 
+// Dogfood (Spec/Evidence.md, rung 8; Spec/Sweep/Dogfooding, L1): Proofmark.Cel's own doc claims, run as a user runs
+// theirs. tests/Proofmark.DocTests installs the freshly packed Proofmark.Cel and Proofmark.Testing and opts
+// src/Proofmark.Cel in with <ProofmarkDocProject>, so the claims come from the repository's sources and the code under
+// test is the packed package. It is copied out of the repository, like the skeleton, and every claim must pass: the
+// count is pinned, so a claim the generator stops reading fails here. Claim mutation runs in process
+// (tests/Proofmark.Generator.Tests/Dogfood).
+Task("DocTests")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        const int Claims = 8;
+        var suffix = $"doctests.{runId}.{runAttempt}";
+        var version = $"0.0.0-{suffix}";
+        var root = System.IO.Path.Combine(tempRoot, "doctests");
+        var sourceDir = System.IO.Path.Combine(root, "source");
+        var work = System.IO.Path.Combine(root, "work");
+        CleanDirectory(root);
+        EnsureDirectoryExists(sourceDir);
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        string[] packages = ["Proofmark.Cel", "Proofmark.Testing"];
+        foreach (var package in packages)
+        {
+            RunDotNet($"pack src/{package}/{package}.csproj --configuration {configuration} -m:2{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
+        }
+
+        CopyDirectory("tests/Proofmark.DocTests", work);
+        WritePackedNuGetConfig(System.IO.Path.Combine(work, "nuget.config"), sourceDir, packages);
+        var tests = System.IO.Path.Combine(work, "Proofmark.DocTests.csproj");
+        var cel = System.IO.Path.GetFullPath("src/Proofmark.Cel/Proofmark.Cel.csproj");
+        var props = $"-p:ProofmarkPackageVersion={version} -p:ProofmarkCelProject=\"{cel}\" -p:RestorePackagesPath=\"{System.IO.Path.Combine(root, "packages")}\"";
+
+        var (exit, output) = Capture($"test --project \"{tests}\" {props}");
+        if (exit != 0 || !output.Contains($"succeeded: {Claims}", StringComparison.Ordinal) || !output.Contains("failed: 0", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"DocTests: expected Proofmark.Cel's {Claims} doc claims to pass.\n{output}");
+        }
+
+        Information($"DocTests: Proofmark.Cel's {Claims} doc claims pass against the packed packages.");
+    });
+
 (int Exit, string Output) Capture(string args)
 {
     var exit = StartProcess("dotnet", new ProcessSettings { Arguments = args, RedirectStandardOutput = true, RedirectStandardError = true }, out var stdout, out var stderr);

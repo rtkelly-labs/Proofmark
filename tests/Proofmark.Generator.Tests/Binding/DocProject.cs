@@ -21,7 +21,7 @@ internal sealed class DocProject
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
-    private static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
+    internal static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
     [
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
@@ -117,7 +117,7 @@ internal sealed class DocProject
 }
 
 /// <summary>One generator run over a test project: its sources, its diagnostics, and the compiled tests.</summary>
-internal sealed class Generated(DocProject project, GeneratorDriverRunResult run, Compilation output)
+internal sealed class Generated(DocProject? project, GeneratorDriverRunResult run, Compilation output)
 {
     public GeneratorDriverRunResult Run { get; } = run;
 
@@ -155,13 +155,17 @@ internal sealed class Generated(DocProject project, GeneratorDriverRunResult run
         using var symbols = new MemoryStream();
         var emitted = Output.Emit(tests, symbols, options: new Microsoft.CodeAnalysis.Emit.EmitOptions(debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.PortablePdb), cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
-        using var library = new MemoryStream();
-        _ = project.Library.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
-
         var context = new AssemblyLoadContext("claims", isCollectible: true);
         try
         {
-            _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
+            // A library compiled here loads beside its tests; one already loaded (Proofmark.Cel) resolves from the default context.
+            if (project is not null)
+            {
+                using var library = new MemoryStream();
+                _ = project.Library.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
+                _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
+            }
+
             var assembly = context.LoadFromStream(new MemoryStream(tests.ToArray()), new MemoryStream(symbols.ToArray()));
             var outcomes = new Dictionary<string, Exception?>(StringComparer.Ordinal);
             foreach (var type in assembly.GetTypes().Where(t => t.Namespace == "Proofmark.Claims" && t.IsPublic))
