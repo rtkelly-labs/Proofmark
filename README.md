@@ -43,8 +43,8 @@ shared build files before anything else can evaluate a project.
 
 ```bash
 dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark/Proofmark.csproj -c Release
-dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release
+dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release
+dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release
 dotnet run eng/build.cs -- --target=AotSmoke
 ```
 

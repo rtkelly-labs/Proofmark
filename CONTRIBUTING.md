@@ -35,7 +35,7 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```bash
      dotnet tool restore && dotnet paket restore
      dotnet build Proofmark.slnx --configuration Release
-     dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj --configuration Release
+     dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj --configuration Release
      dotnet format Proofmark.slnx --no-restore --verify-no-changes
      dotnet run eng/build.cs -- --target=AotSmoke
      dotnet run eng/build.cs -- --target=TestPacked

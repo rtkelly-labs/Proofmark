@@ -17,18 +17,18 @@
   </PropertyGroup>
 
   <!--
-    TestPacked builds and runs the suites against the freshly packed Proofmark package instead of the project.
+    TestPacked builds and runs the suites against the freshly packed Proofmark.Cel package instead of the project.
     A unique package version is required so the run can't silently restore a cached or published package.
   -->
   <Target Name="_RequireProofmarkPackageVersionForPackedRun" BeforeTargets="CollectPackageReferences;Restore;Build" Condition="'$(UsePackedPackage)' == 'true' and '$(ProofmarkPackageVersion)' == ''">
-    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed Proofmark package." />
+    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed Proofmark.Cel package." />
   </Target>
 
   <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
-    <PackageReference Include="Proofmark" Version="$(ProofmarkPackageVersion)" />
+    <PackageReference Include="Proofmark.Cel" Version="$(ProofmarkPackageVersion)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UsePackedPackage)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Proofmark/Proofmark.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Proofmark.Cel/Proofmark.Cel.csproj" />
   </ItemGroup>
 </Project>
