@@ -188,44 +188,13 @@ public sealed class ParityCorpus
         MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
     ];
 
-    /// <summary>Each member of resultful.claims, its lines at their own lines of the file.</summary>
+    /// <summary>Each member of resultful.claims, its lines at their own lines of the file, read as a forwarded .claims file is.</summary>
     private static List<DocMember> Members()
     {
         var path = Path.Combine(Folder, "resultful.claims");
-        var members = new List<DocMember>();
-        string? docId = null;
-        var spot = new SourceSpot(path, 1, 1);
-        var lines = new List<DocLine>();
-        void Flush()
-        {
-            if (docId is not null)
-            {
-                var (kind, name) = KindAndName(docId);
-                members.Add(new DocMember(docId, kind, name, spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(lines)))));
-            }
-        }
-
-        var number = 0;
-        foreach (var line in File.ReadAllLines(path))
-        {
-            number++;
-            if (line is "" or ['#', ..])
-            {
-                continue;
-            }
-
-            if (line.StartsWith("    ", StringComparison.Ordinal))
-            {
-                lines.Add(new DocLine(line[4..], line[4..], new SourceSpot(path, number, 5)));
-                continue;
-            }
-
-            Flush();
-            (docId, spot, lines) = (line, new SourceSpot(path, number, 1), []);
-        }
-
-        Flush();
-        return members;
+        var read = ClaimsFile.Read(path, Microsoft.CodeAnalysis.Text.SourceText.From(File.ReadAllText(path)), Token);
+        Assert.Empty(read.Problems);
+        return [.. read.Members];
     }
 
     /// <summary>The claim lines of resultful.claims, by line number.</summary>
@@ -234,21 +203,6 @@ public sealed class ParityCorpus
             .Select((text, i) => (Text: text, Line: i + 1))
             .Where(l => l.Text.StartsWith("    ", StringComparison.Ordinal) && l.Text.Contains(Arrow, StringComparison.Ordinal))
             .ToDictionary(l => l.Line, l => l.Text.Trim());
-
-    private static (DocMemberKind Kind, string Name) KindAndName(string docId)
-    {
-        var parts = docId[2..].Split('(')[0].Split('.');
-        var last = parts[^1].Split('`')[0];
-        var type = parts.Length > 1 ? parts[^2].Split('`')[0] : "";
-        return docId[0] switch
-        {
-            'T' => (DocMemberKind.Type, last),
-            'P' => (DocMemberKind.Property, last),
-            _ when last == "#ctor" => (DocMemberKind.Constructor, type),
-            _ when last.StartsWith("op_", StringComparison.Ordinal) => (DocMemberKind.Operator, last),
-            _ => (DocMemberKind.Method, last),
-        };
-    }
 
     /// <summary>Runs every generated test; each line's outcome: null when it passed, or what it threw.</summary>
     private static async Task<Dictionary<int, Exception?>> Run(Compilation output, byte[] resultful)
