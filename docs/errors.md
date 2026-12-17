@@ -102,7 +102,7 @@ The verdicts a generated test reports when its claim does not hold (Proofmark.Te
 
 | Code | Example | Message |
 |---|---|---|
-| PM0501 | `Some(2) ── Map(x => x + 1) ──▶ Some(4)` gives `Some(3)` | `Some(2) ── Map(x => x + 1) ──▶ Some(4) does not hold: it gave Some(3)` |
+| PM0501 | `Some(2) -- Map(x => x + 1) --> Some(4)` gives `Some(3)` | `Some(2) -- Map(x => x + 1) --> Some(4) does not hold: it gave Some(3)` |
 | PM0502 | `(f not called)`, but `f(1)` ran | `f was called once, with (1); the claim says it was not called` |
 
 ## Claim text (PM0510–PM0511)
@@ -111,8 +111,8 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 
 | Code | Example | Message |
 |---|---|---|
-| PM0510 | `f() ──▶ None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
-| PM0511 | `await f(1) ──▶ 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
+| PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
+| PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
 ## Scenarios (PM06xx)
 
@@ -124,7 +124,7 @@ starts a new line.
 | PM0601 | `When f()⏎When g()` | `a scenario has one call under test; move setup calls into Given` |
 | PM0602 | `Given the card is declined` | `'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)` |
 | PM0603 | `When Answer(<step>)` with columns `answer`, `result` | `'<step>' has no Examples column; the columns are: answer, result` |
-| PM0604 | a scenario with `Given a() == 1` only | `the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)` |
+| PM0604 | a scenario with `Given a() == 1` only | `the scenario has no When; a scenario has one call under test, e.g. When cart, card -- _orders.Place(cart, card)` |
 | PM0605 | a scenario with `When f()` only | `the scenario has no Then; say what the call gives, e.g. Then Ok(1)` |
 | PM0606 | `When f()⏎Given a() == 1` | `a Given can't come after the When; a scenario reads Given, When, Then` |
 | PM0607 | `And a() == 1` as the first step | `'And' continues the step before it, but there is none; start with Given, When or Then` |
@@ -135,13 +135,13 @@ starts a new line.
 | PM0612 | `\| a \|⏎\| b \| c \|` | `this row has 2 cells, but the table's first row has 1 cell; every row needs the same number of cells` |
 | PM0613 | `@a b` | `'@a b' is not a tag: a tag can't contain whitespace` |
 | PM0614 | `# language: fr` | `'fr' is not a supported language; Proofmark reads English Gherkin only` |
-| PM0620 | `a ── f(a) ── g() ──▶ 1` | `a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given` |
-| PM0621 | `a ── ──▶ 1` | `the claim has no operation; write inputs ── operation ──▶ expected` |
-| PM0622 | `f() ──▶` | `the claim has nothing after '──▶'; write the expected outcome` |
-| PM0623 | `f() ──▶ 1    given` | `'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)` |
-| PM0624 | `a, , b ── f() ──▶ 1` | `an input is missing before this comma; write inputs as a, b ── operation` |
-| PM0625 | `f() ──▶ 1    given g() ──▶` | `a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created` |
-| PM0626 | `When f() ──▶ 1` | `a When has no outcome; move '──▶' and what follows into a Then step` |
+| PM0620 | `a -- f(a) -- g() --> 1` | `a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given` |
+| PM0621 | `a -- --> 1` | `the claim has no operation; write inputs -- operation --> expected` |
+| PM0622 | `f() -->` | `the claim has nothing after '-->'; write the expected outcome` |
+| PM0623 | `f() --> 1    given` | `'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)` |
+| PM0624 | `a, , b -- f() --> 1` | `an input is missing before this comma; write inputs as a, b -- operation` |
+| PM0625 | `f() --> 1    given g() -->` | `a prior call needs a call and its outcome, e.g. given createPet(pet) --> Created` |
+| PM0626 | `When f() --> 1` | `a When has no outcome; move '-->' and what follows into a Then step` |
 | PM0627 | `Then` with nothing after it | `the step is empty; write an expression after 'Then'` |
 | PM0628 | `(d = f() == 1)⏎(d = f() == 2)` in one block | `'d' is already defined at 1:2; give each definition its own name` |
 | PM0630 | an Examples column `the result` | `'the result' is not a name; an Examples column is a name, e.g. answer` |
@@ -151,7 +151,7 @@ starts a new line.
 
 | Code | Example | Message |
 |---|---|---|
-| PM0701 | `Given createPet(NewPet("Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet("Rex")) ──▶ Created gave Conflict` |
+| PM0701 | `Given createPet(NewPet("Rex")) --> Created` gives `Conflict` | `setup failed: Given createPet(NewPet("Rex")) --> Created gave Conflict` |
 | PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
 | PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
 | PM0704 | a Scenario Outline whose `Examples:` has a header row only | `the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario` |
