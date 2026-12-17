@@ -94,6 +94,8 @@ public sealed class ParseErrors
     [InlineData("m.existsOne(k, v)", "PM0401 existsOne() takes two variable names and a condition, as in m.existsOne(k, v, v > 0)")]
     [InlineData("xs.transformList(i, 1, i)", "PM0401 transformList() takes two variable names and a transform, as in xs.transformList(i, x, x * i), or two names, a filter and a transform")]
     [InlineData("m.transformMap(k, v, a, b, c)", "PM0401 transformMap() takes two variable names and a transform, as in xs.transformMap(i, x, x * i), or two names, a filter and a transform")]
+    [InlineData("[1].all(.x, true)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0), or two names and a condition, as in m.all(k, v, v > 0)")]
+    [InlineData("[1].transformList(i, .x, x)", "PM0401 transformList() takes two variable names and a transform, as in xs.transformList(i, x, x * i), or two names, a filter and a transform")]
     [InlineData("m.all(k, k, true)", "PM0411 all() names 'k' twice; give each variable its own name")]
     [InlineData("xs.filter(x)", "PM0401 filter() takes a variable name and a condition, as in xs.filter(x, x > 0)")]
     [InlineData("has(a)", "PM0402 has() takes a field selection, as in has(order.discount)")]
