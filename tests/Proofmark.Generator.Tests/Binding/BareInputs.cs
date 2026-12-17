@@ -5,7 +5,8 @@ namespace Proofmark.Generator.Tests.Binding;
 /// <summary>
 /// A bare input (a tag such as <c>Zero</c>, or <c>[]</c>) has no type of its own, so C# can't infer from it. When the
 /// claim doesn't compile as written, the input is given the closed type of its place in the documented member; when
-/// that type has a type argument the claim never fixes, the claim is PM0527. A place of a type no list converts to is C#'s
+/// that type has a type argument the claim never fixes, the claim is PM0527; a claim C# refuses for another reason keeps
+/// C#'s own PM0524. A place of a type no list converts to is C#'s
 /// own error.
 /// </summary>
 public sealed class BareInputs
@@ -64,6 +65,21 @@ public sealed class BareInputs
             /// 1 ── Kept() ──▶ 1
             /// </code>
             public static int Kept(dynamic value) => 1;
+
+            /// <summary>Twice.</summary>
+            /// <code>
+            /// Zero ── Twice() ──▶ Zero.Nope
+            /// </code>
+            public static int Twice(Meters meters) => meters.Value * 2;
+        }
+
+        public sealed class Bag : List<int>
+        {
+            /// <summary>Total.</summary>
+            /// <code>
+            /// [] ── Total ──▶ 0
+            /// </code>
+            public int Total => Count;
         }
         """;
 
@@ -88,11 +104,14 @@ public sealed class BareInputs
             [
                 $"PM0524 {DocProject.LibPath}(39,9): '{WalkingSkeleton.Printed("[] ── Name() ──▶ \"x\"")}' does not compile against Sums.Name(object): Cannot initialize type 'object' with a collection expression because the type is not constructible.",
                 $"PM0527 {DocProject.LibPath}(45,9): '{WalkingSkeleton.Printed("[] ── Any() ──▶ false")}' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
+                $"PM0524 {DocProject.LibPath}(57,9): '{WalkingSkeleton.Printed("Zero ── Twice() ──▶ Zero.Nope")}' does not compile against Sums.Twice(Meters): 'int' does not contain a definition for 'Nope' and no accessible extension method 'Nope' accepting a first argument of type 'int' could be found (are you missing a using directive or an assembly reference?)",
             ],
             generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Equal(["Meters_Whole_Claims.Line_12", "Sums_Total_Claims.Line_21", "Sums_Size_Claims.Line_27", "Sums_First_Claims.Line_33", "Sums_Kept_Claims.Line_51"], outcomes.Keys);
+        Assert.Equal(["Meters_Whole_Claims.Line_12", "Sums_Total_Claims.Line_21", "Sums_Size_Claims.Line_27", "Sums_First_Claims.Line_33", "Sums_Kept_Claims.Line_51", "Bag_Total_Claims.Line_66"], outcomes.Keys);
         Assert.All(outcomes.Values, Assert.Null);
-        Assert.Contains("((global::Lib.Meters)global::Tests.Tags.Zero).Whole", generated.Sources.Values.First(), StringComparison.Ordinal);
+        var sources = string.Concat(generated.Sources.Values);
+        Assert.Contains("((global::Lib.Meters)(global::Tests.Tags.Zero)).Whole", sources, StringComparison.Ordinal);
+        Assert.Contains("((global::Lib.Bag)([])).Total", sources, StringComparison.Ordinal);
     }
 }
