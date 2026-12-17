@@ -45,6 +45,12 @@ internal static class ClaimDiagnostics
     /// <summary>A stand-in (<c>f</c>, <c>log</c>) the generator does not run yet.</summary>
     public const string StandIn = "PM0525";
 
+    /// <summary>A <c>[ProofmarkProjection]</c> method of a shape that can't project.</summary>
+    public const string BadProjection = "PM0526";
+
+    /// <summary>A type argument of the documented member that nothing in the claim fixes.</summary>
+    public const string UnfixedType = "PM0527";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -53,6 +59,8 @@ internal static class ClaimDiagnostics
         [NoMember] = "The documented member is not in the referenced assemblies",
         [DoesNotBind] = "A claim does not compile against its member",
         [StandIn] = "A claim uses a stand-in, which is not run as a test yet",
+        [BadProjection] = "A projection method has a shape that can't project",
+        [UnfixedType] = "A type argument nothing in the claim fixes",
     };
 
     private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = new(StringComparer.Ordinal);

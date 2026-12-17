@@ -77,3 +77,8 @@ static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<T>! actual) -> Proofmark.T
 static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<System.Threading.Tasks.Task<T>!>! actual) -> Proofmark.Testing.ClaimCall<T>!
 static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<System.Threading.Tasks.ValueTask<T>>! actual) -> Proofmark.Testing.ClaimCall<T>!
 static Proofmark.Testing.ClaimCheck.Converts<T>(string! claim, System.Func<T>! operand, System.Func<T>! expected) -> System.Threading.Tasks.Task!
+Proofmark.Testing.ClaimProjections
+Proofmark.Testing.ProofmarkProjectionAttribute
+Proofmark.Testing.ProofmarkProjectionAttribute.ProofmarkProjectionAttribute() -> void
+static Proofmark.Testing.ClaimProjections.Project(object? value) -> object?
+static Proofmark.Testing.ClaimProjections.Register<T>(System.Func<T, object?>! projection) -> void
