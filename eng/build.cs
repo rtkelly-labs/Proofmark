@@ -191,6 +191,8 @@ Task("Default")
 // each outcome (never the arrow glyph, which the notation may change): the claim as written passes; the claim altered
 // fails its test with PM0501 at the library's doc line; a claim that can't bind fails the build with a PM code at its
 // line and no CS diagnostic. A generator that throws (CS8785) is a build error there, not a warning that drops every test.
+// Then Lib is packed too, and Lib.Claims.Tests, which installs it as a package it does not own, runs its claims/calc.claims
+// (<ProofmarkClaimsFile>) the same three ways: an unresolved header is PM0523 at the .claims line.
 Task("Skeleton")
     .IsDependentOn("Restore")
     .Does(() =>
@@ -252,6 +254,33 @@ Task("Skeleton")
         var (cpmPassed, cpmOutput) = Capture($"test --project \"{cpmTests}\" {props}");
         Require(cpmPassed == 0 && cpmOutput.Contains("succeeded: 1", StringComparison.Ordinal), "under central package management the claim passes, as its one test", cpmOutput);
         Information("Walking skeleton: under central package management the claim passes.");
+
+        // The same three ways for a library the test project installs as a package and does not own: its claims are in
+        // a .claims file (<ProofmarkClaimsFile>), and an unresolved member is PM0523 at the file's header line.
+        System.IO.File.WriteAllText(calc, claim);
+        RunDotNet($"pack \"{System.IO.Path.Combine(work, "Lib", "Lib.csproj")}\" --configuration {configuration} -m:2 -p:Version={version} -o \"{sourceDir}\"");
+        WritePackedNuGetConfig(System.IO.Path.Combine(work, "nuget.config"), sourceDir, ["Proofmark.Testing", "Lib"]);
+        var claimsTests = System.IO.Path.Combine(work, "Lib.Claims.Tests", "Lib.Claims.Tests.csproj");
+        var claimsFile = System.IO.Path.Combine(work, "Lib.Claims.Tests", "claims", "calc.claims");
+        var claims = System.IO.File.ReadAllText(claimsFile);
+        var claimsProps = $"{props} -p:LibPackageVersion={version}";
+
+        RunDotNet($"restore \"{claimsTests}\" {claimsProps}");
+        var (claimsPassed, claimsPassOutput) = Capture($"test --project \"{claimsTests}\" {claimsProps}");
+        Require(claimsPassed == 0 && claimsPassOutput.Contains("succeeded: 1", StringComparison.Ordinal), "the .claims file's claim passes against the packed Lib, as its one test", claimsPassOutput);
+
+        System.IO.File.WriteAllText(claimsFile, claims.Replace(" 5\n", " 6\n", StringComparison.Ordinal));
+        var (claimsFailed, claimsFailOutput) = Capture($"test --project \"{claimsTests}\" {claimsProps}");
+        Require(claimsFailed != 0 && claimsFailOutput.Contains("PM0501", StringComparison.Ordinal)
+            && System.Text.RegularExpressions.Regex.IsMatch(claimsFailOutput, @"claims[/\\]calc\.claims:(line )?3\b"),
+            "the altered .claims claim fails with PM0501 at claims/calc.claims:3", claimsFailOutput);
+
+        System.IO.File.WriteAllText(claimsFile, claims.Replace("M:Lib.Calc.Add(", "M:Lib.Calc.Ad(", StringComparison.Ordinal));
+        var (unresolved, unresolvedOutput) = Capture($"build \"{claimsTests}\" {claimsProps}");
+        Require(unresolved != 0 && System.Text.RegularExpressions.Regex.IsMatch(unresolvedOutput, @"claims[/\\]calc\.claims\(2,1\): error PM0523")
+            && !System.Text.RegularExpressions.Regex.IsMatch(unresolvedOutput, @"\b(error|warning) CS\d{4}"),
+            "the unresolved header fails the build with PM0523 at calc.claims(2,1) and no CS diagnostic", unresolvedOutput);
+        Information("Claims-file skeleton: the claim passes against the packed Lib, the altered claim fails with PM0501 at its .claims line, the unresolved header is PM0523 at its line.");
     });
 
 // Dogfood (Spec/Evidence.md, rung 8; Spec/Sweep/Dogfooding, L1): Proofmark.Cel's own doc claims, run as a user runs
