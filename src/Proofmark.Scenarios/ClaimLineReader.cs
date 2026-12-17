@@ -31,6 +31,9 @@ internal sealed class ClaimLineReader(
     /// <summary>The characters the lexer skips between tokens.</summary>
     private static readonly char[] Spaces = [' ', '\t', '\n', '\r', '\f'];
 
+    /// <summary>The characters of the Unicode arrows, <c>─</c> and <c>▶</c>.</summary>
+    private static readonly char[] UnicodeArrowCharacters = ClaimArrows.UnicodeOutcome.ToCharArray();
+
     private readonly string _parsed = parsed ?? text;
 
     private readonly IReadOnlyList<Token> _tokens = Split(parsed ?? text);
@@ -239,7 +242,7 @@ internal sealed class ClaimLineReader(
 
         var outcome = IsKind(i + 2, TokenKind.Greater) && Joined(i + 1, i + 2);
         var arrow = Spanning(i, outcome ? i + 2 : i + 1, outcome);
-        return (arrow.Start == 0 || IsSpace(text[arrow.Start - 1])) && (arrow.End == text.Length || IsSpace(text[arrow.End]))
+        return (arrow.Start == 0 || IsEdge(text[arrow.Start - 1])) && (arrow.End == text.Length || IsEdge(text[arrow.End]))
             ? arrow
             : null;
     }
@@ -512,6 +515,12 @@ internal sealed class ClaimLineReader(
     private bool IsKind(int index, TokenKind kind) => _tokens[index].Kind == kind;
 
     private bool Joined(int left, int right) => _tokens[left].Span.End == _tokens[right].Span.Start;
+
+    /// <summary>
+    /// Whether <paramref name="c"/> can sit beside an ASCII arrow: white space, or a Unicode arrow's character, so
+    /// <c>a ──-- f()</c> has two arrows and no operation starts with <c>-- </c> that a printed line would split.
+    /// </summary>
+    private static bool IsEdge(char c) => IsSpace(c) || Array.IndexOf(UnicodeArrowCharacters, c) >= 0;
 
     /// <summary>Whether the lexer skips <paramref name="c"/> between tokens.</summary>
     private static bool IsSpace(char c) => Array.IndexOf(Spaces, c) >= 0;
