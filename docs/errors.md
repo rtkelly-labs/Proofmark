@@ -132,10 +132,14 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 | PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)` |
 | PM0528 | `2, 3 -- Add() --> 5`, `Add` marked `[Obsolete("use Sum")]` (a warning) | `'2, 3 -- Add() --> 5' compiles with C#'s warning CS0618: 'Calc.Add(int, int)' is obsolete: 'use Sum'` |
 
-A bare input, a tag such as `None` or an empty list `[]`, has no type of its own. When a claim doesn't compile as
-written, each bare input is cast to the closed type of its place in the documented member (`None` becomes
-`(Option<int>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`); when that type has a type argument nothing in the claim
-fixes, the claim is PM0527. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+A tag has no type of its place's own: a registered value such as `None`, an empty list `[]`, or a registered method
+whose type parameters only its result names, such as `Fail<T>(params string[]) : Result<T>`, which C# binds to another
+overload. When a claim doesn't compile as written, the documented member's type parameters are solved from the claim's
+typed inputs (`Ok(1)`, `"x"`), its lambdas' constant results (`e => 0`) and its typed outcome, and each tag at a place
+they close is written as that type: `None` becomes `(Option<string>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`,
+`Fail(["no"])` becomes `Fail<int>(["no"])`, and a list of tags an array of the place's element type. A tag at a place
+that stays open is PM0527: the claim never says its type, and none is invented (`Fail(["no"]) -- Map(x => x + 1) -->
+Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
 Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,
