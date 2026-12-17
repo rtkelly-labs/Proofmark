@@ -90,8 +90,8 @@ internal static class SyntaxErrors
     public static Diagnostic Message(Source source, Token brace)
         => new(Construction, "Proofmark has no message construction; write a map, as in {\"name\": value}", source, brace.Span);
 
-    public static Diagnostic Dot(Source source, Token dot)
-        => new(LeadingDot, "a name can't start with '.'; Proofmark has no namespaces", source, dot.Span);
+    public static Diagnostic Dot(Source source, Token found)
+        => new(LeadingDot, $"expected a name after a leading '.', as in .a, but {Found(found)}", source, found.Span);
 
     public static Diagnostic Macro(Source source, Span span, string macro) => new(MacroShape, macro switch
     {

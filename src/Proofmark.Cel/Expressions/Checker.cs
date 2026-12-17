@@ -36,9 +36,19 @@ public static class Checker
     /// <param name="parsed">The parse result.</param>
     /// <param name="shape">What the names mean.</param>
     /// <returns>The type, or the diagnostics.</returns>
-    public static CheckResult Check(ParseResult parsed, IShape shape)
+    public static CheckResult Check(ParseResult parsed, IShape shape) => Check(parsed, shape, string.Empty);
+
+    /// <summary>
+    /// Checks a parsed expression whose names resolve in a container, as CEL resolves them: in <c>com.example</c> the
+    /// name <c>y</c> is the variable <c>com.example.y</c> if declared, otherwise <c>com.y</c>, otherwise <c>y</c>.
+    /// </summary>
+    /// <param name="parsed">The parse result.</param>
+    /// <param name="shape">What the names mean; contained variables are declared by their full names.</param>
+    /// <param name="container">The dotted namespace names resolve in; empty for none.</param>
+    /// <returns>The type, or the diagnostics.</returns>
+    public static CheckResult Check(ParseResult parsed, IShape shape, string container)
         => parsed?.Expression is { } expression
-            ? Check(expression, parsed.Source, shape)
+            ? Check(expression, parsed.Source, shape, container)
             : new CheckResult(ExprType.Error, parsed?.Diagnostics ?? []);
 
     /// <summary>Checks a tree whose spans point into a source.</summary>
@@ -46,14 +56,16 @@ public static class Checker
     /// <param name="source">The text the tree's spans point into.</param>
     /// <param name="shape">What the names mean.</param>
     /// <returns>The type, or the diagnostics.</returns>
-    public static CheckResult Check(Expr expression, Source source, IShape shape)
+    public static CheckResult Check(Expr expression, Source source, IShape shape) => Check(expression, source, shape, string.Empty);
+
+    private static CheckResult Check(Expr expression, Source source, IShape shape, string container)
     {
-        var walker = new Walker(source ?? new Source(string.Empty), shape ?? Shape.Empty);
+        var walker = new Walker(source ?? new Source(string.Empty), shape ?? Shape.Empty, container ?? string.Empty);
         var type = walker.Type(expression);
         return new CheckResult(walker.Diagnostics.Count == 0 ? type : ExprType.Error, walker.Diagnostics);
     }
 
-    private sealed class Walker(Source source, IShape shape)
+    private sealed class Walker(Source source, IShape shape, string container)
     {
         private readonly List<Dictionary<string, ExprType>> _scopes = [];
 
@@ -71,9 +83,27 @@ public static class Checker
             _ => Report(TypeErrors.Lambda(source, expression.Span)),
         };
 
+        private bool Local(string name)
+        {
+            if (QualifiedNames.Rooted(name))
+            {
+                return false;
+            }
+
+            foreach (var scope in _scopes)
+            {
+                if (scope.ContainsKey(name))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private ExprType Name(IdentifierExpr identifier)
         {
-            for (var i = _scopes.Count - 1; i >= 0; i--)
+            for (var i = _scopes.Count - 1; i >= 0 && !QualifiedNames.Rooted(identifier.Name); i--)
             {
                 if (_scopes[i].TryGetValue(identifier.Name, out var bound))
                 {
@@ -81,11 +111,19 @@ public static class Checker
                 }
             }
 
-            return shape.Variable(identifier.Name) ?? Report(TypeErrors.Undeclared(source, identifier, shape.VariableNames));
+            var declared = container.Length == 0 && !QualifiedNames.Rooted(identifier.Name)
+                ? shape.Variable(identifier.Name)
+                : QualifiedNames.Resolve(identifier.Name, container, shape.Variable);
+            return declared ?? Report(TypeErrors.Undeclared(source, identifier, shape.VariableNames));
         }
 
         private ExprType Select(SelectExpr select)
         {
+            if (QualifiedNames.Of(select, out var root) is { } name && !Local(root) && QualifiedNames.Resolve(name, container, shape.Variable) is { } declared)
+            {
+                return declared;
+            }
+
             var operand = Type(select.Operand);
             var field = TypeRules.Field(operand) ?? Report(TypeErrors.Fieldless(source, select, operand));
             return select.IsTest && field.Kind != TypeKind.Error ? ExprType.Bool : field;
