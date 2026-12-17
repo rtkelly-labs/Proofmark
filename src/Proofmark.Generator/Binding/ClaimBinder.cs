@@ -29,12 +29,6 @@ internal static class ClaimBinder
     private const string Check = "global::Proofmark.Testing.ClaimCheck.";
 
     /// <summary>
-    /// What C# says when nothing types a bare input: no type arguments inferred (CS0411), no member on the tag itself
-    /// (CS1061, CS1929), no type for an empty array (CS0826).
-    /// </summary>
-    private static readonly HashSet<string> Unfixed = new(StringComparer.Ordinal) { "CS0411", "CS1061", "CS1929", "CS0826" };
-
-    /// <summary>
     /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
     /// files were forwarded (by key). Nothing is generated when the project has no xUnit v3 or no Proofmark.Testing:
     /// the tests could not compile there.
@@ -83,7 +77,7 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
-            var cases = Cases(member, target, scope, diagnostics, pending, cancellationToken);
+            var cases = Cases(member, target, symbol, scope, diagnostics, pending, cancellationToken);
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
@@ -123,6 +117,7 @@ internal static class ClaimBinder
     private static List<TestCase> Cases(
         DocMember member,
         DocTarget target,
+        ISymbol symbol,
         ClaimScope scope,
         List<ClaimDiagnostic> diagnostics,
         Pending pending,
@@ -146,7 +141,7 @@ internal static class ClaimBinder
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
-                if (Case(claim, block, text, target, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
+                if (Case(claim, block, text, target, symbol, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
                 {
                     cases.Add(test);
                 }
@@ -161,6 +156,7 @@ internal static class ClaimBinder
         DocBlock block,
         string text,
         DocTarget target,
+        ISymbol symbol,
         ClaimScope scope,
         IReadOnlyDictionary<string, ClaimText> definitions,
         List<ClaimDiagnostic> diagnostics,
@@ -228,7 +224,14 @@ internal static class ClaimBinder
                 bodies.Add(Wrap(untyped, setup, before, after));
             }
 
-            var cast = new ClaimLowering(scope, target, definitions) { CastsBare = true, Checked = standIns };
+            // Then each again with the bare inputs given their places' types, and the tags typed from the claim's typed
+            // inputs and outcome (ClaimTyping).
+            var cast = new ClaimLowering(scope, target, definitions, new ClaimTyping(pending.Compilation, scope, symbol))
+            {
+                CastsBare = true,
+                Checked = standIns,
+                Outcome = claim.Then[0] is ThenValue value ? value.Text.Expression : null,
+            };
             cast.Scenario(names);
             var castUntyped = default(string);
             var castCode = claim.Then[0] switch
@@ -237,8 +240,9 @@ internal static class ClaimBinder
                 ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
                 var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
             };
-            // The cast lowering differs only in its bare inputs, so it lowers whenever the first did.
-            if (castCode != code)
+            // The cast lowering differs only in its bare inputs, so it lowers whenever the first did. A tag it leaves open
+            // it can't type either, and the claim is PM0527 when its own bodies fail, so it adds no bodies to try.
+            if (castCode != code && cast.OpenBare is null)
             {
                 bodies.Add(Wrap(castCode!, setup, before, after));
                 if (castUntyped is not null)
@@ -248,8 +252,7 @@ internal static class ClaimBinder
             }
 
             code = bodies[0];
-            var bare = claim.When.Inputs.FirstOrDefault(input => ReferenceEquals(input.Value.Expression, lowering.OpenBare));
-            pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], bare?.Value.Text);
+            pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString());
             pending.Composed += setup is null ? 0 : 1;
         }
 
@@ -384,9 +387,10 @@ internal static class ClaimBinder
             var (testClass, failed, warned, target) = (checks[i].Class, checks[i].Failures, checks[i].Warnings, bound[i].Target);
             foreach (var test in testClass.Cases.Where(failed.ContainsKey))
             {
-                // C# infers no type argument from a bare tag or [], so a claim whose only clue was one is refused for
-                // that, in claim terms; any other error is C#'s own.
-                diagnostics.Add(Unfixed.Contains(failed[test].Id) && pending.Claims[test.Spot].OpenBare is { } bare
+                // A tag or [] whose place stays open after the claim's typed inputs and outcome fix what they can can't
+                // be written as C#, whatever C# says first, so the claim is refused for that, in claim terms; any other
+                // claim's error is C#'s own.
+                diagnostics.Add(pending.Claims[test.Spot].OpenBare is { } bare
                     ? new ClaimDiagnostic(
                         ClaimDiagnostics.UnfixedType,
                         $"'{test.DisplayName}' never says what type {bare} is, so {target.Display} has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
