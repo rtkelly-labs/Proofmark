@@ -49,9 +49,9 @@ jobs:
             echo "code=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          # docs/errors.md is a spec the catalogue tests run (Catalogue.cs), so it counts as code.
+          # docs/errors.md and docs/getting-started.md are specs tests read (Catalogue.cs, GettingStarted.cs), so they count as code.
           code_files="$(git diff --name-only "${PR_BASE}...HEAD" | grep -Ev '^(docs/|\.vscode/|skills/)|\.md$' || true)"
-          code_files="${code_files}$(git diff --name-only "${PR_BASE}...HEAD" | grep -x 'docs/errors.md' || true)"
+          code_files="${code_files}$(git diff --name-only "${PR_BASE}...HEAD" | grep -xE 'docs/(errors|getting-started)\.md' || true)"
           if [ -n "${code_files}" ]; then
             echo "code=true" >> "${GITHUB_OUTPUT}"
           else
