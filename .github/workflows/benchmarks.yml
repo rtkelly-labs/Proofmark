@@ -5,7 +5,8 @@ name: benchmarks
 # the test suites. A pull request runs each benchmark once (smoke); the full suite runs weekly, on dispatch, and on a
 # pull request labelled `benchmarks`. Results are uploaded and written to the job summary.
 on:
-  pull_request:
+  pull_request: # on main only, as ci.yml: stacked pull requests run it when they reach main
+    branches: [ main ]
     types: [ opened, synchronize, reopened, labeled ]
     paths:
       - 'src/**'
