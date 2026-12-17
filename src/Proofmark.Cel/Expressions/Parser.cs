@@ -27,15 +27,17 @@ public sealed record ParseResult
 }
 
 /// <summary>
-/// A hand-written precedence-climbing parser with CEL's grammar and precedence, from lowest to highest:
+/// A hand-written precedence-climbing parser for strict CEL, with CEL's grammar and precedence, from lowest to highest:
 /// <c>?:</c>, <c>||</c>, <c>&amp;&amp;</c>, relations (<c>== != &lt; &lt;= &gt; &gt;= in</c>), <c>+ -</c>,
 /// <c>* / %</c>, unary <c>! -</c>, then member access, indexing and calls. Macros expand into comprehensions.
-/// It never throws: bad input gives a diagnostic.
+/// It never throws: bad input gives a diagnostic. It reads CEL and nothing more: the spec surface's named arguments
+/// and lambdas are refused, and Proofmark.Scenarios reads them over the same tree.
 /// </summary>
 /// <example>
 /// <code>
 /// Parser.Parse("1 + 2 * 3").Expression.ToString()   ──▶ "1 + 2 * 3"
 /// Parser.Parse("(1 + 2").Diagnostics[0].ToString()  ──▶ "PM0104 '(' at 1:1 is never closed; expected ')'"
+/// Parser.Parse("f(a: 1)").Diagnostics[0].ToString() ──▶ "PM0409 named arguments aren't CEL; pass 'a' by position"
 /// </code>
 /// </example>
 public static class Parser
@@ -48,25 +50,25 @@ public static class Parser
         "namespace", "return", "var", "void", "while",
     };
 
-    /// <summary>Parses a text that starts at line 1, column 1.</summary>
+    /// <summary>Parses a strict CEL text that starts at line 1, column 1.</summary>
     /// <param name="text">The expression text.</param>
     /// <returns>The tree, or the diagnostics.</returns>
     public static ParseResult Parse(string text) => Parse(new Source(text));
 
-    /// <summary>Parses a text whose diagnostics should point at its host document.</summary>
+    /// <summary>Parses a strict CEL text whose diagnostics should point at its host document.</summary>
     /// <param name="source">The expression text and its host position.</param>
     /// <returns>The tree, or the diagnostics.</returns>
-    public static ParseResult Parse(Source source) => Parse(source, definition: false);
+    public static ParseResult Parse(Source source) => Parse(source, spec: false, definition: false);
 
     /// <summary>
-    /// Parses the value of a named definition, such as the <c>x =&gt; x + 1</c> of <c>(f = x =&gt; x + 1)</c>: an expression,
-    /// or a lambda, which <see cref="Parse(Source)"/> refuses outside a call. The definition's own syntax belongs to its host.
+    /// Parses a text, reading the <see cref="SpecForm"/>s too when <paramref name="spec"/> is set. Only the spec surface's
+    /// front end, in Proofmark.Scenarios, asks for them; a <paramref name="definition"/> value may be a lambda as a whole.
     /// </summary>
-    /// <param name="source">The value's text and its host position.</param>
+    /// <param name="source">The expression text and its host position.</param>
+    /// <param name="spec">Whether to read the spec surface's forms, which strict CEL refuses.</param>
+    /// <param name="definition">Whether the text is a named definition's value, which may be a lambda (spec only).</param>
     /// <returns>The tree, or the diagnostics.</returns>
-    public static ParseResult ParseDefinitionValue(Source source) => Parse(source, definition: true);
-
-    private static ParseResult Parse(Source source, bool definition)
+    internal static ParseResult Parse(Source source, bool spec, bool definition)
     {
         source ??= new Source(string.Empty);
         var lexed = Lexer.Tokenize(source);
@@ -77,7 +79,7 @@ public static class Parser
 
         try
         {
-            return new ParseResult(source, new Reader(source, lexed.Tokens, definition).Whole(), []);
+            return new ParseResult(source, new Reader(source, lexed.Tokens, spec, spec && definition).Whole(), []);
         }
         catch (Refusal refusal)
         {
@@ -91,8 +93,11 @@ public static class Parser
         public Diagnostic Diagnostic { get; } = diagnostic;
     }
 
-    /// <summary>Reads tokens into a tree; a <paramref name="definition"/> value may be a lambda as a whole.</summary>
-    private sealed class Reader(Source source, IReadOnlyList<Token> tokens, bool definition)
+    /// <summary>
+    /// Reads tokens into a tree: strict CEL, or with the <paramref name="spec"/> surface's forms, where a
+    /// <paramref name="definition"/> value may be a lambda as a whole.
+    /// </summary>
+    private sealed class Reader(Source source, IReadOnlyList<Token> tokens, bool spec, bool definition)
     {
         private int _at;
         private int _depth;
@@ -103,7 +108,7 @@ public static class Parser
 
         public Expr Whole()
         {
-            var expression = definition && LambdaAhead() ? Lambda() : Expression();
+            var expression = definition && LambdaAhead() ? Lambda(SpecForm.DefinitionLambda) : Expression();
             return Current.Kind == TokenKind.End ? expression : throw Unexpected("the end of the expression");
         }
 
@@ -263,7 +268,7 @@ public static class Parser
                 case TokenKind.OpenParen:
                     if (LambdaAhead())
                     {
-                        throw Refused(SyntaxErrors.Lambda(source, LambdaSpan()));
+                        throw Refused(MisplacedLambda());
                     }
 
                     var open = Take();
@@ -295,7 +300,7 @@ public static class Parser
 
             if (tokens[_at + 1].Kind == TokenKind.Arrow)
             {
-                throw Refused(SyntaxErrors.Lambda(source, LambdaSpan()));
+                throw Refused(MisplacedLambda());
             }
 
             Take();
@@ -361,17 +366,26 @@ public static class Parser
             Token? name = null;
             if (Current.Kind == TokenKind.Identifier && tokens[_at + 1].Kind == TokenKind.Colon)
             {
-                name = Take();
+                name = Admit(SpecForm.NamedArgument, Take());
                 Take();
             }
 
-            return (name, LambdaAhead() ? Lambda() : Expression());
+            var zero = Current.Kind == TokenKind.OpenParen && tokens[_at + 1].Kind == TokenKind.CloseParen;
+            return (name, LambdaAhead() ? Lambda(zero ? SpecForm.ZeroArgumentLambda : SpecForm.Lambda) : Expression());
         }
 
-        /// <summary>A lambda, where <see cref="LambdaAhead"/> has found one.</summary>
-        private LambdaExpr Lambda()
+        /// <summary>A spec surface form the reader has found: read on in spec mode, refused in strict CEL.</summary>
+        private Token Admit(SpecForm form, Token at) => spec
+            ? at
+            : throw Refused(form == SpecForm.NamedArgument ? SyntaxErrors.NamedArgument(source, at) : SyntaxErrors.StrictLambda(source, LambdaSpan()));
+
+        /// <summary>A lambda where none may stand: strict CEL has no lambdas, and the spec surface takes one only as an argument or a definition.</summary>
+        private Diagnostic MisplacedLambda() => spec ? SyntaxErrors.Lambda(source, LambdaSpan()) : SyntaxErrors.StrictLambda(source, LambdaSpan());
+
+        /// <summary>A lambda, where <see cref="LambdaAhead"/> has found one; strict CEL refuses it.</summary>
+        private LambdaExpr Lambda(SpecForm form)
         {
-            var start = Current.Span;
+            var start = Admit(form, Current).Span;
             var names = new List<string>();
             if (Current.Kind == TokenKind.Identifier)
             {

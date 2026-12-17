@@ -26,6 +26,8 @@ internal static class SyntaxErrors
     public const string NameRepeat = "PM0404";
     public const string LambdaPlace = "PM0407";
     public const string LambdaRepeat = "PM0408";
+    public const string NamedNotCel = "PM0409";
+    public const string LambdaNotCel = "PM0410";
 
     /// <summary>How deep an expression may nest; deeper input is refused rather than risking the stack.</summary>
     public const int DepthLimit = 250;
@@ -103,6 +105,14 @@ internal static class SyntaxErrors
 
     public static Diagnostic Lambda(Source source, Span span)
         => new(LambdaPlace, "a lambda can only be an argument to a call or the value of a definition", source, span);
+
+    /// <summary>Strict CEL met a named argument, which only the spec surface reads.</summary>
+    public static Diagnostic NamedArgument(Source source, Token name)
+        => new(NamedNotCel, $"named arguments aren't CEL; pass '{name.Text}' by position", source, name.Span);
+
+    /// <summary>Strict CEL met a lambda, which only the spec surface reads.</summary>
+    public static Diagnostic StrictLambda(Source source, Span span)
+        => new(LambdaNotCel, "lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)", source, span);
 
     public static Diagnostic Positional(Source source, Span argument, string named)
         => new(PositionalAfterNamed, $"a positional argument can't follow the named argument '{Quoting.Bounded(named)}'; name it too, or move it before '{Quoting.Bounded(named)}'", source, argument);

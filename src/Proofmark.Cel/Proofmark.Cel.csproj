@@ -4,10 +4,10 @@
     <!-- netstandard2.0 as well as src/'s net10.0 and net11.0: the source generator loads the core inside the compiler. -->
     <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>Proofmark.Cel</AssemblyName>
-    <Description>One-line, machine-checked claims about software behaviour: an expression language and engine for .NET.</Description>
+    <Description>Strict CEL for .NET: a conformance-tested lexer, parser, checker and bounded evaluator over one expression tree, with no syntax beyond CEL. NativeAOT- and trim-safe.</Description>
     <IsPackable>true</IsPackable>
     <PackageId>Proofmark.Cel</PackageId>
-    <PackageTags>proofmark;expressions;claims;testing;dotnet</PackageTags>
+    <PackageTags>proofmark;cel;common-expression-language;expressions;dotnet</PackageTags>
     <EnablePackageValidation>true</EnablePackageValidation>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -26,7 +26,7 @@
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The suites and the AOT smoke app reach the internal evaluator, which is never public API. -->
+    <!-- The suites and the AOT smoke app reach internals: the spec mode, depths and the catalogues. -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
     <InternalsVisibleTo Include="Proofmark.AotSmoke" />
   </ItemGroup>

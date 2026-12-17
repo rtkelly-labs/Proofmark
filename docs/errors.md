@@ -50,7 +50,8 @@ generator, PM06xx scenarios.
 
 ## Runtime (PM03xx)
 
-Runtime errors are values, never exceptions.
+Runtime errors are values, never exceptions. `Evaluator.Evaluate` is bounded: a step is a node evaluated or a loop
+turn, `+` on lists, strings and bytes costs one more per element it builds, and the default limit is a million steps.
 
 | Code | Example | Message |
 |---|---|---|
@@ -70,8 +71,13 @@ Runtime errors are values, never exceptions.
 | PM0314 | `string(b'\xff')` | `string() needs bytes that are valid UTF-8` |
 | PM0315 | `[1][0.5]` | `a list index must be a whole number, but it was 0.5` |
 | PM0316 | `(1).a` unchecked | `'.a' needs a map, but got an int` |
+| PM0317 | a tree built in code 251 levels deep | `the expression nests more than 250 levels deep` |
+| PM0318 | `xs.all(x, xs.all(y, true))` over 1,001 items | `the evaluation took more than 1000000 steps; it does too much work to finish` |
 
 ## Macros, named arguments and lambdas (PM04xx)
+
+Named arguments and lambdas belong to the spec surface (claims and Gherkin steps, read by `Proofmark.Scenarios`).
+Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands, with PM0409 or PM0410.
 
 | Code | Example | Message |
 |---|---|---|
@@ -81,3 +87,5 @@ Runtime errors are values, never exceptions.
 | PM0404 | `f(a: 1, a: 2)` | `the call names the argument 'a' twice; pass each argument once` |
 | PM0407 | `x => x` | `a lambda can only be an argument to a call or the value of a definition` |
 | PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |
+| PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
+| PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
