@@ -19,7 +19,7 @@ internal static class SampleProjects
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
     /// <summary>The samples, by folder name.</summary>
-    public static IReadOnlyList<string> Names { get; } = ["Orders", "Money", "Slugs", "Retry", "Durations"];
+    public static IReadOnlyList<string> Names { get; } = ["Orders", "Money", "Slugs", "Retry", "Durations", "Linq"];
 
     /// <summary>The samples folder.</summary>
     public static string Root { get; } = Path.Combine(OwnDocs.Root, "samples");
