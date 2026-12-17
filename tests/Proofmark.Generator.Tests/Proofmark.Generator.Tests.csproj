@@ -11,6 +11,9 @@
   <ItemGroup>
     <!-- The Resultful parity snapshot and its pinned rewrite, read by the Parity suites from the output folder. -->
     <None Include="Parity/*.claims;Parity/*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Resultful's source at the parity commit (6d71010, MIT, LICENSE.txt), vendored as text: the corpus suite compiles it
+         in process, so the claims bind to Resultful's real members. Resultful itself is never changed. -->
+    <None Include="Parity/Resultful/*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
