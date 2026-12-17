@@ -149,7 +149,7 @@ internal sealed class Generated(DocProject project, GeneratorDriverRunResult run
             _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
             var assembly = context.LoadFromStream(new MemoryStream(tests.ToArray()), new MemoryStream(symbols.ToArray()));
             var outcomes = new Dictionary<string, Exception?>(StringComparer.Ordinal);
-            foreach (var type in assembly.GetTypes().Where(t => t.Namespace == "Proofmark.Claims"))
+            foreach (var type in assembly.GetTypes().Where(t => t.Namespace == "Proofmark.Claims" && t.IsPublic))
             {
                 foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
                 {
