@@ -6,19 +6,23 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace Proofmark.Architecture.Tests;
 
 /// <summary>
-/// Proofmark's layers (Purpose): <c>Proofmark.Cel</c> at the bottom, <c>Proofmark.Scenarios</c> on it, and the generator,
-/// the test runtime and the host seam above, with no cycle at any depth; Roslyn only in the generator, and nothing but
+/// Proofmark's layers: <c>Proofmark.Cel</c> at the bottom, <c>Proofmark.Scenarios</c> and the host seam on it, the
+/// generator on both, and the test runtime on nothing, with no cycle at any depth; Roslyn only in the generator, and nothing but
 /// the BCL under the core, which loads inside the consumer's compiler.
 /// </summary>
 public sealed class Layering
 {
-    /// <summary>The Proofmark assemblies each src assembly may reference: only those beneath it.</summary>
+    /// <summary>
+    /// The Proofmark assemblies each src assembly may reference, which are only those beneath it and only those it
+    /// needs: a host adopts Proofmark.Hosting with the core alone, without the spec parser, and generated tests take
+    /// Proofmark.Testing with no Proofmark assembly behind it (the generator carries Cel and Scenarios in the compiler).
+    /// </summary>
     private static readonly Dictionary<string, string[]> MayReference = new(StringComparer.Ordinal)
     {
         ["Proofmark.Cel"] = [],
         ["Proofmark.Scenarios"] = ["Proofmark.Cel"],
-        ["Proofmark.Hosting"] = ["Proofmark.Cel", "Proofmark.Scenarios"],
-        ["Proofmark.Testing"] = ["Proofmark.Cel", "Proofmark.Scenarios"],
+        ["Proofmark.Hosting"] = ["Proofmark.Cel"],
+        ["Proofmark.Testing"] = [],
         ["Proofmark.Generator"] = ["Proofmark.Cel", "Proofmark.Scenarios"],
     };
 
