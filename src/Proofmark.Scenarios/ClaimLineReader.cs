@@ -521,7 +521,7 @@ internal sealed class ClaimLineReader(
     /// Whether <paramref name="c"/> can sit beside an ASCII arrow: white space, or a Unicode arrow's character, so
     /// <c>a ──-- f()</c> has two arrows and no operation starts with <c>-- </c> that a printed line would split.
     /// </summary>
-    private static bool IsEdge(char c) => IsSpace(c) || Array.IndexOf(UnicodeArrowCharacters, c) >= 0;
+    internal static bool IsEdge(char c) => IsSpace(c) || Array.IndexOf(UnicodeArrowCharacters, c) >= 0;
 
     /// <summary>Whether the lexer skips <paramref name="c"/> between tokens.</summary>
     private static bool IsSpace(char c) => Array.IndexOf(Spaces, c) >= 0;
