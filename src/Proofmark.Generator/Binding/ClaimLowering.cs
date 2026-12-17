@@ -42,6 +42,20 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
         return Lower(text.Expression!);
     }
 
+    /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
+    public string? Expected(ClaimText text)
+    {
+        _roots.Add((text.Expression!, text.Span.Start));
+        return Untyped(text.Expression!);
+    }
+
+    /// <summary>
+    /// The expression as C#, where nothing gives it a type: an empty list has no type for C# to give it there, so it
+    /// is written as an empty array of object, which the equality contract compares item by item.
+    /// </summary>
+    public string? Untyped(Expr expression) =>
+        expression is ListExpr { Elements.Count: 0 } ? "global::System.Array.Empty<object>()" : Lower(expression);
+
     /// <summary>The operation called with the claim's inputs: the documented member, or a call on the first input.</summary>
     public string? Call(IReadOnlyList<ClaimInput> inputs, ClaimText operationText)
     {
@@ -274,7 +288,22 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
             ? $"({condition} ? {whenTrue} : {whenFalse})"
             : null;
 
-    private string? Helper(string helper, CallExpr call) => Arguments(call) is { } arguments ? $"{Testing}{helper}({arguments})" : null;
+    /// <summary>A call to one of Proofmark.Testing's helpers, which take any value.</summary>
+    private string? Helper(string helper, CallExpr call)
+    {
+        var parts = new List<string>();
+        foreach (var argument in call.Arguments)
+        {
+            if (Untyped(argument) is not { } lowered)
+            {
+                return null;
+            }
+
+            parts.Add(lowered);
+        }
+
+        return $"{Testing}{helper}({string.Join(", ", parts)})";
+    }
 
     private string? Arguments(CallExpr call)
     {
