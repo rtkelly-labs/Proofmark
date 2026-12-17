@@ -16,8 +16,9 @@ The target packs `Proofmark.Testing`, copies this folder out of the repository, 
 3. Builds the consumer project.
 4. Runs its tests and compares the result with `scoreboard.txt`.
 
-CI (`.github/workflows/real-packages.yml`) runs it weekly, on dispatch, and on a pull request labelled `real-packages`.
-It fetches external code, so it does not run on every pull request.
+CI (`.github/workflows/real-packages.yml`) runs it weekly, on dispatch, and on a pull request that is labelled
+`real-packages` or changes `realpackages/` or the parity `.claims` files the Resultful rewrite reads. It fetches
+external code, so it does not run on every pull request.
 
 ## Members
 
@@ -60,8 +61,9 @@ These things fail the run:
 - parsed, bound, compiled, ran or passing falls;
 - a claim that passed no longer passes.
 
-Anything else that moved is printed as a warning and shown in the job summary, and the run passes. To keep the gain,
-re-pin deliberately with `PROOFMARK_UPDATE_PARITY=1` in the same pull request as the engine change.
+Anything else that moved is shown in the job summary. On a scheduled or dispatched run it is a warning and the run
+passes. On a pull request (`--strict-pin=true`) it fails too, so the engine change that moved it re-pins with
+`PROOFMARK_UPDATE_PARITY=1` in the same pull request.
 
 ## Severity
 
