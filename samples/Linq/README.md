@@ -20,5 +20,6 @@ They agree on every case here: map, filter, exists, all and size, empty lists in
 - `Empty` is a registered `int[]`: a bare `[]` never says what its items are, so `[] -- First()` is PM0527 (pending).
 - Deferred execution shows through: `Take` maps only the items it takes. `Lazily` returns an unenumerated `Select`,
   and its pending claim `[1, 2, 3] -- Lazily(twice) --> twice(3) runs` fails with "twice was not called": a `runs`
-  outcome doesn't enumerate the result, so nothing was mapped.
+  outcome doesn't enumerate the result, so nothing was mapped. That is by design (ruled 2026-12-17): a `runs`
+  outcome checks what the call itself did, so a lazy result's mapping is claimed through its value or a `Take`.
 - `s => s.substring(0, 1)` is PM0524 (pending): cel-go's strings extension isn't lowered to C#.
