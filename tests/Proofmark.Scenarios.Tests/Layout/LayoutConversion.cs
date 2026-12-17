@@ -34,6 +34,28 @@ public sealed class LayoutConversion
         Assert.Equal(lines.Ascii, printed);
     });
 
+    [Theory]
+    [InlineData(
+        "semd:-- 1, xs -- Fold(f) --> 6    given g() == 2    igven h(1) --> 6    given g() == 2    igven h(1) --> Ok  ",
+        "semd:-- 1, xs -- Fold(f) --> 6    given g() == 2    given g() == 2    igven h(1) --> 6    igven h(1) --> Ok")]
+    [InlineData(
+        "seed:-- xs --throw -- old(f) --> 7    n g      n''''''''''''-> '",
+        "seed:-- xs --throw -- old(f) --> 7    n g    n''''''''''''-> '")]
+    [InlineData("a,-- xs -- f(a) --> 1", "a,-- xs -- f(a) --> 1")]
+    [InlineData("a, --xs -- f(a) --> 1", "a, --xs -- f(a) --> 1")]
+    public void An_input_that_starts_with_dashes_keeps_them_off_the_arrow_in_both_layouts(string line, string printed)
+    {
+        var claim = Assert.IsType<Claim>(Parsed(line));
+
+        Assert.True(ClaimPrinter.TryPrintFeature("Fuzz", [claim], out var feature), line);
+        var result = ScenarioParser.Parse(feature, TestContext.Current.CancellationToken);
+        Assert.True(result.Diagnostics.Count == 0, feature + "\n" + string.Join("\n", result.Diagnostics));
+        var back = Assert.Single(result.Claims);
+        Assert.Equal(Meaning.Of(claim with { Notes = [.. claim.Notes.OfType<NotCalledNote>(), .. claim.Notes.OfType<ProseNote>()] }), Meaning.Of(back));
+        Assert.True(ClaimPrinter.TryPrintLine(claim, out var written), line);
+        Assert.Equal(printed, written);
+    }
+
     [Fact]
     public void A_line_prints_back_with_its_givens_before_its_notes()
     {
