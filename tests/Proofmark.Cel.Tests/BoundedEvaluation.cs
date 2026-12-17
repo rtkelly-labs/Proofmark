@@ -117,6 +117,54 @@ public sealed class BoundedEvaluation
         Assert.Equal(Spent1000, Run("matches(s, 'b')", 1000, Text(1000)).ToString());
     }
 
+    [Theory]
+    // Security findings EV-2 and EV-4: each of these read a whole operand for one step, so a loop over a large bound
+    // string ran unbounded; an error quoting it wrote all of it before cutting the quote to 60 characters.
+    [InlineData("size(s) >= 0")]
+    [InlineData("s < s")]
+    [InlineData("int(s) == 1")]
+    [InlineData("timestamp(s) == timestamp(s)")]
+    [InlineData("size(bytes(s)) > 0")]
+    [InlineData("s in {'k': 1}")]
+    [InlineData("{'k': 1}[s] == 1")]
+    [InlineData("{}[s] == 1")]
+    [InlineData("{'k': 1}[?s].hasValue()")]
+    public void Every_function_pays_for_each_character_and_item_it_is_given(string expression)
+    {
+        Assert.Equal(Spent1000, Run(expression, 1000, Text(1000)).ToString());
+        Assert.NotEqual(Spent1000, Run(expression, 1000, Text(100)).ToString());
+    }
+
+    [Theory]
+    // These read a fixed part of what they are given, so a large value costs them nothing more.
+    [InlineData("size(xs) == 1000", "true")]
+    [InlineData("xs.size() == 1000", "true")]
+    [InlineData("xs[999]", "999")]
+    [InlineData("xs[?0].value()", "0")]
+    [InlineData("type(dyn(xs)) == list", "true")]
+    [InlineData("optional.of(xs).hasValue() && optional.ofNonZeroValue(xs).hasValue()", "true")]
+    [InlineData("{'a': 1}.?a.value()", "1")]
+    public void Reading_a_fixed_part_of_a_value_costs_nothing_more(string expression, string value) =>
+        Assert.Equal(value, Run(expression, 1000, new Dictionary<string, Value>(Items(1000)) { ["s"] = Value.Of("") }).ToString());
+
+    [Fact]
+    public void A_value_nested_deeper_than_an_expression_may_nest_is_PM0317()
+    {
+        // Security finding EV-6: comparing or writing a bound value 100,000 levels deep overflowed the stack, which
+        // ends the process; no error value can catch it.
+        var deep = Value.Of(1L);
+        for (var i = 1; i < SyntaxErrors.DepthLimit; i++)
+        {
+            deep = Value.List(deep);
+        }
+
+        Assert.Equal("true", Run("x == x", 1000, new Dictionary<string, Value> { ["x"] = deep }).ToString());
+        Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Value.List(deep).ToString());
+        Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Value.Map([new(Value.Of("k"), deep)]).ToString());
+        Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Value.OptionalOf(deep).ToString());
+        Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Run("[x]", 1000, new Dictionary<string, Value> { ["x"] = deep }).ToString());
+    }
+
     [Fact]
     public void A_weight_too_large_to_count_saturates_and_is_still_refused()
     {
