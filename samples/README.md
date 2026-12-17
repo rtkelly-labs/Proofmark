@@ -23,3 +23,7 @@ the claims against the packed package and holds the run to the scoreboard's pass
 dotnet run eng/build.cs -- --target=Samples
 PROOFMARK_UPDATE_SAMPLES=1 dotnet test --project tests/Proofmark.Generator.Tests -- --filter-class "*SampleLadder"
 ```
+
+Resultful, typed: Resultful's 246 claim lines that never say a type (PM0527) are rewritten with typed inputs and
+tags in Proofmark's own copy and run again (`ParityTyped`; the result per line is
+[resultful.typed.txt](../tests/Proofmark.Generator.Tests/Parity/resultful.typed.txt)). Resultful is unchanged.
