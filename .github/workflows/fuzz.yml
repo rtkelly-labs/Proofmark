@@ -17,7 +17,8 @@ on:
         description: libFuzzer fork-mode workers (0 runs in process and stops at the first crash)
         required: false
         default: '2'
-  pull_request:
+  pull_request: # on main only, as ci.yml: stacked pull requests run it when they reach main
+    branches: [ main ]
     paths:
       - tests/Proofmark.Fuzz/**
       - .github/workflows/fuzz.yml
