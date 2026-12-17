@@ -1,12 +1,12 @@
 # The samples' claims, rung by rung (SampleLadder; do not edit). A claim in a pending block is counted with
 # the code it gets once opened; an altered claim has its outcome changed (SampleMutation).
 
-claim lines                                     79
-… passing                                       72
-… refused (pending blocks)                       7
+claim lines                                    120
+… passing                                      110
+… refused (pending blocks)                      10
 … failing as written                             0
-passing claims altered                          72
-… failing with PM0501                           72
+passing claims altered                         110
+… failing with PM0501                          110
 … failing otherwise                              0
 … still passing                                  0
 passing claims with no alteration                0
@@ -17,6 +17,7 @@ Money                     21      14        7  PM0501 1, silent 6
 Slugs                     14      14        0  
 Retry                     15      15        0  
 Durations                 11      11        0  
+Linq                      41      38        3  PM0501 1, PM0524 1, PM0527 1
 
 ## passing, as written and altered
 Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
@@ -238,11 +239,138 @@ Durations/Duration.cs: public static string Format(int seconds)
 Durations/Duration.cs: public static string Format(int seconds)
     0 -- Format() --> "0s"
     PM0501 0 -- Format() --> "0sx" does not hold: it gave "0s"
+Linq/Seq.cs: public static IEnumerable<TOut> Select<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map);
+    [1, 2, 3] -- Select(x => x * 2) --> [2, 4, 6]
+    PM0501 [1, 2, 3] -- Select(x => x * 2) --> [3, 4, 6] does not hold: it gave [2, 4, 6]
+Linq/Seq.cs: public static IEnumerable<TOut> Select<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map);
+    [1, 2, 3] -- Select(x => x * 2) --> [1, 2, 3].map(x, x * 2)
+    PM0501 [1, 2, 3] -- Select(x => x * 2) --> [2, 2, 3].map(x, x * 2) does not hold: it gave [2, 4, 6]
+Linq/Seq.cs: public static IEnumerable<TOut> Select<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map);
+    ["a", "bc"] -- Select(s => size(s)) --> [1, 2]
+    PM0501 ["a", "bc"] -- Select(s => size(s)) --> [2, 2] does not hold: it gave [1, 2]
+Linq/Seq.cs: public static IEnumerable<TOut> Select<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map);
+    Empty -- Select(x => x * 2) --> []
+    PM0501 Empty -- Select(x => x * 2) --> [0] does not hold: it gave []
+Linq/Seq.cs: public static IEnumerable<T> Where<T>(IEnumerable<T> items, Func<T, bool> keep) => items.Where(keep);
+    [1, 2, 3, 4] -- Where(x => x % 2 == 0) --> [2, 4]
+    PM0501 [1, 2, 3, 4] -- Where(x => x % 2 == 0) --> [3, 4] does not hold: it gave [2, 4]
+Linq/Seq.cs: public static IEnumerable<T> Where<T>(IEnumerable<T> items, Func<T, bool> keep) => items.Where(keep);
+    [1, 2, 3, 4] -- Where(x => x % 2 == 0) --> [1, 2, 3, 4].filter(x, x % 2 == 0)
+    PM0501 [1, 2, 3, 4] -- Where(x => x % 2 == 0) --> [2, 2, 3, 4].filter(x, x % 2 == 0) does not hold: it gave [2, 4]
+Linq/Seq.cs: public static IEnumerable<T> Where<T>(IEnumerable<T> items, Func<T, bool> keep) => items.Where(keep);
+    [1, 3] -- Where(x => x % 2 == 0) --> []
+    PM0501 [1, 3] -- Where(x => x % 2 == 0) --> [0] does not hold: it gave []
+Linq/Seq.cs: public static T First<T>(IEnumerable<T> items) => items.First();
+    [3, 1, 2] -- First() --> 3
+    PM0501 [3, 1, 2] -- First() --> 4 does not hold: it gave 3
+Linq/Seq.cs: public static T First<T>(IEnumerable<T> items) => items.First();
+    Empty -- First() --> throws InvalidOperationException
+    PM0501 Empty -- First() --> throws FormatException does not hold: it threw InvalidOperationException: Sequence contains no elements
+Linq/Seq.cs: public static T? FirstOrDefault<T>(IEnumerable<T> items) => items.FirstOrDefault();
+    [3, 1, 2] -- FirstOrDefault() --> 3
+    PM0501 [3, 1, 2] -- FirstOrDefault() --> 4 does not hold: it gave 3
+Linq/Seq.cs: public static T? FirstOrDefault<T>(IEnumerable<T> items) => items.FirstOrDefault();
+    Empty -- FirstOrDefault() --> 0
+    PM0501 Empty -- FirstOrDefault() --> 1 does not hold: it gave 0
+Linq/Seq.cs: public static T Single<T>(IEnumerable<T> items) => items.Single();
+    [7] -- Single() --> 7
+    PM0501 [7] -- Single() --> 8 does not hold: it gave 7
+Linq/Seq.cs: public static T Single<T>(IEnumerable<T> items) => items.Single();
+    [7, 8] -- Single() --> throws InvalidOperationException
+    PM0501 [7, 8] -- Single() --> throws FormatException does not hold: it threw InvalidOperationException: Sequence contains more than one element
+Linq/Seq.cs: public static T Single<T>(IEnumerable<T> items) => items.Single();
+    Empty -- Single() --> throws InvalidOperationException
+    PM0501 Empty -- Single() --> throws FormatException does not hold: it threw InvalidOperationException: Sequence contains no elements
+Linq/Seq.cs: public static bool Any<T>(IEnumerable<T> items, Func<T, bool> test) => items.Any(test);
+    [1, 2, 3] -- Any(x => x > 2) --> true
+    PM0501 [1, 2, 3] -- Any(x => x > 2) --> false does not hold: it gave true
+Linq/Seq.cs: public static bool Any<T>(IEnumerable<T> items, Func<T, bool> test) => items.Any(test);
+    [1, 2, 3] -- Any(x => x > 2) --> [1, 2, 3].exists(x, x > 2)
+    PM0501 [1, 2, 3] -- Any(x => x > 2) --> ![1, 2, 3].exists(x, x > 2) does not hold: it gave true
+Linq/Seq.cs: public static bool Any<T>(IEnumerable<T> items, Func<T, bool> test) => items.Any(test);
+    Empty -- Any(x => x > 2) --> false
+    PM0501 Empty -- Any(x => x > 2) --> true does not hold: it gave false
+Linq/Seq.cs: public static bool All<T>(IEnumerable<T> items, Func<T, bool> test) => items.All(test);
+    [1, 2, 3] -- All(x => x > 0) --> true
+    PM0501 [1, 2, 3] -- All(x => x > 0) --> false does not hold: it gave true
+Linq/Seq.cs: public static bool All<T>(IEnumerable<T> items, Func<T, bool> test) => items.All(test);
+    [1, 2, 3] -- All(x => x > 1) --> [1, 2, 3].all(x, x > 1)
+    PM0501 [1, 2, 3] -- All(x => x > 1) --> ![1, 2, 3].all(x, x > 1) does not hold: it gave false
+Linq/Seq.cs: public static bool All<T>(IEnumerable<T> items, Func<T, bool> test) => items.All(test);
+    Empty -- All(x => x > 0) --> true
+    PM0501 Empty -- All(x => x > 0) --> false does not hold: it gave true
+Linq/Seq.cs: public static int Count<T>(IEnumerable<T> items) => items.Count();
+    [4, 5, 6] -- Count() --> 3
+    PM0501 [4, 5, 6] -- Count() --> 4 does not hold: it gave 3
+Linq/Seq.cs: public static int Count<T>(IEnumerable<T> items) => items.Count();
+    [4, 5, 6] -- Count() --> size([4, 5, 6])
+    PM0501 [4, 5, 6] -- Count() --> size([4, 5, 6]) + 1 does not hold: it gave 3
+Linq/Seq.cs: public static int Count<T>(IEnumerable<T> items) => items.Count();
+    Empty -- Count() --> 0
+    PM0501 Empty -- Count() --> 1 does not hold: it gave 0
+Linq/Seq.cs: public static IEnumerable<T> OrderBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key) => items.OrderBy(key);
+    [3, 1, 2] -- OrderBy(x => x) --> [1, 2, 3]
+    PM0501 [3, 1, 2] -- OrderBy(x => x) --> [2, 2, 3] does not hold: it gave [1, 2, 3]
+Linq/Seq.cs: public static IEnumerable<T> OrderBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key) => items.OrderBy(key);
+    ["bb", "a", "cc", "d"] -- OrderBy(s => size(s)) --> ["a", "d", "bb", "cc"]
+    PM0501 ["bb", "a", "cc", "d"] -- OrderBy(s => size(s)) --> ["ax", "d", "bb", "cc"] does not hold: it gave ["a", "d", "bb", "cc"]
+Linq/Seq.cs: public static IEnumerable<T> Distinct<T>(IEnumerable<T> items) => items.Distinct();
+    [1, 2, 1, 3, 2] -- Distinct() --> [1, 2, 3]
+    PM0501 [1, 2, 1, 3, 2] -- Distinct() --> [2, 2, 3] does not hold: it gave [1, 2, 3]
+Linq/Seq.cs: public static Dictionary<TKey, int> CountBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key)
+    [1, 2, 3, 4, 5] -- CountBy(x => x % 2) --> {1: 3, 0: 2}
+    PM0501 [1, 2, 3, 4, 5] -- CountBy(x => x % 2) --> {1: 4, 0: 2} does not hold: it gave {1: 3, 0: 2}
+Linq/Seq.cs: public static Dictionary<TKey, int> CountBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key)
+    ["fig", "kiwi", "pear", "plum"] -- CountBy(s => size(s)) --> {3: 1, 4: 3}
+    PM0501 ["fig", "kiwi", "pear", "plum"] -- CountBy(s => size(s)) --> {3: 2, 4: 3} does not hold: it gave {3: 1, 4: 3}
+Linq/Seq.cs: public static TAcc Aggregate<T, TAcc>(IEnumerable<T> items, TAcc seed, Func<TAcc, T, TAcc> step) => items.Aggregate(seed, step);
+    [1, 2, 3] -- Aggregate(10, (acc, x) => acc + x) --> 16
+    PM0501 [1, 2, 3] -- Aggregate(10, (acc, x) => acc + x) --> 17 does not hold: it gave 16
+Linq/Seq.cs: public static TAcc Aggregate<T, TAcc>(IEnumerable<T> items, TAcc seed, Func<TAcc, T, TAcc> step) => items.Aggregate(seed, step);
+    ["a", "b", "c"] -- Aggregate("", (acc, s) => acc + s) --> "abc"
+    PM0501 ["a", "b", "c"] -- Aggregate("", (acc, s) => acc + s) --> "abcx" does not hold: it gave "abc"
+Linq/Seq.cs: public static TAcc Aggregate<T, TAcc>(IEnumerable<T> items, TAcc seed, Func<TAcc, T, TAcc> step) => items.Aggregate(seed, step);
+    Empty -- Aggregate(10, (acc, x) => acc + x) --> 10
+    PM0501 Empty -- Aggregate(10, (acc, x) => acc + x) --> 11 does not hold: it gave 10
+Linq/Seq.cs: public static IEnumerable<TOut> Zip<TA, TB, TOut>(IEnumerable<TA> first, IEnumerable<TB> second, Func<TA, TB, TOut> pair) =>
+    [1, 2, 3], [10, 20] -- Zip((a, b) => a + b) --> [11, 22]
+    PM0501 [1, 2, 3], [10, 20] -- Zip((a, b) => a + b) --> [12, 22] does not hold: it gave [11, 22]
+Linq/Seq.cs: public static IEnumerable<TOut> SelectMany<T, TOut>(IEnumerable<T> items, Func<T, IEnumerable<TOut>> expand) => items.SelectMany(expand);
+    [1, 2, 3] -- SelectMany(x => [x, x * 10]) --> [1, 10, 2, 20, 3, 30]
+    PM0501 [1, 2, 3] -- SelectMany(x => [x, x * 10]) --> [2, 10, 2, 20, 3, 30] does not hold: it gave [1, 10, 2, 20, 3, 30]
+Linq/Seq.cs: public static IEnumerable<TOut> SelectMany<T, TOut>(IEnumerable<T> items, Func<T, IEnumerable<TOut>> expand) => items.SelectMany(expand);
+    [[1], [], [2, 3]] -- SelectMany(xs => xs) --> [1, 2, 3]
+    PM0501 [[1], [], [2, 3]] -- SelectMany(xs => xs) --> [2, 2, 3] does not hold: it gave [1, 2, 3]
+Linq/Seq.cs: public static List<TOut> Take<T, TOut>(IEnumerable<T> items, int count, Func<T, TOut> map) => [.. items.Select(map).Take(count)];
+    [1, 2, 3], 2 -- Take(twice) --> [2, 4]
+    PM0501 [1, 2, 3], 2 -- Take(twice) --> [3, 4] does not hold: it gave [2, 4]
+Linq/Seq.cs: public static List<TOut> Take<T, TOut>(IEnumerable<T> items, int count, Func<T, TOut> map) => [.. items.Select(map).Take(count)];
+    [1, 2, 3], 2 -- Take(twice) --> twice(2) runs
+    PM0501 [1, 2, 3], 2 -- Take(twice) --> twice(3) runs does not hold: twice was called twice, with (1) and (2)
+Linq/Seq.cs: public static List<TOut> Take<T, TOut>(IEnumerable<T> items, int count, Func<T, TOut> map) => [.. items.Select(map).Take(count)];
+    [1, 2, 3], 0 -- Take(twice) --> []    (twice not called)
+    PM0501 [1, 2, 3], 0 -- Take(twice) --> [0]    (twice not called) does not hold: it gave []
+Linq/Seq.cs: public static IEnumerable<TOut> Lazily<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map);
+    [1, 2, 3] -- Lazily(twice) --> [2, 4, 6]
+    PM0501 [1, 2, 3] -- Lazily(twice) --> [3, 4, 6] does not hold: it gave [2, 4, 6]
 
-## refused: PM0501 (1)
+## refused: PM0501 (2)
 Money/Money.cs: public static explicit operator double(Money money) => money.Minor / 100.0; (pending)
     Gbp(3, 75) --> 3.75
     PM0501 Gbp(3, 75) --> 3.75 does not hold: it gave GBP 3.75
+Linq/Seq.cs: public static IEnumerable<TOut> Lazily<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map); (pending)
+    [1, 2, 3] -- Lazily(twice) --> twice(3) runs
+    PM0501 [1, 2, 3] -- Lazily(twice) --> twice(3) runs does not hold: twice was not called
+
+## refused: PM0524 (1)
+Linq/Seq.cs: public static Dictionary<TKey, int> CountBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key) (pending)
+    ["apple", "avocado", "banana"] -- CountBy(s => s.substring(0, 1)) --> {"a": 2, "b": 1}
+    PM0524 '["apple", "avocado", "banana"] -- CountBy(s => s.substring(0, 1)) --> {"a": 2, "b": 1}' does not compile against Seq.CountBy<T, TKey>(IEnumerable<T>, Func<T, TKey>): 'string' does not contain a definition for 'substring' and no accessible extension method 'substring' accepting a first argument of type 'string' could be found (are you missing a using directive or an assembly reference?)
+
+## refused: PM0527 (1)
+Linq/Seq.cs: public static T First<T>(IEnumerable<T> items) => items.First(); (pending)
+    [] -- First() --> throws InvalidOperationException
+    PM0527 '[] -- First() --> throws InvalidOperationException' never says what type [] is, so Seq.First<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)
 
 ## refused: silent (6)
 Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)

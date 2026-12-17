@@ -20,10 +20,12 @@
     <ProjectReference Include="..\Slugs\Slugs.csproj" />
     <ProjectReference Include="..\Retry\Retry.csproj" />
     <ProjectReference Include="..\Durations\Durations.csproj" />
+    <ProjectReference Include="..\Linq\Linq.csproj" />
     <ProofmarkDocProject Include="..\Orders\Orders.csproj" />
     <ProofmarkDocProject Include="..\Money\Money.csproj" />
     <ProofmarkDocProject Include="..\Slugs\Slugs.csproj" />
     <ProofmarkDocProject Include="..\Retry\Retry.csproj" />
     <ProofmarkDocProject Include="..\Durations\Durations.csproj" />
+    <ProofmarkDocProject Include="..\Linq\Linq.csproj" />
   </ItemGroup>
 </Project>
