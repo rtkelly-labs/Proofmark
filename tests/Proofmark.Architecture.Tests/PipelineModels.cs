@@ -27,7 +27,7 @@ public sealed class PipelineModels
     private static readonly string[] NextStages =
     [
         "Proofmark.Generator.Emit.TestClass", "Proofmark.Generator.Wiring.WiringPlan", "Proofmark.Generator.Fakes.FakeSpec",
-        "Proofmark.Generator.Fakes.FakeOutput",
+        "Proofmark.Generator.Fakes.FakeOutput", "Proofmark.Generator.Gherkin.PlannedFeature",
     ];
 
     [Fact]
