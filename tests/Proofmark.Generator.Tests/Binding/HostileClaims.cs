@@ -93,6 +93,20 @@ public sealed class HostileClaims
         });
 
     [Theory]
+    [InlineData('\u0001', true)] // a control
+    [InlineData('\u202e', true)] // right-to-left override, a format character
+    [InlineData('\u200b', true)] // zero-width space, a format character
+    [InlineData('\u2028', true)] // line separator
+    [InlineData('\u2029', true)] // paragraph separator
+    [InlineData('\ud800', true)] // a surrogate half
+    [InlineData('\u0378', true)] // unassigned
+    [InlineData('a', false)]
+    [InlineData('\u00e9', false)]
+    [InlineData('\u2500', false)] // the arrows' box-drawing line
+    public void A_literal_escapes_exactly_the_characters_that_could_hide_or_break_it(char c, bool escaped) =>
+        Assert.Equal(escaped, XunitV3Emitter.Escaped(c));
+
+    [Theory]
     [InlineData("/src/Calc.cs")]
     [InlineData(@"C:\src\Calc.cs")]
     [InlineData("/src/a\"b.cs")]
