@@ -23,8 +23,6 @@ public sealed class StaticState
         // Each generated test assembly registers its projections from a module initializer, keyed by type, so two
         // registrations of one type agree; a process holds one registry, as it holds one set of loaded types.
         ["Proofmark.Testing.ClaimProjections.Projections"] = "the projections generated tests register, keyed by type",
-        // A memo under a lock: each code's descriptor is built once, equal however many compilations ask (pm-18's file).
-        ["Proofmark.Generator.Binding.ClaimDiagnostics.Descriptors"] = "each diagnostic code's descriptor, built once under a lock",
     };
 
     private static readonly HashSet<string> Mutators = new(StringComparer.Ordinal)
