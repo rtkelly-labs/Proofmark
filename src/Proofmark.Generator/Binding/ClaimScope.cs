@@ -21,10 +21,12 @@ internal sealed class ClaimScope
     public const string ProjectionAttribute = "Proofmark.Testing.ProofmarkProjectionAttribute";
 
     private readonly Dictionary<string, List<Registered>> _names;
+    private readonly Dictionary<string, List<ISymbol>> _symbols;
 
-    private ClaimScope(Dictionary<string, List<Registered>> names, List<Projection> projections, List<ClaimDiagnostic> problems)
+    private ClaimScope(Dictionary<string, List<Registered>> names, Dictionary<string, List<ISymbol>> symbols, List<Projection> projections, List<ClaimDiagnostic> problems)
     {
         _names = names;
+        _symbols = symbols;
         Projections = projections;
         Problems = problems;
     }
@@ -39,6 +41,7 @@ internal sealed class ClaimScope
     public static ClaimScope Of(Compilation compilation)
     {
         var names = new Dictionary<string, List<Registered>>(StringComparer.Ordinal);
+        var symbols = new Dictionary<string, List<ISymbol>>(StringComparer.Ordinal);
         var registrations = compilation.Assembly.GetAttributes()
             .Where(attribute => attribute.AttributeClass?.ToDisplayString() == Attribute)
             .ToList();
@@ -69,6 +72,7 @@ internal sealed class ClaimScope
                 }
 
                 list.Add(registered);
+                symbols[group.Key] = (symbols.TryGetValue(group.Key, out var overloads) ? overloads : Enumerable.Empty<ISymbol>()).Concat(group).ToList();
             }
         }
 
@@ -93,11 +97,14 @@ internal sealed class ClaimScope
             }
         }
 
-        return new ClaimScope(names, projections, problems);
+        return new ClaimScope(names, symbols, projections, problems);
     }
 
     /// <summary>The registered members called <paramref name="name"/>, one per class: none, one, or an ambiguity.</summary>
     public IReadOnlyList<Registered> Find(string name) => _names.TryGetValue(name, out var list) ? list : [];
+
+    /// <summary>Every registered member called <paramref name="name"/>, each overload, from every registered class.</summary>
+    public IReadOnlyList<ISymbol> Symbols(string name) => _symbols.TryGetValue(name, out var list) ? list : [];
 
     /// <summary>A type as generated code names it: <c>global::Lib.ResultTags</c>.</summary>
     public static string Display(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
