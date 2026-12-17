@@ -39,6 +39,14 @@ internal static class Functions
         ("bool", null, 1) => ValueOperations.ToBool(args[0]),
         ("dyn", null, 1) => args[0],
         ("type", null, 1) => ValueOperations.TypeOf(args[0]),
-        _ => target as ErrorValue ?? args.OfType<ErrorValue>().FirstOrDefault() ?? (Value)Errors.NoFunction(function),
+        ("timestamp", null, 1) => ValueOperations.ToTimestamp(args[0]),
+        ("duration", null, 1) => ValueOperations.ToDuration(args[0]),
+        _ => Accessor(function, target, args),
     };
+
+    // A timestamp's or a duration's part, getHours() or getHours('UTC'); otherwise there is no such function.
+    private static Value Accessor(string function, Value? target, IReadOnlyList<Value> args)
+        => target is not null && args.Count <= 1 && Array.IndexOf(Builtins.Accessors, function) >= 0
+            ? ValueOperations.TimePart(function, target, args.Count == 0 ? null : args[0])
+            : target as ErrorValue ?? args.OfType<ErrorValue>().FirstOrDefault() ?? (Value)Errors.NoFunction(function);
 }

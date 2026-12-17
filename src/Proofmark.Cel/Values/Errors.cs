@@ -81,6 +81,14 @@ internal static class Errors
     public static ErrorValue Steps(long limit)
         => new(StepLimit, $"the evaluation took more than {limit.ToString(CultureInfo.InvariantCulture)} steps; it does too much work to finish");
 
+    public static ErrorValue TimeRange(string kind)
+        => new(Overflow, kind == "timestamp"
+            ? "the timestamp is out of range; timestamps run from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z"
+            : "the duration is out of range; durations run to 315576000000.999999999s either way");
+
+    public static ErrorValue Zone(string zone)
+        => new(ConversionText, $"{Quoting.Bounded(Value.Of(zone))} isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney");
+
     public static ErrorValue Fieldless(Value operand, string field)
         => new(NoFields, $"'.{Quoting.Bounded(field)}' needs a map, but got {Wording.Describe(operand.Kind)}");
 }
@@ -100,6 +108,8 @@ internal static class Wording
         ValueKind.List => "a list",
         ValueKind.Map => "a map",
         ValueKind.Type => "a type",
+        ValueKind.Timestamp => "a timestamp",
+        ValueKind.Duration => "a duration",
         _ => "an error",
     };
 

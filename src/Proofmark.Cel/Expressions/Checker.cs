@@ -86,6 +86,22 @@ public static class Checker
         // Whether the shape declares any dotted name; without one (or a container) no selection can name a variable.
         private bool? _dotted;
 
+        /// <summary>
+        /// The type of the variable or type a dotted selection names (see <see cref="QualifiedNames"/>), or <c>null</c>.
+        /// The name is spelled only when a container, a dotted variable or a dotted type name could match it.
+        /// </summary>
+        private ExprType? Qualified(SelectExpr select)
+        {
+            if (QualifiedNames.Root(select) is not { } root || Local(root)
+                || !(container.Length > 0 || Denotations.StartsDotted(root) || (_dotted ??= QualifiedNames.AnyDotted(shape.VariableNames))))
+            {
+                return null;
+            }
+
+            var name = QualifiedNames.Of(select, root);
+            return QualifiedNames.Resolve(name, container, shape.Variable) ?? (Denotations.Of(name) is { } denoted ? ExprType.TypeOf(denoted) : null);
+        }
+
         private bool Local(string name)
         {
             if (QualifiedNames.Rooted(name))
@@ -122,10 +138,9 @@ public static class Checker
 
         private ExprType Select(SelectExpr select)
         {
-            if ((container.Length > 0 || (_dotted ??= QualifiedNames.AnyDotted(shape.VariableNames)))
-                && QualifiedNames.Of(select, out var root) is { } name && !Local(root) && QualifiedNames.Resolve(name, container, shape.Variable) is { } declared)
+            if (Qualified(select) is { } named)
             {
-                return declared;
+                return named;
             }
 
             var operand = Type(select.Operand);
