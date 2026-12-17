@@ -329,6 +329,41 @@ Task("DocTests")
         Information($"DocTests: Proofmark.Cel's {Claims} doc claims pass against the packed packages.");
     });
 
+// Samples (samples/README.md): small libraries whose doc claims run through the packed Proofmark.Testing, as a user's
+// would. samples/Samples.Tests installs the freshly packed package and opts each sample in with <ProofmarkDocProject>;
+// it is copied out of the repository, like the skeleton, and every claim must pass. The count comes from the samples'
+// scoreboard (tests/Proofmark.Generator.Tests/Samples/samples.ladder.txt), so a passing claim that stops passing, or one
+// the generator stops reading, fails here; claim mutation and the pending blocks are counted in process (SampleLadder).
+Task("Samples")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var row = System.IO.File.ReadLines("tests/Proofmark.Generator.Tests/Samples/samples.ladder.txt")
+            .Single(static line => line.StartsWith("… passing ", StringComparison.Ordinal));
+        var claims = int.Parse(row["… passing".Length..].Trim(), CultureInfo.InvariantCulture);
+        var suffix = $"samples.{runId}.{runAttempt}";
+        var version = $"0.0.0-{suffix}";
+        var root = System.IO.Path.Combine(tempRoot, "samples");
+        var sourceDir = System.IO.Path.Combine(root, "source");
+        var work = System.IO.Path.Combine(root, "work");
+        CleanDirectory(root);
+        EnsureDirectoryExists(sourceDir);
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        RunDotNet($"pack src/Proofmark.Testing/Proofmark.Testing.csproj --configuration {configuration} -m:2{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
+        CopyDirectory("samples", work);
+        WritePackedNuGetConfig(System.IO.Path.Combine(work, "nuget.config"), sourceDir, ["Proofmark.Testing"]);
+        var tests = System.IO.Path.Combine(work, "Samples.Tests", "Samples.Tests.csproj");
+        var props = $"-p:ProofmarkPackageVersion={version} -p:RestorePackagesPath=\"{System.IO.Path.Combine(root, "packages")}\"";
+
+        var (exit, output) = Capture($"test --project \"{tests}\" {props}");
+        if (exit != 0 || !output.Contains($"succeeded: {claims}", StringComparison.Ordinal) || !output.Contains("failed: 0", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Samples: expected the samples' {claims} passing claims to pass.\n{output}");
+        }
+
+        Information($"Samples: the samples' {claims} claims pass against the packed Proofmark.Testing.");
+    });
+
 (int Exit, string Output) Capture(string args)
 {
     var exit = StartProcess("dotnet", new ProcessSettings { Arguments = args, RedirectStandardOutput = true, RedirectStandardError = true }, out var stdout, out var stderr);

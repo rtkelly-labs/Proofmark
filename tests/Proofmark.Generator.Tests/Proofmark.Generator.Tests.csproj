@@ -11,6 +11,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Dogfood/*.txt;Dogfood/Self/*.claims" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The samples' pinned scoreboard; the samples themselves are read from samples/ at the repository root. -->
+    <None Include="Samples/*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
