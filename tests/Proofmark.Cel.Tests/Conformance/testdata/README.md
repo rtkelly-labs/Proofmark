@@ -14,7 +14,6 @@ These files are not vendored yet. Each needs something strict CEL doesn't have:
 | `dynamic.textproto` | 226 | proto messages: `google.protobuf` wrappers, `Struct`, `Value`, `Any` |
 | `proto2.textproto`, `proto3.textproto`, `proto2_ext.textproto` | 118, 129, 18 | proto messages and their descriptors |
 | `wrappers.textproto`, `enums.textproto` | 51, 39 | proto wrapper messages; proto enums |
-| `optionals.textproto` | 112 | optional values: `optional.of()`, `?.` and `[?]` (a cel-go extension, new syntax) |
 | `string_ext.textproto` | 216 | cel-go's strings extension: `charAt`, `indexOf`, `split`, `format` … |
 | `math_ext.textproto` | 199 | cel-go's math extension: `math.greatest`, `math.round`, bitwise operations … |
 | `sets_ext.textproto`, `lists_ext.textproto` | 112, 52 | cel-go's sets and lists extensions |
