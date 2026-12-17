@@ -31,9 +31,18 @@ internal static class Driver
     public static List<DocMember> Members(CSharpParseOptions options, params string[] sources) =>
         Outputs(Create(options).RunGenerators(Compile(options, sources)), TrackingNames.ClaimMembers).Select(o => (DocMember)o.Value).ToList();
 
-    /// <summary>What one tracked step produced on the driver's last run, and why.</summary>
-    public static List<(object Value, IncrementalStepRunReason Reason)> Outputs(GeneratorDriver driver, string step) =>
-        driver.GetRunResult().Results.Single().TrackedSteps.TryGetValue(step, out var runs)
-            ? [.. runs.SelectMany(r => r.Outputs)]
-            : [];
+    /// <summary>
+    /// What one tracked step produced on the driver's last run, and why. The driver catches what the generator throws
+    /// and reports it as a diagnostic with no outputs, so a throw fails here instead of passing an empty-result test.
+    /// </summary>
+    public static List<(object Value, IncrementalStepRunReason Reason)> Outputs(GeneratorDriver driver, string step)
+    {
+        var result = driver.GetRunResult().Results.Single();
+        if (result.Exception is { } thrown)
+        {
+            throw new InvalidOperationException("The generator threw, so the run has no outputs.", thrown);
+        }
+
+        return result.TrackedSteps.TryGetValue(step, out var runs) ? [.. runs.SelectMany(r => r.Outputs)] : [];
+    }
 }
