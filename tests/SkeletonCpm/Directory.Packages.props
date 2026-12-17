@@ -1,0 +1,12 @@
+<Project>
+  <!-- The walking skeleton under central package management (docs/getting-started.md): eng/build.cs, target Skeleton,
+       lays this folder over a copy of tests/Skeleton. The test project's PackageReferences carry no version; the versions
+       live here. eng/build.cs passes the freshly packed Proofmark.Testing's version; a user writes theirs. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageVersion Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
+</Project>
