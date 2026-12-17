@@ -153,17 +153,19 @@ public sealed class ClaimsFiles
 
     /// <summary>Each catalogue row about a <c>.claims</c> file gives the whole message its example reports.</summary>
     [Theory]
-    [InlineData("errors.md", "PM0529", "T:Lib.Calc")]
-    [InlineData("claims-files.md", "PM0529", "T:Lib.Calc")]
-    [InlineData("claims-files.md", "PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32)")]
-    public void A_documented_message_is_the_one_its_example_reports(string doc, string code, string header)
+    [InlineData("errors.md", "PM0529", "T:Lib.Calc", "1,1")]
+    [InlineData("claims-files.md", "PM0529", "T:Lib.Calc", "1,1")]
+    [InlineData("claims-files.md", "PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32)", "1,1")]
+    [InlineData("errors.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
+    [InlineData("claims-files.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
+    public void A_documented_message_is_the_one_its_example_reports(string doc, string code, string head, string at)
     {
         var row = File.ReadAllLines(System.IO.Path.Combine(Dogfood.OwnDocs.Root, "docs", doc)).Single(line => line.StartsWith($"| {code} |", StringComparison.Ordinal));
         var message = row.Split(" | ")[^1].TrimEnd('|', ' ').Trim('`');
 
-        var generated = Library.Value.GenerateClaims($"{header}\n    2, 3 -- Add() --> 5\n");
+        var generated = Library.Value.GenerateClaims($"{head}\n    2, 3 -- Add() --> 5\n");
 
-        Assert.Equal([$"{code} {Path}(1,1): {message}"], generated.Diagnostics);
+        Assert.Equal([$"{code} {Path}({at}): {message}"], generated.Diagnostics);
     }
 
     [Fact]
@@ -180,14 +182,25 @@ public sealed class ClaimsFiles
             generated.Diagnostics);
     }
 
-    /// <summary>An indented line with no claim arrow is prose, as in a doc comment: it checks nothing and reports nothing.</summary>
-    [Fact]
-    public async Task A_line_with_no_claim_arrow_is_prose_and_checks_nothing()
+    /// <summary>
+    /// A claims file has no prose: an indented line that is neither a claim nor a definition (a mistyped arrow, a note
+    /// meant as a comment) is PM0530 at its line, never a claim that silently checks nothing. The file's claims still
+    /// run, and an indented # line is a comment.
+    /// </summary>
+    [Theory]
+    [InlineData("2, 3 -> Add() -> 6")]
+    [InlineData("adds two numbers")]
+    [InlineData("2, 3 Add() 5")]
+    public async Task A_line_that_is_no_claim_is_PM0530_at_its_line(string line)
     {
-        var generated = Library.Value.GenerateClaims(Claims("2, 3 -> Add() -> 6") + "\n    2, 3 -- Add() --> 5\n");
+        var generated = Library.Value.GenerateClaims(Claims(line) + "\n    # a comment, indented\n    2, 3 -- Add() --> 5\n    (two = 2)\n    1, two -- Add() --> 3\n");
 
-        Assert.Empty(generated.Diagnostics);
-        Assert.Equal(["Calc_Add_Claims.Line_4"], (await generated.RunTests()).Keys);
+        Assert.Equal(
+            [$"PM0530 {Path}(3,5): '{line}' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment"],
+            generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(["Calc_Add_Claims.Line_5", "Calc_Add_Claims.Line_7"], outcomes.Keys.Order(StringComparer.Ordinal));
+        Assert.All(outcomes.Values, Assert.Null);
     }
 
     [Theory]
