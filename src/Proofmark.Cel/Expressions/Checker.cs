@@ -123,11 +123,10 @@ public static class Checker
             var arguments = loop.Macro.Arguments;
             var result = macro switch
             {
-                "all" or "exists" or "exists_one" => Condition(arguments[1], macro, ExprType.Bool),
-                "filter" => Condition(arguments[1], macro, ExprType.ListOf(item)),
-                "map" when arguments.Count == 3 => Condition(arguments[1], macro, ExprType.ListOf(Type(arguments[2]))),
+                "all" or "exists" or "exists_one" or "filter" => Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!),
+                "map" when arguments.Count == 3 => Condition(arguments[1], macro, MacroRules.Result(macro, item, Type(arguments[2]))!),
                 // Stryker disable once String : without this arm the general loop check gives the same list type
-                "map" => ExprType.ListOf(Type(arguments[1])),
+                "map" => MacroRules.Result(macro, item, Type(arguments[1]))!,
                 _ => Loop(loop),
             };
             _scopes.RemoveAt(_scopes.Count - 1);
@@ -198,7 +197,7 @@ public static class Checker
             }
 
             var overloads = new List<FunctionOverload>();
-            Overloads(overloads, Builtins.Of(call.Function), global: target is null);
+            Overloads(overloads, OperatorRules.Overloads(call.Function), global: target is null);
             Overloads(overloads, shape.Functions(call.Function), global: target is null);
             if (overloads.Count == 0)
             {
@@ -278,7 +277,7 @@ public static class Checker
 
             if (call.Names.Count == 0)
             {
-                return Identity(count);
+                return OperatorRules.Identity(count);
             }
 
             var order = Enumerable.Range(0, count).ToArray();
@@ -299,21 +298,6 @@ public static class Checker
             return order;
         }
 
-        // Positional arguments in order, shared by every call without names: Match reads only the first count entries,
-        // so a longer table serves. It only grows; two threads that race each build a correct one.
-        private static int[] _identity = [];
-
-        private static int[] Identity(int count)
-        {
-            var identity = _identity;
-            if (identity.Length < count)
-            {
-                _identity = identity = [.. Enumerable.Range(0, count)];
-            }
-
-            return identity;
-        }
-
         private static int IndexOf(IReadOnlyList<string> names, string name)
         {
             for (var i = 0; i < names.Count; i++)
@@ -330,7 +314,7 @@ public static class Checker
         /// <summary>The result of an overload that fits, its parameter <c>p</c> taking argument <c>order[p]</c>, or <c>null</c>.</summary>
         private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order, Dictionary<string, ExprType> bindings)
         {
-            if (target is not null && !Types.Fits(target, overload.Receiver!, bindings))
+            if (!OperatorRules.Fits(overload, target, types, order, bindings))
             {
                 return null;
             }
@@ -374,17 +358,7 @@ public static class Checker
         }
 
         private ExprType Branches(CallExpr call, ExprType whenTrue, ExprType whenFalse)
-        {
-            // Stryker disable once Logical,Block : an error branch is compatible with any other and unifies to an error, so the early return only saves work
-            if (whenTrue.Kind == TypeKind.Error || whenFalse.Kind == TypeKind.Error)
-            {
-                return ExprType.Error;
-            }
-
-            return Types.Compatible(whenTrue, whenFalse)
-                ? Types.Unify(whenTrue, whenFalse)
-                : Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
-        }
+            => TypeRules.Branches(whenTrue, whenFalse) ?? Report(TypeErrors.Branches(source, call, whenTrue, whenFalse));
 
         private ExprType Equality(CallExpr call, ExprType left, ExprType right)
             => TypeRules.Equality(left, right) ?? Report(TypeErrors.Equality(source, call, left, right));
