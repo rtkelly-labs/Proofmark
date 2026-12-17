@@ -43,6 +43,8 @@ public sealed class ParityTyped
                 public static Resultful.Result<int, string> FailIntOf(string error) => error;
 
                 public static Resultful.Result<int, string> OkIntOf(int value) => value;
+
+                public static Resultful.VoidResult<string> OkOf => Resultful.Result.Ok<string>();
             }
         }
         """;
@@ -111,18 +113,30 @@ public sealed class ParityTyped
         : "not run";
 
     /// <summary>
-    /// What a still-refused typed line needs. PM0527 again: the doc must say a type no typed input or tag can (a Resultful
-    /// doc change). Anything else is the engine's, by code; a Resultful value it compares without a projection is the
-    /// generic projections slice's.
+    /// What a still-refused typed line needs, by its code and the kind of reason:
+    /// <list type="bullet">
+    /// <item>PM0527 again: no typed input or tag this variant has closes the type (a bare <c>Ok</c> of an unnamed error
+    /// type, a tuple from <c>Plus</c>), so the doc must say it: a Resultful doc change.</item>
+    /// <item>A type parameter only the result names (<c>Cast&lt;TCast&gt;()</c>): no notation names a type argument.</item>
+    /// <item>A constraint the doc's own values don't meet (<c>Reduce()</c> on ints needs <c>IPlus</c>): a Resultful doc change.</item>
+    /// <item>A Resultful value compared without a projection: the generic projections slice.</item>
+    /// <item>Async lambdas at overloaded task delegates: the engine's.</item>
+    /// <item>Other PM0524: a task-valued input the agreed rewrite dropped (task of x → x), or a lambda body (<c>x => Ok</c>)
+    /// this variant leaves untyped: the engine's, or a finer rewrite.</item>
+    /// </list>
     /// </summary>
     private static string Needs(string verdict) => verdict switch
     {
-        ['P', 'M', '0', '5', '2', '7', ..] => "needs a Resultful doc change (PM0527)",
+        ['P', 'M', '0', '5', '2', '7', ..] => "needs a Resultful doc change: say the type (PM0527)",
+        _ when verdict.Contains("cannot be inferred from the usage", StringComparison.Ordinal) => "needs a notation decision: name a type argument (PM0524)",
+        _ when verdict.Contains("cannot be used as type parameter", StringComparison.Ordinal) => "needs a Resultful doc change: values meeting the constraint (PM0524)",
         _ when verdict.Contains("it gave Resultful.", StringComparison.Ordinal) => "needs an engine change: generic projections (PM0501)",
+        _ when verdict.Contains("Cannot convert async lambda", StringComparison.Ordinal) => "needs an engine change: async lambdas at overloaded task delegates (PM0524)",
+        ['P', 'M', '0', '5', '2', '4', ..] => "needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)",
         _ => $"needs an engine change ({verdict.Split(' ')[0]})",
     };
 
     private static string Shorten(string message) => message.Length > 240 ? message[..240] + "…" : message;
 
-    private static string Row(string name, int count) => $"{name,-60}{count,6}\n";
+    private static string Row(string name, int count) => $"{name,-80}{count,6}\n";
 }
