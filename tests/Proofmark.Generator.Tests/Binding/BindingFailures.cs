@@ -55,6 +55,18 @@ public sealed class BindingFailures
         Assert.Empty(generated.Sources);
     }
 
+    /// <summary>A Given sets up a stand-in or a fake; run without it, the claim would test something else.</summary>
+    [Fact]
+    public void A_claim_with_a_Given_is_PM0522_and_never_run_without_it()
+    {
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 5    given f() == 1")).Generate();
+
+        Assert.Equal(
+            [$"PM0522 {DocProject.LibPath}(7,9): 'given f() == 1' sets up a stand-in or a fake, which is not run as a test yet"],
+            generated.Diagnostics);
+        Assert.Empty(generated.Sources);
+    }
+
     [Fact]
     public void A_member_the_project_does_not_reference_is_PM0523()
     {
