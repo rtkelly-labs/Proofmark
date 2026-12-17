@@ -30,24 +30,35 @@ public sealed class ParityCorpus
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    [Fact]
-    public async Task Resultfuls_claims_are_counted_bound_compiled_and_run()
+    /// <summary>One run of the corpus: its members, the binder's diagnostics, each test's outcome by line, and the compiled output.</summary>
+    internal sealed record CorpusRun(List<DocMember> Members, IReadOnlyList<ClaimDiagnostic> Diagnostics, Dictionary<int, Exception?> Ran, Compilation Output);
+
+    /// <summary>
+    /// Binds, compiles and runs resultful.claims against Resultful, each line first passed through
+    /// <paramref name="rewrite"/> (its number and text), with <paramref name="registration"/> as the test project's source.
+    /// </summary>
+    internal static async Task<CorpusRun> RunCorpus(Func<int, string, string>? rewrite = null, string registration = Registration)
     {
         var (resultful, image) = Resultful();
-        var members = Members();
+        var members = Members(rewrite);
         var compilation = CSharpCompilation.Create(
             "Resultful.Claims",
-            [CSharpSyntaxTree.ParseText(Registration, Parse, "/corpus/Registration.cs", cancellationToken: Token)],
+            [CSharpSyntaxTree.ParseText(registration, Parse, "/corpus/Registration.cs", cancellationToken: Token)],
             [.. Platform(), resultful],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         var bound = ClaimBinder.Bind(compilation, members, [], [], Token);
         var output = compilation.AddSyntaxTrees(bound.Tests.Select(t => CSharpSyntaxTree.ParseText(t.Source, Parse, t.Hint, Encoding.UTF8, Token)));
-        var ran = await Run(output, image);
+        return new CorpusRun(members, bound.Diagnostics, await Run(output, image), output);
+    }
 
+    [Fact]
+    public async Task Resultfuls_claims_are_counted_bound_compiled_and_run()
+    {
+        var (members, diagnostics, ran, output) = await RunCorpus();
         var lines = Arrowed();
         var why = new Dictionary<int, string>();
-        foreach (var diagnostic in bound.Diagnostics.Where(d => lines.ContainsKey(d.Spot.Line)))
+        foreach (var diagnostic in diagnostics.Where(d => lines.ContainsKey(d.Spot.Line)))
         {
             why.TryAdd(diagnostic.Spot.Line, $"{diagnostic.Id} {diagnostic.Message}");
         }
@@ -55,9 +66,9 @@ public sealed class ParityCorpus
         var legends = members.Where(m => m.Kind == DocMemberKind.Type).SelectMany(m => m.Blocks.SelectMany(b => b.Lines)).Select(l => l.Spot.Line).ToHashSet();
         // CEL's own refusals (PM02xx, the Checker's) are found in binding, as PM052x and PM053x are: the line parsed.
         static bool Binding(string id) => id.StartsWith("PM052", StringComparison.Ordinal) || id.StartsWith("PM053", StringComparison.Ordinal) || id.StartsWith("PM02", StringComparison.Ordinal);
-        var parseCodes = bound.Diagnostics.Where(d => !Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
-        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
-        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned).Select(d => d.Spot.Line).ToHashSet();
+        var parseCodes = diagnostics.Where(d => !Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
+        var unbound = diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
+        var uncompiled = diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned).Select(d => d.Spot.Line).ToHashSet();
         var passing = ran.Where(r => r.Value is null).Select(r => r.Key).ToHashSet();
         foreach (var (line, thrown) in ran.Where(r => r.Value is not null))
         {
@@ -189,20 +200,23 @@ public sealed class ParityCorpus
     ];
 
     /// <summary>
-    /// Each member of resultful.claims, its lines at their own lines of the file, read as a forwarded .claims file is.
-    /// The corpus transcribes Resultful's doc comments, where a note such as (plusFunc runs only when both have a value)
-    /// is legal prose; a .claims file reports each as PM0530, and the corpus, which counts only claims, leaves them out.
+    /// Each member of resultful.claims, its lines at their own lines of the file, read as a forwarded .claims file is,
+    /// each claim line first passed through <paramref name="rewrite"/> (its number and text). The corpus transcribes
+    /// Resultful's doc comments, where a note such as (plusFunc runs only when both have a value) is legal prose; a
+    /// .claims file reports each as PM0530, and the corpus, which counts only claims, leaves them out.
     /// </summary>
-    private static List<DocMember> Members()
+    private static List<DocMember> Members(Func<int, string, string>? rewrite)
     {
         var path = Path.Combine(Folder, "resultful.claims");
-        var read = ClaimsFile.Read(path, Microsoft.CodeAnalysis.Text.SourceText.From(File.ReadAllText(path)), Token);
+        var text = File.ReadAllLines(path).Select((line, i) =>
+            rewrite is not null && line.StartsWith("    ", StringComparison.Ordinal) ? "    " + rewrite(i + 1, line[4..]) : line);
+        var read = ClaimsFile.Read(path, Microsoft.CodeAnalysis.Text.SourceText.From(string.Join("\n", text) + "\n"), Token);
         Assert.All(read.Problems, static problem => Assert.Equal(ClaimsFileProblemKind.NotAClaim, problem.Kind));
         return [.. read.Members];
     }
 
     /// <summary>The claim lines of resultful.claims, by line number.</summary>
-    private static Dictionary<int, string> Arrowed() =>
+    internal static Dictionary<int, string> Arrowed() =>
         File.ReadAllLines(Path.Combine(Folder, "resultful.claims"))
             .Select((text, i) => (Text: text, Line: i + 1))
             .Where(l => l.Text.StartsWith("    ", StringComparison.Ordinal) && l.Text.Contains(Arrow, StringComparison.Ordinal))
@@ -239,7 +253,7 @@ public sealed class ParityCorpus
     }
 
     /// <summary>A reason's category: its code and the kind of reason, with the claim, names and values left out.</summary>
-    private static string Category(string reason)
+    internal static string Category(string reason)
     {
         var code = reason.Split(' ')[0];
         var rest = reason[(code.Length + 1)..];
