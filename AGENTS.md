@@ -35,9 +35,9 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 
 ## Repository layout
 
-- `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
+- `src/Proofmark.Cel/Proofmark.Cel.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
   (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
@@ -62,10 +62,10 @@ Restore Paket before anything evaluates a project, then build one project at a t
 
 ```bash
 dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark/Proofmark.csproj -c Release -m:2
+dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release -m:2
 dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
-dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release --framework net11.0 \
-  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark]*'
+dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release --framework net11.0 \
+  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark.Cel]*'
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
@@ -76,7 +76,7 @@ dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
 ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
 in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
-Coverage is 100% line and branch on `[Proofmark]*`: `CoverageFloor` and `CoverageTarget` are both 100.
+Coverage is 100% line and branch on `[Proofmark.Cel]*`: `CoverageFloor` and `CoverageTarget` are both 100.
 
 ## Build and release rules
 
@@ -84,7 +84,7 @@ Coverage is 100% line and branch on `[Proofmark]*`: `CoverageFloor` and `Coverag
   takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
   Add a new package to `.github/release-packages.json`.
 - Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the single
-  `src/Proofmark/PublicAPI.Shipped.txt` / `src/Proofmark/PublicAPI.Unshipped.txt` pair up to date.
+  `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `src/Proofmark.Cel/PublicAPI.Unshipped.txt` pair up to date.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.

@@ -67,8 +67,8 @@ jobs:
     uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@863c55c3265b8021fbba8c81f373bbc5d6be9325
     with:
       solution: Proofmark.slnx
-      shards: '[{"shard": "core", "projects": "tests/Proofmark.Tests/Proofmark.Tests.csproj"}]'
-      test-args: --framework net11.0 --coverlet-include [Proofmark]*
+      shards: '[{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj"}]'
+      test-args: --framework net11.0 --coverlet-include [Proofmark.Cel]*
 
   # Packs Proofmark, then runs the suites and the NativeAOT smoke app against the packed package on both TFMs.
   packed:
