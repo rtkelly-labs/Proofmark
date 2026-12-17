@@ -33,7 +33,7 @@ internal static class ExpressionReader
             }
         }
 
-        var parsed = definition ? Parser.ParseDefinitionValue(source) : Parser.Parse(source);
+        var parsed = definition ? SpecParser.ParseDefinitionValue(source) : SpecParser.Parse(source);
         if (parsed.Expression is { } expression)
         {
             return text with { Expression = expression };
