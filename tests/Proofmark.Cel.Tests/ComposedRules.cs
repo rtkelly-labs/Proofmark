@@ -99,6 +99,22 @@ public sealed class ComposedRules
         Assert.Null(MacroRules.Result("sortBy", ExprType.Int, null));
     }
 
+    [Fact]
+    public void Two_variable_macros_bind_an_index_and_an_item_or_a_key_and_a_value()
+    {
+        Assert.Equal((ExprType.Int, ExprType.Int), MacroRules.Pair(ListInt));
+        Assert.Equal((ExprType.String, ExprType.Int), MacroRules.Pair(MapStringInt));
+        Assert.Equal((ExprType.Dyn, ExprType.Dyn), MacroRules.Pair(ExprType.Dyn));
+        Assert.Equal((ExprType.Error, ExprType.Error), MacroRules.Pair(ExprType.Error));
+        Assert.Null(MacroRules.Pair(ExprType.Int));
+        Assert.Equal(["bool", "list(string)", "list(dyn)", "map(int, string)", "map(int, dyn)"], new[]
+        {
+            MacroRules.Result("existsOne", ExprType.Int, null), MacroRules.Result("transformList", ExprType.Int, ExprType.String),
+            MacroRules.Result("transformList", ExprType.Int, null), MacroRules.Result("transformMap", ExprType.Int, ExprType.String),
+            MacroRules.Result("transformMap", ExprType.Int, null),
+        }.Select(static t => t!.ToString()));
+    }
+
     /// <summary>The checker composes the operator rules: <c>a op b</c> over variables of every pair of types checks to what the rule resolves, or is refused when it resolves nothing.</summary>
     [Fact]
     public void The_checker_gives_what_the_operator_rules_give()
