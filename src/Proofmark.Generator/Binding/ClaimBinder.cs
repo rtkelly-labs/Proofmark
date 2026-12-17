@@ -5,6 +5,7 @@ using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Model;
+using Proofmark.Generator.Wiring;
 using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.Binding;
@@ -36,6 +37,7 @@ internal static class ClaimBinder
         Compilation compilation,
         IReadOnlyList<DocMember> own,
         IReadOnlyList<LibraryMember> library,
+        IReadOnlyList<WiringModel> wirings,
         CancellationToken cancellationToken)
     {
         if (compilation.GetTypeByMetadataName("Xunit.FactAttribute") is null || compilation.GetTypeByMetadataName("Proofmark.Testing.ClaimCheck") is null)
@@ -51,7 +53,11 @@ internal static class ClaimBinder
             .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
             .ThenBy(m => m.Item1.Spot.Line);
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var untyped = new Dictionary<SourceSpot, string>();
+        var pending = new Pending(compilation, wirings);
+        foreach (var diagnostic in wirings.SelectMany(wiring => wiring.Diagnostics))
+        {
+            diagnostics.Add(ClaimWiring.From(diagnostic));
+        }
         foreach (var (member, symbol, key) in members)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -71,7 +77,7 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
-            var cases = Cases(member, target, scope, diagnostics, untyped, cancellationToken);
+            var cases = Cases(member, target, scope, diagnostics, pending, cancellationToken);
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
@@ -82,7 +88,7 @@ internal static class ClaimBinder
             }
         }
 
-        return Compile(compilation, bound, diagnostics, untyped, cancellationToken);
+        return Compile(compilation, bound, diagnostics, pending, cancellationToken);
     }
 
     /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
@@ -105,7 +111,7 @@ internal static class ClaimBinder
         DocTarget target,
         ClaimScope scope,
         List<ClaimDiagnostic> diagnostics,
-        Dictionary<SourceSpot, string> untyped,
+        Pending pending,
         CancellationToken cancellationToken)
     {
         var cases = new List<TestCase>();
@@ -126,7 +132,7 @@ internal static class ClaimBinder
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
-                if (Case(claim, block, text, target, scope, definitions, diagnostics, untyped) is { } test)
+                if (Case(claim, block, text, target, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
                 {
                     cases.Add(test);
                 }
@@ -144,7 +150,8 @@ internal static class ClaimBinder
         ClaimScope scope,
         IReadOnlyDictionary<string, ClaimText> definitions,
         List<ClaimDiagnostic> diagnostics,
-        Dictionary<SourceSpot, string> untyped)
+        Pending pending,
+        CancellationToken cancellationToken)
     {
         var spot = Spot(block, claim.Location);
         var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
@@ -155,16 +162,38 @@ internal static class ClaimBinder
             return null;
         }
 
-        // A Given sets up a stand-in or a fake, which nothing generates yet: running the claim without it would test
-        // something else, so the claim is refused rather than run.
-        var code = (claim.Notes.OfType<NotCalledNote>().FirstOrDefault(), claim.Then[0]) switch
+        // A claim that names scenario names is composed from the project's wiring, with fakes from its Givens. Any other
+        // Given sets up a stand-in, which nothing generates yet: run without it, the claim would test something else.
+        var names = ClaimWiring.Names(claim);
+        var wired = names.Count > 0 && pending.Wirings.Count == 1;
+        var setup = wired
+            ? ClaimWiring.Compose(claim, names, pending.Wirings[0], pending.Compilation, lowering, spot, pending.Fakes.Count, diagnostics, cancellationToken)
+            : null;
+        string? untyped = null;
+        var code = (claim.Notes.OfType<NotCalledNote>().FirstOrDefault(note => setup?.Checked.Contains(note) != true), claim.Then[0]) switch
         {
-            _ when claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
+            _ when names.Count > 0 && pending.Wirings.Count > 1 => NotYet(ClaimDiagnostics.NotRunYet, $"the claim names {names[0]}, and {pending.Wirings.Count} classes are [ProofmarkWiring]; keep one"),
+            _ when wired && setup is null => null,
+            _ when !wired && claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
             ({ } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
             (_, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
             (_, ThenThrows throws) => Throws(lowering, claim, throws, printed),
-            (_, var outcome) => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, spot, untyped),
+            (_, var outcome) => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
         };
+        if (code is not null)
+        {
+            code = Wrap(code, setup);
+            if (untyped is not null)
+            {
+                pending.Untyped[spot] = Wrap(untyped, setup);
+            }
+
+            if (setup is not null)
+            {
+                pending.Fakes[spot] = setup.Fakes;
+            }
+        }
+
         if (code is null)
         {
             if (lowering.Failure is { } failure)
@@ -187,22 +216,30 @@ internal static class ClaimBinder
     /// documents. The same check comparing values of any two types (<c>GivesEqual</c>) is kept aside, for when C# can't
     /// give the claim's value the call's type.
     /// </summary>
-    private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed, bool conversion, SourceSpot spot, Dictionary<SourceSpot, string> untyped)
+    private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed, bool conversion, out string? untyped)
     {
+        untyped = null;
         if (lowering.Call(claim.When.Inputs, claim.When.Operation) is not { } call || lowering.Expected(expected) is not { } value)
         {
             return null;
         }
 
-        untyped[spot] = $"checked\n{{\n    await {Check}GivesEqual({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});";
+        untyped = $"await {Check}GivesEqual({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});";
         return conversion && claim.When.Inputs.Count == 0
-            ? $"checked\n{{\n    await {Check}Converts({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
-            : $"checked\n{{\n    await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
+            ? $"await {Check}Converts({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
+            : $"await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
     }
+
+    /// <summary>The check in a checked block, after the composition and before the checks that end the claim.</summary>
+    private static string Wrap(string check, ClaimSetup? setup) =>
+        $"checked\n{{\n{Indent(setup?.Before)}    {check}{(setup is null ? "" : "\n" + Indent(setup.After).TrimEnd('\n'))}";
+
+    private static string Indent(string? lines) =>
+        string.Concat((lines ?? "").Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
         lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
-            ? $"checked\n{{\n    await {Check}Throws({XunitV3Emitter.Literal(printed)}, typeof({throws.Exception.Text}), () => {call});"
+            ? $"await {Check}Throws({XunitV3Emitter.Literal(printed)}, typeof({throws.Exception.Text}), () => {call});"
             : null;
 
     /// <summary>
@@ -215,19 +252,20 @@ internal static class ClaimBinder
         Compilation compilation,
         List<(TestClass Class, DocTarget Target)> bound,
         List<ClaimDiagnostic> diagnostics,
-        Dictionary<SourceSpot, string> untyped,
+        Pending pending,
         CancellationToken cancellationToken)
     {
+        var untyped = pending.Untyped;
         var emitter = new XunitV3Emitter();
         var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
         var classes = bound.Select(b => b.Class).ToList();
-        var (texts, failures) = CompileCheck(compilation, classes, emitter, options, cancellationToken);
+        var (texts, failures) = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
         var retried = Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(c => untyped.ContainsKey(c.Spot))).ToList();
         var again = retried.Select(i => classes[i] with
         {
             Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && untyped.TryGetValue(c.Spot, out var code) ? c with { Body = EquatableArray.From([c.Body[0] with { Code = code }, .. c.Body.Skip(1)]) } : c).ToList()),
         }).ToList();
-        var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, options, cancellationToken);
+        var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
         for (var r = 0; r < retried.Count; r++)
         {
             (classes[retried[r]], texts[retried[r]], failures[retried[r]]) = (again[r], againTexts[r], againFailures[r]);
@@ -249,7 +287,7 @@ internal static class ClaimBinder
             if (kept.Count > 0)
             {
                 var keptClass = testClass with { Cases = EquatableArray.From(kept) };
-                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 ? texts[i] : emitter.Emit(keptClass)));
+                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 ? texts[i] : Text(keptClass, emitter, pending, []).Text));
             }
         }
 
@@ -261,10 +299,12 @@ internal static class ClaimBinder
         Compilation compilation,
         List<TestClass> classes,
         XunitV3Emitter emitter,
+        Pending pending,
         CSharpParseOptions options,
         CancellationToken cancellationToken)
     {
-        var texts = classes.Select(emitter.Emit).ToList();
+        var regions = classes.Select(_ => new List<(int Start, int End, TestCase Case)>()).ToList();
+        var texts = classes.Select((c, i) => Text(c, emitter, pending, regions[i]).Text).ToList();
         var trees = classes.Select((c, i) => CSharpSyntaxTree.ParseText(texts[i], options, path: Hint(c), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
         var checking = compilation.AddSyntaxTrees(trees);
         var failures = new List<Dictionary<TestCase, string>>();
@@ -281,8 +321,11 @@ internal static class ClaimBinder
                 .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
             foreach (var error in errors)
             {
+                // An error in a claim's code maps to its doc line; one in a fake it generated is in that fake's text.
                 var at = error.Location.GetMappedLineSpan();
-                var test = classes[i].Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
+                var start = error.Location.SourceSpan.Start;
+                var test = classes[i].Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1)
+                    ?? regions[i].FirstOrDefault(region => start >= region.Start && start < region.End).Case;
                 if (test is not null && !failed.ContainsKey(test))
                 {
                     failed[test] = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
@@ -293,6 +336,22 @@ internal static class ClaimBinder
         }
 
         return (texts, failures);
+    }
+
+    /// <summary>The class's source, then each of its claims' fakes, whose places in the text are added to <paramref name="regions"/>.</summary>
+    private static (string Text, int Length) Text(TestClass testClass, XunitV3Emitter emitter, Pending pending, List<(int Start, int End, TestCase Case)> regions)
+    {
+        var text = new StringBuilder(emitter.Emit(testClass));
+        foreach (var test in testClass.Cases)
+        {
+            foreach (var fake in pending.Fakes.TryGetValue(test.Spot, out var fakes) ? fakes : [])
+            {
+                regions.Add((text.Length, text.Length + fake.Length, test));
+                _ = text.Append(fake);
+            }
+        }
+
+        return (text.ToString(), text.Length);
     }
 
     private static string Hint(TestClass testClass) => $"{testClass.Namespace}.{testClass.Name}.g.cs";
@@ -355,6 +414,21 @@ internal static class ClaimBinder
 /// <param name="Hint">The hint name, unique in the run.</param>
 /// <param name="Source">The C# source.</param>
 internal sealed record GeneratedTest(string Hint, string Source);
+
+/// <summary>
+/// What binding keeps aside for the compile check: the compilation and its wirings, each claim's check comparing any
+/// two values, and the fakes each claim generated, by the claim's place.
+/// </summary>
+internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel> wirings)
+{
+    public Compilation Compilation { get; } = compilation;
+
+    public IReadOnlyList<WiringModel> Wirings { get; } = wirings;
+
+    public Dictionary<SourceSpot, string> Untyped { get; } = [];
+
+    public Dictionary<SourceSpot, IReadOnlyList<string>> Fakes { get; } = [];
+}
 
 /// <summary>What binding a compilation's claims produced: the test files, and a diagnostic for every claim left out.</summary>
 /// <param name="Tests">The generated test files.</param>
