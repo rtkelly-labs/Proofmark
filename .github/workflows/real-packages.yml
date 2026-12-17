@@ -2,9 +2,11 @@ name: real-packages
 
 # Real packages (realpackages/README.md): real libraries' doc claims run by the packed Proofmark.Testing, as a user
 # runs theirs, each against its pinned scoreboard. It fetches each library at its pinned commit from GitHub, so it is
-# not on every pull request: weekly, on dispatch, and on a pull request labelled `real-packages`. A claim that stops
-# passing, or a rung count that falls, fails the run; an improvement is a warning, re-pinned deliberately with
-# PROOFMARK_UPDATE_PARITY=1. Each scoreboard is uploaded and written to the job summary.
+# not on every pull request: weekly, on dispatch, and on a pull request labelled `real-packages` or changing the suite
+# or the parity .claims files its rewrite reads (the `gate` job, which fetches nothing, decides). A claim that stops
+# passing, or a rung count that falls, fails the run. A scoreboard that moved without regressing fails a pull request,
+# so the change that moved it re-pins in the same pull request (PROOFMARK_UPDATE_PARITY=1); a scheduled or dispatched
+# run only warns. Each scoreboard is uploaded and written to the job summary.
 on:
   pull_request: # on main only, as ci.yml: stacked pull requests run it when they reach main
     branches: [ main ]
@@ -29,9 +31,39 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run on the label, or on a change to the suite or its rewrite input
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'real-packages') }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT}" != "pull_request" ] || [ "${LABELLED}" = "true" ] || ! git cat-file -e "${PR_BASE}^{commit}" 2>/dev/null; then
+            echo "run=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          changed="$(git diff --name-only "${PR_BASE}...HEAD" \
+            | grep -E '^(realpackages/|tests/Proofmark\.Generator\.Tests/Parity/resultful(\.raw)?\.claims$)' || true)"
+          if [ -n "${changed}" ]; then echo "run=true" >> "${GITHUB_OUTPUT}"; else echo "run=false" >> "${GITHUB_OUTPUT}"; fi
+
   real-packages:
     name: real-packages
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'real-packages')
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -62,9 +94,10 @@ jobs:
       - name: Run the real packages against their scoreboards (Cake)
         env:
           MEMBER: ${{ inputs.member || '' }}
+          STRICT_PIN: ${{ github.event_name == 'pull_request' }}
         run: |
           if [ -n "${MEMBER}" ]; then set -- --member="${MEMBER}"; fi
-          dotnet run eng/build.cs -- --target=RealPackages --exclusive --ci=true "$@"
+          dotnet run eng/build.cs -- --target=RealPackages --exclusive --ci=true --strict-pin="${STRICT_PIN}" "$@"
 
       - name: Upload the scoreboards
         if: always()
