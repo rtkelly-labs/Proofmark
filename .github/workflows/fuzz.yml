@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [ expressions, claims, gherkin, sourcemaps ]
+        target: [ expressions, claims, gherkin, sourcemaps, generator ]
     env:
       TARGET: ${{ matrix.target }}
       SECONDS_TO_FUZZ: ${{ inputs.seconds || (github.event_name == 'pull_request' && '60') || '900' }}
@@ -80,7 +80,7 @@ jobs:
           dotnet paket restore
           dotnet publish tests/Proofmark.Fuzz/Proofmark.Fuzz.csproj -c Release -f net11.0 -o "${RUNNER_TEMP}/app"
           dotnet tool install SharpFuzz.CommandLine --version "${SHARPFUZZ_VERSION}" --tool-path "${RUNNER_TEMP}/sharpfuzz"
-          for assembly in Proofmark.Cel.dll Proofmark.Scenarios.dll Proofmark.Hosting.dll; do
+          for assembly in Proofmark.Cel.dll Proofmark.Scenarios.dll Proofmark.Hosting.dll Proofmark.Generator.dll; do
             "${RUNNER_TEMP}/sharpfuzz/sharpfuzz" "${RUNNER_TEMP}/app/${assembly}"
           done
           dotnet "${RUNNER_TEMP}/app/Proofmark.Fuzz.dll" seed . "${RUNNER_TEMP}/seeds"
