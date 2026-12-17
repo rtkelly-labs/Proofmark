@@ -2,144 +2,96 @@ using System.Collections.Immutable;
 using BenchmarkDotNet.Attributes;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Text;
-using Proofmark.Generator;
+using Proofmark.Generator.Tests.Parity;
 
 namespace Proofmark.Benchmarks;
 
 /// <summary>
 /// A test project over Resultful, as a user sets one up: Resultful's source at the parity commit, forwarded by
-/// <c>&lt;ProofmarkDocProject&gt;</c>, with its tags registered. The build is measured with the generator off and on, in
-/// the same job, so the two compare; a keystroke in the test project is measured with binding on, as the compiler
-/// server and the IDE both run it today.
+/// <c>&lt;ProofmarkDocProject&gt;</c>, with its tags registered. The build is measured with the generator off, the
+/// generator alone, and the generator then the emit, in the same job, so they compare; then each kind of edit from a
+/// driver that has seen the project: a fresh compiler edit (a new compilation, binding on), the same edited compilation
+/// again (a best-case control: its semantic caches are warm), a claim changed in a forwarded file, a registration
+/// changed, and the editor's edit (implementation output off). Setup checks every operation once against the pin.
 /// </summary>
 public class CorpusBuildBenchmarks
 {
-    private const string Registration = """
-        [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Resultful.Option), typeof(Resultful.Result), typeof(Corpus.ResultfulTags))]
-
-        namespace Corpus
-        {
-            public static class ResultfulTags
-            {
-                public static OneOf.Types.None None => default;
-
-                public static Resultful.Unit Unit => Resultful.Unit.Value;
-
-                [Proofmark.Testing.ProofmarkProjection]
-                public static object CompareAs(Resultful.VoidResult result) => result.Match<object>(unit => unit, errors => System.Linq.Enumerable.ToList(errors));
-            }
-        }
-        """;
-
-    private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+    private const string Forwarded = "forwarded";
 
     private ImmutableArray<AdditionalText> _sources;
-    private ImmutableArray<MetadataReference> _references;
-    private GeneratorDriver _warm = null!;
+    private MetadataReference _resultful = null!;
+    private GeneratorDriver _compiler = null!;
+    private GeneratorDriver _editor = null!;
     private CSharpCompilation _project = null!;
     private CSharpCompilation _edited = null!;
+    private SyntaxTree _registration = null!;
+    private SyntaxTree _bodyEdit = null!;
+    private SyntaxTree _registrationEdit = null!;
+    private AdditionalText _option = null!;
+    private AdditionalText _optionEdit = null!;
 
-    /// <summary>Compiles Resultful, and runs the generator once over the unedited test project.</summary>
+    /// <summary>Compiles Resultful, runs each driver once over the unedited test project, and checks every operation's work.</summary>
     [GlobalSetup]
     public void Setup()
     {
-        var folder = Path.Combine(AppContext.BaseDirectory, "Corpus", "resultful");
-        var files = Directory.GetFiles(folder, "*.cs.txt").Order(StringComparer.Ordinal).ToList();
-        var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
-            .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
-            .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
-            .Append(MetadataReference.CreateFromFile(typeof(OneOf.OneOf<,>).Assembly.Location))
-            .ToList();
-        var usings = CSharpSyntaxTree.ParseText("global using System; global using System.Collections.Generic; global using System.Linq; global using System.Threading.Tasks;", Parse);
-        var resultful = CSharpCompilation.Create(
-            "Resultful",
-            files.Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), Parse, path)).Append(usings),
-            platform,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
-        using var image = new MemoryStream();
-        if (!resultful.Emit(image).Success)
-        {
-            throw new InvalidOperationException("Resultful's vendored source does not compile");
-        }
+        _resultful = ResultfulWorkload.Library(Pinned.Sources, Pinned.Platform, CancellationToken.None);
+        _sources = ResultfulWorkload.Forwarded(Pinned.Sources);
+        _registration = ResultfulWorkload.RegistrationTree();
+        _project = Project(_registration);
+        _bodyEdit = Pinned.Edit(_registration, "=> default;", "=> default ;");
+        _edited = _project.ReplaceSyntaxTree(_registration, _bodyEdit);
+        _registrationEdit = Pinned.Edit(_registration, "public static Resultful.Unit Unit", "public static int Seven => 7;\n\n        public static Resultful.Unit Unit");
+        _option = _sources.Single(text => text.Path == "/Resultful/Option.cs");
+        _optionEdit = new ResultfulWorkload.Text(_option.Path, _option.GetText()!.ToString().Replace("──▶ Some \"SAVE10\"", "──▶  Some \"SAVE10\"", StringComparison.Ordinal));
+        _compiler = Pinned.Work(Forwarded, ResultfulWorkload.Driver(_sources).RunGenerators(_project), "the first run");
+        _editor = Pinned.Nothing(ResultfulWorkload.Driver(_sources, new GeneratorDriverOptions(IncrementalGeneratorOutputKind.Implementation)).RunGenerators(_project), "the first run");
 
-        _references =
-        [
-            .. platform,
-            MetadataReference.CreateFromImage(image.ToArray()),
-            MetadataReference.CreateFromFile(typeof(Xunit.FactAttribute).Assembly.Location),
-            MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
-        ];
-        _sources = [.. files.Select(path => (AdditionalText)new Forwarded("/Resultful/" + Path.GetFileName(path)[..^4], File.ReadAllText(path)))];
-        _project = Project();
-        var tree = _project.SyntaxTrees.Single();
-        var text = tree.GetText();
-        var at = text.ToString().IndexOf("=> default;", StringComparison.Ordinal);
-        _edited = _project.ReplaceSyntaxTree(tree, tree.WithChangedText(text.WithChanges(new TextChange(new TextSpan(at, 11), "=> default ;"))));
-        _warm = Driver().RunGenerators(_project);
+        _ = Pinned.Emits(Project(_registration), nameof(BuildOff));
+        _ = Pinned.Work(Forwarded, GenerateOn(), nameof(GenerateOn));
+        _ = Pinned.Work(Forwarded, ResultfulWorkload.Driver(_sources).RunGeneratorsAndUpdateCompilation(Project(_registration), out var output, out _), nameof(BuildOn));
+        _ = Pinned.Emits(output, nameof(BuildOn));
+        _ = Pinned.Work(Forwarded, FreshCompilerEdit(), nameof(FreshCompilerEdit));
+        _ = Pinned.Work(Forwarded, WarmCompilerEdit(), nameof(WarmCompilerEdit));
+        _ = Pinned.Work(Forwarded, ForwardedClaimEdit(), nameof(ForwardedClaimEdit));
+        _ = Pinned.Work(Forwarded, RegistrationEdit(), nameof(RegistrationEdit));
+        _ = Pinned.Nothing(EditorEdit(), nameof(EditorEdit));
     }
 
     /// <summary>The test project built without the generator.</summary>
     [Benchmark(Baseline = true)]
-    public bool BuildOff() => Emit(Project());
+    public bool BuildOff() => Pinned.Emits(Project(_registration), nameof(BuildOff));
 
-    /// <summary>The test project built with the generator: Resultful's doc claims bound, compiled and emitted as tests.</summary>
+    /// <summary>The generator alone over a new test project: Resultful's doc claims read, bound and compile-checked.</summary>
+    [Benchmark]
+    public GeneratorDriver GenerateOn() => ResultfulWorkload.Driver(_sources).RunGenerators(Project(_registration));
+
+    /// <summary>The test project built with the generator: the generator, then the emit with the tests in it.</summary>
     [Benchmark]
     public bool BuildOn()
     {
-        _ = Driver().RunGeneratorsAndUpdateCompilation(Project(), out var output, out _);
-        return Emit(output);
+        _ = ResultfulWorkload.Driver(_sources).RunGeneratorsAndUpdateCompilation(Project(_registration), out var output, out _);
+        return Pinned.Emits(output, nameof(BuildOn));
     }
 
-    /// <summary>A keystroke in the test project, from a driver that has seen it: binding reruns.</summary>
+    /// <summary>The compiler after an edit in the test project: a new compilation each time, so binding starts cold.</summary>
     [Benchmark]
-    public GeneratorDriver Keystroke() => _warm.RunGenerators(_edited);
+    public GeneratorDriver FreshCompilerEdit() => _compiler.RunGenerators(_project.ReplaceSyntaxTree(_registration, _bodyEdit));
 
-    private CSharpCompilation Project() => CSharpCompilation.Create(
-        "Resultful.Tests",
-        [CSharpSyntaxTree.ParseText(Registration, Parse, "/tests/Registration.cs")],
-        _references,
-        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    /// <summary>The same edited compilation every time: binding reruns on warm semantic caches. A best-case control.</summary>
+    [Benchmark]
+    public GeneratorDriver WarmCompilerEdit() => _compiler.RunGenerators(_edited);
 
-    private CSharpGeneratorDriver Driver() =>
-        CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], _sources, Parse, new ForwardedOptions(_sources));
+    /// <summary>The compiler after a claim's spacing changes in one forwarded file: that file is read again, and binding reruns.</summary>
+    [Benchmark]
+    public GeneratorDriver ForwardedClaimEdit() => _compiler.ReplaceAdditionalText(_option, _optionEdit).RunGenerators(_project);
 
-    private static bool Emit(Compilation compilation)
-    {
-        using var image = new MemoryStream();
-        return compilation.Emit(image).Success;
-    }
+    /// <summary>The compiler after a registered class gains a member: what claims can name changes, so binding reruns.</summary>
+    [Benchmark]
+    public GeneratorDriver RegistrationEdit() => _compiler.RunGenerators(_project.ReplaceSyntaxTree(_registration, _registrationEdit));
 
-    /// <summary>A library file, as <c>&lt;ProofmarkDocProject&gt;</c> forwards it.</summary>
-    private sealed class Forwarded(string path, string text) : AdditionalText
-    {
-        private readonly SourceText _text = SourceText.From(text);
+    /// <summary>The editor after an edit in the test project: implementation output off, so nothing binds.</summary>
+    [Benchmark]
+    public GeneratorDriver EditorEdit() => _editor.RunGenerators(_project.ReplaceSyntaxTree(_registration, _bodyEdit));
 
-        public override string Path { get; } = path;
-
-        public override SourceText GetText(CancellationToken cancellationToken = default) => _text;
-    }
-
-    /// <summary>The options the package's <c>.targets</c> write: forwarded files carry <c>ProofmarkDocSource=true</c>.</summary>
-    private sealed class ForwardedOptions(ImmutableArray<AdditionalText> forwarded) : AnalyzerConfigOptionsProvider
-    {
-        private static readonly Options None = new(false);
-        private static readonly Options Marked = new(true);
-
-        public override AnalyzerConfigOptions GlobalOptions => None;
-
-        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => None;
-
-        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => forwarded.Contains(textFile) ? Marked : None;
-
-        private sealed class Options(bool marked) : AnalyzerConfigOptions
-        {
-            public override bool TryGetValue(string key, out string value)
-            {
-                value = "true";
-                return marked && key == "build_metadata.AdditionalFiles.ProofmarkDocSource";
-            }
-        }
-    }
+    private CSharpCompilation Project(SyntaxTree registration) => ResultfulWorkload.TestProject(Pinned.Platform, _resultful, registration);
 }

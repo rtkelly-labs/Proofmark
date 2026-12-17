@@ -16,6 +16,10 @@
     <None Include="../../tests/Proofmark.Scenarios.Tests/Gherkin/testdata/good/*.feature" Link="Corpus/gherkin/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The conformance suite's schema-less text-format reader, to pull the expressions out of its test files. -->
     <Compile Include="../../tests/Proofmark.Cel.Tests/Conformance/TextProto.cs" Link="Corpus/TextProto.cs" />
+    <!-- The generator suites' Resultful workload and the counts they pin for it: every generator benchmark checks its
+         work against them in setup. -->
+    <Compile Include="../../tests/Proofmark.Generator.Tests/Parity/ResultfulWorkload.cs" Link="Corpus/ResultfulWorkload.cs" />
+    <None Include="../../tests/Proofmark.Generator.Tests/Parity/resultful.workload.txt" Link="Corpus/resultful.workload.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

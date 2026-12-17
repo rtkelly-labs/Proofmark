@@ -23,24 +23,7 @@ public sealed class ParityCorpus
 {
     private const string Arrow = " --> ";
 
-    internal const string Registration = """
-        [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Resultful.Option), typeof(Resultful.Result), typeof(Corpus.ResultfulTags))]
-
-        namespace Corpus
-        {
-            /// <summary>The tags Resultful's claims use that Resultful has no static member for.</summary>
-            public static class ResultfulTags
-            {
-                public static OneOf.Types.None None => default;
-
-                public static Resultful.Unit Unit => Resultful.Unit.Value;
-
-                /// <summary>A VoidResult compares as Unit or its errors: its own Equals compares the errors by reference.</summary>
-                [Proofmark.Testing.ProofmarkProjection]
-                public static object CompareAs(Resultful.VoidResult result) => result.Match<object>(unit => unit, errors => System.Linq.Enumerable.ToList(errors));
-            }
-        }
-        """;
+    internal const string Registration = ResultfulWorkload.Registration;
 
     internal static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Parity");
 
