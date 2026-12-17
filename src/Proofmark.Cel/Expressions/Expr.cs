@@ -239,31 +239,50 @@ public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default, 
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.List;
 
+    // Which elements are optional, by position; none for the usual list, which has no optional element.
+    private readonly bool[]? _optional = Marks(optionalIndices, elements?.Count ?? 0);
+
     /// <summary>The elements, in order.</summary>
     public IReadOnlyList<Expr> Elements { get; } = Frozen(elements);
 
     /// <summary>
     /// The positions of the optional elements, <c>[?x]</c>, in order and each once: each must be an optional, and is left
-    /// out when it has no value. Positions past the last element, given in code, are dropped.
+    /// out when it has no value. Positions outside the list, given in code, are dropped.
     /// </summary>
     public IReadOnlyList<int> OptionalIndices { get; } = Positions(optionalIndices, elements?.Count ?? 0);
 
-    /// <summary>Whether the element at a position is optional: <c>[?x]</c>.</summary>
+    /// <summary>Whether the element at a position is optional: <c>[?x]</c>. Constant time, so a walk over a list stays linear.</summary>
     /// <param name="index">The element's position.</param>
     /// <returns><c>true</c> when it was written with <c>?</c>.</returns>
-    public bool IsOptional(int index) => OptionalIndices.Contains(index);
+    public bool IsOptional(int index) => _optional is { } marks && index >= 0 && index < marks.Length && marks[index];
 
     private protected override bool Same(Expr other)
-        => SameAll(((ListExpr)other).Elements, Elements) && ((ListExpr)other).OptionalIndices.SequenceEqual(OptionalIndices);
+        => SameAll(((ListExpr)other).Elements, Elements) && Marked(((ListExpr)other)._optional, _optional);
 
     private static readonly IReadOnlyList<int> NoPositions = Frozen<int>([]);
 
     // Most lists have no optional element, so they share one empty list rather than each building their own.
     private static IReadOnlyList<int> Positions(IReadOnlyList<int>? given, int count)
-        => given is null || given.Count == 0 ? NoPositions : Frozen(given.Where(i => i >= 0 && i < count).Distinct().OrderBy(static i => i));
+        => Marks(given, count) is { } marks ? Frozen(Enumerable.Range(0, count).Where(i => marks[i])) : NoPositions;
+
+    private static bool[]? Marks(IReadOnlyList<int>? given, int count)
+    {
+        bool[]? marks = null;
+        foreach (var index in given ?? [])
+        {
+            if (index >= 0 && index < count)
+            {
+                (marks ??= new bool[count])[index] = true;
+            }
+        }
+
+        return marks;
+    }
+
+    private static bool Marked(bool[]? left, bool[]? right) => left is null ? right is null : right is not null && left.SequenceEqual(right);
 
     // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
-    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode()) ^ (HashAll(OptionalIndices, static i => i) * 7);
+    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode()) ^ (_optional is null ? 0 : HashAll(_optional, static m => m ? 1 : 0) * 7);
 }
 
 /// <summary>A map, <c>{"a": 1}</c>.</summary>
