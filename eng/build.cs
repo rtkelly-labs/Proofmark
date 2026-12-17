@@ -25,11 +25,7 @@ var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 const string Solution = "Proofmark.slnx";
 // The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
 // for its package.
-var packedSuites = new[]
-{
-    "tests/Proofmark.Tests/Proofmark.Tests.csproj",
-    "tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj",
-};
+var packedSuites = new[] { "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
 var targetFrameworks = new[] { "net10.0", "net11.0" };
 
@@ -184,7 +180,7 @@ Task("Default")
     .IsDependentOn("TestPacked");
 
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
-//   ReleasePlan            validate PACKAGES (e.g. "Proofmark=0.1.0", or JSON {"Proofmark":"0.1.0"}) against
+//   ReleasePlan            validate PACKAGES (e.g. "Proofmark=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT
 //   ReleaseProps           write the gitignored release-versions.props from $PLAN_JSON
 //   ReleaseCheckArtifacts  require artifacts/<key>/ to hold exactly the planned packages
