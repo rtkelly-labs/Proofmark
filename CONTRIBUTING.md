@@ -56,9 +56,12 @@ We follow a strict, modern GitHub workflow across our repositories:
    - `tests/Proofmark.Architecture.Tests` holds the layering, InternalsVisibleTo, sealed-class, static-state and
      cached-model rules. A new grant, layer edge or changing static field is a decision: add it to the rule's list
      with its reason in the same commit.
-   - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
-     suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
-     `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.
+   - Allocation budgets (`AllocationBudgets.cs` in each suite, `LinearMacros`), the generator's caching tests (with
+     binding on: `BoundCaching`) and retention gates are part of the suites. A change meant to cost more raises its
+     budget in the same commit and says why. Timings come from `benchmarks.yml` (label a pull request `benchmarks` for
+     a full run, which also times base against head in paired runs and flags a slowdown); don't gate on time. Each
+     generator benchmark checks its work against `resultful.workload.txt` in setup; a generator change that moves
+     those counts re-pins them with `PROOFMARK_UPDATE_PARITY=1`.
    - The parsers are fuzzed nightly with SharpFuzz and libFuzzer (`.github/workflows/fuzz.yml`; run it on a branch with
      `gh workflow run fuzz.yml --ref <branch> -f seconds=600 -f forks=2`). A crash's input is uploaded with the run;
      replay it on any machine, then add it as a regression case to the owning suite:
