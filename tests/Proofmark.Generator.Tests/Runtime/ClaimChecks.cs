@@ -19,7 +19,9 @@ public sealed class ClaimChecks
     public async Task A_value_a_task_and_a_value_task_that_hold_pass()
     {
         await ClaimCheck.Gives(Claim, () => 5, () => 5L);
+        await ClaimCheck.GivesEqual(Claim, () => 5, () => new List<long> { 5 }.Single());
         await ClaimCheck.GivesEqual(Claim, () => Task.FromResult(5), () => 5.0);
+        await ClaimCheck.GivesEqual(Claim, () => new ValueTask<int>(5), () => 5.0);
         await ClaimCheck.Gives(Claim, () => Task.FromResult(5L), () => 5);
         await ClaimCheck.Gives(Claim, () => new ValueTask<int>(5), () => 5);
     }
