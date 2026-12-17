@@ -189,7 +189,9 @@ public sealed partial class SampleLadder
 /// Alters a sample claim's outcome so it no longer holds: a literal as <see cref="ClaimMutation"/> alters it (in a value
 /// or in a <c>f(..) runs</c> call); a bare name, such as <c>Paid</c>, as an outcome or a <c>runs</c> call's first
 /// argument, becomes the first other bare name the file's claims give as an outcome; a <c>throws</c> names another
-/// exception.
+/// exception; <c>size(..)</c>, whose value an altered item would not change, becomes <c>size(..) + 1</c>; and a map has
+/// its first value altered, never its key; <c>[]</c> becomes <c>[0]</c>; a CEL macro over a list is altered by
+/// <see cref="Macro"/>.
 /// <code>
 /// "Pending -- Apply(Pay) --> Paid", [.. "--> Shipped"] --> "Pending -- Apply(Pay) --> Shipped"
 /// "3 -- Run(n => false, wait) --> wait(200) runs" --> "3 -- Run(n => false, wait) --> wait(201) runs"
@@ -211,12 +213,35 @@ internal static class SampleMutation
         var (text, altered) = then switch
         {
             ThenValue { Text.Expression: IdentifierExpr name } value => (value.Text, Names(file).FirstOrDefault(n => n != name.Name)),
+            ThenValue { Text.Expression: CallExpr { Function: "size" } } value => (value.Text, value.Text.Text + " + 1"),
+            ThenValue { Text.Expression: ListExpr { Elements: [] } } value => (value.Text, "[0]"),
+            ThenValue { Text.Expression: ComprehensionExpr } value => (value.Text, Macro(value.Text.Text)),
+            ThenValue { Text.Expression: MapExpr { Entries: [var entry, ..] } } value => (value.Text, Entry(value.Text, entry.Value)),
             ThenValue value => (value.Text, ClaimMutation.Mutate(value.Text.Text)),
             ThenRuns runs => (runs.Call, ClaimMutation.Mutate(runs.Call.Text) ?? Renamed(runs.Call, file)),
             ThenThrows throws => (throws.Exception, throws.Exception.Text == "FormatException" ? "ArgumentException" : "FormatException"),
             _ => (null!, null),
         };
         return altered is null ? null : claim[..text.Span.Start] + altered + claim[text.Span.End..];
+    }
+
+    /// <summary>
+    /// A CEL macro over a list altered: <c>exists</c> and <c>all</c> negated, <c>map</c> and <c>filter</c> with their
+    /// list's first literal altered: <c>[1, 2].map(x, x * 2)</c> becomes <c>[2, 2].map(x, x * 2)</c>.
+    /// </summary>
+    private static string? Macro(string text)
+    {
+        var dot = text.IndexOf("].", StringComparison.Ordinal) + 1;
+        return text[(dot + 1)..].StartsWith("exists(", StringComparison.Ordinal) || text[(dot + 1)..].StartsWith("all(", StringComparison.Ordinal)
+            ? $"!{text}"
+            : ClaimMutation.Mutate(text[..dot]) is { } list ? list + text[dot..] : null;
+    }
+
+    /// <summary>A map with its first value altered, not its key, which could then repeat another: <c>{3: 1}</c> becomes <c>{3: 2}</c>.</summary>
+    private static string? Entry(ClaimText map, Expr value)
+    {
+        var at = Parser.Parse(map.Text).Expression is MapExpr { Entries: [var first, ..] } ? first.Value.Span : value.Span;
+        return ClaimMutation.Mutate(map.Text[at.Start..at.End]) is { } altered ? map.Text[..at.Start] + altered + map.Text[at.End..] : null;
     }
 
     /// <summary>A <c>runs</c> call with its first bare-name argument renamed: <c>tell(Paid)</c> becomes <c>tell(Shipped)</c>.</summary>
