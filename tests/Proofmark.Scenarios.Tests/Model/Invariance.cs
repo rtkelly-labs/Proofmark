@@ -80,7 +80,7 @@ public sealed class Invariance
     }
 
     private static string Printed(string text) =>
-        Parser.Parse(text) is { Expression: { } tree, Diagnostics.Count: 0 } ? Printer.Print(tree) : "(does not parse)";
+        SpecParser.Parse(text) is { Expression: { } tree, Diagnostics.Count: 0 } ? Printer.Print(tree) : "(does not parse)";
 
     private static string MeaningOfLine(string line) =>
         ClaimParser.ParseLine(line, new Position(1, 1)) is { Line: Claim claim, Diagnostics.Count: 0 } ? Meaning.Of(claim) : "(does not read)";
