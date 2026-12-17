@@ -291,6 +291,93 @@ Task("Benchmarks")
             + $"--filter \"{Argument("filter", "*")}\" --artifacts \"{output}\"{smoke}");
     });
 
+// BenchmarksCompare (benchmarks.yml, labelled pull requests): times the same benchmarks built from the base checkout
+// and from this one, in one job, in --pairs pairs whose order alternates, and writes each benchmark's median head/base
+// ratio to compare.md. A benchmark slower by more than --threshold in at least all but one pair is flagged with a
+// warning, never a failure: timings on shared runners are advisory. Allocations and cache steps are the gates (the
+// test suites), and every generator benchmark checks its own work in setup.
+//   dotnet run eng/build.cs -- --target=BenchmarksCompare --base-dir=../base --compare-filter="*Macro* *CorpusBuild*"
+Task("BenchmarksCompare")
+    .Does(() =>
+    {
+        const string Project = "benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj";
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "benchmarks", "compare"));
+        var report = System.IO.Path.Combine(output, "compare.md");
+        System.IO.Directory.CreateDirectory(output);
+        var baseDir = System.IO.Path.GetFullPath(Argument<string>("base-dir"));
+        if (!System.IO.File.Exists(System.IO.Path.Combine(baseDir, Project)))
+        {
+            System.IO.File.WriteAllText(report, "Base/head timing: the base has no benchmarks, so there is nothing to compare.\n");
+            Information("::notice::the base has no benchmarks; nothing to compare");
+            return;
+        }
+
+        var pairs = Argument("pairs", 5);
+        var threshold = Argument("threshold", 0.15);
+        var filter = string.Join(" ", Argument("compare-filter", "*").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(glob => $"\"{glob}\""));
+        var sides = new[] { ("base", baseDir), ("head", System.IO.Path.GetFullPath(".")) };
+        foreach (var (_, dir) in sides)
+        {
+            foreach (var step in new[] { "tool restore", "paket restore", $"build {Project} --configuration {configuration}" })
+            {
+                if (StartProcess("dotnet", new ProcessSettings { Arguments = step, WorkingDirectory = dir }) != 0)
+                {
+                    throw new InvalidOperationException($"dotnet {step} failed in {dir}");
+                }
+            }
+        }
+
+        // FullName -> side -> each pair's median, in nanoseconds.
+        var medians = new Dictionary<string, Dictionary<string, List<double>>>(StringComparer.Ordinal);
+        for (var pair = 0; pair < pairs; pair++)
+        {
+            foreach (var (side, dir) in pair % 2 == 0 ? sides : [sides[1], sides[0]])
+            {
+                var results = System.IO.Path.Combine(output, $"{side}-{pair}");
+                RunDotNet($"run --project \"{dir}/{Project}\" --configuration {configuration} --no-build -- --filter {filter} --artifacts \"{results}\"");
+                foreach (var file in System.IO.Directory.GetFiles(System.IO.Path.Combine(results, "results"), "*-report-full.json"))
+                {
+                    foreach (var benchmark in JsonNode.Parse(System.IO.File.ReadAllText(file))!["Benchmarks"]!.AsArray())
+                    {
+                        if (benchmark?["Statistics"]?["Median"]?.GetValue<double>() is { } median)
+                        {
+                            var name = benchmark["FullName"]!.GetValue<string>();
+                            var bySide = medians.TryGetValue(name, out var found) ? found : medians[name] = new(StringComparer.Ordinal);
+                            (bySide.TryGetValue(side, out var list) ? list : bySide[side] = []).Add(median);
+                        }
+                    }
+                }
+            }
+        }
+
+        var text = new StringBuilder()
+            .Append($"### Base/head timing ({pairs} pairs, order alternating; advisory)\n\n")
+            .Append($"A ratio over 1 is slower on head; flagged when more than {threshold:P0} slower in at least {pairs - 1} of {pairs} pairs.\n\n")
+            .Append("| Benchmark | Median ratio | Slower pairs | |\n|---|---:|---:|---|\n");
+        var flagged = 0;
+        foreach (var (name, bySide) in medians.OrderBy(m => m.Key, StringComparer.Ordinal))
+        {
+            if (!bySide.TryGetValue("base", out var before) || !bySide.TryGetValue("head", out var after) || before.Count != after.Count)
+            {
+                continue;
+            }
+
+            var ratios = before.Zip(after, (b, h) => h / b).Order().ToList();
+            var median = ratios[ratios.Count / 2];
+            var slower = ratios.Count(r => r > 1 + threshold);
+            var flag = slower >= Math.Max(1, ratios.Count - 1);
+            flagged += flag ? 1 : 0;
+            text.Append(CultureInfo.InvariantCulture, $"| {name} | {median:F2} | {slower} of {ratios.Count} | {(flag ? "flagged" : "")} |\n");
+            if (flag)
+            {
+                Information($"::warning::{name} is {median:F2}x the base's time, slower by more than {threshold:P0} in {slower} of {ratios.Count} pairs");
+            }
+        }
+
+        System.IO.File.WriteAllText(report, text.Append($"\n{flagged} flagged.\n").ToString());
+        Information(text.ToString());
+    });
+
 // Parity: rewrites the raw Resultful snapshot from a local Resultful clone (read with git show, never changed). Then
 // run the generator suites with PROOFMARK_UPDATE_PARITY=1 to re-pin the rewritten lines.
 //   dotnet run eng/build.cs -- --target=ParitySnapshot --resultful=<path to the Resultful repo>
