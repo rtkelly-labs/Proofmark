@@ -213,6 +213,7 @@ internal static class Proto
             ("null_value", _) => Values.Value.Null,
             ("list_value", TextMessage l) => List(l),
             ("map_value", TextMessage m) => Map(m),
+            ("type_value", byte[] t) => Values.Value.Type(Encoding.UTF8.GetString(t)),
             _ => null,
         };
     }
@@ -234,6 +235,7 @@ internal static class Proto
             ("map_type", TextMessage m) => Type(m.One<TextMessage>("key_type")!) is { } k && Type(m.One<TextMessage>("value_type")!) is { } v
                 ? Expressions.ExprType.MapOf(k, v)
                 : null,
+            ("type", TextMessage t) => Type(t) is { } d ? Expressions.ExprType.TypeOf(d) : null,
             _ => null,
         };
     }
