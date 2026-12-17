@@ -16,7 +16,7 @@ namespace Proofmark.Benchmarks;
 /// </summary>
 public class CorpusBuildBenchmarks
 {
-    private const string Forwarded = "forwarded";
+    private const string Forwarded = "rewritten, forwarded";
 
     private ImmutableArray<AdditionalText> _sources;
     private MetadataReference _resultful = null!;
@@ -42,7 +42,7 @@ public class CorpusBuildBenchmarks
         _edited = _project.ReplaceSyntaxTree(_registration, _bodyEdit);
         _registrationEdit = Pinned.Edit(_registration, "public static Resultful.Unit Unit", "public static int Seven => 7;\n\n        public static Resultful.Unit Unit");
         _option = _sources.Single(text => text.Path == "/Resultful/Option.cs");
-        _optionEdit = new ResultfulWorkload.Text(_option.Path, _option.GetText()!.ToString().Replace("──▶ Some \"SAVE10\"", "──▶  Some \"SAVE10\"", StringComparison.Ordinal));
+        _optionEdit = new ResultfulWorkload.Text(_option.Path, Pinned.Edit(CSharpSyntaxTree.ParseText(_option.GetText()!), "-- Tee(log) --&gt;", "--  Tee(log) --&gt;").ToString());
         _compiler = Pinned.Work(Forwarded, ResultfulWorkload.Driver(_sources).RunGenerators(_project), "the first run");
         _editor = Pinned.Nothing(ResultfulWorkload.Driver(_sources, new GeneratorDriverOptions(IncrementalGeneratorOutputKind.Implementation)).RunGenerators(_project), "the first run");
 

@@ -77,7 +77,7 @@ internal static class MemoryReport
         held.Driver = CSharpGeneratorDriver.Create([held.Generator()], parseOptions: ResultfulWorkload.Parse).RunGenerators(held.Compilation!);
         if (claims)
         {
-            _ = Pinned.Work("own", held.Driver, "the memory report's first run");
+            _ = Pinned.Work("rewritten, own", held.Driver, "the memory report's first run");
         }
     }
 
@@ -96,7 +96,7 @@ internal static class MemoryReport
             held.Driver = held.Driver!.RunGenerators(edited);
             if (claims)
             {
-                _ = Pinned.Work("own", held.Driver, $"edit {edit + 1}");
+                _ = Pinned.Work("rewritten, own", held.Driver, $"edit {edit + 1}");
             }
 
             replaced.Add(new WeakReference(held.Compilation));

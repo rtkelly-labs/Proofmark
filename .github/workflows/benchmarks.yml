@@ -14,6 +14,7 @@ on:
     paths:
       - 'src/**'
       - 'benchmarks/**'
+      - 'tests/Proofmark.Generator.Tests/Parity/**' # the benchmarks' workload and its pin
       - 'paket.lock'
       - 'eng/build.cs'
       - '.github/workflows/benchmarks.yml'
