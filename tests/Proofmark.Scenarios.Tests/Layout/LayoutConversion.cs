@@ -162,6 +162,54 @@ public sealed class LayoutConversion
     }
 
     [Fact]
+    public void A_given_resolved_from_a_definition_prints_with_its_name_and_reads_back()
+    {
+        var block = ClaimParser.ParseBlock("(big = Limit() == 100)\n2 ── Map(x => x + 1) ──▶ 3    given big", new Position(1, 1), TestContext.Current.CancellationToken);
+        var claim = Assert.Single(block.Claims);
+
+        Assert.True(ClaimPrinter.TryPrintLine(claim, out var line));
+        Assert.True(ClaimPrinter.TryPrintScenario(claim, out var scenario));
+
+        Assert.Equal("2 ── Map(x => x + 1) ──▶ 3    given (big = Limit() == 100)", line);
+        Assert.Equal("  Scenario: Map(x => x + 1)\n    Given (big = Limit() == 100)\n    When 2 ── Map(x => x + 1)\n    Then 3\n", scenario);
+        Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.IsType<Claim>(Parsed(line))));
+        Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.Single(ScenarioParser.Parse("Feature: f\n" + scenario, TestContext.Current.CancellationToken).Claims)));
+    }
+
+    [Fact]
+    public void A_feature_prints_shared_definitions_as_a_Background()
+    {
+        const string Block = "(big = Limit() == 100)\n(small = Limit() < 10)\n" +
+            "2 ── Map(f) ──▶ 3    given big\n4 ── Map(f) ──▶ 5    given small    given big\n6 ── Map(f) ──▶ 7";
+        var claims = ClaimParser.ParseBlock(Block, new Position(1, 1), TestContext.Current.CancellationToken).Claims;
+
+        Assert.True(ClaimPrinter.TryPrintFeature("Limits", claims, out var feature));
+
+        Assert.Equal(
+            "Feature: Limits\n\n  Background:\n    Given (big = Limit() == 100)\n    And (small = Limit() < 10)\n" +
+            "\n  Scenario: Map(f)\n    Given big\n    When 2 ── Map(f)\n    Then 3\n" +
+            "\n  Scenario: Map(f)\n    Given small\n    And big\n    When 4 ── Map(f)\n    Then 5\n" +
+            "\n  Scenario: Map(f)\n    When 6 ── Map(f)\n    Then 7\n",
+            feature);
+        Assert.Equal(claims.Select(Meaning.Of), ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims.Select(Meaning.Of));
+    }
+
+    [Fact]
+    public void A_name_given_two_values_in_one_feature_stays_inline()
+    {
+        Claim[] claims =
+        [
+            Assert.IsType<Claim>(Parsed("f() ──▶ 1    given (big = a() == 1)")),
+            Assert.IsType<Claim>(Parsed("g() ──▶ 2    given (big = b() == 2)")),
+        ];
+
+        Assert.True(ClaimPrinter.TryPrintFeature("Clash", claims, out var feature));
+
+        Assert.DoesNotContain("Background", feature, StringComparison.Ordinal);
+        Assert.Equal(claims.Select(Meaning.Of), ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims.Select(Meaning.Of));
+    }
+
+    [Fact]
     public void Printing_needs_its_arguments()
     {
         Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintLine(null!, out _));
