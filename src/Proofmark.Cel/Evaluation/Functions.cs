@@ -3,7 +3,10 @@ using Proofmark.Values;
 
 namespace Proofmark.Evaluation;
 
-/// <summary>The built-in functions and operators by name, over evaluated values.</summary>
+/// <summary>
+/// The built-in functions and operators by name, over evaluated values. <c>matches</c> is the evaluator's own, which
+/// holds a run's patterns to one time limit.
+/// </summary>
 internal static class Functions
 {
     public static Value Apply(string function, Value? target, IReadOnlyList<Value> args) => (function, target, args.Count) switch
@@ -29,8 +32,6 @@ internal static class Functions
         ("contains", { } t, 1) => ValueOperations.Contains(t, args[0]),
         ("startsWith", { } t, 1) => ValueOperations.StartsWith(t, args[0]),
         ("endsWith", { } t, 1) => ValueOperations.EndsWith(t, args[0]),
-        ("matches", { } t, 1) => ValueOperations.Matches(t, args[0]),
-        ("matches", null, 2) => ValueOperations.Matches(args[0], args[1]),
         ("int", null, 1) => ValueOperations.ToInt(args[0]),
         ("uint", null, 1) => ValueOperations.ToUint(args[0]),
         ("double", null, 1) => ValueOperations.ToDouble(args[0]),
