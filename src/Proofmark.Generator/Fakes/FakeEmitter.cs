@@ -158,7 +158,12 @@ internal static class FakeEmitter
             call += "_";
         }
 
-        var record = $"this.Calls.Record({Literal(member.Name)}, new object?[] {{ {string.Join(", ", member.Parameters.Select(parameter => parameter.Name))} }})";
+        var record = member.Accessor switch
+        {
+            FakeAccessor.Method => $"this.Calls.Record({Literal(member.Name)}, new object?[] {{ {string.Join(", ", member.Parameters.Select(parameter => parameter.Name))} }})",
+            FakeAccessor.Get => $"this.Calls.RecordGet({Literal(member.Property!)})",
+            _ => $"this.Calls.RecordSet({Literal(member.Property!)}, value)",
+        };
         if (member.AnswerType == "void")
         {
             code.Line(record + ";");
