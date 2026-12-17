@@ -139,7 +139,7 @@ public sealed class Timestamps
     [InlineData("timestamp(0).getHours('America')", "error(PM0307 \"America\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours('a//b')", "error(PM0307 \"a//b\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours('')", "error(PM0307 \"\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
-    [InlineData("timestamp(0).getHours('Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')", "error(PM0307 \"Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
+    [InlineData("timestamp(0).getHours('Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')", "error(PM0307 \"Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa… isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours(dyn(1))", "error(PM0305 getHours() needs a timestamp and a time zone string, but got an int)")]
     [InlineData("dyn(duration('1s')).getDate()", "error(PM0305 getDate() needs a timestamp, but got a duration)")]
     [InlineData("dyn(duration('1s')).getHours('UTC')", "error(PM0305 getHours() needs a timestamp and a time zone string, but got a duration)")]

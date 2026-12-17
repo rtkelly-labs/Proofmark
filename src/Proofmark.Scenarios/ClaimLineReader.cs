@@ -310,7 +310,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0510",
-                $"notes are prose or (x not called); move '{Strings.Quote(inner)}' to the outcome",
+                $"notes are prose or (x not called); move '{Excerpt.Of(inner)}' to the outcome",
                 part.Start,
                 part.End);
             return;
