@@ -39,8 +39,8 @@ value or an error value.
 - `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
   hand-written Gherkin parser (Cucumber-proven), the one-line claim parser
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
-- `src/Proofmark.Generator/` — doc claims bound (PM052x) and emitted as xUnit v3 tests; packed in
-  `src/Proofmark.Testing/` (runtime, `build/*.targets`), proved by `tests/Skeleton/`.
+- `src/Proofmark.Generator/` — doc claims to xUnit v3 tests (PM052x), packed in
+  `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` proves it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
