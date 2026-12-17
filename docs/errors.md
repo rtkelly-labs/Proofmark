@@ -69,7 +69,7 @@ turn, `+` on lists, strings and bytes costs one more per element it builds, and 
 | PM0308 | `{'a': 1, 'a': 2}` | `the map repeats the key "a"` |
 | PM0309 | `{1.5: 1}` unchecked | `a double can't be a map key; keys are ints, uints, bools or strings` |
 | PM0310 | `'a'.matches('(')` | `matches() can't use "(": it isn't a valid regular expression` |
-| PM0311 | a pattern slower than a second | `matches() gave up on "…": it took longer than a second` |
+| PM0311 | patterns that take more than a second in all, in one evaluation | `matches() gave up on "…": it took longer than a second` |
 | PM0312 | `x` unbound | `'x' has no value` |
 | PM0313 | `foo(1)` unchecked | `there is no function 'foo'` |
 | PM0314 | `string(b'\xff')` | `string() needs bytes that are valid UTF-8` |
