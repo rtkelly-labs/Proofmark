@@ -118,6 +118,12 @@ public enum TokenKind
 
     /// <summary><c>=</c>, which the parser refuses: there is no assignment.</summary>
     Assign,
+
+    /// <summary>
+    /// A field name in backticks, such as <c>`content-type`</c>, for a field that isn't a plain name; its text is the name
+    /// without the backticks. Only a selection takes one: <c>headers.`content-type`</c>.
+    /// </summary>
+    QuotedName,
 }
 
 /// <summary>One token, as the <see cref="Lexer"/> reads it: its kind, where it is, its text and, for a literal, its value.</summary>

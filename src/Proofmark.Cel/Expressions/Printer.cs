@@ -58,11 +58,11 @@ public static class Printer
             case SelectExpr { IsTest: true } s:
                 text.Append("has(");
                 Write(text, s.Operand, Member);
-                text.Append('.').Append(s.Field).Append(')');
+                Field(text.Append('.'), s.Field).Append(')');
                 break;
             case SelectExpr s:
                 Write(text, s.Operand, Member);
-                text.Append('.').Append(s.Field);
+                Field(text.Append('.'), s.Field);
                 break;
             case ListExpr l:
                 text.Append('[');
@@ -193,4 +193,8 @@ public static class Printer
             write(text, items[i]);
         }
     }
+
+    /// <summary>A field name, in backticks when it isn't a plain name (<c>`content-type`</c>).</summary>
+    private static StringBuilder Field(StringBuilder text, string field)
+        => Lexer.IsPlainName(field) ? text.Append(field) : text.Append('`').Append(field).Append('`');
 }

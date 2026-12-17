@@ -78,7 +78,6 @@ comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  proto message lit
 conversions/int/timestamp  timestamps and durations are outside the subset
 conversions/identity/duration  timestamps and durations are outside the subset
 conversions/identity/timestamp  timestamps and durations are outside the subset
-fields/quoted_map_fields  backtick-quoted field names are outside the subset
 macros2/exists  two-variable comprehensions are an extension library, outside the subset
 macros2/all  two-variable comprehensions are an extension library, outside the subset
 macros2/existsOne  two-variable comprehensions are an extension library, outside the subset
