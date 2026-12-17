@@ -49,6 +49,30 @@ public sealed class GrammarInventory
         }
     }
 
+    /// <summary>
+    /// CEL's optional types are CEL, not spec forms (Decision Log, 2026-12-17): strict CEL reads each, the spec surface
+    /// reads it to the same tree, and no token or <see cref="SpecForm"/> was added for them.
+    /// </summary>
+    [Theory]
+    [InlineData("a.?b", "_?._")]
+    [InlineData("a[?k]", "_[?_]")]
+    [InlineData("[?x]", "[?x]")]
+    [InlineData("{?k: v}", "{?k: v}")]
+    [InlineData("o.optMap(v, v)", "optMap")]
+    [InlineData("o.optFlatMap(v, v)", "optFlatMap")]
+    public void Optional_syntax_is_cel_and_no_spec_form(string text, string form)
+    {
+        var strict = Parser.Parse(text).Expression;
+        Assert.NotNull(strict);
+        Assert.Equal(strict, Spec.Parse(text).Expression);
+        Assert.Contains(form, strict switch
+        {
+            CallExpr call => call.Function,
+            ComprehensionExpr loop => loop.Macro.Function,
+            _ => strict.ToString(),
+        }, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Every_operator_and_punctuation_lexes_to_its_kind()
     {

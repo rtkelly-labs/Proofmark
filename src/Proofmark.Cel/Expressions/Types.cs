@@ -157,17 +157,20 @@ internal static class Types
     };
 
     /// <summary>A type with its parameters replaced by what they were bound to (<c>dyn</c> when unbound).</summary>
-    /// <remarks>With <paramref name="keepUnbound"/>, an unbound parameter stays a parameter, so a lambda can still bind it.</remarks>
-    public static ExprType Substitute(ExprType type, Dictionary<string, ExprType> bindings, bool keepUnbound = false) => type.Kind switch
+    /// <remarks>
+    /// With <paramref name="keepUnbound"/>, an unbound parameter stays a parameter, so a lambda can still bind it; with
+    /// <paramref name="open"/>, it becomes the open type, which the checker settles later (<c>optional.none()</c>).
+    /// </remarks>
+    public static ExprType Substitute(ExprType type, Dictionary<string, ExprType> bindings, bool keepUnbound = false, bool open = false) => type.Kind switch
     {
-        TypeKind.Parameter => bindings.TryGetValue(type.Name, out var bound) ? bound : keepUnbound ? type : ExprType.Dyn,
-        TypeKind.List => ExprType.ListOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
-        TypeKind.Map => ExprType.MapOf(Substitute(type.Arguments[0], bindings, keepUnbound), Substitute(type.Arguments[1], bindings, keepUnbound)),
-        TypeKind.Type => ExprType.TypeOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
-        TypeKind.Optional => ExprType.OptionalOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
+        TypeKind.Parameter => bindings.TryGetValue(type.Name, out var bound) ? bound : keepUnbound ? type : open ? ExprType.Open : ExprType.Dyn,
+        TypeKind.List => ExprType.ListOf(Substitute(type.Arguments[0], bindings, keepUnbound, open)),
+        TypeKind.Map => ExprType.MapOf(Substitute(type.Arguments[0], bindings, keepUnbound, open), Substitute(type.Arguments[1], bindings, keepUnbound, open)),
+        TypeKind.Type => ExprType.TypeOf(Substitute(type.Arguments[0], bindings, keepUnbound, open)),
+        TypeKind.Optional => ExprType.OptionalOf(Substitute(type.Arguments[0], bindings, keepUnbound, open)),
         TypeKind.Function => ExprType.FunctionOf(
-            Substitute(type.Arguments[type.Arguments.Count - 1], bindings, keepUnbound),
-            [.. type.Arguments.Take(type.Arguments.Count - 1).Select(a => Substitute(a, bindings, keepUnbound))]),
+            Substitute(type.Arguments[type.Arguments.Count - 1], bindings, keepUnbound, open),
+            [.. type.Arguments.Take(type.Arguments.Count - 1).Select(a => Substitute(a, bindings, keepUnbound, open))]),
         _ => type,
     };
 }
@@ -214,13 +217,13 @@ internal static class Builtins
                 Global(Operators.Index, A, ListA, ExprType.Int), Global(Operators.Index, A, ListA, ExprType.Uint), Global(Operators.Index, V, MapKv, K),
                 Global(Operators.Index, OptionalA, ExprType.OptionalOf(ListA), ExprType.Int), Global(Operators.Index, OptionalV, ExprType.OptionalOf(MapKv), K)],
 
-            // CEL's optional types: m[?k] and xs[?i], and what an optional value offers. optional.none() holds an open type.
+            // CEL's optional types: m[?k] and xs[?i], and what an optional value offers. optional.none()'s A is bound by nothing.
             [Operators.OptionalIndex] = [
                 Global(Operators.OptionalIndex, OptionalA, ListA, ExprType.Int), Global(Operators.OptionalIndex, OptionalV, MapKv, K),
                 Global(Operators.OptionalIndex, OptionalA, ExprType.OptionalOf(ListA), ExprType.Int), Global(Operators.OptionalIndex, OptionalV, ExprType.OptionalOf(MapKv), K)],
             [Optionals.Of] = [Global(Optionals.Of, OptionalA, A)],
             [Optionals.OfNonZeroValue] = [Global(Optionals.OfNonZeroValue, OptionalA, A)],
-            [Optionals.None] = [Global(Optionals.None, ExprType.OptionalOf(ExprType.Open))],
+            [Optionals.None] = [Global(Optionals.None, OptionalA)],
             ["hasValue"] = [Receiver("hasValue", OptionalA, ExprType.Bool)],
             ["value"] = [Receiver("value", OptionalA, A)],
             ["or"] = [Receiver("or", OptionalA, OptionalA, OptionalA)],
