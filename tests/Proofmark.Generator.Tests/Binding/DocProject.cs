@@ -19,6 +19,8 @@ internal sealed class DocProject
 {
     public const string LibPath = "/lib/Lib.cs";
 
+    public const string ClaimsPath = "/tests/claims/lib.claims";
+
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
     internal static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
@@ -86,6 +88,27 @@ internal sealed class DocProject
         return new Generated(this, ran.GetRunResult(), output);
     }
 
+    /// <summary>
+    /// Runs the generator over a test project that references the library and forwards <paramref name="claims"/> as a
+    /// <c>.claims</c> file at <paramref name="path"/>; the library's own source is not forwarded.
+    /// </summary>
+    public Generated GenerateClaims(string claims, string path = ClaimsPath, params string[] testSources)
+    {
+        var compilation = CSharpCompilation.Create(
+            "Lib.Tests",
+            testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs", System.Text.Encoding.UTF8)),
+            [.. Platform.Value, LibraryReference],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var additional = new Text(path, claims);
+        var driver = CSharpGeneratorDriver.Create(
+            [new ClaimGenerator().AsSourceGenerator()],
+            [additional],
+            Parse,
+            new Options(ClaimsFile.Metadata, additional));
+        var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+        return new Generated(this, ran.GetRunResult(), output);
+    }
+
     /// <summary>A forwarded file, as <c>&lt;ProofmarkDocProject&gt;</c> forwards it.</summary>
     internal sealed class Text(string path, string text) : AdditionalText
     {
@@ -94,18 +117,26 @@ internal sealed class DocProject
         public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text);
     }
 
-    /// <summary>The analyzer options the <c>.targets</c> write: forwarded files, by path, carry <c>ProofmarkDocSource=true</c>.</summary>
-    internal sealed class Options(params AdditionalText[] forwarded) : AnalyzerConfigOptionsProvider
+    /// <summary>
+    /// The analyzer options the <c>.targets</c> write: forwarded files, by path, carry <paramref name="metadata"/>
+    /// (<c>ProofmarkDocSource=true</c> unless told otherwise).
+    /// </summary>
+    internal sealed class Options(string metadata, params AdditionalText[] forwarded) : AnalyzerConfigOptionsProvider
     {
         private static readonly Values None = new([]);
-        private static readonly Values Marked = new([new(DocSource.Metadata, "true")]);
+        private readonly Values _marked = new([new(metadata, "true")]);
         private readonly HashSet<string> _paths = new(forwarded.Select(f => f.Path), StringComparer.Ordinal);
+
+        public Options(params AdditionalText[] forwarded)
+            : this(DocSource.Metadata, forwarded)
+        {
+        }
 
         public override AnalyzerConfigOptions GlobalOptions => None;
 
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => None;
 
-        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _paths.Contains(textFile.Path) ? Marked : None;
+        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _paths.Contains(textFile.Path) ? _marked : None;
 
         private sealed class Values(KeyValuePair<string, string>[] values) : AnalyzerConfigOptions
         {

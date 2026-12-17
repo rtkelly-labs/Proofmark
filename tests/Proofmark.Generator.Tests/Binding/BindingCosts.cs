@@ -50,6 +50,9 @@ public sealed class BindingCosts
         }
         """;
 
+    /// <summary><see cref="Calc"/>'s two claims, about the compiled library, in a <c>.claims</c> file.</summary>
+    private const string ClaimsFile = "M:Lib.Calc.Add(System.Int32,System.Int32)\n    2, 3 ── Add() ──▶ 5\n    2, 3 ── Add() ──▶ 5.0\n";
+
     // Measured: a keystroke in the test project, with two claims bound, compiled and unchanged and a wiring class read,
     // allocates 680 KB (binding and the compile check of the generated tests). The second claim's 5.0 can't be given the
     // call's int, so its class is checked twice, the second time comparing any two values: a claim C# can't type by its
@@ -95,10 +98,16 @@ public sealed class BindingCosts
         Assert.Empty(run.Diagnostics);
     }
 
-    [Fact]
-    public void A_keystroke_in_the_test_project_allocates_within_its_budget()
+    /// <summary>
+    /// The same two claims, forwarded in the library's source or written in a <c>.claims</c> file against the compiled
+    /// library, cost a keystroke the same budget.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_keystroke_in_the_test_project_allocates_within_its_budget(bool claimsFile)
     {
-        var (driver, compilation) = Warm();
+        var (driver, compilation) = Warm(claimsFile);
         var tree = compilation.SyntaxTrees.Single();
         var edits = Enumerable.Range(0, 4).Select(n => compilation.ReplaceSyntaxTree(tree, Edit(tree, "=> 1;", $"=> {n + 2};"))).ToList();
         _ = driver.RunGenerators(edits[0], Token);
@@ -186,16 +195,19 @@ public sealed class BindingCosts
     }
 
     /// <summary>A driver, without step tracking as the IDE runs it, that has seen the test project once.</summary>
-    private static (GeneratorDriver Driver, Compilation Compilation) Warm()
+    private static (GeneratorDriver Driver, Compilation Compilation) Warm(bool claimsFile = false)
     {
         var project = DocProject.Of(Calc);
-        var additional = new DocProject.Text(DocProject.LibPath, Calc);
+        var additional = claimsFile
+            ? new DocProject.Text(DocProject.ClaimsPath, ClaimsFile)
+            : new DocProject.Text(DocProject.LibPath, Calc);
         var compilation = CSharpCompilation.Create(
             "Lib.Tests",
             [CSharpSyntaxTree.ParseText(Tests, Parse, "/tests/Helper.cs", cancellationToken: Token)],
             [.. project.Library.References, project.LibraryReference],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        var driver = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], [additional], Parse, new DocProject.Options(additional))
+        var options = claimsFile ? new DocProject.Options(Proofmark.Generator.DocClaims.ClaimsFile.Metadata, additional) : new DocProject.Options(additional);
+        var driver = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], [additional], Parse, options)
             .RunGenerators(compilation, Token);
         _ = Assert.Single(driver.GetRunResult().Results.Single().GeneratedSources);
         return (driver, compilation);
