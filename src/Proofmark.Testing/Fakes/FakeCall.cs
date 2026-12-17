@@ -13,21 +13,23 @@ namespace Proofmark.Testing.Fakes;
 /// </remarks>
 public sealed class FakeCall
 {
-    private readonly CallKind _kind;
-
     internal FakeCall(string member, IReadOnlyList<object?> arguments, CallKind kind = CallKind.Method)
     {
         Member = member;
         Arguments = arguments;
-        _kind = kind;
+        Kind = kind;
     }
 
+    /// <summary>A method call, or a property's read or assignment.</summary>
     internal enum CallKind
     {
         Method,
         Get,
         Set,
     }
+
+    /// <summary>Whether this was a method call, a property read or a property assignment.</summary>
+    internal CallKind Kind { get; }
 
     /// <summary>The interface member that was called: <c>Stock</c>.</summary>
     public string Member { get; }
@@ -37,7 +39,7 @@ public sealed class FakeCall
 
     /// <summary>The call in house notation, at most 60 characters.</summary>
     /// <returns><c>Stock("mug")</c>, <c>Now</c> or <c>Zone = "UTC"</c></returns>
-    public override string ToString() => FakeText.Bounded(_kind switch
+    public override string ToString() => FakeText.Bounded(Kind switch
     {
         CallKind.Get => Member,
         CallKind.Set => Member + " = " + Notation.Describe(Arguments[0]),
