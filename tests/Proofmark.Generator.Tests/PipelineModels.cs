@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.CodeAnalysis;
+using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Fakes;
@@ -16,10 +17,13 @@ namespace Proofmark.Generator.Tests;
 /// </summary>
 public sealed class PipelineModels
 {
-    /// <summary>The models the pipeline carries today, and those the emit, wiring and fake stages will carry.</summary>
+    /// <summary>
+    /// The models the pipeline carries: each step's output (a library's doc member, the bound tests and their
+    /// diagnostics) and the values they are built from. The Gherkin plan's classes live inside the binding step alone.
+    /// </summary>
     public static TheoryData<Type> Models() =>
     [
-        typeof(DocMember), typeof(TestClass), typeof(WiringModel), typeof(WiringPlan), typeof(FakeSpec), typeof(FakeOutput),
+        typeof(DocMember), typeof(LibraryMember), typeof(BindResult), typeof(TestClass), typeof(WiringModel), typeof(WiringPlan), typeof(FakeSpec), typeof(FakeOutput),
     ];
 
     [Theory]
