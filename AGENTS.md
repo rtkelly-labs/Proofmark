@@ -23,9 +23,9 @@ One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never m
 
 1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written port of a CEL subset, frozen to
    CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
-2. **Spec surface** — for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`) and Gherkin steps: strict CEL
-   plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition lambdas), read by the same
-   grammar's internal spec mode. New forms follow Purpose's admission policy and are counted in `GrammarInventory`.
+2. **Spec surface** — `Proofmark.Scenarios.SpecParser`, for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`)
+   and Gherkin steps: strict CEL plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition
+   lambdas). New forms follow Purpose's admission policy and are counted in `GrammarInventory`.
    Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
 
 The `Checker` composes the pure-CEL `TypeRules`, `OperatorRules` and `MacroRules` with an `IShape`; the Roslyn binder
@@ -33,13 +33,15 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
 
 ## Repository layout
 
-- `src/Proofmark.Cel/Proofmark.Cel.csproj` — the C# library (`netstandard2.0;net10.0;net11.0`), NativeAOT- and
-  trim-friendly (`IsAotCompatible`, `IsTrimmable` on net10.0 and up), with package validation, a `.snupkg` and PublicAPI tracking.
-- `src/Proofmark.Scenarios/` — the scenario model (`netstandard2.0;net10.0;net11.0`, for the generator): a
+- `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
+  checker and rules, values, evaluator; NativeAOT- and trim-friendly. Its spec mode is internal, for
+  `Proofmark.Scenarios`, so the two release together (`coupled_with`).
+- `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
   hand-written Gherkin parser (proven against Cucumber's vendored test data), the one-line claim parser
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its suites are
   in `tests/Proofmark.Scenarios.Tests/`, and its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
-- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests (conformance; the mode-marked `ExpressionModes`);
+  `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
@@ -71,7 +73,7 @@ dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-fl
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
 dotnet run eng/build.cs -- --target=Pack
-dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed package
+dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed packages
 ```
 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
