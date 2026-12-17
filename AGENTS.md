@@ -1,8 +1,8 @@
 # AGENTS.md: Proofmark
 
-Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked
-claims about software behaviour. The core expressions layer (lexer, parser, printer, checker and
-runtime value operations, in `src/Proofmark.Cel/Expressions`, `Values` and `Evaluation`) is in place.
+Proofmark is an executable specification engine for .NET: declarative, type-checked claims about software
+behaviour become tests, fakes and verifiable contracts, so the spec documents behaviour better than the code.
+Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose.md`, `Decision Log.md`); they win.
 
 ## Repository Conventions & Workflow Policy
 
@@ -19,25 +19,24 @@ runtime value operations, in `src/Proofmark.Cel/Expressions`, `Values` and `Eval
 
 ## What Proofmark is
 
-Proofmark has three layers over one syntax tree:
+One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never mix:
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency, and CEL must never appear in names in this repository.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`, `() => Ok`), named arguments, tags as calls
-   (`Ok(1)`, `None`), arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`, with stand-in functions that record calls.
+1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written port of a CEL subset, frozen to
+   CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
+2. **Spec surface** — for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`) and Gherkin steps: strict CEL
+   plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition lambdas), read by the same
+   grammar's internal spec mode. New forms follow Purpose's admission policy and are counted in `GrammarInventory`.
+   Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
 
-One syntax tree has three evaluators by trust level: **Reflective** (binds .NET methods),
-**Data** (JSON values) and **Closed** (host functions only, always terminates, safe for untrusted input).
-Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and Matchmark
-(OpenAPI spec rules).
+The `Checker` composes the pure-CEL `TypeRules`, `OperatorRules` and `MacroRules` with an `IShape`; the Roslyn binder
+will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a value or an error value.
 
 ## Repository layout
 
-- `src/Proofmark.Cel/Proofmark.Cel.csproj` — the C# library (`netstandard2.0;net10.0;net11.0`), NativeAOT- and
-  trim-friendly (`IsAotCompatible`, `IsTrimmable` on net10.0 and up), with package validation, a `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
+  checker and rules, values, evaluator; NativeAOT- and trim-friendly, with package validation and PublicAPI tracking.
+- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests (conformance; the mode-marked `ExpressionModes`);
+  `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
