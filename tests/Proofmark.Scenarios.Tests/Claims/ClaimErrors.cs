@@ -91,7 +91,7 @@ public sealed class ClaimErrors
     [Fact]
     public void A_name_defined_twice_in_a_block_is_refused_and_the_first_definition_stands()
     {
-        var result = ClaimParser.ParseBlock("(d = f() == 1)\na ── g(a) ──▶ 1    given d\n  (d = f() == 2)", new Position(10, 5));
+        var result = ClaimParser.ParseBlock("(d = f() == 1)\na ── g(a) ──▶ 1    given d\n  (d = f() == 2)", new Position(10, 5), TestContext.Current.CancellationToken);
 
         var error = Assert.Single(result.Diagnostics);
         Assert.Equal(
