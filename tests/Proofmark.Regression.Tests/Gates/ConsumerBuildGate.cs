@@ -57,7 +57,7 @@ public sealed partial class ConsumerBuildGate
 
     /// <summary>
     /// <c>&lt;ProofmarkClaimSeverity&gt;warning&lt;/ProofmarkClaimSeverity&gt;</c> demotes exactly the catalogue's codes a claim's own text
-    /// can cause: PM01xx, PM02xx and PM04xx (a claim's CEL), PM0510–PM0528 but PM0526 (a projection's shape, wrong for every
+    /// can cause: PM01xx, PM02xx and PM04xx (a claim's CEL), PM0510–PM0529 but PM0526 (a projection's shape, wrong for every
     /// claim) and PM06xx. The globalconfig makes each a warning and the targets keep each a warning under
     /// TreatWarningsAsErrors, so a code added to the catalogue in those ranges fails here until both lists name it.
     /// </summary>
@@ -66,7 +66,7 @@ public sealed partial class ConsumerBuildGate
     {
         var catalogue = CodeRow().Matches(File.ReadAllText(Path.Combine(Repo.Root, "docs", "errors.md")))
             .Select(static m => m.Groups[1].Value)
-            .Where(static code => int.Parse(code[2..], System.Globalization.CultureInfo.InvariantCulture) is < 300 or (>= 400 and < 500) or (>= 510 and <= 528 and not 526) or (>= 600 and < 700))
+            .Where(static code => int.Parse(code[2..], System.Globalization.CultureInfo.InvariantCulture) is < 300 or (>= 400 and < 500) or (>= 510 and <= 529 and not 526) or (>= 600 and < 700))
             .ToList();
         var config = File.ReadAllLines(Path.Combine(Build, "ProofmarkClaims.warning.globalconfig"))
             .Where(static line => line.Length > 0 && line[0] != '#')
