@@ -117,18 +117,26 @@ public sealed class Lowering
     [InlineData(Add, "1, 2 ── Add() ──▶ [1.0, 1.5, -2.5, 1e300]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { 1.0, 1.5, (-2.5), 1E+300 }")]
     [InlineData(Add, "1, 2 ── Add() ──▶ [\"a\\n\", true, false, null, b\"ab\"]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { \"a\\n\", true, false, null, new byte[] { 97, 98 } }")]
     // Operators keep CEL's meaning.
-    [InlineData(Add, "1, 2 ── Add() ──▶ 1 + 2 * 3 - 4 / 2 % 3", "global::Lib.Calc.Add(1, 2) ──▶ ((1 + (2 * 3)) - ((4 / 2) % 3))")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ 1 + 2 * 3 - 4 / 2 % 3", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.Subtract(global::Proofmark.Testing.Cel.Add((1L), global::Proofmark.Testing.Cel.Multiply((2L), (3L))), global::Proofmark.Testing.Cel.Remainder(global::Proofmark.Testing.Cel.Divide((4L), (2L)), (3L)))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ 1 < 2 && 2 <= 3 || 3 > 4 && 4 >= 5", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.Or(() => global::Proofmark.Testing.Cel.And(() => (1 < 2), () => (2 <= 3)), () => global::Proofmark.Testing.Cel.And(() => (3 > 4), () => (4 >= 5)))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ !true == (1 != 2)", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.ClaimEquality.Equal((!true), (!global::Proofmark.Testing.ClaimEquality.Equal(1, 2)))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ 1 in [] ? [1, 2][0] : -One", "global::Lib.Calc.Add(1, 2) ──▶ (global::Proofmark.Testing.Cel.In(1, global::System.Array.Empty<object>()) ? (new[] { 1, 2 })[0] : (-global::Lib.Tags.One))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ {\"a\": 1}[\"a\"]", "global::Lib.Calc.Add(1, 2) ──▶ (global::Proofmark.Testing.Cel.Map((\"a\", 1)))[\"a\"]")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ size(\"ab\") + \"ab\".size() + size([])", "global::Lib.Calc.Add(1, 2) ──▶ ((global::Proofmark.Testing.Cel.Size(\"ab\") + global::Proofmark.Testing.Cel.Size(\"ab\")) + global::Proofmark.Testing.Cel.Size(global::System.Array.Empty<object>()))")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ size(\"ab\") + \"ab\".size() + size([])", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.Add(global::Proofmark.Testing.Cel.Add(((long)global::Proofmark.Testing.Cel.Size(\"ab\")), ((long)global::Proofmark.Testing.Cel.Size(\"ab\"))), ((long)global::Proofmark.Testing.Cel.Size(global::System.Array.Empty<object>())))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ \"ab\".contains(\"a\") && \"ab\".startsWith(\"a\") && \"ab\".endsWith(\"b\")", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.And(() => global::Proofmark.Testing.Cel.And(() => global::Proofmark.Testing.Cel.Contains(\"ab\", \"a\"), () => global::Proofmark.Testing.Cel.StartsWith(\"ab\", \"a\")), () => global::Proofmark.Testing.Cel.EndsWith(\"ab\", \"b\"))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ One.Self.Plus(2).ToString()", "global::Lib.Calc.Add(1, 2) ──▶ global::Lib.Tags.One.Self.Plus(2).ToString()")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ (1 + 2).ToString()", "global::Lib.Calc.Add(1, 2) ──▶ ((1 + 2)).ToString()")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ 1 + 1.5", "PM0202 @20: '+' can't add an int and a double; convert one with int() or double()")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ [\"a\"].map(x, x + 1)", "PM0202 @33: '+' can't add a string and an int; convert one with string() or int()")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ \"ab\".size() == 2", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.ClaimEquality.Equal(global::Proofmark.Testing.Cel.Size(\"ab\"), 2)")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ size(f)", "PM0525 @23: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
+    [InlineData(Add, "2, 1 + 1u ── Add() ──▶ 3", "PM0202 @5: '+' can't add an int and a uint; convert one with int() or uint()")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ One - Three / Two() % Inc(1)", "global::Lib.Calc.Add(1, 2) ──▶ (global::Lib.Tags.One - ((global::Lib.Tags.Three / global::Lib.Tags.Two()) % global::Lib.Tags.Inc(1)))")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ [][0] < 1 && [].exists(x, x > 0)", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.And(() => (([])[0] < 1), () => global::System.Linq.Enumerable.Any([], x => (x > 0)))")]
+    [InlineData(Add, "1 + 1u, 2 ── Add() ──▶ 3", "PM0202 @2: '+' can't add an int and a uint; convert one with int() or uint()")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ (1 + 2).ToString()", "global::Lib.Calc.Add(1, 2) ──▶ (global::Proofmark.Testing.Cel.Add((1L), (2L))).ToString()")]
     // Macros.
     [InlineData(Add, "1, 2 ── Add() ──▶ [1].all(x, x > 0) && [1].exists(x, x > 0) && [1].exists_one(x, x > 0)", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.And(() => global::Proofmark.Testing.Cel.And(() => global::System.Linq.Enumerable.All(new[] { 1 }, x => (x > 0)), () => global::System.Linq.Enumerable.Any(new[] { 1 }, x => (x > 0))), () => (global::System.Linq.Enumerable.Count(new[] { 1 }, x => (x > 0)) == 1))")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ [[1].map(x, x + 1), [1].map(x, x > 0, x * 2), [1].filter(x, x > 0)]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { global::System.Linq.Enumerable.ToList(global::System.Linq.Enumerable.Select(new[] { 1 }, x => (x + 1))), global::System.Linq.Enumerable.ToList(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Where(new[] { 1 }, x => (x > 0)), x => (x * 2))), global::System.Linq.Enumerable.ToList(global::System.Linq.Enumerable.Where(new[] { 1 }, x => (x > 0))) }")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ [[1].map(x, x + 1), [1].map(x, x > 0, x * 2), [1].filter(x, x > 0)]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { global::System.Linq.Enumerable.ToList(global::System.Linq.Enumerable.Select(new[] { (1L) }, x => global::Proofmark.Testing.Cel.Add(x, (1L)))), global::System.Linq.Enumerable.ToList(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Where(new[] { (1L) }, x => (x > (0L))), x => global::Proofmark.Testing.Cel.Multiply(x, (2L)))), global::System.Linq.Enumerable.ToList(global::System.Linq.Enumerable.Where(new[] { (1L) }, x => (x > (0L)))) }")]
     [InlineData(Add, "1, 2 ── Add() ──▶ f.all(x, x > 0)", "PM0525 @18: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
     [InlineData(Add, "1, 2 ── Add() ──▶ [1].all(x, g > 0)", "PM0525 @29: 'g' is a stand-in, which is not run as a test yet; define it in the block, such as (g = x => x + 1)")]
     // Lambdas, their parameters, and keywords as names.
@@ -182,7 +190,7 @@ public sealed class Lowering
     [Fact]
     public void A_definition_is_written_in_place_where_it_is_used() =>
         Assert.Equal(
-            "global::Lib.Calc.Add(1, 2) ──▶ ((1 + 2))",
+            "global::Lib.Calc.Add(1, 2) ──▶ (global::Proofmark.Testing.Cel.Add((1L), (2L)))",
             Lowered(Add, "(three = 1 + 2)\n1, 2 ── Add() ──▶ three"));
 
     [Fact]

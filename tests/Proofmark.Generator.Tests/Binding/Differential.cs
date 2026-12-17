@@ -20,13 +20,13 @@ namespace Proofmark.Generator.Tests.Binding;
 /// The two back ends agree: an expression in the pure subset (literals, arithmetic, comparison, logic, strings, lists
 /// and maps over int, double, bool and string) gives the same value through the Evaluator and through the C# the binder
 /// lowers it to, compiled in a checked context and run. Values are compared as the Evaluator writes them, so
-/// <c>[1, 2]</c> from an <c>int[]</c> matches <c>[1, 2]</c> from a list of int64. An error on one side must be an error
-/// on the other (an exception, or C# refusing to compile the expression); which error is not compared.
+/// <c>[1, 2]</c> from an <c>int[]</c> matches <c>[1, 2]</c> from a list of int64. CEL runs a program as it is checked
+/// first: an expression the Checker refuses (<c>1 + 1.5</c>) is an error, and the binder refuses it with the same PM02xx
+/// before any C# is written. An error on one side must be an error on the other (an exception, or that refusal); C#
+/// refusing to compile what CEL's rules accept is a difference, never an agreement. Which error is not compared.
 /// <para>
-/// The generator writes well-typed expressions with small integers: CEL's ints are 64-bit and the C# an integer literal
-/// becomes is <c>int</c>, so a product past 2³¹ is a value in CEL and an overflow in the test (a known gap, reported).
-/// Ordering strings and concatenating lists are left out: neither lowers to C# yet. A divisor is never a constant
-/// expression, since C# refuses a constant zero divisor even in a branch that never runs.
+/// The binder types the pure pieces with CEL's rules (<see cref="ClaimTypes"/>), so ints are 64-bit and checked,
+/// division by zero is an error at run time, strings order ordinally and lists join, macro variables included.
 /// </para>
 /// </summary>
 public sealed class Differential
@@ -112,28 +112,34 @@ public sealed class Differential
     [InlineData("\"a\" + 1")]
     [InlineData("[1] + [2]")]
     [InlineData("[1] + [2, 3] == [1, 2, 3]")]
+    [InlineData("2147483647 + 1")]
+    [InlineData("9223372036854775807 + 1")]
+    [InlineData("-9223372036854775807 - 1 - 1")]
+    [InlineData("1 + 1.5")]
+    [InlineData("1u + 1")]
+    [InlineData("0u - 1u")]
+    [InlineData("false ? 1 / 0 : 2")]
+    [InlineData("true ? 2 : 1 / 0")]
+    [InlineData("7 % 0")]
+    [InlineData("-7 % 3")]
+    [InlineData("-(-9223372036854775807 - 1)")]
+    [InlineData("[\"a\"].exists(x, [\"b\"].exists(y, x < y))")]
+    [InlineData("[[1]].map(x, x + x)")]
+    [InlineData("[1, 2].map(x, x * 3000000000)")]
+    [InlineData("1 && true")]
+    [InlineData("!1")]
+    [InlineData("1 ? 2 : 3")]
+    [InlineData("true ? 1 : \"a\"")]
+    [InlineData("[1].exists(x, 1)")]
+    [InlineData("[1 + 1u].exists(x, true)")]
+    [InlineData("[1].map(x, x, x)")]
+    [InlineData("1u + 2u")]
+    [InlineData("2u * 3u")]
+    [InlineData("7u / 2u")]
+    [InlineData("7u % 2u")]
+    [InlineData("18446744073709551615u + 1u")]
+    [InlineData("-(1.5 + 0.5)")]
     public void Edge_cases_agree(string expression) => Agree([expression]);
-
-    /// <summary>
-    /// Where the generated C# and CEL differ today, each pinned so a change to either side shows: C#'s literals are
-    /// 32-bit and its constant arithmetic is checked at compile time, and it mixes number types where CEL refuses. Strings
-    /// order and lists join as CEL's only when a literal shows the type, so two names bound by a macro go by C#. Each is a
-    /// gap to close in the binder (by typing the claim with CEL's rules) or a decision to record.
-    /// </summary>
-    [Theory]
-    [InlineData("2147483647 + 1", "2147483648", "error")]
-    [InlineData("1 + 1.5", "error", "2.5")]
-    [InlineData("1u + 1", "error", "2u")]
-    [InlineData("false ? 1 / 0 : 2", "2", "error")]
-    [InlineData("[\"a\"].exists(x, [\"b\"].exists(y, x < y))", "true", "error")]
-    [InlineData("[[1]].map(x, x + x)", "[[1, 1]]", "error")]
-    public void Known_differences_are_pinned(string expression, string cel, string csharp)
-    {
-        var evaluated = Evaluator.Evaluate(Parser.Parse(expression).Expression!, new Dictionary<string, Value>());
-
-        Assert.Equal(cel, evaluated is ErrorValue ? "error" : evaluated.ToString());
-        Assert.Equal(csharp, Run([Lower(expression)])[0]);
-    }
 
     /// <summary>Evaluates and runs each expression and fails with every one on which the two back ends differ.</summary>
     private static void Agree(string[] expressions)
@@ -143,8 +149,7 @@ public sealed class Differential
         var differences = new List<string>();
         for (var i = 0; i < expressions.Length; i++)
         {
-            var evaluated = Evaluator.Evaluate(Parser.Parse(expressions[i]).Expression!, new Dictionary<string, Value>());
-            var cel = evaluated is ErrorValue ? "error" : evaluated.ToString();
+            var cel = Cel(expressions[i]);
             if (cel != csharp[i])
             {
                 differences.Add($"{expressions[i]}\n    CEL: {cel}\n    C#:  {csharp[i]}   ({lowered[i]})");
@@ -152,6 +157,22 @@ public sealed class Differential
         }
 
         Assert.True(differences.Count == 0, string.Join("\n", differences));
+    }
+
+    /// <summary>
+    /// The expression as CEL runs a program: checked first, so one the Checker refuses (<c>1 == 1.0</c>) is an error,
+    /// then evaluated; written as the Evaluator writes values.
+    /// </summary>
+    private static string Cel(string expression)
+    {
+        var parsed = Parser.Parse(expression);
+        if (!Checker.Check(parsed, Shape.Empty).Succeeded)
+        {
+            return "error";
+        }
+
+        var evaluated = Evaluator.Evaluate(parsed.Expression!, new Dictionary<string, Value>());
+        return evaluated is ErrorValue ? "error" : evaluated.ToString();
     }
 
     private static string Lower(string expression)
@@ -162,8 +183,8 @@ public sealed class Differential
         var target = new DocTarget("Pure", "Echo", DocMemberKind.Method, IsStatic: true, IsExtension: false, [], "", "", "Pure.Echo()");
         var lowering = new ClaimLowering(scope, target, new Dictionary<string, ClaimText>());
         var csharp = lowering.Untyped(parsed.Expression!, 0);
-        Assert.True(csharp is not null, $"{expression}: {lowering.Failure}");
-        return csharp!;
+        Assert.True(csharp is not null || lowering.Failure?.Id.StartsWith("PM02", StringComparison.Ordinal) == true, $"{expression}: {lowering.Failure}");
+        return csharp ?? Refused;
     }
 
     /// <summary>
@@ -172,8 +193,10 @@ public sealed class Differential
     /// </summary>
     private static List<string> Run(List<string> lowered)
     {
-        var results = Enumerable.Repeat("error", lowered.Count).ToList();
-        var kept = Enumerable.Range(0, lowered.Count).ToList();
+        // A claim CEL's rules refuse never reaches C#: an error, as the Evaluator's is. C# refusing one CEL accepts is
+        // a difference of its own, never an agreement.
+        var results = lowered.Select(code => code == Refused ? "error" : CSharpRefused).ToList();
+        var kept = Enumerable.Range(0, lowered.Count).Where(i => lowered[i] != Refused).ToList();
         for (var attempt = 0; attempt < 2; attempt++)
         {
             var source = new StringBuilder("public static class Pure\n{\n");
@@ -225,6 +248,12 @@ public sealed class Differential
 
         throw new InvalidOperationException("an expression C# refused was still in the second compilation");
     }
+
+    /// <summary>What <see cref="Lower"/> gives for an expression CEL's rules refuse, with the Checker's PM02xx.</summary>
+    private const string Refused = "refused by CEL's rules";
+
+    /// <summary>What <see cref="Run"/> gives for an expression C# refused to compile.</summary>
+    private const string CSharpRefused = "refused by C#";
 
     /// <summary>A C# result as the Evaluator writes the same value.</summary>
     private static string Written(object? result) => ToValue(result).ToString();
