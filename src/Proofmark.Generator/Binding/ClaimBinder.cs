@@ -92,15 +92,12 @@ internal static class ClaimBinder
         return candidates.Count == 1 ? candidates[0] : null;
     }
 
-    private static bool Fits(ISymbol member, MemberKey key) => (member, key.Kind) switch
-    {
-        (IMethodSymbol method, DocMemberKind.Method or DocMemberKind.Constructor or DocMemberKind.Operator) =>
-            method.TypeParameters.Length == key.Arity
+    private static bool Fits(ISymbol member, MemberKey key) => member is IMethodSymbol method
+        ? key.Kind != DocMemberKind.Property
+            && method.TypeParameters.Length == key.Arity
             && method.Parameters.Length == key.Parameters.Count
-            && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters),
-        (IPropertySymbol, DocMemberKind.Property) => true,
-        _ => false,
-    };
+            && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters)
+        : key.Kind == DocMemberKind.Property && member is IPropertySymbol;
 
     private static List<TestCase> Cases(DocMember member, DocTarget target, ClaimScope scope, List<ClaimDiagnostic> diagnostics, CancellationToken cancellationToken)
     {
@@ -150,13 +147,13 @@ internal static class ClaimBinder
             return null;
         }
 
-        var code = (claim.Given, claim.Notes.OfType<NotCalledNote>().FirstOrDefault(), claim.Then[0]) switch
+        // A one-line claim has no Given: Givens come from Gherkin, whose blocks are not bound yet.
+        var code = (claim.Notes.OfType<NotCalledNote>().FirstOrDefault(), claim.Then[0]) switch
         {
-            ({ Count: > 0 } given, _, _) => NotYet(ClaimDiagnostics.NotRunYet, $"'given {given[0].Text.Text}' is not run as a test yet"),
-            (_, { } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
-            (_, _, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
-            (_, _, ThenThrows throws) => Throws(lowering, claim, throws, printed),
-            (_, _, var outcome) => Gives(lowering, claim, outcome.Text, printed),
+            ({ } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
+            (_, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
+            (_, ThenThrows throws) => Throws(lowering, claim, throws, printed),
+            (_, var outcome) => Gives(lowering, claim, outcome.Text, printed),
         };
         if (code is null)
         {
@@ -247,7 +244,8 @@ internal static class ClaimBinder
     /// <summary>A class name for the member's tests, unique in the run: <c>Calc_Add_Claims</c>, then <c>Calc_Add_Claims2</c>.</summary>
     private static string ClassName(DocTarget target, HashSet<string> taken)
     {
-        var type = target.Type.Substring(target.Type.LastIndexOf('.') + 1);
+        var type = target.Type.Replace("global::", "");
+        type = type.Substring(type.LastIndexOf('.') + 1);
         var stem = Identifier($"{type}_{target.Name}") + "_Claims";
         var name = stem;
         for (var n = 2; !taken.Add(name); n++)

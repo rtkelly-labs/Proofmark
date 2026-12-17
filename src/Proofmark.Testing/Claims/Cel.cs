@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Runtime.ExceptionServices;
 
 namespace Proofmark.Testing;
 
@@ -15,6 +16,65 @@ namespace Proofmark.Testing;
 /// </summary>
 public static class Cel
 {
+    /// <summary>
+    /// CEL's <c>&amp;&amp;</c>: false when either side is false, even when the other side fails; otherwise true, or the
+    /// failure. C#'s <c>&amp;&amp;</c> stops at a left side that throws, where CEL looks at the right side.
+    /// <code>
+    /// throws &amp;&amp; false   ──▶ false
+    /// false &amp;&amp; throws   ──▶ false
+    /// throws &amp;&amp; true    ──▶ throws
+    /// </code>
+    /// </summary>
+    /// <param name="left">The left side.</param>
+    /// <param name="right">The right side, run only when the left side is not false.</param>
+    /// <returns>Whether both sides are true.</returns>
+    public static bool And(Func<bool> left, Func<bool> right) => Logic(left, right, decides: false);
+
+    /// <summary>
+    /// CEL's <c>||</c>: true when either side is true, even when the other side fails; otherwise false, or the failure.
+    /// <code>
+    /// throws || true    ──▶ true
+    /// true || throws    ──▶ true
+    /// throws || false   ──▶ throws
+    /// </code>
+    /// </summary>
+    /// <param name="left">The left side.</param>
+    /// <param name="right">The right side, run only when the left side is not true.</param>
+    /// <returns>Whether either side is true.</returns>
+    public static bool Or(Func<bool> left, Func<bool> right) => Logic(left, right, decides: true);
+
+    /// <summary>CEL's logic: a side equal to <paramref name="decides"/> decides, whatever the other side does.</summary>
+    private static bool Logic(Func<bool> left, Func<bool> right, bool decides)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        var (first, failed) = Run(left);
+        if (failed is null && first == decides)
+        {
+            return decides;
+        }
+
+        if (right() == decides)
+        {
+            return decides;
+        }
+
+        failed?.Throw();
+        return !decides;
+    }
+
+    private static (bool Value, ExceptionDispatchInfo? Failed) Run(Func<bool> side)
+    {
+        try
+        {
+            return (side(), null);
+        }
+        catch (Exception thrown) when (thrown is not ClaimFailedException)
+        {
+            return (false, ExceptionDispatchInfo.Capture(thrown));
+        }
+    }
+
     /// <summary>The number of Unicode code points in <paramref name="text"/>, as CEL's <c>size</c> counts.</summary>
     /// <param name="text">The string.</param>
     /// <returns><c>"tea"</c> ──▶ 3; <c>"😀"</c> ──▶ 1.</returns>
@@ -40,7 +100,7 @@ public static class Cel
     public static int Size(IEnumerable items)
     {
         ArgumentNullException.ThrowIfNull(items);
-        return items is ICollection collection ? collection.Count : items.Cast<object?>().Count();
+        return items.Cast<object?>().Count();
     }
 
     /// <summary>Whether <paramref name="text"/> contains <paramref name="part"/>, ordinally.</summary>
