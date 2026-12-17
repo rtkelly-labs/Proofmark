@@ -146,6 +146,7 @@ jobs:
   # Proofmark.Testing with <ProofmarkDocProject>, built and tested as a user would; its claim passes, the claim altered
   # fails with PM0501 at its doc line, and a claim that can't bind fails the build with a PM code and no CS diagnostic,
   # or warns with ProofmarkClaimSeverity=warning; the same project under central package management passes too.
+  # Then the same for a .claims file in a project that installs the packed library as a package (<ProofmarkClaimsFile>).
   skeleton:
     name: skeleton
     needs: changes
