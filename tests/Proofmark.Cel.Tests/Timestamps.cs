@@ -136,6 +136,7 @@ public sealed class Timestamps
     [Theory]
     [InlineData("timestamp(0).getHours('Nowhere/Atlantis')", "error(PM0307 \"Nowhere/Atlantis\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours('../etc/passwd')", "error(PM0307 \"../etc/passwd\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
+    [InlineData("timestamp(0).getHours('America')", "error(PM0307 \"America\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours('a//b')", "error(PM0307 \"a//b\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours('')", "error(PM0307 \"\" isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]
     [InlineData("timestamp(0).getHours('Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')", "error(PM0307 \"Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... isn't a time zone; write UTC, an offset such as +11:00, or a name such as Australia/Sydney)")]

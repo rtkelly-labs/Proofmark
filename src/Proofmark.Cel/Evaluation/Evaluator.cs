@@ -110,8 +110,10 @@ public static class Evaluator
         private Value? Qualified(SelectExpr select)
             => QualifiedNames.Root(select) is { } root && Local(root) is null
                 && (container.Length > 0 || Denotations.StartsDotted(root) || (_dotted ??= QualifiedNames.AnyDotted(bindings.Keys)))
-                ? QualifiedNames.Resolve(QualifiedNames.Of(select, root), container, Bound) ?? Denotations.Value(QualifiedNames.Of(select, root))
+                ? Named(QualifiedNames.Of(select, root))
                 : null;
+
+        private Value? Named(string name) => QualifiedNames.Resolve(name, container, Bound) ?? Denotations.Value(name);
 
         private bool? _dotted;
 
