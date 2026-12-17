@@ -11,8 +11,8 @@ namespace Proofmark.Testing;
 /// type, and a call's result is never converted to the claim's. <c>GivesEqual</c> compares values of any two types, for
 /// a claim whose value C# can't give the call's type.
 /// <code>
-/// await ClaimCheck.Of(() => Some(2).Map(x => x + 1)).Gives("Some(2) ── Map(x => x + 1) ──▶ Some(3)", () => Some(3))
-/// await ClaimCheck.Throws("[] ── Reduce(f) ──▶ throws ArgumentException", typeof(ArgumentException), () => …)
+/// await ClaimCheck.Of(() => Some(2).Map(x => x + 1)).Gives("Some(2) -- Map(x => x + 1) --> Some(3)", () => Some(3))
+/// await ClaimCheck.Throws("[] -- Reduce(f) --> throws ArgumentException", typeof(ArgumentException), () => …)
 /// </code>
 /// Every method is hidden from the stack trace, so a failure's top frame is the generated line, which <c>#line</c>
 /// maps to the claim's own doc line.
@@ -54,7 +54,7 @@ public static class ClaimCheck
     /// type, so C# applies the operator the claim documents, and the two compare as that type.
     /// </summary>
     /// <typeparam name="T">The type C# converts the operand to.</typeparam>
-    /// <param name="claim">The claim line, as written: <c>"SAVE10" ──▶ Some("SAVE10")</c>.</param>
+    /// <param name="claim">The claim line, as written: <c>"SAVE10" --&gt; Some("SAVE10")</c>.</param>
     /// <param name="operand">The operand, converted.</param>
     /// <param name="expected">The claim's value.</param>
     /// <returns>A task that fails with PM0501 when the claim does not hold.</returns>
