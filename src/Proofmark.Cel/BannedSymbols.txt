@@ -1,0 +1,17 @@
+# Capabilities strict CEL never needs: the evaluator runs untrusted rules (docs/security.md, trust tiers), so nothing in
+# Proofmark.Cel may reach files, the network, processes, the environment, reflection, the wall clock or randomness.
+# The one host dependence is the time-zone database, read by Values/Time.cs alone (exempt in .editorconfig).
+N:System.IO;Proofmark.Cel reads no files or streams; values come from bindings.
+N:System.Net;Proofmark.Cel makes no network calls.
+N:System.Reflection.Emit;Proofmark.Cel generates no code at run time.
+T:System.Reflection.Assembly;Proofmark.Cel loads and inspects no assemblies.
+T:System.Reflection.MethodInfo;Proofmark.Cel calls functions by name through its own table, never by reflection.
+T:System.Activator;Proofmark.Cel creates no types by name.
+M:System.Type.GetType(System.String);Proofmark.Cel resolves no types by name.
+T:System.Diagnostics.Process;Proofmark.Cel starts no processes.
+T:System.Environment;Proofmark.Cel reads no environment: a rule's answer depends on its bindings alone.
+# The wall clock (DateTime.Now and the like) is banned by foundations already.
+T:System.Random;A rule's answer may not depend on chance.
+M:System.Guid.NewGuid;A rule's answer may not depend on chance.
+T:System.TimeZoneInfo;The host's time-zone database is read in Values/Time.cs alone, so the host dependence stays in one place.
+T:System.Threading.Thread;Evaluation is synchronous and starts no threads.
