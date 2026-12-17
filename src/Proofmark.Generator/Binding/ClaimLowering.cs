@@ -671,8 +671,8 @@ internal sealed class ClaimLowering
     }
 
     /// <summary>
-    /// A name nothing in scope defines: a stand-in, or PM0520, whose hint names the classes of the documented member's
-    /// assembly that define it, when some do, as the class to register.
+    /// A name nothing in scope defines: a stand-in, or PM0520, whose hint names the types of the documented member's
+    /// assembly that define it, when some do, as the type to register.
     /// </summary>
     private string? Unknown(string name, Expr node) =>
         char.IsLower(name[0])
@@ -682,7 +682,7 @@ internal sealed class ClaimLowering
                 $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(scope.Defining(name, target.Assembly))}",
                 node);
 
-    /// <summary>What a PM0520 says to register: the class that defines the name, or the ones that do, when there are any.</summary>
+    /// <summary>What a PM0520 says to register: the type that defines the name, or the ones that do, when there are any.</summary>
     private static string ToRegister(IReadOnlyList<string> defining) => defining.Count switch
     {
         0 => "register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
