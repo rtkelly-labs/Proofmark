@@ -1,28 +1,21 @@
-using Proofmark.Generator.Gherkin;
-using Proofmark.Generator.Wiring;
 using Proofmark.Testing;
 using Proofmark.Testing.Fakes;
 using Xunit;
 
 namespace Proofmark.Generator.Tests;
 
-/// <summary>How the generator's and the runtime's messages quote text they did not write, at and around the bound.</summary>
+/// <summary>
+/// How the generator's and the runtime's messages quote text they did not write, at and around the bound: each
+/// assembly compiles its own <see cref="Excerpt"/>, so each is pinned.
+/// </summary>
 public sealed class Excerpts
 {
-    public static TheoryData<string, string> WiringCases => new()
+    public static TheoryData<string, string> Cases => new()
     {
         { new string('a', 59), new string('a', 59) },
         { new string('a', 60), new string('a', 60) },
         { new string('a', 61), new string('a', 59) + "…" },
-        { new string('a', 58) + "\uD83D\uDE00" + "bbb", new string('a', 58) + "\uD83D…" },
-    };
-
-    public static TheoryData<string, string> CellCases => new()
-    {
-        { new string('a', 59), new string('a', 59) },
-        { new string('a', 60), new string('a', 60) },
-        { new string('a', 61), new string('a', 60) + "…" },
-        { new string('a', 59) + "\uD83D\uDE00" + "bbb", new string('a', 59) + "\uD83D…" },
+        { new string('a', 58) + "\uD83D\uDE00" + "bbb", new string('a', 58) + "…" },
     };
 
     /// <summary>A call's arguments as a fake echoes them, <c>("…")</c>: four characters around the text.</summary>
@@ -31,16 +24,12 @@ public sealed class Excerpts
         { new string('a', 55), "(\"" + new string('a', 55) + "\")" },
         { new string('a', 56), "(\"" + new string('a', 56) + "\")" },
         { new string('a', 57), "(\"" + new string('a', 57) + "…" },
-        { new string('a', 56) + "\uD83D\uDE00" + "bbb", "(\"" + new string('a', 56) + "\uD83D…" },
+        { new string('a', 56) + "\uD83D\uDE00" + "bbb", "(\"" + new string('a', 56) + "…" },
     };
 
     [Theory]
-    [MemberData(nameof(WiringCases))]
-    public void A_wiring_message_cuts_a_long_text(string text, string expected) => Assert.Equal(expected, WiringText.Bounded(text));
-
-    [Theory]
-    [MemberData(nameof(CellCases))]
-    public void An_examples_cell_is_cut(string text, string expected) => Assert.Equal(expected, GherkinExamples.Quote(text));
+    [MemberData(nameof(Cases))]
+    public void A_long_text_is_cut(string text, string expected) => Assert.Equal(expected, Excerpt.Of(text));
 
     [Theory]
     [MemberData(nameof(CallCases))]

@@ -29,7 +29,7 @@ internal static class ExpressionReader
                 var plain = Strings.Replace(Strings.Replace(text.Text, "await ", ""), "async ", "");
                 diagnostics.Add(new Diagnostic(
                     "PM0511",
-                    $"Proofmark has no async: tasks are awaited for you; write {Strings.Quote(plain)}",
+                    $"Proofmark has no async: tasks are awaited for you; write {Excerpt.Of(plain)}",
                     source,
                     token.Span));
                 return text;
@@ -47,7 +47,7 @@ internal static class ExpressionReader
         {
             diagnostics.Add(new Diagnostic(
                 "PM0602",
-                $"'{Strings.Quote(text.Text)}' is not an expression; Proofmark steps are expressions, " +
+                $"'{Excerpt.Of(text.Text)}' is not an expression; Proofmark steps are expressions, " +
                 "e.g. _payments.Charge(card, amount) == Err(Declined)",
                 source,
                 new Span(0, source.Text.Length)));

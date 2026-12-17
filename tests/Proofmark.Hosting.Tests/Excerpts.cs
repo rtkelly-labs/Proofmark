@@ -9,8 +9,8 @@ public sealed class Excerpts
     {
         { new string('a', 59), "'" + new string('a', 59) + "'" },
         { new string('a', 60), "'" + new string('a', 60) + "'" },
-        { new string('a', 61), "'" + new string('a', 60) + "…'" },
-        { new string('a', 59) + "\uD83D\uDE00" + "bbb", "'" + new string('a', 59) + "\uD83D…'" },
+        { new string('a', 61), "'" + new string('a', 59) + "…'" },
+        { new string('a', 58) + "\uD83D\uDE00" + "bbb", "'" + new string('a', 58) + "…'" },
     };
 
     [Theory]
