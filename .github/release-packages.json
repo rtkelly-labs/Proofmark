@@ -25,6 +25,14 @@
       "inputs": ["src/Proofmark.Hosting", "src/Directory.Build.props", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": ["Proofmark.Cel"],
       "coupled_with": []
+    },
+    "Proofmark.Testing": {
+      "ecosystem": "nuget",
+      "package_id": "Proofmark.Testing",
+      "path": "src/Proofmark.Testing",
+      "inputs": ["src/Proofmark.Testing", "src/Proofmark.Generator", "src/Proofmark.Scenarios", "src/Proofmark.Cel", "src/Directory.Build.props", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
+      "depends_on": [],
+      "coupled_with": []
     }
   }
 }
