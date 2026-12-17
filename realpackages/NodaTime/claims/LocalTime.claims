@@ -1,0 +1,117 @@
+# NodaTime's LocalTime, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
+# (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32)
+# test LocalTimeTest.Construction.cs:17 InvalidConstructionToMinute
+    LocalTime(-1, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(24, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, -1) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 60) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32)
+# test LocalTimeTest.Construction.cs:29 InvalidConstructionToSecond
+    LocalTime(-1, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(24, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, -1, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 60, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 0, 60) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 0, -1) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)
+# test LocalTimeTest.Construction.cs:43 InvalidConstructionToMillisecond
+    LocalTime(-1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(24, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 0, 60, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+    LocalTime(0, 0, 0, 1000) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)
+# test LocalTimeTest.Construction.cs:59 FromHourMinuteSecondMillisecondTick_Invalid
+    LocalTime.FromHourMinuteSecondMillisecondTick(-1, 0, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(24, 0, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, -1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 60, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 1000, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 0, 10000) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)
+# test LocalTimeTest.Construction.cs:74 FromHourMinuteSecondTick_Invalid
+    LocalTime.FromHourMinuteSecondTick(-1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(24, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(0, 0, 60, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondTick(0, 0, 0, 10000000) --> throws ArgumentOutOfRangeException
+# test LocalTimeTest.Construction.cs:81 FromHourMinuteSecondTick_Valid
+    LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).Hour --> 1
+    LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).Minute --> 2
+    LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).Second --> 3
+    LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).TickOfSecond --> 9999999
+
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)
+# test LocalTimeTest.Construction.cs:99 FromHourMinuteSecondNanosecond_Invalid
+    LocalTime.FromHourMinuteSecondNanosecond(-1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(24, 0, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(0, 0, 60, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHourMinuteSecondNanosecond(0, 0, 0, 1000000000) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromNanosecondsSinceMidnight(System.Int64)
+# test LocalTimeTest.Construction.cs:106 FromNanosecondsSinceMidnight_Valid
+    LocalTime.FromNanosecondsSinceMidnight(0) --> LocalTime.Midnight
+    LocalTime.FromNanosecondsSinceMidnight(86399999999999) --> LocalTime.Midnight.PlusNanoseconds(-1)
+# test LocalTimeTest.Construction.cs:113 FromNanosecondsSinceMidnight_RangeChecks
+    LocalTime.FromNanosecondsSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromNanosecondsSinceMidnight(86400000000000) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromTicksSinceMidnight(System.Int64)
+# test LocalTimeTest.Construction.cs:120 FromTicksSinceMidnight_Valid
+    LocalTime.FromTicksSinceMidnight(0) --> LocalTime.Midnight
+    LocalTime.FromTicksSinceMidnight(863999999999) --> LocalTime.Midnight - Period.FromTicks(1)
+# test LocalTimeTest.Construction.cs:127 FromTicksSinceMidnight_RangeChecks
+    LocalTime.FromTicksSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromTicksSinceMidnight(864000000000) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromMillisecondsSinceMidnight(System.Int32)
+# test LocalTimeTest.Construction.cs:134 FromMillisecondsSinceMidnight_Valid
+    LocalTime.FromMillisecondsSinceMidnight(0) --> LocalTime.Midnight
+    LocalTime.FromMillisecondsSinceMidnight(86399999) --> LocalTime.Midnight - Period.FromMilliseconds(1)
+# test LocalTimeTest.Construction.cs:141 FromMillisecondsSinceMidnight_RangeChecks
+    LocalTime.FromMillisecondsSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromMillisecondsSinceMidnight(86400000) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromSecondsSinceMidnight(System.Int32)
+# test LocalTimeTest.Construction.cs:148 FromSecondsSinceMidnight_Valid
+    LocalTime.FromSecondsSinceMidnight(0) --> LocalTime.Midnight
+    LocalTime.FromSecondsSinceMidnight(86399) --> LocalTime.Midnight - Period.FromSeconds(1)
+# test LocalTimeTest.Construction.cs:155 FromSecondsSinceMidnight_RangeChecks
+    LocalTime.FromSecondsSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromSecondsSinceMidnight(86400) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromMinutesSinceMidnight(System.Int32)
+# test LocalTimeTest.Construction.cs:162 FromMinutesSinceMidnight_Valid
+    LocalTime.FromMinutesSinceMidnight(0) --> LocalTime.Midnight
+    LocalTime.FromMinutesSinceMidnight(1439) --> LocalTime.Midnight - Period.FromMinutes(1)
+# test LocalTimeTest.Construction.cs:169 FromMinutesSinceMidnight_RangeChecks
+    LocalTime.FromMinutesSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromMinutesSinceMidnight(1440) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.LocalTime.FromHoursSinceMidnight(System.Int32)
+# test LocalTimeTest.Construction.cs:176 FromHoursSinceMidnight_Valid
+    LocalTime.FromHoursSinceMidnight(0) --> LocalTime.Midnight
+    LocalTime.FromHoursSinceMidnight(23) --> LocalTime.Midnight - Period.FromHours(1)
+# test LocalTimeTest.Construction.cs:183 FromHoursSinceMidnight_RangeChecks
+    LocalTime.FromHoursSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+    LocalTime.FromHoursSinceMidnight(24) --> throws ArgumentOutOfRangeException
