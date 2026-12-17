@@ -8,7 +8,7 @@ namespace Proofmark.Benchmarks;
 /// <summary>
 /// The evaluator's macros over lists of 32 to 1,024 items: <c>map</c> and <c>filter</c> join a running list once per
 /// item they keep (charged as copying, built by appending), <c>all</c> and <c>exists</c> fold to a bool and may stop
-/// early, and <c>transformMap</c> inserts into a running map. Setup checks every result first, so a macro that
+/// early, and <c>transformMap</c> inserts into a running map (appended, charged as copied). Setup checks every result first, so a macro that
 /// returned an error (PM0318 included) can't be timed as fast.
 /// </summary>
 public class MacroBenchmarks
@@ -64,7 +64,7 @@ public class MacroBenchmarks
     [Benchmark]
     public Value ExistsFirst() => Evaluator.Evaluate(_existsFirst, _bindings);
 
-    /// <summary>A map built entry by entry; each insert copies the running map.</summary>
+    /// <summary>A map built entry by entry: appended to one buffer, charged as if each insert copied.</summary>
     [Benchmark]
     public Value TransformMap() => Evaluator.Evaluate(_transformMap, _bindings);
 

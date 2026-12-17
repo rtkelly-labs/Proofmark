@@ -289,8 +289,9 @@ public static class Evaluator
 
             if (call.Function == Parser.MapInsert && plain && args.Count == 3)
             {
-                // transformMap's step: the running map, copied with one more entry, so it is charged like a join.
-                var built = ValueOperations.Insert(Value(args[0]), Value(args[1]), Value(args[2]));
+                // transformMap's step: the running map with one more entry, appended to a buffer this run owns but
+                // charged for every entry as if copied, like a join.
+                var built = ValueOperations.Insert(Value(args[0]), Value(args[1]), Value(args[2]), _owner);
                 Spend(built is MapValue m ? m.Count : 0);
                 return built;
             }
