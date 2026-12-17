@@ -71,6 +71,9 @@ static Proofmark.Testing.ClaimCheck.GivesEqual<T, TExpected>(string! claim, Syst
 static Proofmark.Testing.ClaimCheck.Throws(string! claim, System.Type! exception, System.Action! actual) -> System.Threading.Tasks.Task!
 static Proofmark.Testing.ClaimCheck.Throws<T>(string! claim, System.Type! exception, System.Func<T>! actual) -> System.Threading.Tasks.Task!
 static Proofmark.Testing.ClaimEquality.Equal(object? expected, object? actual) -> bool
-static Proofmark.Testing.ClaimCheck.Gives<T>(string! claim, System.Func<T>! actual, System.Func<T>! expected) -> System.Threading.Tasks.Task!
-static Proofmark.Testing.ClaimCheck.Gives<T>(string! claim, System.Func<System.Threading.Tasks.Task<T>!>! actual, System.Func<T>! expected) -> System.Threading.Tasks.Task!
-static Proofmark.Testing.ClaimCheck.Gives<T>(string! claim, System.Func<System.Threading.Tasks.ValueTask<T>>! actual, System.Func<T>! expected) -> System.Threading.Tasks.Task!
+Proofmark.Testing.ClaimCall<T>
+Proofmark.Testing.ClaimCall<T>.Gives(string! claim, System.Func<T>! expected) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<T>! actual) -> Proofmark.Testing.ClaimCall<T>!
+static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<System.Threading.Tasks.Task<T>!>! actual) -> Proofmark.Testing.ClaimCall<T>!
+static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<System.Threading.Tasks.ValueTask<T>>! actual) -> Proofmark.Testing.ClaimCall<T>!
+static Proofmark.Testing.ClaimCheck.Converts<T>(string! claim, System.Func<T>! operand, System.Func<T>! expected) -> System.Threading.Tasks.Task!

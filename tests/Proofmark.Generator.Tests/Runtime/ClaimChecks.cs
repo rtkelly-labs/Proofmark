@@ -18,30 +18,52 @@ public sealed class ClaimChecks
     [Fact]
     public async Task A_value_a_task_and_a_value_task_that_hold_pass()
     {
-        await ClaimCheck.Gives(Claim, () => 5, () => 5L);
+        await ClaimCheck.Of(() => 5L).Gives(Claim, () => 5);
         await ClaimCheck.GivesEqual(Claim, () => 5, () => new List<long> { 5 }.Single());
         await ClaimCheck.GivesEqual(Claim, () => Task.FromResult(5), () => 5.0);
         await ClaimCheck.GivesEqual(Claim, () => new ValueTask<int>(5), () => 5.0);
-        await ClaimCheck.Gives(Claim, () => Task.FromResult(5L), () => 5);
-        await ClaimCheck.Gives(Claim, () => new ValueTask<int>(5), () => 5);
+        await ClaimCheck.GivesEqual(Claim, () => 5, () => 5L);
+        await ClaimCheck.Of(() => Task.FromResult(5L)).Gives(Claim, () => 5);
+        await ClaimCheck.Of(() => new ValueTask<int>(5)).Gives(Claim, () => 5);
     }
 
     [Fact]
     public async Task A_value_C_sharp_converts_to_the_calls_type_is_compared_as_that_type()
     {
-        await ClaimCheck.Gives(Claim, () => new Maybe(null), () => default(Nothing));
-        await ClaimCheck.Gives(Claim, () => Task.FromResult(new Maybe(null)), () => default(Nothing));
+        await ClaimCheck.Of(() => new Maybe(null)).Gives(Claim, () => default(Nothing));
+        await ClaimCheck.Of(() => Task.FromResult(new Maybe(null))).Gives(Claim, () => default(Nothing));
 
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave Maybe { Value = 1 }", await Fails(() => ClaimCheck.Of(() => new Maybe(1)).Gives(Claim, () => default(Nothing))));
+    }
+
+    /// <summary>A claim on a conversion operator gives its operand and value one type, so C# applies the operator.</summary>
+    [Fact]
+    public async Task A_claim_on_a_conversion_converts_its_operand()
+    {
+        await ClaimCheck.Converts(Claim, () => default(Nothing), () => new Maybe(null));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave Maybe { Value =  }", await Fails(() => ClaimCheck.Converts(Claim, () => default(Nothing), () => new Maybe(1))));
+    }
+
+    /// <summary>
+    /// The call's type is fixed by the call alone: a call's result is never converted to the claim's type, so a call
+    /// that gives the tag does not satisfy a claim of the value it converts to (<c>Of(() =&gt; None).Gives(…, () =&gt;
+    /// Some(1))</c> does not compile, and the binder checks it as any two values), and a long is never rounded to a
+    /// claim's double.
+    /// </summary>
+    [Fact]
+    public async Task A_calls_result_is_never_converted_to_the_claims_type()
+    {
         Assert.False(ClaimEquality.Equal(default(Nothing), new Maybe(null)));
-        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave Maybe { Value = 1 }", await Fails(() => ClaimCheck.Gives(Claim, () => new Maybe(1), () => default(Nothing))));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave Nothing { }", await Fails(() => ClaimCheck.GivesEqual(Claim, () => default(Nothing), () => new Maybe(null))));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 9007199254740993", await Fails(() => ClaimCheck.GivesEqual(Claim, () => 9007199254740993L, () => 9007199254740992.0)));
     }
 
     [Fact]
     public async Task A_value_that_does_not_hold_says_what_it_gave()
     {
-        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Gives(Claim, () => 6, () => 5)));
-        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Gives(Claim, () => Task.FromResult(6), () => 5)));
-        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Gives(Claim, () => new ValueTask<int>(6), () => 5)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Of(() => 6).Gives(Claim, () => 5)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Of(() => Task.FromResult(6)).Gives(Claim, () => 5)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave 6", await Fails(() => ClaimCheck.Of(() => new ValueTask<int>(6)).Gives(Claim, () => 5)));
     }
 
     [Fact]
@@ -49,9 +71,9 @@ public sealed class ClaimChecks
     {
         const string threw = "PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw InvalidOperationException: sold out";
         Func<int> soldOut = () => throw new InvalidOperationException("sold out");
-        Assert.Equal(threw, await Fails(() => ClaimCheck.Gives(Claim, soldOut, () => 5)));
-        Assert.Equal(threw, await Fails(() => ClaimCheck.Gives(Claim, () => Task.FromException<int>(new InvalidOperationException("sold out")), () => 5)));
-        Assert.Equal(threw, await Fails(() => ClaimCheck.Gives(Claim, () => ValueTask.FromException<int>(new InvalidOperationException("sold out")), () => 5)));
+        Assert.Equal(threw, await Fails(() => ClaimCheck.Of(soldOut).Gives(Claim, () => 5)));
+        Assert.Equal(threw, await Fails(() => ClaimCheck.Of(() => Task.FromException<int>(new InvalidOperationException("sold out"))).Gives(Claim, () => 5)));
+        Assert.Equal(threw, await Fails(() => ClaimCheck.Of(() => ValueTask.FromException<int>(new InvalidOperationException("sold out"))).Gives(Claim, () => 5)));
     }
 
     [Fact]
@@ -60,8 +82,8 @@ public sealed class ClaimChecks
         var inner = new ClaimFailedException("PM0502", "f was called once, with (1); the claim says it was not called");
 
         Func<int> failing = () => throw inner;
-        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Gives(Claim, failing, () => 5)));
-        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Gives(Claim, () => Task.FromException<int>(inner), () => 5)));
+        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Of(failing).Gives(Claim, () => 5)));
+        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Of(() => Task.FromException<int>(inner)).Gives(Claim, () => 5)));
     }
 
     [Fact]
@@ -88,10 +110,14 @@ public sealed class ClaimChecks
     [Fact]
     public async Task Null_arguments_are_refused()
     {
-        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, (Func<int>)null!, () => 5))).ParamName);
-        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, (Func<Task<int>>)null!, () => 5))).ParamName);
-        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, (Func<ValueTask<int>>)null!, () => 5))).ParamName);
-        Assert.Equal("expected", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Gives(Claim, () => 5, (Func<int>)null!))).ParamName);
+        Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<int>)null!)).ParamName);
+        Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<Task<int>>)null!)).ParamName);
+        Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<ValueTask<int>>)null!)).ParamName);
+        Assert.Equal("expected", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Of(() => 5).Gives(Claim, null!))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, (Func<int>)null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, (Func<Task<int>>)null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, (Func<ValueTask<int>>)null!, () => 5))).ParamName);
+        Assert.Equal("expected", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, () => 5, (Func<int>)null!))).ParamName);
         Assert.Equal("exception", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, null!, () => 5))).ParamName);
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws<int>(Claim, typeof(Exception), null!))).ParamName);
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, typeof(Exception), (Action)null!))).ParamName);
