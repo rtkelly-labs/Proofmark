@@ -19,9 +19,6 @@ internal sealed record ClaimDiagnostic(string Id, string Message, SourceSpot Spo
         var at = new LinePosition(Spot.Line - 1, Spot.Column - 1);
         return Diagnostic.Create(ClaimDiagnostics.Descriptor(Id), Location.Create(Spot.Path, default, new LinePositionSpan(at, at)), Message);
     }
-
-    /// <summary><c>PM0520 'Sum' is not …</c></summary>
-    public override string ToString() => Id + " " + Message;
 }
 
 /// <summary>

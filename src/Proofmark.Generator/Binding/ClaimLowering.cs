@@ -67,7 +67,7 @@ internal sealed class ClaimLowering
     }
 
     private string? Untyped(Expr expression) =>
-        expression is ListExpr { Elements.Count: 0 } ? "global::System.Array.Empty<object>()" : Lower(expression);
+        expression is ListExpr list && list.Elements.Count == 0 ? "global::System.Array.Empty<object>()" : Lower(expression);
 
     /// <summary>The operation called with the claim's inputs: the documented member, or a call on the first input.</summary>
     public string? Call(IReadOnlyList<ClaimInput> inputs, ClaimText operationText)
@@ -120,7 +120,8 @@ internal sealed class ClaimLowering
             return null;
         }
 
-        return target.Kind == DocClaims.DocMemberKind.Property && name == target.Name && operation is IdentifierExpr
+        // A name without parentheses is a property: `Some(1) ── IsSome ──▶ true`.
+        return operation is IdentifierExpr
             ? $"{Receiver(receiver)}.{Escape(name)}"
             : $"{Receiver(receiver)}.{Escape(name)}({rest})";
     }
@@ -221,8 +222,8 @@ internal sealed class ClaimLowering
             Operators.LessOrEqual => Binary(call, "<="),
             Operators.Greater => Binary(call, ">"),
             Operators.GreaterOrEqual => Binary(call, ">="),
-            Operators.And => Binary(call, "&&"),
-            Operators.Or => Binary(call, "||"),
+            Operators.And => Logic("Cel.And", call),
+            Operators.Or => Logic("Cel.Or", call),
             Operators.Negate => Lower(call.Arguments[0]) is { } negated ? $"(-{negated})" : null,
             Operators.Not => Lower(call.Arguments[0]) is { } not ? $"(!{not})" : null,
             Operators.Equal => Helper("ClaimEquality.Equal", call),
@@ -299,6 +300,10 @@ internal sealed class ClaimLowering
 
     private string? Binary(CallExpr call, string op) =>
         Lower(call.Arguments[0]) is { } left && Lower(call.Arguments[1]) is { } right ? $"({left} {op} {right})" : null;
+
+    /// <summary>CEL's <c>&amp;&amp;</c> or <c>||</c>, which decide even when one side fails, as Proofmark.Testing's <c>Cel</c> runs them.</summary>
+    private string? Logic(string helper, CallExpr call) =>
+        Lower(call.Arguments[0]) is { } left && Lower(call.Arguments[1]) is { } right ? $"{Testing}{helper}(() => {left}, () => {right})" : null;
 
     private string? Conditional(CallExpr call) =>
         Lower(call.Arguments[0]) is { } condition && Lower(call.Arguments[1]) is { } whenTrue && Lower(call.Arguments[2]) is { } whenFalse
@@ -502,21 +507,16 @@ internal sealed class ClaimLowering
         _ => "null",
     };
 
-    /// <summary>A double literal: never NaN, since CEL has no literal for it; infinite when it is too large for a double.</summary>
+    /// <summary>A double literal: always finite, since CEL has no literal for NaN and refuses one too large.</summary>
     private static string Double(double number)
     {
-        if (double.IsInfinity(number))
-        {
-            return number > 0 ? "double.PositiveInfinity" : "double.NegativeInfinity";
-        }
-
         var text = number.ToString("R", CultureInfo.InvariantCulture);
         text = text.IndexOfAny(['.', 'E', 'e']) < 0 ? text + ".0" : text;
         return number < 0 ? $"({text})" : text;
     }
 
     /// <summary>A receiver as C# member access needs it: parenthesised unless it is a plain name or call.</summary>
-    private static string Receiver(string code) => code.Length > 0 && (char.IsLetter(code[0]) || code[0] is '@' or '_' or '(') && !code.Contains(' ') ? code : $"({code})";
+    private static string Receiver(string code) => (char.IsLetter(code[0]) || code[0] is '@' or '_' or '(') && !code.Contains(' ') ? code : $"({code})";
 
     /// <summary>A name as a C# identifier: <c>@class</c> for a keyword.</summary>
     internal static string Escape(string name) =>

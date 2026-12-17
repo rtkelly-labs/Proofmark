@@ -84,7 +84,7 @@ internal static class DocSource
             switch (at)
             {
                 case TypeDeclarationSyntax type:
-                    types.Add(type.TypeParameterList is { Parameters.Count: > 0 } list ? $"{type.Identifier.Text}`{list.Parameters.Count}" : type.Identifier.Text);
+                    types.Add(type.TypeParameterList is { } list ? $"{type.Identifier.Text}`{list.Parameters.Count}" : type.Identifier.Text);
                     break;
                 case BaseTypeDeclarationSyntax other:
                     types.Add(other.Identifier.Text);

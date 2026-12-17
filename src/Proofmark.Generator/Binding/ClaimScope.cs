@@ -104,7 +104,7 @@ internal sealed record DocTarget(
         symbol.IsStatic,
         symbol is IMethodSymbol { IsExtensionMethod: true },
         symbol is IMethodSymbol method ? [.. method.Parameters.Select(p => p.Name)] : [],
-        symbol.ContainingNamespace is { IsGlobalNamespace: false } space ? space.ToDisplayString() : "",
-        symbol.GetDocumentationCommentId() ?? "",
+        symbol.ContainingNamespace.IsGlobalNamespace ? "" : symbol.ContainingNamespace.ToDisplayString(),
+        symbol.GetDocumentationCommentId()!,
         symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
 }
