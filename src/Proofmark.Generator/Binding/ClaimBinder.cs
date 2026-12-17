@@ -26,6 +26,8 @@ internal static class ClaimBinder
     public const string Namespace = "Proofmark.Claims";
 
     private const string Check = "global::Proofmark.Testing.ClaimCheck.";
+    private const string TypedCheck = Check + "Gives(";
+    private const string UntypedCheck = Check + "GivesEqual(";
 
     /// <summary>
     /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
@@ -173,7 +175,7 @@ internal static class ClaimBinder
 
     private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed) =>
         lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.Expected(expected) is { } value
-            ? $"checked\n{{\n    await {Check}Gives({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
+            ? $"checked\n{{\n    await {TypedCheck}{XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
             : null;
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
@@ -183,7 +185,9 @@ internal static class ClaimBinder
 
     /// <summary>
     /// Compiles the tests against the compilation, and leaves out each one that does not compile: its claim gets
-    /// PM0524 at its line, with what C# said, and every other test is kept.
+    /// PM0524 at its line, with what C# said, and every other test is kept. A claim's value is first given the call's
+    /// type (<c>ClaimCheck.Gives</c>), so a value C# converts implicitly compares as the call's type; a claim whose value
+    /// C# can't give that type is checked again comparing any two types (<c>ClaimCheck.GivesEqual</c>).
     /// </summary>
     private static BindResult Compile(
         Compilation compilation,
@@ -193,30 +197,20 @@ internal static class ClaimBinder
     {
         var emitter = new XunitV3Emitter();
         var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
-        var trees = bound.Select(b => CSharpSyntaxTree.ParseText(emitter.Emit(b.Class), options, path: Hint(b.Class), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
-        var checking = compilation.AddSyntaxTrees(trees);
-        var sources = new List<(string Hint, string Source)>();
-        for (var i = 0; i < bound.Count; i++)
+        var classes = bound.Select(b => b.Class).ToList();
+        var (texts, failures) = CompileCheck(compilation, classes, emitter, options, cancellationToken);
+        var retried = Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(Typed)).ToList();
+        var again = retried.Select(i => classes[i] with { Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && Typed(c) ? Untyped(c) : c).ToList()) }).ToList();
+        var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, options, cancellationToken);
+        for (var r = 0; r < retried.Count; r++)
         {
-            var (testClass, target) = bound[i];
-            var failed = new Dictionary<TestCase, string>();
-            // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
-            // code and message: a claim's PM0524 names the same error on every build.
-            var errors = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
-                .Where(d => d.Severity == DiagnosticSeverity.Error)
-                .OrderBy(d => d.Location.SourceSpan.Start)
-                .ThenBy(d => d.Id, StringComparer.Ordinal)
-                .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
-            foreach (var error in errors)
-            {
-                var at = error.Location.GetMappedLineSpan();
-                var test = testClass.Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
-                if (test is not null && !failed.ContainsKey(test))
-                {
-                    failed[test] = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
-                }
-            }
+            (classes[retried[r]], texts[retried[r]], failures[retried[r]]) = (again[r], againTexts[r], againFailures[r]);
+        }
 
+        var sources = new List<GeneratedTest>();
+        for (var i = 0; i < classes.Count; i++)
+        {
+            var (testClass, failed, target) = (classes[i], failures[i], bound[i].Target);
             foreach (var test in testClass.Cases.Where(failed.ContainsKey))
             {
                 diagnostics.Add(new ClaimDiagnostic(
@@ -229,12 +223,58 @@ internal static class ClaimBinder
             if (kept.Count > 0)
             {
                 var keptClass = testClass with { Cases = EquatableArray.From(kept) };
-                sources.Add((Hint(keptClass), failed.Count == 0 ? trees[i].GetText(cancellationToken).ToString() : emitter.Emit(keptClass)));
+                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 ? texts[i] : emitter.Emit(keptClass)));
             }
         }
 
-        return new BindResult(EquatableArray.From(sources.Select(s => new GeneratedTest(s.Hint, s.Source))), EquatableArray.From(diagnostics));
+        return new BindResult(EquatableArray.From(sources), EquatableArray.From(diagnostics));
     }
+
+    /// <summary>Each class's source, and the claims in it that don't compile, each with the first error C# gives.</summary>
+    private static (List<string> Texts, List<Dictionary<TestCase, string>> Failures) CompileCheck(
+        Compilation compilation,
+        List<TestClass> classes,
+        XunitV3Emitter emitter,
+        CSharpParseOptions options,
+        CancellationToken cancellationToken)
+    {
+        var texts = classes.Select(emitter.Emit).ToList();
+        var trees = classes.Select((c, i) => CSharpSyntaxTree.ParseText(texts[i], options, path: Hint(c), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
+        var checking = compilation.AddSyntaxTrees(trees);
+        var failures = new List<Dictionary<TestCase, string>>();
+        for (var i = 0; i < classes.Count; i++)
+        {
+            var failed = new Dictionary<TestCase, string>();
+
+            // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
+            // code and message: a claim's PM0524 names the same error on every build.
+            var errors = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
+                .Where(d => d.Severity == DiagnosticSeverity.Error)
+                .OrderBy(d => d.Location.SourceSpan.Start)
+                .ThenBy(d => d.Id, StringComparer.Ordinal)
+                .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            foreach (var error in errors)
+            {
+                var at = error.Location.GetMappedLineSpan();
+                var test = classes[i].Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
+                if (test is not null && !failed.ContainsKey(test))
+                {
+                    failed[test] = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
+            failures.Add(failed);
+        }
+
+        return (texts, failures);
+    }
+
+    /// <summary>Whether the test gives the claim's value the call's type.</summary>
+    private static bool Typed(TestCase test) => test.Body[0].Code.Contains(TypedCheck);
+
+    /// <summary>The test comparing the claim's value as any type.</summary>
+    private static TestCase Untyped(TestCase test) =>
+        test with { Body = EquatableArray.From(test.Body.Select(s => s with { Code = s.Code.Replace(TypedCheck, UntypedCheck) }).ToList()) };
 
     private static string Hint(TestClass testClass) => $"{testClass.Namespace}.{testClass.Name}.g.cs";
 
