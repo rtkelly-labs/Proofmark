@@ -18,6 +18,12 @@ public class CorpusBuildBenchmarks
 {
     private const string Forwarded = "rewritten, forwarded";
 
+    // A fresh compiler edit over the whole corpus, binding on, every thread counted: 248 MB on CI with 200 tests bound
+    // (ceiling agreed at 300 MB), then 317.5 MB locally once the stand-in binder bound 470; the ceiling is that, about a
+    // fifth over. A ceiling, not a target: setup asserts it, so a change that costs more fails the benchmark run. Raise
+    // it in the same commit and say why.
+    private const long CompilerEditCeiling = 380_000_000;
+
     private ImmutableArray<AdditionalText> _sources;
     private MetadataReference _resultful = null!;
     private GeneratorDriver _compiler = null!;
@@ -55,6 +61,13 @@ public class CorpusBuildBenchmarks
         _ = Pinned.Work(Forwarded, ForwardedClaimEdit(), nameof(ForwardedClaimEdit));
         _ = Pinned.Work(Forwarded, RegistrationEdit(), nameof(RegistrationEdit));
         _ = Pinned.Nothing(EditorEdit(), nameof(EditorEdit));
+
+        var allocated = Pinned.LeastAllocated(() => FreshCompilerEdit());
+        BenchmarkDotNet.Loggers.ConsoleLogger.Default.WriteLine(BenchmarkDotNet.Loggers.LogKind.Info, $"// a fresh compiler edit allocated {allocated:N0} bytes; its ceiling is {CompilerEditCeiling:N0}");
+        if (allocated > CompilerEditCeiling)
+        {
+            throw new InvalidOperationException($"a fresh compiler edit allocated {allocated:N0} bytes; its ceiling is {CompilerEditCeiling:N0}");
+        }
     }
 
     /// <summary>The test project built without the generator.</summary>
