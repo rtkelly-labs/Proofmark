@@ -670,13 +670,25 @@ internal sealed class ClaimLowering
         return Arguments(call) is { } arguments ? $"{member.Type}.{Escape(name)}({arguments})" : null;
     }
 
+    /// <summary>
+    /// A name nothing in scope defines: a stand-in, or PM0520, whose hint names the classes of the documented member's
+    /// assembly that define it, when some do, as the class to register.
+    /// </summary>
     private string? Unknown(string name, Expr node) =>
         char.IsLower(name[0])
             ? Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node)
             : Fail(
                 ClaimDiagnostics.UnknownName,
-                $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
+                $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(scope.Defining(name, target.Assembly))}",
                 node);
+
+    /// <summary>What a PM0520 says to register: the class that defines the name, or the ones that do, when there are any.</summary>
+    private static string ToRegister(IReadOnlyList<string> defining) => defining.Count switch
+    {
+        0 => "register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
+        1 => $"{defining[0]} defines it: register it with [assembly: ProofmarkFunctions(typeof({defining[0]}))]",
+        _ => $"{string.Join(", ", defining.Take(defining.Count - 1))} and {defining[defining.Count - 1]} define it: register the one it means with [assembly: ProofmarkFunctions(typeof(...))]",
+    };
 
     /// <summary>
     /// CEL orders strings, ordinally, where C# has no <c>&lt;</c> on them: a comparison with a string literal compares
