@@ -87,8 +87,15 @@ catch (ClaimFailedException failure)
 Expect(ClaimCheck.Gives("2, 3 ── Add() ──▶ 5", () => Task.FromResult(5L), () => 5).IsCompletedSuccessfully, "gives");
 Expect(ClaimEquality.Equal(new List<int> { 1, 2 }, new List<long> { 1, 2 }) && ClaimEquality.Equal(Cel.Map(("a", 1)), new Dictionary<string, double> { ["a"] = 1.0 }), "claim equality");
 Expect(Cel.Size("a😀") == 2 && Cel.In(2, new List<int> { 1, 2 }) && !Cel.And(() => throw new DivideByZeroException(), () => false), "cel functions");
-var altered = ClaimCheck.GivesEqual("2, 3 ── Add() ──▶ 6", () => 5, () => 6.0);
-Expect(altered.Exception?.InnerException?.Message == "PM0501 2, 3 ── Add() ──▶ 6 does not hold: it gave 5", "gives equal");
+try
+{
+    _ = ClaimCheck.GivesEqual("2, 3 ── Add() ──▶ 6", () => 5, () => 6.0);
+    failures.Add("gives equal: ClaimCheck.GivesEqual passed for a claim that does not hold");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0501 2, 3 ── Add() ──▶ 6 does not hold: it gave 5", "gives equal");
+}
 
 // Proofmark.Testing.Gherkin: a failed Given setup and a failed Then predicate throw their whole messages.
 try
