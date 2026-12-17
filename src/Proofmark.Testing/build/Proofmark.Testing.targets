@@ -17,7 +17,8 @@
   <!-- A claim that does not become a test is an error at its doc line. <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>
        makes it a warning instead, so a library adopting Proofmark builds and runs the claims that bind while it fixes the
        rest: the codes a claim's own text can cause (ProofmarkClaims.warning.globalconfig) become warnings, kept warnings
-       under TreatWarningsAsErrors. A projection's shape (PM0526), wiring (PM08xx), hosts (PM09xx) and CS8785 stay errors.
+       under TreatWarningsAsErrors. A projection's shape (PM0526), Gherkin scenarios run as tests (PM07xx), wiring (PM08xx),
+       hosts (PM09xx) and CS8785 stay errors.
        The two lists are one: tests/Proofmark.Regression.Tests/Gates/ClaimSeverity.cs checks them against docs/errors.md. -->
   <PropertyGroup>
     <_ProofmarkClaimCodes>
