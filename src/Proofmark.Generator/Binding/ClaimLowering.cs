@@ -35,6 +35,7 @@ internal sealed class ClaimLowering
     private readonly ClaimTypes _types = new();
     private readonly Dictionary<Expr, int> _slots = new(ClaimTypes.ByReference.Instance);
     private readonly Dictionary<string, string> _recorded = new(StringComparer.Ordinal);
+    private readonly Dictionary<Expr, string> _lifts = new(ClaimTypes.ByReference.Instance);
 
     /// <summary>The local a generated test's stand-ins record their calls into.</summary>
     public const string Calls = "__calls";
@@ -183,6 +184,11 @@ internal sealed class ClaimLowering
     {
         for (var index = 0; index < inputs.Count && index < target.Places.Count; index++)
         {
+            if (index < target.Lifts.Count && target.Lifts[index] is { } lift)
+            {
+                _lifts[inputs[index]] = lift;
+            }
+
             var bare = IsBare(inputs[index]);
             if (bare && target.Places[index] is { } place)
             {
@@ -214,6 +220,13 @@ internal sealed class ClaimLowering
         {
             // CEL refuses the piece, as the Checker says, at the operator it names.
             return Fail(refusal.Code, refusal.Message, expression, refusal.Span.Start);
+        }
+
+        // An input at a place that takes a task of a value is given as a completed one: claims never say async.
+        if (_lifts.TryGetValue(expression, out var lift))
+        {
+            _ = _lifts.Remove(expression);
+            return Lower(expression) is { } value ? $"{lift}({value})" : null;
         }
 
         var bare = _bare.FirstOrDefault(entry => ReferenceEquals(entry.Input, expression));
@@ -667,30 +680,32 @@ internal sealed class ClaimLowering
     }
 
     /// <summary>
-    /// An argument at a delegate parameter, as a stand-in that records its calls into <see cref="Calls"/>: a lambda
-    /// the claim checks (<c>(bindFunc not called)</c>, the parameter's name) runs its body after recording; a
-    /// definition the claim checks the same; a name the claim never defines records and returns the slot's
-    /// <see cref="DelegateSlot.Result"/>. Anything else lowers as it is.
+    /// An argument at a delegate parameter, as the delegate C# needs. A lambda or definition the claim checks
+    /// (<c>(bindFunc not called)</c>, by the parameter's name or its own) records its calls into <see cref="Calls"/>
+    /// before its body runs; one for a delegate that returns a task of a value is written async, as claims never say
+    /// async. A name the claim never defines records its calls and returns a default, completed if a task, when the
+    /// result's type is settled without it. Anything else lowers as it is.
     /// </summary>
     private bool StandIn(Expr argument, string parameter, DelegateSlot slot, out string? code)
     {
         code = null;
+        var lifts = slot.Returns == DelegateReturn.TaskOfValue;
         switch (argument)
         {
-            case LambdaExpr lambda when Checked.Contains(parameter):
-                code = Recording(lambda, parameter, slot, [parameter]);
+            case LambdaExpr lambda when Checked.Contains(parameter) || lifts:
+                code = Recording(lambda, Checked.Contains(parameter) ? parameter : null, slot, [parameter]);
                 return true;
             case IdentifierExpr { Name: var name } when definitions.TryGetValue(name, out var definition)
                 && definition.Expression is LambdaExpr lambda
-                && (Checked.Contains(parameter) || Checked.Contains(name))
+                && (Checked.Contains(parameter) || Checked.Contains(name) || lifts)
                 && _expanding.Add(name):
-                code = Recording(lambda, name, slot, [name, parameter]);
+                code = Recording(lambda, Checked.Contains(parameter) || Checked.Contains(name) ? name : null, slot, [name, parameter]);
                 _ = _expanding.Remove(name);
                 code = code is null ? null : $"({code})";
                 return true;
-            case IdentifierExpr { Name: var name } when IsStandIn(name) && (slot.ReturnsVoid || slot.Result is not null):
+            case IdentifierExpr { Name: var name } when IsStandIn(name) && slot.Settled:
                 var parameters = Enumerable.Range(0, slot.Arity).Select(i => $"__a{i}").ToList();
-                code = $"({string.Join(", ", parameters)}) => {Record(name, slot, parameters, slot.Result)}";
+                code = Delegate($"({string.Join(", ", parameters)})", name, slot, parameters, body: null);
                 Alias(name, [name, parameter]);
                 return true;
             default:
@@ -698,25 +713,38 @@ internal sealed class ClaimLowering
         }
     }
 
-    private string? Recording(LambdaExpr lambda, string key, DelegateSlot slot, IReadOnlyList<string> aliases)
+    private string? Recording(LambdaExpr lambda, string? key, DelegateSlot slot, IReadOnlyList<string> aliases)
     {
         if (LambdaBody(lambda) is not { } body)
         {
             return null;
         }
 
-        Alias(key, aliases);
-        return $"{Parameters(lambda.Parameters)} => {Record(key, slot, [.. lambda.Parameters.Select(Escape)], body)}";
+        if (key is not null)
+        {
+            Alias(key, aliases);
+        }
+
+        return Delegate(Parameters(lambda.Parameters), key, slot, [.. lambda.Parameters.Select(Escape)], body);
     }
 
-    /// <summary>A stand-in's body: it records the call, then returns <paramref name="result"/>, or runs it when the delegate returns nothing.</summary>
-    private static string Record(string key, DelegateSlot slot, List<string> arguments, string? result)
+    /// <summary>
+    /// A delegate that records its call under <paramref name="key"/> (when one is given), then runs
+    /// <paramref name="body"/>, or for a stand-in returns a default. A task of a value is awaited for, so the lambda
+    /// is async and awaits a completed task, which keeps C# from warning that it awaits nothing.
+    /// </summary>
+    private static string Delegate(string parameters, string? key, DelegateSlot slot, List<string> arguments, string? body)
     {
         var values = arguments.Count == 0 ? "global::System.Array.Empty<object>()" : $"new object[] {{ {string.Join(", ", arguments)} }}";
-        var record = $"{Calls}.Record({XunitV3Emitter.Literal(key)}, {values});";
-        return slot.ReturnsVoid
-            ? $"{{ {record}{(result is null ? "" : $" {result};")} }}"
-            : $"{{ {record} return {result}; }}";
+        var record = key is null ? "" : $"{Calls}.Record({XunitV3Emitter.Literal(key)}, {values}); ";
+        const string Completed = "await global::System.Threading.Tasks.Task.CompletedTask;";
+        return slot.Returns switch
+        {
+            DelegateReturn.Void => $"{parameters} => {{ {record}{(body is null ? "" : body + "; ")}}}",
+            DelegateReturn.Task when body is null => $"async {parameters} => {{ {record}{Completed} }}",
+            DelegateReturn.TaskOfValue => $"async {parameters} => {{ {record}{Completed} return {body ?? "default"}; }}",
+            _ => $"{parameters} => {{ {record}return {body ?? "default"}; }}",
+        };
     }
 
     private void Alias(string key, IReadOnlyList<string> aliases)

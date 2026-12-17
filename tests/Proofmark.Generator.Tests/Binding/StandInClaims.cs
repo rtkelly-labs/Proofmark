@@ -162,7 +162,7 @@ public sealed class StandInClaims
             sources,
             StringComparison.Ordinal);
         Assert.Contains(
-            $$"""await global::Proofmark.Testing.ClaimCheck.Runs("{{WalkingSkeleton.Printed("1 -- RunAsync(step) --> step(1) runs")}}", __calls, "step", new object[] { ((int)(1)) }, () => global::Lib.Flow.RunAsync(1, (__a0) => { __calls.Record("step", new object[] { __a0 }); return global::System.Threading.Tasks.Task.CompletedTask; }));""",
+            $$"""await global::Proofmark.Testing.ClaimCheck.Runs("{{WalkingSkeleton.Printed("1 -- RunAsync(step) --> step(1) runs")}}", __calls, "step", new object[] { ((int)(1)) }, () => global::Lib.Flow.RunAsync(1, async (__a0) => { __calls.Record("step", new object[] { __a0 }); await global::System.Threading.Tasks.Task.CompletedTask; }));""",
             sources,
             StringComparison.Ordinal);
         var outcomes = await generated.RunTests();
