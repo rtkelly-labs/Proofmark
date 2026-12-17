@@ -138,6 +138,8 @@ written, each bare input is cast to the closed type of its place in the document
 fixes, the claim is PM0527. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
+Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,
+and a lambda for a delegate that returns one is written async.
 A claim checks a stand-in at a delegate parameter of the documented member: `(f not called)` and `f(1) runs` name it
 by the parameter or by the name the claim passes. A lambda or a definition passed there records its calls; a name the
 claim never defines becomes a delegate that records its calls and returns a default (a completed task for a task),

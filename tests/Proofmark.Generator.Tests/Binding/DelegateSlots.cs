@@ -5,9 +5,9 @@ using Xunit;
 namespace Proofmark.Generator.Tests.Binding;
 
 /// <summary>
-/// What a stand-in can stand in for at each delegate parameter: its arity, whether it returns nothing, what it returns
-/// (a default, a completed task; nothing when the call infers a type argument from it), and its parameters' types where
-/// generated code can name them.
+/// What a stand-in can stand in for at each delegate parameter: its arity, how it returns (nothing, a value, a task, a
+/// task of a value; only System.Threading.Tasks' tasks count), whether its result's type is settled without it, and its
+/// parameters' types where generated code can name them.
 /// </summary>
 public sealed class DelegateSlots
 {
@@ -33,6 +33,7 @@ public sealed class DelegateSlots
                 public static void Done(Func<System.Threading.Tasks.Task> f) { }
                 public static void Valued(Func<System.Threading.Tasks.Task<int>> f) { }
                 public static void Pending(Func<ValueTask> f) { }
+                public static void Deferred<T>(Func<int, ValueTask<T>> f) { }
                 public static void OwnTask(Func<Lib.Task> f) { }
                 public static void OwnGenericTask(Func<Lib.Task<int>> f) { }
             }
@@ -47,19 +48,20 @@ public sealed class DelegateSlots
 
     [Theory]
     [InlineData("Shapes", "NotDelegate", "none")]
-    [InlineData("Shapes", "Void", "2 void [int, string]")]
-    [InlineData("Shapes", "Value", "1 default [?]")]
-    [InlineData("Shapes", "Inferred", "1 defined by the claim [int]")]
-    [InlineData("Shapes", "InferredArray", "1 defined by the claim [int]")]
-    [InlineData("Shapes", "Array", "1 default [int]")]
-    [InlineData("Shapes", "Dynamic", "0 default []")]
-    [InlineData("Shapes", "Done", "0 global::System.Threading.Tasks.Task.CompletedTask []")]
-    [InlineData("Shapes", "Valued", "0 global::System.Threading.Tasks.Task.FromResult<int>(default) []")]
-    [InlineData("Shapes", "Pending", "0 default []")]
-    [InlineData("Shapes", "OwnTask", "0 default []")]
-    [InlineData("Shapes", "OwnGenericTask", "0 default []")]
-    [InlineData("Box`1", "Later", "0 defined by the claim []")]
-    [InlineData("Box`1", "Now", "0 default []")]
+    [InlineData("Shapes", "Void", "2 Void [int, string]")]
+    [InlineData("Shapes", "Value", "1 Value [?]")]
+    [InlineData("Shapes", "Inferred", "1 Value, unsettled [int]")]
+    [InlineData("Shapes", "InferredArray", "1 Value, unsettled [int]")]
+    [InlineData("Shapes", "Array", "1 Value [int]")]
+    [InlineData("Shapes", "Dynamic", "0 Value []")]
+    [InlineData("Shapes", "Done", "0 Task []")]
+    [InlineData("Shapes", "Valued", "0 TaskOfValue []")]
+    [InlineData("Shapes", "Pending", "0 Task []")]
+    [InlineData("Shapes", "Deferred", "1 TaskOfValue, unsettled [int]")]
+    [InlineData("Shapes", "OwnTask", "0 Value []")]
+    [InlineData("Shapes", "OwnGenericTask", "0 Value []")]
+    [InlineData("Box`1", "Later", "0 TaskOfValue []")]
+    [InlineData("Box`1", "Now", "0 Value []")]
     public void A_delegate_parameter_is_a_slot(string type, string method, string slot)
     {
         var library = DocProject.Of(Source).Library;
@@ -70,5 +72,5 @@ public sealed class DelegateSlots
 
     private static string Text(DelegateSlot? slot) => slot is null
         ? "none"
-        : $"{slot.Arity} {(slot.ReturnsVoid ? "void" : slot.Result ?? "defined by the claim")} [{string.Join(", ", slot.Types.Select(t => t ?? "?"))}]";
+        : $"{slot.Arity} {slot.Returns}{(slot.Settled ? "" : ", unsettled")} [{string.Join(", ", slot.Types.Select(t => t ?? "?"))}]";
 }
