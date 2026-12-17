@@ -88,6 +88,36 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public async Task A_claim_that_a_stand_in_runs_passes_when_a_call_had_its_arguments_awaited_or_not()
+    {
+        const string claim = "Ok(1) -- Switch(onOk) --> onOk(1) runs";
+        var calls = new CallLog();
+        await ClaimCheck.Runs(claim, calls, "onOk", [1], () => calls.Record("onOk", [1]));
+        async Task Later()
+        {
+            await Task.Yield();
+            _ = calls.Record("onOk", [1]);
+        }
+
+        await ClaimCheck.Runs(claim, calls, "onOk", [1], Later);
+        await ClaimCheck.Runs(claim, calls, "onOk", [1], () => new ValueTask(Later()));
+        await ClaimCheck.Runs(claim, calls, "onOk", [1], () => { _ = calls.Record("onOk", [1]); });
+
+        var other = new CallLog();
+        Assert.Equal(
+            $"PM0501 {claim} does not hold: onOk was called once, with (2)",
+            await Fails(() => ClaimCheck.Runs(claim, other, "onOk", [1], () => other.Record("onOk", [2]))));
+        Assert.Equal(
+            $"PM0501 {claim} does not hold: onOk was not called",
+            await Fails(() => ClaimCheck.Runs(claim, new CallLog(), "onOk", [1], () => 0)));
+        Assert.Equal(
+            $"PM0501 {claim} does not hold: it threw InvalidOperationException: sold out",
+            await Fails(() => ClaimCheck.Runs(claim, new CallLog(), "onOk", [1], () => Task.FromException(new InvalidOperationException("sold out")))));
+        var inner = new ClaimFailedException("PM0502", "f was called once, with (1); the claim says it was not called");
+        Assert.Same(inner, await Assert.ThrowsAsync<ClaimFailedException>(() => ClaimCheck.Runs(claim, new CallLog(), "onOk", [1], () => throw inner)));
+    }
+
+    [Fact]
     public async Task A_failure_inside_the_call_is_not_wrapped()
     {
         var inner = new ClaimFailedException("PM0502", "f was called once, with (1); the claim says it was not called");

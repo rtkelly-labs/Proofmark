@@ -33,6 +33,26 @@ internal sealed class ClaimLowering
     private readonly IReadOnlyDictionary<string, ClaimText> definitions;
     private readonly List<(Expr Root, int Offset)> _roots = [];
     private readonly ClaimTypes _types = new();
+    private readonly Dictionary<Expr, int> _slots = new(ClaimTypes.ByReference.Instance);
+    private readonly Dictionary<string, string> _recorded = new(StringComparer.Ordinal);
+
+    /// <summary>The local a generated test's stand-ins record their calls into.</summary>
+    public const string Calls = "__calls";
+
+    /// <summary>
+    /// The stand-ins the claim checks, by the names its notes and its outcome give them (<c>(f not called)</c>,
+    /// <c>f(1) runs</c>): a lambda the claim passes at a parameter of one of these names records its calls.
+    /// </summary>
+    public IReadOnlyCollection<string> Checked { get; set; } = [];
+
+    /// <summary>
+    /// The name a stand-in the claim names records its calls under (a parameter of the documented member, or a name
+    /// the claim passes for one); null when nothing records under it, so no check on it could fail.
+    /// </summary>
+    public string? Recorded(string name) => _recorded.TryGetValue(name, out var key) ? key : null;
+
+    /// <summary>Whether any stand-in records its calls, so the test declares <see cref="Calls"/>.</summary>
+    public bool Records => _recorded.Count > 0;
 
     /// <summary>Lowers claims against <paramref name="target"/>, with the block's <paramref name="definitions"/>.</summary>
     public ClaimLowering(ClaimScope scope, DocTarget target, IReadOnlyDictionary<string, ClaimText> definitions)
@@ -132,6 +152,7 @@ internal sealed class ClaimLowering
         if (name == target.Name)
         {
             Place(positional);
+            Mark(positional.Skip(1).Concat(callPositional).ToList(), named.Concat(callNamed));
         }
 
         var receiver = Lower(positional[0]);
@@ -208,6 +229,12 @@ internal sealed class ClaimLowering
         if (_parameters.Count + _expanding.Count > MaxDepth)
         {
             return Fail(ClaimDiagnostics.NotRunYet, "the claim nests definitions too deeply to write as C#", expression);
+        }
+
+        if (_slots.TryGetValue(expression, out var at) && at < target.Delegates.Count && target.Delegates[at] is { } slot
+            && StandIn(expression, target.Parameters[at], slot, out var recording))
+        {
+            return recording;
         }
 
         return expression switch
@@ -338,6 +365,11 @@ internal sealed class ClaimLowering
         if (definitions.ContainsKey(name))
         {
             return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is a definition; call it as part of the member's call, such as Map({name})", call);
+        }
+
+        if (name == target.Name)
+        {
+            Mark(call);
         }
 
         if (name == target.Name && target.Kind is DocClaims.DocMemberKind.Constructor)
@@ -506,9 +538,14 @@ internal sealed class ClaimLowering
 
         var used = slots.TakeWhile(slot => slot is not null).ToList();
         Place(used!);
-        return used.Count == named.Count + positional.Count
-            ? Arguments(used!, [])
-            : Arguments(positional, named);
+        if (used.Count == named.Count + positional.Count)
+        {
+            Mark(used!, []);
+            return Arguments(used!, []);
+        }
+
+        Mark(positional, named);
+        return Arguments(positional, named);
     }
 
     private static int IndexOf(IReadOnlyList<string> items, string item)
@@ -592,7 +629,9 @@ internal sealed class ClaimLowering
         };
     }
 
-    private string? Lambda(LambdaExpr lambda)
+    private string? Lambda(LambdaExpr lambda) => LambdaBody(lambda) is { } body ? $"{Parameters(lambda.Parameters)} => {body}" : null;
+
+    private string? LambdaBody(LambdaExpr lambda)
     {
         foreach (var parameter in lambda.Parameters)
         {
@@ -601,13 +640,121 @@ internal sealed class ClaimLowering
 
         var body = Lower(lambda.Body);
         _parameters.RemoveRange(_parameters.Count - lambda.Parameters.Count, lambda.Parameters.Count);
-        if (body is null)
+        return body;
+    }
+
+    private static string Parameters(IReadOnlyList<string> names) =>
+        names.Count == 1 ? Escape(names[0]) : $"({string.Join(", ", names.Select(Escape))})";
+
+    /// <summary>Each argument of a call to the documented member, at its parameter: the slot a stand-in stands in for.</summary>
+    private void Mark(List<Expr> positional, IEnumerable<(string Name, Expr Value)> named)
+    {
+        for (var index = 0; index < positional.Count; index++)
+        {
+            _slots[positional[index]] = index;
+        }
+
+        foreach (var (name, value) in named.Where(n => IndexOf(target.Parameters, n.Name) >= 0))
+        {
+            _slots[value] = IndexOf(target.Parameters, name);
+        }
+    }
+
+    private void Mark(CallExpr call)
+    {
+        var positional = call.Arguments.Take(call.Arguments.Count - call.Names.Count).ToList();
+        Mark(positional, call.Names.Select((n, i) => (n, call.Arguments[positional.Count + i])));
+    }
+
+    /// <summary>
+    /// An argument at a delegate parameter, as a stand-in that records its calls into <see cref="Calls"/>: a lambda
+    /// the claim checks (<c>(bindFunc not called)</c>, the parameter's name) runs its body after recording; a
+    /// definition the claim checks the same; a name the claim never defines records and returns the slot's
+    /// <see cref="DelegateSlot.Result"/>. Anything else lowers as it is.
+    /// </summary>
+    private bool StandIn(Expr argument, string parameter, DelegateSlot slot, out string? code)
+    {
+        code = null;
+        switch (argument)
+        {
+            case LambdaExpr lambda when Checked.Contains(parameter):
+                code = Recording(lambda, parameter, slot, [parameter]);
+                return true;
+            case IdentifierExpr { Name: var name } when definitions.TryGetValue(name, out var definition)
+                && definition.Expression is LambdaExpr lambda
+                && (Checked.Contains(parameter) || Checked.Contains(name))
+                && _expanding.Add(name):
+                code = Recording(lambda, name, slot, [name, parameter]);
+                _ = _expanding.Remove(name);
+                code = code is null ? null : $"({code})";
+                return true;
+            case IdentifierExpr { Name: var name } when IsStandIn(name) && (slot.ReturnsVoid || slot.Result is not null):
+                var parameters = Enumerable.Range(0, slot.Arity).Select(i => $"__a{i}").ToList();
+                code = $"({string.Join(", ", parameters)}) => {Record(name, slot, parameters, slot.Result)}";
+                Alias(name, [name, parameter]);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private string? Recording(LambdaExpr lambda, string key, DelegateSlot slot, IReadOnlyList<string> aliases)
+    {
+        if (LambdaBody(lambda) is not { } body)
         {
             return null;
         }
 
-        var parameters = lambda.Parameters.Count == 1 ? Escape(lambda.Parameters[0]) : $"({string.Join(", ", lambda.Parameters.Select(Escape))})";
-        return $"{parameters} => {body}";
+        Alias(key, aliases);
+        return $"{Parameters(lambda.Parameters)} => {Record(key, slot, [.. lambda.Parameters.Select(Escape)], body)}";
+    }
+
+    /// <summary>A stand-in's body: it records the call, then returns <paramref name="result"/>, or runs it when the delegate returns nothing.</summary>
+    private static string Record(string key, DelegateSlot slot, List<string> arguments, string? result)
+    {
+        var values = arguments.Count == 0 ? "global::System.Array.Empty<object>()" : $"new object[] {{ {string.Join(", ", arguments)} }}";
+        var record = $"{Calls}.Record({XunitV3Emitter.Literal(key)}, {values});";
+        return slot.ReturnsVoid
+            ? $"{{ {record}{(result is null ? "" : $" {result};")} }}"
+            : $"{{ {record} return {result}; }}";
+    }
+
+    private void Alias(string key, IReadOnlyList<string> aliases)
+    {
+        foreach (var alias in aliases)
+        {
+            _recorded[alias] = key;
+        }
+    }
+
+    /// <summary>Whether <paramref name="name"/> means nothing the claim or the project defines: a stand-in.</summary>
+    private bool IsStandIn(string name) =>
+        char.IsLower(name[0]) && !_parameters.Contains(name) && !_scenario.Contains(name) && !definitions.ContainsKey(name) && scope.Find(name).Count == 0;
+
+    /// <summary>
+    /// The arguments a <c>name(…) runs</c> outcome names, each as the stand-in's parameter type when that is closed, so
+    /// they compare as the arguments it records: <c>new object[] { (long)(1) }</c>.
+    /// </summary>
+    public string? RunArguments(string name, IReadOnlyList<Expr> arguments, int offset)
+    {
+        // The binder asks only for a name a stand-in records under, which is a delegate parameter's or its argument's.
+        var slot = Enumerable.Range(0, target.Parameters.Count)
+            .Where(i => target.Parameters[i] == name || _slots.Any(s => s.Value == i && s.Key is IdentifierExpr { Name: var n } && n == name))
+            .Select(i => target.Delegates[i]!)
+            .First();
+        var parts = new List<string>();
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            Root((arguments[index], offset));
+            if (Lower(arguments[index]) is not { } lowered)
+            {
+                return null;
+            }
+
+            parts.Add(index < slot.Types.Count && slot.Types[index] is { } type ? $"(({type})({lowered}))" : lowered);
+        }
+
+        return parts.Count == 0 ? "global::System.Array.Empty<object>()" : $"new object[] {{ {string.Join(", ", parts)} }}";
     }
 
     private static string Constant(Value value) => value switch

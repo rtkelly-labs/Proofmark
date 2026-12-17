@@ -169,7 +169,6 @@ internal static class ClaimBinder
     {
         var spot = Spot(block, claim.Location);
         var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
-        var lowering = new ClaimLowering(scope, target, definitions);
         string? NotYet(string id, string message)
         {
             diagnostics.Add(new ClaimDiagnostic(id, message, spot));
@@ -180,20 +179,45 @@ internal static class ClaimBinder
         // Given sets up a stand-in, which nothing generates yet: run without it, the claim would test something else.
         var names = ClaimWiring.Names(claim);
         var wired = names.Count > 0 && pending.Wirings.Count == 1;
+        var lowering = new ClaimLowering(scope, target, definitions);
         var setup = wired
             ? ClaimWiring.Compose(claim, names, pending.Wirings[0], pending.Compilation, lowering, spot, pending.Fakes.Count, diagnostics, cancellationToken)
             : null;
+
+        // The stand-ins the claim checks that no fake does: each (f not called) note, and what a 'runs' outcome names.
+        var notes = claim.Notes.OfType<NotCalledNote>().Where(note => setup?.Checked.Contains(note) != true).ToList();
+        var standIns = notes.Select(note => note.Callee.Text)
+            .Concat(claim.Then[0] is ThenRuns named && named.Call.Expression is CallExpr { Target: null } ran ? [ran.Function] : [])
+            .ToList();
+        lowering.Checked = standIns;
         string? untyped = null;
-        var code = (claim.Notes.OfType<NotCalledNote>().FirstOrDefault(note => setup?.Checked.Contains(note) != true), claim.Then[0]) switch
+        string? refused = null;
+        var code = claim.Then[0] switch
         {
             _ when names.Count > 0 && pending.Wirings.Count > 1 => NotYet(ClaimDiagnostics.NotRunYet, $"the claim names {names[0]}, and {pending.Wirings.Count} classes are [ProofmarkWiring]; keep one"),
             _ when wired && setup is null => null,
             _ when !wired && claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
-            ({ } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
-            (_, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
-            (_, ThenThrows throws) => Throws(lowering, claim, throws, printed),
-            (_, var outcome) => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
+            ThenRuns runs => Runs(lowering, claim, runs, printed, out refused),
+            ThenThrows throws => Throws(lowering, claim, throws, printed),
+            var outcome => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
         };
+
+        // A check on a stand-in that nothing records could never fail, so the claim is not run until one does.
+        if (refused is not null)
+        {
+            code = NotYet(ClaimDiagnostics.StandIn, refused);
+        }
+
+        if (code is not null && notes.FirstOrDefault(note => lowering.Recorded(note.Callee.Text) is null) is { } open)
+        {
+            code = NotYet(ClaimDiagnostics.StandIn, $"'({open.Callee.Text} not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet");
+        }
+
+        // The test's call log, and each note's check after the call.
+        var before = lowering.Records ? $"var {ClaimLowering.Calls} = new global::Proofmark.Testing.CallLog();\n" : "";
+        var after = string.Concat(notes
+            .Select(note => lowering.Recorded(note.Callee.Text))
+            .Select(key => $"global::Proofmark.Testing.Verdict.NotCalled({ClaimLowering.Calls}, {XunitV3Emitter.Literal(key ?? "")});\n"));
         if (code is not null)
         {
             // What the compile check tries next when C# refuses this: the value compared as any type, then each with
@@ -201,26 +225,29 @@ internal static class ClaimBinder
             var alternatives = new List<string>();
             if (untyped is not null)
             {
-                alternatives.Add(Wrap(untyped, setup));
+                alternatives.Add(Wrap(untyped, setup, before, after));
             }
 
-            var cast = new ClaimLowering(scope, target, definitions) { CastsBare = true };
+            var cast = new ClaimLowering(scope, target, definitions) { CastsBare = true, Checked = standIns };
             cast.Scenario(names);
             var castUntyped = default(string);
-            var castCode = claim.Then[0] is ThenThrows castThrows
-                ? Throws(cast, claim, castThrows, printed)
-                : Gives(cast, claim, claim.Then[0].Text, printed, target.IsConversion, out castUntyped);
+            var castCode = claim.Then[0] switch
+            {
+                ThenRuns castRuns => Runs(cast, claim, castRuns, printed, out _),
+                ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
+                var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
+            };
             // The cast lowering differs only in its bare inputs, so it lowers whenever the first did.
             if (castCode != code)
             {
-                alternatives.Add(Wrap(castCode!, setup));
+                alternatives.Add(Wrap(castCode!, setup, before, after));
                 if (castUntyped is not null)
                 {
-                    alternatives.Add(Wrap(castUntyped, setup));
+                    alternatives.Add(Wrap(castUntyped, setup, before, after));
                 }
             }
 
-            code = Wrap(code, setup);
+            code = Wrap(code, setup, before, after);
             pending.Alternatives[spot] = new Queue<string>(alternatives);
 
             if (setup is not null)
@@ -270,12 +297,45 @@ internal static class ClaimBinder
             : $"await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
     }
 
-    /// <summary>The check in a checked block, after the composition and before the checks that end the claim.</summary>
-    private static string Wrap(string check, ClaimSetup? setup) =>
-        $"checked\n{{\n{Indent(setup?.Before)}    {check}{(setup is null ? "" : "\n" + Indent(setup.After).TrimEnd('\n'))}";
+    /// <summary>
+    /// The check in a checked block, after the composition and the call log (<paramref name="before"/>), and before
+    /// the checks that end the claim: the fakes' and each note's (<paramref name="after"/>).
+    /// </summary>
+    private static string Wrap(string check, ClaimSetup? setup, string before, string after) =>
+        $"checked\n{{\n{Indent(before + setup?.Before)}    {check}{(setup is null && after.Length == 0 ? "" : "\n" + Indent(setup?.After + after).TrimEnd('\n'))}";
 
-    private static string Indent(string? lines) =>
-        string.Concat((lines ?? "").Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
+    /// <summary>
+    /// The check that the call runs a stand-in with the claim's arguments: <c>f(1) runs</c> passes when the stand-in the
+    /// claim passes for <c>f</c> recorded a call with <c>(1)</c>. When the call lowers and the outcome names no recorded
+    /// stand-in, a check could never fail, so <c>refused</c> says why the claim is not run.
+    /// </summary>
+    private static string? Runs(ClaimLowering lowering, Claim claim, ThenRuns runs, string printed, out string? refused)
+    {
+        refused = null;
+        if (lowering.Call(claim.When.Inputs, claim.When.Operation) is not { } call)
+        {
+            return null;
+        }
+
+        if (runs.Call.Expression is not CallExpr { Target: null } ran || ran.Names.Count > 0)
+        {
+            refused = $"'{runs.Text.Text}' is not a stand-in called with its arguments in order, such as f(1) runs";
+            return null;
+        }
+
+        if (lowering.Recorded(ran.Function) is not { } key)
+        {
+            refused = $"'{runs.Text.Text}' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet";
+            return null;
+        }
+
+        return lowering.RunArguments(ran.Function, ran.Arguments, runs.Call.Span.Start) is { } arguments
+            ? $"await {Check}Runs({XunitV3Emitter.Literal(printed)}, {ClaimLowering.Calls}, {XunitV3Emitter.Literal(key)}, {arguments}, () => {call});"
+            : null;
+    }
+
+    private static string Indent(string lines) =>
+        string.Concat(lines.Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
         lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call

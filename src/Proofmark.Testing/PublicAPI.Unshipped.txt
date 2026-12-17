@@ -101,3 +101,5 @@ static Proofmark.Testing.Cel.Remainder(long left, long right) -> long
 static Proofmark.Testing.Cel.Remainder(ulong left, ulong right) -> ulong
 static Proofmark.Testing.Cel.Negate(long operand) -> long
 static Proofmark.Testing.Cel.Negate(double operand) -> double
+static Proofmark.Testing.ClaimCheck.Runs(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Action! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Runs<T>(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Func<T>! actual) -> System.Threading.Tasks.Task!
