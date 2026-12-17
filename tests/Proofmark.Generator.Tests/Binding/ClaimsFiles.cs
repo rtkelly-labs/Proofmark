@@ -153,14 +153,15 @@ public sealed class ClaimsFiles
     }
 
     [Fact]
-    public void A_claim_under_no_header_is_PM0529_at_its_line_and_column()
+    public void A_claim_under_no_header_is_PM0529_at_its_line_and_column_before_the_binders_codes()
     {
-        var generated = Library.Value.GenerateClaims("# Lib.\n\t2, 3 -- Add() --> 5\n  1, 1 -- Add() --> 2\n");
+        var generated = Library.Value.GenerateClaims("# Lib.\n\t2, 3 -- Add() --> 5\n  1, 1 -- Add() --> 2\nM:Lib.Calc.Ad(System.Int32,System.Int32)\n    2, 3 -- Ad() --> 5\n");
 
         Assert.Equal(
             [
                 $"PM0529 {Path}(2,2): '2, 3 -- Add() --> 5' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)",
                 $"PM0529 {Path}(3,3): '1, 1 -- Add() --> 2' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)",
+                $"PM0523 {Path}(4,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in",
             ],
             generated.Diagnostics);
     }
