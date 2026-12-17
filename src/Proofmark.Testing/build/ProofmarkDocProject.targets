@@ -1,0 +1,9 @@
+<Project>
+  <!-- Imported only into the evaluation Proofmark.Testing.targets makes of a <ProofmarkDocProject>: the library's own
+       source files, with full paths, so the generator's positions are the files' own. -->
+  <Target Name="ProofmarkCompileItems" Returns="@(_ProofmarkCompile)">
+    <ItemGroup>
+      <_ProofmarkCompile Include="@(Compile->'%(FullPath)')" />
+    </ItemGroup>
+  </Target>
+</Project>
