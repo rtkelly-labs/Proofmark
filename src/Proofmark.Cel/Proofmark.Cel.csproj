@@ -32,4 +32,8 @@
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
+  <ItemGroup>
+    <!-- One convention for quoting text in messages, shared by the assemblies that can't see each other's internals. -->
+    <Compile Include="../Shared/Excerpt.cs" Link="Shared/Excerpt.cs" />
+  </ItemGroup>
 </Project>

@@ -110,7 +110,7 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
 
         if (calls.TrueForAll(call => call.Kind == FakeCall.CallKind.Method))
         {
-            var with = Notation.Prose([.. calls.Select(call => FakeText.Bounded(FakeText.Arguments(call.Arguments)))]);
+            var with = Notation.Prose([.. calls.Select(call => Excerpt.Of(FakeText.Arguments(call.Arguments)))]);
             throw NotCalledFailure($"{Name}.{member} was called {FakeText.Times(calls.Count)}, with {with}");
         }
 
@@ -152,11 +152,11 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
 
         var nearest = Conditions
             .Where(condition => string.Equals(condition.Member, call.Member, StringComparison.Ordinal))
-            .Select(condition => FakeText.Bounded(condition.Text))
+            .Select(condition => Excerpt.Of(condition.Text))
             .ToList();
         return nearest.Count > 0
             ? $"{head}; the conditions cover {Notation.Prose(nearest)}"
             : $"{head}; no condition names {call.Member}, and the conditions cover "
-              + Notation.Prose([.. Conditions.Select(condition => FakeText.Bounded(condition.Text))]);
+              + Notation.Prose([.. Conditions.Select(condition => Excerpt.Of(condition.Text))]);
     }
 }
