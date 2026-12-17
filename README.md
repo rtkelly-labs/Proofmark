@@ -9,9 +9,12 @@ behaviour become xUnit v3 tests, fakes and verifiable contracts, so the spec doc
 implementation does.
 
 ```text
-Ok(1) ── Map(x => x + 1) ──▶ Ok(2)
+Ok(1) -- Map(x => x + 1) --> Ok(2)
 size(items) <= 10 && items.all(i, i > 0)
 ```
+
+Claim arrows are ASCII: `--` before the call, `-->` before the outcome; a ligature font draws them as arrows. They
+count only with spaces around them, since `1--2` is CEL. The Unicode `──` and `──▶` are read too.
 
 ## Two front ends over one expression tree
 
