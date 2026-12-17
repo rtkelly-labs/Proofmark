@@ -54,6 +54,9 @@ internal static class ClaimDiagnostics
     /// <summary>A claim whose C# compiles with a warning the binder maps to the claim: a member marked obsolete.</summary>
     public const string CompilesWithWarning = "PM0528";
 
+    /// <summary>A <c>.claims</c> file line that names no member: a type, field or event header, or a claim under no header.</summary>
+    public const string NoHeader = "PM0529";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -65,6 +68,7 @@ internal static class ClaimDiagnostics
         [BadProjection] = "A projection method has a shape that can't project",
         [UnfixedType] = "A type argument nothing in the claim fixes",
         [CompilesWithWarning] = "A claim compiles with a C# warning",
+        [NoHeader] = "A claims file line names no member",
     };
 
     /// <summary>The PM052x descriptors, built once: never changed after start-up.</summary>
