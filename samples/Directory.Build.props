@@ -1,0 +1,5 @@
+<Project>
+  <!-- The samples are consumers of the packed Proofmark.Testing, not part of Proofmark's build: this file stops MSBuild
+       from importing the repository's Directory.Build.props (foundations, Paket, analyzers). eng/build.cs, target
+       Samples, copies this folder out of the repository and runs it. -->
+</Project>
