@@ -60,7 +60,7 @@ diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line
 
 | Code | When | Message |
 |---|---|---|
-| PM0523 | a header no referenced assembly has: `M:Lib.Calc.Ad(System.Int32,System.Int32)` | `M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; reference the project it is documented in` |
+| PM0523 | a header no referenced assembly has: `M:Lib.Calc.Ad(System.Int32,System.Int32)` | `M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID` |
 | PM0529 | a type, field or event header (`T:Lib.Calc`), a margin line that is no documentation ID, or a claim under no header | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
 
 Every other code (PM0501, PM052x, a claim's parse and type codes) is the doc claims' own; see
