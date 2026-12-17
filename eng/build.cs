@@ -186,8 +186,8 @@ Task("Default")
     .IsDependentOn("TestPacked");
 
 // The walking skeleton (Spec/Evidence.md, rung 5): Proofmark as a user installs it. tests/Skeleton holds a library with a
-// doc claim and its test project, which installs the freshly packed Proofmark.Testing and opts the library in with
-// <ProofmarkDocProject>. It is copied out of the repository and run three ways, asserting the code, file and line of
+// doc claim (multi-targeted, as most libraries are) and its test project, which installs the freshly packed
+// Proofmark.Testing and opts the library in with <ProofmarkDocProject>. It is copied out of the repository and run three ways, asserting the code, file and line of
 // each outcome (never the arrow glyph, which the notation may change): the claim as written passes; the claim altered
 // fails its test with PM0501 at the library's doc line; a claim that can't bind fails the build with a PM code at its
 // line and no CS diagnostic.
