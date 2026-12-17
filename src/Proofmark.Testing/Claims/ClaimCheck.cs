@@ -155,6 +155,67 @@ public static class ClaimCheck
         });
     }
 
+    /// <summary>
+    /// Checks a <c>name(…) runs</c> outcome: runs <paramref name="actual"/>, awaiting a task it returns, then passes when
+    /// <paramref name="calls"/> holds a call to <paramref name="name"/> with <paramref name="arguments"/>.
+    /// <code>
+    /// Ok(1) -- Switch(onOk, onFail) --> onOk(1) runs, onOk called with (1)  ──▶ passes
+    /// Ok(1) -- Switch(onOk, onFail) --> onOk(1) runs, onOk not called       ──▶ PM0501 … does not hold: onOk was not called
+    /// </code>
+    /// </summary>
+    /// <typeparam name="T">What the call returns; a task is awaited.</typeparam>
+    /// <param name="claim">The claim line, as written.</param>
+    /// <param name="calls">The test's call log, which the claim's stand-ins record into.</param>
+    /// <param name="name">The stand-in the claim says runs.</param>
+    /// <param name="arguments">The arguments the claim says it runs with.</param>
+    /// <param name="actual">The call under test.</param>
+    /// <returns>A task that fails with PM0501 when the call throws, or no call matches.</returns>
+    [StackTraceHidden]
+    public static async Task Runs<T>(string claim, CallLog calls, string name, object?[] arguments, Func<T> actual)
+    {
+        ArgumentNullException.ThrowIfNull(calls);
+        ArgumentNullException.ThrowIfNull(actual);
+        try
+        {
+            switch (actual())
+            {
+                case Task task:
+                    await task.ConfigureAwait(false);
+                    break;
+                case ValueTask task:
+                    await task.ConfigureAwait(false);
+                    break;
+            }
+        }
+        catch (Exception thrown) when (thrown is not ClaimFailedException)
+        {
+            throw Verdict.ThrewFailure(claim, thrown);
+        }
+
+        if (!calls.CallsTo(name).Any(call => call.Matches(arguments)))
+        {
+            Verdict.DidNotRun(claim, calls, name);
+        }
+    }
+
+    /// <summary>Checks a <c>name(…) runs</c> outcome of a call that returns nothing: see <see cref="Runs{T}"/>.</summary>
+    /// <param name="claim">The claim line, as written.</param>
+    /// <param name="calls">The test's call log, which the claim's stand-ins record into.</param>
+    /// <param name="name">The stand-in the claim says runs.</param>
+    /// <param name="arguments">The arguments the claim says it runs with.</param>
+    /// <param name="actual">The call under test.</param>
+    /// <returns>A task that fails with PM0501 when the call throws, or no call matches.</returns>
+    [StackTraceHidden]
+    public static Task Runs(string claim, CallLog calls, string name, object?[] arguments, Action actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        return Runs(claim, calls, name, arguments, () =>
+        {
+            actual();
+            return 0;
+        });
+    }
+
     [StackTraceHidden]
     internal static Task Judge<T, TExpected>(string claim, T actual, Func<TExpected> expected)
     {

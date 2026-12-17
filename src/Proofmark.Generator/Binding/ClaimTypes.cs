@@ -245,7 +245,7 @@ internal sealed class ClaimTypes
     }
 
     /// <summary>Nodes by identity: two equal literals in a claim are two nodes.</summary>
-    private sealed class ByReference : IEqualityComparer<Expr>
+    internal sealed class ByReference : IEqualityComparer<Expr>
     {
         public static readonly ByReference Instance = new();
 
