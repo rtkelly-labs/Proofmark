@@ -1,3 +1,4 @@
+using CsCheck;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
@@ -262,6 +263,27 @@ public sealed class ClaimsFiles
             read.Members.Select(static m => $"{m.Kind} {m.Name} {m.DocId} ({m.Spot.Line},{m.Spot.Column}): [{string.Join(" | ", m.Blocks.Single().Lines.Select(static l => $"({l.Spot.Line},{l.Spot.Column}) {l.Text}"))}]"));
         Assert.All(read.Members, static member => Assert.Equal(Path, member.Spot.Path));
         Assert.All(read.Members, static member => Assert.Null(member.Blocks.Single().Lang));
+    }
+
+    /// <summary>
+    /// For any text, reading never throws, and every position it gives indexes back to the text it read: a member's
+    /// spot is its header line at the margin, and each claim line's and problem's spot is where its text starts.
+    /// </summary>
+    [Fact]
+    public void Reading_any_text_never_throws_and_every_spot_indexes_its_text()
+    {
+        string[] pieces = ["M:", "P:", "T:", "F:", "x", "#", " ", "\t", "\n", "\r\n", "\r", "(", ")", "`", "#ctor", ".", "--> 1", "Lib", "\u2028", "\u0085"];
+        var piece = Gen.Int[0, pieces.Length - 1].Select(i => pieces[i]);
+        Gen.String[Gen.Char, 0, 3].SelectMany(noise => piece.Array[0, 24].Select(parts => string.Concat(parts) + noise)).Sample(static file =>
+        {
+            var text = SourceText.From(file);
+            var read = ClaimsFile.Read(Path, text, Token);
+            string At(SourceSpot spot) => text.Lines[spot.Line - 1].ToString().Substring(spot.Column - 1);
+
+            Assert.All(read.Members, member => Assert.Equal(member.DocId, At(member.Spot).TrimEnd()));
+            Assert.All(read.Members.SelectMany(static m => m.Blocks.Single().Lines), line => Assert.StartsWith(line.Text, At(line.Spot), StringComparison.Ordinal));
+            Assert.All(read.Problems, problem => Assert.False(string.IsNullOrWhiteSpace(At(problem.Spot))));
+        });
     }
 
     [Fact]
