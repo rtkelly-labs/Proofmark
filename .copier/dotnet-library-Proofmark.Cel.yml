@@ -3,6 +3,6 @@ _commit: 9d8a533
 _src_path: gh:rtkelly-labs/foundations
 aot_compatible: true
 dotnet_archetype: library
-library_name: Proofmark
+library_name: Proofmark.Cel
 library_packable: true
 template: dotnet-library
