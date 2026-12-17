@@ -148,6 +148,35 @@ jobs:
       - name: Publish and run the NativeAOT smoke check on net10.0 and net11.0
         run: dotnet run eng/build.cs -- --target=AotSmoke --ci=true
 
+  # The walking skeleton (eng/build.cs, target Skeleton): a library and its test project installing the packed
+  # Proofmark.Testing with <ProofmarkDocProject>, built and tested as a user would; its claim passes, the claim altered
+  # fails with PM0501 at its doc line, and a claim that can't bind fails the build with a PM code and no CS diagnostic.
+  skeleton:
+    name: skeleton
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for the skeleton's net10.0 tests
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Pack Proofmark.Testing and run the walking skeleton (Cake)
+        run: dotnet run eng/build.cs -- --target=Skeleton --ci=true
+
   # Every suite again under tr-TR and de-DE (eng/build.cs, target Cultures): casing, number printing and messages.
   cultures:
     name: cultures
@@ -255,7 +284,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, frameworks, packed, smoke, cultures, lint, docs ]
+    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

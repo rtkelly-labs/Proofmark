@@ -21,5 +21,19 @@
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
+  <!-- One install for a test project: the claim generator and the two assemblies it loads (its netstandard2.0 builds) go
+       in analyzers/dotnet/cs, and build/ holds the <ProofmarkDocProject> targets. The generator is built first, and is
+       never referenced as an assembly. -->
+  <ItemGroup>
+    <ProjectReference Include="../Proofmark.Generator/Proofmark.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <PropertyGroup>
+    <_ProofmarkGenerator>$(MSBuildThisFileDirectory)../Proofmark.Generator/bin/$(Configuration)/netstandard2.0/</_ProofmarkGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(_ProofmarkGenerator)Proofmark.Generator.dll;$(_ProofmarkGenerator)Proofmark.Scenarios.dll;$(_ProofmarkGenerator)Proofmark.Cel.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="build/Proofmark.Testing.targets;build/ProofmarkDocProject.targets" Pack="true" PackagePath="build" />
+  </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
