@@ -23,11 +23,13 @@ public sealed class PipelineModels
 
     /// <summary>
     /// The outputs of the stages not yet in the pipeline: when one joins it, it is read from the IL and leaves this list.
+    /// The Gherkin plan's classes are not here: they are values inside the binding step, never a step's output, and
+    /// would be read from the IL if Gherkin generation ever made them one.
     /// </summary>
     private static readonly string[] NextStages =
     [
         "Proofmark.Generator.Emit.TestClass", "Proofmark.Generator.Wiring.WiringPlan", "Proofmark.Generator.Fakes.FakeSpec",
-        "Proofmark.Generator.Fakes.FakeOutput", "Proofmark.Generator.Gherkin.PlannedFeature",
+        "Proofmark.Generator.Fakes.FakeOutput",
     ];
 
     [Fact]
