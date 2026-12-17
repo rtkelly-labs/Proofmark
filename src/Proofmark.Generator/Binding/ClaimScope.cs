@@ -96,6 +96,9 @@ internal sealed record DocTarget(
     string DocId,
     string Display)
 {
+    /// <summary>Whether it is a user-defined conversion operator, whose claims convert their operand: <c>"SAVE10" ──▶ Some("SAVE10")</c>.</summary>
+    public bool IsConversion { get; init; }
+
     /// <summary>The target for <paramref name="symbol"/>.</summary>
     public static DocTarget Of(ISymbol symbol, DocMemberKind kind, string name) => new(
         ClaimScope.Display(symbol.ContainingType),
@@ -106,5 +109,8 @@ internal sealed record DocTarget(
         symbol is IMethodSymbol method ? [.. method.Parameters.Select(p => p.Name)] : [],
         symbol.ContainingNamespace.IsGlobalNamespace ? "" : symbol.ContainingNamespace.ToDisplayString(),
         symbol.GetDocumentationCommentId()!,
-        symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
+        symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat))
+    {
+        IsConversion = symbol is IMethodSymbol { MethodKind: MethodKind.Conversion },
+    };
 }
