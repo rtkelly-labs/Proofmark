@@ -505,7 +505,11 @@ internal sealed class ClaimLineReader(
 
     private bool Is(int index, string unknown) => IsKind(index, TokenKind.Unknown) && _tokens[index].Text == unknown;
 
-    private bool IsKind(int index, TokenKind kind) => index < _tokens.Count && _tokens[index].Kind == kind;
+    /// <summary>
+    /// Whether the token at <paramref name="index"/> is of <paramref name="kind"/>. An arrow's next token is read only
+    /// after a token that is not <see cref="TokenKind.End"/>, so the index is always inside the list.
+    /// </summary>
+    private bool IsKind(int index, TokenKind kind) => _tokens[index].Kind == kind;
 
     private bool Joined(int left, int right) => _tokens[left].Span.End == _tokens[right].Span.Start;
 
