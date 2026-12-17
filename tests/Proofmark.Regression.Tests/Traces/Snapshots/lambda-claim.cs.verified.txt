@@ -3,4 +3,5 @@ member Map (Method) at lambda-claim.cs:10:5
   block 1: claims, 2 lines, at lambda-claim.cs:7:9
     claim ✓ → expression ✓
     claim at lambda-claim.cs:8:9: given big=Limit() == 100  when 2 ── Map(x => x + 1)  then 3
-      round trip line ✗ reads back as given Limit() == 100  when 2 ── Map(x => x + 1)  then 3; scenario ✗ reads back as given Limit() == 100  when 2 ── Map(x => x + 1)  then 3
+      round trip line ✓; scenario ✓
+check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet
