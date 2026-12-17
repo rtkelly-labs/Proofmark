@@ -17,8 +17,8 @@ namespace Proofmark.Generator.Binding;
 /// can't infer, an argument that doesn't fit) is PM0524 at the claim's line and is left out. The compiler never sees a
 /// generated line that fails, so no <c>CSxxxx</c> reaches the user.
 /// <code>
-/// /// 2, 3 ── Add() ──▶ 5   on static int Add(int a, int b)
-///   ──▶ [Fact] async Task Line_12() { await ClaimCheck.Of(() => Calc.Add(2, 3)).Gives("2, 3 ── Add() ──▶ 5", () => 5); }
+/// /// 2, 3 -- Add() --> 5   on static int Add(int a, int b)
+///   ──▶ [Fact] async Task Line_12() { await ClaimCheck.Of(() => Calc.Add(2, 3)).Gives("2, 3 -- Add() --> 5", () => 5); }
 /// </code>
 /// </summary>
 internal static class ClaimBinder

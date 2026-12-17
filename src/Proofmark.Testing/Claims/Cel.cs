@@ -9,9 +9,9 @@ namespace Proofmark.Testing;
 /// strings compare ordinally and are measured in Unicode code points. Sizes are <see cref="int"/>, .NET's own count
 /// type, so <c>Map(code => size(code))</c> gives the same type as <c>code.Length</c> would.
 /// <code>
-/// Cel.Size("tea")       ──▶ 3
-/// Cel.In(2, [1, 2])     ──▶ true
-/// Cel.Map(("a", 1))     ──▶ {"a": 1}
+/// Cel.Size("tea")       --> 3
+/// Cel.In(2, [1, 2])     --> true
+/// Cel.Map(("a", 1))     --> {"a": 1}
 /// </code>
 /// </summary>
 public static class Cel
@@ -20,9 +20,9 @@ public static class Cel
     /// CEL's <c>&amp;&amp;</c>: false when either side is false, even when the other side fails; otherwise true, or the
     /// failure. C#'s <c>&amp;&amp;</c> stops at a left side that throws, where CEL looks at the right side.
     /// <code>
-    /// throws &amp;&amp; false   ──▶ false
-    /// false &amp;&amp; throws   ──▶ false
-    /// throws &amp;&amp; true    ──▶ throws
+    /// throws &amp;&amp; false   --> false
+    /// false &amp;&amp; throws   --> false
+    /// throws &amp;&amp; true    --> throws
     /// </code>
     /// </summary>
     /// <param name="left">The left side.</param>
@@ -33,9 +33,9 @@ public static class Cel
     /// <summary>
     /// CEL's <c>||</c>: true when either side is true, even when the other side fails; otherwise false, or the failure.
     /// <code>
-    /// throws || true    ──▶ true
-    /// true || throws    ──▶ true
-    /// throws || false   ──▶ throws
+    /// throws || true    --> true
+    /// true || throws    --> true
+    /// throws || false   --> throws
     /// </code>
     /// </summary>
     /// <param name="left">The left side.</param>
@@ -77,7 +77,7 @@ public static class Cel
 
     /// <summary>The number of Unicode code points in <paramref name="text"/>, as CEL's <c>size</c> counts.</summary>
     /// <param name="text">The string.</param>
-    /// <returns><c>"tea"</c> ──▶ 3; <c>"😀"</c> ──▶ 1.</returns>
+    /// <returns><c>"tea"</c> --> 3; <c>"😀"</c> --> 1.</returns>
     public static int Size(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -96,7 +96,7 @@ public static class Cel
 
     /// <summary>The number of items in <paramref name="items"/>: a list's length, a map's entries, a byte string's bytes.</summary>
     /// <param name="items">The sequence.</param>
-    /// <returns><c>[1, 2]</c> ──▶ 2.</returns>
+    /// <returns><c>[1, 2]</c> --> 2.</returns>
     public static int Size(IEnumerable items)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -106,7 +106,7 @@ public static class Cel
     /// <summary>Whether <paramref name="text"/> contains <paramref name="part"/>, ordinally.</summary>
     /// <param name="text">The string searched.</param>
     /// <param name="part">The string looked for.</param>
-    /// <returns><c>"tea".contains("e")</c> ──▶ true.</returns>
+    /// <returns><c>"tea".contains("e")</c> --> true.</returns>
     public static bool Contains(string text, string part)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -116,7 +116,7 @@ public static class Cel
     /// <summary>Whether <paramref name="text"/> starts with <paramref name="part"/>, ordinally.</summary>
     /// <param name="text">The string.</param>
     /// <param name="part">The prefix.</param>
-    /// <returns><c>"tea".startsWith("te")</c> ──▶ true.</returns>
+    /// <returns><c>"tea".startsWith("te")</c> --> true.</returns>
     public static bool StartsWith(string text, string part)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -126,7 +126,7 @@ public static class Cel
     /// <summary>Whether <paramref name="text"/> ends with <paramref name="part"/>, ordinally.</summary>
     /// <param name="text">The string.</param>
     /// <param name="part">The suffix.</param>
-    /// <returns><c>"tea".endsWith("ea")</c> ──▶ true.</returns>
+    /// <returns><c>"tea".endsWith("ea")</c> --> true.</returns>
     public static bool EndsWith(string text, string part)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -137,7 +137,7 @@ public static class Cel
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="item">The value looked for.</param>
     /// <param name="items">The list.</param>
-    /// <returns><c>2 in [1, 2]</c> ──▶ true.</returns>
+    /// <returns><c>2 in [1, 2]</c> --> true.</returns>
     public static bool In<T>(T item, IEnumerable<T> items)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -149,7 +149,7 @@ public static class Cel
     /// <typeparam name="TValue">The value type.</typeparam>
     /// <param name="key">The key looked for.</param>
     /// <param name="map">The map.</param>
-    /// <returns><c>"a" in {"a": 1}</c> ──▶ true.</returns>
+    /// <returns><c>"a" in {"a": 1}</c> --> true.</returns>
     public static bool In<TKey, TValue>(TKey key, IReadOnlyDictionary<TKey, TValue> map)
     {
         ArgumentNullException.ThrowIfNull(map);
@@ -159,20 +159,20 @@ public static class Cel
     /// <summary>How <paramref name="left"/> orders against <paramref name="right"/>, ordinally, as CEL orders strings.</summary>
     /// <param name="left">The left string.</param>
     /// <param name="right">The right string.</param>
-    /// <returns><c>"a" &lt; "b"</c> ──▶ less than zero.</returns>
+    /// <returns><c>"a" &lt; "b"</c> --> less than zero.</returns>
     public static int Compare(string left, string right) => string.CompareOrdinal(left, right);
 
     /// <summary>The two strings joined: CEL's <c>+</c> on strings, which takes only strings.</summary>
     /// <param name="left">The first string.</param>
     /// <param name="right">The second string.</param>
-    /// <returns><c>"a" + "b"</c> ──▶ <c>"ab"</c>.</returns>
+    /// <returns><c>"a" + "b"</c> --> <c>"ab"</c>.</returns>
     public static string Concat(string left, string right) => left + right;
 
     /// <summary>The two lists joined, in order: CEL's <c>+</c> on lists.</summary>
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="left">The first list.</param>
     /// <param name="right">The second list.</param>
-    /// <returns><c>[1] + [2]</c> ──▶ <c>[1, 2]</c>.</returns>
+    /// <returns><c>[1] + [2]</c> --> <c>[1, 2]</c>.</returns>
     public static IReadOnlyList<T> Concat<T>(IEnumerable<T> left, IEnumerable<T> right)
     {
         ArgumentNullException.ThrowIfNull(left);
@@ -184,7 +184,7 @@ public static class Cel
     /// <typeparam name="TKey">The key type.</typeparam>
     /// <typeparam name="TValue">The value type.</typeparam>
     /// <param name="entries">The entries, each a key and a value.</param>
-    /// <returns><c>{"a": 1}</c> ──▶ a dictionary with one entry.</returns>
+    /// <returns><c>{"a": 1}</c> --> a dictionary with one entry.</returns>
     /// <exception cref="ArgumentException">Two entries have the same key.</exception>
     public static Dictionary<TKey, TValue> Map<TKey, TValue>(params (TKey Key, TValue Value)[] entries)
         where TKey : notnull

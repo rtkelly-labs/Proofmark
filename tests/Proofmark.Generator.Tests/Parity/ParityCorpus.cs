@@ -21,7 +21,7 @@ namespace Proofmark.Generator.Tests.Parity;
 /// </summary>
 public sealed class ParityCorpus
 {
-    private const string Arrow = "──▶";
+    private const string Arrow = " --> ";
 
     internal const string Registration = """
         [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Resultful.Option), typeof(Resultful.Result), typeof(Corpus.ResultfulTags))]
