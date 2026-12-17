@@ -116,14 +116,17 @@ public sealed class Differential
 
     /// <summary>
     /// Where the generated C# and CEL differ today, each pinned so a change to either side shows: C#'s literals are
-    /// 32-bit and its constant arithmetic is checked at compile time, and it mixes number types where CEL refuses. Each
-    /// is a gap to close in the binder (by typing the claim with CEL's rules) or a decision to record.
+    /// 32-bit and its constant arithmetic is checked at compile time, and it mixes number types where CEL refuses. Strings
+    /// order and lists join as CEL's only when a literal shows the type, so two names bound by a macro go by C#. Each is a
+    /// gap to close in the binder (by typing the claim with CEL's rules) or a decision to record.
     /// </summary>
     [Theory]
     [InlineData("2147483647 + 1", "2147483648", "error")]
     [InlineData("1 + 1.5", "error", "2.5")]
     [InlineData("1u + 1", "error", "2u")]
     [InlineData("false ? 1 / 0 : 2", "2", "error")]
+    [InlineData("[\"a\"].exists(x, [\"b\"].exists(y, x < y))", "true", "error")]
+    [InlineData("[[1]].map(x, x + x)", "[[1, 1]]", "error")]
     public void Known_differences_are_pinned(string expression, string cel, string csharp)
     {
         var evaluated = Evaluator.Evaluate(Parser.Parse(expression).Expression!, new Dictionary<string, Value>());

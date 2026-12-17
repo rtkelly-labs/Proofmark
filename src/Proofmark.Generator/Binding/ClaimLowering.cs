@@ -140,19 +140,43 @@ internal sealed class ClaimLowering
     }
 
     /// <summary>
-    /// Gives each bare input (a name such as <c>None</c>, or <c>[]</c>) the closed type of its place in the documented
-    /// member, in order: C# infers no type argument through a tag's conversion, nor from <c>[]</c>.
+    /// The first bare input (a registered tag such as <c>None</c>, or <c>[]</c>) whose place in the documented member has a
+    /// type argument the claim never fixes: what a PM0527 names when C# can't infer the call.
+    /// </summary>
+    public Expr? OpenBare { get; private set; }
+
+    /// <summary>
+    /// Gives each bare input the closed type of its place in the documented member, in order: C# infers no type
+    /// argument through a tag's conversion, nor from <c>[]</c>. A bare input in an open place is kept as
+    /// <see cref="OpenBare"/>.
     /// </summary>
     private void Place(List<Expr> inputs)
     {
-        for (var index = 0; CastsBare && index < inputs.Count && index < target.Places.Count; index++)
+        for (var index = 0; index < inputs.Count && index < target.Places.Count; index++)
         {
-            if (target.Places[index] is { } place && inputs[index] is IdentifierExpr or ListExpr { Elements.Count: 0 })
+            var bare = IsBare(inputs[index]);
+            if (bare && target.Places[index] is { } place)
             {
-                _bare.Add((inputs[index], place));
+                if (CastsBare)
+                {
+                    _bare.Add((inputs[index], place));
+                }
+            }
+            else if (bare)
+            {
+                OpenBare ??= inputs[index];
             }
         }
     }
+
+    /// <summary>Whether the input has no type of its own: <c>[]</c>, or a name that isn't a scenario name or a definition.</summary>
+    private bool IsBare(Expr input) => input switch
+    {
+        ListExpr list => list.Elements.Count == 0,
+        IdentifierExpr identifier => !_scenario.Contains(identifier.Name)
+            && !definitions.ContainsKey(identifier.Name),
+        _ => false,
+    };
 
     /// <summary>The expression as C#, or null with <see cref="Failure"/> set.</summary>
     private string? Lower(Expr expression)
@@ -162,8 +186,9 @@ internal sealed class ClaimLowering
         {
             _ = _bare.Remove(bare);
 
-            // The claim lowered once already without the cast, so the bare input itself lowers.
-            return expression is ListExpr ? place.Empty ?? Lower(expression) : $"(({place.Cast}){Lower(expression)})";
+            // The claim lowered once already without the cast, so the bare input itself lowers. The parentheses make
+            // (T)([]) a cast of a collection expression, where (T)[] would index.
+            return $"(({place.Cast})({Lower(expression)}))";
         }
 
         if (_parameters.Count + _expanding.Count > MaxDepth)
