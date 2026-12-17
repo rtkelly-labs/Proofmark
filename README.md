@@ -26,8 +26,11 @@ count only with spaces around them, since `1--2` is CEL. The Unicode `──` an
   expressions are strict CEL plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`),
   read by `SpecParser` into the same tree.
 
-CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape, and
-the generator's .NET binder will compose them with Roslyn symbols.
+CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape. The
+generator binds a doc claim to the member it documents, resolving names only from lambda parameters, the block's
+definitions, the member and classes registered with `[assembly: ProofmarkFunctions(typeof(...))]`. It lowers the
+claim to C#, leaving generics, overloads and extension methods to C#, and emits an xUnit v3 test. A claim that
+can't bind is a PM052x at its doc line, never a compiler error.
 
 ## Packages
 
@@ -36,7 +39,7 @@ the generator's .NET binder will compose them with Roslyn symbols.
 | `Proofmark.Cel` | strict CEL: tree, lexer, parser, checker and rules, values, bounded evaluator |
 | `Proofmark.Scenarios` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
 | `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
-| `Proofmark.Testing` | runtime helpers for generated tests (the generator is not packed yet) |
+| `Proofmark.Testing` | the claim generator and its runtime: install it in a test project, add `<ProofmarkDocProject Include="..\Lib\Lib.csproj" />` beside the `ProjectReference`, and Lib's doc claims run as tests |
 
 Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
 baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra
