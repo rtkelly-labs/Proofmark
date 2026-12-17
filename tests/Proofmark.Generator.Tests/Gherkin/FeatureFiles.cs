@@ -306,7 +306,7 @@ public sealed class FeatureFiles
               Scenario: Refund
                 When refund()
                 Then Ok()
-            """);
+            """, TestContext.Current.CancellationToken);
         Assert.Empty(parsed.Diagnostics);
 
         var plan = GherkinPlan.Plan(parsed.Claims, "Checkout");
@@ -321,7 +321,7 @@ public sealed class FeatureFiles
 
     private static IReadOnlyList<GherkinTest> Plan(string feature)
     {
-        var parsed = ScenarioParser.Parse(feature);
+        var parsed = ScenarioParser.Parse(feature, TestContext.Current.CancellationToken);
         Assert.Empty(parsed.Diagnostics);
         var plan = GherkinPlan.Plan(parsed.Claims, GherkinNames.ClassName(parsed.Claims[0].Origin.Feature!, 1));
         Assert.Empty(plan.Problems);
