@@ -16,7 +16,18 @@ Install `Proofmark.Testing` in an xUnit v3 test project, reference the library, 
 ```
 
 Each file reaches the generator as an AdditionalFile marked `ProofmarkClaimsFile`. Register the helpers a claim calls
-with `[assembly: ProofmarkFunctions(typeof(...))]`, as for doc claims.
+with `[assembly: ProofmarkFunctions(typeof(...))]`, as for doc claims:
+
+```csharp
+[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Tests.Boxes))]
+
+namespace Lib.Tests;
+
+public static class Boxes
+{
+    public static Lib.Box B(int value) => new(value);
+}
+```
 
 ## Format
 
@@ -28,6 +39,9 @@ M:Lib.Calc.Add(System.Int32,System.Int32)
 
 M:Lib.Box.#ctor(System.Int32)
     Box(3) -- ToString() --> "Box { Value = 3 }"
+
+P:Lib.Box.Value
+    B(3) -- Value --> 3
 ```
 
 - A line at the margin is a member's **documentation ID**, as the compiler writes it in a doc XML file: `M:` for a
@@ -36,6 +50,8 @@ M:Lib.Box.#ctor(System.Int32)
 - The **indented lines** under it (spaces or a tab) are that member's claims: one block, so a definition such as
   `(two = 2)` is in scope for the block's claims. The notation is the doc claims' own.
 - A **blank line**, or a line starting `#` at the margin, is skipped.
+- A property claim needs a typed receiver, as a doc claim does: a literal is no `Box`, so `B(3)` gives one.
+- An indented line with no claim arrow is prose, as in a doc comment, and checks nothing.
 
 Every position is the file's own: a test's `#line`, a failure's stack trace (`lib.claims:line 3`) and a build
 diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line.
