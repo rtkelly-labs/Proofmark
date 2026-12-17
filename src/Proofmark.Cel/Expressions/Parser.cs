@@ -283,14 +283,18 @@ public static class Parser
                     var brace = Take();
                     var entries = Items(brace, TokenKind.CloseBrace, "}", Entry);
                     return Made(new MapExpr(entries, Span.Cover(brace.Span, Previous.Span)), brace);
+                case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Identifier:
+                    Take();
+                    return Name(token);
                 case TokenKind.Dot:
-                    throw Refused(SyntaxErrors.Dot(source, token));
+                    throw Refused(SyntaxErrors.Dot(source, tokens[_at + 1]));
                 default:
                     throw Missing();
             }
         }
 
-        private Expr Name()
+        /// <summary>A name, a call or a refused message construction; after <paramref name="dot"/>, a name from the root namespace.</summary>
+        private Expr Name(Token? dot = null)
         {
             var token = Current;
             if (ReservedWords.Contains(token.Text))
@@ -309,11 +313,14 @@ public static class Parser
                 case TokenKind.OpenParen:
                     var open = Take();
                     var (arguments, names) = Arguments(open);
-                    return Made(GlobalCall(token, arguments, names, Span.Cover(token.Span, Previous.Span)), token);
+                    // Functions have no namespaces here, so '.f(x)' calls the root f, as f(x) does.
+                    return Made(GlobalCall(token, arguments, names, Span.Cover((dot ?? token).Span, Previous.Span)), token);
                 case TokenKind.OpenBrace:
                     throw Refused(SyntaxErrors.Message(source, Current));
                 default:
-                    return new IdentifierExpr(token.Text, token.Span);
+                    return dot is { } root
+                        ? new IdentifierExpr("." + token.Text, Span.Cover(root.Span, token.Span))
+                        : new IdentifierExpr(token.Text, token.Span);
             }
         }
 

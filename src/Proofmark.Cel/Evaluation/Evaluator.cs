@@ -37,6 +37,18 @@ public static class Evaluator
     /// <param name="stepLimit">The most steps the run may take; past it the whole run stops with PM0318.</param>
     /// <returns>The value, or an error value saying what went wrong.</returns>
     public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+        => Evaluate(expression, bindings, stepLimit, string.Empty);
+
+    /// <summary>
+    /// The value of an expression whose names resolve in a container, as <see cref="Checker.Check(ParseResult, IShape, string)"/>
+    /// resolves them, within <paramref name="stepLimit"/> steps.
+    /// </summary>
+    /// <param name="expression">The tree, from <see cref="Parser"/> or built in code.</param>
+    /// <param name="bindings">The values of its free names, by their full names; a name with none gives PM0312.</param>
+    /// <param name="stepLimit">The most steps the run may take; past it the whole run stops with PM0318.</param>
+    /// <param name="container">The dotted namespace names resolve in; empty for none.</param>
+    /// <returns>The value, or an error value saying what went wrong.</returns>
+    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container)
     {
         if (expression.Depth > SyntaxErrors.DepthLimit)
         {
@@ -45,7 +57,7 @@ public static class Evaluator
 
         try
         {
-            return new Run(bindings ?? Empty, stepLimit).Value(expression);
+            return new Run(bindings ?? Empty, stepLimit, container ?? string.Empty).Value(expression);
         }
         catch (Spent)
         {
@@ -59,7 +71,7 @@ public static class Evaluator
     /// <summary>Why a run stopped: its steps were spent. Private, and always caught by <see cref="Evaluate(Expr, IReadOnlyDictionary{string, Value}, long)"/>.</summary>
     private sealed class Spent : Exception;
 
-    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container)
     {
         private readonly List<KeyValuePair<string, Value>> _scope = [];
         private long _steps;
@@ -85,7 +97,7 @@ public static class Evaluator
             ConstantExpr c => c.Value,
             IdentifierExpr i => Name(i.Name),
             SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
-            SelectExpr s => ValueOperations.Select(Value(s.Operand), s.Field),
+            SelectExpr s => Qualified(s) ?? ValueOperations.Select(Value(s.Operand), s.Field),
             ListExpr l => Values.Value.List(l.Elements.Select(Value).ToList()),
             MapExpr m => Values.Value.Map(m.Entries.Select(e => new KeyValuePair<Value, Value>(Value(e.Key), Value(e.Value))).ToList()),
             ComprehensionExpr c => Loop(c),
@@ -93,9 +105,31 @@ public static class Evaluator
             _ => Errors.NoFunction("=>"),
         };
 
-        private Value Name(string name)
+        /// <summary>The value bound to the dotted name a selection spells (see <see cref="QualifiedNames"/>), or <c>null</c>.</summary>
+        /// <remarks>Without a container or a dotted binding no selection can name a variable, so it costs nothing then.</remarks>
+        private Value? Qualified(SelectExpr select)
+            => (container.Length > 0 || (_dotted ??= Dotted(bindings))) && QualifiedNames.Of(select, out var root) is { } name && Local(root) is null
+                ? QualifiedNames.Resolve(name, container, Bound)
+                : null;
+
+        private bool? _dotted;
+
+        private static bool Dotted(IReadOnlyDictionary<string, Value> bindings)
         {
-            for (var i = _scope.Count - 1; i >= 0; i--)
+            foreach (var binding in bindings)
+            {
+                if (binding.Key.IndexOf(".", StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private Value? Local(string name)
+        {
+            for (var i = _scope.Count - 1; i >= 0 && !QualifiedNames.Rooted(name); i--)
             {
                 if (string.Equals(_scope[i].Key, name, StringComparison.Ordinal))
                 {
@@ -103,8 +137,14 @@ public static class Evaluator
                 }
             }
 
-            return bindings.TryGetValue(name, out var value) ? value : Errors.NoValue(name);
+            return null;
         }
+
+        private Value? Bound(string name) => bindings.TryGetValue(name, out var value) ? value : null;
+
+        private Value Name(string name) => Local(name)
+            ?? (container.Length == 0 && !QualifiedNames.Rooted(name) ? Bound(name) : QualifiedNames.Resolve(name, container, Bound))
+            ?? Errors.NoValue(name);
 
         private Value Loop(ComprehensionExpr loop)
         {

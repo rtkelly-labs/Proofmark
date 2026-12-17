@@ -26,7 +26,7 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 | PM0111 | `for x in xs` | `'for' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()` |
 | PM0112 | `a.1` | `expected a field name after '.', but found '1'` |
 | PM0113 | `Msg{a: 1}` | `Proofmark has no message construction; write a map, as in {"name": value}` |
-| PM0114 | `.a` | `a name can't start with '.'; Proofmark has no namespaces` |
+| PM0114 | `. + 1` | `expected a name after a leading '.', as in .a, but found '+'` |
 | PM0115 | `1e999` | `1e999 is out of the double range` |
 
 ## Types (PM02xx)
