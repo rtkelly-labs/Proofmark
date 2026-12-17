@@ -128,7 +128,7 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 | PM0523 | the test project doesn't reference the library | `Lib.Calc.Add(int,int) is not in the assemblies this project references; reference the project it is documented in` |
 | PM0524 | `2, "three" -- Add() --> 5` | `'2, "three" -- Add() --> 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |
 | PM0525 | `Some(5) -- Map(f) --> Some(f(5))` | `'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)` |
-| PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a projection is a public static method that takes one value of a closed type and returns what claims compare it as` |
+| PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a generic projection takes a generic type over its own type parameters, each without constraints, such as CompareAs<T>(Result<T> result)` |
 | PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)` |
 | PM0528 | `2, 3 -- Add() --> 5`, `Add` marked `[Obsolete("use Sum")]` (a warning) | `'2, 3 -- Add() --> 5' compiles with C#'s warning CS0618: 'Calc.Add(int, int)' is obsolete: 'use Sum'` |
 
@@ -152,7 +152,11 @@ as PM0502 when the stand-in ran, and `f(1) runs` as PM0501 when no call had thos
 nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log not called)` gives `'(log not called)'
 checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
-equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
+equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection. A generic one
+takes a generic type over its own type parameters (`CompareAs<T>(Result<T> result)`, each without constraints, one for
+each generic type) and is registered for each closed type of it the bound claims compare: the documented member's
+result and the outcome as the claim's typing closes them, or as C# binds the claim where the typing can't. A closed
+projection of the same type is the one used.
 
 ## Scenarios (PM06xx)
 

@@ -6,161 +6,7 @@ claim lines                               1169
 … bound                                    800
 … compiled                                 512
 … ran                                      512
-… passing                                  433
-
-## PM0501 it gave a different value (76)
-259: [Some(5), Some(2), Some(3)] -- Unroll() --> Some([5, 2, 3])
-    PM0501 [Some(5), Some(2), Some(3)] -- Unroll() --> Some([5, 2, 3]) does not hold: it gave Resultful.Option`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-378: Fail(["sold out"]) -- BindValueAsync(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 Fail(["sold out"]) -- BindValueAsync(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-382: Fail("sold out") -- BindValueAsync(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called)
-    PM0501 Fail("sold out") -- BindValueAsync(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-386: Fail(["sold out"]) -- BindValue(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 Fail(["sold out"]) -- BindValue(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-390: Fail("sold out") -- BindValue(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called)
-    PM0501 Fail("sold out") -- BindValue(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-539: Fail("sold out") -- Flatten() --> Fail("sold out")
-    PM0501 Fail("sold out") -- Flatten() --> Fail("sold out") does not hold: it gave Resultful.VoidResult`1[System.String]
-551: Fail("sold out") -- Flatten() --> Fail("sold out")
-    PM0501 Fail("sold out") -- Flatten() --> Fail("sold out") does not hold: it gave Resultful.VoidResult`1[System.String]
-566: seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-571: seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-576: seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-608: seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-613: seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-618: seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-636: seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntil((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntil((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-641: seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntil((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- FoldUntil((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-654: seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Fold((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 seed: Ok(0), [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Fold((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-659: seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Fold((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 seed: 0, [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Fold((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-709: Fail(["sold out"]) -- MapAsync(_ => 3) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 Fail(["sold out"]) -- MapAsync(_ => 3) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-712: Fail(["sold out"]) -- MapAsync(3) --> Fail(["sold out"])    (the task isn't awaited)
-    PM0501 Fail(["sold out"]) -- MapAsync(3) --> Fail(["sold out"])    (the task isn't awaited) does not hold: it gave Resultful.Result`1[System.Int32]
-718: Fail("sold out") -- MapAsync(_ => 3) --> Fail("sold out")    (bindFunc not called)
-    PM0501 Fail("sold out") -- MapAsync(_ => 3) --> Fail("sold out")    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-721: Fail("sold out") -- MapAsync(3) --> Fail("sold out")    (the task isn't awaited)
-    PM0501 Fail("sold out") -- MapAsync(3) --> Fail("sold out")    (the task isn't awaited) does not hold: it gave Resultful.Result`1[System.Int32]
-735: Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
-    PM0501 Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
-736: Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-750: Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
-    PM0501 Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
-751: Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-763: Fail(["sold out"]) -- Map(_ => 3) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 Fail(["sold out"]) -- Map(_ => 3) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-766: Fail(["sold out"]) -- Map(3) --> Fail(["sold out"])
-    PM0501 Fail(["sold out"]) -- Map(3) --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
-772: Fail("sold out") -- Map(_ => 3) --> Fail("sold out")    (mapFunc not called)
-    PM0501 Fail("sold out") -- Map(_ => 3) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-775: Fail("sold out") -- Map(3) --> Fail("sold out")
-    PM0501 Fail("sold out") -- Map(3) --> Fail("sold out") does not hold: it gave Resultful.Result`1[System.Int32]
-950: [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- ReduceAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- ReduceAsync((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-966: [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- ReduceUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- ReduceUntilAsync((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-978: [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- ReduceUntil((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure
-    PM0501 [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- ReduceUntil((a, b) => a + b) --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Int32]
-1002: [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Reduce((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept
-    PM0501 [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Reduce((a, b) => a + b) --> Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.Result`1[System.Int32]
-1082: Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
-    PM0501 Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
-1085: Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
-    PM0501 Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
-1091: Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
-    PM0501 Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
-1094: Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
-    PM0501 Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
-1178: Fail(["sold out"]) -- ThenAsync(() => Ok(3)) --> Fail(["sold out"])    (next not called)
-    PM0501 Fail(["sold out"]) -- ThenAsync(() => Ok(3)) --> Fail(["sold out"])    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1200: Fail(["sold out"]) -- ThenAsync(() => Ok(3)) --> Fail(["sold out"])    (next not called)
-    PM0501 Fail(["sold out"]) -- ThenAsync(() => Ok(3)) --> Fail(["sold out"])    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1208: Fail("sold out") -- ThenAsync(() => Ok(3)) --> Fail("sold out")    (next not called)
-    PM0501 Fail("sold out") -- ThenAsync(() => Ok(3)) --> Fail("sold out")    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1216: Fail("sold out") -- ThenAsync(() => Ok(3)) --> Fail("sold out")    (next not called)
-    PM0501 Fail("sold out") -- ThenAsync(() => Ok(3)) --> Fail("sold out")    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1219: Ok(2) -- Then(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called)
-    PM0501 Ok(2) -- Then(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1224: Fail(["sold out"]) -- Then(() => Ok(3)) --> Fail(["sold out"])    (next not called)
-    PM0501 Fail(["sold out"]) -- Then(() => Ok(3)) --> Fail(["sold out"])    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1234: Ok(2) -- Then(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called)
-    PM0501 Ok(2) -- Then(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1246: Fail(["sold out"]) -- Then(() => Ok(3)) --> Fail(["sold out"])    (next not called)
-    PM0501 Fail(["sold out"]) -- Then(() => Ok(3)) --> Fail(["sold out"])    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1254: Fail("sold out") -- Then(() => Ok(3)) --> Fail("sold out")    (next not called)
-    PM0501 Fail("sold out") -- Then(() => Ok(3)) --> Fail("sold out")    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1262: Fail("sold out") -- Then(() => Ok(3)) --> Fail("sold out")    (next not called)
-    PM0501 Fail("sold out") -- Then(() => Ok(3)) --> Fail("sold out")    (next not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1324: [Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3])
-    PM0501 [Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1325: [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- UnrollUntil() --> Fail(["sold out"])    stops at the first failure
-    PM0501 [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- UnrollUntil() --> Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1328: [Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3])
-    PM0501 [Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1332: [Ok(1), Ok(2), Ok(3)] -- Unroll() --> Ok([1, 2, 3])
-    PM0501 [Ok(1), Ok(2), Ok(3)] -- Unroll() --> Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1333: [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Unroll() --> Fail(["sold out", "declined"])    one failure fails all
-    PM0501 [Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"])] -- Unroll() --> Fail(["sold out", "declined"])    one failure fails all does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1344: Fail("sold out") -- UnwrapAsync() --> Fail("sold out")
-    PM0501 Fail("sold out") -- UnwrapAsync() --> Fail("sold out") does not hold: it gave Resultful.VoidResult`1[System.String]
-1492: Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
-    PM0501 Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
-1493: Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1495: Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
-    PM0501 Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
-1496: Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1523: Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called)
-    PM0501 Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called) does not hold: errorFunc was called once, with (["sold out"])
-1526: Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs
-    PM0501 Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs does not hold: errorFunc was called once, with (["sold out"])
-1543: 1 --> Ok(1)
-    PM0501 1 --> Ok(1) does not hold: it gave 1
-1557: Fail(["sold out"]) -- BindValueAsync(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 Fail(["sold out"]) -- BindValueAsync(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1561: Fail(["sold out"]) -- BindValue(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 Fail(["sold out"]) -- BindValue(_ => Ok(3)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1570: Fail(["sold out"]) -- MapAsync(_ => 3) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 Fail(["sold out"]) -- MapAsync(_ => 3) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1588: Fail(["sold out"]) -- Map(_ => 3) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 Fail(["sold out"]) -- Map(_ => 3) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1591: Fail(["sold out"]) -- Map(3) --> Fail(["sold out"])
-    PM0501 Fail(["sold out"]) -- Map(3) --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
-1650: Fail("sold out") -- BindValueAsync(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called)
-    PM0501 Fail("sold out") -- BindValueAsync(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1654: Fail("sold out") -- BindValue(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called)
-    PM0501 Fail("sold out") -- BindValue(_ => Ok(3)) --> Fail("sold out")    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1666: Fail("sold out") -- MapAsync(_ => 3) --> Fail("sold out")    (mapFunc not called)
-    PM0501 Fail("sold out") -- MapAsync(_ => 3) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1671: Ok -- MapError(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called)
-    PM0501 Ok -- MapError(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1672: Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1674: Ok -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called)
-    PM0501 Ok -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1675: Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1684: Fail("sold out") -- Map(_ => 3) --> Fail("sold out")    (mapFunc not called)
-    PM0501 Fail("sold out") -- Map(_ => 3) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1687: Fail("sold out") -- Map(3) --> Fail("sold out")
-    PM0501 Fail("sold out") -- Map(3) --> Fail("sold out") does not hold: it gave Resultful.Result`1[System.Int32]
-1696: Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called)
-    PM0501 Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called) does not hold: errorFunc was called once, with (["sold out"])
-1699: Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs
-    PM0501 Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs does not hold: errorFunc was called once, with (["sold out"])
+… passing                                  493
 
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1) (72)
 684: Ok -- Map2Async(f, _ => 3) --> Ok(3)    (f not called)
@@ -697,6 +543,40 @@ claim lines                               1169
     PM0525 'successfulFunc' is a stand-in, which is not run as a test yet; define it in the block, such as (successfulFunc = x => x + 1)
 1693: Fail("sold out") -- Match(successfulFunc, errorFunc) --> errorFunc("sold out")    (successfulFunc not called)
     PM0525 'successfulFunc' is a stand-in, which is not run as a test yet; define it in the block, such as (successfulFunc = x => x + 1)
+
+## PM0501 it gave a different value (16)
+539: Fail("sold out") -- Flatten() --> Fail("sold out")
+    PM0501 Fail("sold out") -- Flatten() --> Fail("sold out") does not hold: it gave ("Fail", "sold out")
+551: Fail("sold out") -- Flatten() --> Fail("sold out")
+    PM0501 Fail("sold out") -- Flatten() --> Fail("sold out") does not hold: it gave ("Fail", "sold out")
+735: Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    PM0501 Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
+750: Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    PM0501 Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
+1082: Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
+    PM0501 Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
+1085: Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
+    PM0501 Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
+1091: Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
+    PM0501 Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
+1094: Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
+    PM0501 Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called) does not hold: errorFunc was called once, with (["sold out"])
+1344: Fail("sold out") -- UnwrapAsync() --> Fail("sold out")
+    PM0501 Fail("sold out") -- UnwrapAsync() --> Fail("sold out") does not hold: it gave ("Fail", "sold out")
+1492: Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    PM0501 Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
+1495: Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    PM0501 Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String[]]
+1523: Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called)
+    PM0501 Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called) does not hold: errorFunc was called once, with (["sold out"])
+1526: Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs
+    PM0501 Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs does not hold: errorFunc was called once, with (["sold out"])
+1543: 1 --> Ok(1)
+    PM0501 1 --> Ok(1) does not hold: it gave 1
+1696: Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called)
+    PM0501 Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called) does not hold: errorFunc was called once, with (["sold out"])
+1699: Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs
+    PM0501 Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs does not hold: errorFunc was called once, with (["sold out"])
 
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (successFunc = x … (16)
 780: Ok -- MatchAsync(successFunc, errorFunc) --> successFunc(Unit)    (errorFunc not called)
