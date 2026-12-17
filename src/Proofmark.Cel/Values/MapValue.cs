@@ -15,7 +15,16 @@ public sealed class MapValue : Value
     {
         _entries = entries.AsReadOnly();
         _lookup = lookup;
+        var weight = 1L;
+        foreach (var entry in entries)
+        {
+            weight = Sum(Sum(weight, entry.Key.Weight), entry.Value.Weight);
+        }
+
+        Weight = weight;
     }
+
+    internal override long Weight { get; }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Map;
