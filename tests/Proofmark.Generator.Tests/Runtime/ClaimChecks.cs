@@ -36,6 +36,17 @@ public sealed class ClaimChecks
         Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave Maybe { Value = 1 }", await Fails(() => ClaimCheck.Of(() => new Maybe(1)).Gives(Claim, () => default(Nothing))));
     }
 
+    /// <summary>
+    /// A known gap, pinned: C# converts a claim's long to a call's double implicitly, and rounds it, so a value the
+    /// equality contract tells apart (<see cref="ClaimEquality"/> compares numbers by value) passes as the call's type.
+    /// </summary>
+    [Fact]
+    public async Task A_claims_long_given_a_calls_double_is_rounded_by_CSharp()
+    {
+        Assert.False(ClaimEquality.Equal(9007199254740993L, 9007199254740992.0));
+        await ClaimCheck.Of(() => 9007199254740992.0).Gives(Claim, () => 9007199254740993L);
+    }
+
     /// <summary>A claim on a conversion operator gives its operand and value one type, so C# applies the operator.</summary>
     [Fact]
     public async Task A_claim_on_a_conversion_converts_its_operand()
