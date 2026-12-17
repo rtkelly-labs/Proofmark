@@ -47,7 +47,7 @@ public sealed partial class ParitySnapshot
         })]);
 
     // The old grammar's words and marks; none may survive in a rewritten claim outside its note.
-    [System.Text.RegularExpressions.GeneratedRegex(@"\b(await|async|task|new)\b|Unit\.Value|null!|\b(Ok|Fail|Some|T0|T1) [^─]")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(await|async|task|new)\b|Unit\.Value|null!|\b(Ok|Fail|Some|T0|T1) [^-]")]
     private static partial System.Text.RegularExpressions.Regex OldGrammar();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\s{4,}")]
@@ -73,7 +73,7 @@ public sealed partial class ParitySnapshot
     {
         var raw = Read("resultful.raw.claims");
 
-        Assert.Equal(ClaimLines, raw.Sum(m => m.Lines.Count(l => l.Contains(Arrow, StringComparison.Ordinal))));
+        Assert.Equal(ClaimLines, raw.Sum(m => m.Lines.Count(l => l.Contains(RawArrow, StringComparison.Ordinal))));
         Assert.Equal(raw.Count, raw.Select(m => m.DocId).Distinct().Count());
     }
 
