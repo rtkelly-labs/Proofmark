@@ -1,5 +1,7 @@
 using Microsoft.CodeAnalysis;
+using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
+using Proofmark.Generator.Model;
 
 namespace Proofmark.Generator;
 
@@ -21,11 +23,43 @@ public sealed class ClaimGenerator : IIncrementalGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // Claims are translated into test cases once the claim parser (slice 2) and the value operations (slice 1)
-        // land. Until then the bound members reach an output that writes nothing: Roslyn runs only the steps an
-        // output needs, and the suites pin what those steps produce.
-        context.RegisterSourceOutput(DocMembers(context), static (_, _) => { });
+        // The claims of the project's own members and of each library forwarded by <ProofmarkDocProject>, bound
+        // together against the compilation: binding reads the registrations and the library's symbols, and the
+        // generated tests are compiled once against it so a claim that doesn't compile is a PM0524, never a CSxxxx.
+        // Binding runs in every compilation (an edit anywhere can change what a claim binds to), and gives an
+        // equatable result, so the output, which adds the tests, runs only when the tests or diagnostics change.
+        var bound = DocMembers(context).Collect()
+            .Combine(LibraryMembers(context).Collect())
+            .Combine(context.CompilationProvider)
+            .Select(static (input, cancellationToken) => ClaimBinder.Bind(input.Right, input.Left.Left, input.Left.Right, cancellationToken));
+        context.RegisterSourceOutput(bound, static (output, result) =>
+        {
+            foreach (var diagnostic in result.Diagnostics)
+            {
+                output.ReportDiagnostic(diagnostic.ToDiagnostic());
+            }
+
+            foreach (var test in result.Tests)
+            {
+                output.AddSource(test.Hint, test.Source);
+            }
+        });
     }
+
+    /// <summary>
+    /// The members with claims in each library source file that <c>&lt;ProofmarkDocProject&gt;</c> forwarded as an
+    /// AdditionalFile; a file is read again only when its text changes.
+    /// </summary>
+    internal static IncrementalValuesProvider<LibraryMember> LibraryMembers(IncrementalGeneratorInitializationContext context) =>
+        context.AdditionalTextsProvider
+            .Combine(context.AnalyzerConfigOptionsProvider)
+            .Where(static pair => pair.Right.GetOptions(pair.Left).TryGetValue(DocSource.Metadata, out var value)
+                && string.Equals(value, "true", System.StringComparison.OrdinalIgnoreCase))
+            .Select(static (pair, cancellationToken) => pair.Left.GetText(cancellationToken) is { } text
+                ? DocSource.Read(pair.Left.Path, text, cancellationToken)
+                : EquatableArray<LibraryMember>.Empty)
+            .WithTrackingName(TrackingNames.LibraryMembers)
+            .SelectMany(static (members, _) => members);
 
     /// <summary>The documented members that carry claim blocks, one pipeline item each.</summary>
     internal static IncrementalValuesProvider<DocMember> DocMembers(IncrementalGeneratorInitializationContext context) =>
@@ -56,4 +90,7 @@ internal static class TrackingNames
 
     /// <summary>Each bound member with at least one claim block.</summary>
     public const string ClaimMembers = nameof(ClaimMembers);
+
+    /// <summary>The members with claims in each forwarded library source file.</summary>
+    public const string LibraryMembers = nameof(LibraryMembers);
 }

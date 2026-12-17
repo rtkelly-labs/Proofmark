@@ -1,0 +1,75 @@
+using Proofmark.Testing;
+using Xunit;
+
+namespace Proofmark.Generator.Tests.Binding;
+
+/// <summary>
+/// Doc claims end to end, in process: one claim in a library's doc comment is bound, emitted, compiled and run; an
+/// altered claim fails with PM0501 at its doc line; a claim that can't bind is a PMxxxx at its line, and the compiler
+/// sees no generated code that fails. The packed two-project run (eng/build.cs, target Skeleton) proves the same as a
+/// user installs it.
+/// </summary>
+public sealed class WalkingSkeleton
+{
+    private static string Calc(string claim) => $$"""
+        namespace Lib;
+
+        public static class Calc
+        {
+            /// <summary>Adds.</summary>
+            /// <code>
+            /// {{claim}}
+            /// </code>
+            public static int Add(int a, int b) => a + b;
+        }
+        """;
+
+    [Fact]
+    public async Task A_valid_claim_is_bound_emitted_compiled_and_passes()
+    {
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 5")).Generate();
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(["Calc_Add_Claims.Line_7"], outcomes.Keys);
+        Assert.Null(outcomes["Calc_Add_Claims.Line_7"]);
+    }
+
+    [Fact]
+    public async Task An_altered_claim_fails_with_PM0501_at_its_doc_line()
+    {
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ 6")).Generate();
+
+        var failure = Assert.IsType<ClaimFailedException>((await generated.RunTests())["Calc_Add_Claims.Line_7"]);
+        Assert.Equal("PM0501", failure.Code);
+        Assert.Equal($"PM0501 {Printed("2, 3 ── Add() ──▶ 6")} does not hold: it gave 5", failure.Message);
+        Assert.Contains($"{DocProject.LibPath}:line 7", failure.StackTrace, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_unbindable_claim_is_a_PM_diagnostic_at_its_line_and_no_compiler_error()
+    {
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ Sum(5)")).Generate();
+
+        Assert.Equal(
+            [$"PM0520 {DocProject.LibPath}(7,27): 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]"],
+            generated.Diagnostics);
+        Assert.Empty(generated.Errors);
+        Assert.Empty(generated.Sources);
+    }
+
+    [Fact]
+    public void A_claim_that_does_not_compile_is_PM0524_at_its_line()
+    {
+        var generated = DocProject.Of(Calc("2, \"three\" ── Add() ──▶ 5")).Generate();
+
+        Assert.Equal(
+            [$"PM0524 {DocProject.LibPath}(7,9): '{Printed("2, \"three\" ── Add() ──▶ 5")}' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'"],
+            generated.Diagnostics);
+        Assert.Empty(generated.Errors);
+    }
+
+    /// <summary>A claim line as the printer writes it, so these tests follow the canonical notation.</summary>
+    internal static string Printed(string line) =>
+        Scenarios.ClaimPrinter.TryPrintLine((Scenarios.Claim)Scenarios.ClaimParser.ParseLine(line, new(1, 1)).Line!, out var printed) ? printed : line;
+}

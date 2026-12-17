@@ -1,0 +1,83 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
+using Proofmark.Generator.Model;
+
+namespace Proofmark.Generator.Binding;
+
+/// <summary>
+/// A diagnostic about a doc claim, as values: its code, its whole message and the claim's spot in the doc comment.
+/// A claim's parse diagnostics keep the parser's own code; binding adds the PM052x codes below.
+/// </summary>
+/// <param name="Id">The code: <c>PM0520</c>.</param>
+/// <param name="Message">The whole message.</param>
+/// <param name="Spot">Where in the doc comment it points.</param>
+internal sealed record ClaimDiagnostic(string Id, string Message, SourceSpot Spot)
+{
+    /// <summary>The diagnostic as the compiler reports it, at the doc line: <c>Lib/Calc.cs(12,9): error PM0520: …</c>.</summary>
+    public Diagnostic ToDiagnostic()
+    {
+        var at = new LinePosition(Spot.Line - 1, Spot.Column - 1);
+        return Diagnostic.Create(ClaimDiagnostics.Descriptor(Id), Location.Create(Spot.Path, default, new LinePositionSpan(at, at)), Message);
+    }
+
+    /// <summary><c>PM0520 'Sum' is not …</c></summary>
+    public override string ToString() => Id + " " + Message;
+}
+
+/// <summary>
+/// The PM052x catalogue: why a doc claim did not become a test. Each is an error at the claim's own doc line, and the
+/// claim is left out of the tests, so the compiler never reports generated code (no <c>CSxxxx</c> reaches the user).
+/// </summary>
+internal static class ClaimDiagnostics
+{
+    /// <summary>A name in the claim that nothing in scope defines.</summary>
+    public const string UnknownName = "PM0520";
+
+    /// <summary>A name two registered classes both define.</summary>
+    public const string Ambiguous = "PM0521";
+
+    /// <summary>A claim form the generator does not run yet.</summary>
+    public const string NotRunYet = "PM0522";
+
+    /// <summary>The documented member is not in the referenced assemblies.</summary>
+    public const string NoMember = "PM0523";
+
+    /// <summary>The claim's C# does not compile against the documented member.</summary>
+    public const string DoesNotBind = "PM0524";
+
+    /// <summary>A stand-in (<c>f</c>, <c>log</c>) the generator does not run yet.</summary>
+    public const string StandIn = "PM0525";
+
+    private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
+    {
+        [UnknownName] = "A claim names something nothing in scope defines",
+        [Ambiguous] = "Two registered classes define the same name",
+        [NotRunYet] = "A claim form is not run as a test yet",
+        [NoMember] = "The documented member is not in the referenced assemblies",
+        [DoesNotBind] = "A claim does not compile against its member",
+        [StandIn] = "A claim uses a stand-in, which is not run as a test yet",
+    };
+
+    private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = new(StringComparer.Ordinal);
+
+    /// <summary>The descriptor for <paramref name="id"/>: one of the codes above, or a claim parser's own code.</summary>
+    public static DiagnosticDescriptor Descriptor(string id)
+    {
+        lock (Descriptors)
+        {
+            if (!Descriptors.TryGetValue(id, out var descriptor))
+            {
+                descriptor = new DiagnosticDescriptor(
+                    id,
+                    Titles.TryGetValue(id, out var title) ? title : "A doc claim does not parse",
+                    "{0}",
+                    "Proofmark.Claims",
+                    DiagnosticSeverity.Error,
+                    isEnabledByDefault: true);
+                Descriptors[id] = descriptor;
+            }
+
+            return descriptor;
+        }
+    }
+}

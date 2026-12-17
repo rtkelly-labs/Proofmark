@@ -1,0 +1,117 @@
+using System.Collections;
+
+namespace Proofmark.Testing;
+
+/// <summary>
+/// CEL's functions over .NET values, for tests generated from claims: what a claim's <c>size(code)</c>,
+/// <c>"a".contains("b")</c>, <c>x in [1, 2]</c> and <c>{"a": 1}</c> mean when the claim runs as C#. Each follows CEL:
+/// strings compare ordinally and are measured in Unicode code points. Sizes are <see cref="int"/>, .NET's own count
+/// type, so <c>Map(code => size(code))</c> gives the same type as <c>code.Length</c> would.
+/// <code>
+/// Cel.Size("tea")       ──▶ 3
+/// Cel.In(2, [1, 2])     ──▶ true
+/// Cel.Map(("a", 1))     ──▶ {"a": 1}
+/// </code>
+/// </summary>
+public static class Cel
+{
+    /// <summary>The number of Unicode code points in <paramref name="text"/>, as CEL's <c>size</c> counts.</summary>
+    /// <param name="text">The string.</param>
+    /// <returns><c>"tea"</c> ──▶ 3; <c>"😀"</c> ──▶ 1.</returns>
+    public static int Size(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var count = 0;
+        for (var i = 0; i < text.Length; i++)
+        {
+            count++;
+            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                i++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>The number of items in <paramref name="items"/>: a list's length, a map's entries, a byte string's bytes.</summary>
+    /// <param name="items">The sequence.</param>
+    /// <returns><c>[1, 2]</c> ──▶ 2.</returns>
+    public static int Size(IEnumerable items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return items is ICollection collection ? collection.Count : items.Cast<object?>().Count();
+    }
+
+    /// <summary>Whether <paramref name="text"/> contains <paramref name="part"/>, ordinally.</summary>
+    /// <param name="text">The string searched.</param>
+    /// <param name="part">The string looked for.</param>
+    /// <returns><c>"tea".contains("e")</c> ──▶ true.</returns>
+    public static bool Contains(string text, string part)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text.Contains(part, StringComparison.Ordinal);
+    }
+
+    /// <summary>Whether <paramref name="text"/> starts with <paramref name="part"/>, ordinally.</summary>
+    /// <param name="text">The string.</param>
+    /// <param name="part">The prefix.</param>
+    /// <returns><c>"tea".startsWith("te")</c> ──▶ true.</returns>
+    public static bool StartsWith(string text, string part)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text.StartsWith(part, StringComparison.Ordinal);
+    }
+
+    /// <summary>Whether <paramref name="text"/> ends with <paramref name="part"/>, ordinally.</summary>
+    /// <param name="text">The string.</param>
+    /// <param name="part">The suffix.</param>
+    /// <returns><c>"tea".endsWith("ea")</c> ──▶ true.</returns>
+    public static bool EndsWith(string text, string part)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text.EndsWith(part, StringComparison.Ordinal);
+    }
+
+    /// <summary>Whether <paramref name="items"/> holds <paramref name="item"/>, compared as <see cref="ClaimEquality"/> does.</summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="item">The value looked for.</param>
+    /// <param name="items">The list.</param>
+    /// <returns><c>2 in [1, 2]</c> ──▶ true.</returns>
+    public static bool In<T>(T item, IEnumerable<T> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return items.Any(other => ClaimEquality.Equal(item, other));
+    }
+
+    /// <summary>Whether <paramref name="map"/> has the key <paramref name="key"/>.</summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="key">The key looked for.</param>
+    /// <param name="map">The map.</param>
+    /// <returns><c>"a" in {"a": 1}</c> ──▶ true.</returns>
+    public static bool In<TKey, TValue>(TKey key, IReadOnlyDictionary<TKey, TValue> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return map.ContainsKey(key);
+    }
+
+    /// <summary>A map of <paramref name="entries"/>, in order; a repeated key throws, as CEL refuses it.</summary>
+    /// <typeparam name="TKey">The key type.</typeparam>
+    /// <typeparam name="TValue">The value type.</typeparam>
+    /// <param name="entries">The entries, each a key and a value.</param>
+    /// <returns><c>{"a": 1}</c> ──▶ a dictionary with one entry.</returns>
+    /// <exception cref="ArgumentException">Two entries have the same key.</exception>
+    public static Dictionary<TKey, TValue> Map<TKey, TValue>(params (TKey Key, TValue Value)[] entries)
+        where TKey : notnull
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var map = new Dictionary<TKey, TValue>();
+        foreach (var (key, value) in entries)
+        {
+            map.Add(key, value);
+        }
+
+        return map;
+    }
+}

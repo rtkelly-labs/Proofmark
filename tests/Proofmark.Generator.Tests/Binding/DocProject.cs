@@ -1,0 +1,165 @@
+using System.Collections.Immutable;
+using System.Reflection;
+using System.Runtime.Loader;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
+using Proofmark.Generator.DocClaims;
+using Xunit;
+
+namespace Proofmark.Generator.Tests.Binding;
+
+/// <summary>
+/// A library and its test project, in process: the library is compiled to a reference, its source reaches the test
+/// project's generator as an AdditionalFile marked as <c>&lt;ProofmarkDocProject&gt;</c> marks it, and the test project
+/// references xUnit v3 and Proofmark.Testing. The generated tests can be compiled and run, one method at a time.
+/// </summary>
+internal sealed class DocProject
+{
+    public const string LibPath = "/lib/Lib.cs";
+
+    private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+
+    private static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
+    [
+        .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
+            .Select(path => MetadataReference.CreateFromFile(path)),
+        MetadataReference.CreateFromFile(typeof(Xunit.FactAttribute).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Xunit.TheoryDataRow).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
+    ]);
+
+    private DocProject(Compilation library, MetadataReference reference, string libSource)
+    {
+        Library = library;
+        LibraryReference = reference;
+        LibSource = libSource;
+    }
+
+    public Compilation Library { get; }
+
+    public MetadataReference LibraryReference { get; }
+
+    public string LibSource { get; }
+
+    /// <summary>A library from <paramref name="libSource"/>, which must compile.</summary>
+    public static DocProject Of(string libSource)
+    {
+        var library = CSharpCompilation.Create(
+            "Lib",
+            [CSharpSyntaxTree.ParseText(libSource, Parse, LibPath)],
+            Platform.Value,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var image = new MemoryStream();
+        var emitted = library.Emit(image);
+        Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
+        return new DocProject(library, MetadataReference.CreateFromImage(image.ToArray()), libSource);
+    }
+
+    /// <summary>Runs the generator over a test project holding <paramref name="testSources"/>.</summary>
+    public Generated Generate(params string[] testSources)
+    {
+        var compilation = CSharpCompilation.Create(
+            "Lib.Tests",
+            testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs")),
+            [.. Platform.Value, LibraryReference],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var additional = new Text(LibPath, LibSource);
+        var driver = CSharpGeneratorDriver.Create(
+            [new ClaimGenerator().AsSourceGenerator()],
+            [additional],
+            Parse,
+            new Options(additional));
+        var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
+        return new Generated(this, ran.GetRunResult(), output);
+    }
+
+    /// <summary>A forwarded file, as <c>&lt;ProofmarkDocProject&gt;</c> forwards it.</summary>
+    internal sealed class Text(string path, string text) : AdditionalText
+    {
+        public override string Path { get; } = path;
+
+        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text);
+    }
+
+    /// <summary>The analyzer options the <c>.targets</c> write: forwarded files carry <c>ProofmarkDocSource=true</c>.</summary>
+    internal sealed class Options(params AdditionalText[] forwarded) : AnalyzerConfigOptionsProvider
+    {
+        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values([]);
+
+        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new Values([]);
+
+        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) =>
+            new Values(forwarded.Contains(textFile) ? [new(DocSource.Metadata, "true")] : []);
+
+        private sealed class Values(KeyValuePair<string, string>[] values) : AnalyzerConfigOptions
+        {
+            public override bool TryGetValue(string key, out string value)
+            {
+                var found = values.FirstOrDefault(pair => pair.Key == key);
+                value = found.Value!;
+                return found.Key is not null;
+            }
+        }
+    }
+}
+
+/// <summary>One generator run over a test project: its sources, its diagnostics, and the compiled tests.</summary>
+internal sealed class Generated(DocProject project, GeneratorDriverRunResult run, Compilation output)
+{
+    public GeneratorDriverRunResult Run { get; } = run;
+
+    public Compilation Output { get; } = output;
+
+    /// <summary>The generator's diagnostics, as <c>PM0520 (12,9): message</c>.</summary>
+    public IReadOnlyList<string> Diagnostics =>
+    [
+        .. Run.Diagnostics.Select(d => $"{d.Id} {d.Location.GetLineSpan().Path}({d.Location.GetLineSpan().StartLinePosition.Line + 1},{d.Location.GetLineSpan().StartLinePosition.Character + 1}): {d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}"),
+    ];
+
+    /// <summary>Every generated source, by hint name.</summary>
+    public IReadOnlyDictionary<string, string> Sources =>
+        Run.Results.Single().GeneratedSources.ToDictionary(s => s.HintName, s => s.SourceText.ToString());
+
+    /// <summary>The compiler's errors over the test project with the generated tests in it.</summary>
+    public IReadOnlyList<Diagnostic> Errors => [.. Output.GetDiagnostics(TestContext.Current.CancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error)];
+
+    /// <summary>
+    /// Runs every generated test method and returns each one's outcome: <c>null</c> when it passed, or what it threw.
+    /// The library and the tests load into their own context, which is unloaded afterwards.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, Exception?>> RunTests()
+    {
+        Assert.Empty(Errors);
+        using var tests = new MemoryStream();
+        using var symbols = new MemoryStream();
+        var emitted = Output.Emit(tests, symbols, options: new Microsoft.CodeAnalysis.Emit.EmitOptions(debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.PortablePdb), cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
+        using var library = new MemoryStream();
+        _ = project.Library.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
+
+        var context = new AssemblyLoadContext("claims", isCollectible: true);
+        try
+        {
+            _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
+            var assembly = context.LoadFromStream(new MemoryStream(tests.ToArray()), new MemoryStream(symbols.ToArray()));
+            var outcomes = new Dictionary<string, Exception?>(StringComparer.Ordinal);
+            foreach (var type in assembly.GetTypes().Where(t => t.Namespace == "Proofmark.Claims"))
+            {
+                foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                {
+                    var thrown = await Record.ExceptionAsync(() => (Task)method.Invoke(Activator.CreateInstance(type), null)!);
+                    outcomes[$"{type.Name}.{method.Name}"] = thrown is TargetInvocationException { InnerException: { } inner } ? inner : thrown;
+                }
+            }
+
+            return outcomes;
+        }
+        finally
+        {
+            context.Unload();
+        }
+    }
+}
