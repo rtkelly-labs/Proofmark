@@ -97,7 +97,8 @@ jobs:
         run: |
           shopt -s nullglob
           for report in artifacts/benchmarks/compare/compare.md artifacts/benchmarks/results/memory.md artifacts/benchmarks/results/*-report-github.md; do
-            cat "${report}" >> "${GITHUB_STEP_SUMMARY}"
+            # compare.md and memory.md are literal paths, which nullglob keeps: only a labelled run writes the comparison.
+            if [ -f "${report}" ]; then cat "${report}" >> "${GITHUB_STEP_SUMMARY}"; fi
           done
 
       - name: Upload results
