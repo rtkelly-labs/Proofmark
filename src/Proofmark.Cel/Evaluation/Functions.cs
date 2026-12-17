@@ -37,6 +37,7 @@ internal static class Functions
         ("string", null, 1) => ValueOperations.ToText(args[0]),
         ("bytes", null, 1) => ValueOperations.ToBytes(args[0]),
         ("bool", null, 1) => ValueOperations.ToBool(args[0]),
+        ("dyn", null, 1) => args[0],
         _ => target as ErrorValue ?? args.OfType<ErrorValue>().FirstOrDefault() ?? (Value)Errors.NoFunction(function),
     };
 }
