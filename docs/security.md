@@ -60,6 +60,8 @@ flowchart LR
   banned list hold that. The only YAML host is the test host under `tests/`, so no YAML parser ships.
 - **Consumer build.** The `Proofmark.Testing` package's MSBuild files declare items, and call only the consumer's own
   `<ProofmarkDocProject>` projects. They run no command, download nothing and write no file (`ConsumerBuildGate`).
+  `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` adds the package's own globalconfig, which only sets the
+  claim codes' severity to warning; CS8785 stays an error.
 - **CI and supply chain.** Every action is pinned by commit SHA. Checkouts don't persist credentials, and permissions
   start at `{}` with each job granted the least it needs. No workflow runs on `pull_request_target` or `workflow_run`.
   `security.yml` runs these checks on pull requests, on main and weekly:
