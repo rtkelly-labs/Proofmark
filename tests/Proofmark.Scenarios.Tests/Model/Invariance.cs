@@ -71,11 +71,11 @@ public sealed class Invariance
     {
         foreach (var feature in Corpora.Cucumber.Select(static f => f.Replace("\r\n", "\n", StringComparison.Ordinal)))
         {
-            var lf = GherkinParser.Parse(feature);
-            var crlf = GherkinParser.Parse(feature.Replace("\n", "\r\n", StringComparison.Ordinal));
+            var lf = GherkinParser.Parse(feature, TestContext.Current.CancellationToken);
+            var crlf = GherkinParser.Parse(feature.Replace("\n", "\r\n", StringComparison.Ordinal), TestContext.Current.CancellationToken);
 
             Assert.Equal(lf.Diagnostics.Select(static d => d.ToString()), crlf.Diagnostics.Select(static d => d.ToString()));
-            Assert.Equal(lf.Document is null ? null : CucumberData.Tree(lf.Document), crlf.Document is null ? null : CucumberData.Tree(crlf.Document));
+            Assert.Equal(CucumberData.Tree(lf.Document), CucumberData.Tree(crlf.Document));
         }
     }
 
