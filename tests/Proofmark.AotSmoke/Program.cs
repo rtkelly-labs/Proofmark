@@ -45,6 +45,7 @@ Expect(
     "evaluate in a container");
 Expect(Evaluator.Evaluate(Parser.Parse("dyn(1) == 1.0").Expression!, bindings).Equals(Value.True), "dyn");
 Expect(Evaluator.Evaluate(Parser.Parse("type([1]) == list && type(int) == type").Expression!, bindings).Equals(Value.True), "type values");
+Expect(Evaluator.Evaluate(Parser.Parse("{'content-type': 1}.`content-type`").Expression!, bindings).Equals(Value.Of(1L)), "backtick field");
 
 // Proofmark.Scenarios: the spec surface reads what strict CEL refuses.
 Expect(Proofmark.Scenarios.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");

@@ -455,3 +455,4 @@ override Proofmark.Values.TypeValue.Kind.get -> Proofmark.Values.ValueKind
 override Proofmark.Values.TypeValue.Equals(Proofmark.Values.Value? other) -> bool
 override Proofmark.Values.TypeValue.GetHashCode() -> int
 static Proofmark.Values.ValueOperations.TypeOf(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+Proofmark.Expressions.TokenKind.QuotedName = 38 -> Proofmark.Expressions.TokenKind

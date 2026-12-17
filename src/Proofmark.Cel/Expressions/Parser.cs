@@ -250,7 +250,10 @@ public static class Parser
             }
         }
 
-        private Token FieldName() => Current.Kind == TokenKind.Identifier ? Take() : throw Refused(SyntaxErrors.Field(source, Current));
+        /// <summary>A field name, plain or in backticks; a backticked name can't be called.</summary>
+        private Token FieldName() => Current.Kind == TokenKind.Identifier || (Current.Kind == TokenKind.QuotedName && tokens[_at + 1].Kind != TokenKind.OpenParen)
+            ? Take()
+            : throw Refused(SyntaxErrors.Field(source, Current));
 
         private Expr Primary()
         {

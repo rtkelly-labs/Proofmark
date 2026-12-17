@@ -11,20 +11,23 @@ internal static class QualifiedNames
 {
     /// <summary>
     /// The dotted name a selection spells, <c>a.b.c</c>, with its first part; <c>null</c> when it isn't a chain of plain
-    /// names (a presence test, or a selection from a call or a literal).
+    /// names (a presence test, a backticked field, or a selection from a call or a literal).
     /// </summary>
     public static string? Of(SelectExpr select, out string root)
     {
         root = string.Empty;
+        var plain = Lexer.IsPlainName(select.Field);
         var length = select.Field.Length;
         var operand = select.Operand;
         while (operand is SelectExpr { IsTest: false } inner)
         {
+            plain &= Lexer.IsPlainName(inner.Field);
             length += inner.Field.Length + 1;
             operand = inner.Operand;
         }
 
-        if (select.IsTest || operand is not IdentifierExpr identifier)
+        // A backticked field (`a.b`) is only ever a field, never part of a dotted name.
+        if (select.IsTest || !plain || operand is not IdentifierExpr identifier)
         {
             return null;
         }

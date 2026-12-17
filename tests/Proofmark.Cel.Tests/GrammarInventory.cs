@@ -14,7 +14,7 @@ public sealed class GrammarInventory
     public void Token_kinds_are_exactly_these() => Assert.Equal(
         "End Unknown Identifier IntLiteral UintLiteral DoubleLiteral StringLiteral BytesLiteral True False Null In Plus Minus Star Slash Percent Bang "
         + "EqualEqual BangEqual Less LessEqual Greater GreaterEqual AndAnd OrOr Question Colon Dot Comma OpenParen CloseParen OpenBracket "
-        + "CloseBracket OpenBrace CloseBrace Arrow Assign",
+        + "CloseBracket OpenBrace CloseBrace Arrow Assign QuotedName",
         string.Join(" ", Enum.GetNames<TokenKind>()));
 
     [Fact]
