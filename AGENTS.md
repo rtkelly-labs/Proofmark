@@ -99,7 +99,7 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.
-- Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; never `#pragma`.
+- Suppress analyzer rules in `.editorconfig` or per project, one entry per rule with its reason; hand-written source never uses `#pragma`.
 
 ## Working rules
 

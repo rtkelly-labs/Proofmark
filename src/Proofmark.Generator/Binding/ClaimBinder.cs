@@ -298,7 +298,7 @@ internal static class ClaimBinder
         var emitter = new XunitV3Emitter();
         var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
         var classes = bound.Select(b => b.Class).ToList();
-        var (texts, failures) = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
+        var (texts, failures, warnings) = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
         bool Next(TestCase test) => pending.Alternatives.TryGetValue(test.Spot, out var next) && next.Count > 0;
         for (var retried = Retried(); retried.Count > 0; retried = Retried())
         {
@@ -309,10 +309,10 @@ internal static class ClaimBinder
                     ? c with { Body = EquatableArray.From([c.Body[0] with { Code = pending.Alternatives[c.Spot].Dequeue() }, .. c.Body.Skip(1)]) }
                     : c).ToList()),
             }).ToList();
-            var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
+            var (againTexts, againFailures, againWarnings) = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
             for (var r = 0; r < retried.Count; r++)
             {
-                (classes[retried[r]], texts[retried[r]], failures[retried[r]]) = (again[r], againTexts[r], againFailures[r]);
+                (classes[retried[r]], texts[retried[r]], failures[retried[r]], warnings[retried[r]]) = (again[r], againTexts[r], againFailures[r], againWarnings[r]);
             }
         }
 
@@ -337,19 +337,47 @@ internal static class ClaimBinder
                         test.Spot));
             }
 
-            var kept = testClass.Cases.Where(c => !failed.ContainsKey(c)).ToList();
+            // A claim that compiles with a warning the binder maps is reported once, at the claim, and that warning is
+            // disabled around its body alone.
+            var kept = testClass.Cases.Where(c => !failed.ContainsKey(c)).Select(c => Warned(c, warnings[i], diagnostics)).ToList();
             if (kept.Count > 0)
             {
                 var keptClass = testClass with { Cases = EquatableArray.From(kept) };
-                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 ? texts[i] : Text(keptClass, emitter, pending, []).Text));
+                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 && warnings[i].Count == 0 ? texts[i] : Text(keptClass, emitter, pending, []).Text));
             }
         }
 
         return new BindResult(EquatableArray.From(sources), EquatableArray.From(diagnostics));
     }
 
-    /// <summary>Each class's source, and the claims in it that don't compile, each with the first error C# gives.</summary>
-    private static (List<string> Texts, List<Dictionary<TestCase, (string Id, string Message)>> Failures) CompileCheck(
+    /// <summary>The claim, its mapped warnings each reported as a PM0528 at the claim and silenced in its body.</summary>
+    private static TestCase Warned(TestCase test, Dictionary<TestCase, List<(string Id, string Message)>> warnings, List<ClaimDiagnostic> diagnostics)
+    {
+        if (!warnings.TryGetValue(test, out var warned))
+        {
+            return test;
+        }
+
+        foreach (var (id, message) in warned)
+        {
+            diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.CompilesWithWarning, $"'{test.DisplayName}' compiles with C#'s warning {id}: {message}", test.Spot));
+        }
+
+        return test with { Silenced = EquatableArray.From(warned.Select(warning => warning.Id).ToList()) };
+    }
+
+    /// <summary>
+    /// The C# warnings a claim's body can give that the binder maps to the claim: a member marked obsolete (CS0612,
+    /// CS0618). Claims are emitted with nullable annotations off, so no CS86xx arises in one. Any other warning is C#'s
+    /// own, and reaches the user as it is.
+    /// </summary>
+    private static readonly HashSet<string> Mapped = new(StringComparer.Ordinal) { "CS0612", "CS0618" };
+
+    /// <summary>
+    /// Each class's source, the claims in it that don't compile, each with the first error C# gives, and the claims that
+    /// compile with mapped warnings, each code once.
+    /// </summary>
+    private static (List<string> Texts, List<Dictionary<TestCase, (string Id, string Message)>> Failures, List<Dictionary<TestCase, List<(string Id, string Message)>>> Warnings) CompileCheck(
         Compilation compilation,
         List<TestClass> classes,
         XunitV3Emitter emitter,
@@ -362,18 +390,34 @@ internal static class ClaimBinder
         var trees = classes.Select((c, i) => CSharpSyntaxTree.ParseText(texts[i], options, path: Hint(c), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
         var checking = compilation.AddSyntaxTrees(trees);
         var failures = new List<Dictionary<TestCase, (string Id, string Message)>>();
+        var warnings = new List<Dictionary<TestCase, List<(string Id, string Message)>>>();
         for (var i = 0; i < classes.Count; i++)
         {
             var failed = new Dictionary<TestCase, (string Id, string Message)>();
+            var warned = new Dictionary<TestCase, List<(string Id, string Message)>>();
 
             // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
             // code and message: a claim's PM0524 names the same error on every build.
-            var errors = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
-                .Where(d => d.Severity == DiagnosticSeverity.Error)
+            var all = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
                 .OrderBy(d => d.Location.SourceSpan.Start)
                 .ThenBy(d => d.Id, StringComparer.Ordinal)
-                .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
-            foreach (var error in errors)
+                .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal)
+                .ToList();
+            foreach (var warning in all.Where(d => d.Severity == DiagnosticSeverity.Warning && Mapped.Contains(d.Id)))
+            {
+                // Only a warning in a claim's own body, at its doc line; a fake's text is the generator's.
+                var at = warning.Location.GetMappedLineSpan();
+                if (classes[i].Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1) is { } test)
+                {
+                    var list = warned.TryGetValue(test, out var known) ? known : warned[test] = [];
+                    if (!list.Any(seen => seen.Id == warning.Id))
+                    {
+                        list.Add((warning.Id, warning.GetMessage(System.Globalization.CultureInfo.InvariantCulture)));
+                    }
+                }
+            }
+
+            foreach (var error in all.Where(d => d.Severity == DiagnosticSeverity.Error))
             {
                 // An error in a claim's code maps to its doc line; one in a fake it generated is in that fake's text.
                 var at = error.Location.GetMappedLineSpan();
@@ -387,9 +431,10 @@ internal static class ClaimBinder
             }
 
             failures.Add(failed);
+            warnings.Add(warned);
         }
 
-        return (texts, failures);
+        return (texts, failures, warnings);
     }
 
     /// <summary>The class's source, then each of its claims' fakes, whose places in the text are added to <paramref name="regions"/>.</summary>
