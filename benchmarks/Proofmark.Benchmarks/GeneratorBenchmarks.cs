@@ -37,7 +37,7 @@ public class GeneratorBenchmarks
         _library = Library(_trees);
         _warm = Driver().RunGenerators(_library);
         _bodyEdit = Edit(_trees[0], "var y = x * 2;", "var y = x * 3;");
-        _claimEdit = Edit(_trees[0], "──▶ ", "──▶  ");
+        _claimEdit = Edit(_trees[0], "--&gt; ", "--&gt;  ");
         _newFile = CSharpSyntaxTree.ParseText("namespace Consumer;\n\ninternal static class Unrelated\n{\n    public const int Value = 1;\n}\n", ParseOptions, path: "/src/Unrelated.cs");
     }
 
