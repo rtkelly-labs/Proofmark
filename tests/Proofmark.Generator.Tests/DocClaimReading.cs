@@ -99,7 +99,7 @@ public sealed class DocClaimReading
     }
 
     [Fact]
-    public void A_block_without_an_arrow_is_not_a_claim_block_but_a_gherkin_block_always_is()
+    public void A_block_without_an_arrow_or_in_another_language_is_not_a_claim_block_but_a_gherkin_block_always_is()
     {
         var member = Assert.Single(Driver.Members("""
             public class Shop
@@ -110,6 +110,8 @@ public sealed class DocClaimReading
                 /// Then response.ok
                 /// </code>
                 /// <code	lang='csharp'>a ──▶ b</code>
+                /// <code lang="mermaid">A --> B</code>
+                /// <code lang="claims">a --> b</code>
                 public void Pay() { }
 
                 /// <summary>a ──▶ b</summary>
@@ -122,7 +124,7 @@ public sealed class DocClaimReading
             """));
 
         Assert.Equal("M:Shop.Pay", member.DocId);
-        Assert.Equal(["gherkin", "csharp"], member.Blocks.Select(b => b.Lang));
+        Assert.Equal(["gherkin", "claims"], member.Blocks.Select(b => b.Lang));
         Assert.Equal(["Given _stock.Count(\"tea\") == 0", "Then response.ok"], member.Blocks[0].Lines.Select(l => l.Text));
     }
 

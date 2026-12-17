@@ -1,9 +1,4 @@
-doc ✓ the generator bound 2 members with claim blocks
-member Run (Method) at doc-ascii-arrow-lookalikes.cs:9:5
-  block 1: claims, 2 lines, at doc-ascii-arrow-lookalikes.cs:6:9
-    claim ✓ → expression ✓
-    claim at doc-ascii-arrow-lookalikes.cs:7:9: when A  then B
-      round trip line ✓; scenario ✓
+doc ✓ the generator bound 1 member with claim blocks
 member Note (Method) at doc-ascii-arrow-lookalikes.cs:15:5
   block 1: claims, 2 lines, at doc-ascii-arrow-lookalikes.cs:12:9
     claim ✗ → expression ✓
@@ -11,4 +6,3 @@ member Note (Method) at doc-ascii-arrow-lookalikes.cs:15:5
           /// &lt;!-- note --&gt;
                            ^ the claim has nothing after '-->'; write the expected outcome
     stopped at claim
-check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet
