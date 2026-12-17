@@ -24,7 +24,7 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 | PM0109 | 251 nested `(` | `the expression nests more than 250 levels deep` |
 | PM0110 | `a = 1` | `Proofmark has no assignment; did you mean '=='?` |
 | PM0111 | `for x in xs` | `'for' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()` |
-| PM0112 | `a.1` | `expected a field name after '.', but found '1'` |
+| PM0112 | `a.true` | `expected a field name after '.', but found 'true'` |
 | PM0113 | `Msg{a: 1}` | `Proofmark has no message construction; write a map, as in {"name": value}` |
 | PM0114 | `. + 1` | `expected a name after a leading '.', as in .a, but found '+'` |
 | PM0115 | `1e999` | `1e999 is out of the double range` |
@@ -73,7 +73,7 @@ turn, `+` on lists, strings and bytes costs one more per element it builds, and 
 | PM0312 | `x` unbound | `'x' has no value` |
 | PM0313 | `foo(1)` unchecked | `there is no function 'foo'` |
 | PM0314 | `string(b'\xff')` | `string() needs bytes that are valid UTF-8` |
-| PM0315 | `[1][0.5]` | `a list index must be a whole number, but it was 0.5` |
+| PM0315 | `[1][0.5]` unchecked | `a list index must be a whole number, but it was 0.5` |
 | PM0316 | `(1).a` unchecked | `'.a' needs a map, but got an int` |
 | PM0317 | a tree built in code 251 levels deep | `the expression nests more than 250 levels deep` |
 | PM0318 | `xs.all(x, xs.all(y, true))` over 1,001 items | `the evaluation took more than 1000000 steps; it does too much work to finish` |
