@@ -4,9 +4,9 @@ claim lines                               1169
 … parsed                                  1102
 … on a type (a legend, not run)              0
 … bound                                    606
-… compiled                                 200
-… ran                                      200
-… passing                                  124
+… compiled                                 202
+… ran                                      202
+… passing                                  142
 
 ## PM0525 '…' checks a stand-in, which is not run as a test yet (333)
 53: None ── SelectMany(x => Some(x + 1)) ──▶ None    (bindFunc not called)
@@ -676,7 +676,7 @@ claim lines                               1169
 1710: Ok ── TeeErrorAsync(log) ──▶ Ok    (log not called)
     PM0525 '(log not called)' checks a stand-in, which is not run as a test yet
 
-## PM0524 The type arguments for method '…' cannot be inferred from the usage. Try specifying the type argumen… (182)
+## PM0524 The type arguments for method '…' cannot be inferred from the usage. Try specifying the type argumen… (180)
 4: seed: 10, [] ── FoldAsync((a, b) => a + b) ──▶ 10
     PM0524 'seed: 10, [] ── FoldAsync((a, b) => a + b) ──▶ 10' does not compile against EnumerableExtensions.FoldAsync<TResult, T>(IEnumerable<T>, TResult, Func<TResult, T, Task<TResult>>): The type arguments for method 'EnumerableExtensions.Fo…
 7: seed: 0, [] ── FoldUntilAsync(capAt9) ──▶ 0
@@ -1025,8 +1025,6 @@ claim lines                               1169
     PM0524 'Ok ── MapAsync(3) ──▶ Ok(3)' does not compile against VoidResult.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try specifying the typ…
 1573: Fail(["sold out"]) ── MapAsync(3) ──▶ Fail(["sold out"])    (task not awaited)
     PM0524 'Fail(["sold out"]) ── MapAsync(3) ──▶ Fail(["sold out"])    (task not awaited)' does not compile against VoidResult.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot…
-1627: null ──▶ Ok
-    PM0524 'null ──▶ Ok' does not compile against VoidResult.implicit operator VoidResult(Unit?): The type arguments for method 'ClaimCheck.Gives<T, TExpected>(string, Func<T>, Func<TExpected>)' cannot be inferred from the usage. Try specifying…
 1648: Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)
     PM0524 'Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)' does not compile against VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TError>>>): The type arguments for method 'VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>)…
 1649: Ok ── BindValueAsync(_ => Fail("declined")) ──▶ Fail("declined")
@@ -1039,8 +1037,6 @@ claim lines                               1169
     PM0524 'Ok ── MapAsync(3) ──▶ Ok(3)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try specifying…
 1669: Fail("sold out") ── MapAsync(3) ──▶ Fail("sold out")    (task not awaited)
     PM0524 'Fail("sold out") ── MapAsync(3) ──▶ Fail("sold out")    (task not awaited)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' ca…
-1720: null ──▶ Ok
-    PM0524 'null ──▶ Ok' does not compile against VoidResult<TError>.implicit operator VoidResult<TError>(Unit?): The type arguments for method 'ClaimCheck.Gives<T, TExpected>(string, Func<T>, Func<TExpected>)' cannot be inferred from the usage…
 
 ## PM0524 Cannot implicitly convert type '…' to '…' (84)
 3: seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20
@@ -1212,154 +1208,6 @@ claim lines                               1169
 1675: Fail("sold out") ── MapErrorAsync(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
     PM0524 'Fail("sold out") ── MapErrorAsync(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])' does not compile against VoidResult<TError>.MapErrorAsync(Func<TError, Task<IEnumerable<string>>>): Cannot implicitly convert type …
 
-## PM0501 it gave a different value (73)
-124: seed: Some(0), [Some(5), None, Some(3)] ── FoldUntil((a, b) => Some(a + b)) ──▶ None    one None makes it None
-    PM0501 seed: Some(0), [Some(5), None, Some(3)] ── FoldUntil((a, b) => Some(a + b)) ──▶ None    one None makes it None does not hold: it gave Resultful.Option`1[System.Int32]
-132: seed: Some(10), [Some(5), None, Some(3)] ── Fold((a, b) => a + b) ──▶ None    one None makes it None
-    PM0501 seed: Some(10), [Some(5), None, Some(3)] ── Fold((a, b) => a + b) ──▶ None    one None makes it None does not hold: it gave Resultful.Option`1[System.Int32]
-201: [Some(5), None, Some(3)] ── ReduceUntil((a, b) => Some(a + b)) ──▶ None    one None makes it None
-    PM0501 [Some(5), None, Some(3)] ── ReduceUntil((a, b) => Some(a + b)) ──▶ None    one None makes it None does not hold: it gave Resultful.Option`1[System.Int32]
-202: [None, Some(3)] ── ReduceUntil((a, b) => Some(a + b)) ──▶ None
-    PM0501 [None, Some(3)] ── ReduceUntil((a, b) => Some(a + b)) ──▶ None does not hold: it gave Resultful.Option`1[System.Int32]
-203: [Some(5), Some(2), Some(3)] ── ReduceUntil((a, b) => None) ──▶ None    aggrFunc gave None
-    PM0501 [Some(5), Some(2), Some(3)] ── ReduceUntil((a, b) => None) ──▶ None    aggrFunc gave None does not hold: it gave Resultful.Option`1[System.Int32]
-211: [Some(5), None, Some(3)] ── Reduce((a, b) => a + b) ──▶ None    one None makes it None
-    PM0501 [Some(5), None, Some(3)] ── Reduce((a, b) => a + b) ──▶ None    one None makes it None does not hold: it gave Resultful.Option`1[System.Int32]
-251: [Some(5), None, Some(3)] ── TryReduceUntil((a, b) => Some(a + b)) ──▶ None    one None makes it None
-    PM0501 [Some(5), None, Some(3)] ── TryReduceUntil((a, b) => Some(a + b)) ──▶ None    one None makes it None does not hold: it gave Resultful.Option`1[System.Int32]
-252: [Some(5), Some(2), Some(3)] ── TryReduceUntil((a, b) => None) ──▶ None    aggrFunc gave None
-    PM0501 [Some(5), Some(2), Some(3)] ── TryReduceUntil((a, b) => None) ──▶ None    aggrFunc gave None does not hold: it gave Resultful.Option`1[System.Int32]
-256: [Some(5), None, Some(3)] ── TryReduce((a, b) => a + b) ──▶ None    one None makes it None
-    PM0501 [Some(5), None, Some(3)] ── TryReduce((a, b) => a + b) ──▶ None    one None makes it None does not hold: it gave Resultful.Option`1[System.Int32]
-259: [Some(5), Some(2), Some(3)] ── Unroll() ──▶ Some([5, 2, 3])
-    PM0501 [Some(5), Some(2), Some(3)] ── Unroll() ──▶ Some([5, 2, 3]) does not hold: it gave Resultful.Option`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-260: [Some(5), None, Some(3)] ── Unroll() ──▶ None    one None, as one failure fails Unroll over results
-    PM0501 [Some(5), None, Some(3)] ── Unroll() ──▶ None    one None, as one failure fails Unroll over results does not hold: it gave Resultful.Option`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-279: Some("OLD5") ── Bind(lookup) ──▶ None    (lookup found nothing)
-    PM0501 Some("OLD5") ── Bind(lookup) ──▶ None    (lookup found nothing) does not hold: it gave Resultful.Option`1[System.Int32]
-294: Some(5) ── FoldUntil(10, (acc, x) => None) ──▶ None
-    PM0501 Some(5) ── FoldUntil(10, (acc, x) => None) ──▶ None does not hold: it gave Resultful.Option`1[System.Int32]
-353: "SAVE10" ──▶ Some("SAVE10")
-    PM0501 "SAVE10" ──▶ Some("SAVE10") does not hold: it gave "SAVE10"
-500: ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"])
-    PM0501 ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-503: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-506: ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"])
-    PM0501 ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-509: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-512: "sold out" ── Fail() ──▶ Fail("sold out")
-    PM0501 "sold out" ── Fail() ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
-514: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-517: ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"])
-    PM0501 ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-520: "sold out" ── Fail() ──▶ Fail("sold out")
-    PM0501 "sold out" ── Fail() ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
-522: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-526: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
-    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-530: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
-    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-534: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
-    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-538: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
-    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-546: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
-    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-550: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
-    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-558: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
-    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-562: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
-    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-813: Ok, Fail(["declined"]) ── Plus() ──▶ Fail(["declined"])
-    PM0501 Ok, Fail(["declined"]) ── Plus() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-814: Fail(["sold out"]), Ok ── Plus() ──▶ Fail(["sold out"])
-    PM0501 Fail(["sold out"]), Ok ── Plus() ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
-815: Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-830: Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-845: Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-946: [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── Reduce() ──▶ Fail(["sold out", "declined"])    every failure kept
-    PM0501 [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── Reduce() ──▶ Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.VoidResult
-962: [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── ReduceUntil() ──▶ Fail(["sold out"])    stops at the first failure
-    PM0501 [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── ReduceUntil() ──▶ Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.VoidResult
-982: [Ok, Fail("sold out"), Ok, Fail("declined")] ── ReduceUntil() ──▶ Fail("sold out")    stops at the first failure
-    PM0501 [Ok, Fail("sold out"), Ok, Fail("declined")] ── ReduceUntil() ──▶ Fail("sold out")    stops at the first failure does not hold: it gave Resultful.VoidResult
-1223: Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"])
-    PM0501 Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-1245: Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"])
-    PM0501 Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-1253: Ok ── Then(() => Fail("declined")) ──▶ Fail("declined")
-    PM0501 Ok ── Then(() => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-1261: Ok ── Then(() => Fail("declined")) ──▶ Fail("declined")
-    PM0501 Ok ── Then(() => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-1324: [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3])
-    PM0501 [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1328: [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3])
-    PM0501 [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1332: [Ok(1), Ok(2), Ok(3)] ── Unroll() ──▶ Ok([1, 2, 3])
-    PM0501 [Ok(1), Ok(2), Ok(3)] ── Unroll() ──▶ Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1379: Ok(1) ── DiscardValue(x => Fail(["declined"])) ──▶ Fail(["declined"])
-    PM0501 Ok(1) ── DiscardValue(x => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-1441: Fail(["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail(["sold out", "declined"]) ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
-1443: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])
-    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"]) does not hold: it gave ["sold out", "declined"]
-1445: "sold out" ──▶ Fail(["sold out"])
-    PM0501 "sold out" ──▶ Fail(["sold out"]) does not hold: it gave "sold out"
-1447: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])
-    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"]) does not hold: it gave ["sold out", "declined"]
-1476: Ok(1) ── DiscardValue(x => Fail("declined")) ──▶ Fail("declined")
-    PM0501 Ok(1) ── DiscardValue(x => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-1493: Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1543: 1 ──▶ Ok(1)
-    PM0501 1 ──▶ Ok(1) does not hold: it gave 1
-1545: "sold out" ──▶ Fail("sold out")
-    PM0501 "sold out" ──▶ Fail("sold out") does not hold: it gave "sold out"
-1548: Ok ── Bind(_ => Fail(["declined"])) ──▶ Fail(["declined"])
-    PM0501 Ok ── Bind(_ => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
-1591: Fail(["sold out"]) ── Map(3) ──▶ Fail(["sold out"])
-    PM0501 Fail(["sold out"]) ── Map(3) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
-1620: Ok(Unit) ──▶ Ok
-    PM0501 Ok(Unit) ──▶ Ok does not hold: it gave Resultful.Result`1[Resultful.Unit]
-1621: Fail(["sold out"]) ──▶ Fail(["sold out"])
-    PM0501 Fail(["sold out"]) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
-1623: Ok(Unit) ──▶ Ok
-    PM0501 Ok(Unit) ──▶ Ok does not hold: it gave Resultful.Result`1[Resultful.Unit]
-1624: Fail(["sold out"]) ──▶ Fail(["sold out"])
-    PM0501 Fail(["sold out"]) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
-1626: Unit ──▶ Ok
-    PM0501 Unit ──▶ Ok does not hold: it gave Resultful.Unit
-1630: Fail(["sold out"]) ──▶ Fail(["sold out"])
-    PM0501 Fail(["sold out"]) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
-1632: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])    (copied)
-    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])    (copied) does not hold: it gave ["sold out", "declined"]
-1635: "sold out" ──▶ Fail(["sold out"])
-    PM0501 "sold out" ──▶ Fail(["sold out"]) does not hold: it gave "sold out"
-1637: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])
-    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"]) does not hold: it gave ["sold out", "declined"]
-1641: Ok ── Bind(_ => Fail("declined")) ──▶ Fail("declined")
-    PM0501 Ok ── Bind(_ => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
-1672: Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
-    PM0501 Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
-1687: Fail("sold out") ── Map(3) ──▶ Fail("sold out")
-    PM0501 Fail("sold out") ── Map(3) ──▶ Fail("sold out") does not hold: it gave Resultful.Result`1[System.Int32]
-1716: Ok(Unit) ──▶ Ok
-    PM0501 Ok(Unit) ──▶ Ok does not hold: it gave Resultful.Result`1[Resultful.Unit]
-1717: Fail("sold out") ──▶ Fail("sold out")
-    PM0501 Fail("sold out") ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
-1719: Unit ──▶ Ok
-    PM0501 Unit ──▶ Ok does not hold: it gave Resultful.Unit
-1722: "sold out" ──▶ Fail("sold out")
-    PM0501 "sold out" ──▶ Fail("sold out") does not hold: it gave "sold out"
-
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (merge = x => x +… (60)
 584: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] ── FoldAsync(merge, (a, b) => a + b) ──▶ Ok(6)
     PM0525 'merge' is a stand-in, which is not run as a test yet; define it in the block, such as (merge = x => x + 1)
@@ -1481,6 +1329,118 @@ claim lines                               1169
     PM0525 'merge' is a stand-in, which is not run as a test yet; define it in the block, such as (merge = x => x + 1)
 1338: [] ── Unroll(merge) ──▶ Ok([])
     PM0525 'merge' is a stand-in, which is not run as a test yet; define it in the block, such as (merge = x => x + 1)
+
+## PM0501 it gave a different value (55)
+259: [Some(5), Some(2), Some(3)] ── Unroll() ──▶ Some([5, 2, 3])
+    PM0501 [Some(5), Some(2), Some(3)] ── Unroll() ──▶ Some([5, 2, 3]) does not hold: it gave Resultful.Option`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
+500: ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"])
+    PM0501 ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+503: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+506: ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"])
+    PM0501 ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+509: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+512: "sold out" ── Fail() ──▶ Fail("sold out")
+    PM0501 "sold out" ── Fail() ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
+514: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+517: ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"])
+    PM0501 ["sold out", "declined"] ── Fail() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+520: "sold out" ── Fail() ──▶ Fail("sold out")
+    PM0501 "sold out" ── Fail() ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
+522: Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail("sold out", "declined") ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+526: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
+    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+530: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
+    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+534: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
+    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+538: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
+    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+546: Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"])
+    PM0501 Ok(Fail(["declined"])) ── Flatten() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+550: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
+    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+558: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
+    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+562: Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined")
+    PM0501 Ok(Fail("declined")) ── Flatten() ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+813: Ok, Fail(["declined"]) ── Plus() ──▶ Fail(["declined"])
+    PM0501 Ok, Fail(["declined"]) ── Plus() ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+814: Fail(["sold out"]), Ok ── Plus() ──▶ Fail(["sold out"])
+    PM0501 Fail(["sold out"]), Ok ── Plus() ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
+815: Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+830: Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+845: Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail(["sold out"]), Fail(["declined"]) ── Plus() ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+946: [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── Reduce() ──▶ Fail(["sold out", "declined"])    every failure kept
+    PM0501 [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── Reduce() ──▶ Fail(["sold out", "declined"])    every failure kept does not hold: it gave Resultful.VoidResult
+962: [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── ReduceUntil() ──▶ Fail(["sold out"])    stops at the first failure
+    PM0501 [Ok, Fail(["sold out"]), Ok, Fail(["declined"])] ── ReduceUntil() ──▶ Fail(["sold out"])    stops at the first failure does not hold: it gave Resultful.VoidResult
+982: [Ok, Fail("sold out"), Ok, Fail("declined")] ── ReduceUntil() ──▶ Fail("sold out")    stops at the first failure
+    PM0501 [Ok, Fail("sold out"), Ok, Fail("declined")] ── ReduceUntil() ──▶ Fail("sold out")    stops at the first failure does not hold: it gave Resultful.VoidResult
+1223: Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"])
+    PM0501 Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+1245: Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"])
+    PM0501 Ok ── Then(() => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+1253: Ok ── Then(() => Fail("declined")) ──▶ Fail("declined")
+    PM0501 Ok ── Then(() => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+1261: Ok ── Then(() => Fail("declined")) ──▶ Fail("declined")
+    PM0501 Ok ── Then(() => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+1324: [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3])
+    PM0501 [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
+1328: [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3])
+    PM0501 [Ok(1), Ok(2), Ok(3)] ── UnrollUntil() ──▶ Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
+1332: [Ok(1), Ok(2), Ok(3)] ── Unroll() ──▶ Ok([1, 2, 3])
+    PM0501 [Ok(1), Ok(2), Ok(3)] ── Unroll() ──▶ Ok([1, 2, 3]) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
+1379: Ok(1) ── DiscardValue(x => Fail(["declined"])) ──▶ Fail(["declined"])
+    PM0501 Ok(1) ── DiscardValue(x => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+1441: Fail(["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail(["sold out", "declined"]) ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+1443: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])
+    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+1445: "sold out" ──▶ Fail(["sold out"])
+    PM0501 "sold out" ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
+1447: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])
+    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+1476: Ok(1) ── DiscardValue(x => Fail("declined")) ──▶ Fail("declined")
+    PM0501 Ok(1) ── DiscardValue(x => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+1493: Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
+1543: 1 ──▶ Ok(1)
+    PM0501 1 ──▶ Ok(1) does not hold: it gave 1
+1545: "sold out" ──▶ Fail("sold out")
+    PM0501 "sold out" ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
+1548: Ok ── Bind(_ => Fail(["declined"])) ──▶ Fail(["declined"])
+    PM0501 Ok ── Bind(_ => Fail(["declined"])) ──▶ Fail(["declined"]) does not hold: it gave Resultful.VoidResult
+1591: Fail(["sold out"]) ── Map(3) ──▶ Fail(["sold out"])
+    PM0501 Fail(["sold out"]) ── Map(3) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
+1621: Fail(["sold out"]) ──▶ Fail(["sold out"])
+    PM0501 Fail(["sold out"]) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
+1624: Fail(["sold out"]) ──▶ Fail(["sold out"])
+    PM0501 Fail(["sold out"]) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
+1630: Fail(["sold out"]) ──▶ Fail(["sold out"])
+    PM0501 Fail(["sold out"]) ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
+1632: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])    (copied)
+    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])    (copied) does not hold: it gave Resultful.VoidResult
+1635: "sold out" ──▶ Fail(["sold out"])
+    PM0501 "sold out" ──▶ Fail(["sold out"]) does not hold: it gave Resultful.VoidResult
+1637: ["sold out", "declined"] ──▶ Fail(["sold out", "declined"])
+    PM0501 ["sold out", "declined"] ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult
+1641: Ok ── Bind(_ => Fail("declined")) ──▶ Fail("declined")
+    PM0501 Ok ── Bind(_ => Fail("declined")) ──▶ Fail("declined") does not hold: it gave Resultful.VoidResult
+1672: Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"])
+    PM0501 Fail("sold out") ── MapError(e => ["sold out", "declined"]) ──▶ Fail(["sold out", "declined"]) does not hold: it gave Resultful.VoidResult`1[System.String[]]
+1687: Fail("sold out") ── Map(3) ──▶ Fail("sold out")
+    PM0501 Fail("sold out") ── Map(3) ──▶ Fail("sold out") does not hold: it gave Resultful.Result`1[System.Int32]
+1717: Fail("sold out") ──▶ Fail("sold out")
+    PM0501 Fail("sold out") ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
+1722: "sold out" ──▶ Fail("sold out")
+    PM0501 "sold out" ──▶ Fail("sold out") does not hold: it gave Resultful.VoidResult
 
 ## PM0524 Argument 1: cannot convert from '…' to '…' (50)
 163: Some("SAVE10") ── Or(Some("WELCOME")) ──▶ Some("SAVE10")
@@ -2065,6 +2025,12 @@ claim lines                               1169
     PM0525 'b' is a stand-in, which is not run as a test yet; define it in the block, such as (b = x => x + 1)
 881: Fail("sold out"), Ok(b) ── Plus(merge, plusFunc) ──▶ Fail("sold out")
     PM0525 'b' is a stand-in, which is not run as a test yet; define it in the block, such as (b = x => x + 1)
+
+## PM0501 it threw NullReferenceException (2)
+1627: null ──▶ Ok
+    PM0501 null ──▶ Ok does not hold: it threw NullReferenceException: Object reference not set to an instance of an object.
+1720: null ──▶ Ok
+    PM0501 null ──▶ Ok does not hold: it threw NullReferenceException: Object reference not set to an instance of an object.
 
 ## PM0511 Proofmark has no async: tasks are awaited for you; write log("SAVE10") (2)
 226: Some("SAVE10") ── TeeAsync(log) ──▶ Some("SAVE10")    (await log("SAVE10"))
