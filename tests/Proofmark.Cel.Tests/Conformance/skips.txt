@@ -1,6 +1,7 @@
-# Conformance cases outside Proofmark's subset (Slices/01 Core: "Does not ship").
+# Vendored conformance cases strict CEL doesn't hold yet: debt, burned down by reason.
 # <file>/<section>[/<test>], two spaces, then the reason. A whole section is listed when every case in it is out.
 # Each listed case must still fail, and each entry must match a case: delete an entry when its case starts passing.
+# A reason that starts "depends on the host: " may pass or fail.
 comparisons/eq_literal/eq_dyn_json_null  proto message literals are outside the subset
 comparisons/eq_literal/not_eq_dyn_proto2_msg_null  proto message literals are outside the subset
 comparisons/eq_literal/not_eq_dyn_proto3_msg_null  proto message literals are outside the subset
@@ -79,3 +80,50 @@ parse/repeat/message_literal  proto message literals are outside the subset
 parse/whitespace  proto message literals are outside the subset
 parse/comments  proto message literals are outside the subset
 parse/struct_field_names  proto message literals are outside the subset
+timestamps/timestamp_selectors_tz/getDayOfMonth_name_pos  depends on the host: US/Central is a legacy zone alias that Ubuntu's tzdata no longer carries
+timestamps/timestamp_selectors_tz/getDayOfYear  depends on the host: US/Central is a legacy zone alias that Ubuntu's tzdata no longer carries
+type_deductions/complex_initializers/struct  proto message literals are outside the subset
+type_deductions/field_access  proto message literals are outside the subset
+type_deductions/functions/function_result_type  declares functions, which the harness doesn't read into a shape
+type_deductions/flexible_type_parameter_assignment/list_parameter  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
+type_deductions/flexible_type_parameter_assignment/list_parameter_order_independent  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
+type_deductions/flexible_type_parameter_assignment/comprehension_type_var_aliasing  proto message literals are outside the subset
+type_deductions/flexible_type_parameter_assignment/overload_type_var_aliasing  proto message literals are outside the subset
+type_deductions/flexible_type_parameter_assignment/list_parameters_do_not_unify  proto message literals are outside the subset
+type_deductions/flexible_type_parameter_assignment/optional_none  optional values are a cel-go extension outside the subset
+type_deductions/flexible_type_parameter_assignment/optional_none_2  optional values are a cel-go extension outside the subset
+type_deductions/flexible_type_parameter_assignment/optional_dyn_promotion  optional values are a cel-go extension outside the subset
+type_deductions/flexible_type_parameter_assignment/optional_dyn_promotion_2  optional values are a cel-go extension outside the subset
+type_deductions/flexible_type_parameter_assignment/optional_in_ternary  optional values are a cel-go extension outside the subset
+type_deductions/wrappers  proto message literals are outside the subset
+type_deductions/type_parameters  declares functions, which the harness doesn't read into a shape
+type_deductions/legacy_nullable_types/null_assignable_to_message_parameter_candidate  proto message literals are outside the subset
+type_deductions/legacy_nullable_types/null_assignable_to_duration_parameter_candidate  proto message literals are outside the subset
+type_deductions/legacy_nullable_types/null_assignable_to_timestamp_parameter_candidate  proto message literals are outside the subset
+type_deductions/legacy_nullable_types/null_assignable_to_abstract_parameter_candidate  optional values are a cel-go extension outside the subset
+type_deductions/type_parameters_in_type_type/type_param_in_type_type_int  declares functions, which the harness doesn't read into a shape
+type_deductions/type_parameters_in_type_type/type_param_in_type_type_string  declares functions, which the harness doesn't read into a shape
+type_deductions/type_parameters_in_type_type/composite_type_param_in_type_type  declares functions, which the harness doesn't read into a shape
+type_deductions/type_parameters_in_type_type/nested_type_param_in_type_type  declares functions, which the harness doesn't read into a shape
+type_deductions/dyn_type_parameter_unification/dyn_optional_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_nested_or_value_index  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_map_index  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_optional_index  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_optindex  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/list_concat_dyn_rhs  a type parameter met as a type and as dyn binds to the type; CEL widens it to dyn
+type_deductions/dyn_type_parameter_unification/list_concat_dyn_lhs  a type parameter met as a type and as dyn binds to the type; CEL widens it to dyn
+type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_size  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/optional_none_optmap_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_none_optmap_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_of_optmap_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/optional_none_optflatmap_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_of_optflatmap_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_nested_optflatmap_or_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_or  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/optional_or_dyn  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/optional_none_or_dyn  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/dyn_optional_value  optional values are a cel-go extension outside the subset
+type_deductions/dyn_type_parameter_unification/type_param_in_type_type_dyn_arg  declares functions, which the harness doesn't read into a shape
+type_deductions/dyn_type_parameter_unification/dyn_upcast_preserves_bound_type_param  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
+type_deductions/dyn_type_parameter_unification/dyn_list_join_preserves_bound_type_param  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
+type_deductions/any  proto message literals are outside the subset

@@ -21,7 +21,7 @@ Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose
 
 One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never mix:
 
-1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written port of a CEL subset, frozen to
+1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written, proto-free port of CEL, frozen to
    CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
 2. **Spec surface** — `Proofmark.Scenarios.SpecParser`, for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`)
    and Gherkin steps: strict CEL plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition
