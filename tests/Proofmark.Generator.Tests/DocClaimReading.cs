@@ -273,7 +273,7 @@ public sealed class DocClaimReading
         var pay = tree.GetRoot(token).DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
         Assert.True(DocReader.MayHaveClaims(pay, token));
-        Assert.Null(DocReader.Read(pay, compilation.GetSemanticModel(tree), token));
+        Assert.Null(DocReader.Bind(pay, compilation.GetSemanticModel(tree), token));
         Assert.Empty(Driver.Members(Source));
     }
 }
