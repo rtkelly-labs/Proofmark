@@ -87,5 +87,5 @@ public sealed class ClaimSurface
 
     /// <summary>A piece of claim text, with its expression when it parses as one.</summary>
     private static ClaimText T(string text) =>
-        new(text, new Span(0, text.Length), new Position(1, 1), Parser.Parse(new Source(text)).Expression);
+        new(text, new Span(0, text.Length), new Position(1, 1), SpecParser.Parse(new Source(text)).Expression);
 }
