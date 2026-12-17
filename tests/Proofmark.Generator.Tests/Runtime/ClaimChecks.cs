@@ -19,8 +19,19 @@ public sealed class ClaimChecks
     public async Task A_value_a_task_and_a_value_task_that_hold_pass()
     {
         await ClaimCheck.Gives(Claim, () => 5, () => 5L);
-        await ClaimCheck.Gives(Claim, () => Task.FromResult(5), () => 5.0);
+        await ClaimCheck.GivesEqual(Claim, () => Task.FromResult(5), () => 5.0);
+        await ClaimCheck.Gives(Claim, () => Task.FromResult(5L), () => 5);
         await ClaimCheck.Gives(Claim, () => new ValueTask<int>(5), () => 5);
+    }
+
+    [Fact]
+    public async Task A_value_C_sharp_converts_to_the_calls_type_is_compared_as_that_type()
+    {
+        await ClaimCheck.Gives(Claim, () => new Maybe(null), () => default(Nothing));
+        await ClaimCheck.Gives(Claim, () => Task.FromResult(new Maybe(null)), () => default(Nothing));
+
+        Assert.False(ClaimEquality.Equal(default(Nothing), new Maybe(null)));
+        Assert.Equal("PM0501 2, 3 ── Add() ──▶ 5 does not hold: it gave Maybe { Value = 1 }", await Fails(() => ClaimCheck.Gives(Claim, () => new Maybe(1), () => default(Nothing))));
     }
 
     [Fact]
@@ -154,5 +165,14 @@ public sealed class ClaimChecks
         Assert.Equal("map", Assert.Throws<ArgumentNullException>(() => Cel.In("a", (IReadOnlyDictionary<string, int>)null!)).ParamName);
         Assert.Equal("entries", Assert.Throws<ArgumentNullException>(() => Cel.Map<string, int>(null!)).ParamName);
         Assert.Throws<ArgumentException>(() => Cel.Map(("a", 1), ("a", 2)));
+    }
+
+    /// <summary>A tag, as Resultful's <c>None</c> is, that converts to the type a call gives.</summary>
+    private readonly record struct Nothing;
+
+    /// <summary>A value with no value, as Resultful's <c>Option&lt;int&gt;</c> is.</summary>
+    private readonly record struct Maybe(int? Value)
+    {
+        public static implicit operator Maybe(Nothing nothing) => new(null);
     }
 }

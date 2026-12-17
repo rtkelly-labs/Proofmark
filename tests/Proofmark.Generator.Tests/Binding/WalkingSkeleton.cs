@@ -56,6 +56,17 @@ public sealed class WalkingSkeleton
     }
 
     [Fact]
+    public async Task A_value_CSharp_cannot_give_the_calls_type_is_compared_as_any_value()
+    {
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ [5]")).Generate();
+
+        Assert.Empty(generated.Diagnostics);
+        Assert.Contains("ClaimCheck.GivesEqual(", generated.Sources.Values.Single(), StringComparison.Ordinal);
+        var failure = Assert.IsType<ClaimFailedException>((await generated.RunTests())["Calc_Add_Claims.Line_7"]);
+        Assert.Equal($"PM0501 {Printed("2, 3 ── Add() ──▶ [5]")} does not hold: it gave 5", failure.Message);
+    }
+
+    [Fact]
     public void An_unbindable_claim_is_a_PM_diagnostic_at_its_line_and_no_compiler_error()
     {
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ Sum(5)")).Generate();
