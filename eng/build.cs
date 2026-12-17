@@ -191,7 +191,7 @@ Task("Default")
 // Proofmark.Testing and opts the library in with <ProofmarkDocProject>. It is copied out of the repository and run three ways, asserting the code, file and line of
 // each outcome (never the arrow glyph, which the notation may change): the claim as written passes; the claim altered
 // fails its test with PM0501 at the library's doc line; a claim that can't bind fails the build with a PM code at its
-// line and no CS diagnostic.
+// line and no CS diagnostic. A generator that throws (CS8785) is a build error there, not a warning that drops every test.
 Task("Skeleton")
     .IsDependentOn("Restore")
     .Does(() =>
@@ -212,6 +212,10 @@ Task("Skeleton")
         var calc = System.IO.Path.Combine(work, "Lib", "Calc.cs");
         var claim = System.IO.File.ReadAllText(calc);
         var props = $"-p:ProofmarkPackageVersion={version} -p:RestorePackagesPath=\"{packages}\"";
+
+        RunDotNet($"restore \"{tests}\" {props}");
+        var (_, errors) = Capture($"msbuild \"{tests}\" {props} -getProperty:WarningsAsErrors");
+        Require(errors.Split(';', '\n').Any(static code => code.Trim() == "CS8785"), "the package makes a generator throw (CS8785) a build error", errors);
 
         var (passed, passOutput) = Capture($"test --project \"{tests}\" {props}");
         Require(passed == 0 && passOutput.Contains("succeeded: 1", StringComparison.Ordinal), "the claim as written passes, as its one test", passOutput);

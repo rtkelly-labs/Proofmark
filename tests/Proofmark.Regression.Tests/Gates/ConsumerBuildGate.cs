@@ -11,7 +11,7 @@ namespace Proofmark.Regression.Tests.Gates;
 public sealed class ConsumerBuildGate
 {
     private static readonly string[] Allowed =
-        ["Project", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "AdditionalFiles", "_ProofmarkCompile"];
+        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "AdditionalFiles", "_ProofmarkCompile"];
 
     [Fact]
     public void The_packed_build_files_declare_items_and_call_only_the_consumers_projects()
@@ -30,5 +30,16 @@ public sealed class ConsumerBuildGate
             files.SelectMany(static path => XDocument.Load(path).Descendants("MSBuild")),
             static call => Assert.Equal("@(ProofmarkDocProject)", (string?)call.Attribute("Projects")));
         Assert.False(Directory.Exists(Path.Combine(Repo.Root, "src", "Proofmark.Testing", "buildTransitive")));
+    }
+
+    [Fact]
+    public void A_generator_that_throws_fails_the_consumers_build_and_keeps_its_own_warnings_as_errors()
+    {
+        // CS8785 alone would drop every generated test and let the run pass with no claim checked.
+        var properties = XDocument.Load(Path.Combine(Repo.Root, "src", "Proofmark.Testing", "build", "Proofmark.Testing.targets"))
+            .Descendants("PropertyGroup").Elements()
+            .Select(static property => $"{property.Name.LocalName}={property.Value}");
+
+        Assert.Equal(["WarningsAsErrors=$(WarningsAsErrors);CS8785"], properties);
     }
 }
