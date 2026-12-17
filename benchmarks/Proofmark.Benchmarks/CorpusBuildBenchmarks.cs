@@ -26,6 +26,9 @@ public class CorpusBuildBenchmarks
                 public static OneOf.Types.None None => default;
 
                 public static Resultful.Unit Unit => Resultful.Unit.Value;
+
+                [Proofmark.Testing.ProofmarkProjection]
+                public static object CompareAs(Resultful.VoidResult result) => result.Match<object>(unit => unit, errors => System.Linq.Enumerable.ToList(errors));
             }
         }
         """;

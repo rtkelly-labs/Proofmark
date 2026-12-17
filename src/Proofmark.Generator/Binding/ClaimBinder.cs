@@ -29,6 +29,12 @@ internal static class ClaimBinder
     private const string Check = "global::Proofmark.Testing.ClaimCheck.";
 
     /// <summary>
+    /// What C# says when nothing types a bare input: no type arguments inferred (CS0411), no member on the tag itself
+    /// (CS1061, CS1929), no type for an empty array (CS0826).
+    /// </summary>
+    private static readonly HashSet<string> Unfixed = new(StringComparer.Ordinal) { "CS0411", "CS1061", "CS1929", "CS0826" };
+
+    /// <summary>
     /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
     /// files were forwarded (by key). Nothing is generated when the project has no xUnit v3 or no Proofmark.Testing:
     /// the tests could not compile there.
@@ -88,7 +94,15 @@ internal static class ClaimBinder
             }
         }
 
-        return Compile(compilation, bound, diagnostics, pending, cancellationToken);
+        foreach (var problem in scope.Problems)
+        {
+            diagnostics.Add(problem);
+        }
+
+        var result = Compile(compilation, bound, diagnostics, pending, cancellationToken);
+        return scope.Projections.Count == 0
+            ? result
+            : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(scope.Projections))]) };
     }
 
     /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
@@ -182,15 +196,41 @@ internal static class ClaimBinder
         };
         if (code is not null)
         {
-            code = Wrap(code, setup);
+            // What the compile check tries next when C# refuses this: the value compared as any type, then each with
+            // the bare inputs given their places' types.
+            var alternatives = new List<string>();
             if (untyped is not null)
             {
-                pending.Untyped[spot] = Wrap(untyped, setup);
+                alternatives.Add(Wrap(untyped, setup));
             }
+
+            var cast = new ClaimLowering(scope, target, definitions) { CastsBare = true };
+            cast.Scenario(names);
+            var castUntyped = default(string);
+            var castCode = claim.Then[0] is ThenThrows castThrows
+                ? Throws(cast, claim, castThrows, printed)
+                : Gives(cast, claim, claim.Then[0].Text, printed, target.IsConversion, out castUntyped);
+            // The cast lowering differs only in its bare inputs, so it lowers whenever the first did.
+            if (castCode != code)
+            {
+                alternatives.Add(Wrap(castCode!, setup));
+                if (castUntyped is not null)
+                {
+                    alternatives.Add(Wrap(castUntyped, setup));
+                }
+            }
+
+            code = Wrap(code, setup);
+            pending.Alternatives[spot] = new Queue<string>(alternatives);
 
             if (setup is not null)
             {
                 pending.Fakes[spot] = setup.Fakes;
+            }
+
+            if (claim.When.Inputs.FirstOrDefault(input => input.Value.Expression is IdentifierExpr or ListExpr { Elements.Count: 0 }) is { } bare)
+            {
+                pending.Bare[spot] = bare.Value.Text;
             }
         }
 
@@ -255,21 +295,28 @@ internal static class ClaimBinder
         Pending pending,
         CancellationToken cancellationToken)
     {
-        var untyped = pending.Untyped;
         var emitter = new XunitV3Emitter();
         var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
         var classes = bound.Select(b => b.Class).ToList();
         var (texts, failures) = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
-        var retried = Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(c => untyped.ContainsKey(c.Spot))).ToList();
-        var again = retried.Select(i => classes[i] with
+        bool Next(TestCase test) => pending.Alternatives.TryGetValue(test.Spot, out var next) && next.Count > 0;
+        for (var retried = Retried(); retried.Count > 0; retried = Retried())
         {
-            Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && untyped.TryGetValue(c.Spot, out var code) ? c with { Body = EquatableArray.From([c.Body[0] with { Code = code }, .. c.Body.Skip(1)]) } : c).ToList()),
-        }).ToList();
-        var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
-        for (var r = 0; r < retried.Count; r++)
-        {
-            (classes[retried[r]], texts[retried[r]], failures[retried[r]]) = (again[r], againTexts[r], againFailures[r]);
+            // Each claim C# refused moves to its next alternative, and only the classes that hold one are checked again.
+            var again = retried.Select(i => classes[i] with
+            {
+                Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && Next(c)
+                    ? c with { Body = EquatableArray.From([c.Body[0] with { Code = pending.Alternatives[c.Spot].Dequeue() }, .. c.Body.Skip(1)]) }
+                    : c).ToList()),
+            }).ToList();
+            var (againTexts, againFailures) = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
+            for (var r = 0; r < retried.Count; r++)
+            {
+                (classes[retried[r]], texts[retried[r]], failures[retried[r]]) = (again[r], againTexts[r], againFailures[r]);
+            }
         }
+
+        List<int> Retried() => [.. Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(Next))];
 
         var sources = new List<GeneratedTest>();
         for (var i = 0; i < classes.Count; i++)
@@ -277,10 +324,17 @@ internal static class ClaimBinder
             var (testClass, failed, target) = (classes[i], failures[i], bound[i].Target);
             foreach (var test in testClass.Cases.Where(failed.ContainsKey))
             {
-                diagnostics.Add(new ClaimDiagnostic(
-                    ClaimDiagnostics.DoesNotBind,
-                    $"'{test.DisplayName}' does not compile against {target.Display}: {failed[test]}",
-                    test.Spot));
+                // C# infers no type argument from a bare tag or [], so a claim whose only clue was one is refused for
+                // that, in claim terms; any other error is C#'s own.
+                diagnostics.Add(Unfixed.Contains(failed[test].Id) && pending.Bare.TryGetValue(test.Spot, out var bare)
+                    ? new ClaimDiagnostic(
+                        ClaimDiagnostics.UnfixedType,
+                        $"'{test.DisplayName}' never says what type {bare} is, so {target.Display} has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
+                        test.Spot)
+                    : new ClaimDiagnostic(
+                        ClaimDiagnostics.DoesNotBind,
+                        $"'{test.DisplayName}' does not compile against {target.Display}: {failed[test].Message}",
+                        test.Spot));
             }
 
             var kept = testClass.Cases.Where(c => !failed.ContainsKey(c)).ToList();
@@ -295,7 +349,7 @@ internal static class ClaimBinder
     }
 
     /// <summary>Each class's source, and the claims in it that don't compile, each with the first error C# gives.</summary>
-    private static (List<string> Texts, List<Dictionary<TestCase, string>> Failures) CompileCheck(
+    private static (List<string> Texts, List<Dictionary<TestCase, (string Id, string Message)>> Failures) CompileCheck(
         Compilation compilation,
         List<TestClass> classes,
         XunitV3Emitter emitter,
@@ -307,10 +361,10 @@ internal static class ClaimBinder
         var texts = classes.Select((c, i) => Text(c, emitter, pending, regions[i]).Text).ToList();
         var trees = classes.Select((c, i) => CSharpSyntaxTree.ParseText(texts[i], options, path: Hint(c), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
         var checking = compilation.AddSyntaxTrees(trees);
-        var failures = new List<Dictionary<TestCase, string>>();
+        var failures = new List<Dictionary<TestCase, (string Id, string Message)>>();
         for (var i = 0; i < classes.Count; i++)
         {
-            var failed = new Dictionary<TestCase, string>();
+            var failed = new Dictionary<TestCase, (string Id, string Message)>();
 
             // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
             // code and message: a claim's PM0524 names the same error on every build.
@@ -328,7 +382,7 @@ internal static class ClaimBinder
                     ?? regions[i].FirstOrDefault(region => start >= region.Start && start < region.End).Case;
                 if (test is not null && !failed.ContainsKey(test))
                 {
-                    failed[test] = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+                    failed[test] = (error.Id, error.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
                 }
             }
 
@@ -353,6 +407,17 @@ internal static class ClaimBinder
 
         return (text.ToString(), text.Length);
     }
+
+    /// <summary>
+    /// Registers each projection when the test assembly loads, before any test compares a value. A lambda, so a
+    /// projection that returns a value type is boxed.
+    /// </summary>
+    private static string Projections(IReadOnlyList<Projection> projections) =>
+        "// <auto-generated/>\n#nullable disable\n\nnamespace " + Namespace + "\n{\n    internal static class ClaimProjectionsRegistration\n    {\n"
+        + "        [global::System.Runtime.CompilerServices.ModuleInitializer]\n        internal static void Register()\n        {\n"
+        + string.Concat(projections.Select(projection =>
+            $"            global::Proofmark.Testing.ClaimProjections.Register<{projection.Type}>(value => {projection.Method}(value));\n"))
+        + "        }\n    }\n}\n";
 
     private static string Hint(TestClass testClass) => $"{testClass.Namespace}.{testClass.Name}.g.cs";
 
@@ -425,9 +490,11 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
 
     public IReadOnlyList<WiringModel> Wirings { get; } = wirings;
 
-    public Dictionary<SourceSpot, string> Untyped { get; } = [];
+    public Dictionary<SourceSpot, Queue<string>> Alternatives { get; } = [];
 
     public Dictionary<SourceSpot, IReadOnlyList<string>> Fakes { get; } = [];
+
+    public Dictionary<SourceSpot, string> Bare { get; } = [];
 }
 
 /// <summary>What binding a compilation's claims produced: the test files, and a diagnostic for every claim left out.</summary>
