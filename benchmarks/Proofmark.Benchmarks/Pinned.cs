@@ -55,6 +55,24 @@ internal static class Pinned
             : throw new InvalidOperationException($"{operation} does not emit: {string.Join("; ", emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Take(5))}");
     }
 
+    /// <summary>
+    /// The bytes one call allocates in the process (the compiler binds on pool threads, so this thread's count misses
+    /// most of it; nothing else runs in setup): the least of three runs, after one to warm up.
+    /// </summary>
+    public static long LeastAllocated(Func<object> operation)
+    {
+        _ = operation();
+        var least = long.MaxValue;
+        for (var run = 0; run < 3; run++)
+        {
+            var before = GC.GetTotalAllocatedBytes(precise: true);
+            _ = operation();
+            least = Math.Min(least, GC.GetTotalAllocatedBytes(precise: true) - before);
+        }
+
+        return least;
+    }
+
     /// <summary>The tree with the first <paramref name="find"/> replaced, reparsed incrementally as the IDE does.</summary>
     public static SyntaxTree Edit(SyntaxTree tree, string find, string replace)
     {
