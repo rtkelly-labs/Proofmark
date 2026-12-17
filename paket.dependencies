@@ -102,3 +102,7 @@ group Benchmarks
   nuget BenchmarkDotNet = 0.15.8
   nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
   nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+  // The Resultful build benchmark (CorpusBuildBenchmarks) compiles Resultful, which needs OneOf, and a test project,
+  // whose generated tests need xUnit v3's attributes.
+  nuget OneOf = 3.0.271
+  nuget xunit.v3.extensibility.core = 4.0.3
