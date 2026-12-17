@@ -24,6 +24,8 @@
   <ItemGroup>
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+    <!-- The capabilities strict CEL never reaches (files, network, processes, clock, randomness): a use is RS0030. -->
+    <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
   <ItemGroup>
     <!-- The spec surface's front end (Proofmark.Scenarios.SpecParser) reads the spec forms over the shared grammar through
