@@ -1,3 +1,5 @@
+using Proofmark.Values;
+
 namespace Proofmark.Expressions;
 
 /// <summary>The type of a checked expression, or why it doesn't fit its shape, as the <see cref="Checker"/> gives it.</summary>
@@ -61,7 +63,7 @@ public static class Checker
     private static CheckResult Check(Expr expression, Source source, IShape shape, string container)
     {
         var walker = new Walker(source ?? new Source(string.Empty), shape ?? Shape.Empty, container ?? string.Empty);
-        var type = walker.Type(expression);
+        var type = Types.Settled(walker.Type(expression));
         return new CheckResult(walker.Diagnostics.Count == 0 ? type : ExprType.Error, walker.Diagnostics);
     }
 
@@ -149,7 +151,21 @@ public static class Checker
         }
 
         private ExprType List(ListExpr list)
-            => TypeRules.List([.. list.Elements.Select(Type)]);
+        {
+            var elements = new List<ExprType>(list.Elements.Count);
+            for (var i = 0; i < list.Elements.Count; i++)
+            {
+                var element = Type(list.Elements[i]);
+                elements.Add(list.IsOptional(i) ? Unwrapped(list.Elements[i], element) : element);
+            }
+
+            // An empty literal's element type stays open until something constrains it, as in CEL: [] + [1] is a list of ints.
+            return elements.Count == 0 ? ExprType.ListOf(ExprType.Open) : TypeRules.List(elements);
+        }
+
+        /// <summary>The type an optional element or entry value holds: <c>[?x]</c> needs <c>x</c> to be an optional.</summary>
+        private ExprType Unwrapped(Expr optional, ExprType type)
+            => TypeRules.Unwrapped(type) ?? Report(TypeErrors.NotOptional(source, optional, type));
 
         private ExprType Map(MapExpr map)
         {
@@ -164,16 +180,22 @@ public static class Checker
                 }
 
                 keys.Add(k);
-                values.Add(Type(entry.Value));
+                var value = Type(entry.Value);
+                values.Add(entry.IsOptional ? Unwrapped(entry.Value, value) : value);
             }
 
-            return TypeRules.Map(keys, values);
+            return keys.Count == 0 ? ExprType.MapOf(ExprType.Open, ExprType.Open) : TypeRules.Map(keys, values);
         }
 
         private ExprType Comprehension(ComprehensionExpr loop)
         {
             var macro = loop.Macro.Function;
             var range = Type(loop.Range);
+            if (Optionals.IsMacro(macro))
+            {
+                return OptionalMacro(loop, range);
+            }
+
             var two = loop.Variable2.Length > 0;
             var scope = new Dictionary<string, ExprType>(StringComparer.Ordinal);
             if (two)
@@ -206,6 +228,24 @@ public static class Checker
             return result;
         }
 
+        /// <summary><c>o.optMap(v, t)</c> or <c>o.optFlatMap(v, t)</c>: <c>v</c> is the optional's value while <c>t</c> is checked.</summary>
+        private ExprType OptionalMacro(ComprehensionExpr loop, ExprType range)
+        {
+            var macro = loop.Macro.Function;
+            var value = TypeRules.Unwrapped(range) ?? Report(TypeErrors.OptionalRange(source, loop.Range, macro, range));
+            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = value });
+            var transform = Type(loop.Macro.Arguments[1]);
+            _scopes.RemoveAt(_scopes.Count - 1);
+            if (value.Kind == TypeKind.Error || transform.Kind == TypeKind.Error)
+            {
+                return ExprType.Error;
+            }
+
+            return macro == "optFlatMap" && TypeRules.Unwrapped(transform) is null
+                ? Report(TypeErrors.FlatTransform(source, loop.Macro.Arguments[1], transform))
+                : MacroRules.Result(macro, value, transform)!;
+        }
+
         /// <summary>A comprehension built in code rather than by a macro: checked node by node.</summary>
         private ExprType Loop(ComprehensionExpr loop)
         {
@@ -236,6 +276,11 @@ public static class Checker
 
         private ExprType Call(CallExpr call)
         {
+            if (Optionals.Qualified(call) is { } qualified)
+            {
+                return Call(qualified);
+            }
+
             var args = call.Arguments;
 
             // An operator is one only as the parser builds it: no receiver and no named arguments.
@@ -255,6 +300,9 @@ public static class Checker
                     return Branches(call, Type(args[1]), Type(args[2]));
                 case Operators.Equal or Operators.NotEqual when plain && args.Count == 2:
                     return Equality(call, Type(args[0]), Type(args[1]));
+                case Operators.OptionalSelect when plain && args.Count == 2 && args[1] is ConstantExpr { Value: StringValue field }:
+                    var operand = Type(args[0]);
+                    return TypeRules.OptionalField(operand) ?? Report(TypeErrors.OptionalFieldless(source, call, field.Text, operand));
             }
 
             var target = call.Target is null ? null : Type(call.Target);
@@ -331,7 +379,7 @@ public static class Checker
             return call.Function switch
             {
                 Operators.Negate => TypeErrors.Negate(source, call, types[0]!),
-                Operators.Index => TypeErrors.Index(source, call, types[0]!, types[1]!),
+                Operators.Index or Operators.OptionalIndex => TypeErrors.Index(source, call, types[0]!, types[1]!),
                 _ => symbol is null ? null : TypeErrors.Binary(source, call, symbol, types[0]!, types[1]!),
             };
         }

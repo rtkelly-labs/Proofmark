@@ -28,6 +28,7 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 | PM0113 | `Msg{a: 1}` | `Proofmark has no message construction; write a map, as in {"name": value}` |
 | PM0114 | `. + 1` | `expected a name after a leading '.', as in .a, but found '+'` |
 | PM0115 | `1e999` | `1e999 is out of the double range` |
+| PM0116 | `a.?b()` | `'.?b' selects an optional field and can't be called; call it as .b(), or call a function of the optional, as in .?b.orValue(x)` |
 
 ## Types (PM02xx)
 
@@ -47,6 +48,9 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 | PM0212 | `1.all(x, x)` | `all() ranges over a list or a map, but got an int` |
 | PM0213 | `[1].all(x, x)` | `all() needs a bool condition, but it is an int` |
 | PM0214 | `-'a'` | `'-' can't negate a string` |
+| PM0215 | `[?1]` | `'?' marks an optional element, so it needs an optional, but this one is an int; drop the '?', or write optional.of(x)` |
+| PM0216 | `[1].optMap(x, x)` | `optMap() works on an optional, but got a list of ints` |
+| PM0217 | `optional.of(1).optFlatMap(x, x)` | `optFlatMap() needs a transform that gives an optional, but it gives an int; use optMap() for a plain value` |
 
 ## Runtime (PM03xx)
 
@@ -73,6 +77,7 @@ turn, `+` on lists, strings and bytes costs one more per element it builds, and 
 | PM0316 | `(1).a` unchecked | `'.a' needs a map, but got an int` |
 | PM0317 | a tree built in code 251 levels deep | `the expression nests more than 250 levels deep` |
 | PM0318 | `xs.all(x, xs.all(y, true))` over 1,001 items | `the evaluation took more than 1000000 steps; it does too much work to finish` |
+| PM0319 | `optional.none().value()` | `optional.none() has no value; test it with hasValue(), or give a default with orValue()` |
 
 ## Macros, named arguments and lambdas (PM04xx)
 

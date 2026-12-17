@@ -58,16 +58,23 @@ internal static class Types
             return ExprType.Error;
         }
 
-        if (left.Equals(right))
+        // An open type takes whatever it meets; equal types are themselves.
+        if (left.Equals(right) || right.Equals(ExprType.Open))
         {
             return left;
         }
 
         return (left.Kind, right.Kind) switch
         {
+            _ when left.Equals(ExprType.Open) => right,
             (TypeKind.List, TypeKind.List) => ExprType.ListOf(Unify(left.Arguments[0], right.Arguments[0])),
             (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Unify(left.Arguments[0], right.Arguments[0]), Unify(left.Arguments[1], right.Arguments[1])),
             (TypeKind.Type, TypeKind.Type) => ExprType.TypeOf(Unify(left.Arguments[0], right.Arguments[0])),
+            (TypeKind.Optional, TypeKind.Optional) => ExprType.OptionalOf(Unify(left.Arguments[0], right.Arguments[0])),
+
+            // null may stand for an optional, as CEL lets it stand for any abstract type: [optional.of(1), null] is a list of optionals.
+            (TypeKind.Optional, TypeKind.Null) => left,
+            (TypeKind.Null, TypeKind.Optional) => right,
             _ => ExprType.Dyn,
         };
     }
@@ -76,15 +83,21 @@ internal static class Types
     public static ExprType Join(ExprType left, ExprType right) => (left.Kind, right.Kind) switch
     {
         (TypeKind.Error, _) or (_, TypeKind.Error) => ExprType.Error,
+        _ when right.Equals(ExprType.Open) => left,
         (TypeKind.Dyn, _) => right,
         (_, TypeKind.Dyn) => left,
         (TypeKind.List, TypeKind.List) => ExprType.ListOf(Join(left.Arguments[0], right.Arguments[0])),
         (TypeKind.Map, TypeKind.Map) => ExprType.MapOf(Join(left.Arguments[0], right.Arguments[0]), Join(left.Arguments[1], right.Arguments[1])),
         (TypeKind.Type, TypeKind.Type) => ExprType.TypeOf(Join(left.Arguments[0], right.Arguments[0])),
+        (TypeKind.Optional, TypeKind.Optional) => ExprType.OptionalOf(Join(left.Arguments[0], right.Arguments[0])),
         _ => left.Equals(right) ? left : ExprType.Dyn,
     };
 
-    /// <summary>Whether a value of one type fits a parameter of another, binding type parameters as it goes.</summary>
+    /// <summary>
+    /// Whether a value of one type fits a parameter of another, binding type parameters as it goes. A parameter met as
+    /// two types binds to their <see cref="Unify"/>, as CEL binds it: <c>int</c> and <c>dyn</c> make <c>dyn</c>. A
+    /// <c>dyn</c> value binds every parameter it stands for to <c>dyn</c>: <c>dyn(x).orValue(1)</c> is <c>dyn</c>.
+    /// </summary>
     public static bool Fits(ExprType actual, ExprType expected, Dictionary<string, ExprType> bindings)
     {
         if (expected.Kind == TypeKind.Parameter)
@@ -100,17 +113,48 @@ internal static class Types
                 return false;
             }
 
-            bindings[expected.Name] = Join(bound, actual);
+            bindings[expected.Name] = Unify(bound, actual);
             return true;
         }
 
-        if (actual.Kind is TypeKind.Dyn or TypeKind.Error || expected.Kind == TypeKind.Dyn)
+        if (actual.Kind == TypeKind.Dyn)
+        {
+            Stand(actual, expected, bindings);
+            return true;
+        }
+
+        if (actual.Kind == TypeKind.Error || expected.Kind == TypeKind.Dyn)
         {
             return true;
         }
 
         return actual.Kind == expected.Kind && actual.Arguments.Count == expected.Arguments.Count && All(actual.Arguments, expected.Arguments, bindings);
     }
+
+    /// <summary>Binds each parameter in <paramref name="expected"/> as if met by <paramref name="dyn"/> (<c>dyn</c>, or the open type).</summary>
+    private static void Stand(ExprType dyn, ExprType expected, Dictionary<string, ExprType> bindings)
+    {
+        if (expected.Kind == TypeKind.Parameter)
+        {
+            Fits(dyn, expected, bindings);
+            return;
+        }
+
+        foreach (var argument in expected.Arguments)
+        {
+            Stand(dyn, argument, bindings);
+        }
+    }
+
+    /// <summary>A type with what is still open in it settled to <c>dyn</c>: what the checker gives its callers.</summary>
+    public static ExprType Settled(ExprType type) => type.Equals(ExprType.Open) ? ExprType.Dyn : type.Kind switch
+    {
+        TypeKind.List => ExprType.ListOf(Settled(type.Arguments[0])),
+        TypeKind.Map => ExprType.MapOf(Settled(type.Arguments[0]), Settled(type.Arguments[1])),
+        TypeKind.Type => ExprType.TypeOf(Settled(type.Arguments[0])),
+        TypeKind.Optional => ExprType.OptionalOf(Settled(type.Arguments[0])),
+        _ => type,
+    };
 
     /// <summary>A type with its parameters replaced by what they were bound to (<c>dyn</c> when unbound).</summary>
     /// <remarks>With <paramref name="keepUnbound"/>, an unbound parameter stays a parameter, so a lambda can still bind it.</remarks>
@@ -120,6 +164,7 @@ internal static class Types
         TypeKind.List => ExprType.ListOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
         TypeKind.Map => ExprType.MapOf(Substitute(type.Arguments[0], bindings, keepUnbound), Substitute(type.Arguments[1], bindings, keepUnbound)),
         TypeKind.Type => ExprType.TypeOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
+        TypeKind.Optional => ExprType.OptionalOf(Substitute(type.Arguments[0], bindings, keepUnbound)),
         TypeKind.Function => ExprType.FunctionOf(
             Substitute(type.Arguments[type.Arguments.Count - 1], bindings, keepUnbound),
             [.. type.Arguments.Take(type.Arguments.Count - 1).Select(a => Substitute(a, bindings, keepUnbound))]),
@@ -135,6 +180,8 @@ internal static class Builtins
     private static readonly ExprType V = ExprType.ParameterOf("V");
     private static readonly ExprType ListA = ExprType.ListOf(A);
     private static readonly ExprType MapKv = ExprType.MapOf(K, V);
+    private static readonly ExprType OptionalA = ExprType.OptionalOf(A);
+    private static readonly ExprType OptionalV = ExprType.OptionalOf(V);
     private static readonly ExprType[] Numbers = [ExprType.Int, ExprType.Uint, ExprType.Double];
 
     /// <summary>The accessors of a timestamp's parts, which the evaluator routes to <c>ValueOperations.TimePart</c>.</summary>
@@ -163,7 +210,21 @@ internal static class Builtins
             [Operators.Divide] = Arithmetic(Operators.Divide, Numbers),
             [Operators.Remainder] = Arithmetic(Operators.Remainder, [ExprType.Int, ExprType.Uint]),
             [Operators.Negate] = [Global(Operators.Negate, ExprType.Int, ExprType.Int), Global(Operators.Negate, ExprType.Double, ExprType.Double)],
-            [Operators.Index] = [Global(Operators.Index, A, ListA, ExprType.Int), Global(Operators.Index, A, ListA, ExprType.Uint), Global(Operators.Index, V, MapKv, K)],
+            [Operators.Index] = [
+                Global(Operators.Index, A, ListA, ExprType.Int), Global(Operators.Index, A, ListA, ExprType.Uint), Global(Operators.Index, V, MapKv, K),
+                Global(Operators.Index, OptionalA, ExprType.OptionalOf(ListA), ExprType.Int), Global(Operators.Index, OptionalV, ExprType.OptionalOf(MapKv), K)],
+
+            // CEL's optional types: m[?k] and xs[?i], and what an optional value offers. optional.none() holds an open type.
+            [Operators.OptionalIndex] = [
+                Global(Operators.OptionalIndex, OptionalA, ListA, ExprType.Int), Global(Operators.OptionalIndex, OptionalV, MapKv, K),
+                Global(Operators.OptionalIndex, OptionalA, ExprType.OptionalOf(ListA), ExprType.Int), Global(Operators.OptionalIndex, OptionalV, ExprType.OptionalOf(MapKv), K)],
+            [Optionals.Of] = [Global(Optionals.Of, OptionalA, A)],
+            [Optionals.OfNonZeroValue] = [Global(Optionals.OfNonZeroValue, OptionalA, A)],
+            [Optionals.None] = [Global(Optionals.None, ExprType.OptionalOf(ExprType.Open))],
+            ["hasValue"] = [Receiver("hasValue", OptionalA, ExprType.Bool)],
+            ["value"] = [Receiver("value", OptionalA, A)],
+            ["or"] = [Receiver("or", OptionalA, OptionalA, OptionalA)],
+            ["orValue"] = [Receiver("orValue", OptionalA, A, A)],
             [Operators.In] = [Global(Operators.In, ExprType.Bool, A, ListA), Global(Operators.In, ExprType.Bool, K, MapKv)],
             ["size"] = [.. new[] { ExprType.String, ExprType.Bytes, ListA, MapKv }.SelectMany(t => new[] { Global("size", ExprType.Int, t), Receiver("size", t, ExprType.Int) })],
             ["contains"] = [Receiver("contains", ExprType.String, ExprType.Bool, ExprType.String)],
@@ -224,6 +285,7 @@ internal static class Denotations
         ["map"] = ExprType.MapOf(ExprType.Dyn, ExprType.Dyn),
         ["null_type"] = ExprType.Null,
         ["type"] = ExprType.TypeOf(ExprType.Dyn),
+        ["optional_type"] = ExprType.OptionalOf(ExprType.Dyn),
         ["google.protobuf.Timestamp"] = ExprType.Timestamp,
         ["google.protobuf.Duration"] = ExprType.Duration,
     };

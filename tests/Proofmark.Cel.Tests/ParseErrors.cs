@@ -70,7 +70,7 @@ public sealed class ParseErrors
     [InlineData("a.1", "PM0105 expected the end of the expression, but found '.1'")]
     [InlineData("f(x => y => x)", "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)")]
     [InlineData("a.", "PM0112 expected a field name after '.', but the expression ended")]
-    [InlineData("a.?b", "PM0112 expected a field name after '.', but found '?'")]
+    [InlineData("a.?1", "PM0112 expected a field name after '.', but found '1'")]
     [InlineData("a.true", "PM0112 expected a field name after '.', but found 'true'")]
     [InlineData("Msg{a: 1}", "PM0113 Proofmark has no message construction; write a map, as in {\"name\": value}")]
     [InlineData(".", "PM0114 expected a name after a leading '.', as in .a, but the expression ended")]

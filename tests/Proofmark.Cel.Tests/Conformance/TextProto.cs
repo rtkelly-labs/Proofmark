@@ -243,6 +243,8 @@ internal static class Proto
                 "google.protobuf.Duration" => Expressions.ExprType.Duration,
                 _ => null,
             },
+            ("abstract_type", TextMessage a) when a.Text("name") == "optional_type" && a.All<TextMessage>("parameter_types").ToList() is [var p]
+                => Type(p) is { } o ? Expressions.ExprType.OptionalOf(o) : null,
             ("well_known", "TIMESTAMP") => Expressions.ExprType.Timestamp,
             ("well_known", "DURATION") => Expressions.ExprType.Duration,
             _ => null,
