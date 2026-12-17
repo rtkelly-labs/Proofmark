@@ -49,7 +49,9 @@ jobs:
             echo "code=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
+          # docs/errors.md is a spec the catalogue tests run (Catalogue.cs), so it counts as code.
           code_files="$(git diff --name-only "${PR_BASE}...HEAD" | grep -Ev '^(docs/|\.vscode/|skills/)|\.md$' || true)"
+          code_files="${code_files}$(git diff --name-only "${PR_BASE}...HEAD" | grep -x 'docs/errors.md' || true)"
           if [ -n "${code_files}" ]; then
             echo "code=true" >> "${GITHUB_OUTPUT}"
           else
@@ -178,6 +180,34 @@ jobs:
       - name: Pack Proofmark.Testing and run the walking skeleton (Cake)
         run: dotnet run eng/build.cs -- --target=Skeleton --ci=true
 
+  # Dogfood (eng/build.cs, target DocTests): Proofmark.Cel's own doc claims, run by the packed Proofmark.Testing against
+  # the packed Proofmark.Cel through <ProofmarkDocProject>, as a user runs theirs; every claim passes, count pinned.
+  dogfood:
+    name: dogfood
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for the doc tests' net10.0 build
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Pack Proofmark.Cel and Proofmark.Testing and run Proofmark.Cel's doc claims (Cake)
+        run: dotnet run eng/build.cs -- --target=DocTests --ci=true
+
   # Every suite again under tr-TR and de-DE (eng/build.cs, target Cultures): casing, number printing and messages.
   cultures:
     name: cultures
@@ -285,7 +315,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, cultures, lint, docs ]
+    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, dogfood, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
