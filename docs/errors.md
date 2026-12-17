@@ -11,7 +11,7 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 
 A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark, set
 `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` in the test project: the codes a claim's own text can cause
-(PM01xx, PM02xx, PM04xx, PM0510–PM0528 but PM0526, and PM06xx) become warnings, kept warnings under
+(PM01xx, PM02xx, PM04xx, PM0510–PM0529 but PM0526, and PM06xx) become warnings, kept warnings under
 `TreatWarningsAsErrors`, and the claims that bind run. A projection's shape (PM0526), wiring (PM08xx), hosts (PM09xx)
 and a generator that throws (CS8785) stay errors, as do Gherkin scenarios run as tests (PM07xx). The default, `error`,
 is what CI should run.
