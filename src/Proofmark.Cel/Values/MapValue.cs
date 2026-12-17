@@ -13,11 +13,18 @@ public sealed class MapValue : Value
     /// <summary>Each key's index in the entries' buffer; a key at or past <see cref="Count"/> is a later map's.</summary>
     private readonly Dictionary<MapKey, int> _lookup;
 
-    private MapValue(Prefix<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, int> lookup)
+    /// <summary>A map over <paramref name="entries"/>, whose weight its builder counts as it adds each entry.</summary>
+    private MapValue(Prefix<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, int> lookup, long weight)
     {
         _entries = entries;
         _lookup = lookup;
+        Weight = weight;
     }
+
+    /// <summary>A map's weight with one more entry.</summary>
+    private static long With(long weight, Value key, Value value) => Sum(Sum(weight, key.Weight), value.Weight);
+
+    internal override long Weight { get; }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Map;
@@ -60,6 +67,7 @@ public sealed class MapValue : Value
     {
         var list = new List<KeyValuePair<Value, Value>>();
         var lookup = new Dictionary<MapKey, int>();
+        var weight = 1L;
         foreach (var entry in entries)
         {
             var key = entry.Key ?? Null;
@@ -86,9 +94,10 @@ public sealed class MapValue : Value
 
             lookup.Add(mapKey, list.Count);
             list.Add(new KeyValuePair<Value, Value>(key, value));
+            weight = With(weight, key, value);
         }
 
-        return new MapValue(new Prefix<KeyValuePair<Value, Value>>(list, null), lookup);
+        return new MapValue(new Prefix<KeyValuePair<Value, Value>>(list, null), lookup, weight);
     }
 
     /// <summary>
@@ -118,7 +127,7 @@ public sealed class MapValue : Value
         {
             _lookup[mapKey] = Count;
             _entries.Buffer.Add(new KeyValuePair<Value, Value>(key, value));
-            return new MapValue(new Prefix<KeyValuePair<Value, Value>>(_entries.Buffer, owner), _lookup);
+            return new MapValue(new Prefix<KeyValuePair<Value, Value>>(_entries.Buffer, owner), _lookup, With(Weight, key, value));
         }
 
         var entries = new List<KeyValuePair<Value, Value>>(Count + 1);
@@ -132,7 +141,7 @@ public sealed class MapValue : Value
 
         lookup.Add(mapKey, Count);
         entries.Add(new KeyValuePair<Value, Value>(key, value));
-        return new MapValue(new Prefix<KeyValuePair<Value, Value>>(entries, owner), lookup);
+        return new MapValue(new Prefix<KeyValuePair<Value, Value>>(entries, owner), lookup, With(Weight, key, value));
     }
 
     internal override void Write(StringBuilder text)
