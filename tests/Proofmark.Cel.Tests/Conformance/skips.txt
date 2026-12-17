@@ -3,78 +3,78 @@
 # Each listed case must still fail, and each entry must match a case: delete an entry when its case starts passing.
 comparisons/eq_literal/eq_dyn_json_null  proto message literals are outside the subset
 comparisons/eq_literal/not_eq_dyn_duration_null  timestamps and durations are outside the subset
-comparisons/eq_literal/not_eq_dyn_proto2_msg_null  containers are outside the subset
-comparisons/eq_literal/not_eq_dyn_proto3_msg_null  containers are outside the subset
+comparisons/eq_literal/not_eq_dyn_proto2_msg_null  proto message literals are outside the subset
+comparisons/eq_literal/not_eq_dyn_proto3_msg_null  proto message literals are outside the subset
 comparisons/eq_literal/not_eq_dyn_timestamp_null  timestamps and durations are outside the subset
 comparisons/eq_wrapper/eq_bool  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_bool_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_bool_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_bool_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_bool_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bytes  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bytes_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bytes_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_bytes_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_bytes_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_bytes_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_bytes_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_double  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_double_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_double_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_double_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_double_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_double_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_double_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_float  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_float_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_float_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_float_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_float_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_float_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_float_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int32  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int32_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int32_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_int32_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_int32_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_int32_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_int32_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int64  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int64_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int64_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_int64_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_int64_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_int64_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_int64_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_string  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_string_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_string_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_string_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_string_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_string_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_string_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint32  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint32_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint32_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_uint32_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_uint32_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_uint32_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_uint32_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint64  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint64_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint64_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_uint64_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_uint64_proto3_null  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_missing_fields_neq  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_missing_fields_neq  containers are outside the subset
-comparisons/eq_wrapper/eq_proto_nan_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto_different_types  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_equal  containers are outside the subset
-comparisons/ne_literal/ne_proto2  containers are outside the subset
-comparisons/ne_literal/ne_proto3  containers are outside the subset
-comparisons/ne_literal/ne_proto2_missing_fields_neq  containers are outside the subset
-comparisons/ne_literal/ne_proto3_missing_fields_neq  containers are outside the subset
-comparisons/ne_literal/ne_proto_nan_not_equal  containers are outside the subset
-comparisons/ne_literal/ne_proto_different_types  containers are outside the subset
-comparisons/ne_literal/ne_proto2_any_unpack  containers are outside the subset
-comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  containers are outside the subset
-comparisons/ne_literal/ne_proto3_any_unpack  containers are outside the subset
-comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  containers are outside the subset
+comparisons/eq_wrapper/eq_uint64_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_uint64_proto3_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_missing_fields_neq  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_missing_fields_neq  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto_nan_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto_different_types  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_equal  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2_missing_fields_neq  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3_missing_fields_neq  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto_nan_not_equal  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto_different_types  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2_any_unpack  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3_any_unpack  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  proto message literals are outside the subset
 conversions/dyn  type values and type() are outside the subset
 conversions/int/timestamp  timestamps and durations are outside the subset
 conversions/type/bool  type values and type() are outside the subset
@@ -108,19 +108,14 @@ conversions/type/type_type  type values and type() are outside the subset
 conversions/identity/duration  timestamps and durations are outside the subset
 conversions/identity/timestamp  timestamps and durations are outside the subset
 fields/quoted_map_fields  backtick-quoted field names are outside the subset
-fields/qualified_identifier_resolution/list_field_select_unsupported  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/qualified_ident  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/map_field_select  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/qualified_identifier_resolution_unchecked  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/ident_with_longest_prefix_check  dotted names resolved by namespace are outside the subset (containers)
 macros2/exists  two-variable comprehensions are an extension library, outside the subset
 macros2/all  two-variable comprehensions are an extension library, outside the subset
 macros2/existsOne  two-variable comprehensions are an extension library, outside the subset
 macros2/transformList  two-variable comprehensions are an extension library, outside the subset
 macros2/transformMap  two-variable comprehensions are an extension library, outside the subset
-parse/nest/message_literal  containers are outside the subset
-parse/repeat/select  containers are outside the subset
-parse/repeat/message_literal  containers are outside the subset
-parse/whitespace  dotted names resolved by namespace are outside the subset (containers)
-parse/comments  dotted names resolved by namespace are outside the subset (containers)
-parse/struct_field_names  containers are outside the subset
+parse/nest/message_literal  proto message literals are outside the subset
+parse/repeat/select  proto message literals are outside the subset
+parse/repeat/message_literal  proto message literals are outside the subset
+parse/whitespace  proto message literals are outside the subset
+parse/comments  proto message literals are outside the subset
+parse/struct_field_names  proto message literals are outside the subset

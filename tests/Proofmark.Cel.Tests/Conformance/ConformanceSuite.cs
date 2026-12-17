@@ -50,11 +50,7 @@ public sealed class ConformanceSuite
     /// <summary>Why a case doesn't hold, or <c>null</c> when it does.</summary>
     private static string? Run(TextMessage test)
     {
-        if (test.Text("container") is { Length: > 0 })
-        {
-            return "needs a container";
-        }
-
+        var container = test.Text("container") ?? string.Empty;
         var parsed = Parser.Parse(test.Text("expr")!);
         if (!parsed.Succeeded)
         {
@@ -82,7 +78,7 @@ public sealed class ConformanceSuite
                 shape = shape.WithVariable(declaration.Text("name")!, type);
             }
 
-            var result = Checker.Check(parsed, shape);
+            var result = Checker.Check(parsed, shape, container);
             if (!result.Succeeded)
             {
                 return "check: " + result.Diagnostics[0];
@@ -101,7 +97,7 @@ public sealed class ConformanceSuite
             bindings[binding.Text("key")!] = value;
         }
 
-        var actual = Evaluator.Evaluate(parsed.Expression!, bindings);
+        var actual = Evaluator.Evaluate(parsed.Expression!, bindings, Evaluator.DefaultStepLimit, container);
         if (test.Has("eval_error"))
         {
             return actual is not ErrorValue error ? $"expected an error, got {actual}"
