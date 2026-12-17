@@ -163,16 +163,17 @@ public sealed class StepCaching
         [.. Driver.Outputs(driver, TrackingNames.ClaimMembers).Select(o => (DocMember)o.Value)];
 
     /// <summary>
-    /// Every output of every tracked step and of the source output, with its step's name, except the bound sites: they
-    /// hold the declaration's node, so a site in the edited file is new by construction, and the reading after it is
-    /// what must be reused.
+    /// Every output of every tracked step and of the source output, with its step's name, except the bound sites and
+    /// the compilation itself: a site holds the declaration's node, so a site in the edited file is new by
+    /// construction, and every compilation is new; the reading after a site, and the binding after the compilation
+    /// (an equatable result), are what must be reused.
     /// </summary>
     private static List<(string Name, IncrementalStepRunReason Reason)> ValueSteps(GeneratorDriver driver)
     {
         var result = driver.GetRunResult().Results.Single();
         return
         [
-            .. result.TrackedSteps.Where(step => step.Key != TrackingNames.DocSites).SelectMany(step => step.Value.SelectMany(run => run.Outputs.Select(o => (step.Key, o.Reason)))),
+            .. result.TrackedSteps.Where(step => step.Key is not (TrackingNames.DocSites or "Compilation")).SelectMany(step => step.Value.SelectMany(run => run.Outputs.Select(o => (step.Key, o.Reason)))),
             .. result.TrackedOutputSteps.SelectMany(step => step.Value.SelectMany(run => run.Outputs.Select(o => (step.Key, o.Reason)))),
         ];
     }

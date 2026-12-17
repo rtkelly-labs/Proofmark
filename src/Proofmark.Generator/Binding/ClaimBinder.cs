@@ -1,0 +1,301 @@
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Expressions;
+using Proofmark.Generator.DocClaims;
+using Proofmark.Generator.Emit;
+using Proofmark.Generator.Model;
+using Proofmark.Scenarios;
+
+namespace Proofmark.Generator.Binding;
+
+/// <summary>
+/// Binds doc claims to the members they document and writes each as an xUnit v3 test: one class per member, one test
+/// per claim line. A claim that does not parse keeps its parser's code; a name nothing defines, or a form not run yet,
+/// is a PM052x; and the tests are compiled once against the real compilation, so a claim C# can't compile (a type it
+/// can't infer, an argument that doesn't fit) is PM0524 at the claim's line and is left out. The compiler never sees a
+/// generated line that fails, so no <c>CSxxxx</c> reaches the user.
+/// <code>
+/// /// 2, 3 ── Add() ──▶ 5   on static int Add(int a, int b)
+///   ──▶ [Fact] async Task Line_12() { await ClaimCheck.Gives("2, 3 ── Add() ──▶ 5", () => Calc.Add(2, 3), () => 5); }
+/// </code>
+/// </summary>
+internal static class ClaimBinder
+{
+    /// <summary>The namespace generated tests live in.</summary>
+    public const string Namespace = "Proofmark.Claims";
+
+    private const string Check = "global::Proofmark.Testing.ClaimCheck.";
+
+    /// <summary>
+    /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
+    /// files were forwarded (by key). Nothing is generated when the project has no xUnit v3 or no Proofmark.Testing:
+    /// the tests could not compile there.
+    /// </summary>
+    public static BindResult Bind(
+        Compilation compilation,
+        IReadOnlyList<DocMember> own,
+        IReadOnlyList<LibraryMember> library,
+        CancellationToken cancellationToken)
+    {
+        if (compilation.GetTypeByMetadataName("Xunit.FactAttribute") is null || compilation.GetTypeByMetadataName("Proofmark.Testing.ClaimCheck") is null)
+        {
+            return BindResult.Empty;
+        }
+
+        var scope = ClaimScope.Of(compilation);
+        var diagnostics = new List<ClaimDiagnostic>();
+        var bound = new List<(TestClass Class, DocTarget Target)>();
+        var members = own.Select(member => (member, DocumentationCommentId.GetFirstSymbolForDeclarationId(member.DocId, compilation), (MemberKey?)null))
+            .Concat(library.Select(lib => (lib.Member, Resolve(lib.Key, compilation), (MemberKey?)lib.Key)))
+            .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
+            .ThenBy(m => m.Item1.Spot.Line);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (member, symbol, key) in members)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (member.Kind == DocMemberKind.Type)
+            {
+                continue;
+            }
+
+            if (symbol is null)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.NoMember,
+                    $"{key} is not in the assemblies this project references; reference the project it is documented in",
+                    member.Spot));
+                continue;
+            }
+
+            var target = DocTarget.Of(symbol, member.Kind, member.Name);
+            var cases = Cases(member, target, scope, diagnostics, cancellationToken);
+            if (cases.Count > 0)
+            {
+                bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
+                {
+                    Usings = EquatableArray.From(Usings(target)),
+                    NullableEnabled = false,
+                }, target));
+            }
+        }
+
+        return Compile(compilation, bound, diagnostics, cancellationToken);
+    }
+
+    /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
+    internal static ISymbol? Resolve(MemberKey key, Compilation compilation)
+    {
+        var type = compilation.GetTypeByMetadataName(key.Type);
+        var candidates = type?.GetMembers(key.Name).Where(member => Fits(member, key)).ToList() ?? [];
+        return candidates.Count == 1 ? candidates[0] : null;
+    }
+
+    private static bool Fits(ISymbol member, MemberKey key) => (member, key.Kind) switch
+    {
+        (IMethodSymbol method, DocMemberKind.Method or DocMemberKind.Constructor or DocMemberKind.Operator) =>
+            method.TypeParameters.Length == key.Arity
+            && method.Parameters.Length == key.Parameters.Count
+            && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters),
+        (IPropertySymbol, DocMemberKind.Property) => true,
+        _ => false,
+    };
+
+    private static List<TestCase> Cases(DocMember member, DocTarget target, ClaimScope scope, List<ClaimDiagnostic> diagnostics, CancellationToken cancellationToken)
+    {
+        var cases = new List<TestCase>();
+        foreach (var block in member.Blocks.Where(block => block.Lang != DocText.Gherkin))
+        {
+            var text = string.Join("\n", block.Lines.Select(line => line.Text));
+            var parsed = ClaimParser.ParseBlock(text, new Position(1, 1), cancellationToken);
+            var refused = new HashSet<int>();
+            foreach (var diagnostic in parsed.Diagnostics)
+            {
+                _ = refused.Add(diagnostic.Position.Line);
+                diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, diagnostic.Message, Spot(block, diagnostic.Position)));
+            }
+
+            var definitions = parsed.Lines.OfType<ClaimDefinition>()
+                .Where(definition => definition.Value.Expression is not null)
+                .GroupBy(definition => definition.Name.Text, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.First().Value.Expression!, StringComparer.Ordinal);
+            foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
+            {
+                if (Case(claim, block, text, target, scope, definitions, diagnostics) is { } test)
+                {
+                    cases.Add(test);
+                }
+            }
+        }
+
+        return cases;
+    }
+
+    private static TestCase? Case(
+        Claim claim,
+        DocBlock block,
+        string text,
+        DocTarget target,
+        ClaimScope scope,
+        IReadOnlyDictionary<string, Expr> definitions,
+        List<ClaimDiagnostic> diagnostics)
+    {
+        var spot = Spot(block, claim.Location);
+        var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
+        var lowering = new ClaimLowering(scope, target, definitions);
+        string? NotYet(string id, string message)
+        {
+            diagnostics.Add(new ClaimDiagnostic(id, message, spot));
+            return null;
+        }
+
+        var code = (claim.Given, claim.Notes.OfType<NotCalledNote>().FirstOrDefault(), claim.Then[0]) switch
+        {
+            ({ Count: > 0 } given, _, _) => NotYet(ClaimDiagnostics.NotRunYet, $"'given {given[0].Text.Text}' is not run as a test yet"),
+            (_, { } note, _) => NotYet(ClaimDiagnostics.StandIn, $"'({note.Callee.Text} not called)' checks a stand-in, which is not run as a test yet"),
+            (_, _, ThenRuns runs) => NotYet(ClaimDiagnostics.StandIn, $"'{runs.Text.Text}' checks a stand-in, which is not run as a test yet"),
+            (_, _, ThenThrows throws) => Throws(lowering, claim, throws, printed),
+            (_, _, var outcome) => Gives(lowering, claim, outcome.Text, printed),
+        };
+        if (code is null)
+        {
+            if (lowering.Failure is { } failure)
+            {
+                diagnostics.Add(new ClaimDiagnostic(failure.Id, failure.Message, Spot(block, text, failure.Offset)));
+            }
+
+            return null;
+        }
+
+        return new TestCase($"Line_{spot.Line}", printed, EquatableArray.Of(new TestTrait("Member", target.DocId)), EquatableArray.Of(new TestStatement(code, spot), new TestStatement("}", spot)), spot)
+        {
+            IsAsync = true,
+        };
+    }
+
+    private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed) =>
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.Lower(expected) is { } value
+            ? $"checked\n{{\n    await {Check}Gives({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
+            : null;
+
+    private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
+            ? $"checked\n{{\n    await {Check}Throws({XunitV3Emitter.Literal(printed)}, typeof({throws.Exception.Text}), () => {call});"
+            : null;
+
+    /// <summary>
+    /// Compiles the tests against the compilation, and leaves out each one that does not compile: its claim gets
+    /// PM0524 at its line, with what C# said, and every other test is kept.
+    /// </summary>
+    private static BindResult Compile(
+        Compilation compilation,
+        List<(TestClass Class, DocTarget Target)> bound,
+        List<ClaimDiagnostic> diagnostics,
+        CancellationToken cancellationToken)
+    {
+        var emitter = new XunitV3Emitter();
+        var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
+        var trees = bound.Select(b => CSharpSyntaxTree.ParseText(emitter.Emit(b.Class), options, path: Hint(b.Class), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
+        var checking = compilation.AddSyntaxTrees(trees);
+        var sources = new List<(string Hint, string Source)>();
+        for (var i = 0; i < bound.Count; i++)
+        {
+            var (testClass, target) = bound[i];
+            var failed = new Dictionary<TestCase, string>();
+            foreach (var error in checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error))
+            {
+                var at = error.Location.GetMappedLineSpan();
+                var test = testClass.Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
+                if (test is not null && !failed.ContainsKey(test))
+                {
+                    failed[test] = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
+            foreach (var test in testClass.Cases.Where(failed.ContainsKey))
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.DoesNotBind,
+                    $"'{test.DisplayName}' does not compile against {target.Display}: {failed[test]}",
+                    test.Spot));
+            }
+
+            var kept = testClass.Cases.Where(c => !failed.ContainsKey(c)).ToList();
+            if (kept.Count > 0)
+            {
+                var keptClass = testClass with { Cases = EquatableArray.From(kept) };
+                sources.Add((Hint(keptClass), failed.Count == 0 ? trees[i].GetText(cancellationToken).ToString() : emitter.Emit(keptClass)));
+            }
+        }
+
+        return new BindResult(EquatableArray.From(sources.Select(s => new GeneratedTest(s.Hint, s.Source))), EquatableArray.From(diagnostics));
+    }
+
+    private static string Hint(TestClass testClass) => $"{testClass.Namespace}.{testClass.Name}.g.cs";
+
+    private static IEnumerable<string> Usings(DocTarget target) =>
+        target.Namespace.Length == 0 ? ["System"] : ["System", target.Namespace];
+
+    /// <summary>A class name for the member's tests, unique in the run: <c>Calc_Add_Claims</c>, then <c>Calc_Add_Claims2</c>.</summary>
+    private static string ClassName(DocTarget target, HashSet<string> taken)
+    {
+        var type = target.Type.Substring(target.Type.LastIndexOf('.') + 1);
+        var stem = Identifier($"{type}_{target.Name}") + "_Claims";
+        var name = stem;
+        for (var n = 2; !taken.Add(name); n++)
+        {
+            name = stem + n;
+        }
+
+        return name;
+    }
+
+    private static string Identifier(string text)
+    {
+        var name = new StringBuilder();
+        foreach (var c in text)
+        {
+            _ = name.Append(char.IsLetterOrDigit(c) ? c : '_');
+        }
+
+        return name.ToString();
+    }
+
+    /// <summary>Where a block position is in the source: its doc line, and the column the decoded text maps back to.</summary>
+    private static SourceSpot Spot(DocBlock block, Position position)
+    {
+        var line = block.Lines[Math.Min(position.Line, block.Lines.Count) - 1];
+        return line.Spot with { Column = line.SourceColumn(position.Column - 1) };
+    }
+
+    /// <summary>Where an offset into the block's joined text is in the source.</summary>
+    private static SourceSpot Spot(DocBlock block, string text, int offset)
+    {
+        var line = 1;
+        var start = 0;
+        for (var i = 0; i < offset && i < text.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                line++;
+                start = i + 1;
+            }
+        }
+
+        return Spot(block, new Position(line, offset - start + 1));
+    }
+}
+
+/// <summary>A generated test file: its hint name and its source.</summary>
+/// <param name="Hint">The hint name, unique in the run.</param>
+/// <param name="Source">The C# source.</param>
+internal sealed record GeneratedTest(string Hint, string Source);
+
+/// <summary>What binding a compilation's claims produced: the test files, and a diagnostic for every claim left out.</summary>
+/// <param name="Tests">The generated test files.</param>
+/// <param name="Diagnostics">Every diagnostic, in member order.</param>
+internal sealed record BindResult(EquatableArray<GeneratedTest> Tests, EquatableArray<ClaimDiagnostic> Diagnostics)
+{
+    /// <summary>Nothing generated, nothing reported.</summary>
+    public static BindResult Empty { get; } = new(EquatableArray<GeneratedTest>.Empty, EquatableArray<ClaimDiagnostic>.Empty);
+}

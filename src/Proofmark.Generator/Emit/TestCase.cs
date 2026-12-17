@@ -68,7 +68,14 @@ internal sealed record TestRow(string DisplayName, EquatableArray<string> Argume
 /// <param name="Namespace">The namespace of the generated class.</param>
 /// <param name="Name">The class name, a C# identifier.</param>
 /// <param name="Cases">The tests, in source order.</param>
-internal sealed record TestClass(string Namespace, string Name, EquatableArray<TestCase> Cases);
+internal sealed record TestClass(string Namespace, string Name, EquatableArray<TestCase> Cases)
+{
+    /// <summary>Namespaces the class's code names types from without qualifying them. Empty by default.</summary>
+    public EquatableArray<string> Usings { get; init; } = EquatableArray<string>.Empty;
+
+    /// <summary>Whether the file enables nullable annotations; doc claims carry none, so theirs is disabled.</summary>
+    public bool NullableEnabled { get; init; } = true;
+}
 
 /// <summary>Writes test classes as source for one test framework.</summary>
 internal interface ITestEmitter
