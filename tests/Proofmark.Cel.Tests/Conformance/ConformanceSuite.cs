@@ -6,8 +6,9 @@ using Xunit;
 namespace Proofmark.Cel.Tests.Conformance;
 
 /// <summary>
-/// The vendored cel-conformance subset (cel-expr/cel-conformance@52622f3), run through the parser, the checker and
-/// the value operations. A case passes when it gives its expected value, or an error where an error is expected.
+/// The vendored cel-conformance subset (cel-expr/cel-conformance@52622f3), run in strict CEL through the parser, the
+/// checker and the evaluator; it is authoritative for strict mode. A case passes when it gives its expected value, or an
+/// error where an error is expected, and the spec surface reads its text to the same tree (Shared, in ExpressionModes' terms).
 /// Cases outside Proofmark's subset are listed in skips.txt with a reason; a skipped case must still fail, and every
 /// skip entry must match a case, so the list shrinks rather than rots.
 /// </summary>
@@ -58,6 +59,12 @@ public sealed class ConformanceSuite
         if (!parsed.Succeeded)
         {
             return "parse: " + parsed.Diagnostics[0];
+        }
+
+        // Strict CEL is authoritative; the spec surface is a superset, so it must read every conformance text the same way.
+        if (!parsed.Expression!.Equals(Spec.Parse(test.Text("expr")!).Expression))
+        {
+            return "the spec surface reads it differently";
         }
 
         if (test.One<string>("disable_check") != "true")

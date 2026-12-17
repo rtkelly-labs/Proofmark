@@ -48,7 +48,7 @@ public sealed class Printing
             tree.Array[0, 3].Select(static e => (Expr)new ListExpr(e)),
             Gen.Select(tree, tree).Array[0, 2].Select(static e => (Expr)new MapExpr(e.Select(static p => new MapEntry(p.Item1, p.Item2)).ToArray())),
             Gen.Select(tree, Gen.OneOf(Gen.Const("all"), Gen.Const("exists"), Gen.Const("exists_one"), Gen.Const("map"), Gen.Const("filter")), tree, static (range, macro, body)
-                => Parser.Parse($"({Printer.Print(range)}).{macro}(x, {Printer.Print(body)})").Expression!));
+                => Spec.Parse($"({Printer.Print(range)}).{macro}(x, {Printer.Print(body)})").Expression!));
     });
 
     /// <summary>Distinct names for at most all of the arguments, so the call is one the parser could have read.</summary>
@@ -59,7 +59,7 @@ public sealed class Printing
         static tree =>
         {
             var printed = Printer.Print(tree);
-            var parsed = Parser.Parse(printed);
+            var parsed = Spec.Parse(printed);
             Assert.True(parsed.Succeeded, printed + "\n" + string.Join("\n", parsed.Diagnostics));
             Assert.Equal(tree, parsed.Expression);
             Assert.Equal(tree.GetHashCode(), parsed.Expression!.GetHashCode());
@@ -91,7 +91,7 @@ public sealed class Printing
     [InlineData("'\\u0001\\t'", "\"\\u0001\\t\"")]
     [InlineData("1e100", "1e+100")]
     public void Prints_with_only_the_parentheses_needed(string expression, string printed)
-        => Assert.Equal(printed, Parser.Parse(expression).Expression!.ToString());
+        => Assert.Equal(printed, Spec.Parse(expression).Expression!.ToString());
 
     [Fact]
     public void Odd_trees_built_in_code_still_print()
@@ -116,34 +116,34 @@ public sealed class Printing
     [Fact]
     public void Trees_compare_by_shape_not_position()
     {
-        var a = Parser.Parse("a.b + f(1)").Expression!;
-        var b = Parser.Parse("  a.b   +   f( 1 )").Expression!;
+        var a = Spec.Parse("a.b + f(1)").Expression!;
+        var b = Spec.Parse("  a.b   +   f( 1 )").Expression!;
         Assert.Equal(a, b);
         Assert.True(a.Equals((object)b));
         Assert.False(a.Equals((object)"a"));
         Assert.False(a.Equals(null));
         Assert.NotEqual(a.Span, b.Span);
-        Assert.NotEqual(Parser.Parse("a.b").Expression, Parser.Parse("has(a.b)").Expression);
-        Assert.NotEqual(Parser.Parse("a.b").Expression, Parser.Parse("a.c").Expression);
-        Assert.NotEqual(Parser.Parse("a.b").Expression, Parser.Parse("b.b").Expression);
-        Assert.NotEqual(Parser.Parse("f(1)").Expression, Parser.Parse("g(1)").Expression);
-        Assert.NotEqual(Parser.Parse("f(1)").Expression, Parser.Parse("a.f(1)").Expression);
-        Assert.NotEqual(Parser.Parse("a.f(1)").Expression, Parser.Parse("f(1)").Expression);
-        Assert.NotEqual(Parser.Parse("a.f(1)").Expression, Parser.Parse("b.f(1)").Expression);
-        Assert.NotEqual(Parser.Parse("f(1)").Expression, Parser.Parse("f(1, 2)").Expression);
-        Assert.NotEqual(Parser.Parse("f(1)").Expression, Parser.Parse("f(2)").Expression);
-        Assert.NotEqual(Parser.Parse("{1: 2}").Expression, Parser.Parse("{1: 3}").Expression);
-        Assert.NotEqual(Parser.Parse("{1: 2}").Expression, Parser.Parse("{2: 2}").Expression);
-        Assert.NotEqual(Parser.Parse("{1: 2}").Expression, Parser.Parse("{}").Expression);
-        Assert.NotEqual(Parser.Parse("xs.all(x, x)").Expression, Parser.Parse("xs.all(y, y)").Expression);
-        Assert.NotEqual(Parser.Parse("xs.all(x, x)").Expression, Parser.Parse("ys.all(x, x)").Expression);
-        Assert.NotEqual(Parser.Parse("xs.all(x, x)").Expression, Parser.Parse("xs.exists(x, x)").Expression);
-        Assert.NotEqual(Parser.Parse("xs.map(x, x)").Expression, Parser.Parse("xs.filter(x, x)").Expression);
-        Assert.NotEqual(Parser.Parse("xs.map(x, x)").Expression, Parser.Parse("xs.map(x, true, x)").Expression);
-        Assert.NotEqual(Parser.Parse("f(x => x)").Expression, Parser.Parse("f(y => y)").Expression);
-        Assert.NotEqual(Parser.Parse("f(x => x)").Expression, Parser.Parse("f(x => 1)").Expression);
-        Assert.NotEqual(Parser.Parse("f(x => x)").Expression, Parser.Parse("f(x)").Expression);
-        var loop = (ComprehensionExpr)Parser.Parse("xs.all(x, x)").Expression!;
+        Assert.NotEqual(Spec.Parse("a.b").Expression, Spec.Parse("has(a.b)").Expression);
+        Assert.NotEqual(Spec.Parse("a.b").Expression, Spec.Parse("a.c").Expression);
+        Assert.NotEqual(Spec.Parse("a.b").Expression, Spec.Parse("b.b").Expression);
+        Assert.NotEqual(Spec.Parse("f(1)").Expression, Spec.Parse("g(1)").Expression);
+        Assert.NotEqual(Spec.Parse("f(1)").Expression, Spec.Parse("a.f(1)").Expression);
+        Assert.NotEqual(Spec.Parse("a.f(1)").Expression, Spec.Parse("f(1)").Expression);
+        Assert.NotEqual(Spec.Parse("a.f(1)").Expression, Spec.Parse("b.f(1)").Expression);
+        Assert.NotEqual(Spec.Parse("f(1)").Expression, Spec.Parse("f(1, 2)").Expression);
+        Assert.NotEqual(Spec.Parse("f(1)").Expression, Spec.Parse("f(2)").Expression);
+        Assert.NotEqual(Spec.Parse("{1: 2}").Expression, Spec.Parse("{1: 3}").Expression);
+        Assert.NotEqual(Spec.Parse("{1: 2}").Expression, Spec.Parse("{2: 2}").Expression);
+        Assert.NotEqual(Spec.Parse("{1: 2}").Expression, Spec.Parse("{}").Expression);
+        Assert.NotEqual(Spec.Parse("xs.all(x, x)").Expression, Spec.Parse("xs.all(y, y)").Expression);
+        Assert.NotEqual(Spec.Parse("xs.all(x, x)").Expression, Spec.Parse("ys.all(x, x)").Expression);
+        Assert.NotEqual(Spec.Parse("xs.all(x, x)").Expression, Spec.Parse("xs.exists(x, x)").Expression);
+        Assert.NotEqual(Spec.Parse("xs.map(x, x)").Expression, Spec.Parse("xs.filter(x, x)").Expression);
+        Assert.NotEqual(Spec.Parse("xs.map(x, x)").Expression, Spec.Parse("xs.map(x, true, x)").Expression);
+        Assert.NotEqual(Spec.Parse("f(x => x)").Expression, Spec.Parse("f(y => y)").Expression);
+        Assert.NotEqual(Spec.Parse("f(x => x)").Expression, Spec.Parse("f(x => 1)").Expression);
+        Assert.NotEqual(Spec.Parse("f(x => x)").Expression, Spec.Parse("f(x)").Expression);
+        var loop = (ComprehensionExpr)Spec.Parse("xs.all(x, x)").Expression!;
         Assert.NotEqual(loop, new ComprehensionExpr(loop.Variable, loop.Range, "@other", loop.Initial, loop.Condition, loop.Step, loop.Result, loop.Macro));
         Assert.NotEqual(loop, new ComprehensionExpr(loop.Variable, loop.Range, loop.Accumulator, loop.Range, loop.Condition, loop.Step, loop.Result, loop.Macro));
         Assert.NotEqual(loop, new ComprehensionExpr(loop.Variable, loop.Range, loop.Accumulator, loop.Initial, loop.Range, loop.Step, loop.Result, loop.Macro));
@@ -186,7 +186,7 @@ public sealed class Printing
     [Fact]
     public void Trees_that_differ_in_content_hash_apart()
     {
-        static int Hash(string expression) => Parser.Parse(expression).Expression!.GetHashCode();
+        static int Hash(string expression) => Spec.Parse(expression).Expression!.GetHashCode();
         Assert.NotEqual(Hash("f(1)"), Hash("f(2)"));
         Assert.NotEqual(Hash("[1]"), Hash("[2]"));
         Assert.NotEqual(Hash("{1: 2}"), Hash("{1: 3}"));

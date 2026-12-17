@@ -308,8 +308,8 @@ public sealed class ComprehensionExpr(
 }
 
 /// <summary>
-/// A lambda, <c>x => x + 1</c>, <c>(a, b) => a + b</c> or <c>() => Ok</c>; the parser accepts one only as a call argument
-/// or as a definition's value (<see cref="Parser.ParseDefinitionValue"/>).
+/// A lambda, <c>x => x + 1</c>, <c>(a, b) => a + b</c> or <c>() => Ok</c>. Strict CEL has none: only the spec surface
+/// (Proofmark.Scenarios) reads one, as a call argument or as a definition's value; the tree holds it so both share one IR.
 /// </summary>
 /// <param name="parameters">The parameter names.</param>
 /// <param name="body">The body.</param>
