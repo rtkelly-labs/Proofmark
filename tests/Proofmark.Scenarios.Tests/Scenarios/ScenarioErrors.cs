@@ -111,6 +111,10 @@ public sealed class ScenarioErrors
         "3:12",
         "PM0603 '<a>' has no Examples column; the columns are: none")]
     [InlineData(
+        "Background:\n    Given (d = a() == 1)\n    And (d = a() == 2)\n  Scenario: s\n    When f()\n    Then 1",
+        "4:10",
+        "PM0628 'd' is already defined at 3:12; give each definition its own name")]
+    [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a | the result |\n      | 1 | 2 |",
         "6:13",
         "PM0630 'the result' is not a name; an Examples column is a name, e.g. answer")]

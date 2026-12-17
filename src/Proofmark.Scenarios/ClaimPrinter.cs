@@ -9,6 +9,8 @@ namespace Proofmark.Scenarios;
 /// </summary>
 public static class ClaimPrinter
 {
+    private static readonly HashSet<string> NoNames = new(StringComparer.Ordinal);
+
     private const string Gap = "    ";
 
     private static readonly string[] GherkinStarts =
@@ -39,7 +41,7 @@ public static class ClaimPrinter
         var text = new StringBuilder(When(claim.When)).Append(" ──▶ ").Append(claim.Then[0].Text.Text);
         foreach (var given in claim.Given)
         {
-            text.Append(Gap).Append("given ").Append(given.Text.Text);
+            text.Append(Gap).Append("given ").Append(Given(given, NoNames));
         }
 
         foreach (var note in claim.Notes)
@@ -58,6 +60,52 @@ public static class ClaimPrinter
     public static bool TryPrintScenario(Claim claim, out string scenario)
     {
         ArgumentNullException.ThrowIfNull(claim);
+        return TryPrintScenario(claim, NoNames, out scenario);
+    }
+
+    /// <summary>Prints claims as one Gherkin feature.</summary>
+    /// <param name="title">The feature's title.</param>
+    /// <param name="claims">The claims, one scenario each.</param>
+    /// <param name="feature">The feature, or empty when a claim can't be printed as a scenario.</param>
+    /// <returns>
+    /// <see langword="false"/> when <see cref="TryPrintScenario(Claim, out string)"/> refuses one of the claims. A named
+    /// Given with one value in every claim is printed once, in a Background, and named in each scenario that uses it.
+    /// </returns>
+    public static bool TryPrintFeature(string title, IEnumerable<Claim> claims, out string feature)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        ArgumentNullException.ThrowIfNull(claims);
+        feature = string.Empty;
+        var all = claims.ToList();
+        var definitions = Definitions(all);
+        var text = new StringBuilder("Feature: ").Append(title).Append('\n');
+        if (definitions.Count > 0)
+        {
+            text.Append("\n  Background:\n");
+            var keyword = string.Empty;
+            foreach (var definition in definitions)
+            {
+                Step(text, ref keyword, "Given ", Given(definition, NoNames));
+            }
+        }
+
+        var names = new HashSet<string>(definitions.Select(static d => d.Name!), StringComparer.Ordinal);
+        foreach (var claim in all)
+        {
+            if (!TryPrintScenario(claim, names, out var scenario))
+            {
+                return false;
+            }
+
+            text.Append('\n').Append(scenario);
+        }
+
+        feature = text.ToString();
+        return true;
+    }
+
+    private static bool TryPrintScenario(Claim claim, HashSet<string> defined, out string scenario)
+    {
         scenario = string.Empty;
         if (claim.Notes.OfType<ProseNote>().Any(note => GherkinStarts.Any(start => note.Text.Text.StartsWith(start, StringComparison.Ordinal))))
         {
@@ -76,7 +124,7 @@ public static class ClaimPrinter
         var keyword = string.Empty;
         foreach (var given in claim.Given)
         {
-            Step(text, ref keyword, "Given ", given.Text.Text);
+            Step(text, ref keyword, "Given ", Given(given, defined));
         }
 
         Step(text, ref keyword, "When ", When(claim.When));
@@ -104,29 +152,23 @@ public static class ClaimPrinter
         return true;
     }
 
-    /// <summary>Prints claims as one Gherkin feature.</summary>
-    /// <param name="title">The feature's title.</param>
-    /// <param name="claims">The claims, one scenario each.</param>
-    /// <param name="feature">The feature, or empty when a claim can't be printed as a scenario.</param>
-    /// <returns><see langword="false"/> when <see cref="TryPrintScenario"/> refuses one of the claims.</returns>
-    public static bool TryPrintFeature(string title, IEnumerable<Claim> claims, out string feature)
+    /// <summary>
+    /// A Given as text: a named one is <c>(big = Limit() == 100)</c>, or just <c>big</c> when
+    /// <paramref name="defined"/> holds its name.
+    /// </summary>
+    private static string Given(IClaimGiven given, HashSet<string> defined) =>
+        given is GivenCondition { Name: { } name }
+            ? defined.Contains(name) ? name : $"({name} = {given.Text.Text})"
+            : given.Text.Text;
+
+    /// <summary>The named Givens that have one value across <paramref name="claims"/>, in the order first met.</summary>
+    private static List<GivenCondition> Definitions(List<Claim> claims)
     {
-        ArgumentNullException.ThrowIfNull(title);
-        ArgumentNullException.ThrowIfNull(claims);
-        feature = string.Empty;
-        var text = new StringBuilder("Feature: ").Append(title).Append('\n');
-        foreach (var claim in claims)
-        {
-            if (!TryPrintScenario(claim, out var scenario))
-            {
-                return false;
-            }
-
-            text.Append('\n').Append(scenario);
-        }
-
-        feature = text.ToString();
-        return true;
+        var named = claims.SelectMany(static claim => claim.Given.OfType<GivenCondition>()).Where(static given => given.Name is not null).ToList();
+        return [.. named
+            .GroupBy(static given => given.Name!, StringComparer.Ordinal)
+            .Where(static group => group.Select(static given => given.Text.Text).Distinct(StringComparer.Ordinal).Count() == 1)
+            .Select(static group => group.First())];
     }
 
     private static string When(ClaimWhen when) =>
