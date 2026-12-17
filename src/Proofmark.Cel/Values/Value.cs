@@ -117,7 +117,10 @@ public abstract class Value : IEquatable<Value>
     /// <returns><c>Value.List(Value.Of(1)) ──▶ [1]</c>.</returns>
     public static Value List(params Value[] items) => List((IEnumerable<Value>)items);
 
-    /// <summary>A list of the values given. A list holding an error is that error.</summary>
+    /// <summary>
+    /// A list of the values given. A list holding an error is that error, and a list nested more than 250 levels deep
+    /// is an error (PM0317), so nothing that walks a value can run out of stack.
+    /// </summary>
     /// <param name="items">The items.</param>
     /// <returns><c>Value.List([Value.Of(1)]) ──▶ [1]</c>.</returns>
     public static Value List(IEnumerable<Value> items)
@@ -133,8 +136,11 @@ public abstract class Value : IEquatable<Value>
             list.Add(item ?? Null);
         }
 
-        return new ListValue(list);
+        return Nested(new ListValue(list));
     }
+
+    /// <summary>The value, or PM0317 when it nests deeper than the parser lets an expression nest.</summary>
+    internal static Value Nested(Value value) => value.Depth > Expressions.SyntaxErrors.DepthLimit ? Errors.DeepValue(Expressions.SyntaxErrors.DepthLimit) : value;
 
     /// <summary>
     /// A map of the entries given. A key that is not an int, uint, bool or string, a repeated key, or an error in a
@@ -167,7 +173,7 @@ public abstract class Value : IEquatable<Value>
     /// <summary>An optional holding a value, <c>optional.of(value)</c>; an error is the result instead.</summary>
     /// <param name="value">The value it holds, which may be <c>null</c> or another optional.</param>
     /// <returns><c>Value.OptionalOf(Value.Of(1L)) ──▶ optional.of(1)</c>.</returns>
-    public static Value OptionalOf(Value value) => value as ErrorValue ?? (Value)new OptionalValue(value ?? Null);
+    public static Value OptionalOf(Value value) => value as ErrorValue ?? Nested(new OptionalValue(value ?? Null));
 
     /// <summary>An error with a stable code and a message.</summary>
     /// <param name="code">The code, such as <c>PM0302</c>.</param>
@@ -213,6 +219,9 @@ public abstract class Value : IEquatable<Value>
     /// handful of steps can build a value whose weight doubles with each level; the evaluator charges by weight.
     /// </summary>
     internal virtual long Weight => 1;
+
+    /// <summary>How deep the value nests: one for a scalar, one more than its deepest item, key or held value.</summary>
+    internal virtual int Depth => 1;
 
     /// <summary>The sum of two weights, saturating at <see cref="long.MaxValue"/>.</summary>
     private protected static long Sum(long left, long right) => left > long.MaxValue - right ? long.MaxValue : left + right;
@@ -389,20 +398,26 @@ public sealed class ListValue : Value
     {
         Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
         var weight = 1L;
+        var depth = 0;
         foreach (var item in items)
         {
             weight = Sum(weight, item.Weight);
+            depth = Math.Max(depth, item.Depth);
         }
 
         Weight = weight;
+        Depth = depth + 1;
     }
 
     internal override long Weight { get; }
 
-    private ListValue(Prefix<Value> prefix, long weight)
+    internal override int Depth { get; }
+
+    private ListValue(Prefix<Value> prefix, long weight, int depth)
     {
         Items = _prefix = prefix;
         Weight = weight;
+        Depth = depth;
     }
 
     /// <inheritdoc/>
@@ -423,13 +438,13 @@ public sealed class ListValue : Value
         if (_prefix is { } prefix && prefix.IsWholeFor(owner))
         {
             Append(prefix.Buffer, right.Items);
-            return new ListValue(new Prefix<Value>(prefix.Buffer, owner), Sum(Weight, right.Weight - 1));
+            return new ListValue(new Prefix<Value>(prefix.Buffer, owner), Sum(Weight, right.Weight - 1), Math.Max(Depth, right.Depth));
         }
 
         var buffer = new List<Value>(Items.Count + right.Items.Count);
         Append(buffer, Items);
         Append(buffer, right.Items);
-        return new ListValue(new Prefix<Value>(buffer, owner), Sum(Weight, right.Weight - 1));
+        return new ListValue(new Prefix<Value>(buffer, owner), Sum(Weight, right.Weight - 1), Math.Max(Depth, right.Depth));
     }
 
     // By index up to the count read first: the buffer may be the one being appended to (xs + xs).
@@ -513,9 +528,12 @@ public sealed class OptionalValue : Value
     {
         Inner = inner;
         Weight = Sum(1, inner?.Weight ?? 0);
+        Depth = 1 + (inner?.Depth ?? 0);
     }
 
     internal override long Weight { get; }
+
+    internal override int Depth { get; }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Optional;
