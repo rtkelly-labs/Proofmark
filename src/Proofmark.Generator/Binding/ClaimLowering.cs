@@ -18,7 +18,7 @@ namespace Proofmark.Generator.Binding;
 /// [1, 2] == [1, 2]                                                 ──▶ global::Proofmark.Testing.ClaimEquality.Equal(…)
 /// </code>
 /// </summary>
-internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnlyDictionary<string, Expr> definitions)
+internal sealed class ClaimLowering
 {
     private const string Testing = "global::Proofmark.Testing.";
     private const string Linq = "global::System.Linq.Enumerable.";
@@ -26,8 +26,22 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
 
     private readonly List<string> _parameters = [];
     private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
+    private readonly ClaimScope scope;
+    private readonly DocTarget target;
+    private readonly IReadOnlyDictionary<string, ClaimText> definitions;
     private readonly List<(Expr Root, int Offset)> _roots = [];
-    private int _offset;
+
+    /// <summary>Lowers claims against <paramref name="target"/>, with the block's <paramref name="definitions"/>.</summary>
+    public ClaimLowering(ClaimScope scope, DocTarget target, IReadOnlyDictionary<string, ClaimText> definitions)
+    {
+        this.scope = scope;
+        this.target = target;
+        this.definitions = definitions;
+        foreach (var definition in definitions.Values)
+        {
+            _roots.Add((definition.Expression!, definition.Span.Start));
+        }
+    }
 
     /// <summary>
     /// Why the claim could not be lowered: a code, a message, and the offset in the block's text of the node at fault
@@ -35,25 +49,24 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
     /// </summary>
     public (string Id, string Message, int Offset)? Failure { get; private set; }
 
-    /// <summary>A piece of the claim as C#, its spans counted from where the piece starts in the block.</summary>
-    public string? Lower(ClaimText text)
-    {
-        _roots.Add((text.Expression!, text.Span.Start));
-        return Lower(text.Expression!);
-    }
-
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
     {
-        _roots.Add((text.Expression!, text.Span.Start));
-        return Untyped(text.Expression!);
+        return Untyped(text.Expression!, text.Span.Start);
     }
 
     /// <summary>
     /// The expression as C#, where nothing gives it a type: an empty list has no type for C# to give it there, so it
-    /// is written as an empty array of object, which the equality contract compares item by item.
+    /// is written as an empty array of object, which the equality contract compares item by item. The expression's
+    /// spans count from <paramref name="offset"/>.
     /// </summary>
-    public string? Untyped(Expr expression) =>
+    public string? Untyped(Expr expression, int offset)
+    {
+        _roots.Add((expression, offset));
+        return Untyped(expression);
+    }
+
+    private string? Untyped(Expr expression) =>
         expression is ListExpr { Elements.Count: 0 } ? "global::System.Array.Empty<object>()" : Lower(expression);
 
     /// <summary>The operation called with the claim's inputs: the documented member, or a call on the first input.</summary>
@@ -73,7 +86,7 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
 
         var (name, arguments, names) = operation switch
         {
-            CallExpr { Target: null } call => (call.Function, call.Arguments, call.Names),
+            CallExpr { Target: null } call when SyntaxFacts.IsValidIdentifier(call.Function) => (call.Function, call.Arguments, call.Names),
             IdentifierExpr identifier => (identifier.Name, (IReadOnlyList<Expr>)[], (IReadOnlyList<string>)[]),
             _ => (null, [], []),
         };
@@ -113,16 +126,8 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
     }
 
     /// <summary>The expression as C#, or null with <see cref="Failure"/> set.</summary>
-    public string? Lower(Expr expression)
+    private string? Lower(Expr expression)
     {
-        foreach (var (root, offset) in _roots)
-        {
-            if (ReferenceEquals(root, expression))
-            {
-                _offset = offset;
-            }
-        }
-
         if (_parameters.Count + _expanding.Count > MaxDepth)
         {
             return Fail(ClaimDiagnostics.NotRunYet, "the claim nests definitions too deeply to write as C#", expression);
@@ -130,7 +135,7 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
 
         return expression switch
         {
-            ConstantExpr constant => Constant(constant.Value, constant),
+            ConstantExpr constant => Constant(constant.Value),
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
             SelectExpr select => Lower(select.Operand) is { } operand ? $"{Receiver(operand)}.{Escape(select.Field)}" : null,
@@ -138,16 +143,28 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
             ListExpr list => List(list),
             MapExpr map => Map(map),
             ComprehensionExpr comprehension => Macro(comprehension.Macro),
-            LambdaExpr lambda => Lambda(lambda),
-            _ => Fail(ClaimDiagnostics.NotRunYet, $"'{expression}' is not run as a test yet", expression),
+            _ => Lambda((LambdaExpr)expression),
         };
     }
 
     private string? Fail(string id, string message, Expr node)
     {
-        Failure ??= (id, message, _offset + node.Span.Start);
+        // A node's span counts from the start of its own piece of the claim (an input, the operation, the outcome or a
+        // definition), so the piece that holds it gives the offset.
+        Failure ??= (id, message, _roots.First(root => Holds(root.Root, node)).Offset + node.Span.Start);
         return null;
     }
+
+    private static bool Holds(Expr tree, Expr node) => ReferenceEquals(tree, node) || tree switch
+    {
+        SelectExpr select => Holds(select.Operand, node),
+        CallExpr call => (call.Target is { } receiver && Holds(receiver, node)) || call.Arguments.Any(argument => Holds(argument, node)),
+        ListExpr list => list.Elements.Any(element => Holds(element, node)),
+        MapExpr map => map.Entries.Any(entry => Holds(entry.Key, node) || Holds(entry.Value, node)),
+        ComprehensionExpr comprehension => Holds(comprehension.Macro, node),
+        LambdaExpr lambda => Holds(lambda.Body, node),
+        _ => false,
+    };
 
     private string? Identifier(IdentifierExpr identifier)
     {
@@ -164,7 +181,7 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
                 return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is defined in terms of itself", identifier);
             }
 
-            var lowered = Lower(definition);
+            var lowered = Lower(definition.Expression!);
             _ = _expanding.Remove(name);
             return lowered is null ? null : $"({lowered})";
         }
@@ -273,7 +290,7 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
     }
 
     private string? Unknown(string name, Expr node) =>
-        name.Length > 0 && char.IsLower(name[0])
+        char.IsLower(name[0])
             ? Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node)
             : Fail(
                 ClaimDiagnostics.UnknownName,
@@ -428,16 +445,12 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
         return $"{Testing}Cel.Map({string.Join(", ", entries)})";
     }
 
+    /// <summary>A CEL macro, as the parser writes it: <c>range.all(x, body)</c>, and <c>range.map(x, filter, body)</c>.</summary>
     private string? Macro(CallExpr macro)
     {
-        if (macro.Target is not { } range || macro.Arguments.Count < 2 || macro.Arguments[0] is not IdentifierExpr variable)
-        {
-            return Fail(ClaimDiagnostics.NotRunYet, $"'{macro.Function}' is not run as a test yet", macro);
-        }
-
+        var variable = (IdentifierExpr)macro.Arguments[0];
         var rest = macro.Arguments.Skip(1).ToList();
-
-        var items = Lower(range);
+        var items = Lower(macro.Target!);
         _parameters.Add(variable.Name);
         var lowered = rest.Select(part => Lower(part)).ToList();
         _parameters.RemoveAt(_parameters.Count - 1);
@@ -449,13 +462,12 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
         var v = Escape(variable.Name);
         return (macro.Function, lowered.Count) switch
         {
-            ("all", 1) => $"{Linq}All({items}, {v} => {lowered[0]})",
-            ("exists", 1) => $"{Linq}Any({items}, {v} => {lowered[0]})",
-            ("exists_one", 1) => $"({Linq}Count({items}, {v} => {lowered[0]}) == 1)",
+            ("all", _) => $"{Linq}All({items}, {v} => {lowered[0]})",
+            ("exists", _) => $"{Linq}Any({items}, {v} => {lowered[0]})",
+            ("exists_one", _) => $"({Linq}Count({items}, {v} => {lowered[0]}) == 1)",
             ("map", 1) => $"{Linq}ToList({Linq}Select({items}, {v} => {lowered[0]}))",
-            ("map", 2) => $"{Linq}ToList({Linq}Select({Linq}Where({items}, {v} => {lowered[0]}), {v} => {lowered[1]}))",
-            ("filter", 1) => $"{Linq}ToList({Linq}Where({items}, {v} => {lowered[0]}))",
-            _ => Fail(ClaimDiagnostics.NotRunYet, $"'{macro.Function}' is not run as a test yet", macro),
+            ("map", _) => $"{Linq}ToList({Linq}Select({Linq}Where({items}, {v} => {lowered[0]}), {v} => {lowered[1]}))",
+            _ => $"{Linq}ToList({Linq}Where({items}, {v} => {lowered[0]}))",
         };
     }
 
@@ -477,25 +489,22 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
         return $"{parameters} => {body}";
     }
 
-    private string? Constant(Value value, Expr node) => value switch
+    private static string Constant(Value value) => value switch
     {
         IntValue number => number.Number < 0 ? $"({number.Number.ToString(CultureInfo.InvariantCulture)})" : number.Number.ToString(CultureInfo.InvariantCulture),
         UintValue number => number.Number.ToString(CultureInfo.InvariantCulture) + "UL",
         DoubleValue number => Double(number.Number),
         StringValue text => XunitV3Emitter.Literal(text.Text),
         BoolValue truth => truth.Truth ? "true" : "false",
-        _ when value.Kind == ValueKind.Null => "null",
         BytesValue bytes => $"new byte[] {{ {string.Join(", ", bytes.Bytes.Select(b => b.ToString(CultureInfo.InvariantCulture)))} }}",
-        _ => Fail(ClaimDiagnostics.NotRunYet, $"'{node}' is not run as a test yet", node),
+
+        // A literal is one of the kinds above or null.
+        _ => "null",
     };
 
+    /// <summary>A double literal: never NaN, since CEL has no literal for it; infinite when it is too large for a double.</summary>
     private static string Double(double number)
     {
-        if (double.IsNaN(number))
-        {
-            return "double.NaN";
-        }
-
         if (double.IsInfinity(number))
         {
             return number > 0 ? "double.PositiveInfinity" : "double.NegativeInfinity";
@@ -511,7 +520,7 @@ internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnl
 
     /// <summary>A name as a C# identifier: <c>@class</c> for a keyword.</summary>
     internal static string Escape(string name) =>
-        SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None || SyntaxFacts.GetContextualKeywordKind(name) is SyntaxKind.AwaitKeyword ? "@" + name : name;
+        SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
     private static string Short(string type) => type.Substring(type.LastIndexOf('.') + 1);
 }
