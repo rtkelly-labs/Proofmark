@@ -55,7 +55,7 @@ public sealed class ClaimGenerator : IIncrementalGenerator
 
     /// <summary>
     /// Binds the own members and each <c>.claims</c> file's together, in one call, so the tests are compiled and named
-    /// once; a file's PM0529 come first, at its lines.
+    /// once; a file's PM0529 and PM0530 come first, at its lines.
     /// </summary>
     private static BindResult Bind(
         Compilation compilation,
@@ -67,7 +67,10 @@ public sealed class ClaimGenerator : IIncrementalGenerator
     {
         var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, cancellationToken);
         var problems = files.SelectMany(static file => file.Problems)
-            .Select(static problem => new ClaimDiagnostic(ClaimDiagnostics.NoHeader, problem.Message, problem.Spot))
+            .Select(static problem => new ClaimDiagnostic(
+                problem.Kind == ClaimsFileProblemKind.NotAClaim ? ClaimDiagnostics.NotAClaim : ClaimDiagnostics.NoHeader,
+                problem.Message,
+                problem.Spot))
             .ToList();
         return problems.Count == 0 ? result : result with { Diagnostics = EquatableArray.From([.. problems, .. result.Diagnostics]) };
     }

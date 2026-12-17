@@ -57,6 +57,9 @@ internal static class ClaimDiagnostics
     /// <summary>A <c>.claims</c> file line that names no member: a type, field or event header, or a claim under no header.</summary>
     public const string NoHeader = "PM0529";
 
+    /// <summary>A <c>.claims</c> file line that is neither a claim nor a definition: a claims file has no prose.</summary>
+    public const string NotAClaim = "PM0530";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -69,6 +72,7 @@ internal static class ClaimDiagnostics
         [UnfixedType] = "A type argument nothing in the claim fixes",
         [CompilesWithWarning] = "A claim compiles with a C# warning",
         [NoHeader] = "A claims file line names no member",
+        [NotAClaim] = "A claims file line is not a claim",
     };
 
     /// <summary>The PM052x descriptors, built once: never changed after start-up.</summary>
