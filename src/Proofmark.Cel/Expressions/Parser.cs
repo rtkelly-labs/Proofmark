@@ -59,6 +59,13 @@ public static class Parser
     /// <summary>Parses a strict CEL text that starts at line 1, column 1.</summary>
     /// <param name="text">The expression text.</param>
     /// <returns>The tree, or the diagnostics.</returns>
+    /// <example>
+    /// <code>
+    /// "1 + 2 * 3" -- Parse() --> "1 + 2 * 3"
+    /// "(1 + 2" -- Parse() --> "PM0104 '(' at 1:1 is never closed; expected ')'"
+    /// "f(a: 1)" -- Parse() --> "PM0409 named arguments aren't CEL; pass 'a' by position"
+    /// </code>
+    /// </example>
     public static ParseResult Parse(string text) => Parse(new Source(text));
 
     /// <summary>Parses a strict CEL text whose diagnostics should point at its host document.</summary>
