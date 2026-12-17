@@ -120,7 +120,7 @@ public sealed class ScenarioErrors
         "PM0603 '<a>' has no Examples column; the columns are: none")]
     [InlineData(
         "Background:\n    Given (d = a() == 1)\n    And (d = a() == 2)\n  Scenario: s\n    When f()\n    Then 1",
-        "4:10",
+        "4:10 59-60",
         "PM0628 'd' is already defined at 3:12; give each definition its own name")]
     [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a | the result |\n      | 1 | 2 |",
@@ -132,19 +132,19 @@ public sealed class ScenarioErrors
         "PM0631 'a' names an Examples column; write <a> for the column, or rename the column")]
     [InlineData(
         "Scenario Outline: s\n    When f(x => x, x)\n    Then 1\n    Examples:\n      | x |\n      | 1 |",
-        "3:20",
+        "3:20 19-20",
         "PM0631 'x' names an Examples column; write <x> for the column, or rename the column")]
     [InlineData(
         "Scenario Outline: s\n    When x.map(x, x)\n    Then 1\n    Examples:\n      | x |\n      | [1] |",
-        "3:10",
+        "3:10 9-10",
         "PM0631 'x' names an Examples column; write <x> for the column, or rename the column")]
     [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | \"x\\|y\" + |",
-        "7:17",
+        "7:17 16-16",
         "PM0103 expected a value after '+', but the expression ended")]
     [InlineData(
         "Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      | 1 +\\n2 + |",
-        "7:17",
+        "7:17 16-16",
         "PM0103 expected a value after '+', but the expression ended")]
     public void A_refused_feature_says_why_and_where(string body, string at, string message)
     {
@@ -266,7 +266,7 @@ public sealed class ScenarioErrors
         var cells = string.Join(" | ", Enumerable.Range(1, 10).Select(i => $"{i}"));
         var text = $"Feature: f\n  Scenario Outline: s\n    When f(<x>)\n    Then 1\n    Examples:\n      | {columns} |\n      | {cells} |\n";
 
-        var error = Assert.Single(ScenarioParser.Parse(text).Diagnostics);
+        var error = Assert.Single(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Diagnostics);
 
         Assert.Equal("PM0603 '<x>' has no Examples column; the columns are: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10", error.ToString());
     }
@@ -277,7 +277,8 @@ public sealed class ScenarioErrors
     public void A_lambda_parameter_or_a_comparison_is_not_a_column(string when, string then, string shape)
     {
         var result = ScenarioParser.Parse(
-            $"Feature: f\n  Scenario Outline: s\n    When {when}\n    Then {then}\n    Examples:\n      | a |\n      | 1 |\n");
+            $"Feature: f\n  Scenario Outline: s\n    When {when}\n    Then {then}\n    Examples:\n      | a |\n      | 1 |\n",
+            TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Diagnostics);
         Assert.Equal(shape, Model.Meaning.Of(Assert.Single(result.Claims)));
