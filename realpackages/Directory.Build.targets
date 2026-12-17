@@ -1,0 +1,3 @@
+<Project>
+  <!-- See Directory.Build.props: the real-package consumers import nothing from the repository. -->
+</Project>
