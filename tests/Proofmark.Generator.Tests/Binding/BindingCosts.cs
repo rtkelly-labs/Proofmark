@@ -1,0 +1,170 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
+using Proofmark.Generator.Tests.Parity;
+using Xunit;
+
+namespace Proofmark.Generator.Tests.Binding;
+
+/// <summary>
+/// What binding costs, with it on (a test project that references xUnit v3 and Proofmark.Testing, and a library
+/// forwarded by <c>&lt;ProofmarkDocProject&gt;</c>): the driver still lets go of the compilation an edit replaced, a
+/// keystroke in the test project allocates within its budget, and the whole Resultful corpus is built with the
+/// generator on and off in the same process, so the two times compare (they are reported, not judged: runners differ).
+/// Binding reruns at every compilation, since an edit anywhere can change what a claim binds to; its result is
+/// equatable, so the output step, which adds the tests, reruns only when the tests change.
+/// </summary>
+public sealed class BindingCosts
+{
+    private const string Calc = """
+        namespace Lib;
+
+        public static class Calc
+        {
+            /// <summary>Adds.</summary>
+            /// <code>
+            /// 2, 3 ── Add() ──▶ 5
+            /// 2, 3 ── Add() ──▶ 5.0
+            /// </code>
+            public static int Add(int a, int b) => a + b;
+        }
+        """;
+
+    private const string Tests = """
+        namespace Lib.Tests;
+
+        public static class Helper
+        {
+            public static int Value() => 1;
+        }
+        """;
+
+    // Measured: a keystroke in the test project, with two claims bound, compiled and unchanged, allocates 190–250 KB
+    // across runs (binding and the compile check of the generated tests); the budget is about a fifth over the top.
+    private const long KeystrokeBudget = 300_000;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public void With_binding_on_the_driver_lets_go_of_the_compilation_an_edit_replaced()
+    {
+        var (driver, replaced) = RunThenEdit();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(replaced.IsAlive);
+        GC.KeepAlive(driver);
+    }
+
+    [Fact]
+    public void A_keystroke_in_the_test_project_allocates_within_its_budget()
+    {
+        var (driver, compilation) = Warm();
+        var tree = compilation.SyntaxTrees.Single();
+        var edits = Enumerable.Range(0, 4).Select(n => compilation.ReplaceSyntaxTree(tree, Edit(tree, "=> 1;", $"=> {n + 2};"))).ToList();
+        _ = driver.RunGenerators(edits[0], Token);
+
+        var least = long.MaxValue;
+        foreach (var edited in edits.Skip(1))
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var run = driver.RunGenerators(edited, Token).GetRunResult();
+            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+            _ = Assert.Single(run.Results.Single().GeneratedSources);
+        }
+
+        TestContext.Current.TestOutputHelper?.WriteLine($"a keystroke allocates {least:N0} bytes");
+        Assert.True(least <= KeystrokeBudget, $"a keystroke allocated {least:N0} bytes; its budget is {KeystrokeBudget:N0}");
+    }
+
+    [Fact]
+    public void The_Resultful_corpus_is_built_with_the_generator_on_and_off()
+    {
+        var (resultful, _) = ParityCorpus.Resultful();
+        var sources = Directory.GetFiles(Path.Combine(ParityCorpus.Folder, "Resultful"), "*.cs.txt").Order(StringComparer.Ordinal)
+            .Select(path => (AdditionalText)new DocProject.Text("/Resultful/" + Path.GetFileName(path)[..^4], File.ReadAllText(path)))
+            .ToArray();
+        CSharpCompilation Project() => CSharpCompilation.Create(
+            "Resultful.Tests",
+            [CSharpSyntaxTree.ParseText(ParityCorpus.Registration, Parse, "/tests/Registration.cs", cancellationToken: Token)],
+            [.. ParityCorpus.Platform(), resultful],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        var off = Time(() => Emit(Project()));
+        var generated = 0;
+        var on = Time(() =>
+        {
+            var driver = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], sources, Parse, new DocProject.Options(sources));
+            _ = driver.RunGeneratorsAndUpdateCompilation(Project(), out var output, out _, Token);
+            generated = output.SyntaxTrees.Count() - 1;
+            Emit(output);
+        });
+
+        var warm = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], sources, Parse, new DocProject.Options(sources)).RunGenerators(Project(), Token);
+        var project = Project();
+        var tree = project.SyntaxTrees.Single();
+        var keystroke = Time(() => _ = warm.RunGenerators(project.ReplaceSyntaxTree(tree, Edit(tree, "=> default;", "=> default ;")), Token));
+
+        TestContext.Current.TestOutputHelper?.WriteLine(
+            $"Resultful's {sources.Length} files: build {off.TotalMilliseconds:N0} ms without the generator, {on.TotalMilliseconds:N0} ms with it ({generated} test classes); a keystroke in the test project {keystroke.TotalMilliseconds:N0} ms");
+        Assert.True(generated > 0, "the generator wrote no tests for Resultful's own doc claims");
+    }
+
+    private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+
+    private static void Emit(Compilation compilation)
+    {
+        using var image = new MemoryStream();
+        Assert.True(compilation.Emit(image, cancellationToken: Token).Success);
+    }
+
+    /// <summary>The least of three runs, after one to warm up.</summary>
+    private static TimeSpan Time(Action build)
+    {
+        build();
+        var least = TimeSpan.MaxValue;
+        for (var run = 0; run < 3; run++)
+        {
+            var clock = Stopwatch.StartNew();
+            build();
+            least = TimeSpan.FromTicks(Math.Min(least.Ticks, clock.Elapsed.Ticks));
+        }
+
+        return least;
+    }
+
+    /// <summary>A driver, without step tracking as the IDE runs it, that has seen the test project once.</summary>
+    private static (GeneratorDriver Driver, Compilation Compilation) Warm()
+    {
+        var project = DocProject.Of(Calc);
+        var additional = new DocProject.Text(DocProject.LibPath, Calc);
+        var compilation = CSharpCompilation.Create(
+            "Lib.Tests",
+            [CSharpSyntaxTree.ParseText(Tests, Parse, "/tests/Helper.cs", cancellationToken: Token)],
+            [.. project.Library.References, project.LibraryReference],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var driver = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], [additional], Parse, new DocProject.Options(additional))
+            .RunGenerators(compilation, Token);
+        _ = Assert.Single(driver.GetRunResult().Results.Single().GeneratedSources);
+        return (driver, compilation);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (GeneratorDriver Driver, WeakReference Replaced) RunThenEdit()
+    {
+        var (driver, compilation) = Warm();
+        var tree = compilation.SyntaxTrees.Single();
+        return (driver.RunGenerators(compilation.ReplaceSyntaxTree(tree, Edit(tree, "=> 1;", "=> 2;")), Token), new WeakReference(compilation));
+    }
+
+    private static SyntaxTree Edit(SyntaxTree tree, string find, string replace)
+    {
+        var text = tree.GetText(Token);
+        var at = text.ToString().IndexOf(find, StringComparison.Ordinal);
+        return tree.WithChangedText(text.WithChanges(new TextChange(new TextSpan(at, find.Length), replace)));
+    }
+}
