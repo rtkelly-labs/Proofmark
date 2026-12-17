@@ -13,7 +13,7 @@ namespace Proofmark.Generator.Tests.Parity;
 /// </summary>
 public sealed class ParityLadder
 {
-    private const string Arrow = "──▶";
+    private const string Arrow = " --> ";
 
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Parity");
 

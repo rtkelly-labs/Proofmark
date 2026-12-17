@@ -14,7 +14,7 @@ namespace Proofmark.Generator.DocClaims;
 /// binder finds the member in the referenced library by that key. Positions are the file's own, so a diagnostic or a
 /// failure points at the library's doc line.
 /// <code>
-/// Lib/Calc.cs: /// &lt;code&gt;2, 3 ── Add() ──▶ 5&lt;/code&gt; on Add(int a, int b) ──▶ LibraryMember(Lib.Calc · Add(int,int), …)
+/// Lib/Calc.cs: /// &lt;code&gt;2, 3 -- Add() --&gt; 5&lt;/code&gt; on Add(int a, int b) ──▶ LibraryMember(Lib.Calc · Add(int,int), …)
 /// </code>
 /// </summary>
 internal static class DocSource

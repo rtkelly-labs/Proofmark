@@ -158,7 +158,7 @@ internal sealed record DocTarget(
     string DocId,
     string Display)
 {
-    /// <summary>Whether it is a user-defined conversion operator, whose claims convert their operand: <c>"SAVE10" ──▶ Some("SAVE10")</c>.</summary>
+    /// <summary>Whether it is a user-defined conversion operator, whose claims convert their operand: <c>"SAVE10" --&gt; Some("SAVE10")</c>.</summary>
     public bool IsConversion { get; init; }
 
     /// <summary>
