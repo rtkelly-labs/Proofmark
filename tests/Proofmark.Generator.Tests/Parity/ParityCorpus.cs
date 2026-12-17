@@ -124,7 +124,7 @@ public sealed class ParityCorpus
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
             .Select(path => MetadataReference.CreateFromFile(path)),
-        MetadataReference.CreateFromFile(typeof(OneOf.OneOf<,>).Assembly.Location),
+        MetadataReference.CreateFromFile(Path.Combine(AppContext.BaseDirectory, "OneOf.dll")),
         MetadataReference.CreateFromFile(typeof(Xunit.FactAttribute).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Xunit.TheoryDataRow).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
@@ -179,14 +179,14 @@ public sealed class ParityCorpus
 
     private static (DocMemberKind Kind, string Name) KindAndName(string docId)
     {
-        var path = docId[2..].Split('(')[0];
-        var last = path[(path.LastIndexOf('.', StringComparison.Ordinal) + 1)..].Split('`')[0];
-        var type = path[..path.LastIndexOf('.', StringComparison.Ordinal)];
+        var parts = docId[2..].Split('(')[0].Split('.');
+        var last = parts[^1].Split('`')[0];
+        var type = parts.Length > 1 ? parts[^2].Split('`')[0] : "";
         return docId[0] switch
         {
             'T' => (DocMemberKind.Type, last),
             'P' => (DocMemberKind.Property, last),
-            _ when last == "#ctor" => (DocMemberKind.Constructor, type[(type.LastIndexOf('.', StringComparison.Ordinal) + 1)..].Split('`')[0]),
+            _ when last == "#ctor" => (DocMemberKind.Constructor, type),
             _ when last.StartsWith("op_", StringComparison.Ordinal) => (DocMemberKind.Operator, last),
             _ => (DocMemberKind.Method, last),
         };

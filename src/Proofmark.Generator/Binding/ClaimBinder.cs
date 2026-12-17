@@ -59,11 +59,12 @@ internal static class ClaimBinder
                 continue;
             }
 
+            // Only a library member can be missing: an own member was read from this compilation.
             if (symbol is null)
             {
                 diagnostics.Add(new ClaimDiagnostic(
                     ClaimDiagnostics.NoMember,
-                    $"{key} is not in the assemblies this project references; reference the project it is documented in",
+                    $"{key!.Display} is not in the assemblies this project references; reference the project it is documented in",
                     member.Spot));
                 continue;
             }
@@ -202,7 +203,14 @@ internal static class ClaimBinder
         {
             var (testClass, target) = bound[i];
             var failed = new Dictionary<TestCase, string>();
-            foreach (var error in checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error))
+            // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
+            // code and message: a claim's PM0524 names the same error on every build.
+            var errors = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
+                .Where(d => d.Severity == DiagnosticSeverity.Error)
+                .OrderBy(d => d.Location.SourceSpan.Start)
+                .ThenBy(d => d.Id, StringComparer.Ordinal)
+                .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            foreach (var error in errors)
             {
                 var at = error.Location.GetMappedLineSpan();
                 var test = testClass.Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
