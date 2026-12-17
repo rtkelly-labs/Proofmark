@@ -27,10 +27,13 @@ public static class Verdict
     /// <param name="thrown">What the call threw.</param>
     [StackTraceHidden]
     [DoesNotReturn]
-    public static void Threw(string claim, Exception thrown)
+    public static void Threw(string claim, Exception thrown) => throw ThrewFailure(claim, thrown);
+
+    /// <summary>The failure <see cref="Threw"/> throws, for a caller that must <c>throw</c> it itself.</summary>
+    internal static ClaimFailedException ThrewFailure(string claim, Exception thrown)
     {
         ArgumentNullException.ThrowIfNull(thrown);
-        throw new ClaimFailedException("PM0501", $"{claim} does not hold: it threw {thrown.GetType().Name}: {thrown.Message}", thrown);
+        return new ClaimFailedException("PM0501", $"{claim} does not hold: it threw {thrown.GetType().Name}: {thrown.Message}", thrown);
     }
 
     /// <summary>The claim says the call throws, and it returned instead.</summary>

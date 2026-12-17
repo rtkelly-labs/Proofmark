@@ -1,0 +1,488 @@
+using System.Globalization;
+using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Expressions;
+using Proofmark.Generator.Emit;
+using Proofmark.Scenarios;
+using Proofmark.Values;
+
+namespace Proofmark.Generator.Binding;
+
+/// <summary>
+/// Lowers a claim's expressions to C#. Names resolve in a fixed order, each explicit: a lambda's parameter, a
+/// definition in the block (written in place, so C# infers its types where it is used), the documented member, a
+/// registered function or value, a CEL function. Anything else is a diagnostic, never a guess. Operators keep CEL's
+/// meaning where C#'s differs (<c>==</c> compares values, as Proofmark.Testing's <c>ClaimEquality</c> says), and
+/// .NET calls are left to C#, which infers generics, picks overloads and finds extension methods.
+/// <code>
+/// Some(2) ── Map(x => x + 1)   with Some registered, Map on Option ──▶ global::Lib.ResultTags.Some(2).Map(x => (x + 1))
+/// [1, 2] == [1, 2]                                                 ──▶ global::Proofmark.Testing.ClaimEquality.Equal(…)
+/// </code>
+/// </summary>
+internal sealed class ClaimLowering(ClaimScope scope, DocTarget target, IReadOnlyDictionary<string, Expr> definitions)
+{
+    private const string Testing = "global::Proofmark.Testing.";
+    private const string Linq = "global::System.Linq.Enumerable.";
+    private const int MaxDepth = 32;
+
+    private readonly List<string> _parameters = [];
+    private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
+    private readonly List<(Expr Root, int Offset)> _roots = [];
+    private int _offset;
+
+    /// <summary>
+    /// Why the claim could not be lowered: a code, a message, and the offset in the block's text of the node at fault
+    /// (an expression's spans count from its own piece of the claim, so its piece's offset is added).
+    /// </summary>
+    public (string Id, string Message, int Offset)? Failure { get; private set; }
+
+    /// <summary>A piece of the claim as C#, its spans counted from where the piece starts in the block.</summary>
+    public string? Lower(ClaimText text)
+    {
+        _roots.Add((text.Expression!, text.Span.Start));
+        return Lower(text.Expression!);
+    }
+
+    /// <summary>The operation called with the claim's inputs: the documented member, or a call on the first input.</summary>
+    public string? Call(IReadOnlyList<ClaimInput> inputs, ClaimText operationText)
+    {
+        foreach (var input in inputs)
+        {
+            _roots.Add((input.Value.Expression!, input.Value.Span.Start));
+        }
+
+        _roots.Add((operationText.Expression!, operationText.Span.Start));
+        var operation = operationText.Expression!;
+        if (inputs.Count == 0)
+        {
+            return Lower(operation);
+        }
+
+        var (name, arguments, names) = operation switch
+        {
+            CallExpr { Target: null } call => (call.Function, call.Arguments, call.Names),
+            IdentifierExpr identifier => (identifier.Name, (IReadOnlyList<Expr>)[], (IReadOnlyList<string>)[]),
+            _ => (null, [], []),
+        };
+        if (name is null)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, $"'{operation}' after inputs is not a call; write the member the claim documents, such as {target.Name}(…)", operation);
+        }
+
+        var positional = inputs.Where(input => input.Name is null).Select(input => input.Value.Expression!).ToList();
+        var named = inputs.Where(input => input.Name is not null).Select(input => (input.Name!.Text, Value: input.Value.Expression!)).ToList();
+        var callNamed = names.Count == 0 ? [] : arguments.Skip(arguments.Count - names.Count).Select((a, i) => (names[i], a)).ToList();
+        var callPositional = arguments.Take(arguments.Count - names.Count).ToList();
+
+        if (name == target.Name && target.IsStatic && target.Kind == DocClaims.DocMemberKind.Method)
+        {
+            // A static or extension method takes the inputs, then the call's own arguments, in parameter order.
+            var slots = Slots(positional.Concat(callPositional).ToList(), named.Concat(callNamed).ToList());
+            return slots is null ? null : $"{target.Type}.{name}({slots})";
+        }
+
+        // An instance member, or another call: the first input is the receiver, the rest lead the arguments.
+        if (positional.Count == 0)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' has only named inputs; give the value it is called on first", operation);
+        }
+
+        var receiver = Lower(positional[0]);
+        var rest = Arguments(positional.Skip(1).Concat(callPositional).ToList(), named.Concat(callNamed).ToList());
+        if (receiver is null || rest is null)
+        {
+            return null;
+        }
+
+        return target.Kind == DocClaims.DocMemberKind.Property && name == target.Name && operation is IdentifierExpr
+            ? $"{Receiver(receiver)}.{Escape(name)}"
+            : $"{Receiver(receiver)}.{Escape(name)}({rest})";
+    }
+
+    /// <summary>The expression as C#, or null with <see cref="Failure"/> set.</summary>
+    public string? Lower(Expr expression)
+    {
+        foreach (var (root, offset) in _roots)
+        {
+            if (ReferenceEquals(root, expression))
+            {
+                _offset = offset;
+            }
+        }
+
+        if (_parameters.Count + _expanding.Count > MaxDepth)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, "the claim nests definitions too deeply to write as C#", expression);
+        }
+
+        return expression switch
+        {
+            ConstantExpr constant => Constant(constant.Value, constant),
+            IdentifierExpr identifier => Identifier(identifier),
+            SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
+            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Receiver(operand)}.{Escape(select.Field)}" : null,
+            CallExpr call => Call(call),
+            ListExpr list => List(list),
+            MapExpr map => Map(map),
+            ComprehensionExpr comprehension => Macro(comprehension.Macro),
+            LambdaExpr lambda => Lambda(lambda),
+            _ => Fail(ClaimDiagnostics.NotRunYet, $"'{expression}' is not run as a test yet", expression),
+        };
+    }
+
+    private string? Fail(string id, string message, Expr node)
+    {
+        Failure ??= (id, message, _offset + node.Span.Start);
+        return null;
+    }
+
+    private string? Identifier(IdentifierExpr identifier)
+    {
+        var name = identifier.Name;
+        if (_parameters.Contains(name))
+        {
+            return Escape(name);
+        }
+
+        if (definitions.TryGetValue(name, out var definition))
+        {
+            if (!_expanding.Add(name))
+            {
+                return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is defined in terms of itself", identifier);
+            }
+
+            var lowered = Lower(definition);
+            _ = _expanding.Remove(name);
+            return lowered is null ? null : $"({lowered})";
+        }
+
+        return Registered(name, identifier, call: null) is { } found
+            ? found
+            : Failure is null ? Unknown(name, identifier) : null;
+    }
+
+    private string? Call(CallExpr call)
+    {
+        if (call.Target is { } receiverExpr)
+        {
+            var receiver = Lower(receiverExpr);
+            var arguments = Arguments(call);
+            if (receiver is null || arguments is null)
+            {
+                return null;
+            }
+
+            return call.Function switch
+            {
+                "contains" or "startsWith" or "endsWith" or "size" when call.Names.Count == 0
+                    => $"{Testing}Cel.{char.ToUpperInvariant(call.Function[0])}{call.Function.Substring(1)}({receiver}{(arguments.Length > 0 ? ", " + arguments : "")})",
+                _ => $"{Receiver(receiver)}.{Escape(call.Function)}({arguments})",
+            };
+        }
+
+        return call.Function switch
+        {
+            Operators.Add => Binary(call, "+"),
+            Operators.Subtract => Binary(call, "-"),
+            Operators.Multiply => Binary(call, "*"),
+            Operators.Divide => Binary(call, "/"),
+            Operators.Remainder => Binary(call, "%"),
+            Operators.Less => Binary(call, "<"),
+            Operators.LessOrEqual => Binary(call, "<="),
+            Operators.Greater => Binary(call, ">"),
+            Operators.GreaterOrEqual => Binary(call, ">="),
+            Operators.And => Binary(call, "&&"),
+            Operators.Or => Binary(call, "||"),
+            Operators.Negate => Lower(call.Arguments[0]) is { } negated ? $"(-{negated})" : null,
+            Operators.Not => Lower(call.Arguments[0]) is { } not ? $"(!{not})" : null,
+            Operators.Equal => Helper("ClaimEquality.Equal", call),
+            Operators.NotEqual => Helper("ClaimEquality.Equal", call) is { } equal ? $"(!{equal})" : null,
+            Operators.In => Helper("Cel.In", call),
+            Operators.Conditional => Conditional(call),
+            Operators.Index => Lower(call.Arguments[0]) is { } indexed && Lower(call.Arguments[1]) is { } index ? $"{Receiver(indexed)}[{index}]" : null,
+            "size" when call.Arguments.Count == 1 && call.Names.Count == 0 => Helper("Cel.Size", call),
+            _ => Function(call),
+        };
+    }
+
+    private string? Function(CallExpr call)
+    {
+        var name = call.Function;
+        if (_parameters.Contains(name))
+        {
+            return Arguments(call) is { } invoked ? $"{Escape(name)}({invoked})" : null;
+        }
+
+        if (definitions.ContainsKey(name))
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is a definition; call it as part of the member's call, such as Map({name})", call);
+        }
+
+        if (name == target.Name && target.Kind is DocClaims.DocMemberKind.Constructor)
+        {
+            return Arguments(call) is { } arguments ? $"new {target.Type}({arguments})" : null;
+        }
+
+        if (name == target.Name && target.Kind is DocClaims.DocMemberKind.Method && target.IsStatic)
+        {
+            return Arguments(call) is { } arguments ? $"{target.Type}.{Escape(name)}({arguments})" : null;
+        }
+
+        return Registered(name, call, call) is { } found
+            ? found
+            : Failure is null ? Unknown(name, call) : null;
+    }
+
+    /// <summary>A registered member called <paramref name="name"/>: called with <paramref name="call"/>'s arguments, or as a value.</summary>
+    private string? Registered(string name, Expr node, CallExpr? call)
+    {
+        var found = scope.Find(name).Where(r => call is null ? r.IsValue : r.IsMethod).ToList();
+        if (found.Count > 1)
+        {
+            return Fail(
+                ClaimDiagnostics.Ambiguous,
+                $"'{name}' is registered by {string.Join(" and ", found.Select(r => Short(r.Type)))}; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                node);
+        }
+
+        if (found.Count == 0)
+        {
+            return null;
+        }
+
+        var member = found[0];
+        if (call is null)
+        {
+            return member.ValueIsCall ? $"{member.Type}.{Escape(name)}()" : $"{member.Type}.{Escape(name)}";
+        }
+
+        return Arguments(call) is { } arguments ? $"{member.Type}.{Escape(name)}({arguments})" : null;
+    }
+
+    private string? Unknown(string name, Expr node) =>
+        name.Length > 0 && char.IsLower(name[0])
+            ? Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node)
+            : Fail(
+                ClaimDiagnostics.UnknownName,
+                $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
+                node);
+
+    private string? Binary(CallExpr call, string op) =>
+        Lower(call.Arguments[0]) is { } left && Lower(call.Arguments[1]) is { } right ? $"({left} {op} {right})" : null;
+
+    private string? Conditional(CallExpr call) =>
+        Lower(call.Arguments[0]) is { } condition && Lower(call.Arguments[1]) is { } whenTrue && Lower(call.Arguments[2]) is { } whenFalse
+            ? $"({condition} ? {whenTrue} : {whenFalse})"
+            : null;
+
+    private string? Helper(string helper, CallExpr call) => Arguments(call) is { } arguments ? $"{Testing}{helper}({arguments})" : null;
+
+    private string? Arguments(CallExpr call)
+    {
+        var positional = call.Arguments.Take(call.Arguments.Count - call.Names.Count).ToList();
+        var named = call.Names.Select((n, i) => (n, call.Arguments[positional.Count + i])).ToList();
+        return Arguments(positional, named);
+    }
+
+    private string? Arguments(List<Expr> positional, List<(string Name, Expr Value)> named)
+    {
+        var parts = new List<string>();
+        foreach (var argument in positional)
+        {
+            if (Lower(argument) is not { } lowered)
+            {
+                return null;
+            }
+
+            parts.Add(lowered);
+        }
+
+        foreach (var (name, value) in named)
+        {
+            if (Lower(value) is not { } lowered)
+            {
+                return null;
+            }
+
+            parts.Add($"{Escape(name)}: {lowered}");
+        }
+
+        return string.Join(", ", parts);
+    }
+
+    /// <summary>
+    /// The arguments of a call to the documented static method, in its parameter order: each named one at its
+    /// parameter, the positional ones filling the other parameters from the first.
+    /// </summary>
+    private string? Slots(List<Expr> positional, List<(string Name, Expr Value)> named)
+    {
+        var slots = new Expr?[Math.Max(target.Parameters.Count, positional.Count + named.Count)];
+        foreach (var (name, value) in named)
+        {
+            var at = IndexOf(target.Parameters, name);
+            if (at < 0)
+            {
+                return Fail(ClaimDiagnostics.UnknownName, $"'{name}' is not a parameter of {target.Display}", value);
+            }
+
+            slots[at] = value;
+        }
+
+        var next = 0;
+        foreach (var value in positional)
+        {
+            while (slots[next] is not null)
+            {
+                next++;
+            }
+
+            slots[next] = value;
+        }
+
+        var used = slots.TakeWhile(slot => slot is not null).ToList();
+        return used.Count == named.Count + positional.Count
+            ? Arguments(used!, [])
+            : Arguments(positional, named);
+    }
+
+    private static int IndexOf(IReadOnlyList<string> items, string item)
+    {
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i] == item)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private string? List(ListExpr list)
+    {
+        if (list.Elements.Count == 0)
+        {
+            return "[]";
+        }
+
+        var items = new List<string>();
+        foreach (var element in list.Elements)
+        {
+            if (Lower(element) is not { } lowered)
+            {
+                return null;
+            }
+
+            items.Add(lowered);
+        }
+
+        return $"new[] {{ {string.Join(", ", items)} }}";
+    }
+
+    private string? Map(MapExpr map)
+    {
+        if (map.Entries.Count == 0)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, "an empty map {} has no type to write in C#; give it an entry", map);
+        }
+
+        var entries = new List<string>();
+        foreach (var entry in map.Entries)
+        {
+            if (Lower(entry.Key) is not { } key || Lower(entry.Value) is not { } value)
+            {
+                return null;
+            }
+
+            entries.Add($"({key}, {value})");
+        }
+
+        return $"{Testing}Cel.Map({string.Join(", ", entries)})";
+    }
+
+    private string? Macro(CallExpr macro)
+    {
+        if (macro.Target is not { } range || macro.Arguments.Count < 2 || macro.Arguments[0] is not IdentifierExpr variable)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, $"'{macro.Function}' is not run as a test yet", macro);
+        }
+
+        var rest = macro.Arguments.Skip(1).ToList();
+
+        var items = Lower(range);
+        _parameters.Add(variable.Name);
+        var lowered = rest.Select(part => Lower(part)).ToList();
+        _parameters.RemoveAt(_parameters.Count - 1);
+        if (items is null || lowered.Any(part => part is null))
+        {
+            return null;
+        }
+
+        var v = Escape(variable.Name);
+        return (macro.Function, lowered.Count) switch
+        {
+            ("all", 1) => $"{Linq}All({items}, {v} => {lowered[0]})",
+            ("exists", 1) => $"{Linq}Any({items}, {v} => {lowered[0]})",
+            ("exists_one", 1) => $"({Linq}Count({items}, {v} => {lowered[0]}) == 1)",
+            ("map", 1) => $"{Linq}ToList({Linq}Select({items}, {v} => {lowered[0]}))",
+            ("map", 2) => $"{Linq}ToList({Linq}Select({Linq}Where({items}, {v} => {lowered[0]}), {v} => {lowered[1]}))",
+            ("filter", 1) => $"{Linq}ToList({Linq}Where({items}, {v} => {lowered[0]}))",
+            _ => Fail(ClaimDiagnostics.NotRunYet, $"'{macro.Function}' is not run as a test yet", macro),
+        };
+    }
+
+    private string? Lambda(LambdaExpr lambda)
+    {
+        foreach (var parameter in lambda.Parameters)
+        {
+            _parameters.Add(parameter);
+        }
+
+        var body = Lower(lambda.Body);
+        _parameters.RemoveRange(_parameters.Count - lambda.Parameters.Count, lambda.Parameters.Count);
+        if (body is null)
+        {
+            return null;
+        }
+
+        var parameters = lambda.Parameters.Count == 1 ? Escape(lambda.Parameters[0]) : $"({string.Join(", ", lambda.Parameters.Select(Escape))})";
+        return $"{parameters} => {body}";
+    }
+
+    private string? Constant(Value value, Expr node) => value switch
+    {
+        IntValue number => number.Number < 0 ? $"({number.Number.ToString(CultureInfo.InvariantCulture)})" : number.Number.ToString(CultureInfo.InvariantCulture),
+        UintValue number => number.Number.ToString(CultureInfo.InvariantCulture) + "UL",
+        DoubleValue number => Double(number.Number),
+        StringValue text => XunitV3Emitter.Literal(text.Text),
+        BoolValue truth => truth.Truth ? "true" : "false",
+        _ when value.Kind == ValueKind.Null => "null",
+        BytesValue bytes => $"new byte[] {{ {string.Join(", ", bytes.Bytes.Select(b => b.ToString(CultureInfo.InvariantCulture)))} }}",
+        _ => Fail(ClaimDiagnostics.NotRunYet, $"'{node}' is not run as a test yet", node),
+    };
+
+    private static string Double(double number)
+    {
+        if (double.IsNaN(number))
+        {
+            return "double.NaN";
+        }
+
+        if (double.IsInfinity(number))
+        {
+            return number > 0 ? "double.PositiveInfinity" : "double.NegativeInfinity";
+        }
+
+        var text = number.ToString("R", CultureInfo.InvariantCulture);
+        text = text.IndexOfAny(['.', 'E', 'e']) < 0 ? text + ".0" : text;
+        return number < 0 ? $"({text})" : text;
+    }
+
+    /// <summary>A receiver as C# member access needs it: parenthesised unless it is a plain name or call.</summary>
+    private static string Receiver(string code) => code.Length > 0 && (char.IsLetter(code[0]) || code[0] is '@' or '_' or '(') && !code.Contains(' ') ? code : $"({code})";
+
+    /// <summary>A name as a C# identifier: <c>@class</c> for a keyword.</summary>
+    internal static string Escape(string name) =>
+        SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None || SyntaxFacts.GetContextualKeywordKind(name) is SyntaxKind.AwaitKeyword ? "@" + name : name;
+
+    private static string Short(string type) => type.Substring(type.LastIndexOf('.') + 1);
+}
