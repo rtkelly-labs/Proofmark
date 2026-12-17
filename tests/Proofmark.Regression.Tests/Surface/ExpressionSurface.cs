@@ -122,7 +122,7 @@ public sealed class ExpressionSurface
     [Fact]
     public void Each_step_keyword_has_its_keyword_type()
     {
-        var feature = GherkinParser.Parse("Feature: f\n  Scenario: s\n    Given a\n    When b\n    Then c\n    And d\n    * e\n").Document?.Feature;
+        var feature = GherkinParser.Parse("Feature: f\n  Scenario: s\n    Given a\n    When b\n    Then c\n    And d\n    * e\n", TestContext.Current.CancellationToken).Document.Feature;
         Assert.NotNull(feature);
         IFeatureChild child = Assert.Single(feature.Children);
         var scenario = Assert.IsType<Scenario>(child);
