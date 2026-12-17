@@ -10,17 +10,22 @@ on:
   merge_group:
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: read # the action's reads of the repository
+  pull-requests: read # the pull request's title
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'merge_group' && github.run_id || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pr-title:
     name: pr-title
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Validate PR Title Format
         if: github.event_name != 'merge_group'
-        uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6
+        uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
