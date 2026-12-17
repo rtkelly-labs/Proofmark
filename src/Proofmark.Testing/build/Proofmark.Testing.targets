@@ -7,6 +7,13 @@
     beside the ProjectReference to the library. It forwards the library's .cs files to the generator as AdditionalFiles
     marked ProofmarkDocSource, so every diagnostic and failure points at the library's own doc line. Nothing is added to
     the library. (The reference can't be implied: restore reads the project before this package's targets exist.)
+
+    Claims about a library the project references but does not own (a NuGet package) go in standalone .claims files:
+
+      <ProofmarkClaimsFile Include="claims/**/*.claims" />
+
+    Each is forwarded as an AdditionalFile marked ProofmarkClaimsFile; its blocks name their members by documentation ID
+    (M:Lib.Calc.Add(System.Int32,System.Int32)), and every diagnostic and failure points at the .claims file's line.
   -->
   <!-- A generator that throws drops every generated test with only warning CS8785, so the run would pass with no claim
        checked: make it fail the build instead (docs/security.md, GEN-4). -->
@@ -33,6 +40,9 @@
 
   <ItemGroup>
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkDocSource" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkClaimsFile" />
+    <!-- Full paths, so a diagnostic or a failure names the .claims file wherever the build runs from. -->
+    <AdditionalFiles Include="@(ProofmarkClaimsFile->'%(FullPath)')" ProofmarkClaimsFile="true" />
     <!-- EditorConfigFiles, not GlobalAnalyzerConfigFiles: the SDK reads that item into this one before a package's targets
          are imported. The file's is_global makes it a global config. -->
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory)ProofmarkClaims.warning.globalconfig"

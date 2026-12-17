@@ -1,0 +1,126 @@
+using Microsoft.CodeAnalysis.Text;
+using Proofmark.Generator.Model;
+
+namespace Proofmark.Generator.DocClaims;
+
+/// <summary>
+/// Reads a standalone <c>.claims</c> file, which <c>&lt;ProofmarkClaimsFile&gt;</c> forwards as an AdditionalFile:
+/// claims about members of a library the test project references but does not own (a NuGet package, the BCL). A line
+/// at the margin is a member's documentation ID (<c>M:</c> or <c>P:</c>); the indented lines under it are its claims,
+/// one block; a blank line or a <c>#</c> comment at the margin is skipped. Each member binds as a doc claim does, by
+/// its ID, and every position is the file's own, so a diagnostic or a failure points at the <c>.claims</c> line.
+/// <code>
+/// M:Lib.Calc.Add(System.Int32,System.Int32)
+///     2, 3 -- Add() --> 5                   ──▶ DocMember("M:Lib.Calc.Add(System.Int32,System.Int32)", Method, "Add", …)
+/// </code>
+/// </summary>
+internal static class ClaimsFile
+{
+    /// <summary>The AdditionalFiles metadata the <c>.targets</c> set on a forwarded <c>.claims</c> file.</summary>
+    public const string Metadata = "build_metadata.AdditionalFiles.ProofmarkClaimsFile";
+
+    private const string Example = "such as M:Lib.Calc.Add(System.Int32,System.Int32)";
+
+    /// <summary>
+    /// The members of <paramref name="path"/> with their claims, in file order, and a PM0529 at each line that names no
+    /// member: a header for a type, field or event, a header that is no documentation ID, or a claim line above every
+    /// header. It never throws for any text.
+    /// </summary>
+    public static ClaimsFileRead Read(string path, SourceText text, CancellationToken cancellationToken)
+    {
+        var members = new List<DocMember>();
+        var problems = new List<ClaimsFileProblem>();
+        (string DocId, SourceSpot Spot, List<DocLine> Lines)? member = null;
+        var headed = false;
+        void Flush()
+        {
+            if (member is { } done)
+            {
+                var (kind, name) = KindAndName(done.DocId);
+                members.Add(new DocMember(done.DocId, kind, name, done.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(done.Lines)))));
+            }
+
+            member = null;
+        }
+
+        foreach (var textLine in text.Lines)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var line = textLine.ToString();
+            var trimmed = line.Trim();
+            if (trimmed.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            var number = textLine.LineNumber + 1;
+            if (char.IsWhiteSpace(line[0]))
+            {
+                var column = line.Length - line.TrimStart().Length + 1;
+                if (member is { } open)
+                {
+                    open.Lines.Add(new DocLine(trimmed, trimmed, new SourceSpot(path, number, column)));
+                }
+                else if (!headed)
+                {
+                    problems.Add(new ClaimsFileProblem(
+                        $"'{trimmed}' is under no member; put the member's documentation ID above it at the margin, {Example}",
+                        new SourceSpot(path, number, column)));
+                }
+
+                continue;
+            }
+
+            Flush();
+            headed = true;
+            if (Refusal(trimmed) is { } refusal)
+            {
+                problems.Add(new ClaimsFileProblem(refusal, new SourceSpot(path, number, 1)));
+                continue;
+            }
+
+            member = (trimmed, new SourceSpot(path, number, 1), new List<DocLine>());
+        }
+
+        Flush();
+        return new ClaimsFileRead(EquatableArray.From(members), EquatableArray.From(problems));
+    }
+
+    /// <summary>Why a header names no member a claim can call, or null for a method or property ID.</summary>
+    private static string? Refusal(string header) => (header.Length > 1 && header[1] == ':' ? header[0] : ' ', header.Length > 2) switch
+    {
+        ('M' or 'P', true) => null,
+        ('T', _) => $"'{header}' names a type; a claims file names a method (M:) or a property (P:), {Example}",
+        ('F' or 'E', _) => $"'{header}' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), {Example}",
+        _ => $"'{header}' is not a member's documentation ID; write one at the margin, {Example}",
+    };
+
+    /// <summary>What a method or property ID names, and its name in a claim: a constructor by its type's name.</summary>
+    private static (DocMemberKind Kind, string Name) KindAndName(string docId)
+    {
+        var parts = docId.Substring(2).Split('(')[0].Split('.');
+        var last = parts[parts.Length - 1].Split('`')[0];
+        var type = parts.Length > 1 ? parts[parts.Length - 2].Split('`')[0] : "";
+        return docId[0] switch
+        {
+            'P' => (DocMemberKind.Property, last),
+            _ when last is "#ctor" or "#cctor" => (DocMemberKind.Constructor, type),
+            _ when last.StartsWith("op_", StringComparison.Ordinal) => (DocMemberKind.Operator, last),
+            _ => (DocMemberKind.Method, last),
+        };
+    }
+}
+
+/// <summary>A <c>.claims</c> file, read: its members with their claims, and each line that names no member.</summary>
+/// <param name="Members">Each member, in file order, its claims one block.</param>
+/// <param name="Problems">Each line that names no member; the generator reports each as PM0529.</param>
+internal sealed record ClaimsFileRead(EquatableArray<DocMember> Members, EquatableArray<ClaimsFileProblem> Problems)
+{
+    /// <summary>A file with no text: nothing read.</summary>
+    public static ClaimsFileRead Empty { get; } = new(EquatableArray<DocMember>.Empty, EquatableArray<ClaimsFileProblem>.Empty);
+}
+
+/// <summary>A <c>.claims</c> file line that names no member: its whole message, and where it is.</summary>
+/// <param name="Message">The whole message.</param>
+/// <param name="Spot">The line, and the column its text starts at.</param>
+internal sealed record ClaimsFileProblem(string Message, SourceSpot Spot);
