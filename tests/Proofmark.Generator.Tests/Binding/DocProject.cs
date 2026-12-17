@@ -59,12 +59,15 @@ internal sealed class DocProject
     }
 
     /// <summary>Runs the generator over a test project holding <paramref name="testSources"/>.</summary>
-    public Generated Generate(params string[] testSources)
+    public Generated Generate(params string[] testSources) => Generate(referenced: true, testSources);
+
+    /// <summary>Runs the generator over a test project holding <paramref name="testSources"/>, which references the library only when <paramref name="referenced"/>.</summary>
+    public Generated Generate(bool referenced, params string[] testSources)
     {
         var compilation = CSharpCompilation.Create(
             "Lib.Tests",
             testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs")),
-            [.. Platform.Value, LibraryReference],
+            referenced ? [.. Platform.Value, LibraryReference] : Platform.Value,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         var additional = new Text(LibPath, LibSource);
         var driver = CSharpGeneratorDriver.Create(

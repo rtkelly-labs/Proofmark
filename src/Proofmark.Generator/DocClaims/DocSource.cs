@@ -156,6 +156,9 @@ internal sealed record MemberKey(string Type, string Name, DocMemberKind Kind, i
         return text.Append(word).ToString();
     }
 
+    /// <summary>The member as a message names it: <c>Lib.Calc.Add(int, int)</c>.</summary>
+    public string Display => $"{Type}.{Name}({string.Join(", ", Parameters)})";
+
     /// <inheritdoc/>
     public override string ToString() => $"{Type}.{Name}{(Arity > 0 ? "``" + Arity : "")}({string.Join(",", Parameters)})";
 }
