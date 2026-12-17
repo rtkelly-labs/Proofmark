@@ -86,7 +86,7 @@ public static partial class ValueOperations
             }
         }
 
-        return new ListValue(results);
+        return Value.Nested(new ListValue(results));
     }
 
     /// <summary><c>range.filter(x, p)</c>: the list of items for which the condition is <c>true</c>.</summary>
