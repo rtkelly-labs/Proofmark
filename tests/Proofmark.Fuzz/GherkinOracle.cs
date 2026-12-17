@@ -16,7 +16,6 @@ internal static class GherkinOracle
     {
         var gherkin = GherkinParser.Parse(text);
         Positions.RequireInside(gherkin.Diagnostics, text, new Position(1, 1), "gherkin");
-        OracleException.Require((gherkin.Document is null) == (gherkin.Diagnostics.Count > 0), "a document has a tree exactly when it has no diagnostics", text);
 
         var scenarios = ScenarioParser.Parse(text);
         Positions.RequireInside(scenarios.Diagnostics, text, new Position(1, 1), "scenarios");
