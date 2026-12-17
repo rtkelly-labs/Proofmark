@@ -49,11 +49,11 @@ public sealed class BindingCosts
         }
         """;
 
-    // Measured: a keystroke in the test project, with two claims bound, compiled and unchanged, allocates 630 KB
-    // (binding and the compile check of the generated tests). The second claim's 5.0 can't be given the call's int, so
-    // its class is checked twice, the second time comparing any two values: a claim C# can't type by its call costs a
-    // second check. The budget is about a fifth over.
-    private const long KeystrokeBudget = 760_000;
+    // Measured: a keystroke in the test project, with two claims bound, compiled and unchanged and a wiring class read,
+    // allocates 680 KB (binding and the compile check of the generated tests). The second claim's 5.0 can't be given the
+    // call's int, so its class is checked twice, the second time comparing any two values: a claim C# can't type by its
+    // call costs a second check. The budget is about a fifth over.
+    private const long KeystrokeBudget = 820_000;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
