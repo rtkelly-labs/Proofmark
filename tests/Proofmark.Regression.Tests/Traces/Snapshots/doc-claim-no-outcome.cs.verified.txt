@@ -4,5 +4,5 @@ member Add (Method) at doc-claim-no-outcome.cs:8:5
     claim ✗ → expression ✓
       error PM0622 at doc-claim-no-outcome.cs:6:19
           /// Add(1, 2) ──▶
-                        ^ the claim has nothing after '──▶'; write the expected outcome
+                        ^ the claim has nothing after '-->'; write the expected outcome
     stopped at claim
