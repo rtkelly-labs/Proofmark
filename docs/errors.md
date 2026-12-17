@@ -108,7 +108,7 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 | PM0510 | `f() ──▶ None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
 | PM0511 | `await f(1) ──▶ 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
-## Claims bound to their members (PM0520–PM0525)
+## Claims bound to their members (PM0520–PM0527)
 
 Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
 the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
@@ -122,6 +122,14 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 | PM0523 | the test project doesn't reference the library | `Lib.Calc.Add(int,int) is not in the assemblies this project references; reference the project it is documented in` |
 | PM0524 | `2, "three" ── Add() ──▶ 5` | `'2, "three" ── Add() ──▶ 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |
 | PM0525 | `Some(5) ── Map(f) ──▶ Some(f(5))` | `'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)` |
+| PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a projection is a public static method that takes one value of a closed type and returns what claims compare it as` |
+| PM0527 | `[] ── Any() ──▶ false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] ── Any() ──▶ false' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)` |
+
+A bare input, a tag such as `None` or an empty list `[]`, has no type of its own. When a claim doesn't compile as
+written, each bare input is given the closed type of its place in the documented member (`None` becomes
+`(Option<int>)None`, `[]` an empty `int[]`); when that type has a type argument nothing in the claim fixes, the claim is
+PM0527. A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
+equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
 
 ## Scenarios (PM06xx)
 

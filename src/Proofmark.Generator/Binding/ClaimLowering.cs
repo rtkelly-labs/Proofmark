@@ -26,6 +26,7 @@ internal sealed class ClaimLowering
 
     private readonly List<string> _parameters = [];
     private readonly HashSet<string> _scenario = new(StringComparer.Ordinal);
+    private readonly List<(Expr Input, BareInput Place)> _bare = [];
     private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
     private readonly ClaimScope scope;
     private readonly DocTarget target;
@@ -49,6 +50,9 @@ internal sealed class ClaimLowering
     /// (an expression's spans count from its own piece of the claim, so its piece's offset is added).
     /// </summary>
     public (string Id, string Message, int Offset)? Failure { get; private set; }
+
+    /// <summary>Whether a bare input (<c>None</c>, <c>[]</c>) is given the closed type of its place in the documented member.</summary>
+    public bool CastsBare { get; init; }
 
     /// <summary>The scenario names the claim's composition defines as locals: <c>_orders</c>.</summary>
     public void Scenario(IEnumerable<string> names) => _scenario.UnionWith(names);
@@ -117,6 +121,11 @@ internal sealed class ClaimLowering
             return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' has only named inputs; give the value it is called on first", operation);
         }
 
+        if (name == target.Name)
+        {
+            Place(positional);
+        }
+
         var receiver = Lower(positional[0]);
         var rest = Arguments(positional.Skip(1).Concat(callPositional).ToList(), named.Concat(callNamed).ToList());
         if (receiver is null || rest is null)
@@ -130,9 +139,33 @@ internal sealed class ClaimLowering
             : $"{Receiver(receiver)}.{Escape(name)}({rest})";
     }
 
+    /// <summary>
+    /// Gives each bare input (a name such as <c>None</c>, or <c>[]</c>) the closed type of its place in the documented
+    /// member, in order: C# infers no type argument through a tag's conversion, nor from <c>[]</c>.
+    /// </summary>
+    private void Place(List<Expr> inputs)
+    {
+        for (var index = 0; CastsBare && index < inputs.Count && index < target.Places.Count; index++)
+        {
+            if (target.Places[index] is { } place && inputs[index] is IdentifierExpr or ListExpr { Elements.Count: 0 })
+            {
+                _bare.Add((inputs[index], place));
+            }
+        }
+    }
+
     /// <summary>The expression as C#, or null with <see cref="Failure"/> set.</summary>
     private string? Lower(Expr expression)
     {
+        var bare = _bare.FirstOrDefault(entry => ReferenceEquals(entry.Input, expression));
+        if (bare.Place is { } place)
+        {
+            _ = _bare.Remove(bare);
+
+            // The claim lowered once already without the cast, so the bare input itself lowers.
+            return expression is ListExpr ? place.Empty ?? Lower(expression) : $"(({place.Cast}){Lower(expression)})";
+        }
+
         if (_parameters.Count + _expanding.Count > MaxDepth)
         {
             return Fail(ClaimDiagnostics.NotRunYet, "the claim nests definitions too deeply to write as C#", expression);
@@ -394,6 +427,7 @@ internal sealed class ClaimLowering
         }
 
         var used = slots.TakeWhile(slot => slot is not null).ToList();
+        Place(used!);
         return used.Count == named.Count + positional.Count
             ? Arguments(used!, [])
             : Arguments(positional, named);
