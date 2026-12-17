@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Proofmark.Generator.DocClaims;
+using Proofmark.Generator.Model;
 
 namespace Proofmark.Generator.Binding;
 
@@ -16,21 +17,38 @@ internal sealed class ClaimScope
     /// <summary>The registration attribute's metadata name.</summary>
     public const string Attribute = "Proofmark.Testing.ProofmarkFunctionsAttribute";
 
+    /// <summary>The projection attribute's metadata name.</summary>
+    public const string ProjectionAttribute = "Proofmark.Testing.ProofmarkProjectionAttribute";
+
     private readonly Dictionary<string, List<Registered>> _names;
 
-    private ClaimScope(Dictionary<string, List<Registered>> names) => _names = names;
+    private ClaimScope(Dictionary<string, List<Registered>> names, List<Projection> projections, List<ClaimDiagnostic> problems)
+    {
+        _names = names;
+        Projections = projections;
+        Problems = problems;
+    }
+
+    /// <summary>The registered classes' <c>[ProofmarkProjection]</c> methods, each a static method of one closed parameter.</summary>
+    public IReadOnlyList<Projection> Projections { get; }
+
+    /// <summary>A PM0526 for each projection method of another shape.</summary>
+    public IReadOnlyList<ClaimDiagnostic> Problems { get; }
 
     /// <summary>The registrations of <paramref name="compilation"/>'s own assembly.</summary>
     public static ClaimScope Of(Compilation compilation)
     {
         var names = new Dictionary<string, List<Registered>>(StringComparer.Ordinal);
-        var types = compilation.Assembly.GetAttributes()
+        var registrations = compilation.Assembly.GetAttributes()
             .Where(attribute => attribute.AttributeClass?.ToDisplayString() == Attribute)
+            .ToList();
+        var types = registrations
             .SelectMany(attribute => attribute.ConstructorArguments)
             .SelectMany(argument => argument.Kind == TypedConstantKind.Array ? argument.Values : [argument])
             .Select(argument => argument.Value)
             .OfType<INamedTypeSymbol>()
-            .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+            .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)
+            .ToList();
         foreach (var type in types)
         {
             var members = type.GetMembers()
@@ -54,7 +72,28 @@ internal sealed class ClaimScope
             }
         }
 
-        return new ClaimScope(names);
+        var projections = new List<Projection>();
+        var problems = new List<ClaimDiagnostic>();
+        foreach (var method in types.SelectMany(type => type.GetMembers()).OfType<IMethodSymbol>()
+            .Where(method => method.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == ProjectionAttribute)))
+        {
+            if (method is { IsStatic: true, DeclaredAccessibility: Accessibility.Public, IsGenericMethod: false, ReturnsVoid: false, Parameters.Length: 1 }
+                && method.Parameters[0] is { RefKind: RefKind.None, Type: var parameter } && !parameter.IsRefLikeType)
+            {
+                projections.Add(new Projection(Display(parameter), $"{Display(method.ContainingType)}.{method.Name}"));
+            }
+            else
+            {
+                var at = (method.Locations.FirstOrDefault(location => location.IsInSource)
+                    ?? registrations[0].ApplicationSyntaxReference!.GetSyntax().GetLocation()).GetLineSpan();
+                problems.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.BadProjection,
+                    $"{method.ContainingType.Name}.{method.Name} can't be a projection: a projection is a public static method that takes one value of a closed type and returns what claims compare it as",
+                    new SourceSpot(at.Path, at.StartLinePosition.Line + 1, at.StartLinePosition.Character + 1)));
+            }
+        }
+
+        return new ClaimScope(names, projections, problems);
     }
 
     /// <summary>The registered members called <paramref name="name"/>, one per class: none, one, or an ambiguity.</summary>
@@ -63,6 +102,53 @@ internal sealed class ClaimScope
     /// <summary>A type as generated code names it: <c>global::Lib.ResultTags</c>.</summary>
     public static string Display(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 }
+
+/// <summary>
+/// What a bare input becomes in a place of a closed type: a tag is cast to it, <c>(global::Lib.Option&lt;int&gt;)None</c>,
+/// and <c>[]</c> is an empty array of its items, <c>global::System.Array.Empty&lt;int&gt;()</c>, when it takes one.
+/// </summary>
+/// <param name="Cast">The type, as a cast names it.</param>
+/// <param name="Empty">An empty sequence of it, or null when it doesn't take an array.</param>
+internal sealed record BareInput(string Cast, string? Empty)
+{
+    private static readonly string[] Sequences =
+    [
+        "System.Collections.Generic.IEnumerable<T>",
+        "System.Collections.Generic.IReadOnlyCollection<T>",
+        "System.Collections.Generic.IReadOnlyList<T>",
+        "System.Collections.Generic.ICollection<T>",
+        "System.Collections.Generic.IList<T>",
+    ];
+
+    /// <summary>The bare input for a place of <paramref name="type"/>; null when the type is open.</summary>
+    public static BareInput? Of(ITypeSymbol type)
+    {
+        if (Open(type))
+        {
+            return null;
+        }
+
+        var item = type switch
+        {
+            IArrayTypeSymbol array => array.ElementType,
+            INamedTypeSymbol { IsGenericType: true } named when Sequences.Contains(named.OriginalDefinition.ToDisplayString()) => named.TypeArguments[0],
+            _ => null,
+        };
+        return new BareInput(ClaimScope.Display(type), item is null ? null : $"global::System.Array.Empty<{ClaimScope.Display(item)}>()");
+    }
+
+    private static bool Open(ITypeSymbol type) => type switch
+    {
+        ITypeParameterSymbol => true,
+        IArrayTypeSymbol array => Open(array.ElementType),
+        _ => type is INamedTypeSymbol named && named.TypeArguments.Any(Open),
+    };
+}
+
+/// <summary>A projection: the type it projects and the method, as generated code names them.</summary>
+/// <param name="Type">The projected type: <c>global::Resultful.VoidResult</c>.</param>
+/// <param name="Method">The method: <c>global::Corpus.ResultfulTags.CompareAs</c>.</param>
+internal sealed record Projection(string Type, string Method);
 
 /// <summary>A registered member: its class, its name, and how a claim can use it.</summary>
 /// <param name="Type">The registered class: <c>global::Lib.ResultTags</c>.</param>
@@ -99,6 +185,12 @@ internal sealed record DocTarget(
     /// <summary>Whether it is a user-defined conversion operator, whose claims convert their operand: <c>"SAVE10" ──▶ Some("SAVE10")</c>.</summary>
     public bool IsConversion { get; init; }
 
+    /// <summary>
+    /// The type a bare input takes in each place (the receiver first for an instance member, then each parameter), as
+    /// a cast or an empty sequence; null where the type has a type argument the claim would have to fix.
+    /// </summary>
+    public IReadOnlyList<BareInput?> Places { get; init; } = [];
+
     /// <summary>The target for <paramref name="symbol"/>.</summary>
     public static DocTarget Of(ISymbol symbol, DocMemberKind kind, string name) => new(
         ClaimScope.Display(symbol.ContainingType),
@@ -112,5 +204,8 @@ internal sealed record DocTarget(
         symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat))
     {
         IsConversion = symbol is IMethodSymbol { MethodKind: MethodKind.Conversion },
+        Places = symbol is IMethodSymbol invoked
+            ? [.. (invoked.IsStatic ? [] : new[] { (ITypeSymbol)invoked.ContainingType }).Concat(invoked.Parameters.Select(p => p.Type)).Select(BareInput.Of)]
+            : symbol.IsStatic ? [] : [BareInput.Of(symbol.ContainingType)],
     };
 }
