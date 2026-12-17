@@ -104,38 +104,14 @@ internal sealed class ClaimScope
 }
 
 /// <summary>
-/// What a bare input becomes in a place of a closed type: a tag is cast to it, <c>(global::Lib.Option&lt;int&gt;)None</c>,
-/// and <c>[]</c> is an empty array of its items, <c>global::System.Array.Empty&lt;int&gt;()</c>, when it takes one.
+/// What a bare input becomes in a place of a closed type: a tag or <c>[]</c> cast to it,
+/// <c>((global::Lib.Option&lt;int&gt;)(None))</c>, which C# can target-type where it can't infer.
 /// </summary>
 /// <param name="Cast">The type, as a cast names it.</param>
-/// <param name="Empty">An empty sequence of it, or null when it doesn't take an array.</param>
-internal sealed record BareInput(string Cast, string? Empty)
+internal sealed record BareInput(string Cast)
 {
-    private static readonly string[] Sequences =
-    [
-        "System.Collections.Generic.IEnumerable<T>",
-        "System.Collections.Generic.IReadOnlyCollection<T>",
-        "System.Collections.Generic.IReadOnlyList<T>",
-        "System.Collections.Generic.ICollection<T>",
-        "System.Collections.Generic.IList<T>",
-    ];
-
     /// <summary>The bare input for a place of <paramref name="type"/>; null when the type is open.</summary>
-    public static BareInput? Of(ITypeSymbol type)
-    {
-        if (Open(type))
-        {
-            return null;
-        }
-
-        var item = type switch
-        {
-            IArrayTypeSymbol array => array.ElementType,
-            INamedTypeSymbol { IsGenericType: true } named when Sequences.Contains(named.OriginalDefinition.ToDisplayString()) => named.TypeArguments[0],
-            _ => null,
-        };
-        return new BareInput(ClaimScope.Display(type), item is null ? null : $"global::System.Array.Empty<{ClaimScope.Display(item)}>()");
-    }
+    public static BareInput? Of(ITypeSymbol type) => Open(type) ? null : new BareInput(ClaimScope.Display(type));
 
     private static bool Open(ITypeSymbol type) => type switch
     {
@@ -187,7 +163,7 @@ internal sealed record DocTarget(
 
     /// <summary>
     /// The type a bare input takes in each place (the receiver first for an instance member, then each parameter), as
-    /// a cast or an empty sequence; null where the type has a type argument the claim would have to fix.
+    /// a cast; null where the type has a type argument the claim would have to fix.
     /// </summary>
     public IReadOnlyList<BareInput?> Places { get; init; } = [];
 

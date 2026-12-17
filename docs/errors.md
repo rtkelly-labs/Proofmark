@@ -126,9 +126,9 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 | PM0527 | `[] ── Any() ──▶ false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] ── Any() ──▶ false' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)` |
 
 A bare input, a tag such as `None` or an empty list `[]`, has no type of its own. When a claim doesn't compile as
-written, each bare input is given the closed type of its place in the documented member (`None` becomes
-`(Option<int>)None`, `[]` an empty `int[]`); when that type has a type argument nothing in the claim fixes, the claim is
-PM0527. A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
+written, each bare input is cast to the closed type of its place in the documented member (`None` becomes
+`(Option<int>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`); when that type has a type argument nothing in the claim
+fixes, the claim is PM0527. A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
 equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
 
 ## Scenarios (PM06xx)
