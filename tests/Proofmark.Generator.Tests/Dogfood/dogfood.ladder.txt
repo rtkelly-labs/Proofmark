@@ -2,7 +2,10 @@
 # Spec/Evidence.md rung 8; Spec/Sweep/Dogfooding L1-L4. An altered claim has its first literal changed.
 
 claim lines in Proofmark.Cel's read blocks      47
-… on a member, run as tests                      8
+… parsed cleanly as claims                      34
+… refused by ClaimParser                        13
+… read as prose                                  0
+… run as tests                                   8
 … passing                                        8
 … failing with PM0501 when altered               8
 self claims (Self/*.claims)                     40
@@ -10,36 +13,115 @@ self claims (Self/*.claims)                     40
 … the lowered C# agrees                         29
 … with a conformance twin                        4
 … … whose value agrees                           4
-… failing when altered                          40
-catalogue rows (docs/errors.md)                121
-… PM01-PM04                                     61
-… … Example run to its Message (PM0311 exempt)    60
+… unequal to the Evaluator when altered         40
 
-## own claims, as written and altered
-src/Proofmark.Cel/Expressions/Parser.cs:64
+## run as tests, as written and altered
+Parser_Parse_Claims
     "1 + 2 * 3" -- Parse() --> "1 + 2 * 3"
     PM0501 "1 + 2 * 3" -- Parse() --> "1 + 2 * 3x" does not hold: it gave "1 + 2 * 3"
-src/Proofmark.Cel/Expressions/Parser.cs:65
+Parser_Parse_Claims
     "(1 + 2" -- Parse() --> "PM0104 '(' at 1:1 is never closed; expected ')'"
     PM0501 "(1 + 2" -- Parse() --> "PM0104 '(' at 1:1 is never closed; expected ')'x" does not hold: it gave "PM0104 '(' at 1:1 is never closed; expected ')'"
-src/Proofmark.Cel/Expressions/Parser.cs:66
+Parser_Parse_Claims
     "f(a: 1)" -- Parse() --> "PM0409 named arguments aren't CEL; pass 'a' by position"
     PM0501 "f(a: 1)" -- Parse() --> "PM0409 named arguments aren't CEL; pass 'a' by positionx" does not hold: it gave "PM0409 named arguments aren't CEL; pass 'a' by position"
-src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:19
+ValueOperations_Add_Claims
     Of(1), Of(2) -- Add() --> Of(3)
     PM0501 Of(1), Of(2) -- Add() --> Of(4) does not hold: it gave 3
-src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:20
+ValueOperations_Add_Claims
     Of("a"), Of("b") -- Add() --> Of("ab")
     PM0501 Of("a"), Of("b") -- Add() --> Of("abx") does not hold: it gave "ab"
-src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:21
+ValueOperations_Add_Claims
     List(Of(1)), List(Of(2)) -- Add() --> List(Of(1), Of(2))
     PM0501 List(Of(1)), List(Of(2)) -- Add() --> List(Of(2), Of(2)) does not hold: it gave [1, 2]
-src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:22
+ValueOperations_Add_Claims
     Of(9223372036854775807), Of(1) -- Add() --> Error("PM0301", "9223372036854775807 + 1 is out of the int range")
     PM0501 Of(9223372036854775807), Of(1) -- Add() --> Error("PM0301x", "9223372036854775807 + 1 is out of the int range") does not hold: it gave error(PM0301 9223372036854775807 + 1 is out of the int range)
-src/Proofmark.Cel/Values/ValueOperations.Arithmetic.cs:48
+ValueOperations_Subtract_Claims
     Of(3), Of(5) -- Subtract() --> Of(-2)
     PM0501 Of(3), Of(5) -- Subtract() --> Of(-1) does not hold: it gave -2
+
+## not run (26)
+src/Proofmark.Cel/Expressions/Checker.cs: public static class Checker
+    Checker.Check(Parser.Parse("[1, 2].map(x, x * 2)"), Shape.Empty).Type ──▶ list(int)
+src/Proofmark.Cel/Expressions/Diagnostic.cs: public sealed class Diagnostic
+    Parser.Parse("1 +").Diagnostics[0].ToString() ──▶ "PM0103 expected a value after '+', but the expression ended"
+    Parser.Parse("1 +").Diagnostics[0].Render()   ──▶ "error PM0103 at 1:4\n1 +\n   ^ expected a value after '+', but the expression ended"
+src/Proofmark.Cel/Expressions/Expr.cs: public abstract class Expr : IEquatable<Expr>
+    Parser.Parse("a + 1").Expression ──▶ CallExpr("_+_", [IdentifierExpr("a"), ConstantExpr(1)])
+src/Proofmark.Cel/Expressions/ExprType.cs: public sealed class ExprType : IEquatable<ExprType>
+    ExprType.ListOf(ExprType.Int).ToString()                    ──▶ "list(int)"
+    ExprType.MapOf(ExprType.String, ExprType.Dyn).ToString()   ──▶ "map(string, dyn)"
+src/Proofmark.Cel/Expressions/Parser.cs: public static class Parser
+    Parser.Parse("1 + 2 * 3").Expression.ToString()   ──▶ "1 + 2 * 3"
+    Parser.Parse("(1 + 2").Diagnostics[0].ToString()  ──▶ "PM0104 '(' at 1:1 is never closed; expected ')'"
+    Parser.Parse("f(a: 1)").Diagnostics[0].ToString() ──▶ "PM0409 named arguments aren't CEL; pass 'a' by position"
+src/Proofmark.Cel/Expressions/Printer.cs: public static class Printer
+    Printer.Print(Parser.Parse("(1 + 2) * 3").Expression) ──▶ "(1 + 2) * 3"
+    Printer.Print(Parser.Parse("xs.all(x, x > 0)").Expression) ──▶ "xs.all(x, x > 0)"
+src/Proofmark.Cel/Expressions/Rules.cs: public static class TypeRules
+    TypeRules.List([ExprType.Int, ExprType.String])          ──▶ list(dyn)
+    TypeRules.Field(ExprType.MapOf(ExprType.String, ExprType.Int)) ──▶ int
+    TypeRules.Field(ExprType.Int)                            ──▶ null
+    TypeRules.Equality(ExprType.Int, ExprType.String)        ──▶ null
+src/Proofmark.Cel/Expressions/Rules.cs: public static class OperatorRules
+    OperatorRules.Resolve(Operators.Add, null, [ExprType.Int, ExprType.Int])           ──▶ int
+    OperatorRules.Resolve(Operators.Index, null, [ExprType.ListOf(ExprType.String), ExprType.Int]) ──▶ string
+    OperatorRules.Resolve("size", ExprType.String, [])                                  ──▶ int
+    OperatorRules.Resolve(Operators.Add, null, [ExprType.Int, ExprType.String])        ──▶ null
+src/Proofmark.Cel/Expressions/Rules.cs: public static class MacroRules
+    MacroRules.Item(ExprType.ListOf(ExprType.Int))              ──▶ int
+    MacroRules.Item(ExprType.MapOf(ExprType.String, ExprType.Int)) ──▶ string
+    MacroRules.Result("filter", ExprType.Int, null)             ──▶ list(int)
+    MacroRules.Result("map", ExprType.Int, ExprType.String)     ──▶ list(string)
+src/Proofmark.Cel/Values/Value.cs: public abstract class Value : IEquatable<Value>
+    Value.Of(2).ToString()                         ──▶ "2"
+    Value.Of("tea").ToString()                     ──▶ "\"tea\""
+    Value.List(Value.Of(1), Value.Of(2u)).ToString() ──▶ "[1, 2u]"
+
+## refused: PM0105 expected ',' or ')', but found '!' (3)
+src/Proofmark.Cel/Evaluation/Evaluator.cs: public static class Evaluator
+    Evaluator.Evaluate(Parser.Parse("[1, 2, 3].map(x, x * 2)").Expression!, bindings)  ──▶ [2, 4, 6]
+    Evaluator.Evaluate(Parser.Parse("size(items) > 2").Expression!, { items: [1, 2, 3] }) ──▶ true
+    Evaluator.Evaluate(Parser.Parse("1 / 0").Expression!, bindings)                  ──▶ error(PM0302 1 / 0 divides by zero)
+
+## refused: PM0105 expected ',' or ')', but found 'L' (1)
+src/Proofmark.Cel/Expressions/Rules.cs: public static class TypeRules
+    TypeRules.Literal(Value.Of(1L))                          ──▶ int
+
+## refused: PM0105 expected ',' or ')', but found 'Source' (1)
+src/Proofmark.Cel/Expressions/Lexer.cs: public static class Lexer
+    Lexer.Tokenize(new Source("a.b(1u)")) ──▶ IdentifierExpr Dot IdentifierExpr OpenParen UintLiteral CloseParen End
+
+## refused: PM0105 expected the end of the expression, but found 'checks' (1)
+src/Proofmark.Cel/Expressions/Shape.cs: public sealed class Shape : IShape
+    Shape.Empty.WithVariable("total", ExprType.Int)  ──▶  "total > 100" checks as a bool
+
+## refused: PM0110 Proofmark has no assignment; did you mean '=='? (1)
+src/Proofmark.Cel/Expressions/SpecForm.cs: internal enum SpecForm
+    DefinitionLambda   (f = x => x + 1)      ──▶ the definition's value is LambdaExpr(["x"], x + 1)
+
+## refused: PM0602 'Lambda             xs.Map(x => x + 1)' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined) (1)
+src/Proofmark.Cel/Expressions/SpecForm.cs: internal enum SpecForm
+    Lambda             xs.Map(x => x + 1)    ──▶ LambdaExpr(["x"], x + 1)
+
+## refused: PM0602 'NamedArgument      NewPet(name: "Rex")' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined) (1)
+src/Proofmark.Cel/Expressions/SpecForm.cs: internal enum SpecForm
+    NamedArgument      NewPet(name: "Rex")   ──▶ CallExpr with Names ["name"]
+
+## refused: PM0602 'ZeroArgumentLambda Defer(() => Ok)' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined) (1)
+src/Proofmark.Cel/Expressions/SpecForm.cs: internal enum SpecForm
+    ZeroArgumentLambda Defer(() => Ok)       ──▶ LambdaExpr([], Ok)
+
+## refused: PM0602 'new Source("1 +", line: 7, column: 11).Locate(3)' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined) (1)
+src/Proofmark.Cel/Expressions/Source.cs: public sealed class Source
+    new Source("1 +", line: 7, column: 11).Locate(3) ──▶ 7:14
+
+## refused: PM0621 the claim has no operation; write inputs -- operation --> expected (2)
+src/Proofmark.Cel/Evaluation/Evaluator.cs: public static class Evaluator
+    ──▶ error(PM0318 the evaluation took more than 1000 steps; it does too much work to finish)
+src/Proofmark.Cel/Expressions/Checker.cs: public static class Checker
+    ──▶ "PM0202 '+' can't add a string and an int; convert one with string() or int()"
 
 ## self claims the lowered C# gives as: refused by C# (2)
     {"a": 1}.a --> 1
