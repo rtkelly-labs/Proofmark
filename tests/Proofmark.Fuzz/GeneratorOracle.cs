@@ -11,8 +11,8 @@ using Proofmark.Scenarios;
 namespace Proofmark.Fuzz;
 
 /// <summary>
-/// The claim generator over hostile claim text (docs/security.md, surface 1): the input is one doc-comment line on a
-/// library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
+/// The claim generator over hostile claim text (docs/security.md, surface 1): the input is a doc-comment claim block,
+/// its lines claims and definitions, on a library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
 /// The generator never throws; every file it adds parses cleanly; each test it writes is a public method whose body
 /// is <c>checked { await global::Proofmark.Testing.ClaimCheck.…(…); }</c> and nothing else; every name in it is one
 /// the claim's parsed tree uses, the library declares, or Proofmark's helpers define, so no text of the claim becomes
@@ -47,8 +47,8 @@ internal static class GeneratorOracle
 
     public static void Check(string text)
     {
-        // One doc line: a line break would end the comment, as it does in C#.
-        var line = text.Split('\n', '\r', '\u0085', '\u2028', '\u2029')[0];
+        // Each line of the input is a line of the doc comment: anything C# reads as a line break starts the next one.
+        var line = string.Join("\n/// ", text.Split('\n', '\r', '\u0085', '\u2028', '\u2029'));
         var library = $$"""
             [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Tags))]
 
@@ -145,23 +145,24 @@ internal static class GeneratorOracle
         "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc",
     };
 
-    /// <summary>Every name the claim's parsed expressions use: names, fields, functions, named arguments, lambda parameters.</summary>
-    private static HashSet<string> Names(string line)
+    /// <summary>
+    /// Every name the block's parsed claims and definitions use: names, fields, functions, named arguments, lambda
+    /// parameters. A definition is written in place where it is used, so its own name need not appear.
+    /// </summary>
+    private static HashSet<string> Names(string block)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
-        if (ClaimParser.ParseLine(line, new Position(1, 1)).Line is not Claim claim)
-        {
-            return names;
-        }
-
-        var texts = claim.When.Inputs.SelectMany(static input => new[] { input.Name, input.Value }).Append(claim.When.Operation)
+        var parsed = ClaimParser.ParseBlock(block.Replace("\n/// ", "\n", StringComparison.Ordinal), new Position(1, 1));
+        var texts = parsed.Claims.SelectMany(static claim => claim.When.Inputs.SelectMany(static input => new[] { input.Name, input.Value })
+            .Append(claim.When.Operation)
             .Concat(claim.Then.SelectMany(static outcome => outcome switch
             {
                 ThenValue value => new ClaimText?[] { value.Text },
                 ThenThrows throws => [throws.Exception],
                 ThenRuns runs => [runs.Call],
                 _ => [],
-            }));
+            })))
+            .Concat(parsed.Lines.OfType<ClaimDefinition>().Select(static definition => definition.Value));
         foreach (var text in texts)
         {
             Walk(text?.Expression, names);

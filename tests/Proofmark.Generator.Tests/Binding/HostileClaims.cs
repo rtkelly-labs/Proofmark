@@ -62,6 +62,17 @@ public sealed class HostileClaims
     }
 
     [Fact]
+    public void A_claim_is_code_and_may_call_any_member_of_a_value_it_names()
+    {
+        // Not a defence: claims call .NET members, so a claim can reach reflection like any test can. What the generator
+        // promises is that the test calls only what the claim's text names (docs/security.md, "not defended").
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ \"ab\".GetType().Assembly.GetName().Name.Length > 0")).Generate();
+
+        Assert.Empty(generated.Diagnostics);
+        Assert.Contains("(\"ab\").GetType().Assembly.GetName().Name.Length", Check(generated), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_quoted_field_is_PM0522_never_member_access()
     {
         // Finding GEN-1: x.`Length - 1` was written as x.Length - 1, which C# compiles as arithmetic the claim never
