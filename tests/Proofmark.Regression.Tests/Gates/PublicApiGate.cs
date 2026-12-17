@@ -154,13 +154,21 @@ public sealed partial class PublicApiGate
     /// <summary>
     /// The errors the scan expects, and nothing else: [GeneratedRegex] partials need the regex generator, which the scan
     /// doesn't run; and CsCheck 5's .Array and .List are C# 14 extension members, which the Roslyn this repo pins (4.14 in
-    /// paket.lock, the generator's floor) can't bind, with the argument errors that follow from them. A member bound only inside such
-    /// an expression shows as unbound, the safe side.
+    /// paket.lock, the generator's floor) can't bind, with the argument errors that follow from them (CS1503, and CS8821 for a
+    /// static lambda the failed overload resolution misreads). A member bound only inside such an expression shows as unbound,
+    /// the safe side.
     /// </summary>
     private static bool Tolerated(Diagnostic d) =>
         d.Id == "CS8795"
         || (d.Id == "CS1061" && CsCheckMember().IsMatch(d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)))
-        || (d.Id == "CS1503" && d.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("?)", StringComparison.Ordinal));
+        || (d.Id == "CS1503" && d.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("?)", StringComparison.Ordinal))
+        || (d.Id == "CS8821" && OnCsCheckLine(d));
+
+    private static bool OnCsCheckLine(Diagnostic d)
+    {
+        var line = d.Location.SourceTree!.GetText().Lines[d.Location.GetLineSpan().StartLinePosition.Line].ToString();
+        return line.Contains(".Array[", StringComparison.Ordinal) || line.Contains(".List[", StringComparison.Ordinal);
+    }
 
     /// <summary>The public members of the src assemblies: methods, constructors, operators, properties, fields, events.</summary>
     private static List<ISymbol> Surface(CSharpCompilation compilation, bool includeGenerated) =>
@@ -173,9 +181,18 @@ public sealed partial class PublicApiGate
             .SelectMany(static t => t.GetMembers())
             .Where(static m => m.DeclaredAccessibility is Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal)
             .Where(static m => m is not INamedTypeSymbol && m is not IMethodSymbol { AssociatedSymbol: not null })
-            .Where(static m => m is not IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType.IsValueType: true, Parameters.Length: 0 })
+            .Where(static m => m is not IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType.IsValueType: true, Parameters.Length: 0 } ctor
+                || !Unlisted(ctor))
             .Where(m => includeGenerated || !m.GetAttributes().Any(static a => a.AttributeClass?.Name == "CompilerGeneratedAttribute"));
     }
+
+    /// <summary>
+    /// A value type's parameterless constructor, which the PublicAPI files list only for a struct with no other public
+    /// constructor (as <c>Token.Token() -> void</c>); never for an enum.
+    /// </summary>
+    private static bool Unlisted(IMethodSymbol ctor) =>
+        ctor.ContainingType.TypeKind == TypeKind.Enum
+        || ctor.ContainingType.InstanceConstructors.Any(static c => c.Parameters.Length > 0 && c.DeclaredAccessibility == Accessibility.Public);
 
     private static IEnumerable<INamedTypeSymbol> Types(INamespaceOrTypeSymbol container) =>
         container.GetMembers().SelectMany(static m => m switch

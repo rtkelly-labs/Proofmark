@@ -1,9 +1,8 @@
-25 cases, 19 seams, 20 codes
+25 cases, 18 seams, 20 codes
 seams:
   doc › claims › claim ✗
   doc › claims › expression ✗
   doc › claims › round trip ✓
-  doc › claims › round trip ✗
   doc › gherkin › expression ✗
   doc › gherkin › gherkin ✗
   doc › gherkin › round trip ✓
