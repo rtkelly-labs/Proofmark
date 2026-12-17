@@ -122,22 +122,36 @@ internal sealed record BareInput(string Cast)
     };
 }
 
+/// <summary>How a delegate returns: nothing, a value, a task, or a task of a value.</summary>
+internal enum DelegateReturn
+{
+    /// <summary>It returns nothing.</summary>
+    Void,
+
+    /// <summary>It returns a value.</summary>
+    Value,
+
+    /// <summary>It returns a <c>Task</c> or <c>ValueTask</c> of no value.</summary>
+    Task,
+
+    /// <summary>It returns a <c>Task&lt;T&gt;</c> or <c>ValueTask&lt;T&gt;</c>.</summary>
+    TaskOfValue,
+}
+
 /// <summary>
-/// A parameter of the documented member whose type is a delegate, which a claim's stand-in can stand in for: a lambda
-/// the claim passes records its calls, and a name the claim never defines becomes a delegate that records its calls
-/// and returns <see cref="Result"/>.
+/// A parameter of the documented member whose type is a delegate, which a claim's lambda or stand-in stands in for.
+/// Claims never say async: a lambda for a delegate that returns a task of a value is written as an async lambda, and a
+/// name the claim never defines becomes a delegate that records its calls and returns a default, completed if a task.
 /// </summary>
 /// <param name="Arity">How many parameters the delegate takes.</param>
-/// <param name="ReturnsVoid">Whether it returns nothing.</param>
-/// <param name="Result">
-/// What a stand-in returns: <c>default</c>, a completed task; null when its type is a type argument the call infers from
-/// it, so only the stand-in's own result could fix it (<c>Map(f)</c>), which a claim must then define.
+/// <param name="Returns">How it returns.</param>
+/// <param name="Settled">
+/// Whether its result type is known without it: false when the result has a type argument the call infers from what
+/// the delegate returns (<c>Map(f)</c>), which only a definition in the claim can fix.
 /// </param>
 /// <param name="Types">Each of its parameters' types, as a cast names them; null for one with a type parameter in it.</param>
-internal sealed record DelegateSlot(int Arity, bool ReturnsVoid, string? Result, IReadOnlyList<string?> Types)
+internal sealed record DelegateSlot(int Arity, DelegateReturn Returns, bool Settled, IReadOnlyList<string?> Types)
 {
-    private const string Tasks = "global::System.Threading.Tasks.";
-
     /// <summary>The slot for a parameter of <paramref name="method"/> of <paramref name="type"/>; null when it is not a delegate.</summary>
     public static DelegateSlot? Of(ITypeSymbol type, IMethodSymbol method)
     {
@@ -147,21 +161,23 @@ internal sealed record DelegateSlot(int Arity, bool ReturnsVoid, string? Result,
         }
 
         var types = invoke.Parameters.Select(p => BareInput.Open(p.Type) ? null : ClaimScope.Display(p.Type)).ToList();
-        var returned = invoke.ReturnType;
-        var result = returned switch
-        {
-            _ when invoke.ReturnsVoid => null,
-            _ when Names(returned, method) => null,
-            INamedTypeSymbol { Name: "Task", Arity: 0 } when InTasks(returned) => Tasks + "Task.CompletedTask",
-            INamedTypeSymbol { Name: "Task", Arity: 1 } task when InTasks(returned) => BareInput.Open(task.TypeArguments[0])
-                ? null
-                : $"{Tasks}Task.FromResult<{ClaimScope.Display(task.TypeArguments[0])}>(default)",
-            _ => "default",
-        };
-        return new DelegateSlot(invoke.Parameters.Length, invoke.ReturnsVoid, result, types);
+        var returns = invoke.ReturnsVoid
+            ? DelegateReturn.Void
+            : Awaited(invoke.ReturnType) switch
+            {
+                0 => DelegateReturn.Task,
+                1 => DelegateReturn.TaskOfValue,
+                _ => DelegateReturn.Value,
+            };
+        return new DelegateSlot(invoke.Parameters.Length, returns, !Names(invoke.ReturnType, method), types);
     }
 
-    private static bool InTasks(ITypeSymbol type) => type.ContainingNamespace.ToDisplayString() == "System.Threading.Tasks";
+    /// <summary>A <c>Task</c> or <c>ValueTask</c>'s number of type arguments (0 or 1); -1 for any other type.</summary>
+    internal static int Awaited(ITypeSymbol type) =>
+        type is INamedTypeSymbol { Name: "Task" or "ValueTask", Arity: 0 or 1 } named
+        && named.ContainingNamespace.ToDisplayString() == "System.Threading.Tasks"
+            ? named.Arity
+            : -1;
 
     /// <summary>Whether <paramref name="type"/> has one of <paramref name="method"/>'s own type parameters in it.</summary>
     private static bool Names(ITypeSymbol type, IMethodSymbol method) => type switch
@@ -219,8 +235,23 @@ internal sealed record DocTarget(
     /// </summary>
     public IReadOnlyList<BareInput?> Places { get; init; } = [];
 
+    /// <summary>
+    /// How a plain input reaches each place whose type is a task of a value, as claims never say async: the call that
+    /// makes a completed one (<c>global::System.Threading.Tasks.Task.FromResult</c>); null for any other place. Such a
+    /// place's <see cref="Places"/> entry is its value's type.
+    /// </summary>
+    public IReadOnlyList<string?> Lifts { get; init; } = [];
+
     /// <summary>Each parameter's delegate slot, in order; null for a parameter that is not a delegate.</summary>
     public IReadOnlyList<DelegateSlot?> Delegates { get; init; } = [];
+
+    /// <summary>The receiver of an instance method, then each parameter's type.</summary>
+    private static IEnumerable<ITypeSymbol> PlaceTypes(IMethodSymbol method) =>
+        (method.IsStatic ? [] : new[] { (ITypeSymbol)method.ContainingType }).Concat(method.Parameters.Select(p => p.Type));
+
+    /// <summary>The value type of a <c>Task&lt;T&gt;</c> or <c>ValueTask&lt;T&gt;</c>; null for any other type.</summary>
+    private static ITypeSymbol? Awaited(ITypeSymbol type) =>
+        DelegateSlot.Awaited(type) == 1 ? ((INamedTypeSymbol)type).TypeArguments[0] : null;
 
     /// <summary>The target for <paramref name="symbol"/>.</summary>
     public static DocTarget Of(ISymbol symbol, DocMemberKind kind, string name) => new(
@@ -236,8 +267,11 @@ internal sealed record DocTarget(
     {
         IsConversion = symbol is IMethodSymbol { MethodKind: MethodKind.Conversion },
         Places = symbol is IMethodSymbol invoked
-            ? [.. (invoked.IsStatic ? [] : new[] { (ITypeSymbol)invoked.ContainingType }).Concat(invoked.Parameters.Select(p => p.Type)).Select(BareInput.Of)]
+            ? [.. PlaceTypes(invoked).Select(type => BareInput.Of(Awaited(type) ?? type))]
             : symbol.IsStatic ? [] : [BareInput.Of(symbol.ContainingType)],
+        Lifts = symbol is IMethodSymbol lifted
+            ? [.. PlaceTypes(lifted).Select(type => Awaited(type) is null ? null : $"global::System.Threading.Tasks.{type.Name}.FromResult")]
+            : [],
         Delegates = symbol is IMethodSymbol owner ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p.Type, owner))] : [],
     };
 }
