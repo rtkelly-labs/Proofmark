@@ -443,3 +443,5 @@ Proofmark.Evaluation.Evaluator
 const Proofmark.Evaluation.Evaluator.DefaultStepLimit = 1000000 -> long
 static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings) -> Proofmark.Values.Value!
 static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit) -> Proofmark.Values.Value!
+static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.ParseResult! parsed, Proofmark.Expressions.IShape! shape, string! container) -> Proofmark.Expressions.CheckResult!
+static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit, string! container) -> Proofmark.Values.Value!
