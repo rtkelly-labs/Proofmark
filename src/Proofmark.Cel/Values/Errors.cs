@@ -23,6 +23,7 @@ internal static class Errors
     public const string NoFields = "PM0316";
     public const string TooDeep = "PM0317";
     public const string StepLimit = "PM0318";
+    public const string EmptyOptional = "PM0319";
 
     public static ErrorValue OutOfRange(string expression, string kind)
         => new(Overflow, $"{Quoting.Bounded(expression)} is out of the {kind} range");
@@ -62,6 +63,9 @@ internal static class Errors
 
     public static ErrorValue PatternTooSlow(string pattern)
         => new(PatternTimeout, $"matches() gave up on {Quoting.Bounded(Value.Of(pattern))}: it took longer than a second");
+
+    public static ErrorValue Empty()
+        => new(EmptyOptional, "optional.none() has no value; test it with hasValue(), or give a default with orValue()");
 
     public static ErrorValue NoValue(string name)
         => new(Unbound, $"'{Quoting.Bounded(name)}' has no value");
@@ -110,6 +114,7 @@ internal static class Wording
         ValueKind.Type => "a type",
         ValueKind.Timestamp => "a timestamp",
         ValueKind.Duration => "a duration",
+        ValueKind.Optional => "an optional",
         _ => "an error",
     };
 

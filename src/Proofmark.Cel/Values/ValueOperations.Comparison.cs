@@ -53,6 +53,7 @@ public static partial class ValueOperations
         {
             (ListValue a, ListValue b) => a.Items.Count == b.Items.Count && a.Items.Zip(b.Items, Same).All(static same => same),
             (MapValue a, MapValue b) => a.Count == b.Count && a.Entries.All(e => b.TryGet(e.Key, out var v) && Same(e.Value, v)),
+            (OptionalValue a, OptionalValue b) => a.Inner is { } x ? b.Inner is { } y && Same(x, y) : b.Inner is null,
             _ => left.Equals(right),
         };
     }
