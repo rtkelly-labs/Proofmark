@@ -95,6 +95,9 @@ internal sealed class ClaimLowering
     /// <summary>The claim's outcome, which the typing also solves the member's result from.</summary>
     public Expr? Outcome { get; init; }
 
+    /// <summary>Whether the member's type parameters are solved for a claim with no tag too, for the types it compares.</summary>
+    public bool Solves { get; init; }
+
     /// <summary>A piece of the claim (an input, the operation, the outcome, a definition) and its offset, typed by CEL's rules.</summary>
     private void Root((Expr Root, int Offset) piece)
     {
@@ -235,9 +238,10 @@ internal sealed class ClaimLowering
             return;
         }
 
-        // A claim with no tag where Register looks has nothing to type, and most claims have none: typing costs symbols.
+        // A claim with no tag where Register looks has nothing to type, and most claims have none: typing costs symbols,
+        // so it is solved only for a tag, or for the closed types a generic projection compares (Solves).
         OpenBare = null;
-        if (!inputs.Append(Outcome).Any(Tagged))
+        if (!Solves && !inputs.Append(Outcome).Any(Tagged))
         {
             return;
         }
