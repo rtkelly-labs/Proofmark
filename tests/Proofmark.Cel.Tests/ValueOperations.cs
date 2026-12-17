@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Proofmark.Values;
 using Xunit;
 using Ops = Proofmark.Values.ValueOperations;
@@ -231,13 +232,32 @@ public sealed class ValueOperations
     [InlineData("'tea'.matches(1)", "error(PM0305 matches() needs two strings, but got an int)")]
     [InlineData("(1).matches('a')", "error(PM0305 matches() needs two strings, but got an int)")]
     [InlineData("'a'.matches(1 / 0)", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("'aa'.matches('(a)\\\\1')", "error(PM0310 matches() can't use \"(a)\\\\1\": it isn't a valid regular expression)")]
+    [InlineData("'ab'.matches('a(?=b)')", "error(PM0310 matches() can't use \"a(?=b)\": it isn't a valid regular expression)")]
+    [InlineData("'a'.matches('(a{100}){100}')", "error(PM0310 matches() can't use \"(a{100}){100}\": it isn't a valid regular expression)")]
+    [InlineData("('a' + 'a').matches('^(a+)+$')", "true")]
     public void Strings(string expression, string value) => Assert.Equal(value, Scenario.Runs(expression).ToString());
 
     [Fact]
     public void A_pattern_slower_than_its_limit_is_an_error()
         => Assert.Equal(
             "error(PM0311 matches() gave up on \"(a+)+$\": it took longer than a second)",
-            Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$"), TimeSpan.FromMilliseconds(1)).ToString());
+            Ops.Matches(Value.Of(new string('a', 10_000_000) + "!"), Value.Of("(a+)+$"), TimeSpan.FromTicks(1)).ToString());
+
+    [Fact]
+    public void Patterns_run_in_linear_time_so_nested_repeats_never_backtrack()
+    {
+        // (a+)+$ on 5,000 a's and a '!' backtracks exponentially; the non-backtracking engine answers at once.
+        Assert.Equal(RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, Ops.PatternEngine);
+        Assert.Equal("false", Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$")).ToString());
+    }
+
+    [Fact]
+    public void A_runtime_without_the_linear_engine_backtracks_within_its_time_limit()
+    {
+        Assert.Equal(RegexOptions.CultureInvariant, Ops.Engine(static _ => throw new ArgumentOutOfRangeException("options")));
+        Assert.Equal(RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, Ops.Engine(static _ => { }));
+    }
 
     [Theory]
     [InlineData("int(5u)", "5")]
