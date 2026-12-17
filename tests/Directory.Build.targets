@@ -9,4 +9,14 @@
       <SetTargetFramework Condition="'%(Filename)' != 'Proofmark.Testing'">TargetFramework=netstandard2.0</SetTargetFramework>
     </ProjectReference>
   </ItemGroup>
+
+  <!-- TestPacked (-p:UsePackedPackage=true): a suite's direct reference to Proofmark.Scenarios or Proofmark.Hosting becomes
+       the freshly packed package, as Proofmark.Cel's does in Directory.Build.props, so no project reference brings the Cel
+       project back and the packages are tested as they ship: Scenarios reads the spec forms through Cel's internals. -->
+  <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
+    <_ProofmarkPackedReference Include="@(ProjectReference->WithMetadataValue('Filename', 'Proofmark.Scenarios'))" />
+    <_ProofmarkPackedReference Include="@(ProjectReference->WithMetadataValue('Filename', 'Proofmark.Hosting'))" />
+    <ProjectReference Remove="@(_ProofmarkPackedReference)" />
+    <PackageReference Include="@(_ProofmarkPackedReference->'%(Filename)')" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
 </Project>
