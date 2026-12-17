@@ -124,7 +124,8 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 
 Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
 the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
-`static int Add(int a, int b)` in `Calc`.
+`static int Add(int a, int b)` in `Calc`. When public classes of the documented member's assembly define a name PM0520 can't find, its hint
+names them instead: `Lib.Sums defines it: register it with [assembly: ProofmarkFunctions(typeof(Lib.Sums))]`.
 
 | Code | Example | Message |
 |---|---|---|
