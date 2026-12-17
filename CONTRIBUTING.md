@@ -48,6 +48,12 @@ We follow a strict, modern GitHub workflow across our repositories:
    - `dotnet run eng/build.cs -- --target=Skeleton` packs Proofmark.Testing and builds `tests/Skeleton` (a library and
      its test project) against the package: a claim passes, an altered one fails at its doc line, an unbindable one
      fails the build with a PM code. `PROOFMARK_UPDATE_PARITY=1` rewrites the Resultful parity counts.
+   - Proofmark dogfoods its notation. Claims in a member's `<code>` block in `src/Proofmark.Cel` are tests:
+     `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the
+     target's pinned count), and `Generator.Tests`' `Dogfood/` runs them in process, requires each to fail with PM0501
+     when its value is altered, and holds `Dogfood/Self/*.claims` (pure CEL) to the Evaluator, the lowered C# and
+     cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/errors.md` PM01–PM04
+     row's Example must give its Message exactly (`Catalogue.cs`).
    - Hand-written source never uses `#pragma`. Generated output is the one exception: a claim whose C# uses an obsolete
      member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
      `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
