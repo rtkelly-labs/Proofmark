@@ -16,15 +16,20 @@ public sealed class MapValue : Value
         _entries = entries.AsReadOnly();
         _lookup = lookup;
         var weight = 1L;
+        var depth = 0;
         foreach (var entry in entries)
         {
             weight = Sum(Sum(weight, entry.Key.Weight), entry.Value.Weight);
+            depth = Math.Max(depth, entry.Value.Depth);
         }
 
         Weight = weight;
+        Depth = depth + 1;
     }
 
     internal override long Weight { get; }
+
+    internal override int Depth { get; }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Map;
@@ -95,7 +100,7 @@ public sealed class MapValue : Value
             list.Add(new KeyValuePair<Value, Value>(key, value));
         }
 
-        return new MapValue(list, lookup);
+        return Nested(new MapValue(list, lookup));
     }
 
     internal override void Write(StringBuilder text)

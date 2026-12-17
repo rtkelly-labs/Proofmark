@@ -341,24 +341,41 @@ public static class Evaluator
             return result;
         }
 
-        /// <summary>A function applied, charged for what it walks: each item of a list it searches, each character it reads.</summary>
+        /// <summary>
+        /// A function applied, charged for what it is given: a step for each item and character of its operands, since
+        /// it may read them all. Those that read a fixed part cost nothing more: an index (which pays for its key), the
+        /// size of a list or map, <c>dyn</c>, <c>type</c> and the optionals; <c>+</c> pays for what it builds;
+        /// <c>==</c> reads no further than the smaller side, and <c>in</c> on a map hashes only the key.
+        /// </summary>
         private Value Apply(string function, Value? target, List<Value> values)
         {
             switch (function, target, values.Count)
             {
-                case (Operators.Equal or Operators.NotEqual, null, 2):
-                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
-                    break;
-                case (Operators.In, null, 2) when values[1] is ListValue list:
-                    Spend(list.Weight - 1);
-                    break;
-                case ("contains" or "startsWith" or "endsWith", { } text, 1):
-                    Spend(text.Weight - 1);
-                    break;
                 case ("matches", { } text, 1):
                     return Matches(text, values[0]);
                 case ("matches", null, 2):
                     return Matches(values[0], values[1]);
+                case (Operators.Equal or Operators.NotEqual, null, 2):
+                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
+                    break;
+                case (Operators.In, null, 2):
+                    Spend((values[1] is ListValue ? values[1] : values[0]).Weight - 1);
+                    break;
+                case (Operators.Index or Operators.OptionalIndex, null, 2):
+                    Spend(values[1].Weight - 1);
+                    break;
+                case ("size", null, 1) when values[0] is not StringValue:
+                case ("size", { } sized, 0) when sized is not StringValue:
+                case (Operators.Add or "dyn" or "type" or Optionals.Of or Optionals.OfNonZeroValue or Operators.OptionalSelect or "hasValue" or "value", _, _):
+                    break;
+                default:
+                    Spend((target?.Weight ?? 1) - 1);
+                    foreach (var value in values)
+                    {
+                        Spend(value.Weight - 1);
+                    }
+
+                    break;
             }
 
             return Functions.Apply(function, target, values);
@@ -377,6 +394,7 @@ public static class Evaluator
             }
 
             Spend(text.Weight - 1);
+            Spend(pattern.Weight - 1);
             var clock = Stopwatch.StartNew();
             var matched = ValueOperations.Matches(text, pattern, _patternTime);
             _patternTime = matched is ErrorValue { Code: Errors.PatternTimeout } ? TimeSpan.Zero : _patternTime - clock.Elapsed;
