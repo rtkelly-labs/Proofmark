@@ -13,32 +13,31 @@ Ok(1) ── Map(x => x + 1) ──▶ Ok(2)
 size(items) <= 10 && items.all(i, i > 0)
 ```
 
-## Strict CEL
+## Two front ends over one expression tree
 
-`Proofmark.Cel` is a hand-written port of a subset of CEL, proven against a vendored cel-conformance subset and
-frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates with no side effects: a bounded
-run that gives a value or an error value. It reads no syntax beyond CEL, so `f(a: 1)` and `xs.Map(x => x + 1)` are
-refused with exact diagnostics. NativeAOT- and trim-safe.
+- **Strict CEL** (`Proofmark.Cel`): a hand-written port of a subset of CEL, proven against a vendored
+  cel-conformance subset and frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates
+  with no side effects: a bounded run that gives a value or an error value. It reads no syntax beyond CEL, so
+  `f(a: 1)` and `xs.Map(x => x + 1)` are refused with exact diagnostics. NativeAOT- and trim-safe.
+- **The spec surface** (`Proofmark.Scenarios`): one-line claims, `.claims` blocks and Gherkin scenarios, whose
+  expressions are strict CEL plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`),
+  read by `SpecParser` into the same tree.
 
 CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape, and
 the generator's .NET binder will compose them with Roslyn symbols.
 
-## The spec surface
+## Packages
 
-`Proofmark.Scenarios` reads one-line claims, `.claims` blocks and Gherkin scenarios, whose expressions are strict CEL
-plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`), read by `SpecParser` into the
-same tree.
+| Package | What it is |
+|---|---|
+| `Proofmark.Cel` | strict CEL: tree, lexer, parser, checker and rules, values, bounded evaluator |
+| `Proofmark.Scenarios` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
+| `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
+| `Proofmark.Testing` | runtime helpers for generated tests (the generator is not packed yet) |
 
-## Planned
-
-- **Consumers** — Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra (YAML rules).
-
-## Status
-
-Core expressions: the lexer, parser, printer, checker and runtime value operations for the
-expression subset, tested against a vendored conformance subset. `Proofmark.Hosting` is the seam for hosts that keep
-claims in other documents, with locations mapped back to them. Build settings, analyzers and CI
-come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
+Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
+baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra
+(YAML rules).
 
 ## Build
 
