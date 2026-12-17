@@ -180,6 +180,24 @@ public sealed class ScenarioErrors
         Assert.Equal("'(' at row 7:19 is never closed; expected ')'", error.MessageWith(p => $"row {p}"));
     }
 
+    /// <summary>Found by fuzzing: an escape in a cell moved the caret, and <c>\n</c> pushed it past the end of the file (slice 2 fixed it too).</summary>
+    [Theory]
+    [InlineData(@"| a \|\| @ |", "7:16")]
+    [InlineData(@"| x\n@ |", "7:12")]
+    [InlineData(@"| ""a\|b"" @ |", "7:16")]
+    [InlineData(@"| ""\\\\"" @ |", "7:16")]
+    [InlineData(@"| ""\t\\\\"" @ |", "7:18")]
+    [InlineData(@"| x @ |", "7:11")]
+    public void An_error_in_an_escaped_cell_points_at_the_row(string row, string at)
+    {
+        var text = $"Feature: f\n  Scenario Outline: s\n    When f(<a>)\n    Then 1\n    Examples:\n      | a |\n      {row}";
+
+        var error = Assert.Single(ScenarioParser.Parse(text, TestContext.Current.CancellationToken).Diagnostics);
+
+        var caret = new string(' ', 6 + row.IndexOf('@', StringComparison.Ordinal));
+        Assert.Equal($"error PM0101 at {at}\n      {row}\n{caret}^ '@' can't appear in an expression", error.Render());
+    }
+
     [Fact]
     public void A_long_column_list_shows_ten_names_then_a_count()
     {
