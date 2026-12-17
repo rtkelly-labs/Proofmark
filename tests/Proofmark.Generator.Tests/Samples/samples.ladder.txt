@@ -1,0 +1,265 @@
+# The samples' claims, rung by rung (SampleLadder; do not edit). A claim in a pending block is counted with
+# the code it gets once opened; an altered claim has its outcome changed (SampleMutation).
+
+claim lines                                     79
+… passing                                       72
+… refused (pending blocks)                       7
+… failing as written                             0
+passing claims altered                          72
+… failing with PM0501                           72
+… failing otherwise                              0
+… still passing                                  0
+passing claims with no alteration                0
+
+sample                claims    pass  refused  refused by code
+Orders                    18      18        0  
+Money                     21      14        7  PM0501 1, silent 6
+Slugs                     14      14        0  
+Retry                     15      15        0  
+Durations                 11      11        0  
+
+## passing, as written and altered
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Pending -- Apply(Pay) --> Paid
+    PM0501 Pending -- Apply(Pay) --> Shipped does not hold: it gave Paid
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Paid -- Apply(Ship) --> Shipped
+    PM0501 Paid -- Apply(Ship) --> Paid does not hold: it gave Shipped
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Pending -- Apply(Cancel) --> Cancelled
+    PM0501 Pending -- Apply(Cancel) --> Paid does not hold: it gave Cancelled
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Paid -- Apply(Cancel) --> Cancelled
+    PM0501 Paid -- Apply(Cancel) --> Paid does not hold: it gave Cancelled
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Pending -- Apply(Ship) --> throws InvalidOperationException    an unpaid order never ships
+    PM0501 Pending -- Apply(Ship) --> throws FormatException    an unpaid order never ships does not hold: it threw InvalidOperationException: a Pending order can't take Ship
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Shipped -- Apply(Cancel) --> throws InvalidOperationException    too late to cancel
+    PM0501 Shipped -- Apply(Cancel) --> throws FormatException    too late to cancel does not hold: it threw InvalidOperationException: a Shipped order can't take Cancel
+Orders/Order.cs: public static OrderStatus Apply(this OrderStatus status, OrderEvent next) => (status, next) switch
+    Cancelled -- Apply(Pay) --> throws InvalidOperationException
+    PM0501 Cancelled -- Apply(Pay) --> throws FormatException does not hold: it threw InvalidOperationException: a Cancelled order can't take Pay
+Orders/Order.cs: public static OrderStatus Replay(params OrderEvent[] events) => events.Aggregate(OrderStatus.Pending, Apply);
+    [] -- Replay() --> Pending
+    PM0501 [] -- Replay() --> Paid does not hold: it gave Pending
+Orders/Order.cs: public static OrderStatus Replay(params OrderEvent[] events) => events.Aggregate(OrderStatus.Pending, Apply);
+    [Pay, Ship] -- Replay() --> Shipped
+    PM0501 [Pay, Ship] -- Replay() --> Paid does not hold: it gave Shipped
+Orders/Order.cs: public static OrderStatus Replay(params OrderEvent[] events) => events.Aggregate(OrderStatus.Pending, Apply);
+    [Pay, Cancel] -- Replay() --> Cancelled
+    PM0501 [Pay, Cancel] -- Replay() --> Paid does not hold: it gave Cancelled
+Orders/Order.cs: public static OrderStatus Replay(params OrderEvent[] events) => events.Aggregate(OrderStatus.Pending, Apply);
+    [Ship] -- Replay() --> throws InvalidOperationException
+    PM0501 [Ship] -- Replay() --> throws FormatException does not hold: it threw InvalidOperationException: a Pending order can't take Ship
+Orders/Order.cs: public static bool CanCancel(this OrderStatus status) => status is OrderStatus.Pending or OrderStatus.Paid;
+    Pending -- CanCancel() --> true
+    PM0501 Pending -- CanCancel() --> false does not hold: it gave true
+Orders/Order.cs: public static bool CanCancel(this OrderStatus status) => status is OrderStatus.Pending or OrderStatus.Paid;
+    Paid -- CanCancel() --> true
+    PM0501 Paid -- CanCancel() --> false does not hold: it gave true
+Orders/Order.cs: public static bool CanCancel(this OrderStatus status) => status is OrderStatus.Pending or OrderStatus.Paid;
+    Shipped -- CanCancel() --> false
+    PM0501 Shipped -- CanCancel() --> true does not hold: it gave false
+Orders/Order.cs: public static bool CanCancel(this OrderStatus status) => status is OrderStatus.Pending or OrderStatus.Paid;
+    Cancelled -- CanCancel() --> false
+    PM0501 Cancelled -- CanCancel() --> true does not hold: it gave false
+Orders/Order.cs: public static OrderStatus Notify(this OrderStatus status, OrderEvent next, Action<OrderStatus> tell)
+    Pending -- Notify(Pay, tell) --> tell(Paid) runs
+    PM0501 Pending -- Notify(Pay, tell) --> tell(Shipped) runs does not hold: tell was called once, with (Paid)
+Orders/Order.cs: public static OrderStatus Notify(this OrderStatus status, OrderEvent next, Action<OrderStatus> tell)
+    Paid -- Notify(Ship, tell) --> Shipped
+    PM0501 Paid -- Notify(Ship, tell) --> Paid does not hold: it gave Shipped
+Orders/Order.cs: public static OrderStatus Notify(this OrderStatus status, OrderEvent next, Action<OrderStatus> tell)
+    Pending -- Notify(Ship, tell) --> throws InvalidOperationException    (tell not called)
+    PM0501 Pending -- Notify(Ship, tell) --> throws FormatException    (tell not called) does not hold: it threw InvalidOperationException: a Pending order can't take Ship
+Money/Money.cs: public static Money Gbp(long pounds, long pence = 0) => new((pounds * 100) + pence, "GBP");
+    3, 75 -- Gbp() --> Pence(375)
+    PM0501 3, 75 -- Gbp() --> Pence(376) does not hold: it gave GBP 3.75
+Money/Money.cs: public static Money Gbp(long pounds, long pence = 0) => new((pounds * 100) + pence, "GBP");
+    0, 5 -- Gbp() --> Pence(5)
+    PM0501 0, 5 -- Gbp() --> Pence(6) does not hold: it gave GBP 0.05
+Money/Money.cs: public static implicit operator Money(int pence) => Pence(pence);
+    250 --> Pence(250)
+    PM0501 250 --> Pence(251) does not hold: it gave GBP 2.50
+Money/Money.cs: public static Money Sum(params Money[] amounts) => amounts.Length > 0
+    [Gbp(1, 50), Gbp(2, 25)] -- Sum() --> Gbp(3, 75)
+    PM0501 [Gbp(1, 50), Gbp(2, 25)] -- Sum() --> Gbp(4, 75) does not hold: it gave GBP 3.75
+Money/Money.cs: public static Money Sum(params Money[] amounts) => amounts.Length > 0
+    [Gbp(1, 50), Gbp(2, 25)] -- Sum() --> Gbp(1, 50) + Gbp(2, 25)
+    PM0501 [Gbp(1, 50), Gbp(2, 25)] -- Sum() --> Gbp(2, 50) + Gbp(2, 25) does not hold: it gave GBP 3.75
+Money/Money.cs: public static Money Sum(params Money[] amounts) => amounts.Length > 0
+    [Pence(5)] -- Sum() --> Pence(5)
+    PM0501 [Pence(5)] -- Sum() --> Pence(6) does not hold: it gave GBP 0.05
+Money/Money.cs: public static Money Sum(params Money[] amounts) => amounts.Length > 0
+    [Gbp(1), Usd(1)] -- Sum() --> throws InvalidOperationException    two currencies never add
+    PM0501 [Gbp(1), Usd(1)] -- Sum() --> throws FormatException    two currencies never add does not hold: it threw InvalidOperationException: can't add GBP to USD
+Money/Money.cs: public static Money Sum(params Money[] amounts) => amounts.Length > 0
+    [] -- Sum() --> throws InvalidOperationException
+    PM0501 [] -- Sum() --> throws FormatException does not hold: it threw InvalidOperationException: an empty total has no currency
+Money/Money.cs: public Money[] Split(int parts)
+    Gbp(10) -- Split(3) --> [Pence(334), Pence(333), Pence(333)]
+    PM0501 Gbp(10) -- Split(3) --> [Pence(335), Pence(333), Pence(333)] does not hold: it gave [GBP 3.34, GBP 3.33, GBP 3.33]
+Money/Money.cs: public Money[] Split(int parts)
+    Gbp(1) -- Split(4) --> [Pence(25), Pence(25), Pence(25), Pence(25)]
+    PM0501 Gbp(1) -- Split(4) --> [Pence(26), Pence(25), Pence(25), Pence(25)] does not hold: it gave [GBP 0.25, GBP 0.25, GBP 0.25, GBP 0.25]
+Money/Money.cs: public Money[] Split(int parts)
+    Pence(2) -- Split(3) --> [Pence(1), Pence(1), Pence(0)]
+    PM0501 Pence(2) -- Split(3) --> [Pence(2), Pence(1), Pence(0)] does not hold: it gave [GBP 0.01, GBP 0.01, GBP 0.00]
+Money/Money.cs: public Money[] Split(int parts)
+    Gbp(1) -- Split(0) --> throws ArgumentOutOfRangeException
+    PM0501 Gbp(1) -- Split(0) --> throws FormatException does not hold: it threw ArgumentOutOfRangeException: parts ('0') must be a non-negative and non-zero value. (Parameter 'parts')
+Actual value was 0.
+Money/Money.cs: public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Currency} {Minor / 100m:0.00}");
+    Gbp(3, 75) -- ToString() --> "GBP 3.75"
+    PM0501 Gbp(3, 75) -- ToString() --> "GBP 3.75x" does not hold: it gave "GBP 3.75"
+Money/Money.cs: public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Currency} {Minor / 100m:0.00}");
+    Usd(1200) -- ToString() --> "USD 1200.00"
+    PM0501 Usd(1200) -- ToString() --> "USD 1200.00x" does not hold: it gave "USD 1200.00"
+Slugs/Slug.cs: public static string From(string title)
+    "Hello, World!" -- From() --> "hello-world"
+    PM0501 "Hello, World!" -- From() --> "hello-worldx" does not hold: it gave "hello-world"
+Slugs/Slug.cs: public static string From(string title)
+    "  Proofmark   0.1  " -- From() --> "proofmark-0-1"
+    PM0501 "  Proofmark   0.1  " -- From() --> "proofmark-0-1x" does not hold: it gave "proofmark-0-1"
+Slugs/Slug.cs: public static string From(string title)
+    "Crème brûlée" -- From() --> "creme-brulee"
+    PM0501 "Crème brûlée" -- From() --> "creme-bruleex" does not hold: it gave "creme-brulee"
+Slugs/Slug.cs: public static string From(string title)
+    "TITLE" -- From() --> "title"    the same in every culture, Turkish included
+    PM0501 "TITLE" -- From() --> "titlex"    the same in every culture, Turkish included does not hold: it gave "title"
+Slugs/Slug.cs: public static string From(string title)
+    "!!!" -- From() --> ""
+    PM0501 "!!!" -- From() --> "x" does not hold: it gave ""
+Slugs/Slug.cs: public static bool IsSlug(string text) => Shape.IsMatch(text);
+    "hello-world" -- IsSlug() --> true
+    PM0501 "hello-world" -- IsSlug() --> false does not hold: it gave true
+Slugs/Slug.cs: public static bool IsSlug(string text) => Shape.IsMatch(text);
+    "Hello-World" -- IsSlug() --> false
+    PM0501 "Hello-World" -- IsSlug() --> true does not hold: it gave false
+Slugs/Slug.cs: public static bool IsSlug(string text) => Shape.IsMatch(text);
+    "hello--world" -- IsSlug() --> false
+    PM0501 "hello--world" -- IsSlug() --> true does not hold: it gave false
+Slugs/Slug.cs: public static bool IsSlug(string text) => Shape.IsMatch(text);
+    "-hello" -- IsSlug() --> false
+    PM0501 "-hello" -- IsSlug() --> true does not hold: it gave false
+Slugs/Slug.cs: public static bool IsSlug(string text) => Shape.IsMatch(text);
+    "" -- IsSlug() --> false
+    PM0501 "" -- IsSlug() --> true does not hold: it gave false
+Slugs/Slug.cs: public static string Truncate(string slug, int max)
+    "hello-big-world", 9 -- Truncate() --> "hello-big"
+    PM0501 "hello-big-world", 9 -- Truncate() --> "hello-bigx" does not hold: it gave "hello-big"
+Slugs/Slug.cs: public static string Truncate(string slug, int max)
+    "hello-big-world", 11 -- Truncate() --> "hello-big"
+    PM0501 "hello-big-world", 11 -- Truncate() --> "hello-bigx" does not hold: it gave "hello-big"
+Slugs/Slug.cs: public static string Truncate(string slug, int max)
+    "hello", 3 -- Truncate() --> "hel"
+    PM0501 "hello", 3 -- Truncate() --> "helx" does not hold: it gave "hel"
+Slugs/Slug.cs: public static string Truncate(string slug, int max)
+    "hello", 10 -- Truncate() --> "hello"
+    PM0501 "hello", 10 -- Truncate() --> "hellox" does not hold: it gave "hello"
+Retry/Backoff.cs: public static int DelayMs(int attempt)
+    1 -- DelayMs() --> 100
+    PM0501 1 -- DelayMs() --> 101 does not hold: it gave 100
+Retry/Backoff.cs: public static int DelayMs(int attempt)
+    2 -- DelayMs() --> 200
+    PM0501 2 -- DelayMs() --> 201 does not hold: it gave 200
+Retry/Backoff.cs: public static int DelayMs(int attempt)
+    3 -- DelayMs() --> 400
+    PM0501 3 -- DelayMs() --> 401 does not hold: it gave 400
+Retry/Backoff.cs: public static int DelayMs(int attempt)
+    7 -- DelayMs() --> 5000    capped
+    PM0501 7 -- DelayMs() --> 5001    capped does not hold: it gave 5000
+Retry/Backoff.cs: public static int DelayMs(int attempt)
+    0 -- DelayMs() --> throws ArgumentOutOfRangeException
+    PM0501 0 -- DelayMs() --> throws FormatException does not hold: it threw ArgumentOutOfRangeException: attempt ('0') must be a non-negative and non-zero value. (Parameter 'attempt')
+Actual value was 0.
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    3 -- Run(n => true, wait) --> 1    (wait not called)
+    PM0501 3 -- Run(n => true, wait) --> 2    (wait not called) does not hold: it gave 1
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    3 -- Run(n => n == 2, wait) --> 2
+    PM0501 3 -- Run(n => n == 2, wait) --> 3 does not hold: it gave 2
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    3 -- Run(n => n == 2, wait) --> wait(100) runs
+    PM0501 3 -- Run(n => n == 2, wait) --> wait(101) runs does not hold: wait was called once, with (100)
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    3 -- Run(n => false, wait) --> 0
+    PM0501 3 -- Run(n => false, wait) --> 1 does not hold: it gave 0
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    3 -- Run(n => false, wait) --> wait(200) runs    the last wait doubles
+    PM0501 3 -- Run(n => false, wait) --> wait(201) runs    the last wait doubles does not hold: wait was called twice, with (100) and (200)
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    1 -- Run(n => false, wait) --> 0    (wait not called)
+    PM0501 1 -- Run(n => false, wait) --> 1    (wait not called) does not hold: it gave 0
+Retry/Backoff.cs: public static int Run(int attempts, Func<int, bool> attempt, Action<int> wait)
+    0 -- Run(n => true, wait) --> throws ArgumentOutOfRangeException
+    PM0501 0 -- Run(n => true, wait) --> throws FormatException does not hold: it threw ArgumentOutOfRangeException: attempts ('0') must be a non-negative and non-zero value. (Parameter 'attempts')
+Actual value was 0.
+Retry/Backoff.cs: public static async Task<int> RunAsync(int attempts, Func<int, Task<bool>> attempt, Func<int, Task> sleep)
+    3 -- RunAsync(n => n == 3, sleep) --> 3
+    PM0501 3 -- RunAsync(n => n == 3, sleep) --> 4 does not hold: it gave 3
+Retry/Backoff.cs: public static async Task<int> RunAsync(int attempts, Func<int, Task<bool>> attempt, Func<int, Task> sleep)
+    3 -- RunAsync(n => n == 3, sleep) --> sleep(200) runs
+    PM0501 3 -- RunAsync(n => n == 3, sleep) --> sleep(201) runs does not hold: sleep was called twice, with (100) and (200)
+Retry/Backoff.cs: public static async Task<int> RunAsync(int attempts, Func<int, Task<bool>> attempt, Func<int, Task> sleep)
+    2 -- RunAsync(n => true, sleep) --> 1    (sleep not called)
+    PM0501 2 -- RunAsync(n => true, sleep) --> 2    (sleep not called) does not hold: it gave 1
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "90s" -- Parse() --> Seconds(90)
+    PM0501 "90s" -- Parse() --> Seconds(91) does not hold: it gave Seconds(90)
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "1m30s" -- Parse() --> Seconds(90)
+    PM0501 "1m30s" -- Parse() --> Seconds(91) does not hold: it gave Seconds(90)
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "2h" -- Parse() --> Seconds(7200)
+    PM0501 "2h" -- Parse() --> Seconds(7201) does not hold: it gave Seconds(7200)
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "1h1m1s" -- Parse() --> Seconds(3661)
+    PM0501 "1h1m1s" -- Parse() --> Seconds(3662) does not hold: it gave Seconds(3661)
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "" -- Parse() --> Failed(1, "expected a number")
+    PM0501 "" -- Parse() --> Failed(2, "expected a number") does not hold: it gave Failed(1, "expected a number")
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "5x" -- Parse() --> Failed(2, "unknown unit 'x'; use h, m or s")
+    PM0501 "5x" -- Parse() --> Failed(3, "unknown unit 'x'; use h, m or s") does not hold: it gave Failed(2, "unknown unit 'x'; use h, m or s")
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "10" -- Parse() --> Failed(3, "expected a unit after 10; use h, m or s")
+    PM0501 "10" -- Parse() --> Failed(4, "expected a unit after 10; use h, m or s") does not hold: it gave Failed(3, "expected a unit after 10; use h, m or s")
+Durations/Duration.cs: public static Parsed Parse(string text)
+    "1s1m" -- Parse() --> Failed(4, "'m' can't follow 's'; write the largest unit first")
+    PM0501 "1s1m" -- Parse() --> Failed(5, "'m' can't follow 's'; write the largest unit first") does not hold: it gave Failed(4, "'m' can't follow 's'; write the largest unit first")
+Durations/Duration.cs: public static string Format(int seconds)
+    90 -- Format() --> "1m30s"
+    PM0501 90 -- Format() --> "1m30sx" does not hold: it gave "1m30s"
+Durations/Duration.cs: public static string Format(int seconds)
+    7200 -- Format() --> "2h"
+    PM0501 7200 -- Format() --> "2hx" does not hold: it gave "2h"
+Durations/Duration.cs: public static string Format(int seconds)
+    0 -- Format() --> "0s"
+    PM0501 0 -- Format() --> "0sx" does not hold: it gave "0s"
+
+## refused: PM0501 (1)
+Money/Money.cs: public static explicit operator double(Money money) => money.Minor / 100.0; (pending)
+    Gbp(3, 75) --> 3.75
+    PM0501 Gbp(3, 75) --> 3.75 does not hold: it gave GBP 3.75
+
+## refused: silent (6)
+Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
+    Gbp(1, 50), Gbp(2, 25) -- op_Addition() --> Gbp(3, 75)
+    silent: no test and no PM code
+Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
+    Gbp(1, 50) + Gbp(2, 25) --> Gbp(3, 75)
+    silent: no test and no PM code
+Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
+    Gbp(1), Usd(1) -- op_Addition() --> throws InvalidOperationException
+    silent: no test and no PM code
+Money/Money.cs: public static Money operator *(Money a, int times) => a with { Minor = a.Minor * times }; (pending)
+    Gbp(1, 25), 3 -- op_Multiply() --> Gbp(3, 75)
+    silent: no test and no PM code
+Money/Money.cs: public static bool operator <(Money a, Money b) => a.Minor < b.Minor; (pending)
+    Gbp(1), Gbp(2) -- op_LessThan() --> true
+    silent: no test and no PM code
+Money/Money.cs: public static bool operator <(Money a, Money b) => a.Minor < b.Minor; (pending)
+    Gbp(2), Gbp(1) -- op_LessThan() --> false
+    silent: no test and no PM code
