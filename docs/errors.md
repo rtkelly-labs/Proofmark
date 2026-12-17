@@ -118,7 +118,7 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 |---|---|---|
 | PM0520 | `2, 3 ── Add() ──▶ Sum(5)`, nothing defines `Sum` | `'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]` |
 | PM0521 | `Some(1)`, registered by `Tags` and `Others` | `'Some' is registered by Tags and Others; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]` |
-| PM0522 | `2, 3 ── Add() ──▶ 5    given f() == 1` | `'given f() == 1' is not run as a test yet` |
+| PM0522 | `2, 3 ── Add() ──▶ 5    given f() == 1` | `'given f() == 1' sets up a stand-in or a fake, which is not run as a test yet` |
 | PM0523 | the test project doesn't reference the library | `Lib.Calc.Add(int,int) is not in the assemblies this project references; reference the project it is documented in` |
 | PM0524 | `2, "three" ── Add() ──▶ 5` | `'2, "three" ── Add() ──▶ 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |
 | PM0525 | `Some(5) ── Map(f) ──▶ Some(f(5))` | `'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)` |
@@ -168,7 +168,9 @@ starts a new line.
 ## Wiring and fakes (PM08xx)
 
 PM0801 is a verdict a generated fake reports at run time (Proofmark.Testing); the rest are generator errors at the
-wiring class, method or Given. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
+wiring class, method or Given. A doc claim that names scenario names (`_orders.Place("tea", "card") ──▶ "out of stock"
+given _inventory.Stock("tea") == 0`) is composed from the test project's one `[ProofmarkWiring]` class, with a fake
+for each unwired collaborator from its exact Givens; its PM08xx are at the claim's line. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
 collaborator nobody names is faked, and a fake's "not called" is PM0502.
 
 | Code | Example | Message |
