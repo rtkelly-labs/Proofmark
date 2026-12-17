@@ -278,7 +278,7 @@ public static class Checker
 
             if (call.Names.Count == 0)
             {
-                return OperatorRules.Identity(count);
+                return Identity(count);
             }
 
             var order = Enumerable.Range(0, count).ToArray();
@@ -297,6 +297,21 @@ public static class Checker
             }
 
             return order;
+        }
+
+        // Positional arguments in order, shared by every call without names: Match reads only the first count entries,
+        // so a longer table serves. It only grows; two threads that race each build a correct one.
+        private static int[] _identity = [];
+
+        private static int[] Identity(int count)
+        {
+            var identity = _identity;
+            if (identity.Length < count)
+            {
+                _identity = identity = [.. Enumerable.Range(0, count)];
+            }
+
+            return identity;
         }
 
         private static int IndexOf(IReadOnlyList<string> names, string name)
