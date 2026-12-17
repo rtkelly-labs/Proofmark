@@ -145,6 +145,7 @@ public sealed class CheckErrors
         Scenario.Rejected("true ? x : 1", "PM0201 'x' isn't declared; nothing is declared here");
         Scenario.Rejected("size(x) + 'a'", "PM0201 'x' isn't declared; nothing is declared here");
         Scenario.Rejected("(x == 1) + 'a'", "PM0201 'x' isn't declared; nothing is declared here");
+        Scenario.Rejected("x.size()", "PM0201 'x' isn't declared; nothing is declared here");
     }
 
     [Fact]
