@@ -55,6 +55,10 @@ Build settings, analyzers and CI come from the shared [foundations](https://gith
 baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra
 (YAML rules).
 
+Real libraries are a regression suite beside the samples: [`realpackages/`](realpackages/README.md) runs each one's
+doc claims through the packed `Proofmark.Testing`, fetched at a pinned commit, against a per-package scoreboard.
+Resultful at `6d71010` is the first member: 1,169 claim lines, 512 run as tests, 433 passing.
+
 ## Build
 
 The .NET 11 SDK, the .NET 10 runtime and [Paket](https://fsprojects.github.io/Paket/) are required;
