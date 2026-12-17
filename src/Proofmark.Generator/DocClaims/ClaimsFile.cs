@@ -1,5 +1,7 @@
 using Microsoft.CodeAnalysis.Text;
+using Proofmark.Expressions;
 using Proofmark.Generator.Model;
+using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.DocClaims;
 
@@ -7,7 +9,8 @@ namespace Proofmark.Generator.DocClaims;
 /// Reads a standalone <c>.claims</c> file, which <c>&lt;ProofmarkClaimsFile&gt;</c> forwards as an AdditionalFile:
 /// claims about members of a library the test project references but does not own (a NuGet package, the BCL). A line
 /// at the margin is a member's documentation ID (<c>M:</c> or <c>P:</c>); the indented lines under it are its claims,
-/// one block; a blank line or a <c>#</c> comment at the margin is skipped. Each member binds as a doc claim does, by
+/// one block; a blank line or a <c>#</c> comment is skipped. A claims file has no prose: an indented line that is
+/// neither a claim nor a definition is PM0530. Each member binds as a doc claim does, by
 /// its ID, and every position is the file's own, so a diagnostic or a failure points at the <c>.claims</c> line.
 /// <code>
 /// M:Lib.Calc.Add(System.Int32,System.Int32)
@@ -48,7 +51,7 @@ internal static class ClaimsFile
             cancellationToken.ThrowIfCancellationRequested();
             var line = textLine.ToString();
             var trimmed = line.Trim();
-            if (trimmed.Length == 0 || line[0] == '#')
+            if (trimmed.Length == 0 || trimmed[0] == '#')
             {
                 continue;
             }
@@ -57,15 +60,29 @@ internal static class ClaimsFile
             if (char.IsWhiteSpace(line[0]))
             {
                 var column = line.Length - line.TrimStart().Length + 1;
+                var spot = new SourceSpot(path, number, column);
                 if (member is { } open)
                 {
-                    open.Lines.Add(new DocLine(trimmed, trimmed, new SourceSpot(path, number, column)));
+                    // A claim or a definition is the binder's to read; a line the claim parser reads as prose checks
+                    // nothing, so it is an error here rather than a test that silently isn't there.
+                    if (ClaimParser.ParseLine(trimmed, new Position(1, 1)).Line is ClaimProse)
+                    {
+                        problems.Add(new ClaimsFileProblem(
+                            ClaimsFileProblemKind.NotAClaim,
+                            $"'{trimmed}' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment",
+                            spot));
+                    }
+                    else
+                    {
+                        open.Lines.Add(new DocLine(trimmed, trimmed, spot));
+                    }
                 }
                 else if (!headed)
                 {
                     problems.Add(new ClaimsFileProblem(
+                        ClaimsFileProblemKind.NoMember,
                         $"'{trimmed}' is under no member; put the member's documentation ID above it at the margin, {Example}",
-                        new SourceSpot(path, number, column)));
+                        spot));
                 }
 
                 continue;
@@ -75,7 +92,7 @@ internal static class ClaimsFile
             headed = true;
             if (Refusal(trimmed) is { } refusal)
             {
-                problems.Add(new ClaimsFileProblem(refusal, new SourceSpot(path, number, 1)));
+                problems.Add(new ClaimsFileProblem(ClaimsFileProblemKind.NoMember, refusal, new SourceSpot(path, number, 1)));
                 continue;
             }
 
@@ -113,14 +130,25 @@ internal static class ClaimsFile
 
 /// <summary>A <c>.claims</c> file, read: its members with their claims, and each line that names no member.</summary>
 /// <param name="Members">Each member, in file order, its claims one block.</param>
-/// <param name="Problems">Each line that names no member; the generator reports each as PM0529.</param>
+/// <param name="Problems">Each line that names no member (PM0529) or is no claim (PM0530).</param>
 internal sealed record ClaimsFileRead(EquatableArray<DocMember> Members, EquatableArray<ClaimsFileProblem> Problems)
 {
     /// <summary>A file with no text: nothing read.</summary>
     public static ClaimsFileRead Empty { get; } = new(EquatableArray<DocMember>.Empty, EquatableArray<ClaimsFileProblem>.Empty);
 }
 
-/// <summary>A <c>.claims</c> file line that names no member: its whole message, and where it is.</summary>
+/// <summary>A <c>.claims</c> file line the binder can't read: what is wrong, its whole message, and where it is.</summary>
+/// <param name="Kind">What is wrong, which the generator reports as its code.</param>
 /// <param name="Message">The whole message.</param>
 /// <param name="Spot">The line, and the column its text starts at.</param>
-internal sealed record ClaimsFileProblem(string Message, SourceSpot Spot);
+internal sealed record ClaimsFileProblem(ClaimsFileProblemKind Kind, string Message, SourceSpot Spot);
+
+/// <summary>What is wrong with a <c>.claims</c> file line.</summary>
+internal enum ClaimsFileProblemKind
+{
+    /// <summary>The line names no member: a type, field or event header, a margin line that is no ID, a claim under no header (PM0529).</summary>
+    NoMember,
+
+    /// <summary>An indented line that is neither a claim nor a definition: a claims file has no prose (PM0530).</summary>
+    NotAClaim,
+}
