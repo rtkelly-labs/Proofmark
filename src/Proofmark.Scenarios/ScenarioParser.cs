@@ -29,7 +29,8 @@ public sealed record ScenarioParseResult
 /// <summary>
 /// Reads a <c>.feature</c> text into claims. Every step is an expression: <c>Given</c> a condition or a prior call,
 /// <c>When</c> the one call under test, <c>Then</c> its outcome, then <c>And x not called</c> notes. And, But and
-/// <c>*</c> continue the step before. Background steps come first in each scenario's Given, and the scenario's
+/// <c>*</c> continue the step before. Background steps come first in each scenario's Given, except a named one,
+/// <c>Given (big = Limit() == 100)</c>, which is a definition a scenario applies with <c>Given big</c>. The scenario's
 /// description lines are its prose notes, after its checked ones.
 /// </summary>
 public static class ScenarioParser
@@ -80,16 +81,16 @@ internal sealed class ScenarioBuilder(
     {
         _feature = feature;
         List<Claim> claims = [];
-        Children(feature.Children, null, [], !broken.Contains(feature.Location), claims);
+        Children(feature.Children, null, new Setup(), !broken.Contains(feature.Location), claims);
         return claims;
     }
 
     /// <summary>
     /// Reads a feature's or rule's children; with <paramref name="whole"/> false they are checked only.
     /// </summary>
-    private void Children(IReadOnlyList<IFeatureChild> children, Rule? rule, List<IClaimGiven> background, bool whole, List<Claim> claims)
+    private void Children(IReadOnlyList<IFeatureChild> children, Rule? rule, Setup background, bool whole, List<Claim> claims)
     {
-        List<IClaimGiven> given = [.. background];
+        var setup = background.Copy();
         foreach (var child in children)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -100,15 +101,15 @@ internal sealed class ScenarioBuilder(
                     break;
                 case Background own:
                     var start = diagnostics.Count;
-                    given = [.. given, .. Background(own)];
+                    Background(own, setup);
                     whole &= diagnostics.Count == start;
                     break;
                 case Rule nested:
-                    Children(nested.Children, nested, given, whole && !broken.Contains(nested.Location), claims);
+                    Children(nested.Children, nested, setup, whole && !broken.Contains(nested.Location), claims);
                     break;
                 default:
                     var scenario = (Scenario)child;
-                    if (!broken.Contains(scenario.Location) && Scenario(scenario, rule, given) is { } claim && whole)
+                    if (!broken.Contains(scenario.Location) && Scenario(scenario, rule, setup) is { } claim && whole)
                     {
                         claims.Add(claim);
                     }
@@ -118,9 +119,12 @@ internal sealed class ScenarioBuilder(
         }
     }
 
-    private List<IClaimGiven> Background(Background background)
+    /// <summary>
+    /// Adds a Background's Givens to <paramref name="setup"/>. A named one, <c>Given (big = Limit() == 100)</c>, is a
+    /// definition instead: it applies only where a scenario names it, <c>Given big</c>.
+    /// </summary>
+    private void Background(Background background, Setup setup)
     {
-        List<IClaimGiven> given = [];
         var kind = StepKeywordType.Unknown;
         foreach (var step in background.Steps)
         {
@@ -139,20 +143,38 @@ internal sealed class ScenarioBuilder(
                 continue;
             }
 
-            if (Usable(step, null) is { } reader && reader.ReadGiven() is { } one)
+            if (Usable(step, null) is not { } reader || reader.ReadGiven() is not { } one)
             {
-                given.Add(one);
+                continue;
             }
-        }
 
-        return given;
+            if (one is not GivenCondition { Name: { } name } named)
+            {
+                setup.Givens.Add(one);
+                continue;
+            }
+
+            var at = Offset(step.TextLocation) + step.Text.IndexOf(name, 1, StringComparison.Ordinal);
+            if (setup.Definitions.TryGetValue(name, out var first))
+            {
+                diagnostics.Add(new Diagnostic(
+                    "PM0628",
+                    new Source(text),
+                    new Span(at, at + name.Length),
+                    new Span(first.At, first.At),
+                    place => $"'{Strings.Quote(name)}' is already defined at {place}; give each definition its own name"));
+                continue;
+            }
+
+            setup.Definitions[name] = (named, at);
+        }
     }
 
-    private Claim? Scenario(Scenario scenario, Rule? rule, List<IClaimGiven> background)
+    private Claim? Scenario(Scenario scenario, Rule? rule, Setup background)
     {
         var start = diagnostics.Count;
         var outline = ReadOutline(scenario);
-        List<IClaimGiven> given = [.. background];
+        List<IClaimGiven> given = [.. background.Givens];
         ClaimWhen? when = null;
         Step? whenStep = null;
         List<IClaimOutcome> then = [];
@@ -177,7 +199,7 @@ internal sealed class ScenarioBuilder(
                 case StepKeywordType.Context:
                     if (reader.ReadGiven() is { } one)
                     {
-                        given.Add(one);
+                        given.Add(background.Resolve(one));
                     }
 
                     break;
@@ -637,5 +659,27 @@ internal sealed class ScenarioBuilder(
 
             return i;
         }
+    }
+
+    /// <summary>What a Background sets up for the scenarios under it: Givens, and named definitions.</summary>
+    private sealed class Setup(List<IClaimGiven> givens, Dictionary<string, (GivenCondition Given, int At)> definitions)
+    {
+        public Setup()
+            : this([], new(StringComparer.Ordinal))
+        {
+        }
+
+        public List<IClaimGiven> Givens { get; } = givens;
+
+        /// <summary>Each named Given, and where its name is in the text.</summary>
+        public Dictionary<string, (GivenCondition Given, int At)> Definitions { get; } = definitions;
+
+        public Setup Copy() => new([.. Givens], new(Definitions, StringComparer.Ordinal));
+
+        /// <summary><c>Given big</c> ──▶ the definition named <c>big</c>; any other Given as it is.</summary>
+        public IClaimGiven Resolve(IClaimGiven given) =>
+            given is GivenCondition { Name: null } condition && Definitions.TryGetValue(condition.Text.Text, out var found)
+                ? found.Given
+                : given;
     }
 }

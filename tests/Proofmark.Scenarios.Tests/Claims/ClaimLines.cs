@@ -42,6 +42,9 @@ public sealed class ClaimLines
     [InlineData("a ── f(a) ──▶ Ok(1)    x    (open", "when a ── f(a)  then Ok(1)  notes 'x' & '(open'")]
     [InlineData("a ── f(a) ──▶ Ok (1, 2)   x", "when a ── f(a)  then ?Ok (1, 2)   x")]
     [InlineData("a ── f(a) ──▶ g(1,    2)", "when a ── f(a)  then g(1, 2)")]
+    [InlineData("a ── f(a) ──▶ 1    given (big = Limit() == 100)", "given big=Limit() == 100  when a ── f(a)  then 1")]
+    [InlineData("a ── f(a) ──▶ 1    given ( big =  Limit() )", "given big=Limit()  when a ── f(a)  then 1")]
+    [InlineData("a ── f(a) ──▶ 1    given (a) == (b)", "given a == b  when a ── f(a)  then 1")]
     public void Four_spaces_after_the_outcome_start_a_given_or_a_note(string line, string shape) =>
         Assert.Equal(shape, ShapeOf(line));
 
@@ -89,6 +92,13 @@ public sealed class ClaimLines
 
         Assert.Equal((line.Trim(), prose.Text.Position), (prose.Text.Text, prose.Location));
     }
+
+    [Theory]
+    [InlineData("(a = 1) || (b = 2)")]
+    [InlineData("(a = )")]
+    [InlineData("(1 = 2)")]
+    public void A_line_that_only_looks_like_a_definition_is_prose(string line) =>
+        Assert.IsType<ClaimProse>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
 
     [Theory]
     [InlineData("")]

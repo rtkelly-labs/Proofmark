@@ -304,7 +304,9 @@ internal sealed class ClaimLineReader(
         var arrow = Arrows(part.FirstToken, last).Find(found => found.Outcome);
         if (arrow is null)
         {
-            given.Add(new GivenCondition(Read(whole), null));
+            given.Add(Named(part.FirstToken, last - 1) is { } named
+                ? new GivenCondition(Expression(named.From, named.To), named.Name.Text)
+                : new GivenCondition(Read(whole), null));
             return;
         }
 
@@ -384,25 +386,34 @@ internal sealed class ClaimLineReader(
     }
 
     /// <summary>A <c>(name = value)</c> line, or <see langword="null"/>.</summary>
-    private ClaimDefinition? Definition()
+    private ClaimDefinition? Definition() =>
+        Named(0, _tokens.Count - 2) is { } named
+            ? new ClaimDefinition(Located(named.Name.Span.Start, named.Name.Span.End), Read(Located(named.From, named.To), definition: true))
+            : null;
+
+    /// <summary>
+    /// <c>(name = value)</c> from the token at <paramref name="open"/> to the one at <paramref name="close"/>, its
+    /// brackets matching: the name, and where the value starts and ends; or <see langword="null"/>.
+    /// </summary>
+    private (Token Name, int From, int To)? Named(int open, int close)
     {
-        var first = _tokens[0];
-        if (first.Kind != TokenKind.OpenParen || _tokens.Count < 6)
+        if (close - open < 4 || _tokens[open].Kind != TokenKind.OpenParen || _tokens[open + 1].Kind != TokenKind.Identifier ||
+            _tokens[open + 2].Kind != TokenKind.Assign || _tokens[close].Kind != TokenKind.CloseParen)
         {
             return null;
         }
 
-        var name = _tokens[1];
-        var assign = _tokens[2];
-        var close = _tokens[_tokens.Count - 2];
-        if (name.Kind != TokenKind.Identifier || assign.Kind != TokenKind.Assign || close.Kind != TokenKind.CloseParen)
+        var depth = 0;
+        for (var i = open; i < close; i++)
         {
-            return null;
+            depth = Nest(depth, _tokens[i].Kind);
+            if (depth == 0)
+            {
+                return null;
+            }
         }
 
-        return new ClaimDefinition(
-            Located(name.Span.Start, name.Span.End),
-            Read(Located(assign.Span.End, close.Span.Start), definition: true));
+        return (_tokens[open + 1], _tokens[open + 2].Span.End, _tokens[close].Span.Start);
     }
 
     private ClaimText Expression(int from, int to) => Read(Located(from, to));

@@ -66,7 +66,10 @@ public interface IClaimGiven
 
 /// <summary>A condition on a collaborator: <c>given _payments.Charge(card, amount) == Err(Declined)</c>.</summary>
 /// <param name="Text">The condition.</param>
-/// <param name="Name">The definition it came from (<c>given declined</c> with <c>(declined = …)</c>), or <see langword="null"/>.</param>
+/// <param name="Name">
+/// Its name, or <see langword="null"/>: from a definition (<c>given declined</c> with <c>(declined = …)</c>), or written
+/// inline as <c>given (declined = …)</c>, which is how a named condition prints.
+/// </param>
 public sealed record GivenCondition(ClaimText Text, string? Name) : IClaimGiven;
 
 /// <summary>A prior call, run and checked first: <c>Given createPet(NewPet(name: "Rex")) ──▶ Created</c>.</summary>
