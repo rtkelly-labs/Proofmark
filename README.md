@@ -4,35 +4,33 @@
 
 # Proofmark
 
-Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked claims
-about software behaviour: a small expression language plus an engine.
-
-## What exists today
-
-The expressions layer: a faithful port of a subset of CEL, plus named call arguments
-(`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`) as call arguments or a definition's
-value. It is a port, not a dependency on CEL, and CEL is never part of a name in this repository.
-An expression such as
+Proofmark is an executable specification engine for .NET. Declarative, type-checked claims about software
+behaviour become xUnit v3 tests, fakes and verifiable contracts, so the spec documents behaviour better than the
+implementation does.
 
 ```text
+Ok(1) ── Map(x => x + 1) ──▶ Ok(2)
 size(items) <= 10 && items.all(i, i > 0)
 ```
 
-parses, prints back to the same tree, and type-checks against a declared shape; the runtime value
-operations it evaluates with are in place.
+## Strict CEL
+
+`Proofmark.Cel` is a hand-written port of a subset of CEL, proven against a vendored cel-conformance subset and
+frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates with no side effects: a bounded
+run that gives a value or an error value. It reads no syntax beyond CEL, so `f(a: 1)` and `xs.Map(x => x + 1)` are
+refused with exact diagnostics. NativeAOT- and trim-safe.
+
+CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape, and
+the generator's .NET binder will compose them with Roslyn symbols.
 
 ## Planned
 
-- **Claims** — `input ── Call(args) ──▶ expected`, with stand-in functions that record calls.
-- **Evaluators by trust** — one syntax tree run as Reflective (binds .NET methods), Data (JSON
-  values) or Closed (host functions only, always terminates).
-- **Consumers** — Resultful (doc-comment claims), Diffra (YAML rules), Matchmark (OpenAPI rules).
+- **The spec surface** — one-line claims (`input ── Call(args) ──▶ expected`) and Gherkin scenarios, whose
+  expressions are strict CEL plus named arguments and lambdas, read into the same tree.
+- **Consumers** — Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra (YAML rules).
 
-## Status
-
-Core expressions: the lexer, parser, printer, checker and runtime value operations for the
-expression subset, tested against a vendored conformance subset. Build settings, analyzers and CI
-come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
+Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
+baseline, pinned by commit.
 
 ## Build
 
