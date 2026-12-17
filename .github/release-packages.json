@@ -16,7 +16,7 @@
       "path": "src/Proofmark.Scenarios",
       "inputs": ["src/Proofmark.Scenarios", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": ["Proofmark.Cel"],
-      "coupled_with": []
+      "coupled_with": ["Proofmark.Cel"]
     },
     "Proofmark.Hosting": {
       "ecosystem": "nuget",

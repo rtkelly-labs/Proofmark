@@ -37,12 +37,12 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
   checker and rules, values, evaluator; NativeAOT- and trim-friendly. Its spec mode is internal, for
   `Proofmark.Scenarios`, so the two release together (`coupled_with`).
 - `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
-  hand-written Gherkin parser (proven against Cucumber's vendored test data), the one-line claim parser
-  (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its suites are
-  in `tests/Proofmark.Scenarios.Tests/`, and its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
+  hand-written Gherkin parser (Cucumber-proven), the one-line claim parser
+  (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
 - `src/Proofmark.Generator/` — source generator: doc claims to xUnit v3 tests; `src/Proofmark.Testing/` — its helpers.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
-- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
+- `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
+  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
@@ -98,7 +98,6 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly: `CoverageFloo
 ## Working rules
 
 - Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
-- Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
