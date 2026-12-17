@@ -676,7 +676,7 @@ claim lines                               1169
 1710: Ok ── TeeErrorAsync(log) ──▶ Ok    (log not called)
     PM0525 '(log not called)' checks a stand-in, which is not run as a test yet
 
-## PM0524 The type arguments for method '…' cannot be inferred from the usage. Try specifying the type argumen… (79)
+## PM0524 The type arguments for method '…' cannot be inferred from the usage. Try specifying the type argumen… (84)
 52: Some(2) ── SelectMany(x => None) ──▶ None
     PM0524 'Some(2) ── SelectMany(x => None) ──▶ None' does not compile against LinqExtensions.SelectMany<TSource, TResult>(Option<TSource>, Func<TSource, Option<TResult>>): The type arguments for method 'LinqExtensions.SelectMany<TSource, TRes…
 56: Ok(2) ── SelectMany(x => Fail(["declined"])) ──▶ Fail(["declined"])
@@ -827,6 +827,16 @@ claim lines                               1169
     PM0524 'Ok(1) ── BindAsync(x => Fail("declined")) ──▶ Fail("declined")' does not compile against Result<T, TError>.BindAsync<TResult>(Func<T, Task<Result<TResult, TError>>>): The type arguments for method 'Result<int>.BindAsync<TResult>(Fun…
 1454: Ok(1) ── Bind(x => Fail("declined")) ──▶ Fail("declined")
     PM0524 'Ok(1) ── Bind(x => Fail("declined")) ──▶ Fail("declined")' does not compile against Result<T, TError>.Bind<TResult>(Func<T, Result<TResult, TError>>): The type arguments for method 'Result<int>.Bind<TResult>(Func<int, Result<TResult…
+1555: Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)
+    PM0524 'Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)' does not compile against VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>): The type arguments for method 'VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>)' cannot be infe…
+1556: Ok ── BindValueAsync(_ => Fail(["declined"])) ──▶ Fail(["declined"])
+    PM0524 'Ok ── BindValueAsync(_ => Fail(["declined"])) ──▶ Fail(["declined"])' does not compile against VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>): The type arguments for method 'VoidResult.BindValueAsync<T>(Func<Unit, Task<Re…
+1560: Ok ── BindValue(_ => Fail(["declined"])) ──▶ Fail(["declined"])
+    PM0524 'Ok ── BindValue(_ => Fail(["declined"])) ──▶ Fail(["declined"])' does not compile against VoidResult.BindValue<T>(Func<Unit, Result<T>>): The type arguments for method 'VoidResult.BindValue<T>(Func<Unit, Result<T>>)' cannot be infer…
+1569: Ok ── MapAsync(_ => 3) ──▶ Ok(3)
+    PM0524 'Ok ── MapAsync(_ => 3) ──▶ Ok(3)' does not compile against VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the …
+1572: Ok ── MapAsync(3) ──▶ Ok(3)
+    PM0524 'Ok ── MapAsync(3) ──▶ Ok(3)' does not compile against VoidResult.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot be inferred from the usage. Try specifying the typ…
 1573: Fail(["sold out"]) ── MapAsync(3) ──▶ Fail(["sold out"])    (task not awaited)
     PM0524 'Fail(["sold out"]) ── MapAsync(3) ──▶ Fail(["sold out"])    (task not awaited)' does not compile against VoidResult.MapAsync<T>(Task<T>): The type arguments for method 'VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>)' cannot…
 1627: null ──▶ Ok
@@ -836,7 +846,7 @@ claim lines                               1169
 1720: null ──▶ Ok
     PM0524 'null ──▶ Ok' does not compile against VoidResult<TError>.implicit operator VoidResult<TError>(Unit?): The type arguments for method 'ClaimCheck.GivesEqual<T, TExpected>(string, Func<T>, Func<TExpected>)' cannot be inferred from the …
 
-## PM0524 Cannot implicitly convert type '…' to '…' (78)
+## PM0524 Cannot implicitly convert type '…' to '…' (79)
 3: seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20
     PM0524 'seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20' does not compile against EnumerableExtensions.FoldAsync<TResult, T>(IEnumerable<T>, TResult, Func<TResult, T, Task<TResult>>): Cannot implicitly convert type 'int' to 'System…
 6: seed: 0, [5, 2, 3] ── FoldUntilAsync(capAt9) ──▶ 7    stops when aggrFunc gives None (5 + 2 + 3 > 9)
@@ -925,6 +935,8 @@ claim lines                               1169
     PM0524 'SequenceAsync(reserve, charge, ship) ──▶ Ok' does not compile against Result.SequenceAsync(params Func<Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.VoidResult' to 'System.Threading.Tasks.Task<Resultful.VoidResult>…
 1060: SequenceAsync(reserve, charge, ship) ──▶ Ok
     PM0524 'SequenceAsync(reserve, charge, ship) ──▶ Ok' does not compile against Result.SequenceAsync<TError>(params Func<Task<VoidResult<TError>>>[]): Cannot implicitly convert type 'Resultful.VoidResult' to 'System.Threading.Tasks.Task<Resul…
+1158: Ok ── ThenAsync(reserve, charge, ship) ──▶ Ok    when every step gives Ok
+    PM0524 'Ok ── ThenAsync(reserve, charge, ship) ──▶ Ok    when every step gives Ok' does not compile against Result.ThenAsync(VoidResult, params Func<Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.VoidResult' to 'System.Thre…
 1172: Ok(2) ── ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) ──▶ Ok(21)
     PM0524 'Ok(2) ── ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) ──▶ Ok(21)' does not compile against Result.ThenAsync<T>(Result<T>, params Func<T, Task<Result<T>>>[]): Cannot implicitly convert type 'Resultful.Result<int>' to 'System.Threading.…
 1173: Ok(2) ── ThenAsync(x => Fail(["declined"]), x => Ok(x + 1)) ──▶ Fail(["declined"])    (second step not called)
@@ -1856,12 +1868,6 @@ claim lines                               1169
 381: Ok ── BindValueAsync(_ => Fail("declined")) ──▶ Fail("declined")
     PM0527 'Ok ── BindValueAsync(_ => Fail("declined")) ──▶ Fail("declined")' never says what type Ok is, so Result.BindValueAsync<T, TError>(Task<VoidResult<TError>>, Func<Unit, Task<Result<T, TError>>>) has nothing to take its type arguments …
 
-## PM0527 '…' never says what type Ok is, so VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>) has not… (2)
-1555: Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)
-    PM0527 'Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)' never says what type Ok is, so VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>) has nothing to take its type arguments from; give the input a value of the type it means, such as […
-1556: Ok ── BindValueAsync(_ => Fail(["declined"])) ──▶ Fail(["declined"])
-    PM0527 'Ok ── BindValueAsync(_ => Fail(["declined"])) ──▶ Fail(["declined"])' never says what type Ok is, so VoidResult.BindValueAsync<T>(Func<Unit, Task<Result<T>>>) has nothing to take its type arguments from; give the input a value of th…
-
 ## PM0527 '…' never says what type Ok is, so VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TE… (2)
 1648: Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)
     PM0527 'Ok ── BindValueAsync(_ => Ok(3)) ──▶ Ok(3)' never says what type Ok is, so VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TError>>>) has nothing to take its type arguments from; give the input a value of the type it …
@@ -1911,10 +1917,6 @@ claim lines                               1169
 ## PM0524 Argument 2: cannot convert from '…' to '…' (1)
 829: Fail(["sold out"]), Ok(2) ── Plus() ──▶ Fail(["sold out"])
     PM0524 'Fail(["sold out"]), Ok(2) ── Plus() ──▶ Fail(["sold out"])' does not compile against Result.Plus<TLeft, TRight>(Result<TLeft>, Result<TRight>): Argument 2: cannot convert from 'Resultful.Result<int>' to 'Resultful.VoidResult'
-
-## PM0524 Cannot convert lambda expression to type '…' because it is not a delegate type (1)
-1158: Ok ── ThenAsync(reserve, charge, ship) ──▶ Ok    when every step gives Ok
-    PM0524 'Ok ── ThenAsync(reserve, charge, ship) ──▶ Ok    when every step gives Ok' does not compile against Result.ThenAsync(VoidResult, params Func<Task<VoidResult>>[]): Cannot convert lambda expression to type 'Func<Task<VoidResult>>[]' b…
 
 ## PM0527 '…' never says what type None is, so Option.Flatten<T>(Option<Option<T>>) has nothing to take its ty… (1)
 99: None ── Flatten() ──▶ None
@@ -1999,18 +2001,6 @@ claim lines                               1169
 ## PM0527 '…' never says what type Ok is, so Result.MapAsync<TResult, TError>(Task<VoidResult<TError>>, Task<T… (1)
 720: Ok ── MapAsync(3) ──▶ Ok(3)
     PM0527 'Ok ── MapAsync(3) ──▶ Ok(3)' never says what type Ok is, so Result.MapAsync<TResult, TError>(Task<VoidResult<TError>>, Task<TResult>) has nothing to take its type arguments from; give the input a value of the type it means, such as …
-
-## PM0527 '…' never says what type Ok is, so VoidResult.BindValue<T>(Func<Unit, Result<T>>) has nothing to tak… (1)
-1560: Ok ── BindValue(_ => Fail(["declined"])) ──▶ Fail(["declined"])
-    PM0527 'Ok ── BindValue(_ => Fail(["declined"])) ──▶ Fail(["declined"])' never says what type Ok is, so VoidResult.BindValue<T>(Func<Unit, Result<T>>) has nothing to take its type arguments from; give the input a value of the type it means,…
-
-## PM0527 '…' never says what type Ok is, so VoidResult.MapAsync<T>(Task<T>) has nothing to take its type argu… (1)
-1572: Ok ── MapAsync(3) ──▶ Ok(3)
-    PM0527 'Ok ── MapAsync(3) ──▶ Ok(3)' never says what type Ok is, so VoidResult.MapAsync<T>(Task<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)
-
-## PM0527 '…' never says what type Ok is, so VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>) has nothi… (1)
-1569: Ok ── MapAsync(_ => 3) ──▶ Ok(3)
-    PM0527 'Ok ── MapAsync(_ => 3) ──▶ Ok(3)' never says what type Ok is, so VoidResult.MapAsync<TResult>(Func<Unit, Task<TResult>>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1…
 
 ## PM0527 '…' never says what type Ok is, so VoidResult<TError>.BindValue<T>(Func<Unit, Result<T, TError>>) ha… (1)
 1653: Ok ── BindValue(_ => Fail("declined")) ──▶ Fail("declined")

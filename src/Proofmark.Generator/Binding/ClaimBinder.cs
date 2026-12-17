@@ -228,7 +228,7 @@ internal static class ClaimBinder
                 pending.Fakes[spot] = setup.Fakes;
             }
 
-            if (claim.When.Inputs.FirstOrDefault(input => input.Value.Expression is IdentifierExpr or ListExpr { Elements.Count: 0 }) is { } bare)
+            if (claim.When.Inputs.FirstOrDefault(input => ReferenceEquals(input.Value.Expression, lowering.OpenBare)) is { } bare)
             {
                 pending.Bare[spot] = bare.Value.Text;
             }
