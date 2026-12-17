@@ -88,16 +88,17 @@ can't run the test project with `dotnet test`, on the .NET 10 SDK and later:
 So in a VSTest repository, run the claims with `dotnet run --project`, or move the repository to MTP. The
 `global.json` switch is repository-wide: once it names MTP, `dotnet test` refuses every project still on VSTest
 (`global.json defines test runner to be Microsoft.Testing.Platform. All projects must use that test runner.`), so
-each NUnit or MSTest project must move to its framework's MTP runner first (NUnit: `EnableNUnitRunner`; not yet
-tried with Proofmark). Proofmark doesn't generate NUnit or MSTest tests, and its test project is xUnit v3 even in a
+each NUnit or MSTest project must move to its framework's MTP runner first. NUnit's is `EnableNUnitRunner`; setting
+it with `OutputType=Exe` on a bare NUnit 4 project under that `global.json` ran no tests (`error: 2`, `total: 0`)
+when we tried, so plan that move as its own piece of work. Proofmark doesn't generate NUnit or MSTest tests, and its test project is xUnit v3 even in a
 repository whose own tests use another framework.
 
 ## 3. Your library's vocabulary
 
 A claim's names resolve only to lambda parameters, the block's definitions, the member it documents, and the public
-static members of the classes the test project registers. A library's own static classes (`Option.Some`,
-`Result.Fail`) are the first to register; a PM0520 names the class to register when the library has one that defines
-the name. Two things a library rarely has as static members need a class in the test project:
+static members of the types the test project registers. A library's own static classes (`Option.Some`,
+`Result.Fail`) and enums are the first to register; a PM0520 names the type to register when the library has one that
+defines the name. Two things a library rarely has as static members need a class in the test project:
 
 - **Tags**: values a claim writes by name that no class of the library defines, such as `None` or `Unit`.
 - **Projections**: a `[ProofmarkProjection]` method says how claims compare a type whose own `Equals` doesn't
@@ -155,6 +156,7 @@ rest are warnings, even under `TreatWarningsAsErrors`:
 <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>
 ```
 
-It covers the codes a claim's own text can cause; a projection's shape (PM0526), wiring (PM08xx), hosts (PM09xx)
-and a generator that throws (CS8785) stay errors. Every code, with an example and its whole message, is in
+It covers the codes a claim's own text can cause; a projection's shape (PM0526), Gherkin scenarios run as tests
+(PM07xx), wiring (PM08xx), hosts (PM09xx) and a generator that throws (CS8785) stay errors. When no claim binds,
+the run still fails: Microsoft.Testing.Platform exits with code 8, `Zero tests ran`. Every code, with an example and its whole message, is in
 [errors.md](errors.md).
