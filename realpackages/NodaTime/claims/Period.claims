@@ -1,0 +1,258 @@
+# NodaTime's Period, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
+# (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)
+# test PeriodTest.cs:31 BetweenLocalDateTimes_WithoutSpecifyingUnits_OmitsWeeks
+    Period.Between(LocalDateTime(2012, 2, 21, 0, 0), LocalDateTime(2012, 2, 28, 0, 0)) --> Period.FromDays(7)
+# test PeriodTest.cs:39 BetweenLocalDateTimes_MovingForwardWithAllFields_GivesExactResult
+    Period.Between(LocalDateTime(2010, 6, 19, 2, 30, 15), LocalDateTime(2010, 6, 19, 4, 45, 10)) --> Period.FromHours(2) + Period.FromMinutes(14) + Period.FromSeconds(55)
+# test PeriodTest.cs:47 BetweenLocalDateTimes_MovingBackwardWithAllFields_GivesExactResult
+    Period.Between(LocalDateTime(2010, 6, 19, 4, 45, 10), LocalDateTime(2010, 6, 19, 2, 30, 15)) --> Period.FromHours(-2) + Period.FromMinutes(-14) + Period.FromSeconds(-55)
+# test PeriodTest.cs:71 BetweenLocalDateTimes_AcrossDays
+    Period.Between(LocalDateTime(2010, 6, 19, 2, 30, 15), LocalDateTime(2010, 6, 19, 2, 30, 15).PlusDays(1).PlusMinutes(-1)) --> Period.FromHours(23) + Period.FromMinutes(59)
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)
+# test PeriodTest.cs:95 BetweenLocalDateTimes_StartIsLaterDayLaterTime_DaysOnly
+    Period.Between(LocalDateTime(2000, 1, 7, 10, 0), LocalDateTime(2000, 1, 5, 8, 0), PeriodUnits.Days) --> Period.FromDays(-2)
+# test PeriodTest.cs:103 BetweenLocalDateTimes_NotInt64Representable
+    Period.Between(LocalDateTime(-5000, 1, 1, 0, 1, 2, 123), LocalDateTime(9000, 1, 1, 1, 2, 3, 456), PeriodUnits.AllTimeUnits) --> Period.FromHours(122721481) + Period.FromMinutes(1) + Period.FromSeconds(1) + Period.FromMilliseconds(333)
+
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)
+# test PeriodTest.cs:140 BetweenLocalDates_InvalidUnits
+    Period.Between(LocalDate(2010, 6, 19), LocalDate(2011, 3, 1), PeriodUnits.None) --> throws ArgumentException
+    Period.Between(LocalDate(2010, 6, 19), LocalDate(2011, 3, 1), PeriodUnits.AllTimeUnits) --> throws ArgumentException
+
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)
+# test PeriodTest.cs:149 BetweenLocalDates_DifferentCalendarSystems_Throws
+    Period.Between(LocalDate(2017, 11, 1, CalendarSystem.Coptic), LocalDate(2017, 11, 5, CalendarSystem.Gregorian)) --> throws ArgumentException
+
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)
+# test PeriodTest.cs:161 BetweenLocalDates_SingleUnit
+    Period.Between(LocalDate(2016, 5, 16), LocalDate(2019, 3, 13), PeriodUnits.Years) --> Period.FromYears(2)
+    Period.Between(LocalDate(2016, 5, 16), LocalDate(2017, 7, 13), PeriodUnits.Months) --> Period.FromMonths(13)
+    Period.Between(LocalDate(2016, 5, 16), LocalDate(2016, 7, 13), PeriodUnits.Weeks) --> Period.FromWeeks(8)
+    Period.Between(LocalDate(2016, 5, 16), LocalDate(2016, 7, 13), PeriodUnits.Days) --> Period.FromDays(58)
+
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)
+# test PeriodTest.cs:171 DaysBetweenLocalDates_DifferentCalendarsThrows
+    Period.DaysBetween(LocalDate(2020, 6, 13, CalendarSystem.Iso), LocalDate(2020, 6, 15, CalendarSystem.Julian)) --> throws ArgumentException
+# test PeriodTest.cs:179 DaysBetweenLocalDates_SameDatesReturnsZero
+    Period.DaysBetween(LocalDate(2020, 6, 13, CalendarSystem.Iso), LocalDate(2020, 6, 13, CalendarSystem.Iso)) --> 0
+# test PeriodTest.cs:194 DaysBetweenLocalDates
+    Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 17)) --> 1
+    Period.DaysBetween(LocalDate(2020, 6, 15), LocalDate(2020, 6, 18)) --> 3
+    Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 26)) --> 10
+    Period.DaysBetween(LocalDate(2020, 6, 15), LocalDate(2021, 6, 19)) --> 369
+    Period.DaysBetween(LocalDate(2020, 3, 23), LocalDate(2020, 6, 12)) --> 81
+# test PeriodTest.cs:208 DaysBetweenLocalDates_StartDateGreaterThanEndDate
+    Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 15)) --> -1
+    Period.DaysBetween(LocalDate(2020, 6, 15), LocalDate(2020, 6, 12)) --> -3
+    Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 6)) --> -10
+    Period.DaysBetween(LocalDate(2021, 6, 19), LocalDate(2020, 6, 15)) --> -369
+    Period.DaysBetween(LocalDate(2020, 5, 16), LocalDate(2019, 5, 16)) --> -366
+
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)
+# test PeriodTest.cs:217 BetweenLocalDates_MovingForwardNoLeapYears_WithExactResults
+    Period.Between(LocalDate(2010, 6, 19), LocalDate(2011, 3, 1)) --> Period.FromMonths(8) + Period.FromDays(10)
+# test PeriodTest.cs:225 BetweenLocalDates_MovingForwardInLeapYear_WithExactResults
+    Period.Between(LocalDate(2010, 6, 19), LocalDate(2012, 3, 1)) --> Period.FromYears(1) + Period.FromMonths(8) + Period.FromDays(11)
+# test PeriodTest.cs:233 BetweenLocalDates_MovingBackwardNoLeapYears_WithExactResults
+    Period.Between(LocalDate(2011, 3, 1), LocalDate(2010, 6, 19)) --> Period.FromMonths(-8) + Period.FromDays(-12)
+# test PeriodTest.cs:241 BetweenLocalDates_MovingBackwardInLeapYear_WithExactResults
+    Period.Between(LocalDate(2012, 3, 1), LocalDate(2010, 6, 19)) --> Period.FromYears(-1) + Period.FromMonths(-8) + Period.FromDays(-12)
+
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)
+# test PeriodTest.cs:253 BetweenLocalDates_MovingForward_WithJustMonths
+    Period.Between(LocalDate(2010, 6, 19), LocalDate(2012, 3, 1), PeriodUnits.Months) --> Period.FromMonths(20)
+# test PeriodTest.cs:261 BetweenLocalDates_MovingBackward_WithJustMonths
+    Period.Between(LocalDate(2012, 3, 1), LocalDate(2010, 6, 19), PeriodUnits.Months) --> Period.FromMonths(-20)
+
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)
+# test PeriodTest.cs:269 BetweenLocalDates_AsymmetricForwardAndBackward
+    Period.Between(LocalDate(2010, 2, 10), LocalDate(2010, 3, 30)) --> Period.FromMonths(1) + Period.FromDays(20)
+    Period.Between(LocalDate(2010, 3, 30), LocalDate(2010, 2, 10)) --> Period.FromMonths(-1) + Period.FromDays(-18)
+# test PeriodTest.cs:282 BetweenLocalDates_EndOfMonth
+    Period.Between(LocalDate(2013, 3, 31), LocalDate(2013, 4, 30)) --> Period.FromMonths(1)
+    Period.Between(LocalDate(2013, 4, 30), LocalDate(2013, 3, 31)) --> Period.FromDays(-30)
+# test PeriodTest.cs:291 BetweenLocalDates_OnLeapYear
+    Period.Between(LocalDate(2012, 2, 29), LocalDate(2013, 2, 28)) --> Period.FromYears(1)
+    Period.Between(LocalDate(2013, 2, 28), LocalDate(2012, 2, 29)) --> Period.FromMonths(-11) + Period.FromDays(-28)
+# test PeriodTest.cs:301 BetweenLocalDates_AfterLeapYear
+    Period.Between(LocalDate(2012, 3, 5), LocalDate(2013, 3, 5)) --> Period.FromYears(1)
+    Period.Between(LocalDate(2013, 3, 5), LocalDate(2012, 3, 5)) --> Period.FromYears(-1)
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)
+# test PeriodTest.cs:310 BetweenLocalDateTimes_OnLeapYear
+    Period.Between(LocalDateTime(2012, 2, 29, 2, 0), LocalDateTime(2013, 2, 28, 3, 0)) --> Period.FromYears(1) + Period.FromHours(1)
+    Period.Between(LocalDateTime(2012, 2, 29, 4, 0), LocalDateTime(2013, 2, 28, 3, 0)) --> Period.FromMonths(11) + Period.FromDays(29) + Period.FromHours(23)
+    Period.Between(LocalDateTime(2013, 2, 28, 3, 0), LocalDateTime(2012, 2, 29, 2, 0)) --> Period.FromMonths(-11) + Period.FromDays(-28) + Period.FromHours(-1)
+    Period.Between(LocalDateTime(2013, 2, 28, 3, 0), LocalDateTime(2012, 2, 29, 4, 0)) --> Period.FromMonths(-11) + Period.FromDays(-27) + Period.FromHours(-23)
+# test PeriodTest.cs:323 BetweenLocalDateTimes_OnLeapYearIslamic
+    (islamic = CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Civil))
+    Period.Between(LocalDateTime(2, 12, 30, 2, 0, islamic), LocalDateTime(3, 12, 29, 3, 0, islamic)) --> Period.FromYears(1) + Period.FromHours(1)
+    Period.Between(LocalDateTime(2, 12, 30, 4, 0, islamic), LocalDateTime(3, 12, 29, 3, 0, islamic)) --> Period.FromMonths(11) + Period.FromDays(28) + Period.FromHours(23)
+    Period.Between(LocalDateTime(3, 12, 29, 3, 0, islamic), LocalDateTime(2, 12, 30, 2, 0, islamic)) --> Period.FromMonths(-11) + Period.FromDays(-29) + Period.FromHours(-1)
+    Period.Between(LocalDateTime(3, 12, 29, 3, 0, islamic), LocalDateTime(2, 12, 30, 4, 0, islamic)) --> Period.FromMonths(-11) + Period.FromDays(-28) + Period.FromHours(-23)
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)
+# test PeriodTest.cs:346 BetweenLocalDateTimes_InvalidUnits
+    Period.Between(LocalDateTime(2010, 6, 19, 2, 30, 15), LocalDateTime(2010, 6, 19, 4, 45, 10), PeriodUnits.None) --> throws ArgumentException
+
+M:NodaTime.Period.NanosecondsBetween(NodaTime.LocalTime,NodaTime.LocalTime)
+# test PeriodTest.cs:365 NanosecondsBetweenLocalTimes
+    Period.NanosecondsBetween(LocalTime.MinValue, LocalTime.MaxValue) --> LocalTime.MaxValue.NanosecondOfDay
+    Period.NanosecondsBetween(LocalTime.MaxValue, LocalTime.MinValue) --> -LocalTime.MaxValue.NanosecondOfDay
+    Period.NanosecondsBetween(LocalTime.MinValue, LocalTime.MinValue.PlusNanoseconds(1)) --> 1
+    Period.NanosecondsBetween(LocalTime.MinValue.PlusNanoseconds(1), LocalTime.MinValue) --> -1
+
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)
+# test PeriodTest.cs:372 BetweenLocalTimes_InvalidUnits
+    Period.Between(LocalTime(10, 0), LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5), PeriodUnits.None) --> throws ArgumentException
+    Period.Between(LocalTime(10, 0), LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5), PeriodUnits.YearMonthDay) --> throws ArgumentException
+# test PeriodTest.cs:389 BetweenLocalTimes_SingleUnit
+    Period.Between(LocalTime(1, 2, 3), LocalTime(5, 0, 0), PeriodUnits.Hours) --> Period.FromHours(3)
+    Period.Between(LocalTime(1, 2, 3), LocalTime(3, 0, 0), PeriodUnits.Minutes) --> Period.FromMinutes(117)
+    Period.Between(LocalTime(1, 2, 3), LocalTime(1, 5, 2), PeriodUnits.Seconds) --> Period.FromSeconds(179)
+    Period.Between(LocalTime(1, 2, 3), LocalTime.FromHourMinuteSecondNanosecond(1, 2, 4, 123400000), PeriodUnits.Milliseconds) --> Period.FromMilliseconds(1123)
+    Period.Between(LocalTime(1, 2, 3), LocalTime.FromHourMinuteSecondNanosecond(1, 2, 4, 123400000), PeriodUnits.Ticks) --> Period.FromTicks(11234000)
+    Period.Between(LocalTime(1, 2, 3), LocalTime.FromHourMinuteSecondNanosecond(1, 2, 4, 123400000), PeriodUnits.Nanoseconds) --> Period.FromNanoseconds(1123400000)
+
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime)
+# test PeriodTest.cs:399 BetweenLocalTimes_MovingForwards
+    Period.Between(LocalTime(10, 0), LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5)) --> Period.FromHours(5) + Period.FromMinutes(30) + Period.FromSeconds(45) + Period.FromMilliseconds(20) + Period.FromTicks(5)
+# test PeriodTest.cs:409 BetweenLocalTimes_MovingBackwards
+    Period.Between(LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5), LocalTime(10, 0)) --> Period.FromHours(-5) + Period.FromMinutes(-30) + Period.FromSeconds(-45) + Period.FromMilliseconds(-20) + Period.FromTicks(-5)
+
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)
+# test PeriodTest.cs:419 BetweenLocalTimes_MovingForwards_WithJustHours
+    Period.Between(LocalTime(11, 30), LocalTime(17, 15), PeriodUnits.Hours) --> Period.FromHours(5)
+# test PeriodTest.cs:427 BetweenLocalTimes_MovingBackwards_WithJustHours
+    Period.Between(LocalTime(17, 15), LocalTime(11, 30), PeriodUnits.Hours) --> Period.FromHours(-5)
+
+M:NodaTime.Period.Normalize
+# test PeriodTest.cs:719 Normalize_Weeks
+    Period.FromWeeks(2) + Period.FromDays(5) -- Normalize() --> Period.FromDays(19)
+# test PeriodTest.cs:728 Normalize_Hours
+    Period.FromHours(25) + Period.FromDays(1) -- Normalize() --> Period.FromHours(1) + Period.FromDays(2)
+# test PeriodTest.cs:737 Normalize_Minutes
+    Period.FromHours(1) + Period.FromMinutes(150) -- Normalize() --> Period.FromHours(3) + Period.FromMinutes(30)
+# test PeriodTest.cs:747 Normalize_Seconds
+    Period.FromMinutes(1) + Period.FromSeconds(150) -- Normalize() --> Period.FromMinutes(3) + Period.FromSeconds(30)
+# test PeriodTest.cs:756 Normalize_Milliseconds
+    Period.FromSeconds(1) + Period.FromMilliseconds(1500) -- Normalize() --> Period.FromSeconds(2) + Period.FromMilliseconds(500)
+# test PeriodTest.cs:765 Normalize_Ticks
+    Period.FromMilliseconds(1) + Period.FromTicks(15000) -- Normalize() --> Period.FromMilliseconds(2) + Period.FromNanoseconds(500000)
+# test PeriodTest.cs:774 Normalize_Nanoseconds
+    Period.FromTicks(1) + Period.FromNanoseconds(150) -- Normalize() --> Period.FromNanoseconds(250)
+# test PeriodTest.cs:783 Normalize_MultipleFields
+    Period.FromHours(1) + Period.FromMinutes(119) + Period.FromSeconds(150) -- Normalize() --> Period.FromHours(3) + Period.FromMinutes(1) + Period.FromSeconds(30)
+# test PeriodTest.cs:792 Normalize_AllNegative
+    Period.FromHours(-1) + Period.FromMinutes(-119) + Period.FromSeconds(-150) -- Normalize() --> Period.FromHours(-3) + Period.FromMinutes(-1) + Period.FromSeconds(-30)
+# test PeriodTest.cs:801 Normalize_MixedSigns_PositiveResult
+    Period.FromHours(3) + Period.FromMinutes(-1) -- Normalize() --> Period.FromHours(2) + Period.FromMinutes(59)
+# test PeriodTest.cs:810 Normalize_MixedSigns_NegativeResult
+    Period.FromHours(1) + Period.FromMinutes(-121) -- Normalize() --> Period.FromHours(-1) + Period.FromMinutes(-1)
+# test PeriodTest.cs:819 Normalize_DoesntAffectMonthsAndYears
+    Period.FromYears(2) + Period.FromMonths(1) + Period.FromDays(400) -- Normalize() --> Period.FromYears(2) + Period.FromMonths(1) + Period.FromDays(400)
+# test PeriodTest.cs:826 Normalize_ZeroResult
+    Period.FromYears(0) -- Normalize() --> Period.Zero
+# test PeriodTest.cs:833 Normalize_Overflow
+    Period.FromHours(9223372036854775807) -- Normalize() --> throws OverflowException
+
+P:NodaTime.Period.NormalizingEqualityComparer
+# test PeriodTest.cs:918 NormalizingEqualityComparer_NullToNonNull
+    Period.NormalizingEqualityComparer.Equals(Period.FromYears(1), null) --> false
+    Period.NormalizingEqualityComparer.Equals(null, Period.FromYears(1)) --> false
+# test PeriodTest.cs:926 NormalizingEqualityComparer_NullToNull
+    Period.NormalizingEqualityComparer.Equals(null, null) --> true
+# test PeriodTest.cs:932 NormalizingEqualityComparer_PeriodToItself
+    (oneYear = Period.FromYears(1))
+    Period.NormalizingEqualityComparer.Equals(oneYear, oneYear) --> true
+# test PeriodTest.cs:939 NormalizingEqualityComparer_NonEqualAfterNormalization
+    Period.NormalizingEqualityComparer.Equals(Period.FromHours(2), Period.FromMinutes(150)) --> false
+# test PeriodTest.cs:947 NormalizingEqualityComparer_EqualAfterNormalization
+    Period.NormalizingEqualityComparer.Equals(Period.FromHours(2), Period.FromMinutes(120)) --> true
+# test PeriodTest.cs:955 NormalizingEqualityComparer_GetHashCodeAfterNormalization
+    Period.NormalizingEqualityComparer.GetHashCode(Period.FromHours(2)) --> Period.NormalizingEqualityComparer.GetHashCode(Period.FromMinutes(120))
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)
+# test PeriodTest.cs:1046 Between_ExtremeValues
+    (extremeMin = LocalDate.MinIsoValue.At(LocalTime.MinValue))
+    (extremeMax = LocalDate.MaxIsoValue.At(LocalTime.MaxValue))
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Years) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Months) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Weeks) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Days) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.YearMonthDay) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.AllDateUnits) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Hours) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Minutes) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Seconds) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.HourMinuteSecond) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Milliseconds) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.Ticks) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.AllTimeUnits) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.DateAndTime) != null --> true
+    Period.Between(extremeMin, extremeMax, PeriodUnits.AllUnits) != null --> true
+# test PeriodTest.cs:1059 Between_ExtremeValues_Overflow
+    Period.Between(LocalDate.MinIsoValue.At(LocalTime.MinValue), LocalDate.MaxIsoValue.At(LocalTime.MaxValue), PeriodUnits.Nanoseconds) --> throws OverflowException
+# test PeriodTest.cs:1071 Between_LocalDateTime_AwkwardTimeOfDayWithSingleUnit
+    Period.Between(LocalDateTime(2015, 2, 28, 16, 0, 0), LocalDateTime(2016, 2, 29, 8, 0, 0), PeriodUnits.Years).ToBuilder()[PeriodUnits.Years] --> 1
+    Period.Between(LocalDateTime(2016, 2, 29, 8, 0, 0), LocalDateTime(2015, 2, 28, 16, 0, 0), PeriodUnits.Years).ToBuilder()[PeriodUnits.Years] --> 0
+    Period.Between(LocalDateTime(2015, 2, 28, 16, 0, 0), LocalDateTime(2016, 2, 29, 8, 0, 0), PeriodUnits.Months).ToBuilder()[PeriodUnits.Months] --> 12
+    Period.Between(LocalDateTime(2016, 2, 29, 8, 0, 0), LocalDateTime(2015, 2, 28, 16, 0, 0), PeriodUnits.Months).ToBuilder()[PeriodUnits.Months] --> -11
+    Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2014, 1, 3, 8, 0, 0), PeriodUnits.Days).ToBuilder()[PeriodUnits.Days] --> 1
+    Period.Between(LocalDateTime(2014, 1, 3, 8, 0, 0), LocalDateTime(2014, 1, 1, 16, 0, 0), PeriodUnits.Days).ToBuilder()[PeriodUnits.Days] --> -1
+    Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2014, 1, 3, 8, 0, 0), PeriodUnits.Hours).ToBuilder()[PeriodUnits.Hours] --> 40
+    Period.Between(LocalDateTime(2014, 1, 3, 8, 0, 0), LocalDateTime(2014, 1, 1, 16, 0, 0), PeriodUnits.Hours).ToBuilder()[PeriodUnits.Hours] --> -40
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)
+# test PeriodTest.cs:1082 Between_LocalDateTime_SameValue
+    Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2014, 1, 1, 16, 0, 0)) --> Period.Zero
+
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)
+# test PeriodTest.cs:1089 Between_LocalDateTime_AwkwardTimeOfDayWithMultipleUnits
+    Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2015, 2, 3, 8, 0, 0), PeriodUnits.DateAndTime) --> Period.FromYears(1) + Period.FromMonths(1) + Period.FromDays(1) + Period.FromHours(16)
+
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)
+# test PeriodTest.cs:1099 BetweenYearMonth_InvalidUnits
+    Period.Between(YearMonth(2010, 1), YearMonth(2011, 3), PeriodUnits.None) --> throws ArgumentException
+    Period.Between(YearMonth(2010, 1), YearMonth(2011, 3), PeriodUnits.AllTimeUnits) --> throws ArgumentException
+    Period.Between(YearMonth(2010, 1), YearMonth(2011, 3), PeriodUnits.Days) --> throws ArgumentException
+
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)
+# test PeriodTest.cs:1113 BetweenYearMonth_DifferentCalendarSystems_Throws
+    Period.Between(YearMonth(2017, 11, CalendarSystem.Coptic), YearMonth(2017, 11, CalendarSystem.Gregorian)) --> throws ArgumentException
+
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)
+# test PeriodTest.cs:1127 BetweenYearMonth_SingleUnit
+    Period.Between(YearMonth(2016, 5), YearMonth(2017, 3), PeriodUnits.Years) --> Period.FromYears(0)
+    Period.Between(YearMonth(2017, 3), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(0)
+    Period.Between(YearMonth(2016, 5), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(0)
+    Period.Between(YearMonth(2016, 5), YearMonth(2019, 3), PeriodUnits.Years) --> Period.FromYears(2)
+    Period.Between(YearMonth(2019, 3), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(-2)
+    Period.Between(YearMonth(2016, 5), YearMonth(2019, 5), PeriodUnits.Years) --> Period.FromYears(3)
+    Period.Between(YearMonth(2019, 5), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(-3)
+    Period.Between(YearMonth(2016, 5), YearMonth(2017, 7), PeriodUnits.Months) --> Period.FromMonths(14)
+    Period.Between(YearMonth(2017, 7), YearMonth(2016, 5), PeriodUnits.Months) --> Period.FromMonths(-14)
+    Period.Between(YearMonth(2016, 5), YearMonth(2017, 5), PeriodUnits.Months) --> Period.FromMonths(12)
+    Period.Between(YearMonth(2017, 5), YearMonth(2016, 5), PeriodUnits.Months) --> Period.FromMonths(-12)
+    Period.Between(YearMonth(2016, 7), YearMonth(2016, 7), PeriodUnits.Months) --> Period.FromMonths(0)
+
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)
+# test PeriodTest.cs:1145 BetweenYearMonth_BothUnits
+    Period.Between(YearMonth(2017, 5), YearMonth(2017, 5)) --> Period.FromYears(0) + Period.FromMonths(0)
+    Period.Between(YearMonth(2016, 5), YearMonth(2017, 5)) --> Period.FromYears(1) + Period.FromMonths(0)
+    Period.Between(YearMonth(2017, 5), YearMonth(2016, 5)) --> Period.FromYears(-1) + Period.FromMonths(0)
+    Period.Between(YearMonth(2016, 5), YearMonth(2017, 6)) --> Period.FromYears(1) + Period.FromMonths(1)
+    Period.Between(YearMonth(2017, 6), YearMonth(2016, 5)) --> Period.FromYears(-1) + Period.FromMonths(-1)
+    Period.Between(YearMonth(2016, 5), YearMonth(2018, 10)) --> Period.FromYears(2) + Period.FromMonths(5)
+    Period.Between(YearMonth(2018, 10), YearMonth(2016, 5)) --> Period.FromYears(-2) + Period.FromMonths(-5)
+    Period.Between(YearMonth(2016, 5), YearMonth(2017, 4)) --> Period.FromYears(0) + Period.FromMonths(11)
+    Period.Between(YearMonth(2017, 4), YearMonth(2016, 5)) --> Period.FromYears(0) + Period.FromMonths(-11)
+    Period.Between(YearMonth(2013, 5), YearMonth(2017, 4)) --> Period.FromYears(3) + Period.FromMonths(11)
+    Period.Between(YearMonth(2017, 4), YearMonth(2013, 5)) --> Period.FromYears(-3) + Period.FromMonths(-11)
+
+M:NodaTime.Period.FromNanoseconds(System.Int64)
+# test PeriodTest.cs:1162 FromNanoseconds
+    Period.FromNanoseconds(1234567890) -- Nanoseconds --> 1234567890
