@@ -56,6 +56,7 @@ dotnet_diagnostic.PM0524.severity = warning
 dotnet_diagnostic.PM0525.severity = warning
 dotnet_diagnostic.PM0527.severity = warning
 dotnet_diagnostic.PM0528.severity = warning
+dotnet_diagnostic.PM0529.severity = warning
 dotnet_diagnostic.PM0601.severity = warning
 dotnet_diagnostic.PM0602.severity = warning
 dotnet_diagnostic.PM0603.severity = warning
