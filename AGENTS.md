@@ -21,15 +21,15 @@ Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose
 
 One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never mix:
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency, and CEL must never appear in names here.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`, `() => Ok`), named arguments, tags as calls
-   (`Ok(1)`, `None`), arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`, with stand-in functions that record calls.
+1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written port of a CEL subset, frozen to
+   CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
+2. **Spec surface** — `Proofmark.Scenarios.SpecParser`, for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`)
+   and Gherkin steps: strict CEL plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition
+   lambdas). New forms follow Purpose's admission policy and are counted in `GrammarInventory`. Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
 
 The `Checker` composes the pure-CEL `TypeRules`, `OperatorRules` and `MacroRules` with an `IShape`; the Roslyn binder
-will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a value or an error value.
+will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a
+value or an error value.
 
 ## Repository layout
 
@@ -78,7 +78,7 @@ dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-fl
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
 dotnet run eng/build.cs -- --target=Pack
-dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed package
+dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed packages
 dotnet run eng/build.cs -- --target=Benchmarks --smoke=true   # full runs in CI
 ```
 
