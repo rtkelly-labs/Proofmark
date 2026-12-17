@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 using static Proofmark.Scenarios.Gherkin.GherkinLineKind;
 
 namespace Proofmark.Scenarios.Gherkin;
