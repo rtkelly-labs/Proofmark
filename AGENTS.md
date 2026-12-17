@@ -41,7 +41,8 @@ will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
 - `src/Proofmark.Generator/` — source generator: doc claims to xUnit v3 tests; `src/Proofmark.Testing/` — its helpers.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
-- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
+- `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
+  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
 - `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`).
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
