@@ -23,10 +23,14 @@ refused with exact diagnostics. NativeAOT- and trim-safe.
 CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape, and
 the generator's .NET binder will compose them with Roslyn symbols.
 
+## The spec surface
+
+`Proofmark.Scenarios` reads one-line claims, `.claims` blocks and Gherkin scenarios, whose expressions are strict CEL
+plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`), read by `SpecParser` into the
+same tree.
+
 ## Planned
 
-- **The spec surface** — one-line claims (`input ── Call(args) ──▶ expected`) and Gherkin scenarios, whose
-  expressions are strict CEL plus named arguments and lambdas, read into the same tree.
 - **Consumers** — Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra (YAML rules).
 
 Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
