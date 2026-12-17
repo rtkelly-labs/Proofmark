@@ -16,9 +16,15 @@ internal static class Pinned
     public static System.Collections.Immutable.ImmutableArray<MetadataReference> Platform { get; } =
         ResultfulWorkload.Platform(typeof(OneOf.OneOf<,>).Assembly.Location);
 
-    /// <summary>Resultful's vendored files.</summary>
+    /// <summary>
+    /// Resultful's vendored files with their claims rewritten as Resultful will write them, so binding sees the whole
+    /// corpus (the raw lines mostly stop at parsing: 31 tests, against 200).
+    /// </summary>
     public static System.Collections.Immutable.ImmutableArray<(string Path, string Text)> Sources { get; } =
-        ResultfulWorkload.Sources(Path.Combine(AppContext.BaseDirectory, "Corpus", "resultful"));
+        ResultfulWorkload.Rewritten(
+            ResultfulWorkload.Sources(Path.Combine(AppContext.BaseDirectory, "Corpus", "resultful")),
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "resultful.raw.claims")),
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "resultful.claims")));
 
     /// <summary>Throws unless <paramref name="driver"/>'s last run gave the counts pinned under <paramref name="heading"/>.</summary>
     public static GeneratorDriver Work(string heading, GeneratorDriver driver, string operation)

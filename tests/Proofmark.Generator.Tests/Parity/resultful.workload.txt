@@ -26,3 +26,25 @@ PM0524                                  20
 PM0525                                 104
 PM0527                                  22
 PM0602                                 161
+
+## rewritten, forwarded
+test classes                           148
+tests                                  200
+PM0105                                  22
+PM0510                                  22
+PM0511                                  22
+PM0520                                  27
+PM0524                                 303
+PM0525                                 470
+PM0527                                 103
+
+## rewritten, own
+test classes                           148
+tests                                  200
+PM0105                                  22
+PM0510                                  22
+PM0511                                  22
+PM0520                                  27
+PM0524                                 303
+PM0525                                 470
+PM0527                                 103
