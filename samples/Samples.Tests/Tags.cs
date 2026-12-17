@@ -4,7 +4,8 @@
 [assembly: Proofmark.Testing.ProofmarkFunctions(
     typeof(Samples.Tests.OrderTags),
     typeof(Money.Money),
-    typeof(Samples.Tests.DurationTags))]
+    typeof(Samples.Tests.DurationTags),
+    typeof(Samples.Tests.SequenceTags))]
 
 namespace Samples.Tests
 {
@@ -32,5 +33,11 @@ namespace Samples.Tests
         public static Durations.Parsed Seconds(int value) => new Durations.Parsed.Seconds(value);
 
         public static Durations.Parsed Failed(int column, string message) => new Durations.Parsed.Failed(column, message);
+    }
+
+    /// <summary>An empty sequence of a closed type: a bare [] never says what its items are (PM0527).</summary>
+    public static class SequenceTags
+    {
+        public static int[] Empty => [];
     }
 }
