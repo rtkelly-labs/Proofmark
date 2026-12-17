@@ -91,6 +91,40 @@ public sealed class BoundCaching
     }
 
     [Fact]
+    public void Fresh_options_and_texts_with_the_same_content_are_read_again_to_equal_members_and_nothing_after_reruns()
+    {
+        // A build hands the driver new option and text objects. A new text must be read (Roslyn can't know it is equal),
+        // so the reads are Unchanged, not Cached; their members are equal, so binding and the output are reused.
+        var (driver, compilation) = Warm(Tracked());
+        AdditionalText[] fresh = [new DocProject.Text(CalcPath, Calc), new DocProject.Text(TextPath, Text)];
+
+        var run = driver.ReplaceAdditionalTexts([.. fresh]).WithUpdatedAnalyzerConfigOptions(new DocProject.Options(fresh))
+            .RunGenerators(compilation, Token).GetRunResult().Results.Single();
+
+        Assert.Null(run.Exception);
+        Assert.Equal(2, run.GeneratedSources.Length);
+        Assert.Equal([(CalcPath, IncrementalStepRunReason.Unchanged), (TextPath, IncrementalStepRunReason.Unchanged)], Forwarded(run));
+        Assert.Equal([IncrementalStepRunReason.Cached], Bind(run).Outputs.Select(o => o.Reason));
+        Assert.Equal([IncrementalStepRunReason.Cached], Outputs(run).SelectMany(step => step.Outputs).Select(o => o.Reason));
+    }
+
+    [Fact]
+    public void A_library_whose_member_is_gone_rebinds_to_a_different_result()
+    {
+        // The forwarded text is the same; only the referenced library changed, so only binding can see it.
+        var (driver, compilation) = Warm(Tracked());
+        var renamed = compilation.ReplaceReference(compilation.References.Last(), Library(Calc, Text.Replace("Twice", "Thrice", StringComparison.Ordinal)));
+
+        var run = driver.RunGenerators(renamed, Token).GetRunResult().Results.Single();
+
+        Assert.Null(run.Exception);
+        Assert.Equal(["PM0523"], run.Diagnostics.Select(d => d.Id));
+        Assert.Equal([(CalcPath, IncrementalStepRunReason.Cached), (TextPath, IncrementalStepRunReason.Cached)], Forwarded(run));
+        Assert.Equal([IncrementalStepRunReason.Modified], Bind(run).Outputs.Select(o => o.Reason));
+        Assert.Equal([IncrementalStepRunReason.Modified], Outputs(run).SelectMany(step => step.Outputs).Select(o => o.Reason));
+    }
+
+    [Fact]
     public void A_registration_no_claim_uses_binds_again_to_an_equal_result()
     {
         var (driver, compilation) = Warm(Tracked());
@@ -146,17 +180,10 @@ public sealed class BoundCaching
     /// <summary>A driver that has run once over the test project, with the library's two files forwarded.</summary>
     private static (GeneratorDriver Driver, Compilation Compilation) Warm(GeneratorDriverOptions options, int generated = 2)
     {
-        var library = CSharpCompilation.Create(
-            "Lib",
-            [CSharpSyntaxTree.ParseText(Calc, Parse, CalcPath, cancellationToken: Token), CSharpSyntaxTree.ParseText(Text, Parse, TextPath, cancellationToken: Token)],
-            DocProject.Platform.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        using var image = new MemoryStream();
-        Assert.True(library.Emit(image, cancellationToken: Token).Success);
         var compilation = CSharpCompilation.Create(
             "Lib.Tests",
             [CSharpSyntaxTree.ParseText(Tests, Parse, "/tests/Helper.cs", cancellationToken: Token)],
-            [.. DocProject.Platform.Value, MetadataReference.CreateFromImage(image.ToArray())],
+            [.. DocProject.Platform.Value, Library(Calc, Text)],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         AdditionalText[] forwarded = [new DocProject.Text(CalcPath, Calc), new DocProject.Text(TextPath, Text)];
         var driver = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], forwarded, Parse, new DocProject.Options(forwarded), options)
@@ -166,6 +193,19 @@ public sealed class BoundCaching
         Assert.Empty(first.Diagnostics);
         Assert.Equal(generated, first.GeneratedSources.Length);
         return (driver, compilation);
+    }
+
+    /// <summary>The library compiled from its two files, as a reference.</summary>
+    private static PortableExecutableReference Library(string calc, string text)
+    {
+        var library = CSharpCompilation.Create(
+            "Lib",
+            [CSharpSyntaxTree.ParseText(calc, Parse, CalcPath, cancellationToken: Token), CSharpSyntaxTree.ParseText(text, Parse, TextPath, cancellationToken: Token)],
+            DocProject.Platform.Value,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var image = new MemoryStream();
+        Assert.True(library.Emit(image, cancellationToken: Token).Success);
+        return MetadataReference.CreateFromImage(image.ToArray());
     }
 
     private static Compilation EditTests(Compilation compilation, string find, string replace)

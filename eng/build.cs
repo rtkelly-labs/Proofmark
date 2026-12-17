@@ -359,6 +359,7 @@ Task("BenchmarksCompare")
         {
             if (!bySide.TryGetValue("base", out var before) || !bySide.TryGetValue("head", out var after) || before.Count != after.Count)
             {
+                text.Append(CultureInfo.InvariantCulture, $"| {name} | | | {(!bySide.ContainsKey("base") ? "head only" : !bySide.ContainsKey("head") ? "base only" : "a run failed")} |\n");
                 continue;
             }
 
