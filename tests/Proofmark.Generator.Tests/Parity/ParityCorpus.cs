@@ -69,8 +69,10 @@ public sealed class ParityCorpus
         }
 
         var legends = members.Where(m => m.Kind == DocMemberKind.Type).SelectMany(m => m.Blocks.SelectMany(b => b.Lines)).Select(l => l.Spot.Line).ToHashSet();
-        var parseCodes = bound.Diagnostics.Where(d => !d.Id.StartsWith("PM052", StringComparison.Ordinal)).Select(d => d.Spot.Line).ToHashSet();
-        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType) && d.Id.StartsWith("PM052", StringComparison.Ordinal)).Select(d => d.Spot.Line).ToHashSet();
+        // CEL's own refusals (PM02xx, the Checker's) are found in binding, as PM052x are: the line parsed.
+        static bool Binding(string id) => id.StartsWith("PM052", StringComparison.Ordinal) || id.StartsWith("PM02", StringComparison.Ordinal);
+        var parseCodes = bound.Diagnostics.Where(d => !Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
+        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
         var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType).Select(d => d.Spot.Line).ToHashSet();
         var passing = ran.Where(r => r.Value is null).Select(r => r.Key).ToHashSet();
         foreach (var (line, thrown) in ran.Where(r => r.Value is not null))

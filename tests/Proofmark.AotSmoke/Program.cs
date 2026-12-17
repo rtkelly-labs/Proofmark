@@ -107,6 +107,7 @@ Expect(ClaimCheck.Of(() => Task.FromResult(5L)).Gives("2, 3 ── Add() ──�
 Expect(ClaimEquality.Equal(new List<int> { 1, 2 }, new List<long> { 1, 2 }) && ClaimEquality.Equal(Cel.Map(("a", 1)), new Dictionary<string, double> { ["a"] = 1.0 }), "claim equality");
 ClaimProjections.Register<int[]>(items => items.ToList());
 Expect(ClaimEquality.Equal(Enumerable.Repeat(1, 1).ToArray(), Enumerable.Repeat(1, 1).ToArray()), "claim projection");
+Expect(Cel.Add(9223372036854775806L, 1L) == long.MaxValue && Cel.Divide(7UL, 2UL) == 3UL && Cel.Negate(1.5) == -1.5, "cel arithmetic");
 Expect(Cel.Compare("Z", "a") < 0 && Cel.Concat("a", "b") == "ab" && Cel.Concat(Enumerable.Repeat(1, 1), Enumerable.Repeat(2, 1)).Count == 2, "cel order and concatenation");
 Expect(Cel.Size("a😀") == 2 && Cel.In(2, new List<int> { 1, 2 }) && !Cel.And(() => throw new DivideByZeroException(), () => false), "cel functions");
 try
