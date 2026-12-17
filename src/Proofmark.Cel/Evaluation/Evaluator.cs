@@ -144,6 +144,7 @@ public static class Evaluator
 
         private Value Name(string name) => Local(name)
             ?? (container.Length == 0 && !QualifiedNames.Rooted(name) ? Bound(name) : QualifiedNames.Resolve(name, container, Bound))
+            ?? Denotations.Value(name)
             ?? Errors.NoValue(name);
 
         private Value Loop(ComprehensionExpr loop)

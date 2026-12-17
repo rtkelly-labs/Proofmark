@@ -43,6 +43,9 @@ public enum TypeKind
 
     /// <summary>The type of an expression that already failed to check; it raises no further diagnostics.</summary>
     Error,
+
+    /// <summary>The type of a type value: <c>type(int)</c> for <c>int</c> or <c>type(1)</c>.</summary>
+    Type,
 }
 
 /// <summary>A type, as the checker sees it.</summary>
@@ -111,6 +114,11 @@ public sealed class ExprType : IEquatable<ExprType>
     /// <returns><c>map(key, value)</c>.</returns>
     public static ExprType MapOf(ExprType key, ExprType value) => new(TypeKind.Map, null, [key ?? Dyn, value ?? Dyn]);
 
+    /// <summary>The type of a type value, such as <c>int</c> or <c>type(x)</c>.</summary>
+    /// <param name="type">The type the value denotes.</param>
+    /// <returns><c>type(type)</c>; any two such types may be compared with <c>==</c>.</returns>
+    public static ExprType TypeOf(ExprType type) => new(TypeKind.Type, null, [type ?? Dyn]);
+
     /// <summary>A function, which a lambda argument can stand for.</summary>
     /// <param name="result">The result type.</param>
     /// <param name="parameters">The parameter types.</param>
@@ -155,6 +163,9 @@ public sealed class ExprType : IEquatable<ExprType>
             case TypeKind.Parameter:
                 _ = text.Append(Name);
                 break;
+            case TypeKind.Type:
+                text.Append("type(").Append(Arguments[0]).Append(')');
+                break;
             default:
                 _ = text.Append(Keyword());
                 break;
@@ -178,6 +189,7 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.Map => "a map",
         TypeKind.Function => "a function",
         TypeKind.Parameter => "a value",
+        TypeKind.Type => "a type",
         _ => "an error",
     };
 
@@ -199,6 +211,7 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.List => "lists",
         TypeKind.Map => "maps",
         TypeKind.Function => "functions",
+        TypeKind.Type => "types",
         _ => Keyword() + "s",
     };
 

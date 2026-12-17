@@ -445,3 +445,13 @@ static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expre
 static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit) -> Proofmark.Values.Value!
 static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.ParseResult! parsed, Proofmark.Expressions.IShape! shape, string! container) -> Proofmark.Expressions.CheckResult!
 static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit, string! container) -> Proofmark.Values.Value!
+Proofmark.Expressions.TypeKind.Type = 13 -> Proofmark.Expressions.TypeKind
+static Proofmark.Expressions.ExprType.TypeOf(Proofmark.Expressions.ExprType! type) -> Proofmark.Expressions.ExprType!
+Proofmark.Values.ValueKind.Type = 10 -> Proofmark.Values.ValueKind
+static Proofmark.Values.Value.Type(string! name) -> Proofmark.Values.TypeValue!
+Proofmark.Values.TypeValue
+Proofmark.Values.TypeValue.Name.get -> string!
+override Proofmark.Values.TypeValue.Kind.get -> Proofmark.Values.ValueKind
+override Proofmark.Values.TypeValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.TypeValue.GetHashCode() -> int
+static Proofmark.Values.ValueOperations.TypeOf(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
