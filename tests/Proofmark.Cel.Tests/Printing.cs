@@ -12,7 +12,7 @@ public sealed class Printing
     private static readonly string[] Binary =
     [
         Operators.Add, Operators.Subtract, Operators.Multiply, Operators.Divide, Operators.Remainder, Operators.Equal, Operators.NotEqual,
-        Operators.Less, Operators.LessOrEqual, Operators.Greater, Operators.GreaterOrEqual, Operators.And, Operators.Or, Operators.In, Operators.Index,
+        Operators.Less, Operators.LessOrEqual, Operators.Greater, Operators.GreaterOrEqual, Operators.And, Operators.Or, Operators.In, Operators.Index, Operators.OptionalIndex,
     ];
 
     private static readonly Gen<Value> Literals = Gen.OneOf(
@@ -45,9 +45,10 @@ public sealed class Printing
             Gen.Select(tree, Name, Gen.Bool, static (o, f, test) => (Expr)new SelectExpr(o, f, test)),
             Gen.Select(Gen.OneOf(Gen.Const("f"), Gen.Const("size")), argument.Array[0, 3], Name.Array[0, 3], static (f, a, n) => (Expr)new CallExpr(null, f, a, names: Named(a, n))),
             Gen.Select(tree, Gen.OneOf(Gen.Const("g"), Gen.Const("contains")), argument.Array[0, 2], Name.Array[0, 2], static (t, f, a, n) => (Expr)new CallExpr(t, f, a, names: Named(a, n))),
-            tree.Array[0, 3].Select(static e => (Expr)new ListExpr(e)),
-            Gen.Select(tree, tree).Array[0, 2].Select(static e => (Expr)new MapExpr(e.Select(static p => new MapEntry(p.Item1, p.Item2)).ToArray())),
-            Gen.Select(tree, Gen.OneOf(Gen.Const("all"), Gen.Const("exists"), Gen.Const("exists_one"), Gen.Const("map"), Gen.Const("filter")), tree, static (range, macro, body)
+            Gen.Select(tree, Name, static (o, f) => (Expr)new CallExpr(null, Operators.OptionalSelect, [o, new ConstantExpr(Value.Of(f))])),
+            Gen.Select(tree.Array[0, 3], Gen.Int[0, 3].Array[0, 2], static (e, optional) => (Expr)new ListExpr(e, optionalIndices: optional)),
+            Gen.Select(tree, tree, Gen.Bool).Array[0, 2].Select(static e => (Expr)new MapExpr(e.Select(static p => new MapEntry(p.Item1, p.Item2) { IsOptional = p.Item3 }).ToArray())),
+            Gen.Select(tree, Gen.OneOf(Gen.Const("all"), Gen.Const("exists"), Gen.Const("exists_one"), Gen.Const("map"), Gen.Const("filter"), Gen.Const("optMap"), Gen.Const("optFlatMap")), tree, static (range, macro, body)
                 => Spec.Parse($"({Printer.Print(range)}).{macro}(x, {Printer.Print(body)})").Expression!));
     });
 
@@ -91,6 +92,11 @@ public sealed class Printing
     [InlineData("'\\u0001\\t'", "\"\\u0001\\t\"")]
     [InlineData("1e100", "1e+100")]
     [InlineData("'a'.size()", "\"a\".size()")]
+    [InlineData("(a + b).?c[?0]", "(a + b).?c[?0]")]
+    [InlineData("a.?`content-type`", "a.?`content-type`")]
+    [InlineData("[?a, b, ?c.?d]", "[?a, b, ?c.?d]")]
+    [InlineData("{?'a': b, 'c': d}", "{?\"a\": b, \"c\": d}")]
+    [InlineData("a.?b.optMap(x, x + 1).optFlatMap(y, y.?z)", "a.?b.optMap(x, x + 1).optFlatMap(y, y.?z)")]
     public void Prints_with_only_the_parentheses_needed(string expression, string printed)
         => Assert.Equal(printed, Spec.Parse(expression).Expression!.ToString());
 

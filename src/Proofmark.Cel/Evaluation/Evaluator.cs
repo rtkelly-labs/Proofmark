@@ -98,12 +98,60 @@ public static class Evaluator
             IdentifierExpr i => Name(i.Name),
             SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
             SelectExpr s => Qualified(s) ?? ValueOperations.Select(Value(s.Operand), s.Field),
-            ListExpr l => Values.Value.List(l.Elements.Select(Value).ToList()),
-            MapExpr m => Values.Value.Map(m.Entries.Select(e => new KeyValuePair<Value, Value>(Value(e.Key), Value(e.Value))).ToList()),
+            ListExpr l when l.OptionalIndices.Count == 0 => Values.Value.List(l.Elements.Select(Value).ToList()),
+            ListExpr l => List(l),
+            MapExpr m => Map(m),
             ComprehensionExpr c => Loop(c),
             CallExpr c => Call(c),
             _ => Errors.NoFunction("=>"),
         };
+
+        /// <summary>A list with optional elements, <c>[?x]</c>: each adds its value, or nothing when it has none.</summary>
+        private Value List(ListExpr list)
+        {
+            var items = new List<Value>(list.Elements.Count);
+            for (var i = 0; i < list.Elements.Count; i++)
+            {
+                var item = Value(list.Elements[i]);
+                if (list.IsOptional(i) && ValueOperations.Unwrapped(item) is var unwrapped)
+                {
+                    if (unwrapped is null)
+                    {
+                        continue;
+                    }
+
+                    item = unwrapped;
+                }
+
+                items.Add(item);
+            }
+
+            return Values.Value.List(items);
+        }
+
+        /// <summary>A map, whose optional entries, <c>{?k: x}</c>, add their value, or nothing when it has none.</summary>
+        private Value Map(MapExpr map)
+        {
+            var entries = new List<KeyValuePair<Value, Value>>(map.Entries.Count);
+            foreach (var entry in map.Entries)
+            {
+                var key = Value(entry.Key);
+                var value = Value(entry.Value);
+                if (entry.IsOptional && ValueOperations.Unwrapped(value) is var unwrapped)
+                {
+                    if (unwrapped is null)
+                    {
+                        continue;
+                    }
+
+                    value = unwrapped;
+                }
+
+                entries.Add(new(key, value));
+            }
+
+            return Values.Value.Map(entries);
+        }
 
         /// <summary>The value bound to the dotted name a selection spells (see <see cref="QualifiedNames"/>), or <c>null</c>.</summary>
         /// <remarks>Without a container or a dotted binding no selection can name a variable, so it costs nothing then.</remarks>
@@ -140,9 +188,10 @@ public static class Evaluator
         private Value Loop(ComprehensionExpr loop)
         {
             var range = Value(loop.Range);
-            if (ValueOperations.Items(range) is not { } items)
+            var optional = Optionals.IsMacro(loop.Macro.Function);
+            if ((optional ? Once(range) : ValueOperations.Items(range)) is not { } items)
             {
-                return range as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", "a list or a map", range);
+                return range as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", optional ? "an optional" : "a list or a map", range);
             }
 
             var accumulator = Value(loop.Initial);
@@ -175,6 +224,14 @@ public static class Evaluator
             return result;
         }
 
+        /// <summary>What <c>optMap</c> and <c>optFlatMap</c> loop over: an optional's value, if it has one.</summary>
+        private static IEnumerable<Value>? Once(Value range) => range switch
+        {
+            OptionalValue { Inner: { } value } => [value],
+            OptionalValue => [],
+            _ => null,
+        };
+
         /// <summary>One turn of a loop, with its variables bound; whether the loop goes on.</summary>
         private bool Turn(ComprehensionExpr loop, ref Value accumulator, Value first, Value? second)
         {
@@ -195,10 +252,20 @@ public static class Evaluator
 
         private Value Call(CallExpr call)
         {
+            if (Optionals.Qualified(call) is { } qualified)
+            {
+                return Call(qualified);
+            }
+
             var args = call.Arguments;
             var plain = call.Target is null && call.Names.Count == 0;
             switch (call.Function)
             {
+                // An optional's fallback is only worked out when it is needed, as in cel-go.
+                case "or" when call.Target is not null && call.Names.Count == 0 && args.Count == 1:
+                    return ValueOperations.Or(Value(call.Target), () => Value(args[0]));
+                case "orValue" when call.Target is not null && call.Names.Count == 0 && args.Count == 1:
+                    return ValueOperations.OrValue(Value(call.Target), () => Value(args[0]));
                 case Operators.And when plain && args.Count == 2:
                     var left = Value(args[0]);
                     // Stryker disable once Conditional : short-circuiting only saves work: && absorbs errors in either order (Logic's law)

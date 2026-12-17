@@ -44,6 +44,9 @@ public enum ValueKind
 
     /// <summary>A span of time, <c>google.protobuf.Duration</c>: <c>duration('1h30m')</c>.</summary>
     Duration,
+
+    /// <summary>An optional, from CEL's optional types: a value, <c>optional.of(1)</c>, or none, <c>optional.none()</c>.</summary>
+    Optional,
 }
 
 /// <summary>
@@ -157,6 +160,14 @@ public abstract class Value : IEquatable<Value>
     /// <param name="nanos">Nanoseconds more, which may be negative or more than a second.</param>
     /// <returns><c>Value.Duration(90, 0) ──▶ duration("90s")</c>; an error beyond ten thousand years either way.</returns>
     public static Value Duration(long seconds, int nanos) => Time.Duration((seconds * Time.Billion) + nanos);
+
+    /// <summary>The optional with no value, <c>optional.none()</c>.</summary>
+    public static OptionalValue OptionalNone { get; } = new(null);
+
+    /// <summary>An optional holding a value, <c>optional.of(value)</c>; an error is the result instead.</summary>
+    /// <param name="value">The value it holds, which may be <c>null</c> or another optional.</param>
+    /// <returns><c>Value.OptionalOf(Value.Of(1L)) ──▶ optional.of(1)</c>.</returns>
+    public static Value OptionalOf(Value value) => value as ErrorValue ?? (Value)new OptionalValue(value ?? Null);
 
     /// <summary>An error with a stable code and a message.</summary>
     /// <param name="code">The code, such as <c>PM0302</c>.</param>
@@ -428,4 +439,37 @@ public sealed class TypeValue : Value
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
 
     internal override void Write(StringBuilder text) => text.Append(Name);
+}
+
+/// <summary>An optional, from CEL's optional types: a value (<c>optional.of(1)</c>) or none (<c>optional.none()</c>).</summary>
+public sealed class OptionalValue : Value
+{
+    internal OptionalValue(Value? inner) => Inner = inner;
+
+    /// <inheritdoc/>
+    public override ValueKind Kind => ValueKind.Optional;
+
+    /// <summary>The value it holds, or <c>null</c> for none.</summary>
+    public Value? Inner { get; }
+
+    /// <summary>Whether it holds a value.</summary>
+    public bool HasValue => Inner is not null;
+
+    /// <inheritdoc/>
+    public override bool Equals(Value? other) => other is OptionalValue o && (o.Inner is null ? Inner is null : o.Inner.Equals(Inner));
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Inner?.GetHashCode() ?? -1;
+
+    internal override void Write(StringBuilder text)
+    {
+        if (Inner is null)
+        {
+            text.Append("optional.none()");
+            return;
+        }
+
+        Inner.Write(text.Append("optional.of("));
+        text.Append(')');
+    }
 }
