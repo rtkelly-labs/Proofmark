@@ -22,14 +22,21 @@ internal sealed class ClaimScope
 
     private readonly Dictionary<string, List<Registered>> _names;
     private readonly Dictionary<string, List<ISymbol>> _symbols;
+    private readonly Compilation _compilation;
+    private readonly HashSet<INamedTypeSymbol> _registered;
+    private readonly Dictionary<(string Name, string Assembly), IReadOnlyList<string>> _defining = new();
 
     private ClaimScope(
+        Compilation compilation,
+        HashSet<INamedTypeSymbol> registered,
         Dictionary<string, List<Registered>> names,
         Dictionary<string, List<ISymbol>> symbols,
         List<Projection> projections,
         List<GenericProjection> generics,
         List<ClaimDiagnostic> problems)
     {
+        _compilation = compilation;
+        _registered = registered;
         _names = names;
         _symbols = symbols;
         Projections = projections;
@@ -124,11 +131,40 @@ internal sealed class ClaimScope
             }
         }
 
-        return new ClaimScope(names, symbols, projections, generics, problems);
+        return new ClaimScope(compilation, new HashSet<INamedTypeSymbol>(types, SymbolEqualityComparer.Default), names, symbols, projections, generics, problems);
     }
 
     /// <summary>The registered members called <paramref name="name"/>, one per class: none, one, or an ambiguity.</summary>
     public IReadOnlyList<Registered> Find(string name) => _names.TryGetValue(name, out var list) ? list : [];
+
+    /// <summary>
+    /// The public, non-generic classes of <paramref name="assembly"/> (the documented member's) that no registration names
+    /// and that have a public static member called <paramref name="name"/>, as <c>typeof</c> names them, in order: what
+    /// a PM0520 tells the user to register. Looked up only for a name nothing defines, once per name.
+    /// </summary>
+    public IReadOnlyList<string> Defining(string name, string assembly)
+    {
+        if (!_defining.TryGetValue((name, assembly), out var found))
+        {
+            _defining[(name, assembly)] = found = [.. _compilation.SourceModule.ReferencedAssemblySymbols.Append(_compilation.Assembly)
+                .Where(candidate => candidate.Name == assembly)
+                .SelectMany(candidate => Types(candidate.GlobalNamespace))
+                .Where(type => type is { DeclaredAccessibility: Accessibility.Public, IsGenericType: false } && !_registered.Contains(type))
+                .Where(type => type.GetMembers(name).Any(member =>
+                    member is IMethodSymbol { MethodKind: MethodKind.Ordinary } or IPropertySymbol or IFieldSymbol
+                    && member is { IsStatic: true, DeclaredAccessibility: Accessibility.Public }))
+                .Select(type => type.ToDisplayString())
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(type => type, StringComparer.Ordinal)];
+        }
+
+        return found;
+    }
+
+    /// <summary>Every type in <paramref name="space"/> and the namespaces and types in it.</summary>
+    private static IEnumerable<INamedTypeSymbol> Types(INamespaceOrTypeSymbol space) =>
+        space.GetTypeMembers().SelectMany(type => Types(type).Prepend(type))
+            .Concat(space is INamespaceSymbol ns ? ns.GetNamespaceMembers().SelectMany(Types) : []);
 
     /// <summary>Every registered member called <paramref name="name"/>, each overload, from every registered class.</summary>
     public IReadOnlyList<ISymbol> Symbols(string name) => _symbols.TryGetValue(name, out var list) ? list : [];
@@ -301,6 +337,9 @@ internal sealed record DocTarget(
     /// <summary>Each parameter's delegate slot, in order; null for a parameter that is not a delegate.</summary>
     public IReadOnlyList<DelegateSlot?> Delegates { get; init; } = [];
 
+    /// <summary>The name of the assembly that holds the member, where a PM0520 looks for a class to register.</summary>
+    public string Assembly { get; init; } = "";
+
     /// <summary>The receiver of an instance method, then each parameter's type.</summary>
     private static IEnumerable<ITypeSymbol> PlaceTypes(IMethodSymbol method) =>
         (method.IsStatic ? [] : new[] { (ITypeSymbol)method.ContainingType }).Concat(method.Parameters.Select(p => p.Type));
@@ -322,6 +361,7 @@ internal sealed record DocTarget(
         symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat))
     {
         IsConversion = symbol is IMethodSymbol { MethodKind: MethodKind.Conversion },
+        Assembly = symbol.ContainingAssembly.Name,
         Places = symbol is IMethodSymbol invoked
             ? [.. PlaceTypes(invoked).Select(type => BareInput.Of(Awaited(type) ?? type))]
             : symbol.IsStatic ? [] : [BareInput.Of(symbol.ContainingType)],
