@@ -9,6 +9,12 @@ missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host ma
 Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
 generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wiring and fakes, PM09xx hosts.
 
+A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark, set
+`<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` in the test project: the codes a claim's own text can cause
+(PM01xx, PM02xx, PM04xx, PM0510–PM0528 but PM0526, and PM06xx) become warnings, kept warnings under
+`TreatWarningsAsErrors`, and the claims that bind run. A projection's shape (PM0526), wiring (PM08xx), hosts (PM09xx)
+and a generator that throws (CS8785) stay errors. The default, `error`, is what CI should run.
+
 ## Syntax (PM01xx)
 
 | Code | Example | Message |
