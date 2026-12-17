@@ -230,10 +230,11 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
             ^ (HashAll(Names, StringComparer.Ordinal.GetHashCode) * 7);
 }
 
-/// <summary>A list, <c>[1, 2]</c>.</summary>
+/// <summary>A list, <c>[1, 2]</c>; or, with optional elements, <c>[?m.?a, 2]</c>, which leaves out each optional that has no value.</summary>
 /// <param name="elements">The elements, in order.</param>
 /// <param name="span">Where it is in the source.</param>
-public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default) : Expr(span, Deepest(elements ?? []))
+/// <param name="optionalIndices">The positions of the elements written with <c>?</c>, as CEL's optional types allow; none by default.</param>
+public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default, IReadOnlyList<int>? optionalIndices = null) : Expr(span, Deepest(elements ?? []))
 {
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.List;
@@ -241,9 +242,28 @@ public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default) 
     /// <summary>The elements, in order.</summary>
     public IReadOnlyList<Expr> Elements { get; } = Frozen(elements);
 
-    private protected override bool Same(Expr other) => SameAll(((ListExpr)other).Elements, Elements);
+    /// <summary>
+    /// The positions of the optional elements, <c>[?x]</c>, in order and each once: each must be an optional, and is left
+    /// out when it has no value. Positions past the last element, given in code, are dropped.
+    /// </summary>
+    public IReadOnlyList<int> OptionalIndices { get; } = Positions(optionalIndices, elements?.Count ?? 0);
 
-    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode());
+    /// <summary>Whether the element at a position is optional: <c>[?x]</c>.</summary>
+    /// <param name="index">The element's position.</param>
+    /// <returns><c>true</c> when it was written with <c>?</c>.</returns>
+    public bool IsOptional(int index) => OptionalIndices.Contains(index);
+
+    private protected override bool Same(Expr other)
+        => SameAll(((ListExpr)other).Elements, Elements) && ((ListExpr)other).OptionalIndices.SequenceEqual(OptionalIndices);
+
+    private static readonly IReadOnlyList<int> NoPositions = Frozen<int>([]);
+
+    // Most lists have no optional element, so they share one empty list rather than each building their own.
+    private static IReadOnlyList<int> Positions(IReadOnlyList<int>? given, int count)
+        => given is null || given.Count == 0 ? NoPositions : Frozen(given.Where(i => i >= 0 && i < count).Distinct().OrderBy(static i => i));
+
+    // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
+    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode()) ^ (HashAll(OptionalIndices, static i => i) * 7);
 }
 
 /// <summary>A map, <c>{"a": 1}</c>.</summary>
@@ -261,16 +281,25 @@ public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default
     private protected override bool Same(Expr other)
     {
         var entries = ((MapExpr)other).Entries;
-        return entries.Count == Entries.Count && entries.Zip(Entries, static (a, b) => a.Key.Equals(b.Key) && a.Value.Equals(b.Value)).All(static same => same);
+        return entries.Count == Entries.Count
+            && entries.Zip(Entries, static (a, b) => a.IsOptional == b.IsOptional && a.Key.Equals(b.Key) && a.Value.Equals(b.Value)).All(static same => same);
     }
 
-    private protected override int Hash() => HashAll(Entries, static e => unchecked((e.Key.GetHashCode() * 397) ^ e.Value.GetHashCode()));
+    // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
+    private protected override int Hash() => HashAll(Entries, static e => unchecked((e.Key.GetHashCode() * 397) ^ e.Value.GetHashCode() ^ (e.IsOptional ? 1 : 0)));
 }
 
-/// <summary>One entry of a map: <c>key: value</c>.</summary>
+/// <summary>One entry of a map: <c>key: value</c>; or, when <see cref="IsOptional"/>, <c>?key: value</c>.</summary>
 /// <param name="Key">The key.</param>
 /// <param name="Value">The value.</param>
-public sealed record MapEntry(Expr Key, Expr Value);
+public sealed record MapEntry(Expr Key, Expr Value)
+{
+    /// <summary>
+    /// Whether the entry is optional, <c>{?key: value}</c>, as CEL's optional types allow: its value must be an
+    /// optional, and the entry is left out when that has no value.
+    /// </summary>
+    public bool IsOptional { get; init; }
+}
 
 /// <summary>
 /// A loop over a list's items or a map's keys, as CEL defines it. Each macro (<c>all</c>, <c>exists</c>,
@@ -436,6 +465,12 @@ public static class Operators
 
     /// <summary><c>a[b]</c>.</summary>
     public const string Index = "_[_]";
+
+    /// <summary><c>a.?b</c>, CEL's optional selection: its second argument is the field name, as a string literal.</summary>
+    public const string OptionalSelect = "_?._";
+
+    /// <summary><c>a[?b]</c>, CEL's optional index.</summary>
+    public const string OptionalIndex = "_[?_]";
 
     /// <summary><c>a in b</c>.</summary>
     public const string In = "@in";

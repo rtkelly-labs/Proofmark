@@ -74,6 +74,17 @@ comparisons/ne_literal/ne_proto2_any_unpack  proto message literals are outside 
 comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  proto message literals are outside the subset
 comparisons/ne_literal/ne_proto3_any_unpack  proto message literals are outside the subset
 comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  proto message literals are outside the subset
+optionals/optionals/has_optional_ofNonZeroValue_struct_optional_ofNonZeroValue_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/optional_ofNonZeroValue_struct_optional_ofNonZeroValue_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/struct_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/struct_optional_ofNonZeroValue_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/struct_map_optindex_field_nested  proto message literals are outside the subset
+optionals/optionals/struct_list_optindex_field  proto message literals are outside the subset
+optionals/optionals/empty_struct_optindex_hasValue  proto message literals are outside the subset
+optionals/optionals/optional_empty_struct_optindex_hasValue  proto message literals are outside the subset
+optionals/optionals/struct_optindex_value  proto message literals are outside the subset
+optionals/optionals/optional_struct_optindex_value  proto message literals are outside the subset
+optionals/optionals/optional_struct_optindex_index_value  proto message literals are outside the subset
 parse/nest/message_literal  proto message literals are outside the subset
 parse/repeat/select  proto message literals are outside the subset
 parse/repeat/message_literal  proto message literals are outside the subset
@@ -85,45 +96,19 @@ timestamps/timestamp_selectors_tz/getDayOfYear  depends on the host: US/Central 
 type_deductions/complex_initializers/struct  proto message literals are outside the subset
 type_deductions/field_access  proto message literals are outside the subset
 type_deductions/functions/function_result_type  declares functions, which the harness doesn't read into a shape
-type_deductions/flexible_type_parameter_assignment/list_parameter  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
-type_deductions/flexible_type_parameter_assignment/list_parameter_order_independent  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
 type_deductions/flexible_type_parameter_assignment/comprehension_type_var_aliasing  proto message literals are outside the subset
 type_deductions/flexible_type_parameter_assignment/overload_type_var_aliasing  proto message literals are outside the subset
 type_deductions/flexible_type_parameter_assignment/list_parameters_do_not_unify  proto message literals are outside the subset
-type_deductions/flexible_type_parameter_assignment/optional_none  optional values are a cel-go extension outside the subset
-type_deductions/flexible_type_parameter_assignment/optional_none_2  optional values are a cel-go extension outside the subset
-type_deductions/flexible_type_parameter_assignment/optional_dyn_promotion  optional values are a cel-go extension outside the subset
-type_deductions/flexible_type_parameter_assignment/optional_dyn_promotion_2  optional values are a cel-go extension outside the subset
-type_deductions/flexible_type_parameter_assignment/optional_in_ternary  optional values are a cel-go extension outside the subset
 type_deductions/wrappers  proto message literals are outside the subset
 type_deductions/type_parameters  declares functions, which the harness doesn't read into a shape
 type_deductions/legacy_nullable_types/null_assignable_to_message_parameter_candidate  proto message literals are outside the subset
 type_deductions/legacy_nullable_types/null_assignable_to_duration_parameter_candidate  proto message literals are outside the subset
 type_deductions/legacy_nullable_types/null_assignable_to_timestamp_parameter_candidate  proto message literals are outside the subset
-type_deductions/legacy_nullable_types/null_assignable_to_abstract_parameter_candidate  optional values are a cel-go extension outside the subset
 type_deductions/type_parameters_in_type_type/type_param_in_type_type_int  declares functions, which the harness doesn't read into a shape
 type_deductions/type_parameters_in_type_type/type_param_in_type_type_string  declares functions, which the harness doesn't read into a shape
 type_deductions/type_parameters_in_type_type/composite_type_param_in_type_type  declares functions, which the harness doesn't read into a shape
 type_deductions/type_parameters_in_type_type/nested_type_param_in_type_type  declares functions, which the harness doesn't read into a shape
-type_deductions/dyn_type_parameter_unification/dyn_optional_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_nested_or_value_index  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_map_index  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_optional_index  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_optindex  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/list_concat_dyn_rhs  a type parameter met as a type and as dyn binds to the type; CEL widens it to dyn
-type_deductions/dyn_type_parameter_unification/list_concat_dyn_lhs  a type parameter met as a type and as dyn binds to the type; CEL widens it to dyn
-type_deductions/dyn_type_parameter_unification/dyn_optional_or_value_size  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/optional_none_optmap_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_none_optmap_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_of_optmap_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/optional_none_optflatmap_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_of_optflatmap_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_nested_optflatmap_or_value  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_or  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/optional_or_dyn  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/optional_none_or_dyn  optional values are a cel-go extension outside the subset
-type_deductions/dyn_type_parameter_unification/dyn_optional_value  optional values are a cel-go extension outside the subset
 type_deductions/dyn_type_parameter_unification/type_param_in_type_type_dyn_arg  declares functions, which the harness doesn't read into a shape
-type_deductions/dyn_type_parameter_unification/dyn_upcast_preserves_bound_type_param  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
-type_deductions/dyn_type_parameter_unification/dyn_list_join_preserves_bound_type_param  an empty literal's element type is dyn at once; CEL leaves it open until something constrains it
+type_deductions/dyn_type_parameter_unification/dyn_upcast_preserves_bound_type_param  an equality doesn't bind an open type: in CEL, xs == [1] makes an empty literal's xs a list of ints; the checker leaves it open
+type_deductions/dyn_type_parameter_unification/dyn_list_join_preserves_bound_type_param  an equality doesn't bind an open type: in CEL, xs == [1] makes an empty literal's xs a list of ints; the checker leaves it open
 type_deductions/any  proto message literals are outside the subset

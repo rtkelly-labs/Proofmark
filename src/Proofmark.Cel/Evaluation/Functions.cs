@@ -41,6 +41,13 @@ internal static class Functions
         ("type", null, 1) => ValueOperations.TypeOf(args[0]),
         ("timestamp", null, 1) => ValueOperations.ToTimestamp(args[0]),
         ("duration", null, 1) => ValueOperations.ToDuration(args[0]),
+        (Operators.OptionalIndex, null, 2) => ValueOperations.OptionalIndex(args[0], args[1]),
+        (Operators.OptionalSelect, null, 2) when args[1] is StringValue field => ValueOperations.OptionalSelect(args[0], field.Text),
+        (Optionals.Of, null, 1) => Value.OptionalOf(args[0]),
+        (Optionals.OfNonZeroValue, null, 1) => ValueOperations.OfNonZeroValue(args[0]),
+        (Optionals.None, null, 0) => Value.OptionalNone,
+        ("hasValue", { } t, 0) => ValueOperations.HasValue(t),
+        ("value", { } t, 0) => ValueOperations.ValueOf(t),
         _ => Accessor(function, target, args),
     };
 

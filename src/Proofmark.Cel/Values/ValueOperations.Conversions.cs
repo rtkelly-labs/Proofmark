@@ -113,6 +113,7 @@ public static partial class ValueOperations
         ValueKind.Map => "map",
         ValueKind.Timestamp => "google.protobuf.Timestamp",
         ValueKind.Duration => "google.protobuf.Duration",
+        ValueKind.Optional => "optional_type",
         _ => "type",
     };
 

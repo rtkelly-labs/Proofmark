@@ -229,26 +229,40 @@ public static class Parser
             {
                 switch (Current.Kind)
                 {
+                    case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Question:
+                        Take();
+                        Take();
+                        var field = FieldName();
+                        if (Current.Kind == TokenKind.OpenParen)
+                        {
+                            throw Refused(SyntaxErrors.OptionalCall(source, field));
+                        }
+
+                        var name = new ConstantExpr(Value.Of(field.Text), field.Span);
+                        operand = Made(new CallExpr(null, Operators.OptionalSelect, [operand, name], Span.Cover(operand.Span, field.Span)), field);
+                        break;
                     case TokenKind.Dot:
                         _ = Take();
-                        var name = FieldName();
+                        var member = FieldName();
                         if (Current.Kind == TokenKind.OpenParen)
                         {
                             var open = Take();
                             var (arguments, names) = Arguments(open);
-                            operand = Made(ReceiverCall(operand, name.Text, arguments, names, Span.Cover(operand.Span, Previous.Span)), name);
+                            operand = Made(ReceiverCall(operand, member.Text, arguments, names, Span.Cover(operand.Span, Previous.Span)), member);
                         }
                         else
                         {
-                            operand = Made(new SelectExpr(operand, name.Text, false, Span.Cover(operand.Span, name.Span)), name);
+                            operand = Made(new SelectExpr(operand, member.Text, false, Span.Cover(operand.Span, member.Span)), member);
                         }
 
                         break;
                     case TokenKind.OpenBracket:
                         var bracket = Take();
+                        var optional = Optional();
                         var index = Expression();
                         Close(bracket, TokenKind.CloseBracket, "]", listed: false);
-                        operand = Made(new CallExpr(null, Operators.Index, [operand, index], Span.Cover(operand.Span, Previous.Span)), bracket);
+                        var function = optional ? Operators.OptionalIndex : Operators.Index;
+                        operand = Made(new CallExpr(null, function, [operand, index], Span.Cover(operand.Span, Previous.Span)), bracket);
                         break;
                     default:
                         return operand;
@@ -285,9 +299,7 @@ public static class Parser
                     Close(open, TokenKind.CloseParen, ")", listed: false);
                     return inner;
                 case TokenKind.OpenBracket:
-                    var bracket = Take();
-                    var elements = Items(bracket, TokenKind.CloseBracket, "]", Expression);
-                    return Made(new ListExpr(elements, Span.Cover(bracket.Span, Previous.Span)), bracket);
+                    return List(Take());
                 case TokenKind.OpenBrace:
                     var brace = Take();
                     var entries = Items(brace, TokenKind.CloseBrace, "}", Entry);
@@ -333,8 +345,34 @@ public static class Parser
             }
         }
 
+        /// <summary>A list after its <c>[</c>; an element written <c>?x</c> is optional, noted by its position.</summary>
+        private ListExpr List(Token bracket)
+        {
+            var elements = new List<Expr>();
+            List<int>? optionals = null;
+            while (Current.Kind != TokenKind.CloseBracket)
+            {
+                if (Optional())
+                {
+                    (optionals ??= []).Add(elements.Count);
+                }
+
+                elements.Add(Expression());
+                if (Current.Kind != TokenKind.Comma)
+                {
+                    break;
+                }
+
+                Take();
+            }
+
+            Close(bracket, TokenKind.CloseBracket, "]");
+            return Made(new ListExpr(elements, Span.Cover(bracket.Span, Previous.Span), optionals), bracket);
+        }
+
         private MapEntry Entry()
         {
+            var optional = Optional();
             var key = Expression();
             if (Current.Kind != TokenKind.Colon)
             {
@@ -342,7 +380,19 @@ public static class Parser
             }
 
             _ = Take();
-            return new MapEntry(key, Expression());
+            return new MapEntry(key, Expression()) { IsOptional = optional };
+        }
+
+        /// <summary>Whether a <c>?</c> marks what follows as optional (<c>[?x]</c>, <c>{?k: v}</c>, <c>a[?k]</c>); takes it if so.</summary>
+        private bool Optional()
+        {
+            if (Current.Kind != TokenKind.Question)
+            {
+                return false;
+            }
+
+            _ = Take();
+            return true;
         }
 
         /// <summary>
@@ -525,6 +575,11 @@ public static class Parser
         private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
             var call = new CallExpr(target, name, arguments, span, names);
+            if (Optionals.IsMacro(name))
+            {
+                return OptionalMacro(target, call);
+            }
+
             if (name is not ("all" or "exists" or "exists_one" or "map" or "filter" or "existsOne" or "transformList" or "transformMap"))
             {
                 return call;
@@ -576,6 +631,34 @@ public static class Parser
 
             ComprehensionExpr Loop(Expr initial, Expr condition, Expr step, Expr outcome)
                 => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span, second);
+        }
+
+        /// <summary>
+        /// <c>o.optMap(v, t)</c> or <c>o.optFlatMap(v, t)</c>, as cel-go defines them: a loop over the optional's value, if it
+        /// has one, binding <paramref name="call"/>'s variable to it. <c>optMap</c> gives <c>optional.of(t)</c>,
+        /// <c>optFlatMap</c> gives <c>t</c> (itself an optional); either gives <c>optional.none()</c> when there is no value.
+        /// </summary>
+        private ComprehensionExpr OptionalMacro(Expr target, CallExpr call)
+        {
+            var span = call.Span;
+            if (call.Arguments.Count != 2 || call.Names.Count > 0 || !IsVariable(call.Arguments[0]))
+            {
+                throw Refused(SyntaxErrors.Macro(source, span, call.Function));
+            }
+
+            var transform = call.Arguments[1];
+            var optional = new IdentifierExpr("optional", span);
+            var step = call.Function == "optMap" ? new CallExpr(optional, "of", [transform], span) : transform;
+            return new(
+                ((IdentifierExpr)call.Arguments[0]).Name,
+                target,
+                Accumulator,
+                new CallExpr(optional, "none", [], span),
+                new ConstantExpr(Value.True, span),
+                step,
+                new IdentifierExpr(Accumulator, span),
+                call,
+                span);
         }
 
         /// <summary>Counts one level of nesting, refusing input that nests too deep for the stack.</summary>
