@@ -11,7 +11,7 @@ namespace Proofmark.Generator.Tests;
 
 /// <summary>
 /// What a pipeline model may hold, so Roslyn can cache it: strings, numbers, enums, value-equal records and
-/// <see cref="EquatableArray{T}"/>. Never a symbol, a node, a tree, a location or a compilation (they compare by
+/// <see cref="EquatableArray{T}"/>, and Roslyn structs of numbers alone (<c>TextSpan</c>). Never a symbol, a node, a tree, a location or a compilation (they compare by
 /// reference and keep a whole compilation alive), and never a list or array (they compare by reference too).
 /// </summary>
 public sealed class PipelineModels
@@ -46,16 +46,16 @@ public sealed class PipelineModels
     [Fact]
     public void The_check_names_each_field_that_breaks_caching()
     {
-        var unfit = new Unfit([], Location.None, new Holder(), EquatableArray.Of(new SpotHolder(new SourceSpot("a.cs", 1, 1))));
+        var unfit = new Unfit([], Location.None, new Holder(), EquatableArray.Of(new SpotHolder(new SourceSpot("a.cs", 1, 1))), default, default);
         var faults = new List<string>();
         Walk(unfit.GetType(), nameof(Unfit), [], faults);
 
         Assert.Equal(
-            ["Unfit.Lines is a List`1, which compares by reference", "Unfit.Where is a Roslyn Location", "Unfit.Holder is Holder, which is not a value-equal record"],
+            ["Unfit.Lines is a List`1, which compares by reference", "Unfit.Where is a Roslyn Location", "Unfit.Holder is Holder, which is not a value-equal record", "Unfit.Token is a Roslyn SyntaxToken"],
             faults);
     }
 
-    private sealed record Unfit(List<string> Lines, Location Where, Holder Holder, EquatableArray<SpotHolder> Spots);
+    private sealed record Unfit(List<string> Lines, Location Where, Holder Holder, EquatableArray<SpotHolder> Spots, SyntaxToken Token, Microsoft.CodeAnalysis.Text.TextSpan Span);
 
     private sealed class Holder;
 
@@ -72,7 +72,8 @@ public sealed class PipelineModels
         {
             Walk(underlying, path, seen, faults);
         }
-        else if (type.Assembly == typeof(SyntaxNode).Assembly || type.Assembly == typeof(Microsoft.CodeAnalysis.CSharp.CSharpSyntaxNode).Assembly)
+        else if ((type.Assembly == typeof(SyntaxNode).Assembly || type.Assembly == typeof(Microsoft.CodeAnalysis.CSharp.CSharpSyntaxNode).Assembly)
+            && !PlainValue(type))
         {
             faults.Add($"{path} is a Roslyn {type.Name}");
         }
@@ -96,6 +97,14 @@ public sealed class PipelineModels
             }
         }
     }
+
+    // A Roslyn struct made of numbers alone, such as TextSpan or LinePositionSpan, compares by value and holds nothing
+    // alive; a struct such as SyntaxToken holds a node, so it is not one.
+    private static bool PlainValue(Type type) =>
+        type.IsValueType
+        && typeof(IEquatable<>).MakeGenericType(type).IsAssignableFrom(type)
+        && type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            .All(field => field.FieldType.IsPrimitive || field.FieldType.IsEnum || PlainValue(field.FieldType));
 
     // A positional record's field is its property's backing field: <Node>k__BackingField ──▶ Node.
     private static string Name(FieldInfo field) =>

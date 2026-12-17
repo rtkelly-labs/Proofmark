@@ -7,11 +7,12 @@ using static Microsoft.CodeAnalysis.IncrementalStepRunReason;
 namespace Proofmark.Generator.Tests;
 
 /// <summary>
-/// What an edit makes the generator do again, from Roslyn's step tracking, with the two steps told apart: the read
-/// (<see cref="TrackingNames.DocMembers"/>) runs again for every member whenever the compilation changes, since it
-/// asks the semantic model, and reports <see cref="IncrementalStepRunReason.Unchanged"/> when it yields an equal
-/// member; only then is the next step (<see cref="TrackingNames.ClaimMembers"/>) a real cache hit,
-/// <see cref="IncrementalStepRunReason.Cached"/>. Each test names every member it expects, so an empty run can't pass.
+/// What an edit makes the generator do again, from Roslyn's step tracking, with the two steps told apart. Binding
+/// (<see cref="TrackingNames.DocSites"/>) runs again in every compilation; the read
+/// (<see cref="TrackingNames.DocMembers"/>) runs again only for a member whose declaration is new, which is every
+/// member of an edited file, and reports <see cref="IncrementalStepRunReason.Unchanged"/> when it yields an equal
+/// member; a member of a file the edit did not touch is not read again, <see cref="IncrementalStepRunReason.Cached"/>.
+/// Each test names every member it expects, so an empty run can't pass.
 /// </summary>
 public sealed class Incrementality
 {
@@ -61,13 +62,13 @@ public sealed class Incrementality
             {
                 ["M:Shop.Pay"] = (Modified, Modified),
                 ["M:Shop.Refund"] = (Unchanged, Cached),
-                ["M:Cart.Total"] = (Unchanged, Cached),
+                ["M:Cart.Total"] = (Cached, Cached),
             },
             RunEdited(Shop("a ── Pay() ──▶ c"), Cart));
     }
 
     [Fact]
-    public void An_edit_to_code_without_claims_re_reads_every_member_but_changes_none()
+    public void A_file_added_without_claims_reads_no_member_again()
     {
         var compilation = Driver.Compile(Shop("a ── Pay() ──▶ b"), Cart);
         var driver = Driver.Create().RunGenerators(compilation, Token);
@@ -75,7 +76,7 @@ public sealed class Incrementality
         var steps = Steps(driver.RunGenerators(compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("class Other { }", Driver.Parse, cancellationToken: Token)), Token));
 
         Assert.Equal(["M:Cart.Total", "M:Shop.Pay", "M:Shop.Refund"], steps.Keys.Order(StringComparer.Ordinal));
-        Assert.All(steps.Values, reasons => Assert.Equal((Unchanged, Cached), reasons));
+        Assert.All(steps.Values, reasons => Assert.Equal((Cached, Cached), reasons));
     }
 
     [Fact]
