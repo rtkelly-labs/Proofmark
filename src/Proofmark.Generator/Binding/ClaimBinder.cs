@@ -66,12 +66,12 @@ internal static class ClaimBinder
                 continue;
             }
 
-            // Only a library member can be missing: an own member was read from this compilation.
+            // A library member, or a .claims file's header, can be missing: an own member was read from this compilation.
             if (symbol is null)
             {
                 diagnostics.Add(new ClaimDiagnostic(
                     ClaimDiagnostics.NoMember,
-                    $"{key!.Display} is not in the assemblies this project references; reference the project it is documented in",
+                    $"{key?.Display ?? member.DocId} is not in the assemblies this project references; reference the project it is documented in",
                     member.Spot));
                 continue;
             }
