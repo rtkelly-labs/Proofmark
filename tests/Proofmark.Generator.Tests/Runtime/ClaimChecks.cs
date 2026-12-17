@@ -194,6 +194,18 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public void Cel_orders_strings_ordinally_and_joins_strings_and_lists()
+    {
+        Assert.True(Cel.Compare("Z", "a") < 0);
+        Assert.True(Cel.Compare("b", "ab") > 0);
+        Assert.Equal(0, Cel.Compare("tea", "tea"));
+        Assert.Equal("ab", Cel.Concat("a", "b"));
+        Assert.Equal([1, 2, 3], Cel.Concat([1], [2, 3]));
+        Assert.Equal("left", Assert.Throws<ArgumentNullException>(() => Cel.Concat<int>(null!, [])).ParamName);
+        Assert.Equal("right", Assert.Throws<ArgumentNullException>(() => Cel.Concat<int>([], null!)).ParamName);
+    }
+
+    [Fact]
     public void Cel_in_and_maps()
     {
         Assert.True(Cel.In(2L, new List<long> { 1, 2 }));
