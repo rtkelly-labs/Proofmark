@@ -230,7 +230,14 @@ Task("Skeleton")
         Require(broken != 0 && System.Text.RegularExpressions.Regex.IsMatch(buildOutput, @"Lib[/\\]Calc\.cs\(8,\d+\): error PM0520") 
             && !System.Text.RegularExpressions.Regex.IsMatch(buildOutput, @"\b(error|warning) CS\d{4}"),
             "the unbindable claim fails the build with PM0520 at Calc.cs(8,…) and no CS diagnostic", buildOutput);
-        Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line.");
+
+        // <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>: the same claim is a warning at its line, kept a warning under
+        // the project's TreatWarningsAsErrors, and the build succeeds.
+        var (lenient, lenientOutput) = Capture($"build \"{tests}\" {props} -p:ProofmarkClaimSeverity=warning");
+        Require(lenient == 0 && System.Text.RegularExpressions.Regex.IsMatch(lenientOutput, @"Lib[/\\]Calc\.cs\(8,\d+\): warning PM0520")
+            && !System.Text.RegularExpressions.Regex.IsMatch(lenientOutput, @"\berror\b|\bwarning CS\d{4}"),
+            "with ProofmarkClaimSeverity=warning the unbindable claim is warning PM0520 at Calc.cs(8,…) and the build succeeds", lenientOutput);
+        Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line, a warning with ProofmarkClaimSeverity=warning.");
     });
 
 // Dogfood (Spec/Evidence.md, rung 8; Spec/Sweep/Dogfooding, L1): Proofmark.Cel's own doc claims, run as a user runs
