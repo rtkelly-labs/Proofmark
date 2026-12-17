@@ -96,9 +96,10 @@ public sealed partial class SelfClaims
         {
             foreach (Match test in Case().Matches(File.ReadAllText(file)))
             {
-                if (Parser.Parse(Unescape(test.Groups[1].Value)).Expression is { } tree)
+                var expr = test.Groups[1].Success ? test.Groups[1].Value : test.Groups[2].Value;
+                if (Parser.Parse(Unescape(expr)).Expression is { } tree)
                 {
-                    twins.Add((tree, test.Groups[2].Success ? Scalar(test.Groups[2].Value, test.Groups[3].Value) : null));
+                    twins.Add((tree, test.Groups[3].Success ? Scalar(test.Groups[3].Value, test.Groups[4].Value) : null));
                 }
             }
         }
@@ -116,7 +117,7 @@ public sealed partial class SelfClaims
 
     private static string Unescape(string text) => text.Replace("\\\"", "\"", StringComparison.Ordinal).Replace("\\'", "'", StringComparison.Ordinal).Replace("\\\\", "\\", StringComparison.Ordinal);
 
-    // A case's expression and, when it is a scalar, its value: expr: "1 + 2" … value: { int64_value: 3 }.
-    [GeneratedRegex("expr: \"((?:[^\"\\\\]|\\\\.)*)\"\\s*(?:(?:disable_check: true|check_only: true)\\s*)?(?:value: \\{ (int64_value|uint64_value|double_value|bool_value|string_value): \"?((?:[^\"\\\\}]|\\\\.)*?)\"? \\})?")]
+    // A case's expression, in double or single quotes, and its value when it is a scalar: expr: "1 + 2" … value: { int64_value: 3 }.
+    [GeneratedRegex("expr: (?:\"((?:[^\"\\\\]|\\\\.)*)\"|'((?:[^'\\\\]|\\\\.)*)')\\s*(?:(?:disable_check: true|check_only: true)\\s*)?(?:value: \\{ (int64_value|uint64_value|double_value|bool_value|string_value): \"?((?:[^\"\\\\}]|\\\\.)*?)\"? \\})?")]
     private static partial Regex Case();
 }

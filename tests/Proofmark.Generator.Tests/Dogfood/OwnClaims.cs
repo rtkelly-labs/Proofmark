@@ -46,7 +46,7 @@ public sealed partial class OwnClaims
     /// what each generated test gave: <see langword="null"/> when the altered claim still passed. Only tests that ran are
     /// listed; a type's block is a legend, so its lines are altered but never run.
     /// </summary>
-    internal static async Task<List<(Mutant Mutant, Exception? Failure)>> Mutants()
+    internal static async Task<List<(string Test, Mutant Mutant, Exception? Failure)>> Mutants()
     {
         var mutants = new List<Mutant>();
         var sources = OwnDocs.CelSources().Select(source => (source.Path, Text: Alter(source.Path, source.Text, mutants))).ToList();
@@ -59,7 +59,7 @@ public sealed partial class OwnClaims
                 var line = at.Success ? int.Parse(at.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture) : 0;
                 var mutant = mutants.SingleOrDefault(m => m.File == at.Groups[1].Value && m.Line == line)
                     ?? new Mutant(o.Key, 0, "", "");
-                return (mutant, o.Value);
+                return (o.Key, mutant, o.Value);
             }).OrderBy(static k => k.mutant.File, StringComparer.Ordinal).ThenBy(static k => k.mutant.Line),
         ];
     }
