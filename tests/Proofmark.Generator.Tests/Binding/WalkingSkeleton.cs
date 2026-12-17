@@ -157,6 +157,32 @@ public sealed class WalkingSkeleton
     }
 
     [Fact]
+    public async Task An_enum_PM0520_names_binds_once_it_is_registered()
+    {
+        var project = DocProject.Of("""
+            namespace Lib;
+
+            public enum Light { Red, Green }
+
+            public static class Lights
+            {
+                /// <summary>The light after.</summary>
+                /// <code>
+                /// Red -- Next() --> Green
+                /// </code>
+                public static Light Next(Light light) => light == Light.Red ? Light.Green : Light.Red;
+            }
+            """);
+
+        Assert.Equal(
+            [$"PM0520 {DocProject.LibPath}(9,9): 'Red' is not a definition, a lambda parameter, Lights.Next(Light) or a registered function; Lib.Light defines it: register it with [assembly: ProofmarkFunctions(typeof(Lib.Light))]"],
+            project.Generate().Diagnostics);
+        var registered = project.Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Light))]");
+        Assert.Empty(registered.Diagnostics);
+        Assert.Null(Assert.Single(await registered.RunTests()).Value);
+    }
+
+    [Fact]
     public void A_claim_that_does_not_compile_is_PM0524_at_its_line()
     {
         var generated = DocProject.Of(Calc("2, \"three\" ── Add() ──▶ 5")).Generate();
