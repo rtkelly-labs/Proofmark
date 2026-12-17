@@ -74,7 +74,7 @@ public sealed class WiredClaims
         var generated = DocProject.Of(Shop(
             "_orders.Place(\"tea\", \"card\") ──▶ \"placed\"    given _inventory.Stock(\"tea\") == 0",
             "_orders.Place(\"tea\", \"card\") ──▶ \"placed\"    given _inventory.Stock(\"tea\") == 3    given _payments.Charge(\"card\", 120) == \"ok\"    (_payments.Charge not called)",
-            "_orders.Place(\"mug\", \"card\") ──▶ \"out of stock\"    given _inventory.Stock(\"tea\") == 0"))
+            "_orders ── Place(\"mug\", \"card\") ──▶ \"out of stock\"    given _inventory.Stock(\"tea\") == 0"))
             .Generate(Wiring);
 
         Assert.Empty(generated.Diagnostics);

@@ -84,6 +84,7 @@ public sealed class Lowering
     [Theory]
     // The call: the documented static method takes the inputs, then its own arguments, in parameter order.
     [InlineData(Add, "1, 2 ── Add() ──▶ 3", "global::Lib.Calc.Add(1, 2) ──▶ 3")]
+    [InlineData(Add, "[1], 2 ── Add() ──▶ 3", "global::Lib.Calc.Add(new[] { 1 }, 2) ──▶ 3")]
     [InlineData(Add, "1 ── Add(2) ──▶ 3", "global::Lib.Calc.Add(1, 2) ──▶ 3")]
     [InlineData(Add, "b: 2, a: 1 ── Add() ──▶ 3", "global::Lib.Calc.Add(1, 2) ──▶ 3")]
     [InlineData(Add, "1 ── Add(b: 2) ──▶ 3", "global::Lib.Calc.Add(1, 2) ──▶ 3")]
