@@ -8,7 +8,8 @@ namespace Proofmark.Evaluation;
 /// (<c>Value | Error</c>): a fault such as <c>1 / 0</c> is an <see cref="ErrorValue"/>, not an exception. Evaluation is
 /// bounded: a tree built in code that nests deeper than the parser allows (PM0317), or a run past its step limit
 /// (PM0318), stops with an error. A step is a node evaluated or a loop turn, and <c>+</c> on lists, strings and bytes
-/// costs one more per element it builds, so repeated joins count their copying. One operation on a large bound value
+/// costs one more per element it builds, so repeated joins count their copying (a run appends a loop's joins to one
+/// buffer, but is charged as if it copied). One operation on a large bound value
 /// (<c>in</c>, <c>==</c>, <c>contains</c>) is one step, and <c>matches</c> gives up after a second (PM0311).
 /// </summary>
 /// <example>
@@ -74,6 +75,9 @@ public static class Evaluator
     private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container)
     {
         private readonly List<KeyValuePair<string, Value>> _scope = [];
+
+        /// <summary>Marks the list buffers this run may append to (<see cref="ListValue.Join"/>); no other run has it.</summary>
+        private readonly object _owner = new();
         private long _steps;
 
         /// <summary>Spends steps, stopping the run once more than the limit are spent.</summary>
@@ -293,10 +297,14 @@ public static class Evaluator
 
             var target = call.Target is null ? null : Value(call.Target);
             var values = args.Select(Value).ToList();
-            var result = Functions.Apply(call.Function, target, values);
+            // Two lists join into a buffer this run owns, so a loop of joins (map, filter) appends rather than copies.
+            var result = call.Function == Operators.Add && target is null && values.Count == 2 && values[0] is ListValue head && values[1] is ListValue tail
+                ? head.Join(tail, _owner)
+                : Functions.Apply(call.Function, target, values);
             if (call.Function == Operators.Add)
             {
-                // A join copies what it builds; charging for it keeps a loop of joins (map, filter) from running quadratic unbounded.
+                // A join is charged for every element it builds, as if it copied them all: the logical cost of a loop of
+                // joins stays quadratic, so the step limit means the same thing however the list is built.
                 Spend(result switch
                 {
                     ListValue l => l.Items.Count,

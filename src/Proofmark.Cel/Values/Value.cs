@@ -367,14 +367,49 @@ public sealed class BytesValue : Value
 /// <summary>A list.</summary>
 public sealed class ListValue : Value
 {
+    /// <summary>The buffer this list is the start of, when a run may append to it; else <c>null</c>.</summary>
+    private readonly Prefix? _prefix;
+
     /// <summary>A list that owns <paramref name="items"/>: callers pass a list nothing else holds.</summary>
     internal ListValue(IList<Value> items) => Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
+
+    private ListValue(Prefix prefix) => Items = _prefix = prefix;
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.List;
 
     /// <summary>The items, in order, as a read-only view.</summary>
     public IReadOnlyList<Value> Items { get; }
+
+    /// <summary>
+    /// This list followed by <paramref name="right"/>, as <c>+</c> joins them, built for an evaluation run that passes
+    /// the same <paramref name="owner"/> each time. When this list is the whole of a buffer that run owns, the join
+    /// appends to the buffer and shares it, so a loop that joins its running list once per item (<c>map</c>,
+    /// <c>filter</c>) copies each item once rather than once per later item. A buffer's first items never change, so
+    /// every list over it keeps its own items; a join onto a list that is not the whole of its buffer copies.
+    /// </summary>
+    internal ListValue Join(ListValue right, object owner)
+    {
+        if (_prefix is { } prefix && ReferenceEquals(prefix.Owner, owner) && prefix.Count == prefix.Buffer.Count)
+        {
+            Append(prefix.Buffer, right.Items);
+            return new ListValue(new Prefix(prefix.Buffer, owner));
+        }
+
+        var buffer = new List<Value>(Items.Count + right.Items.Count);
+        Append(buffer, Items);
+        Append(buffer, right.Items);
+        return new ListValue(new Prefix(buffer, owner));
+    }
+
+    // By index up to the count read first: the buffer may be the one being appended to (xs + xs).
+    private static void Append(List<Value> buffer, IReadOnlyList<Value> items)
+    {
+        for (int i = 0, count = items.Count; i < count; i++)
+        {
+            buffer.Add(items[i]);
+        }
+    }
 
     /// <inheritdoc/>
     public override bool Equals(Value? other) => other is ListValue l && l.Items.SequenceEqual(Items);
@@ -392,6 +427,28 @@ public sealed class ListValue : Value
         }
 
         text.Append(']');
+    }
+
+    /// <summary>The first items of a buffer, as many as it held when the view was made; read-only.</summary>
+    private sealed class Prefix(List<Value> buffer, object owner) : IReadOnlyList<Value>
+    {
+        public List<Value> Buffer { get; } = buffer;
+
+        public object Owner { get; } = owner;
+
+        public int Count { get; } = buffer.Count;
+
+        public Value this[int index] => (uint)index < (uint)Count ? Buffer[index] : throw new ArgumentOutOfRangeException(nameof(index));
+
+        public IEnumerator<Value> GetEnumerator()
+        {
+            for (var i = 0; i < Count; i++)
+            {
+                yield return Buffer[i];
+            }
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
 
