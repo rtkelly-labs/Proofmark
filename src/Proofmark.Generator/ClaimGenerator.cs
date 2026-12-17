@@ -66,15 +66,10 @@ public sealed class ClaimGenerator : IIncrementalGenerator
         CancellationToken cancellationToken)
     {
         var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, cancellationToken);
-        return files.All(static file => file.Problems.Count == 0)
-            ? result
-            : result with
-            {
-                Diagnostics = EquatableArray.From([
-                    .. files.SelectMany(static file => file.Problems).Select(static problem => new ClaimDiagnostic(ClaimDiagnostics.NoHeader, problem.Message, problem.Spot)),
-                    .. result.Diagnostics,
-                ]),
-            };
+        var problems = files.SelectMany(static file => file.Problems)
+            .Select(static problem => new ClaimDiagnostic(ClaimDiagnostics.NoHeader, problem.Message, problem.Spot))
+            .ToList();
+        return problems.Count == 0 ? result : result with { Diagnostics = EquatableArray.From([.. problems, .. result.Diagnostics]) };
     }
 
     /// <summary>
