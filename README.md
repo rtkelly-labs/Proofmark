@@ -56,8 +56,7 @@ project, central package management, running on Microsoft.Testing.Platform (and 
 library's tags and projections, and `ProofmarkClaimSeverity` for adopting gradually.
 
 Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
-baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra
-(YAML rules).
+baseline, pinned by commit.
 
 ## Build
 
