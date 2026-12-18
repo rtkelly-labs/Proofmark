@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis.Text;
 using Proofmark.Claims;
+using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
 using Proofmark.Generator.Model;
 

@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Proofmark.Claims.Headers;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
 using Xunit;
@@ -109,6 +110,7 @@ public sealed class HeaderRoundTrips
         var header = ClaimsHeader.Parse(printed, out var error);
 
         Assert.Null(error);
+        Assert.Equal(printed, header!.ToString());
         var (group, problem, _) = HeaderMembers.Resolve(header!, printed, Library.Value, []);
         Assert.Null(problem);
         Assert.Equal([id], group.Select(found => found.GetDocumentationCommentId()));

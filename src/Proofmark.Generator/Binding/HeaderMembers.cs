@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Proofmark.Claims;
+using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Model;
@@ -108,13 +109,13 @@ internal static class HeaderMembers
     internal static string Hole(ISymbol member)
     {
         var owner = Owner(member.ContainingType);
-        var parameters = member is IMethodSymbol method ? "(" + string.Join(", ", method.Parameters.Select(p => ClaimTypeName.Print(p.Type))) + ")" : "";
+        var parameters = member is IMethodSymbol method ? "(" + string.Join(", ", method.Parameters.Select(p => ClaimTypeNames.Print(p.Type))) + ")" : "";
         return member switch
         {
             IMethodSymbol { MethodKind: MethodKind.Constructor } => owner + parameters,
-            IMethodSymbol { MethodKind: MethodKind.Conversion } conversion => $"{owner}.{(conversion.Name == "op_Implicit" ? "implicit" : "explicit")} operator {ClaimTypeName.Print(conversion.ReturnType)}{parameters}",
+            IMethodSymbol { MethodKind: MethodKind.Conversion } conversion => $"{owner}.{(conversion.Name == "op_Implicit" ? "implicit" : "explicit")} operator {ClaimTypeNames.Print(conversion.ReturnType)}{parameters}",
             IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator } op => $"{owner}.operator {Token(op.Name)}{parameters}",
-            IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } impl => $"{owner}.{ClaimTypeName.Print(impl.ExplicitInterfaceImplementations[0].ContainingType)}.{impl.ExplicitInterfaceImplementations[0].Name}{parameters}",
+            IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } impl => $"{owner}.{ClaimTypeNames.Print(impl.ExplicitInterfaceImplementations[0].ContainingType)}.{impl.ExplicitInterfaceImplementations[0].Name}{parameters}",
             IMethodSymbol { Arity: > 0 } generic => $"{owner}.{generic.Name}[{string.Join(", ", generic.TypeParameters.Select(_ => "_"))}]{parameters}",
             _ => $"{owner}.{member.Name}{parameters}",
         };
@@ -191,13 +192,13 @@ internal static class HeaderMembers
         }
 
         // An operator is a method.
-        if (header.Operator?.Result is { } result && !result.Matches(method!.ReturnType))
+        if (header.Operator?.Result is { } result && !ClaimTypeNames.Matches(result, method!.ReturnType))
         {
             return false;
         }
 
         return header.Parameters is not { } parameters
-            || (method is not null && method.Parameters.Length == parameters.Count && parameters.Zip(method.Parameters, (type, parameter) => type.Matches(parameter.Type)).All(same => same));
+            || (method is not null && method.Parameters.Length == parameters.Count && parameters.Zip(method.Parameters, (type, parameter) => ClaimTypeNames.Matches(type, parameter.Type)).All(same => same));
     }
 
     /// <summary>A type's public members of a name a claim can call, from the nearest type in its bases that has one, as C# looks a member up.</summary>
@@ -257,7 +258,7 @@ internal static class HeaderMembers
         && implemented.Name == name
         && implemented.ContainingType.Name == face.Name
         && implemented.ContainingType.TypeArguments.Length == (face.Arguments?.Count ?? 0)
-        && (face.Arguments ?? []).Zip(implemented.ContainingType.TypeArguments, (type, argument) => type.Matches(argument)).All(same => same);
+        && (face.Arguments ?? []).Zip(implemented.ContainingType.TypeArguments, (type, argument) => ClaimTypeNames.Matches(type, argument)).All(same => same);
 
     private static bool Public(ISymbol member) => member.DeclaredAccessibility == Accessibility.Public;
 
