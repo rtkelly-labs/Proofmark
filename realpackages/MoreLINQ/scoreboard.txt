@@ -4,25 +4,23 @@
 # and compared by doc ID and text.
 
 claim lines                                192
-… refused                                   51
+… refused                                   33
 … parsed                                   192
-… bound                                    174
-… compiled                                 141
-… ran                                      141
-… passing                                  141
+… bound                                    192
+… compiled                                 159
+… ran                                      159
+… passing                                  159
 … failing with PM0501                        0
 … failing otherwise                          0
 … neither refused nor run                    0
-other lines refused                          3
+other lines refused                          0
 
 ## refused lines by code
-PM0520                                       2
 PM0524                                      16
 PM0527                                      17
-PM0533                                      16
 
 ## by file                         claims refused     ran passing  PM0501
-Batch                                 42      25      17      17       0
+Batch                                 42       7      35      35       0
 CountBy                                5       2       3       3       0
 DistinctBy                             3       0       3       3       0
 ExceptBy                               4       0       4       4       0
@@ -49,7 +47,25 @@ TakeUntil                              3       0       3       3       0
 Window                                 5       1       4       4       0
 ZipLongest                             3       0       3       3       0
 
-## passing (141)
+## passing (159)
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:104  [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Sum()) --> [6, 15, 24]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:67  [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.ToArray()) --> [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:69  [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4, pool, current => current.ToArray()) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:71  [1, 2, 3, 4, 5] -- Batch(5, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:73  [1, 2, 3, 4, 5] -- Batch(5, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:75  [1, 2, 3, 4, 5] -- Batch(6, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:77  [1, 2, 3, 4, 5] -- Batch(6, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:79  [1, 2, 3, 4, 5] -- Batch(7, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:81  [1, 2, 3, 4, 5] -- Batch(7, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:83  [1, 2, 3, 4, 5] -- Batch(10, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:85  [] -- Batch(100, pool, current => current.ToArray()) --> []
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:87  [] -- Batch(100, pool, current => current.ToArray()) --> []
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:89  [] -- Batch(100, pool, current => current.ToArray()) --> []
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:91  [] -- Batch(100, pool, current => current.ToArray()) --> []
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})@Batch:93  [] -- Batch(100, pool, current => current.ToArray()) --> []
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})@Batch:60  [] -- Batch(0, SharedPool(), current => current, xs => xs) --> throws ArgumentOutOfRangeException
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})@Batch:62  [] -- Batch(-1, SharedPool(), current => current, xs => xs) --> throws ArgumentOutOfRangeException
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})@Batch:99  [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Where(n => n % 2 == 0).Select(n => n * scale), xs => xs.ToArray()) --> [[4], [8, 12], [16]]
 M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)@Maxima:50  strings.Maxima(s => s.Length) -- Take(0) --> []
 M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)@Maxima:52  strings.Maxima(s => s.Length) -- Take(1) --> [\"hello\"]
 M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)@Maxima:54  strings.Maxima(s => s.Length) -- Take(2) --> [\"hello\", \"world\"]
