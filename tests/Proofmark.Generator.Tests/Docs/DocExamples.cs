@@ -62,7 +62,6 @@ public sealed partial class DocExamples
     private static readonly string[] Pending =
     [
         // 03-claims: a redefinition, once its message names the first definition's line in the file.
-        "PM0628",
         // 09-gherkin: scenarios and Gherkin run as tests, once .feature input lands.
         "PM0601", "PM0602", "PM0603", "PM0604", "PM0605", "PM0606", "PM0607", "PM0608", "PM0609", "PM0610", "PM0611",
         "PM0612", "PM0613", "PM0614", "PM0621", "PM0622", "PM0623", "PM0624", "PM0625", "PM0626", "PM0627",
