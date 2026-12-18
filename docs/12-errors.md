@@ -7,7 +7,7 @@ missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host ma
 
 | Range | Area | Page |
 |---|---|---|
-| PM01xx–PM04xx | CEL syntax, types, runtime, macros, named arguments and lambdas | |
+| PM01xx–PM04xx | CEL syntax, types, runtime, macros, named arguments and lambdas | [Strict CEL](./10-cel.md) |
 | PM0501–PM0502 | a claim that does not hold | [Outcomes](./06-outcomes.md) |
 | PM0510–PM0511 | claim text | |
 | PM0520–PM0534 | a claim bound to its member | [Claims files](./04-claims-files.md), [Names](./05-names.md), [Outcomes](./06-outcomes.md), [Binding](./07-binding.md) |
