@@ -6,7 +6,7 @@ namespace Proofmark.Generator.Binding;
 
 /// <summary>
 /// A diagnostic about a doc claim, as values: its code, its whole message and the claim's spot in the doc comment.
-/// A claim's parse diagnostics keep the parser's own code; binding adds the PM052x codes below.
+/// A claim's parse diagnostics keep the parser's own code; binding adds the PM052x and PM053x codes below.
 /// </summary>
 /// <param name="Id">The code: <c>PM0520</c>.</param>
 /// <param name="Message">The whole message.</param>
@@ -22,7 +22,7 @@ internal sealed record ClaimDiagnostic(string Id, string Message, SourceSpot Spo
 }
 
 /// <summary>
-/// The PM052x catalogue: why a doc claim did not become a test. Each is an error at the claim's own doc line, and the
+/// The PM052x and PM053x catalogue: why a doc claim did not become a test. Each is an error at the claim's own doc line, and the
 /// claim is left out of the tests, so the compiler never reports generated code (no <c>CSxxxx</c> reaches the user).
 /// </summary>
 internal static class ClaimDiagnostics
@@ -63,6 +63,15 @@ internal static class ClaimDiagnostics
     /// <summary>A claim whose call C# binds to another overload than the documented one, which no cast can pick.</summary>
     public const string Unpinned = "PM0531";
 
+    /// <summary>Claims on a member no claim form documents: an indexer, an event, a field or enum member, a finalizer.</summary>
+    public const string Unclaimed = "PM0532";
+
+    /// <summary>A claim that uses a definition its block refuses.</summary>
+    public const string RefusedDefinition = "PM0533";
+
+    /// <summary>A doc comment's <c>&lt;code&gt;</c> block with claims that never closes.</summary>
+    public const string UnclosedBlock = "PM0534";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -77,9 +86,12 @@ internal static class ClaimDiagnostics
         [NoHeader] = "A claims file line names no member",
         [NotAClaim] = "A claims file line is not a claim",
         [Unpinned] = "A claim's call binds another overload than its member",
+        [Unclaimed] = "Claims on a member no claim documents",
+        [RefusedDefinition] = "A claim uses a refused definition",
+        [UnclosedBlock] = "A claim block never closes",
     };
 
-    /// <summary>The PM052x descriptors, built once: never changed after start-up.</summary>
+    /// <summary>The PM052x and PM053x descriptors, built once: never changed after start-up.</summary>
     private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = Titles.ToDictionary(
         entry => entry.Key,
         entry => Create(entry.Key, entry.Value),
