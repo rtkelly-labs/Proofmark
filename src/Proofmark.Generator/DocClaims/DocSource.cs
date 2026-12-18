@@ -73,7 +73,11 @@ internal static class DocSource
                 DocMemberKind.Operator,
                 0,
                 Parameters(conversion.ParameterList),
-                false),
+                false)
+            {
+                // Conversions from one type differ only in what they give: two explicit operators from Money name it.
+                Returns = MemberKey.Normalize(conversion.Type.ToString()),
+            },
             OperatorDeclarationSyntax op => new MemberKey(type, OperatorName(op), DocMemberKind.Operator, 0, Parameters(op.ParameterList), false),
             PropertyDeclarationSyntax property => new MemberKey(type, property.Identifier.Text, DocMemberKind.Property, 0, EquatableArray<string>.Empty, false),
             IndexerDeclarationSyntax => Unclaimed(type, "this[]", DocMemberKind.Indexer),
@@ -170,6 +174,9 @@ internal sealed record LibraryMember(MemberKey Key, DocMember Member);
 /// <param name="IsExtension">Whether the method's first parameter is <c>this</c>.</param>
 internal sealed record MemberKey(string Type, string Name, DocMemberKind Kind, int Arity, EquatableArray<string> Parameters, bool IsExtension)
 {
+    /// <summary>A conversion's result type, as written and reduced (<c>decimal</c>); empty for any other member.</summary>
+    public string Returns { get; init; } = "";
+
     /// <summary>The name a claim calls the member by: a constructor by its type's name.</summary>
     public string ClaimName => Kind == DocMemberKind.Constructor
         ? Type.Substring(Math.Max(Type.LastIndexOf('.'), Type.LastIndexOf('+')) + 1).Split('`')[0]
@@ -205,8 +212,8 @@ internal sealed record MemberKey(string Type, string Name, DocMemberKind Kind, i
     }
 
     /// <summary>The member as a message names it: <c>Lib.Calc.Add(int, int)</c>.</summary>
-    public string Display => $"{Type}.{Name}({string.Join(", ", Parameters)})";
+    public string Display => $"{Type}.{Name}({string.Join(", ", Parameters)}){(Returns.Length > 0 ? " to " + Returns : "")}";
 
     /// <inheritdoc/>
-    public override string ToString() => $"{Type}.{Name}{(Arity > 0 ? "``" + Arity : "")}({string.Join(",", Parameters)})";
+    public override string ToString() => $"{Type}.{Name}{(Arity > 0 ? "``" + Arity : "")}({string.Join(",", Parameters)}){(Returns.Length > 0 ? "~" + Returns : "")}";
 }
