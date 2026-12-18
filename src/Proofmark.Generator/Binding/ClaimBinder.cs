@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Proofmark.Claims;
+using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
