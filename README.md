@@ -4,13 +4,24 @@
 
 # Proofmark
 
-Proofmark is an executable specification engine for .NET. Declarative, type-checked claims about software
-behaviour become xUnit v3 tests, fakes and verifiable contracts, so the spec documents behaviour better than the
-implementation does. A claim reads `Ok(1) -- Map(x => x + 1) --> Ok(2)`; a rule is CEL,
-`size(items) <= 10 && items.all(i, i > 0)`.
+Proofmark is an executable specification engine for .NET: one-line claims about your code's behaviour, written beside
+it, run as tests when you build.
 
-Claim arrows are ASCII: `--` before the call, `-->` before the outcome; a ligature font draws them as arrows. They
-count only with spaces around them, since `1--2` is CEL. The Unicode `──` and `──▶` are read too.
+```csharp
+using System.Linq;
+
+namespace Shop;
+
+public static partial class Cart
+{
+    /// <code>[1, 2, 3] -- Total() --> 6</code>
+    public static int Total(int[] prices) => prices.Sum();
+}
+```
+
+A rule is CEL, `size(items) <= 10 && items.all(i, i > 0)`. Claim arrows are ASCII: `--` before the call, `-->` before
+the outcome, with spaces around them, since `1--2` is CEL; the Unicode `──` and `──▶` are read too. The
+[overview](docs/01-overview.md) shows each kind of claim.
 
 ## Two front ends over one expression tree
 
