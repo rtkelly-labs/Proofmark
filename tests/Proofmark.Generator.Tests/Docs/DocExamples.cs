@@ -109,6 +109,14 @@ public sealed class DocExamples
                 # gives 5
             ```
 
+            ```claims refuses PM0520 PM0533
+            M:Lib.Calc.Add(System.Int32,System.Int32)
+                # PM0520
+                (a = Nope + 1)
+                # PM0533
+                a, 1 -- Add() --> 2
+            ```
+
             ```json from tests/Skeleton/global.json
             "runner": "Microsoft.Testing.Platform"
             ```
