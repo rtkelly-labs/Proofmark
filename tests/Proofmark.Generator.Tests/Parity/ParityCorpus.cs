@@ -4,6 +4,7 @@ using System.Runtime.Loader;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Model;
@@ -86,6 +87,76 @@ public sealed class ParityCorpus
         Assert.Equal(1169, lines.Count);
         Assert.True(passing.Count > 0, "no Resultful claim passes");
         ParityFiles.Pinned("resultful.corpus.txt", text.ToString());
+
+        // A claim that compiles calls the member it documents, never another overload of the name, so a pass is the
+        // member's. The one exception C# itself forces: Fail<string>(…) binds Fail<T>(params string[]) over the
+        // documented Fail<TError>(params TError[]), and no syntax pins the call; the claim fails, as it should.
+        Assert.Equal(
+            ["514 calls M:Resultful.Result.Fail``1(System.String[]), not M:Resultful.Result.Fail``1(``0[])"],
+            Misbound(output));
+    }
+
+    /// <summary>
+    /// Each generated claim whose checked call binds a member other than the one its Member trait names, as
+    /// "line calls bound, not documented": the oracle that a claim runs the member it documents.
+    /// </summary>
+    private static List<string> Misbound(Compilation output)
+    {
+        var misbound = new List<string>();
+        foreach (var tree in output.SyntaxTrees.Where(tree => tree.FilePath.EndsWith(".g.cs", StringComparison.Ordinal)))
+        {
+            var model = output.GetSemanticModel(tree);
+            foreach (var test in tree.GetRoot(Token).DescendantNodes().OfType<MethodDeclarationSyntax>())
+            {
+                var documented = test.AttributeLists.SelectMany(list => list.Attributes)
+                    .Where(attribute => attribute.Name.ToString().EndsWith("Trait", StringComparison.Ordinal))
+                    .Select(attribute => attribute.ArgumentList!.Arguments)
+                    .Where(arguments => arguments[0].ToString() == "\"Member\"")
+                    .Select(arguments => ((LiteralExpressionSyntax)arguments[1].Expression).Token.ValueText)
+                    .FirstOrDefault();
+                var check = test.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .FirstOrDefault(call => call.Expression is MemberAccessExpressionSyntax { Expression: var on } && on.ToString() == "global::Proofmark.Testing.ClaimCheck");
+                var lambda = check?.ArgumentList.Arguments.Select(argument => argument.Expression).OfType<LambdaExpressionSyntax>().FirstOrDefault();
+                if (documented is null || lambda?.ExpressionBody is not { } body)
+                {
+                    continue;
+                }
+
+                var called = Called(model, body);
+                var id = called is null ? "nothing" : DocumentationCommentId.CreateDeclarationId(called)!;
+                if (id != documented && !id.StartsWith(documented + "~", StringComparison.Ordinal))
+                {
+                    misbound.Add($"{check!.GetLocation().GetMappedLineSpan().StartLinePosition.Line + 1} calls {id.Split('~')[0]}, not {documented}");
+                }
+            }
+        }
+
+        return misbound;
+    }
+
+    /// <summary>
+    /// The member a claim's call binds: a conversion operator for a cast the claim's call is written as, else the
+    /// method or property the call is, through casts, parentheses and await; an extension method as declared.
+    /// </summary>
+    private static ISymbol? Called(SemanticModel model, ExpressionSyntax body)
+    {
+        while (body is ParenthesizedExpressionSyntax or CastExpressionSyntax or AwaitExpressionSyntax)
+        {
+            if (body is CastExpressionSyntax cast && model.GetSymbolInfo(cast, Token).Symbol is IMethodSymbol { MethodKind: MethodKind.Conversion } conversion)
+            {
+                return conversion.OriginalDefinition;
+            }
+
+            body = body switch
+            {
+                ParenthesizedExpressionSyntax parenthesized => parenthesized.Expression,
+                CastExpressionSyntax inner => inner.Expression,
+                _ => ((AwaitExpressionSyntax)body).Expression,
+            };
+        }
+
+        var symbol = model.GetSymbolInfo(body, Token).Symbol;
+        return symbol is IMethodSymbol method ? (method.ReducedFrom ?? method).OriginalDefinition : symbol?.OriginalDefinition;
     }
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
