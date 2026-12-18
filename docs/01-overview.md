@@ -102,6 +102,7 @@ PM0520 'Sum' is not a definition, a lambda parameter, Cart.Total(int[]) or a reg
 | know which member runs | [Binding](./07-binding.md) |
 | claim on a service and its collaborators | [Wiring](./08-wiring.md) |
 | run CEL without claims | [Strict CEL](./10-cel.md) |
+| write CEL in a claim | [Expressions](./11-expressions.md) |
 | look up a code | [Errors](./12-errors.md) |
 | see what is defended | [Security](./16-security.md) |
 
