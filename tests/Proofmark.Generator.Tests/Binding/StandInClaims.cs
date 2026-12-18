@@ -144,6 +144,7 @@ public sealed class StandInClaims
                 $"PM0525 {DocProject.LibPath}(15,9): '(g not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet",
                 $"PM0525 {DocProject.LibPath}(25,9): 'log runs' is not a stand-in called with its arguments in order, such as f(1) runs",
                 $"PM0520 {DocProject.LibPath}(61,22): 'Nope' is not a definition, a lambda parameter, Flow.Lazy(int, Func<int>) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
+                $"PM0533 {DocProject.LibPath}(65,9): '{WalkingSkeleton.Printed("0 -- Lazy(bad) --> 0    (bad not called)")}' uses bad, whose definition at line 61 is refused, so the claim is not run; fix the definition",
                 $"PM0520 {DocProject.LibPath}(66,34): 'Nope' is not a definition, a lambda parameter, Flow.Lazy(int, Func<int>) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
                 $"PM0525 {DocProject.LibPath}(67,9): 'make(x: 1) runs' is not a stand-in called with its arguments in order, such as f(1) runs",
                 $"PM0525 {DocProject.LibPath}(69,9): 'make.Invoke() runs' is not a stand-in called with its arguments in order, such as f(1) runs",
