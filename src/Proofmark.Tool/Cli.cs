@@ -14,7 +14,7 @@ internal static class Cli
           check <paths>     Bind each project's claims and print every PMxxxx as the IDE shows it (needs a build).
           format <paths>    Lay out .claims files canonically; --check only names those that aren't.
           measure <paths>   Measure each claim line's complexity and type noise, per line or per file.
-          optimise <paths>  Drop the qualifiers a claim line need not write, where it then binds the same.
+          optimise <paths>  Drop what a claim or header need not write, where it then binds the same.
           help <command>    A command's options.
 
         Run `proofmark help <command>` for its options.

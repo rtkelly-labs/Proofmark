@@ -152,28 +152,30 @@ layout/tidy.claims       4      30         1.2           0             0        
 
 ## optimise
 
-`optimise` drops the qualifiers a claim line need not write:
+`optimise` drops what a claim need not write:
 
 | Rule | Drops | Before | After |
 |---|---|---|---|
 | R1 | a namespace the claims import | `throws Lib.Text.BadInput` | `throws BadInput` |
 | R2 | the type before the header's member | `Calc.Parse("1")` | `Parse("1")` |
+| R3 | the header's types its claims don't need | `Lib.Calc.Parse(string)` | `Lib.Calc.Parse` |
 
 ```claims from tests/Proofmark.Tool.Tests/Docs/examples/Lib.Tests/claims/parse.claims
 using Lib.Text
 
-Lib.Calc.Parse
+Lib.Calc.Parse(string)
     Calc.Parse("1") --> 1
     Calc.Parse("x") --> throws Lib.Text.BadInput
 ```
 
-A rewrite is kept only if its line binds the same members, and nothing is written until `--write`:
+A rewrite is kept only if its claims bind the same members, and nothing is written until `--write`:
 
 ```bash from tests/Proofmark.Tool.Tests/Docs/optimise.transcript
 $ proofmark optimise Lib.Tests/claims/parse.claims
+Lib.Tests/claims/parse.claims:3: R3 writes 'Lib.Calc.Parse' for 'Lib.Calc.Parse(string)'
 Lib.Tests/claims/parse.claims:4: R2 drops 'Calc.'
 Lib.Tests/claims/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.'
-2 lines bind the same when rewritten (--write applies them); 0 not rewritten
+3 lines bind the same when rewritten (--write applies them); 0 not rewritten
 # exit 0
 ```
 

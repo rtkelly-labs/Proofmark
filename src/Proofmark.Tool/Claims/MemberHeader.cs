@@ -14,7 +14,8 @@ namespace Proofmark.Tool.Claims;
 /// <param name="Segments">The dotted names, each with its type arguments: the type's path, then the member's name.</param>
 /// <param name="Operator">The operator, or <c>implicit</c> or <c>explicit</c>; null for a named member or a constructor.</param>
 /// <param name="Parameters">The parameter types in parentheses, holes included; null when it writes none.</param>
-internal sealed record MemberHeader(IReadOnlyList<HeaderSegment> Segments, string? Operator, IReadOnlyList<HeaderType>? Parameters)
+/// <param name="Result">A conversion's result type: <c>decimal</c> in <c>implicit operator decimal</c>.</param>
+internal sealed record MemberHeader(IReadOnlyList<HeaderSegment> Segments, string? Operator, IReadOnlyList<HeaderType>? Parameters, HeaderType? Result = null)
 {
     // Longest first, so >>> is read before >> and > could be.
     internal static readonly string[] Operators =
@@ -30,18 +31,20 @@ internal sealed record MemberHeader(IReadOnlyList<HeaderSegment> Segments, strin
         var at = 0;
         var segments = new List<HeaderSegment>();
         string? op = null;
+        HeaderType? result = null;
         do
         {
             var start = at;
             var word = HeaderType.Identifier(text, ref at);
             if (segments.Count > 0 && word is "operator" or "implicit" or "explicit")
             {
-                op = word == "operator" ? OperatorAfter(text, ref at, out error) : Conversion(text, ref at, word, out error);
-                if (op is null)
+                var (found, converted) = word == "operator" ? (OperatorAfter(text, ref at, out error), null) : Conversion(text, ref at, word, out error);
+                if (found is null)
                 {
                     return null;
                 }
 
+                (op, result) = (found, converted);
                 break;
             }
 
@@ -74,8 +77,13 @@ internal sealed record MemberHeader(IReadOnlyList<HeaderSegment> Segments, strin
             return null;
         }
 
-        return new MemberHeader(segments, op, parameters);
+        return new MemberHeader(segments, op, parameters, result);
     }
+
+    /// <summary>The header as a claims file writes it: <c>Lib.Box[_].Get[_, _](_, int)</c>, <c>Instant.operator ==(_, _)</c>,
+    /// <c>Money.implicit operator decimal</c>.</summary>
+    public override string ToString() =>
+        $"{string.Join('.', Segments.Select(static segment => segment.Name + HeaderType.List(segment.Arguments, '[', ']')))}{(Result is not null ? $".{Operator} operator {Result}" : Operator is { } op ? $".operator {op}" : "")}{HeaderType.List(Parameters, '(', ')')}";
 
     /// <summary>Types separated by commas, up to and past <paramref name="close"/>.</summary>
     private static List<HeaderType>? Types(string text, ref int at, char close, out string? error)
@@ -116,16 +124,17 @@ internal sealed record MemberHeader(IReadOnlyList<HeaderSegment> Segments, strin
     }
 
     /// <summary>The conversion after <c>implicit</c> or <c>explicit</c>: <c>operator decimal</c>, its result type.</summary>
-    private static string? Conversion(string text, ref int at, string word, out string? error)
+    private static (string? Word, HeaderType? Result) Conversion(string text, ref int at, string word, out string? error)
     {
         HeaderType.Spaces(text, ref at);
         if (HeaderType.Identifier(text, ref at) != "operator")
         {
             error = $"'{word}' is followed by no operator; write {word} operator and the type it converts to, such as {word} operator decimal";
-            return null;
+            return (null, null);
         }
 
-        return HeaderType.Parse(text, ref at, out error) is null ? null : word;
+        var result = HeaderType.Parse(text, ref at, out error);
+        return (result is null ? null : word, result);
     }
 }
 
@@ -149,8 +158,19 @@ internal sealed record HeaderType(IReadOnlyList<string> Parts, IReadOnlyList<Hea
     /// <summary>The names this type writes: one for itself (a hole too), and those of its type arguments.</summary>
     public int Atoms => 1 + Arguments.Sum(static argument => argument.Atoms);
 
+    /// <summary>How specific it is: a hole 1, a name 2, with its type arguments'. A header that writes less is read more
+    /// widely.</summary>
+    public int Specificity => (IsHole ? 1 : 2) + Arguments.Sum(static argument => argument.Specificity);
+
     /// <summary>How deep its type arguments nest: 0 for <c>int</c>, 1 for <c>List[int]</c>.</summary>
     public int Depth => Arguments.Select(static argument => 1 + argument.Depth).DefaultIfEmpty(0).Max();
+
+    /// <summary>The type as a header writes it: <c>Func[_, int]?</c>.</summary>
+    public override string ToString() => $"{string.Join('.', Parts)}{(Arguments.Count > 0 ? List(Arguments, '[', ']') : "")}{Suffix}";
+
+    /// <summary>Types between <paramref name="open"/> and <paramref name="close"/>, or nothing when there is no list.</summary>
+    internal static string List(IReadOnlyList<HeaderType>? types, char open, char close) =>
+        types is null ? "" : $"{open}{string.Join(", ", types)}{close}";
 
     /// <summary>
     /// Reads a type from <paramref name="text"/> at <paramref name="at"/>, moving past it and the spaces after it; null
