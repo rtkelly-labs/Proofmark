@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Proofmark.Tool.Claims;
+using Proofmark.Tool.Measuring;
 using Proofmark.Tool.Shell;
 
 namespace Proofmark.Tool.Commands;
@@ -21,8 +22,21 @@ internal sealed record CheckDiagnostic(string File, int Line, int Column, string
         new(context.Show(diagnostic.File), diagnostic.Line, diagnostic.Column, diagnostic.Severity, diagnostic.Code, diagnostic.Message, diagnostic.Bound);
 }
 
+/// <summary>What <c>proofmark measure --format json</c> writes: each file's measures.</summary>
+internal sealed record MeasureReport(IReadOnlyList<MeasuredFile> Files);
+
+/// <summary>One file of <see cref="MeasureReport"/>: its totals, each claim line's measures, and each documentation-ID
+/// header's.</summary>
+internal sealed record MeasuredFile(
+    string File, int Claims, int Tokens, double MeanScore, int LineNoise, int HeaderNoise, double NoisePerClaim, IReadOnlyList<ClaimMeasure> Lines, IReadOnlyList<HeaderMeasure> Headers)
+{
+    public static MeasuredFile Of(FileMeasure file) => new(
+        file.File, file.Claims.Count, file.Tokens, file.MeanScore, file.LineNoise, file.HeaderNoise, file.NoisePerClaim, file.Claims, file.Headers);
+}
+
 /// <summary>The tool's JSON, generated at compile time: no reflection, so NativeAOT keeps it.</summary>
 [JsonSerializable(typeof(CheckReport))]
+[JsonSerializable(typeof(MeasureReport))]
 internal sealed partial class ToolJson : JsonSerializerContext
 {
     /// <summary>Indented, camel-cased, and with quotes and arrows written as themselves (<c>'</c>, <c>--&gt;</c>), not

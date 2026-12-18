@@ -1,6 +1,6 @@
 # The proofmark command line
 
-`proofmark` checks and lays out a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
+`proofmark` checks, lays out and measures a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
 
 ## check
 
@@ -117,3 +117,26 @@ layout/messy.claims
 1 of 2 files not laid out canonically
 # exit 1
 ```
+
+## measure
+
+`measure` scores each claim line and file for how much a reader must hold, and counts the types it writes that the
+binder could find alone (noise), without a build:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/measure.transcript
+$ proofmark measure layout/tidy.claims
+file                claims  tokens  mean score  line noise  header noise  noise/claim
+layout/tidy.claims       4      30         1.2           0             4         1.00
+1 file, 4 claims, line noise 0, header noise 4
+# exit 0
+```
+
+`--lines` gives a row per claim line, and its score weighs what the line makes a reader hold:
+
+```csharp from src/Proofmark.Tool/Measuring/Measures.cs
+var score = (tokens.Count / 10.0) + (2 * Math.Max(depth - 2, 0)) + (3 * lambdas) + (3 * Math.Max(lambdaDepth - 1, 0)) + typeMentions
++ (2 * definitionsUsed) + (4 * free.Count) + (2 * Math.Log2(Math.Max(sameCount, 1))) + (2 * typeParameters) + (2 * openLiterals) + (3 * lineNoise);
+```
+
+`--docs <file.xml>` reads a package's XML documentation for its type names and overloads, `--import` adds a namespace
+the claims import, and `--format json` gives every measure as data.
