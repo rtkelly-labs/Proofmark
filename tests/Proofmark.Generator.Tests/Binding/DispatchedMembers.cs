@@ -83,6 +83,30 @@ public sealed class DispatchedMembers
 
                 public static IShape Make() => new Circle();
             }
+
+            public sealed class Ring : System.IComparable<Ring>, ISized
+            {
+                /// <summary>Compares.</summary>
+                /// <code>
+                /// Ring.Make() -- CompareTo(Ring()) --> 0
+                /// </code>
+                int System.IComparable<Ring>.CompareTo(Ring? other) => 0;
+
+                /// <summary>Its size.</summary>
+                /// <code>
+                /// Ring.Sized() -- Size --> 6
+                /// </code>
+                int ISized.Size => 6;
+
+                public static System.IComparable<Ring> Make() => new Ring();
+
+                public static ISized Sized() => new Ring();
+            }
+
+            public interface ISized
+            {
+                int Size { get; }
+            }
             """).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Derived), typeof(Lib.Square))]");
 
         Assert.Equal(
@@ -92,7 +116,40 @@ public sealed class DispatchedMembers
             ],
             generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Equal(6, outcomes.Count);
+        Assert.Equal(8, outcomes.Count);
         Assert.All(outcomes.Values, Assert.Null);
+    }
+
+    [Fact]
+    public void A_name_that_binds_a_type_exercises_nothing()
+    {
+        var generated = DocProject.Of("""
+            namespace Lib
+            {
+                public readonly record struct Day(int N)
+                {
+                    /// <summary>Makes a day.</summary>
+                    /// <code>
+                    /// Lib.Day(3) --> Lib.Day(3)
+                    /// Clock.Noon.Hour --> 12
+                    /// </code>
+                    public Day(long n, int unused) : this((int)n) { }
+                }
+
+                public sealed class Clock
+                {
+                    public static Clock Noon => new();
+
+                    public int Hour => 12;
+                }
+            }
+            """).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Clock))]");
+
+        Assert.Equal(
+            [
+                $"PM0531 /lib/Lib.cs(7,13): '{WalkingSkeleton.Printed("Lib.Day(3) --> Lib.Day(3)")}' calls Day.Day(int), never Day.Day(long, int): a claim exercises its documented member; write it as a call of Day",
+                $"PM0531 /lib/Lib.cs(8,13): '{WalkingSkeleton.Printed("Clock.Noon.Hour --> 12")}' calls Clock.Hour, never Day.Day(long, int): a claim exercises its documented member; write it as a call of Day",
+            ],
+            generated.Diagnostics);
     }
 }

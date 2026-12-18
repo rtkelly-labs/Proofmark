@@ -133,11 +133,19 @@ internal static class ClaimBinder
         if (candidates.Count == 0 && type is not null)
         {
             // An explicit interface implementation (int IShape.G()) is named for its interface's member.
-            candidates = [.. type.GetMembers().Where(member => member is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } method && method.ExplicitInterfaceImplementations[0].Name == key.Name && Fits(member, key))];
+            candidates = [.. type.GetMembers().Where(member => Implements(member) == key.Name && Fits(member, key))];
         }
 
         return candidates.Count == 1 ? candidates[0] : null;
     }
+
+    /// <summary>The name of the interface member <paramref name="member"/> explicitly implements; null when it implements none.</summary>
+    private static string? Implements(ISymbol member) => member switch
+    {
+        IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } method => method.ExplicitInterfaceImplementations[0].Name,
+        IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 } property => property.ExplicitInterfaceImplementations[0].Name,
+        _ => null,
+    };
 
     private static bool Fits(ISymbol member, MemberKey key) => member is IMethodSymbol method
         ? key.Kind != DocMemberKind.Property
@@ -648,8 +656,11 @@ internal static class ClaimBinder
                 body = parenthesized.Expression;
             }
 
-            var called = model.GetSymbolInfo(body, cancellationToken).Symbol?.OriginalDefinition;
+            // The bound member as constructed (IComparable<Circle>.CompareTo) finds its implementation; its definition names it.
+            var bound = model.GetSymbolInfo(body, cancellationToken).Symbol;
+            var called = bound?.OriginalDefinition;
             var pins = pending.Claims[test.Spot].Pins;
+            var documented = new Lazy<ISymbol?>(() => Documented(pins, model.Compilation));
             if (pins.StartsWith("P:", StringComparison.Ordinal) || !pending.Claims[test.Spot].Exact)
             {
                 // A claim exercises its documented member somewhere in its call (Date.Min.PlusDays(1) reads Min); one that
@@ -657,9 +668,9 @@ internal static class ClaimBinder
                 // The call itself is usually the member; otherwise only a name spelled as the member, a construction or an
                 // element access can bind it, so only those are bound.
                 var named = pending.Claims[test.Spot].Named;
-                if (!Exercises(called, pins, model.Compilation) && !body.DescendantNodesAndSelf()
+                if (!Exercises(bound, pins, documented) && !body.DescendantNodesAndSelf()
                     .Where(node => node is BaseObjectCreationExpressionSyntax or ElementAccessExpressionSyntax || (node is SimpleNameSyntax name && name.Identifier.ValueText == named))
-                    .Any(node => Exercises(model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition, pins, model.Compilation)))
+                    .Any(node => Exercises(model.GetSymbolInfo(node, cancellationToken).Symbol, pins, documented)))
                 {
                     failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
                         ?? (pending.Claims[test.Spot].Exact ? body.ToString() : ""));
@@ -669,7 +680,7 @@ internal static class ClaimBinder
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, "");
             }
-            else if (!Exercises(called, pins, model.Compilation))
+            else if (!Exercises(bound, pins, documented))
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, called.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
             }
@@ -681,9 +692,10 @@ internal static class ClaimBinder
     /// member, or one C# dispatches between it and: an override along the chain, or an interface member and its
     /// implementation, either way round (a claim on Base.F calling Derived.F, or on an explicit IShape.G calling IShape.G).
     /// </summary>
-    private static bool Exercises(ISymbol? called, string pins, Compilation compilation)
+    private static bool Exercises(ISymbol? called, string pins, Lazy<ISymbol?> documentedSymbol)
     {
-        if (called is null)
+        // Only a member is exercised: a name that binds a type or a namespace (Day in new Day(3)) never is.
+        if (called is not (IMethodSymbol or IPropertySymbol or IFieldSymbol))
         {
             return false;
         }
@@ -693,14 +705,14 @@ internal static class ClaimBinder
             if (member.OriginalDefinition.GetDocumentationCommentId() == pins
                 || member.ContainingType.AllInterfaces.SelectMany(face => face.GetMembers())
                     .Any(face => face.OriginalDefinition.GetDocumentationCommentId() == pins
-                        && SymbolEqualityComparer.Default.Equals(member.ContainingType.FindImplementationForInterfaceMember(face), member)))
+                        && SymbolEqualityComparer.Default.Equals(member.ContainingType.FindImplementationForInterfaceMember(face)?.OriginalDefinition, member.OriginalDefinition)))
             {
                 return true;
             }
         }
 
         // The documented member overrides or implements what the claim calls: a receiver typed as the base or interface.
-        var documented = DocumentationCommentId.GetFirstSymbolForDeclarationId(pins, compilation);
+        var documented = documentedSymbol.Value;
         if (documented is not null && called.ContainingType.TypeKind == Microsoft.CodeAnalysis.TypeKind.Interface)
         {
             return SymbolEqualityComparer.Default.Equals(documented.ContainingType.FindImplementationForInterfaceMember(called), documented);
@@ -716,6 +728,16 @@ internal static class ClaimBinder
 
         return false;
     }
+
+    /// <summary>
+    /// The member a doc ID names. Roslyn can't read back a generic explicit implementation's ID
+    /// (<c>M:Lib.Circle.System#IComparable{Lib#Circle}#CompareTo(Lib.Circle)</c>), so its type's members are searched; the
+    /// type's own ID, everything before the member's name, always reads back, as the member came from this compilation.
+    /// </summary>
+    private static ISymbol? Documented(string pins, Compilation compilation) =>
+        DocumentationCommentId.GetFirstSymbolForDeclarationId(pins, compilation)
+            ?? ((INamespaceOrTypeSymbol)DocumentationCommentId.GetFirstSymbolForDeclarationId("T:" + pins.Substring(2, pins.Split('(')[0].LastIndexOf('.') - 2), compilation)!)
+                .GetMembers().FirstOrDefault(member => member.GetDocumentationCommentId() == pins);
 
     private static ISymbol? Overridden(ISymbol member) => member switch
     {
