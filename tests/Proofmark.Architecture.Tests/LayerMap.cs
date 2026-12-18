@@ -4,7 +4,7 @@ namespace Proofmark.Architecture.Tests;
 // change the architecture change this file; a type that breaks it is named with the dependency it should not have.
 //   level 0  Proofmark.Cel        the CEL engine: the BCL alone (an explicit System.* allowlist), nothing named Proofmark
 //   level 1  Proofmark.Claims     the claims language, on the engine's seam
-//   level 1  Proofmark.Hosting    the host seam, on the engine's seam until it takes its own position type
+//   level 0  Proofmark.Hosting    the host seam: the BCL alone, with its own document positions
 //   level 2  Proofmark.Generator  the C# backend: Claims, the engine's seam, and Roslyn
 //   level 3  Proofmark.Tool       the native AOT CLI, when present: Cel and Claims, no Roslyn
 //   level 3  Proofmark.Testing    the runtime of generated tests: no Proofmark assembly; its package ships the generator
@@ -90,12 +90,8 @@ internal static class LayerMap
                 "Proofmark.Expressions.TokenKind",
             ],
         },
-        new("Proofmark.Hosting", 1, ["Proofmark.Hosting.**", "Proofmark", .. Polyfills])
-        {
-            // TODO: Hosting takes its own position type and drops the engine (ruled 2026-12-18).
-            MayReference = [Engine],
-            Seam = ["Proofmark.Expressions.Position"],
-        },
+        // A host adopts Proofmark.Hosting with nothing behind it: the claims it writes are read by the generator.
+        new("Proofmark.Hosting", 0, ["Proofmark.Hosting.**", "Proofmark", .. Polyfills]),
         new("Proofmark.Generator", 2, ["Proofmark.Generator.**", "Proofmark", .. Polyfills])
         {
             MayReference = [Engine, "Proofmark.Claims"],

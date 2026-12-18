@@ -1,5 +1,3 @@
-using Proofmark.Expressions;
-
 namespace Proofmark.Hosting;
 
 /// <summary>
@@ -21,7 +19,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
 {
     private readonly Segment[] _segments;
 
-    internal SourceMap(string path, Position anchor, Segment[] segments)
+    internal SourceMap(string path, DocumentPosition anchor, Segment[] segments)
     {
         Path = path;
         Anchor = anchor;
@@ -32,7 +30,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
     public string Path { get; }
 
     /// <summary>Where the fragment starts in its document: what a fragment with no text maps to.</summary>
-    public Position Anchor { get; }
+    public DocumentPosition Anchor { get; }
 
     /// <summary>
     /// Maps a fragment position to its document location. Positions below 1 count as 1, so any position maps.

@@ -17,10 +17,10 @@ Proofmark.Hosting.FragmentKind
 Proofmark.Hosting.FragmentKind.Claims = 0 -> Proofmark.Hosting.FragmentKind
 Proofmark.Hosting.FragmentKind.Gherkin = 1 -> Proofmark.Hosting.FragmentKind
 Proofmark.Hosting.FragmentWriter
-Proofmark.Hosting.FragmentWriter.FragmentWriter(string! path, Proofmark.Expressions.Position anchor) -> void
+Proofmark.Hosting.FragmentWriter.FragmentWriter(string! path, Proofmark.Hosting.DocumentPosition anchor) -> void
 Proofmark.Hosting.FragmentWriter.NewLine() -> Proofmark.Hosting.FragmentWriter!
 Proofmark.Hosting.FragmentWriter.ToFragment(Proofmark.Hosting.FragmentKind kind, string? subject = null) -> Proofmark.Hosting.HostedFragment!
-Proofmark.Hosting.FragmentWriter.Write(string! text, Proofmark.Expressions.Position at) -> Proofmark.Hosting.FragmentWriter!
+Proofmark.Hosting.FragmentWriter.Write(string! text, Proofmark.Hosting.DocumentPosition at) -> Proofmark.Hosting.FragmentWriter!
 Proofmark.Hosting.HostCatalog
 Proofmark.Hosting.HostCatalog.HostCatalog(System.Collections.Generic.IEnumerable<Proofmark.Hosting.IHost!>! hosts) -> void
 Proofmark.Hosting.HostCatalog.Hosts.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Hosting.IHost!>!
@@ -81,7 +81,7 @@ Proofmark.Hosting.SourceLocation.Path.get -> string!
 Proofmark.Hosting.SourceLocation.Path.init -> void
 Proofmark.Hosting.SourceLocation.SourceLocation(string! Path, int Line, int Column) -> void
 Proofmark.Hosting.SourceMap
-Proofmark.Hosting.SourceMap.Anchor.get -> Proofmark.Expressions.Position
+Proofmark.Hosting.SourceMap.Anchor.get -> Proofmark.Hosting.DocumentPosition
 Proofmark.Hosting.SourceMap.Equals(Proofmark.Hosting.SourceMap? other) -> bool
 Proofmark.Hosting.SourceMap.Locate(int line, int column) -> Proofmark.Hosting.SourceLocation!
 Proofmark.Hosting.SourceMap.Path.get -> string!
@@ -94,3 +94,17 @@ static Proofmark.Hosting.HostedFragment.operator ==(Proofmark.Hosting.HostedFrag
 static Proofmark.Hosting.HostReading.Empty.get -> Proofmark.Hosting.HostReading!
 static Proofmark.Hosting.SourceLocation.operator !=(Proofmark.Hosting.SourceLocation? left, Proofmark.Hosting.SourceLocation? right) -> bool
 static Proofmark.Hosting.SourceLocation.operator ==(Proofmark.Hosting.SourceLocation? left, Proofmark.Hosting.SourceLocation? right) -> bool
+Proofmark.Hosting.DocumentPosition
+Proofmark.Hosting.DocumentPosition.Column.get -> int
+Proofmark.Hosting.DocumentPosition.Column.init -> void
+Proofmark.Hosting.DocumentPosition.Deconstruct(out int Line, out int Column) -> void
+Proofmark.Hosting.DocumentPosition.DocumentPosition() -> void
+Proofmark.Hosting.DocumentPosition.DocumentPosition(int Line, int Column) -> void
+Proofmark.Hosting.DocumentPosition.Equals(Proofmark.Hosting.DocumentPosition other) -> bool
+~override Proofmark.Hosting.DocumentPosition.Equals(object obj) -> bool
+override Proofmark.Hosting.DocumentPosition.GetHashCode() -> int
+Proofmark.Hosting.DocumentPosition.Line.get -> int
+Proofmark.Hosting.DocumentPosition.Line.init -> void
+override Proofmark.Hosting.DocumentPosition.ToString() -> string!
+static Proofmark.Hosting.DocumentPosition.operator !=(Proofmark.Hosting.DocumentPosition left, Proofmark.Hosting.DocumentPosition right) -> bool
+static Proofmark.Hosting.DocumentPosition.operator ==(Proofmark.Hosting.DocumentPosition left, Proofmark.Hosting.DocumentPosition right) -> bool
