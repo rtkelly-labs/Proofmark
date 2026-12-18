@@ -55,6 +55,10 @@ internal sealed class ClaimLowering
     private readonly HashSet<Expr> _holes = new(ClaimTypes.ByReference.Instance);
     private readonly HashSet<Expr> _tags = new(ClaimTypes.ByReference.Instance);
 
+    // The claim's own call, whose receiver alone is checked to run the documented member: a call of the name in an
+    // input or the outcome is another value, whatever it runs.
+    private Expr? _operation;
+
     /// <summary>The hole a claim's outcome writes where any value will do: <c>Fail(_)</c>.</summary>
     private const string Hole = "_";
 
@@ -385,7 +389,7 @@ internal sealed class ClaimLowering
         }
 
         Root(operationText);
-        var operation = operationText.Expression!;
+        var operation = _operation = operationText.Expression!;
         // The documented static method or constructor called through its own type (Span.FromDays(2), or qualified,
         // Lib.Time.Span.FromDays(2)) is the documented call, pinned as FromDays(2) is: as written, C# could bind another overload.
         if (operation is CallExpr qualified && qualified.Target is { } owner && Documented(owner, qualified.Function))
@@ -447,8 +451,8 @@ internal sealed class ClaimLowering
 
         // A name without parentheses is a property: `Some(1) -- IsSome --> true`.
         return operation is IdentifierExpr
-            ? $"{Dispatches(receiver, name)}.{Escape(name)}"
-            : $"{Dispatches(receiver, name)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
+            ? $"{Dispatches(receiver, name, operation)}.{Escape(name)}"
+            : $"{Dispatches(receiver, name, operation)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
     }
 
     /// <summary>
@@ -728,7 +732,7 @@ internal sealed class ClaimLowering
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
             SelectExpr select when !SyntaxFacts.IsValidIdentifier(select.Field) => Quoted(select),
-            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Dispatches(operand, select.Field)}.{Escape(select.Field)}" : null,
+            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Dispatches(operand, select.Field, select)}.{Escape(select.Field)}" : null,
             CallExpr call => Call(call),
             ListExpr list => List(list),
             MapExpr map => Map(map),
@@ -849,7 +853,7 @@ internal sealed class ClaimLowering
                 "size" when call.Names.Count == 0 && _types.IsWide(call) => $"((long){Testing}Cel.Size({receiver}))",
                 "contains" or "startsWith" or "endsWith" or "size" when call.Names.Count == 0
                     => $"{Testing}Cel.{char.ToUpperInvariant(call.Function[0])}{call.Function.Substring(1)}({receiver}{(arguments.Length > 0 ? ", " + arguments : "")})",
-                _ => $"{Dispatches(receiver, call.Function)}.{Escape(call.Function)}({arguments})",
+                _ => $"{Dispatches(receiver, call.Function, call)}.{Escape(call.Function)}({arguments})",
             };
         }
 
@@ -1408,9 +1412,9 @@ internal sealed class ClaimLowering
     /// run another member, and cast to the interface an explicit implementation is reached through; else as member access
     /// needs it.
     /// </summary>
-    private string Dispatches(string receiver, string name)
+    private string Dispatches(string receiver, string name, Expr node)
     {
-        if (name != target.Name || target.Dispatched.Length == 0)
+        if (name != target.Name || target.Dispatched.Length == 0 || !ReferenceEquals(node, _operation))
         {
             return Receiver(receiver);
         }
