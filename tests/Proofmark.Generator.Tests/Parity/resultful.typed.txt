@@ -1,0 +1,1080 @@
+# Resultful's claim lines that never say a type (PM0527), rewritten with types in resultful.typed.claims and run
+# again (ParityTyped; do not edit). Resultful is unchanged; the typed tags are the consumer's registration.
+
+lines that never say a type                                                        414
+… rewritten with types                                                             226
+… passing                                                                          186
+… still refused                                                                    228
+… … needs a Resultful doc change: say the type (PM0527)                            201
+… … needs a Resultful doc change: values meeting the constraint (PM0524)             6
+… … needs a notation decision: name a type argument (PM0524)                         1
+… … needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)    15
+… … needs an engine change: async lambdas at overloaded task delegates (PM0524)      5
+
+## still refused, needs a Resultful doc change: say the type (PM0527) (201)
+64: Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)' never says what TError is, nor does Ok(3), so LinqExtensions.SelectMany<TSource, TError, TResult>(Result<TSource, TError>, Func<TSource, Result<TResult, TError>>) has nothing to take it…
+73: Ok(2) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Ok(6)
+    (not rewritten)
+    PM0527 'Ok(2) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Ok(6)' never says what TError is, nor does Ok(6), so LinqExtensions.SelectMany<TSource, TError, TCollection, TResult>(Result<TSource, TError>, Func<TSource, Result<TCollection, TE…
+84: Ok(2) -- Select(x => x * 10) --> Ok(20)
+    (not rewritten)
+    PM0527 'Ok(2) -- Select(x => x * 10) --> Ok(20)' never says what TError is, nor does Ok(20), so LinqExtensions.Select<TSource, TError, TResult>(Result<TSource, TError>, Func<TSource, TResult>) has nothing to take it from; give an input, a l…
+180: Some(5), Some(2) -- Plus() --> Some(5.Plus(2))
+    (not rewritten)
+    PM0527 'Some(5), Some(2) -- Plus() --> Some(5.Plus(2))' never says what type Some(5.Plus(2)) is, so Option.Plus<TLeft, TRight, TResult>(Option<TLeft>, Option<TRight>) has nothing to take its type arguments from; give the input a value of th…
+181: Some(5), None -- Plus() --> None
+    Some(5), NoneInt -- Plus() --> None
+    PM0527 'Some(5), NoneInt -- Plus() --> None' never says what TResult is, nor does None, so Option.Plus<TLeft, TRight, TResult>(Option<TLeft>, Option<TRight>) has nothing to take it from; give an input, a lambda's result or the outcome a val…
+182: None, Some(2) -- Plus() --> None
+    NoneInt, Some(2) -- Plus() --> None
+    PM0527 'NoneInt, Some(2) -- Plus() --> None' never says what TResult is, nor does None, so Option.Plus<TLeft, TRight, TResult>(Option<TLeft>, Option<TRight>) has nothing to take it from; give an input, a lambda's result or the outcome a val…
+183: None, None -- Plus() --> None
+    NoneInt, NoneInt -- Plus() --> None
+    PM0527 'NoneInt, NoneInt -- Plus() --> None' never says what TResult is, nor does None, so Option.Plus<TLeft, TRight, TResult>(Option<TLeft>, Option<TRight>) has nothing to take it from; give an input, a lambda's result or the outcome a val…
+215: null -- Some() --> Some(null)    (not None)
+    (not rewritten)
+    PM0527 'null -- Some() --> Some(null)    (not None)' never says what T is, nor does Some(null), so Option.Some<T>(Task<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+218: null -- Some() --> Some(null)    (not None)
+    (not rewritten)
+    PM0527 'null -- Some() --> Some(null)    (not None)' never says what T is, nor does Some(null), so Option.Some<T>(T) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+270: [Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None
+    [Some(5), NoneInt, Some(3)] -- WhenAll() --> NoneInt    one None makes it None
+    PM0527 '[Some(5), NoneInt, Some(3)] -- WhenAll() --> NoneInt    one None makes it None' never says what T is, nor does NoneInt, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has nothing to take it from; give an input, a lambda's result…
+351: None --> None
+    (not rewritten)
+    PM0527 'None --> None' never says what T is, nor does None, so Option<T>.implicit operator Option<T>(None) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+354: null --> Some(null)    (not None)
+    (not rewritten)
+    PM0527 'null --> Some(null)    (not None)' never says what T is, nor does Some(null), so Option<T>.implicit operator Option<T>(T) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+364: Ok -- BindAsync(_ => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok -- BindAsync(_ => Ok) --> Ok' never says what TError is, nor does Ok, so Result.BindAsync<TError>(Task<VoidResult<TError>>, Func<Unit, Task<VoidResult<TError>>>) has nothing to take it from; give an input, a lambda's result or th…
+372: Ok(1) -- BindAsync(x => Ok(x + 1)) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- BindAsync(x => Ok(x + 1)) --> Ok(2)' never says what TError is, nor does Ok(2), so Result.BindAsync<TResult, T, TError>(Task<Result<T, TError>>, Func<T, Task<Result<TResult, TError>>>) has nothing to take it from; give an i…
+380: Ok -- BindValueAsync(_ => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- BindValueAsync(_ => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.BindValueAsync<T, TError>(Task<VoidResult<TError>>, Func<Unit, Task<Result<T, TError>>>) has nothing to take it from; give an input, a …
+388: Ok -- BindValue(_ => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- BindValue(_ => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.BindValue<T, TError>(Task<VoidResult<TError>>, Func<Unit, Result<T, TError>>) has nothing to take it from; give an input, a lambda's result …
+392: Ok -- Bind(_ => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok -- Bind(_ => Ok) --> Ok' never says what TError is, nor does Ok, so Result.Bind<TError>(Task<VoidResult<TError>>, Func<Unit, VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a valu…
+400: Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)' never says what TError is, nor does Ok(2), so Result.Bind<TResult, T, TError>(Task<Result<T, TError>>, Func<T, Result<TResult, TError>>) has nothing to take it from; give an input, a lambda's…
+406: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Result<T>, params Func<T, Task<VoidResult>>[]) has nothi…
+413: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Task<Result<T>>, params Func<T, Task<VoidResult>>[]) has…
+420: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Result<T, TError>, params Func<T, Task<VoidResult<TErr…
+427: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<VoidResul…
+434: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Result<T>, params Func<T, VoidResult>[]) has nothing to take it fr…
+441: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Task<Result<T>>, params Func<T, VoidResult>[]) has nothing to take…
+446: Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+    (not rewritten)
+    PM0527 'Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' never says what TError is, nor does Ok(3), so Result.Check<T, TError>(Result<T, TError>, params Func<T, VoidResult<TError>>[]) has nothing to take it …
+448: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Result<T, TError>, params Func<T, VoidResult<TError>>[]) has not…
+453: Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+    (not rewritten)
+    PM0527 'Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' never says what TError is, nor does Ok(3), so Result.Check<T, TError>(Task<Result<T, TError>>, params Func<T, VoidResult<TError>>[]) has nothing to ta…
+455: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Task<Result<T, TError>>, params Func<T, VoidResult<TError>>[]) h…
+463: Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)' never says what TError is, nor does Ok(1), so Result.DiscardErrorAsync<T, TError>(Task<Result<T, TError>>, Func<TError, Task>) has nothing to take it from; give an inp…
+472: Ok(1) -- DiscardError() --> Some(1)
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardError() --> Some(1)' never says what TError is, nor does Ok(1), so Result.DiscardError<T, TError>(Task<Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that …
+475: Ok(1) -- DiscardError(log) --> Some(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardError(log) --> Some(1)    (log not called)' never says what TError is, nor does Ok(1), so Result.DiscardError<T, TError>(Task<Result<T, TError>>, Action<TError>) has nothing to take it from; give an input, a lambda's…
+482: Ok(1) -- DiscardValueAsync(x => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardValueAsync(x => Ok) --> Ok' never says what TError is, nor does Ok, so Result.DiscardValueAsync<T, TError>(Task<Result<T, TError>>, Func<T, Task<VoidResult<TError>>>) has nothing to take it from; give an input, a lam…
+493: Ok(1) -- DiscardValue() --> Ok
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardValue() --> Ok' never says what TError is, nor does Ok, so Result.DiscardValue<T, TError>(Task<Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+496: Ok(1) -- DiscardValue(x => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardValue(x => Ok) --> Ok' never says what TError is, nor does Ok, so Result.DiscardValue<T, TError>(Task<Result<T, TError>>, Func<T, VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or …
+506: ["sold out", "declined"] -- Fail() --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 '["sold out", "declined"] -- Fail() --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result.Fail<T>(IEnumerable<string>) has nothing to take it from; give an input, a lambda's resu…
+507: null -- Fail() --> throws ArgumentNullException
+    (not rewritten)
+    PM0527 'null -- Fail() --> throws ArgumentNullException' never says what T is, so Result.Fail<T>(IEnumerable<string>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+509: Fail("sold out", "declined") --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail("sold out", "declined") --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result.Fail<T>(params string[]) has nothing to take it from; give an input, a lambda's result or the …
+510: Fail(null) --> throws ArgumentNullException
+    (not rewritten)
+    PM0527 'Fail(null) --> throws ArgumentNullException' never says what T is, so Result.Fail<T>(params string[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+515: Fail(null) --> throws ArgumentNullException
+    (not rewritten)
+    PM0527 'Fail(null) --> throws ArgumentNullException' never says what TError is, so Result.Fail<TError>(params TError[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+517: ["sold out", "declined"] -- Fail() --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 '["sold out", "declined"] -- Fail() --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result.Fail<T, TError>(IEnumerable<TError>) has nothing to take it from; give an input, a lambd…
+518: null -- Fail() --> throws ArgumentNullException
+    (not rewritten)
+    PM0527 'null -- Fail() --> throws ArgumentNullException' never says what T or TError is, so Result.Fail<T, TError>(IEnumerable<TError>) has nothing to take them from; give an input, a lambda's result or the outcome a value of that type
+520: "sold out" -- Fail() --> Fail("sold out")
+    (not rewritten)
+    PM0527 '"sold out" -- Fail() --> Fail("sold out")' never says what T is, nor does Fail("sold out"), so Result.Fail<T, TError>(TError) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+522: Fail("sold out", "declined") --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail("sold out", "declined") --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result.Fail<T, TError>(params TError[]) has nothing to take it from; give an input, a lambda's result…
+523: Fail(null) --> throws ArgumentNullException
+    (not rewritten)
+    PM0527 'Fail(null) --> throws ArgumentNullException' never says what T or TError is, so Result.Fail<T, TError>(params TError[]) has nothing to take them from; give an input, a lambda's result or the outcome a value of that type
+534: Ok(Fail(["declined"])) -- Flatten() --> Fail(["declined"])
+    (not rewritten)
+    PM0527 'Ok(Fail(["declined"])) -- Flatten() --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.Flatten<T>(Result<Result<T>>) has nothing to take it from; give an input, a lambda's result or the outcome a va…
+537: Ok(Ok) -- Flatten() --> Ok
+    (not rewritten)
+    PM0527 'Ok(Ok) -- Flatten() --> Ok' never says what TError is, nor does Ok, so Result.Flatten<TError>(Result<VoidResult<TError>, TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+546: Ok(Fail(["declined"])) -- Flatten() --> Fail(["declined"])
+    (not rewritten)
+    PM0527 'Ok(Fail(["declined"])) -- Flatten() --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.Flatten<T>(Task<Result<Result<T>>>) has nothing to take it from; give an input, a lambda's result or the outcom…
+549: Ok(Ok) -- Flatten() --> Ok
+    (not rewritten)
+    PM0527 'Ok(Ok) -- Flatten() --> Ok' never says what TError is, nor does Ok, so Result.Flatten<TError>(Task<Result<VoidResult<TError>, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that typ…
+557: Ok(Ok(1)) -- Flatten() --> Ok(1)
+    (not rewritten)
+    PM0527 'Ok(Ok(1)) -- Flatten() --> Ok(1)' never says what TError is, nor does Ok(1), so Result.Flatten<T, TError>(Result<Result<T, TError>, TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of tha…
+558: Ok(Fail("declined")) -- Flatten() --> Fail("declined")
+    (not rewritten)
+    PM0527 'Ok(Fail("declined")) -- Flatten() --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.Flatten<T, TError>(Result<Result<T, TError>, TError>) has nothing to take it from; give an input, a lambda's result o…
+561: Ok(Ok(1)) -- Flatten() --> Ok(1)
+    (not rewritten)
+    PM0527 'Ok(Ok(1)) -- Flatten() --> Ok(1)' never says what TError is, nor does Ok(1), so Result.Flatten<T, TError>(Task<Result<Result<T, TError>, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value …
+562: Ok(Fail("declined")) -- Flatten() --> Fail("declined")
+    (not rewritten)
+    PM0527 'Ok(Fail("declined")) -- Flatten() --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.Flatten<T, TError>(Task<Result<Result<T, TError>, TError>>) has nothing to take it from; give an input, a lambda's re…
+579: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T,…
+589: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Task<Result<TResult, TError>>, Func<TResu…
+599: seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, Task<TResult>>) has…
+621: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldUntilAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<T…
+626: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldUntilAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Task<Result<TResult, TError>>, …
+631: seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldUntilAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, Task<TRes…
+644: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntil((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntil((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldUntil<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T,…
+649: seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldUntil((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldUntil((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.FoldUntil<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, TResult>) has nothi…
+662: seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- Fold((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- Fold((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T, TResult>)…
+672: seed: 0, [Ok(1), Ok(2), Ok(3)] -- Fold((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 'seed: 0, [Ok(1), Ok(2), Ok(3)] -- Fold((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, TResult>) has nothing to take…
+717: Ok -- MapAsync(_ => 3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- MapAsync(_ => 3) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.MapAsync<T, TError>(Task<VoidResult<TError>>, Func<Unit, Task<T>>) has nothing to take it from; give an input, a lambda's result or the outcome a…
+720: Ok -- MapAsync(3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- MapAsync(3) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.MapAsync<TResult, TError>(Task<VoidResult<TError>>, Task<TResult>) has nothing to take it from; give an input, a lambda's result or the outcome a valu…
+723: Ok(1) -- MapAsync(x => x + 1) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- MapAsync(x => x + 1) --> Ok(2)' never says what TError is, nor does Ok(2), so Result.MapAsync<TResult, T, TError>(Task<Result<T, TError>>, Func<T, Task<TResult>>) has nothing to take it from; give an input, a lambda's resul…
+735: Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)' never says what TError is, nor does Ok(1), so Result.MapErrorAsync<T, TError>(Task<Result<T, TError>>, Func<TError, Task<IEnumerable<strin…
+736: Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result.MapErrorAsync<T, TError>(Task<Result<T, TError>>, Func<TEr…
+750: Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)' never says what TError is, nor does Ok(1), so Result.MapError<T, TError>(Task<Result<T, TError>>, Func<TError, IEnumerable<string>>) has nothin…
+751: Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result.MapError<T, TError>(Task<Result<T, TError>>, Func<TError, IEnum…
+771: Ok -- Map(_ => 3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- Map(_ => 3) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.Map<TResult, TError>(Task<VoidResult<TError>>, Func<Unit, TResult>) has nothing to take it from; give an input, a lambda's result or the outcome a val…
+774: Ok -- Map(3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- Map(3) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.Map<TResult, TError>(Task<VoidResult<TError>>, TResult) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+777: Ok(1) -- Map(x => x + 1) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- Map(x => x + 1) --> Ok(2)' never says what TError is, nor does Ok(2), so Result.Map<TResult, T, TError>(Task<Result<T, TError>>, Func<T, TResult>) has nothing to take it from; give an input, a lambda's result or the outcome…
+806: Ok() --> Ok
+    (not rewritten)
+    PM0527 'Ok() --> Ok' never says what TError is, nor does Ok, so Result.Ok<TError>() has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+810: 1 -- Ok() --> Ok(1)
+    (not rewritten)
+    PM0527 '1 -- Ok() --> Ok(1)' never says what TError is, nor does Ok(1), so Result.Ok<T, TError>(T) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+817: Ok, Ok -- Plus() --> Ok
+    (not rewritten)
+    PM0527 'Ok, Ok -- Plus() --> Ok' never says what TError is, nor does Ok, so Result.Plus<TError>(VoidResult<TError>, VoidResult<TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+830: Fail(["sold out"]), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail(["sold out"]), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])' never says what TLeft or TRight is, nor does Fail(["sold out", "declined"]), so Result.Plus<TLeft, TRight>(Result<TLeft>, Result<TRight>) has nothi…
+845: Fail(["sold out"]), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail(["sold out"]), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])' never says what TLeft or TRight or TResult is, nor does Fail(["sold out", "declined"]), so Result.Plus<TLeft, TRight, TResult>(Result<TLeft>, Resul…
+849: Ok(1), Fail(["sold out"]), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
+    Ok(1), Fail(["sold out"]), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
+    PM0527 'Ok(1), Fail(["sold out"]), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what T1 or T2 is, nor does FailInt(["sold out", "declined"]), so Result.Plus<T0, T1, T2>(Resul…
+887: Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
+    Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
+    PM0527 'Ok(1), Fail(["sold out"]), Ok(3), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what T1 or T3 is, nor does FailInt(["sold out", "declined"]), so Result.Plus<T0, T1, T2…
+899: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
+    Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
+    PM0527 'Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what T1 or T4 is, nor does FailInt(["sold out", "declined"]), so Result.Plus<T0,…
+911: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
+    Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
+    PM0527 'Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what T1 or T5 is, nor does FailInt(["sold out", "declined"]), so Result.P…
+923: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
+    Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
+    PM0527 'Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what T1 or T6 is, nor does FailInt(["sold out", "declined"]), so R…
+935: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Fail(["declined"]) -- Plus() --> Fail(["sold out", "declined"])    every failure kept, in order
+    Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order
+    PM0527 'Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Fail(["declined"]) -- Plus() --> FailInt(["sold out", "declined"])    every failure kept, in order' never says what T1 or T7 is, nor does FailInt(["sold out", "declined"]…
+953: [Ok(1), Ok(2), Ok(3)] -- ReduceAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- ReduceAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.ReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>) has nothing to take it from; give an i…
+969: [Ok(1), Ok(2), Ok(3)] -- ReduceUntilAsync((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- ReduceUntilAsync((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.ReduceUntilAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>) has nothing to take it from;…
+973: ReduceUntil(Ok, Ok, Ok) --> Ok
+    (not rewritten)
+    PM0527 'ReduceUntil(Ok, Ok, Ok) --> Ok' never says what TError is, nor does Ok, so Result.ReduceUntil<TError>(params VoidResult<TError>[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+975: ReduceUntil() --> Ok    nothing to check
+    (not rewritten)
+    PM0527 'ReduceUntil() --> Ok    nothing to check' never says what TError is, nor does Ok, so Result.ReduceUntil<TError>(params VoidResult<TError>[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of tha…
+981: [Ok, Ok, Ok] -- ReduceUntil() --> Ok
+    (not rewritten)
+    PM0527 '[Ok, Ok, Ok] -- ReduceUntil() --> Ok' never says what TError is, nor does Ok, so Result.ReduceUntil<TError>(IEnumerable<VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of tha…
+983: [] -- ReduceUntil() --> Ok    nothing to check
+    (not rewritten)
+    PM0527 '[] -- ReduceUntil() --> Ok    nothing to check' never says what TError is, nor does Ok, so Result.ReduceUntil<TError>(IEnumerable<VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a va…
+987: [] -- ReduceUntil() --> throws ArgumentException
+    (not rewritten)
+    PM0527 '[] -- ReduceUntil() --> throws ArgumentException' never says what T or TError is, nor does [], so Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take them from; give an input, a lambda's result or the o…
+989: [Ok(1), Ok(2), Ok(3)] -- ReduceUntil((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- ReduceUntil((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>) has nothing to take it from; give an input, …
+993: Reduce(Ok, Ok, Ok) --> Ok
+    (not rewritten)
+    PM0527 'Reduce(Ok, Ok, Ok) --> Ok' never says what TError is, nor does Ok, so Result.Reduce<TError>(params VoidResult<TError>[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+995: Reduce() --> Ok
+    (not rewritten)
+    PM0527 'Reduce() --> Ok' never says what TError is, nor does Ok, so Result.Reduce<TError>(params VoidResult<TError>[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+999: [] -- Reduce() --> throws ArgumentException
+    (not rewritten)
+    PM0527 '[] -- Reduce() --> throws ArgumentException' never says what T is, nor does [], so Result.Reduce<T>(IEnumerable<Result<T>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1005: [Ok, Ok, Ok] -- Reduce() --> Ok
+    (not rewritten)
+    PM0527 '[Ok, Ok, Ok] -- Reduce() --> Ok' never says what TError is, nor does Ok, so Result.Reduce<TError>(IEnumerable<VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1007: [] -- Reduce() --> Ok
+    (not rewritten)
+    PM0527 '[] -- Reduce() --> Ok' never says what TError is, nor does Ok, so Result.Reduce<TError>(IEnumerable<VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1016: [] -- Reduce() --> throws ArgumentException
+    (not rewritten)
+    PM0527 '[] -- Reduce() --> throws ArgumentException' never says what T or TError is, nor does [], so Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take them from; give an input, a lambda's result or the outcome a v…
+1018: [Ok(1), Ok(2), Ok(3)] -- Reduce((a, b) => a + b) --> Ok(6)
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- Reduce((a, b) => a + b) --> Ok(6)' never says what TError is, nor does Ok(6), so Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>) has nothing to take it from; give an input, a lambda's…
+1039: Ok(1) -- ReturnOrValueAsync(e => 0) --> 1    (func not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- ReturnOrValueAsync(e => 0) --> 1    (func not called)' never says what TError is, nor does Ok(1), so Result.ReturnOrValueAsync<T, TError>(Task<Result<T, TError>>, Func<TError, Task<T>>) has nothing to take it from; give an …
+1045: Ok(1) -- ReturnOrValue(e => 0) --> 1    (func not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- ReturnOrValue(e => 0) --> 1    (func not called)' never says what TError is, nor does Ok(1), so Result.ReturnOrValue<T, TError>(Task<Result<T, TError>>, Func<TError, T>) has nothing to take it from; give an input, a lambda'…
+1060: SequenceAsync(reserve, charge, ship) --> Ok
+    (not rewritten)
+    PM0527 'SequenceAsync(reserve, charge, ship) --> Ok' never says what TError is, nor does Ok, so Result.SequenceAsync<TError>(params Func<Task<VoidResult<TError>>>[]) has nothing to take it from; give an input, a lambda's result or the outco…
+1066: Sequence(reserve, charge, ship) --> Ok
+    (not rewritten)
+    PM0527 'Sequence(reserve, charge, ship) --> Ok' never says what TError is, nor does Ok, so Result.Sequence<TError>(params Func<VoidResult<TError>>[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of th…
+1079: Fail(["sold out"]) -- SwitchAsync(successFunc, errorFunc) --> errorFunc(["sold out"]) runs    (successFunc not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- SwitchAsync(successFunc, errorFunc) --> errorFunc(["sold out"]) runs    (successFunc not called)' never says what T is, nor does Fail(["sold out"]), so Result.SwitchAsync<T>(Task<Result<T>>, Func<T, Task>, Func…
+1081: Ok -- SwitchAsync(successFunc, errorFunc) --> successFunc(Unit) runs    (errorFunc not called)
+    (not rewritten)
+    PM0527 'Ok -- SwitchAsync(successFunc, errorFunc) --> successFunc(Unit) runs    (errorFunc not called)' never says what TError is, nor does Ok, so Result.SwitchAsync<TError>(Task<VoidResult<TError>>, Func<Unit, Task>, Func<TError, Task>) ha…
+1084: Ok(1) -- SwitchAsync(successFunc, errorFunc) --> successFunc(1) runs    (errorFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- SwitchAsync(successFunc, errorFunc) --> successFunc(1) runs    (errorFunc not called)' never says what TError is, nor does Ok(1), so Result.SwitchAsync<T, TError>(Task<Result<T, TError>>, Func<T, Task>, Func<TError, Task>) …
+1085: Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- SwitchAsync(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)' never says what T is, nor does Fail("sold out"), so Result.SwitchAsync<T, TError>(Task<Result<T, TError>>, Func<T, T…
+1088: Fail(["sold out"]) -- Switch(successFunc, errorFunc) --> errorFunc(["sold out"]) runs    (successFunc not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Switch(successFunc, errorFunc) --> errorFunc(["sold out"]) runs    (successFunc not called)' never says what T is, nor does Fail(["sold out"]), so Result.Switch<T>(Task<Result<T>>, Action<T>, Action<IEnumerable…
+1090: Ok -- Switch(successFunc, errorFunc) --> successFunc(Unit) runs    (errorFunc not called)
+    (not rewritten)
+    PM0527 'Ok -- Switch(successFunc, errorFunc) --> successFunc(Unit) runs    (errorFunc not called)' never says what TError is, nor does Ok, so Result.Switch<TError>(Task<VoidResult<TError>>, Action<Unit>, Action<TError>) has nothing to take …
+1093: Ok(1) -- Switch(successFunc, errorFunc) --> successFunc(1) runs    (errorFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- Switch(successFunc, errorFunc) --> successFunc(1) runs    (errorFunc not called)' never says what TError is, nor does Ok(1), so Result.Switch<T, TError>(Task<Result<T, TError>>, Action<T>, Action<TError>) has nothing to tak…
+1094: Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Switch(successFunc, errorFunc) --> errorFunc("sold out") runs    (successFunc not called)' never says what T is, nor does Fail("sold out"), so Result.Switch<T, TError>(Task<Result<T, TError>>, Action<T>, Action<T…
+1103: Fail(["sold out"]) -- TeeAsync(log) --> Fail(["sold out"])    (log not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- TeeAsync(log) --> Fail(["sold out"])    (log not called)' never says what T is, nor does Fail(["sold out"]), so Result.TeeAsync<T>(Task<Result<T>>, Func<T, Task>) has nothing to take it from; give an input, a l…
+1109: Fail("sold out") -- TeeAsync(log) --> Fail("sold out")    (log not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- TeeAsync(log) --> Fail("sold out")    (log not called)' never says what T is, nor does Fail("sold out"), so Result.TeeAsync<T, TError>(Task<Result<T, TError>>, Func<T, Task>) has nothing to take it from; give an …
+1120: Ok -- TeeErrorAsync(log) --> Ok    (log not called)
+    (not rewritten)
+    PM0527 'Ok -- TeeErrorAsync(log) --> Ok    (log not called)' never says what TError is, nor does Ok, so Result.TeeErrorAsync<TError>(Task<VoidResult<TError>>, Func<TError, Task>) has nothing to take it from; give an input, a lambda's result…
+1123: Ok(1) -- TeeErrorAsync(log) --> Ok(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- TeeErrorAsync(log) --> Ok(1)    (log not called)' never says what TError is, nor does Ok(1), so Result.TeeErrorAsync<T, TError>(Task<Result<T, TError>>, Func<TError, Task>) has nothing to take it from; give an input, a lamb…
+1129: Ok -- TeeError(log) --> Ok    (log not called)
+    (not rewritten)
+    PM0527 'Ok -- TeeError(log) --> Ok    (log not called)' never says what TError is, nor does Ok, so Result.TeeError<TError>(Task<VoidResult<TError>>, Action<TError>) has nothing to take it from; give an input, a lambda's result or the outcom…
+1132: Ok(1) -- TeeError(log) --> Ok(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- TeeError(log) --> Ok(1)    (log not called)' never says what TError is, nor does Ok(1), so Result.TeeError<T, TError>(Task<Result<T, TError>>, Action<TError>) has nothing to take it from; give an input, a lambda's result or…
+1136: Fail(["sold out"]) -- Tee(log) --> Fail(["sold out"])    (log not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Tee(log) --> Fail(["sold out"])    (log not called)' never says what T is, nor does Fail(["sold out"]), so Result.Tee<T>(Task<Result<T>>, Action<T>) has nothing to take it from; give an input, a lambda's result…
+1142: Fail("sold out") -- Tee(log) --> Fail("sold out")    (log not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Tee(log) --> Fail("sold out")    (log not called)' never says what T is, nor does Fail("sold out"), so Result.Tee<T, TError>(Task<Result<T, TError>>, Action<T>) has nothing to take it from; give an input, a lambd…
+1174: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Result<T>, params Func<T, Task<Result<T>>>[]) has noth…
+1177: Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])
+    (not rewritten)
+    PM0527 'Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.ThenAsync<T>(VoidResult, Func<Task<Result<T>>>) has nothing to take it from; give an input, a lambda's re…
+1189: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Task<Result<T>>, params Func<T, Task<Result<T>>>[]) ha…
+1199: Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])
+    (not rewritten)
+    PM0527 'Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.ThenAsync<T>(Task<VoidResult>, Func<Task<Result<T>>>) has nothing to take it from; give an input, a lambd…
+1204: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Result<T, TError>, params Func<T, Task<Result<T, TEr…
+1206: Ok -- ThenAsync(() => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- ThenAsync(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.ThenAsync<T, TError>(VoidResult<TError>, Func<Task<Result<T, TError>>>) has nothing to take it from; give an input, a lambda's result or th…
+1207: Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")
+    (not rewritten)
+    PM0527 'Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.ThenAsync<T, TError>(VoidResult<TError>, Func<Task<Result<T, TError>>>) has nothing to take it from; give an in…
+1212: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<Result<…
+1214: Ok -- ThenAsync(() => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- ThenAsync(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.ThenAsync<T, TError>(Task<VoidResult<TError>>, Func<Task<Result<T, TError>>>) has nothing to take it from; give an input, a lambda's result…
+1215: Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")
+    (not rewritten)
+    PM0527 'Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.ThenAsync<T, TError>(Task<VoidResult<TError>>, Func<Task<Result<T, TError>>>) has nothing to take it from; give…
+1220: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.Then<T>(Result<T>, params Func<T, Result<T>>[]) has nothing to take its …
+1223: Ok -- Then(() => Fail(["declined"])) --> Fail(["declined"])
+    (not rewritten)
+    PM0527 'Ok -- Then(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.Then<T>(VoidResult, Func<Result<T>>) has nothing to take it from; give an input, a lambda's result or the outc…
+1226: Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok
+    (not rewritten)
+    PM0527 'Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok' never says what TError is, nor does Ok, so Result.Then<TError>(VoidResult<TError>, params Func<VoidResult<TError>>[]) has nothing to take it from; give an input, …
+1235: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.Then<T>(Task<Result<T>>, params Func<T, Result<T>>[]) has nothing to tak…
+1237: Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok
+    (not rewritten)
+    PM0527 'Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok' never says what TError is, nor does Ok, so Result.Then<TError>(Task<VoidResult<TError>>, params Func<VoidResult<TError>>[]) has nothing to take it from; give an i…
+1245: Ok -- Then(() => Fail(["declined"])) --> Fail(["declined"])
+    (not rewritten)
+    PM0527 'Ok -- Then(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.Then<T>(Task<VoidResult>, Func<Result<T>>) has nothing to take it from; give an input, a lambda's result or th…
+1248: Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+    (not rewritten)
+    PM0527 'Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)' never says what TError is, nor does Ok(21), so Result.Then<T, TError>(Result<T, TError>, params Func<T, Result<T, TError>>[]) has nothing to take it from; give an input, a l…
+1250: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.Then<T, TError>(Result<T, TError>, params Func<T, Result<T, TError>>[]) has no…
+1252: Ok -- Then(() => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- Then(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.Then<T, TError>(VoidResult<TError>, Func<Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a valu…
+1253: Ok -- Then(() => Fail("declined")) --> Fail("declined")
+    (not rewritten)
+    PM0527 'Ok -- Then(() => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.Then<T, TError>(VoidResult<TError>, Func<Result<T, TError>>) has nothing to take it from; give an input, a lambda's …
+1256: Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+    (not rewritten)
+    PM0527 'Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)' never says what TError is, nor does Ok(21), so Result.Then<T, TError>(Task<Result<T, TError>>, params Func<T, Result<T, TError>>[]) has nothing to take it from; give an inpu…
+1258: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.Then<T, TError>(Task<Result<T, TError>>, params Func<T, Result<T, TError>>[]) …
+1260: Ok -- Then(() => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- Then(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.Then<T, TError>(Task<VoidResult<TError>>, Func<Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome …
+1261: Ok -- Then(() => Fail("declined")) --> Fail("declined")
+    (not rewritten)
+    PM0527 'Ok -- Then(() => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.Then<T, TError>(Task<VoidResult<TError>>, Func<Result<T, TError>>) has nothing to take it from; give an input, a lam…
+1280: [Ok(1), Ok(2), Ok(3)] -- TryReduceAsync((a, b) => a + b) --> Some(Ok(6))
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- TryReduceAsync((a, b) => a + b) --> Some(Ok(6))' never says what TError is, nor does Some(Ok(6)), so Result.TryReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>) has nothing to take …
+1292: [Ok(1), Ok(2), Ok(3)] -- TryReduceUntilAsync((a, b) => a + b) --> Some(Ok(6))
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- TryReduceUntilAsync((a, b) => a + b) --> Some(Ok(6))' never says what TError is, nor does Some(Ok(6)), so Result.TryReduceUntilAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>) has nothin…
+1300: [Ok(1), Ok(2), Ok(3)] -- TryReduceUntil((a, b) => a + b) --> Some(Ok(6))
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- TryReduceUntil((a, b) => a + b) --> Some(Ok(6))' never says what TError is, nor does Some(Ok(6)), so Result.TryReduceUntil<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>) has nothing to take it fro…
+1308: [Ok(1), Ok(2), Ok(3)] -- TryReduce((a, b) => a + b) --> Some(Ok(6))
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- TryReduce((a, b) => a + b) --> Some(Ok(6))' never says what TError is, nor does Some(Ok(6)), so Result.TryReduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>) has nothing to take it from; give an…
+1320: Ok(Some(1)) -- Unfold() --> Some(Ok(1))
+    (not rewritten)
+    PM0527 'Ok(Some(1)) -- Unfold() --> Some(Ok(1))' never says what TError is, nor does Some(Ok(1)), so Result.Unfold<T, TError>(Result<Option<T>, TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of…
+1321: Ok(None) -- Unfold() --> None
+    Ok(NoneInt) -- Unfold() --> None
+    PM0527 'Ok(NoneInt) -- Unfold() --> None' never says what TError is, nor does None, so Result.Unfold<T, TError>(Result<Option<T>, TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1322: Fail("sold out") -- Unfold() --> Some(Fail("sold out"))
+    Fail("sold out") -- Unfold() --> Some(FailInt("sold out"))
+    PM0527 'Fail("sold out") -- Unfold() --> Some(FailInt("sold out"))' never says what T is, nor does Some(FailInt("sold out")), so Result.Unfold<T, TError>(Result<Option<T>, TError>) has nothing to take it from; give an input, a lambda's resu…
+1328: [Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3])
+    (not rewritten)
+    PM0527 '[Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3])' never says what TError is, nor does Ok([1, 2, 3]), so Result.UnrollUntil<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take it from; give an input, a lambda's res…
+1330: [] -- UnrollUntil() --> Ok([])
+    [] -- UnrollUntil() --> OkIntOf(NoInts)
+    PM0527 '[] -- UnrollUntil() --> OkIntOf(NoInts)' never says what T or TError is, nor does OkIntOf(NoInts), so Result.UnrollUntil<T, TError>(IEnumerable<Result<T, TError>>) has nothing to take them from; give an input, a lambda's result or t…
+1420: Fail(["sold out"]) -- Switch(successfulFunc, errorFunc) --> errorFunc(["sold out"]) runs    (successfulFunc not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Switch(successfulFunc, errorFunc) --> errorFunc(["sold out"]) runs    (successfulFunc not called)' never says what T is, nor does Fail(["sold out"]), so Result<T>.Switch(Action<T>, Action<IEnumerable<string>>) …
+1423: Fail(["sold out"]) -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc(["sold out"]) runs
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc(["sold out"]) runs' never says what T is, nor does Fail(["sold out"]), so Result<T>.SwitchAsync(Func<T, Task>, Func<IEnumerable<string>, Task>) has nothing t…
+1426: Fail(["sold out"]) -- Tee(log) --> Fail(["sold out"])    (log not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Tee(log) --> Fail(["sold out"])    (log not called)' never says what T is, nor does Fail(["sold out"]), so Result<T>.Tee(Action<T>) has nothing to take it from; give an input, a lambda's result or the outcome a…
+1429: Fail(["sold out"]) -- TeeAsync(log) --> Fail(["sold out"])    (log not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- TeeAsync(log) --> Fail(["sold out"])    (log not called)' never says what T is, nor does Fail(["sold out"]), so Result<T>.TeeAsync(Func<T, Task>) has nothing to take it from; give an input, a lambda's result or…
+1441: Fail(["sold out", "declined"]) --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail(["sold out", "declined"]) --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result<T>.implicit operator Result<T>(Result<T, IEnumerable<string>>) has nothing to take it from; …
+1443: ["sold out", "declined"] --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 '["sold out", "declined"] --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result<T>.implicit operator Result<T>(List<string>) has nothing to take it from; give an input, a lambda'…
+1445: "sold out" --> Fail(["sold out"])
+    (not rewritten)
+    PM0527 '"sold out" --> Fail(["sold out"])' never says what T is, nor does Fail(["sold out"]), so Result<T>.implicit operator Result<T>(string) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1447: ["sold out", "declined"] --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 '["sold out", "declined"] --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result<T>.implicit operator Result<T>(string[]) has nothing to take it from; give an input, a lambda's re…
+1449: Ok(1) -- BindAsync(x => Ok(x + 1)) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- BindAsync(x => Ok(x + 1)) --> Ok(2)' never says what TError is, nor does Ok(2), so Result<T, TError>.BindAsync<TResult>(Func<T, Task<Result<TResult, TError>>>) has nothing to take it from; give an input, a lambda's result o…
+1453: Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)' never says what TError is, nor does Ok(2), so Result<T, TError>.Bind<TResult>(Func<T, Result<TResult, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a …
+1463: Ok(1) -- DiscardError() --> Some(1)
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardError() --> Some(1)' never says what TError is, nor does Ok(1), so Result<T, TError>.DiscardError() has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1466: Ok(1) -- DiscardError(log) --> Some(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardError(log) --> Some(1)    (log not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.DiscardError(Action<TError>) has nothing to take it from; give an input, a lambda's result or the outcome a …
+1469: Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.DiscardErrorAsync(Func<TError, Task>) has nothing to take it from; give an input, a lambda's result or …
+1472: Ok(1) -- DiscardValue() --> Ok
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardValue() --> Ok' never says what TError is, nor does Ok, so Result<T, TError>.DiscardValue() has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1475: Ok(1) -- DiscardValue(x => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardValue(x => Ok) --> Ok' never says what TError is, nor does Ok, so Result<T, TError>.DiscardValue(Func<T, VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of th…
+1479: Ok(1) -- DiscardValueAsync(x => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok(1) -- DiscardValueAsync(x => Ok) --> Ok' never says what TError is, nor does Ok, so Result<T, TError>.DiscardValueAsync(Func<T, Task<VoidResult<TError>>>) has nothing to take it from; give an input, a lambda's result or the outco…
+1489: Ok(1) -- MapAsync(x => x + 1) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- MapAsync(x => x + 1) --> Ok(2)' never says what TError is, nor does Ok(2), so Result<T, TError>.MapAsync<TResult>(Func<T, Task<TResult>>) has nothing to take it from; give an input, a lambda's result or the outcome a value …
+1492: Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- MapError(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.MapError(Func<TError, IEnumerable<string>>) has nothing to take it from; give a…
+1493: Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail("sold out") -- MapError(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result<T, TError>.MapError(Func<TError, IEnumerable<string>>) has noth…
+1495: Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok(1)    (errorMapFunc not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.MapErrorAsync(Func<TError, Task<IEnumerable<string>>>) has nothing to take…
+1496: Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])
+    (not rewritten)
+    PM0527 'Fail("sold out") -- MapErrorAsync(e => ["sold out", "declined"]) --> Fail(["sold out", "declined"])' never says what T is, nor does Fail(["sold out", "declined"]), so Result<T, TError>.MapErrorAsync(Func<TError, Task<IEnumerable<str…
+1504: Ok(1) -- Map(x => x + 1) --> Ok(2)
+    (not rewritten)
+    PM0527 'Ok(1) -- Map(x => x + 1) --> Ok(2)' never says what TError is, nor does Ok(2), so Result<T, TError>.Map<TResult>(Func<T, TResult>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1516: Ok(1) -- ReturnOrValue(e => 0) --> 1    (func not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- ReturnOrValue(e => 0) --> 1    (func not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.ReturnOrValue(Func<TError, T>) has nothing to take it from; give an input, a lambda's result or the outcome a…
+1519: Ok(1) -- ReturnOrValueAsync(e => 0) --> 1    (func not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- ReturnOrValueAsync(e => 0) --> 1    (func not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.ReturnOrValueAsync(Func<TError, Task<T>>) has nothing to take it from; give an input, a lambda's result …
+1522: Ok(1) -- Switch(successfulFunc, errorFunc) --> successfulFunc(1) runs    (errorFunc not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- Switch(successfulFunc, errorFunc) --> successfulFunc(1) runs    (errorFunc not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.Switch(Action<T>, Action<TError>) has nothing to take it from; give an …
+1523: Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Switch(successfulFunc, errorFunc) --> errorFunc("sold out") runs    (successfulFunc not called)' never says what T is, nor does Fail("sold out"), so Result<T, TError>.Switch(Action<T>, Action<TError>) has nothing…
+1525: Ok(1) -- SwitchAsync(successfulFunc, errorFunc) --> successfulFunc(1) runs
+    (not rewritten)
+    PM0527 'Ok(1) -- SwitchAsync(successfulFunc, errorFunc) --> successfulFunc(1) runs' never says what TError is, nor does Ok(1), so Result<T, TError>.SwitchAsync(Func<T, Task>, Func<TError, Task>) has nothing to take it from; give an input, a…
+1526: Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs
+    (not rewritten)
+    PM0527 'Fail("sold out") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc("sold out") runs' never says what T is, nor does Fail("sold out"), so Result<T, TError>.SwitchAsync(Func<T, Task>, Func<TError, Task>) has nothing to take it f…
+1529: Fail("sold out") -- Tee(log) --> Fail("sold out")    (log not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Tee(log) --> Fail("sold out")    (log not called)' never says what T is, nor does Fail("sold out"), so Result<T, TError>.Tee(Action<T>) has nothing to take it from; give an input, a lambda's result or the outcome…
+1532: Fail("sold out") -- TeeAsync(log) --> Fail("sold out")    (log not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- TeeAsync(log) --> Fail("sold out")    (log not called)' never says what T is, nor does Fail("sold out"), so Result<T, TError>.TeeAsync(Func<T, Task>) has nothing to take it from; give an input, a lambda's result …
+1534: Ok(1) -- TeeError(log) --> Ok(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- TeeError(log) --> Ok(1)    (log not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.TeeError(Action<TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of t…
+1537: Ok(1) -- TeeErrorAsync(log) --> Ok(1)    (log not called)
+    (not rewritten)
+    PM0527 'Ok(1) -- TeeErrorAsync(log) --> Ok(1)    (log not called)' never says what TError is, nor does Ok(1), so Result<T, TError>.TeeErrorAsync(Func<TError, Task>) has nothing to take it from; give an input, a lambda's result or the outcom…
+1543: 1 --> Ok(1)
+    (not rewritten)
+    PM0527 '1 --> Ok(1)' never says what TError is, nor does Ok(1), so Result<T, TError>.implicit operator Result<T, TError>(T) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1545: "sold out" --> Fail("sold out")
+    (not rewritten)
+    PM0527 '"sold out" --> Fail("sold out")' never says what T is, nor does Fail("sold out"), so Result<T, TError>.implicit operator Result<T, TError>(TError) has nothing to take it from; give an input, a lambda's result or the outcome a value …
+1640: Ok -- Bind(_ => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok -- Bind(_ => Ok) --> Ok' never says what TError is, nor does Ok, so VoidResult<TError>.Bind(Func<Unit, VoidResult<TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1644: Ok -- BindAsync(_ => Ok) --> Ok
+    (not rewritten)
+    PM0527 'Ok -- BindAsync(_ => Ok) --> Ok' never says what TError is, nor does Ok, so VoidResult<TError>.BindAsync(Func<Unit, Task<VoidResult<TError>>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of t…
+1648: Ok -- BindValueAsync(_ => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- BindValueAsync(_ => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so VoidResult<TError>.BindValueAsync<T>(Func<Unit, Task<Result<T, TError>>>) has nothing to take it from; give an input, a lambda's result or the…
+1652: Ok -- BindValue(_ => Ok(3)) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- BindValue(_ => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so VoidResult<TError>.BindValue<T>(Func<Unit, Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a value…
+1665: Ok -- MapAsync(_ => 3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- MapAsync(_ => 3) --> Ok(3)' never says what TError is, nor does Ok(3), so VoidResult<TError>.MapAsync<TResult>(Func<Unit, Task<TResult>>) has nothing to take it from; give an input, a lambda's result or the outcome a value of …
+1671: Ok -- MapError(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called)
+    (not rewritten)
+    PM0527 'Ok -- MapError(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called)' never says what TError is, nor does Ok, so VoidResult<TError>.MapError(Func<TError, IEnumerable<string>>) has nothing to take it from; give an input,…
+1674: Ok -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called)
+    (not rewritten)
+    PM0527 'Ok -- MapErrorAsync(e => ["sold out", "declined"]) --> Ok    (errorMapFunc not called)' never says what TError is, nor does Ok, so VoidResult<TError>.MapErrorAsync(Func<TError, Task<IEnumerable<string>>>) has nothing to take it from…
+1683: Ok -- Map(_ => 3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- Map(_ => 3) --> Ok(3)' never says what TError is, nor does Ok(3), so VoidResult<TError>.Map<TResult>(Func<Unit, TResult>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1686: Ok -- Map(3) --> Ok(3)
+    (not rewritten)
+    PM0527 'Ok -- Map(3) --> Ok(3)' never says what TError is, nor does Ok(3), so VoidResult<TError>.Map<T>(T) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1695: Ok -- Switch(successfulFunc, errorFunc) --> successfulFunc(Unit) runs    (errorFunc not called)
+    (not rewritten)
+    PM0527 'Ok -- Switch(successfulFunc, errorFunc) --> successfulFunc(Unit) runs    (errorFunc not called)' never says what TError is, nor does Ok, so VoidResult<TError>.Switch(Action<Unit>, Action<TError>) has nothing to take it from; give an…
+1698: Ok -- SwitchAsync(successfulFunc, errorFunc) --> successfulFunc(Unit) runs
+    (not rewritten)
+    PM0527 'Ok -- SwitchAsync(successfulFunc, errorFunc) --> successfulFunc(Unit) runs' never says what TError is, nor does Ok, so VoidResult<TError>.SwitchAsync(Func<Unit, Task>, Func<TError, Task>) has nothing to take it from; give an input, …
+1707: Ok -- TeeError(log) --> Ok    (log not called)
+    (not rewritten)
+    PM0527 'Ok -- TeeError(log) --> Ok    (log not called)' never says what TError is, nor does Ok, so VoidResult<TError>.TeeError(Action<TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1710: Ok -- TeeErrorAsync(log) --> Ok    (log not called)
+    (not rewritten)
+    PM0527 'Ok -- TeeErrorAsync(log) --> Ok    (log not called)' never says what TError is, nor does Ok, so VoidResult<TError>.TeeErrorAsync(Func<TError, Task>) has nothing to take it from; give an input, a lambda's result or the outcome a valu…
+1716: Ok(Unit) --> Ok
+    (not rewritten)
+    PM0527 'Ok(Unit) --> Ok' never says what TError is, nor does Ok, so VoidResult<TError>.implicit operator VoidResult<TError>(Result<Unit, TError>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that t…
+1719: Unit --> Ok
+    (not rewritten)
+    PM0527 'Unit --> Ok' never says what TError is, nor does Ok, so VoidResult<TError>.implicit operator VoidResult<TError>(Unit?) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+1720: null --> Ok
+    (not rewritten)
+    PM0527 'null --> Ok' never says what TError is, nor does Ok, so VoidResult<TError>.implicit operator VoidResult<TError>(Unit?) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
+
+## still refused, needs a Resultful doc change: values meeting the constraint (PM0524) (6)
+208: [] -- Reduce() --> throws ArgumentException
+    NoOptions -- Reduce() --> throws ArgumentException
+    PM0524 'NoOptions -- Reduce() --> throws ArgumentException' does not compile against Option.Reduce<T>(IEnumerable<Option<T>>): The type 'int' cannot be used as type parameter 'T' in the generic type or method 'Option.Reduce<T>(IEnumerable<O…
+674: seed: 0, [] -- Fold((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResultsOfString -- Fold((a, b) => a + b) --> OkIntOf(0)
+    PM0524 'seed: 0, NoResultsOfString -- Fold((a, b) => a + b) --> OkIntOf(0)' does not compile against Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, TResult>): The type 'string' cannot be used as ty…
+985: [Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> Ok(1.Plus(2).Plus(3))
+    [Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> OkIntOf(1.Plus(2).Plus(3))
+    PM0524 '[Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> OkIntOf(1.Plus(2).Plus(3))' does not compile against Result.ReduceUntil<T, TError>(IEnumerable<Result<T, TError>>): The type 'int' cannot be used as type parameter 'T' in the generic type o…
+1014: [Ok(1), Ok(2), Ok(3)] -- Reduce() --> Ok(1.Plus(2).Plus(3))
+    [Ok(1), Ok(2), Ok(3)] -- Reduce() --> OkIntOf(1.Plus(2).Plus(3))
+    PM0524 '[Ok(1), Ok(2), Ok(3)] -- Reduce() --> OkIntOf(1.Plus(2).Plus(3))' does not compile against Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>): The type 'string' cannot be used as type parameter 'TError' in the generic type or …
+1020: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
+    NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException
+    PM0524 'NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException' does not compile against Result.Reduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>): The type 'int' cannot be used as type parameter 'T' in the …
+1310: [] -- TryReduce((a, b) => a + b) --> None    where Reduce throws
+    NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws
+    PM0524 'NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws' does not compile against Result.TryReduce<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, T>): The type 'string' cannot be used as type parameter…
+
+## still refused, needs a notation decision: name a type argument (PM0524) (1)
+236: null -- ToOption() --> None
+    null -- ToOption() --> NoneInt
+    PM0524 'null -- ToOption() --> NoneInt' does not compile against Option.ToOption<T>(Task<T>): The type arguments for method 'Task.FromResult<TResult>(TResult)' cannot be inferred from the usage. Try specifying the type arguments explicitly.
+
+## still refused, needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524) (15)
+239: null -- ToOption() --> None
+    null -- ToOption() --> NoneInt
+    PM0524 'null -- ToOption() --> NoneInt' does not compile against Option.ToOption<T>(T): Cannot convert null to 'int' because it is a non-nullable value type
+264: None -- UnwrapAsync() --> None
+    NoneInt -- UnwrapAsync() --> NoneInt
+    PM0524 'NoneInt -- UnwrapAsync() --> NoneInt' does not compile against Option.UnwrapAsync<T>(Option<Task<T>>): Argument 1: cannot convert from 'Resultful.Option<int>' to 'Resultful.Option<System.Threading.Tasks.Task<int>>'
+418: Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+    OkIntOf(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+    PM0524 'OkIntOf(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' does not compile against Result.CheckAsync<T, TError>(Result<T, TError>, params Func<T, Task<VoidResult<TError>>>[]): Cannot implicitly conv…
+425: Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+    OkIntOf(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+    PM0524 'OkIntOf(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' does not compile against Result.CheckAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<VoidResult<TError>>>[]): Cannot implicitl…
+535: Fail(["sold out"]) -- Flatten() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- Flatten() --> FailInt(["sold out"])
+    PM0524 'FailInt(["sold out"]) -- Flatten() --> FailInt(["sold out"])' does not compile against Result.Flatten<T>(Result<Result<T>>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'System.Threading.Tasks.Task<Resultful.Result<Re…
+547: Fail(["sold out"]) -- Flatten() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- Flatten() --> FailInt(["sold out"])
+    PM0524 'FailInt(["sold out"]) -- Flatten() --> FailInt(["sold out"])' does not compile against Result.Flatten<T>(Task<Result<Result<T>>>): Argument 1: cannot convert from 'System.Threading.Tasks.Task<Resultful.Result<int>>' to 'System.Threa…
+664: seed: Ok(0), [] -- Fold((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- Fold((a, b) => a + b) --> Ok(0)
+    PM0524 'seed: OkIntOf(0), NoResultsOfString -- Fold((a, b) => a + b) --> Ok(0)' does not compile against Result.Fold<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T, TResult>): Operator '+' canno…
+1180: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    PM0524 'OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync<TError>(VoidResult<TError>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly convert type 'Resultful.V…
+1191: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+    PM0524 'OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync<TError>(Task<VoidResult<TError>>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly convert type 'Resul…
+1347: Fail(["sold out"]) -- UnwrapAsync() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])
+    PM0524 'FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])' does not compile against Result.UnwrapAsync<T>(Result<Task<T>>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful.Result<System.Threading.Tasks.T…
+1349: Ok(1) -- UnwrapAsync() --> Ok(1)    (task awaited)
+    OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)    (task awaited)
+    PM0524 'OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)    (task awaited)' does not compile against Result.UnwrapAsync<T, TError>(Result<Task<T>, TError>): Argument 1: cannot convert from 'Resultful.Result<int, string>' to 'Resultful.Result<Syst…
+1350: Fail("sold out") -- UnwrapAsync() --> Fail("sold out")
+    FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")
+    PM0524 'FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")' does not compile against Result.UnwrapAsync<T, TError>(Result<Task<T>, TError>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful.Result<System.Thr…
+1352: Ok(1) -- UnwrapAsync() --> Ok(1)
+    OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)
+    PM0524 'OkIntOf(1) -- UnwrapAsync() --> OkIntOf(1)' does not compile against Result.UnwrapAsync<T, TError>(Result<T, Task<TError>>): Argument 1: cannot convert from 'Resultful.Result<int, string>' to 'Resultful.Result<System.Threading.Tasks…
+1353: Fail("sold out") -- UnwrapAsync() --> Fail("sold out")    (task awaited)
+    FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")    (task awaited)
+    PM0524 'FailInt("sold out") -- UnwrapAsync() --> FailIntOf("sold out")    (task awaited)' does not compile against Result.UnwrapAsync<T, TError>(Result<T, Task<TError>>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful…
+1668: Ok -- MapAsync(3) --> Ok(3)
+    Ok -- MapAsync(3) --> OkIntOf(3)
+    PM0524 'Ok -- MapAsync(3) --> OkIntOf(3)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): Argument 1: cannot convert from 'int' to 'System.Func<Resultful.Unit, System.Threading.Tasks.Task<int>>'
+
+## still refused, needs an engine change: async lambdas at overloaded task delegates (PM0524) (5)
+581: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)
+    PM0524 'seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TError>, Func<TResult, T, Task<TResult>>): Ca…
+591: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)
+    PM0524 'seed: OkIntOf(0), NoResultsOfString -- FoldAsync((a, b) => a + b) --> Ok(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, Task<Result<TResult, TError>>, Func<TResult, T, Task<TResult>…
+601: seed: 0, [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResultsOfString -- FoldAsync((a, b) => a + b) --> OkIntOf(0)
+    PM0524 'seed: 0, NoResultsOfString -- FoldAsync((a, b) => a + b) --> OkIntOf(0)' does not compile against Result.FoldAsync<TResult, T, TError>(IEnumerable<Result<T, TError>>, TResult, Func<TResult, T, Task<TResult>>): Cannot convert async l…
+955: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    PM0524 'NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException' does not compile against Result.ReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to d…
+1282: [] -- TryReduceAsync((a, b) => a + b) --> None
+    NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None
+    PM0524 'NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None' does not compile against Result.TryReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to delegate type '…
+
+## passing once typed
+4: seed: 10, [] -- FoldAsync((a, b) => a + b) --> 10
+    seed: 10, NoInts -- FoldAsync((a, b) => a + b) --> 10
+7: seed: 0, [] -- FoldUntilAsync(capAt9) --> 0
+    seed: 0, NoInts -- FoldUntilAsync(capAt9) --> 0
+11: seed: 0, [] -- FoldUntilAsync(capAt9) --> 0
+    seed: 0, NoInts -- FoldUntilAsync(capAt9) --> 0
+15: seed: 0, [] -- FoldUntil(capAt9) --> 0
+    seed: 0, NoInts -- FoldUntil(capAt9) --> 0
+19: seed: 10, [] -- Fold((a, b) => a + b) --> 10
+    seed: 10, NoInts -- Fold((a, b) => a + b) --> 10
+22: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    NoInts -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+25: [] -- ReduceUntilAsync(capAt9) --> throws ArgumentException
+    NoInts -- ReduceUntilAsync(capAt9) --> throws ArgumentException
+29: [] -- ReduceUntil(capAt9) --> throws ArgumentException
+    NoInts -- ReduceUntil(capAt9) --> throws ArgumentException
+33: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
+    NoInts -- Reduce((a, b) => a + b) --> throws ArgumentException
+36: [] -- TryReduceAsync((a, b) => a + b) --> None
+    [] -- TryReduceAsync((a, b) => a + b) --> NoneInt
+39: [] -- TryReduceUntilAsync(capAt9) --> None
+    [] -- TryReduceUntilAsync(capAt9) --> NoneInt
+43: [] -- TryReduceUntil(capAt9) --> None
+    [] -- TryReduceUntil(capAt9) --> NoneInt
+47: [] -- TryReduce((a, b) => a + b) --> None
+    [] -- TryReduce((a, b) => a + b) --> NoneInt
+52: Some(2) -- SelectMany(x => None) --> None
+    Some(2) -- SelectMany(x => NoneInt) --> None
+53: None -- SelectMany(x => Some(x + 1)) --> None    (bindFunc not called)
+    NoneInt -- SelectMany(x => Some(x + 1)) --> None    (bindFunc not called)
+56: Ok(2) -- SelectMany(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(2) -- SelectMany(x => FailInt(["declined"])) --> Fail(["declined"])
+57: Fail(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+60: Some(2) -- SelectMany(a => None, (a, b) => a * b) --> None    (mapFunc not called)
+    Some(2) -- SelectMany(a => NoneInt, (a, b) => a * b) --> None    (mapFunc not called)
+61: None -- SelectMany(a => Some(3), (a, b) => a * b) --> None    (bindFunc not called)
+    NoneInt -- SelectMany(a => Some(3), (a, b) => a * b) --> None    (bindFunc not called)
+65: Ok(2) -- SelectMany(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(2) -- SelectMany(x => FailIntOf("declined")) --> FailIntOf("declined")
+66: Fail("sold out") -- SelectMany(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- SelectMany(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+69: Ok(2) -- SelectMany(a => Fail(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called)
+    Ok(2) -- SelectMany(a => FailInt(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called)
+70: Fail(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called)
+74: Ok(2) -- SelectMany(a => Fail("declined"), (a, b) => a * b) --> Fail("declined")    (mapFunc not called)
+    OkIntOf(2) -- SelectMany(a => FailIntOf("declined"), (a, b) => a * b) --> FailIntOf("declined")    (mapFunc not called)
+75: Fail("sold out") -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- SelectMany(a => OkIntOf(3), (a, b) => a * b) --> FailIntOf("sold out")    (bindFunc not called)
+79: None -- Select(x => x * 10) --> None    (mapFunc not called)
+    NoneInt -- Select(x => x * 10) --> None    (mapFunc not called)
+82: Fail(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
+85: Fail("sold out") -- Select(x => x * 10) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- Select(x => x * 10) --> FailIntOf("sold out")    (mapFunc not called)
+89: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
+94: None -- Bind(lookup) --> None    (bindFunc not called)
+    NoneInt -- Bind(lookup) --> None    (bindFunc not called)
+98: Some(None) -- Flatten() --> None
+    Some(NoneInt) -- Flatten() --> None
+99: None -- Flatten() --> None
+    NoneInt -- Flatten() --> NoneInt
+102: Some(None) -- Flatten() --> None
+    Some(NoneInt) -- Flatten() --> None
+103: None -- Flatten() --> None
+    NoneInt -- Flatten() --> NoneInt
+107: seed: None, [Some(5), Some(3)] -- FoldAsync((a, b) => a + b) --> None
+    seed: NoneInt, [Some(5), Some(3)] -- FoldAsync((a, b) => a + b) --> None
+108: seed: Some(10), [] -- FoldAsync((a, b) => a + b) --> Some(10)
+    seed: Some(10), NoOptions -- FoldAsync((a, b) => a + b) --> Some(10)
+111: None -- FoldAsync(10, (acc, x) => acc + x) --> 10    (func not called)
+    NoneInt -- FoldAsync(10, (acc, x) => acc + x) --> 10    (func not called)
+120: None -- FoldUntilAsync(10, (acc, x) => Some(acc + x)) --> Some(10)    (func not called)
+    NoneInt -- FoldUntilAsync(10, (acc, x) => Some(acc + x)) --> Some(10)    (func not called)
+129: None -- FoldUntil(10, (acc, x) => Some(acc + x)) --> Some(10)    (func not called)
+    NoneInt -- FoldUntil(10, (acc, x) => Some(acc + x)) --> Some(10)    (func not called)
+133: seed: None, [Some(5), Some(3)] -- Fold((a, b) => a + b) --> None
+    seed: NoneInt, [Some(5), Some(3)] -- Fold((a, b) => a + b) --> None
+134: seed: Some(10), [] -- Fold((a, b) => a + b) --> Some(10)
+    seed: Some(10), NoOptions -- Fold((a, b) => a + b) --> Some(10)
+137: None -- Fold(10, (acc, x) => acc + x) --> 10    (func not called)
+    NoneInt -- Fold(10, (acc, x) => acc + x) --> 10    (func not called)
+140: None -- MapAsync(code => size(code)) --> None    (bindFunc not called)
+    NoneString -- MapAsync(code => size(code)) --> None    (bindFunc not called)
+143: None -- Map(code => size(code)) --> None    (bindFunc not called)
+    NoneString -- Map(code => size(code)) --> None    (bindFunc not called)
+176: Some(5), None -- Plus() --> None
+    Some(5), NoneInt -- Plus() --> None
+177: None, Some(2) -- Plus() --> None
+    NoneInt, Some(2) -- Plus() --> None
+178: None, None -- Plus() --> None
+    NoneInt, NoneInt -- Plus() --> None
+186: Some(5), None -- Plus((a, b) => a + b) --> None
+    Some(5), NoneInt -- Plus((a, b) => a + b) --> None
+187: None, Some(2) -- Plus((a, b) => a + b) --> None
+    NoneInt, Some(2) -- Plus((a, b) => a + b) --> None
+188: None, None -- Plus((a, b) => a + b) --> None
+    NoneInt, NoneInt -- Plus((a, b) => a + b) --> None
+193: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    NoOptions -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+198: [] -- ReduceUntilAsync((a, b) => Some(a + b)) --> throws ArgumentException
+    NoOptions -- ReduceUntilAsync((a, b) => Some(a + b)) --> throws ArgumentException
+204: [] -- ReduceUntil((a, b) => Some(a + b)) --> throws ArgumentException
+    NoOptions -- ReduceUntil((a, b) => Some(a + b)) --> throws ArgumentException
+212: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
+    NoOptions -- Reduce((a, b) => a + b) --> throws ArgumentException
+221: None -- SwitchAsync(someFunc, noneFunc) --> noneFunc(None) runs    (someFunc not called)
+    NoneInt -- SwitchAsync(someFunc, noneFunc) --> noneFunc(None) runs    (someFunc not called)
+224: None -- Switch(someFunc, noneFunc) --> noneFunc(None) runs    (someFunc not called)
+    NoneInt -- Switch(someFunc, noneFunc) --> noneFunc(None) runs    (someFunc not called)
+227: None -- TeeAsync(log) --> None    (log not called)
+    NoneInt -- TeeAsync(log) --> None    (log not called)
+230: None -- Tee(log) --> None    (log not called)
+    NoneInt -- Tee(log) --> None    (log not called)
+243: [] -- TryReduceAsync((a, b) => a + b) --> None
+    [] -- TryReduceAsync((a, b) => a + b) --> NoneInt
+248: [] -- TryReduceUntilAsync((a, b) => Some(a + b)) --> None
+    [] -- TryReduceUntilAsync((a, b) => Some(a + b)) --> NoneInt
+253: [] -- TryReduceUntil((a, b) => Some(a + b)) --> None
+    [] -- TryReduceUntil((a, b) => Some(a + b)) --> NoneInt
+257: [] -- TryReduce((a, b) => a + b) --> None
+    [] -- TryReduce((a, b) => a + b) --> NoneInt
+261: [] -- Unroll() --> Some([])
+    [] -- Unroll() --> Some(NoInts)
+267: [None, None] -- Values() --> []
+    [None, None] -- Values() --> NoInts
+271: [] -- WhenAll() --> Some([])
+    [] -- WhenAll() --> Some(NoInts)
+275: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
+280: None -- Bind(lookup) --> None    (bindFunc not called)
+    NoneInt -- Bind(lookup) --> None    (bindFunc not called)
+284: None -- Cast() --> None
+    NoneInt -- Cast() --> NoneInt
+287: None -- FoldAsync(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
+    NoneInt -- FoldAsync(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
+291: None -- FoldUntilAsync(10, (acc, x) => Some(acc + x)) --> Some(10)    (foldFunc not called)
+    NoneInt -- FoldUntilAsync(10, (acc, x) => Some(acc + x)) --> Some(10)    (foldFunc not called)
+295: None -- FoldUntil(10, (acc, x) => Some(acc + x)) --> Some(10)    (foldFunc not called)
+    NoneInt -- FoldUntil(10, (acc, x) => Some(acc + x)) --> Some(10)    (foldFunc not called)
+298: None -- Fold(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
+    NoneInt -- Fold(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
+301: None -- MapAsync(code => size(code)) --> None    (mapFunc not called)
+    NoneString -- MapAsync(code => size(code)) --> None    (mapFunc not called)
+304: None -- Map(code => size(code)) --> None    (mapFunc not called)
+    NoneString -- Map(code => size(code)) --> None    (mapFunc not called)
+337: None -- Switch(successfulFunc, noneFunc) --> noneFunc(None) runs    (successfulFunc not called)
+    NoneInt -- Switch(successfulFunc, noneFunc) --> noneFunc(None) runs    (successfulFunc not called)
+340: None -- SwitchAsync(someFunc, noneFunc) --> noneFunc(None) runs    (someFunc not called)
+    NoneInt -- SwitchAsync(someFunc, noneFunc) --> noneFunc(None) runs    (someFunc not called)
+343: None -- Tee(log) --> None    (log not called)
+    NoneInt -- Tee(log) --> None    (log not called)
+346: None -- TeeAsync(log) --> None    (log not called)
+    NoneInt -- TeeAsync(log) --> None    (log not called)
+369: Ok(1) -- BindAsync(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"])
+370: Fail(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+373: Ok(1) -- BindAsync(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> FailIntOf("declined")
+374: Fail("sold out") -- BindAsync(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- BindAsync(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+377: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
+381: Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")
+    Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")
+385: Ok -- BindValue(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
+389: Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")
+    Ok -- BindValue(_ => FailIntOf("declined")) --> Fail("declined")
+397: Ok(1) -- Bind(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"])
+398: Fail(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+401: Ok(1) -- Bind(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> FailIntOf("declined")
+402: Fail("sold out") -- Bind(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- Bind(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+467: Fail(["sold out"]) -- DiscardError() --> None
+    Fail(["sold out"]) -- DiscardError() --> NoneInt
+473: Fail("sold out") -- DiscardError() --> None
+    FailIntOf("sold out") -- DiscardError() --> NoneInt
+480: Fail(["sold out"]) -- DiscardValueAsync(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- DiscardValueAsync(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+484: Fail("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
+487: Fail(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
+491: Fail(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+494: Fail("sold out") -- DiscardValue() --> Fail("sold out")
+    FailIntOf("sold out") -- DiscardValue() --> FailIntOf("sold out")
+498: Fail("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)
+541: Ok -- Flatten() --> Ok
+    OkOf -- Flatten() --> OkOf
+542: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
+    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
+553: Ok -- Flatten() --> Ok
+    OkOf -- Flatten() --> OkOf
+554: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
+    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
+559: Fail("sold out") -- Flatten() --> Fail("sold out")
+    FailIntOf("sold out") -- Flatten() --> FailIntOf("sold out")
+563: Fail("sold out") -- Flatten() --> Fail("sold out")
+    FailIntOf("sold out") -- Flatten() --> FailIntOf("sold out")
+567: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: Ok(0), NoResults -- FoldAsync((a, b) => a + b) --> Ok(0)
+568: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
+    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
+572: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: Ok(0), NoResults -- FoldAsync((a, b) => a + b) --> Ok(0)
+573: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
+    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
+577: seed: 0, [] -- FoldAsync((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResults -- FoldAsync((a, b) => a + b) --> Ok(0)
+609: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: Ok(0), NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+610: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
+    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
+614: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: Ok(0), NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+615: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
+    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
+619: seed: 0, [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+623: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+624: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
+    seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
+628: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+629: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
+    seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
+633: seed: 0, [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> OkIntOf(0)
+637: seed: Ok(0), [] -- FoldUntil((a, b) => a + b) --> Ok(0)
+    seed: Ok(0), NoResults -- FoldUntil((a, b) => a + b) --> Ok(0)
+638: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
+    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
+642: seed: 0, [] -- FoldUntil((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResults -- FoldUntil((a, b) => a + b) --> Ok(0)
+646: seed: Ok(0), [] -- FoldUntil((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldUntil((a, b) => a + b) --> Ok(0)
+647: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")
+    seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")
+651: seed: 0, [] -- FoldUntil((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResultsOfString -- FoldUntil((a, b) => a + b) --> OkIntOf(0)
+655: seed: Ok(0), [] -- Fold((a, b) => a + b) --> Ok(0)
+    seed: Ok(0), NoResults -- Fold((a, b) => a + b) --> Ok(0)
+656: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> Fail(["no address", "sold out"])
+    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> FailInt(["no address", "sold out"])
+660: seed: 0, [] -- Fold((a, b) => a + b) --> Ok(0)
+    seed: 0, NoResults -- Fold((a, b) => a + b) --> Ok(0)
+715: Fail(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+724: Fail("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- MapAsync(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+769: Fail(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+778: Fail("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- Map(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+828: Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])
+    Ok(1), FailInt(["declined"]) -- Plus() --> Fail(["declined"])
+829: Fail(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"])
+    FailInt(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"])
+848: Ok(1), Fail(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"])
+886: Ok(1), Fail(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"])
+898: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"])
+910: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"])
+922: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"])
+934: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
+951: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+    NoResults -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
+967: [] -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
+    NoResults -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
+971: [] -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
+    NoResultsOfString -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
+979: [] -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
+    NoResults -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
+991: [] -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
+    NoResultsOfString -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
+1003: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
+    NoResults -- Reduce((a, b) => a + b) --> throws ArgumentException
+1202: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+    Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
+1210: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+    Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
+1278: [] -- TryReduceAsync((a, b) => a + b) --> None
+    NoResults -- TryReduceAsync((a, b) => a + b) --> None
+1290: [] -- TryReduceUntilAsync((a, b) => a + b) --> None
+    NoResults -- TryReduceUntilAsync((a, b) => a + b) --> None
+1294: [] -- TryReduceUntilAsync((a, b) => a + b) --> None
+    NoResultsOfString -- TryReduceUntilAsync((a, b) => a + b) --> None
+1298: [] -- TryReduceUntil((a, b) => a + b) --> None
+    NoResults -- TryReduceUntil((a, b) => a + b) --> None
+1302: [] -- TryReduceUntil((a, b) => a + b) --> None
+    NoResultsOfString -- TryReduceUntil((a, b) => a + b) --> None
+1306: [] -- TryReduce((a, b) => a + b) --> None    where Reduce throws
+    NoResults -- TryReduce((a, b) => a + b) --> None    where Reduce throws
+1317: Ok(None) -- Unfold() --> None
+    Ok(NoneInt) -- Unfold() --> None
+1318: Fail(["sold out"]) -- Unfold() --> Some(Fail(["sold out"]))
+    Fail(["sold out"]) -- Unfold() --> Some(FailInt(["sold out"]))
+1326: [] -- UnrollUntil() --> Ok([])
+    [] -- UnrollUntil() --> Ok(NoInts)
+1334: [] -- Unroll() --> Ok([])
+    [] -- Unroll() --> Ok(NoInts)
+1356: Ok(1) -- BindAsync(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"])
+1357: Fail(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+1360: Ok(1) -- Bind(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"])
+1361: Fail(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+1364: Fail(["sold out"]) -- Cast() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- Cast() --> FailInt(["sold out"])
+1367: Fail(["sold out"]) -- DiscardError() --> None
+    Fail(["sold out"]) -- DiscardError() --> NoneInt
+1376: Fail(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
+    FailInt(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
+1380: Fail(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+1384: Fail(["sold out"]) -- DiscardValueAsync(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- DiscardValueAsync(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+1393: Fail(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+1402: Fail(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+1450: Ok(1) -- BindAsync(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> FailIntOf("declined")
+1451: Fail("sold out") -- BindAsync(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- BindAsync(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+1454: Ok(1) -- Bind(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> FailIntOf("declined")
+1455: Fail("sold out") -- Bind(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- Bind(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+1457: Ok(1) -- CastError() --> Ok(1)
+    OkIntOf(1) -- CastError() --> OkIntOf(1)
+1461: Fail("sold out") -- Cast() --> Fail("sold out")
+    FailIntOf("sold out") -- Cast() --> FailIntOf("sold out")
+1464: Fail("sold out") -- DiscardError() --> None
+    FailIntOf("sold out") -- DiscardError() --> NoneInt
+1473: Fail("sold out") -- DiscardValue() --> Fail("sold out")
+    FailIntOf("sold out") -- DiscardValue() --> FailIntOf("sold out")
+1477: Fail("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- DiscardValue(x => Ok) --> Fail("sold out")    (bindFunc not called)
+1481: Fail("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
+    FailIntOf("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
+1490: Fail("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- MapAsync(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+1505: Fail("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- Map(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+1556: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
+1560: Ok -- BindValue(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
+1649: Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")
+    Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")
+1653: Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")
+    Ok -- BindValue(_ => FailIntOf("declined")) --> Fail("declined")
+1656: Ok -- CastError() --> Ok
+    OkOf -- CastError() --> OkOf
