@@ -123,9 +123,17 @@ internal static class LayerMap
         },
         new("Proofmark.Tool", 3, ["Proofmark.Tool.**", "Proofmark"])
         {
-            // The CLI reads claims through Claims and uses no engine type of its own; it never holds a compilation.
+            // The CLI reads claims through Claims; it never holds a compilation.
             MayReference = [Engine, "Proofmark.Claims"],
             Optional = true,
+            Seam =
+            [
+                // TODO: becomes Claims' PM diagnostic in the CEL.NET split. ClaimParser's parse diagnostics, which check
+                // and explain print at the file's own lines.
+                "Proofmark.Expressions.Diagnostic",
+                // The origin given to ClaimParser, and the line and column of a claim diagnostic.
+                "Proofmark.Expressions.Position",
+            ],
         },
         new("Proofmark.Testing", 3, ["Proofmark.Testing.**", "Proofmark"])
         {

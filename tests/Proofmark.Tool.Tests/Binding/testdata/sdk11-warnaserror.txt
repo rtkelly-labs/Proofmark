@@ -1,0 +1,11 @@
+{root}/Lib/Calc.cs(12,10): error CS1030: #warning: 'the library warns, and CS1030 is an error' [{root}/Lib/Lib.csproj::TargetFramework=net10.0]
+{root}/Lib/Calc.cs(12,10): error CS1030: #warning: 'the library warns, and CS1030 is an error' [{root}/Lib/Lib.csproj::TargetFramework=net11.0]
+
+Build FAILED.
+
+{root}/Lib/Calc.cs(12,10): error CS1030: #warning: 'the library warns, and CS1030 is an error' [{root}/Lib/Lib.csproj::TargetFramework=net10.0]
+{root}/Lib/Calc.cs(12,10): error CS1030: #warning: 'the library warns, and CS1030 is an error' [{root}/Lib/Lib.csproj::TargetFramework=net11.0]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:01.29

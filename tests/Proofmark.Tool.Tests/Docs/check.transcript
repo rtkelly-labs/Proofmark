@@ -1,0 +1,48 @@
+# proofmark check, run by Transcripts.cs in Docs/examples; docs/cli.md shows excerpts.
+
+# A project: its build binds the claims, and each PMxxxx prints as the IDE shows it. Its claims are warnings here
+# (ProofmarkClaimSeverity), so it exits 0.
+# the build prints Binding/testdata/sdk11-warnings.txt
+$ proofmark check Lib.Tests/Lib.Tests.csproj
+Lib.Tests/claims/calc.claims:4:23: warning PM0520: 'Twice' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
+Lib/Calc.cs:8:27: warning PM0520: 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
+0 errors, 2 warnings; 1 project built, 0 files parsed, not bound
+# exit 0
+
+# A claims file only: the build still runs, and only the file's own diagnostics print.
+# the build prints Binding/testdata/sdk11-warnings.txt
+$ proofmark check Lib.Tests/claims/calc.claims
+Lib.Tests/claims/calc.claims:4:23: warning PM0520: 'Twice' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
+0 errors, 1 warning; 1 project built, 0 files parsed, not bound
+# exit 0
+
+# No build: each line is parsed, and says it was not bound.
+$ proofmark check claims/calc.claims --no-build
+claims/calc.claims:5:6: error PM0628: 'two' is already defined at 4:6; give each definition its own name (parsed, not bound)
+claims/calc.claims:7:5: error PM0530: '2 plus 3 is 5' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment (parsed, not bound)
+claims/calc.claims:8:1: error PM0529: 'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
+3 errors, 0 warnings; 0 projects built, 1 file parsed, not bound
+# exit 1
+
+# A page: its claims fences are parsed, never bound; a "claims refuses PMxxxx" fence expects its code.
+$ proofmark check docs/guide.md --format json
+{
+  "diagnostics": [
+    {
+      "file": "docs/guide.md",
+      "line": 10,
+      "column": 5,
+      "severity": "error",
+      "code": "PM0530",
+      "message": "'2, 3 -- Add( --> 5' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment",
+      "bound": false
+    }
+  ],
+  "errors": 1,
+  "warnings": 0,
+  "built": [],
+  "parsed": [
+    "docs/guide.md"
+  ]
+}
+# exit 1
