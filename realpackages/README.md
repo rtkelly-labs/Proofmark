@@ -13,7 +13,7 @@ A member is one of two kinds:
 
 - **Doc claims in the library's own source.** The library is fetched at a pinned commit into
   `artifacts/realpackages/<member>/` (nothing is vendored), and its docs can be rewritten by a scripted step.
-- **Claims in `.claims` files, about a published package we don't own** ([docs/claims-files.md](../docs/claims-files.md)).
+- **Claims in `.claims` files, about a published package we don't own** ([docs/04-claims-files.md](../docs/04-claims-files.md)).
   The claims live in the member's folder, and its consumer references the package at an exact version.
 
 The target packs `Proofmark.Testing` and copies this folder out of the repository. For each member it then:
