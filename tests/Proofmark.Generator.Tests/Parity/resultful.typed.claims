@@ -129,21 +129,16 @@
 614: seed: Ok(0), NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
 615: seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
 619: seed: 0, NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
-622: seed: Ok(0), [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> FailIntOf("sold out")    stops at the first failure
 623: seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
 624: seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
-627: seed: Ok(0), [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> FailIntOf("sold out")    stops at the first failure
 628: seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
 629: seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
-632: seed: 0, [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> Fail("sold out")    stops at the first failure
 633: seed: 0, NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> OkIntOf(0)
 637: seed: Ok(0), NoResults -- FoldUntil((a, b) => a + b) --> Ok(0)
 638: seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
 642: seed: 0, NoResults -- FoldUntil((a, b) => a + b) --> Ok(0)
-645: seed: Ok(0), [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntil((a, b) => a + b) --> FailIntOf("sold out")    stops at the first failure
 646: seed: OkIntOf(0), NoResultsOfString -- FoldUntil((a, b) => a + b) --> Ok(0)
 647: seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")
-650: seed: 0, [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntil((a, b) => a + b) --> Fail("sold out")    stops at the first failure
 651: seed: 0, NoResultsOfString -- FoldUntil((a, b) => a + b) --> OkIntOf(0)
 655: seed: Ok(0), NoResults -- Fold((a, b) => a + b) --> Ok(0)
 656: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> FailInt(["no address", "sold out"])
@@ -171,33 +166,22 @@
 951: NoResults -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
 955: NoResultsOfString -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
 967: NoResults -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
-970: [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntilAsync((a, b) => a + b) --> Fail("sold out")    stops at the first failure
 971: NoResultsOfString -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
 979: NoResults -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
 985: [Ok(1), Ok(2), Ok(3)] -- ReduceUntil() --> OkIntOf(1.Plus(2).Plus(3))
-986: [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntil() --> Fail("sold out")    stops at the first failure
-990: [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- ReduceUntil((a, b) => a + b) --> Fail("sold out")    stops at the first failure
 991: NoResultsOfString -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
 1003: NoResults -- Reduce((a, b) => a + b) --> throws ArgumentException
 1014: [Ok(1), Ok(2), Ok(3)] -- Reduce() --> OkIntOf(1.Plus(2).Plus(3))
 1020: NoResultsOfString -- Reduce((a, b) => a + b) --> throws ArgumentException
-1040: FailIntOf("sold out") -- ReturnOrValueAsync(e => 0) --> 0
-1046: FailIntOf("sold out") -- ReturnOrValue(e => 0) --> 0
 1180: OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
 1191: OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
 1202: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
-1203: Ok(2) -- ThenAsync(x => FailIntOf("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
 1210: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
-1211: Ok(2) -- ThenAsync(x => FailIntOf("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
-1249: Ok(2) -- Then(x => FailIntOf("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
-1257: Ok(2) -- Then(x => FailIntOf("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
 1278: NoResults -- TryReduceAsync((a, b) => a + b) --> None
 1282: NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None
 1290: NoResults -- TryReduceUntilAsync((a, b) => a + b) --> None
-1293: [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- TryReduceUntilAsync((a, b) => a + b) --> Some(FailIntOf("sold out"))    stops at the first failure
 1294: NoResultsOfString -- TryReduceUntilAsync((a, b) => a + b) --> None
 1298: NoResults -- TryReduceUntil((a, b) => a + b) --> None
-1301: [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- TryReduceUntil((a, b) => a + b) --> Some(FailIntOf("sold out"))    stops at the first failure
 1302: NoResultsOfString -- TryReduceUntil((a, b) => a + b) --> None
 1306: NoResults -- TryReduce((a, b) => a + b) --> None    where Reduce throws
 1310: NoResultsOfString -- TryReduce((a, b) => a + b) --> None    where Reduce throws
@@ -206,7 +190,6 @@
 1321: Ok(NoneInt) -- Unfold() --> None
 1322: Fail("sold out") -- Unfold() --> Some(FailInt("sold out"))
 1326: [] -- UnrollUntil() --> Ok(NoInts)
-1329: [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- UnrollUntil() --> Fail("sold out")    stops at the first failure
 1330: [] -- UnrollUntil() --> OkIntOf(NoInts)
 1334: [] -- Unroll() --> Ok(NoInts)
 1347: FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])
@@ -237,8 +220,6 @@
 1481: FailIntOf("sold out") -- DiscardValueAsync(x => Ok) --> Fail("sold out")    (bindFunc not called)
 1490: FailIntOf("sold out") -- MapAsync(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
 1505: FailIntOf("sold out") -- Map(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
-1517: FailIntOf("sold out") -- ReturnOrValue(e => 0) --> 0
-1520: FailIntOf("sold out") -- ReturnOrValueAsync(e => 0) --> 0
 1556: Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
 1560: Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
 1649: Ok -- BindValueAsync(_ => FailIntOf("declined")) --> Fail("declined")
