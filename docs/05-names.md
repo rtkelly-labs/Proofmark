@@ -56,7 +56,7 @@ namespace Lib.Calendar
 The documented member is named bare, through its type, or in full; its own type is named bare:
 
 ```claims
-M:Lib.Calendar.Day.Of(System.Int32)
+Lib.Calendar.Day.Of
     Of(1) --> Day(1)
     Day.Of(1) --> Day(1)
     Lib.Calendar.Day.Of(1) --> Day(1)
@@ -65,7 +65,7 @@ M:Lib.Calendar.Day.Of(System.Int32)
 A claim that calls another member is PM0531 ([07-binding.md](./07-binding.md) has the rest):
 
 ```claims refuses PM0531
-M:Lib.Calendar.Day.Of(System.Int32)
+Lib.Calendar.Day.Of
     Day(1).Plus(Lib.Time.Span(1)) --> Day(2)
 ```
 
@@ -78,18 +78,18 @@ PM0531 'Day(1).Plus(Lib.Time.Span(1)) --> Day(2)' calls Day.Plus(Span), never Da
 A type written in full needs no registration; the longest leading part that names a type is the type:
 
 ```claims
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Lib.Time.Span(2)) --> Day(3)
     Day(1) -- Plus(Lib.Time.Span.Zero) --> Day(1)
 
-M:Lib.Calendar.Day.Of(System.Int32)
+Lib.Calendar.Day.Of
     Of(-1) --> throws Lib.Time.BadSpan
 ```
 
 A name that is no public type is PM0520:
 
 ```claims refuses PM0520
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Lib.Time.Nope(2)) --> Day(3)
 ```
 
@@ -113,7 +113,7 @@ public static class Spans
 ```
 
 ```claims
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Two) --> Day(3)
     Day(1) -- Plus(Spans.Two) --> Day(3)
 ```
@@ -149,17 +149,17 @@ PM0521 'Two' is registered by Tags and Others; write Lib.Tags.Two or Lib.Others.
 ```
 
 ```claims
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Span(2)) --> Day(3)
 
-M:Lib.Calendar.Day.Of(System.Int32)
+Lib.Calendar.Day.Of
     Of(-1) --> throws BadSpan
 ```
 
 An import holds its own namespace's types, not its parent's or its children's:
 
 ```claims refuses PM0520
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     # PM0520
     Day(1) -- Plus(Span(Root(2).N)) --> Day(3)
     # PM0520
@@ -174,7 +174,7 @@ PM0520 'Week' is the type Lib.Time.Units.Week, which a claim names bare only whe
 The documented member's own namespace is not imported:
 
 ```claims refuses PM0520
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Span(Month(2).N)) --> Day(3)
 ```
 
@@ -188,7 +188,7 @@ A `using` line above a `.claims` file's first member imports for that file alone
 
 ```claims
 using Lib
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Span(Root(2).N)) --> Day(3)
 ```
 
@@ -196,7 +196,7 @@ A name two imports hold is PM0521:
 
 ```claims refuses PM0521
 using Lib.Other
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Span(2)) --> Day(3)
 ```
 
@@ -208,7 +208,7 @@ Written in full, it binds:
 
 ```claims
 using Lib.Other
-M:Lib.Calendar.Day.Plus(Lib.Time.Span)
+Lib.Calendar.Day.Plus
     Day(1) -- Plus(Lib.Time.Span(2)) --> Day(3)
 ```
 
@@ -217,7 +217,7 @@ A `using` that names no namespace is PM0520:
 ```claims refuses PM0520
 # PM0520
 using Lib.Nope
-M:Lib.Calendar.Day.Of(System.Int32)
+Lib.Calendar.Day.Of
     Of(1) --> Day(1)
 ```
 
@@ -228,7 +228,7 @@ PM0520 'using Lib.Nope' names no namespace of the project or the assemblies it r
 A `using` below a member is PM0529:
 
 ```claims refuses PM0529
-M:Lib.Calendar.Day.Of(System.Int32)
+Lib.Calendar.Day.Of
     Of(1) --> Day(1)
 # PM0529
 using Lib

@@ -28,7 +28,7 @@ ASCII arrows (`--`, `-->`) take a space each side, Unicode ones (`──`, `─�
 claim with every argument in its call needs no `--`:
 
 ```claims
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2, 3 -- Add() --> 5
     2, 3 ── Add() ──▶ 5
     Add(2, 3) --> 5
@@ -39,7 +39,7 @@ M:Lib.Calc.Add(System.Int32,System.Int32)
 Arrows without spaces are no claim:
 
 ```claims refuses PM0530
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     # PM0530
     2, 3 --Add()--> 5
 ```
@@ -51,7 +51,7 @@ PM0530 '2, 3 --Add()--> 5' is not a claim, and a claims file has no prose; write
 A claim has one call:
 
 ```claims refuses PM0620
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2 -- Add(1) -- Add(1) --> 4
 ```
 
@@ -64,14 +64,14 @@ PM0620 a claim has one call under test, but this one has 2 '--'; chain the calls
 After four spaces, a claim may end in prose:
 
 ```claims
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2, 3 -- Add() --> 5    adds them
 ```
 
 A check in brackets is `(x not called)` alone ([Stand-ins](./06-outcomes.md#stand-ins)):
 
 ```claims refuses PM0510
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2, 3 -- Add() --> 5    (log(1) runs)
 ```
 
@@ -84,7 +84,7 @@ PM0510 notes are prose or (x not called); move 'log(1) runs' to the outcome
 A definition on its own line names a value for every claim of its member's block, above or below it:
 
 ```claims
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     two, 3 -- Add() --> 5
     (two = 2)
 ```
@@ -92,11 +92,11 @@ M:Lib.Calc.Add(System.Int32,System.Int32)
 Under another member, the name is undefined:
 
 ```claims refuses PM0525
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     (two = 2)
     two, 3 -- Add() --> 5
 
-M:Lib.Calc.Less(System.Int32,System.Int32)
+Lib.Calc.Less
     # PM0525
     two, 1 -- Less() --> 1
 ```
@@ -110,7 +110,7 @@ PM0525 'two' is a stand-in, which is not run as a test yet; define it in the blo
 A claim never says `await`; a task is awaited for it ([Async members](./07-binding.md#async-members)):
 
 ```claims refuses PM0511
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     await Add(2, 3) --> 5
 ```
 

@@ -63,17 +63,17 @@ public sealed class Boxed<T>(T value)
 A list compares item by item, a map key by key:
 
 ```claims
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1,2,3" -- Split() --> [1, 2, 3]
 
-M:Lib.Text.Tally(System.String)
+Lib.Text.Tally
     "a b a" -- Tally() --> {"a": 2, "b": 1}
 ```
 
 A failing claim shows what the call gave:
 
 ```claims fails
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1,2" -- Split() --> [1, 2, 3]
 ```
 
@@ -107,12 +107,12 @@ public static class Results
 ```
 
 ```claims
-M:Lib.Text.Parse(System.String)
+Lib.Text.Parse
     "1" -- Parse() --> Ok(1)
 ```
 
 ```claims fails
-M:Lib.Text.Parse(System.String)
+Lib.Text.Parse
     "1" -- Parse() --> Ok(2)
 ```
 
@@ -124,7 +124,7 @@ A projection over a generic type takes it over its own type parameters, and is r
 claims compare:
 
 ```claims
-M:Lib.Text.Wrap``1(``0)
+Lib.Text.Wrap
     1 -- Wrap() --> Box(1)
     "a" -- Wrap() --> Box("a")
 ```
@@ -153,18 +153,18 @@ PM0526 Tags.CompareAs can't be a projection: a generic projection takes a generi
 `throws` names the exception the call throws:
 
 ```claims
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1,x" -- Split() --> throws System.FormatException
 
-M:Lib.Text.Length(System.String)
+Lib.Text.Length
     "" -- Length() --> throws EmptyText
 ```
 
 ```claims fails
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1" -- Split() --> throws System.FormatException
 
-M:Lib.Text.Length(System.String)
+Lib.Text.Length
     "" -- Length() --> throws System.ArgumentException
 ```
 
@@ -178,15 +178,15 @@ PM0501 "" -- Length() --> throws System.ArgumentException does not hold: it thre
 `--> runs` claims only that the call completes without throwing; it works on a member that returns nothing:
 
 ```claims
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1,2" -- Split() --> runs
 
-M:Lib.Text.Each(System.Int32[],System.Action{System.Int32})
+Lib.Text.Each
     [1] -- Each(f) --> runs
 ```
 
 ```claims fails
-M:Lib.Text.Length(System.String)
+Lib.Text.Length
     "" -- Length() --> runs
 ```
 
@@ -199,20 +199,20 @@ PM0501 "" -- Length() --> runs does not hold: it threw EmptyText: no text
 `_` matches any value as a list's item, a map's value or a call's argument:
 
 ```claims
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1,2,3" -- Split() --> [_, 2, _]
 
-M:Lib.Text.Tally(System.String)
+Lib.Text.Tally
     "a b a" -- Tally() --> {"a": _, "b": 1}
 
-M:Lib.Text.Parse(System.String)
+Lib.Text.Parse
     "1" -- Parse() --> Ok(_)
 ```
 
 A call with holes matches a value projected as its name and arguments, `("Ok", 1)` for `Ok(_)`:
 
 ```claims fails
-M:Lib.Text.Parse(System.String)
+Lib.Text.Parse
     "x" -- Parse() --> Ok(_)
     # gives Failure { Message = not a number }
 ```
@@ -220,7 +220,7 @@ M:Lib.Text.Parse(System.String)
 With every argument a hole, a call also matches any projected value of its result type:
 
 ```claims
-M:Lib.Text.Parse(System.String)
+Lib.Text.Parse
     "x" -- Parse() --> Fail(_)
     "x" -- Parse() --> Failure(_)
 ```
@@ -228,10 +228,10 @@ M:Lib.Text.Parse(System.String)
 A list with holes has a length, and a map with holes has exactly its keys:
 
 ```claims fails
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     "1,2" -- Split() --> [_, 2, _]
 
-M:Lib.Text.Tally(System.String)
+Lib.Text.Tally
     "a b" -- Tally() --> {"a": _}
 ```
 
@@ -243,7 +243,7 @@ PM0501 "a b" -- Tally() --> {"a": _} does not hold: it gave {"a": 1, "b": 1}
 `_` anywhere else is PM0522:
 
 ```claims refuses PM0522
-M:Lib.Text.Split(System.String)
+Lib.Text.Split
     # PM0522
     "1" -- Split() --> _
     # PM0522
@@ -261,20 +261,20 @@ A name the claim passes at a delegate parameter and never defines is a stand-in,
 a default; one used anywhere else is PM0525 ([07-binding.md](./07-binding.md#stand-ins-and-definitions)). A note after four spaces checks it was not called; `--> f(1) runs` that it was called with those arguments:
 
 ```claims
-M:Lib.Text.OrElse(System.Nullable{System.Int32},System.Func{System.Int32})
+Lib.Text.OrElse
     5 -- OrElse(f) --> 5    (f not called)
     5 -- OrElse(() => 99) --> 5    (fallback not called)
     null -- OrElse(f) --> 0
 
-M:Lib.Text.Each(System.Int32[],System.Action{System.Int32})
+Lib.Text.Each
     [1, 2] -- Each(f) --> f(1) runs
 ```
 
 ```claims fails
-M:Lib.Text.OrElse(System.Nullable{System.Int32},System.Func{System.Int32})
+Lib.Text.OrElse
     null -- OrElse(f) --> 0    (f not called)
 
-M:Lib.Text.Each(System.Int32[],System.Action{System.Int32})
+Lib.Text.Each
     [2] -- Each(f) --> f(1) runs
 ```
 
