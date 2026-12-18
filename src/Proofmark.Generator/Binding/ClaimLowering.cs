@@ -154,10 +154,11 @@ internal sealed class ClaimLowering
         var operation = operationText.Expression!;
         // The documented static method called through its own type (Span.FromDays(2)) is the documented call, pinned as
         // FromDays(2) is: as written, C# could bind another overload.
-        if (operation is CallExpr { Target: IdentifierExpr { Name: var owner } } qualified && owner == target.TypeName
-            && qualified.Function == target.Name)
+        if (target.Kind == DocClaims.DocMemberKind.Method && target.IsStatic
+            && operation is CallExpr qualified && qualified.Target is IdentifierExpr owner && owner.Name == target.TypeName && qualified.Function == target.Name)
         {
             operation = new CallExpr(null, qualified.Function, qualified.Arguments, qualified.Span, qualified.Names);
+            Root((operation, operationText.Span.Start));
         }
 
         // The documented static method written as the claim's own call, `Fail("no") --> …`, takes its arguments as

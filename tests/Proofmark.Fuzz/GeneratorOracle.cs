@@ -12,7 +12,7 @@ namespace Proofmark.Fuzz;
 
 /// <summary>
 /// The claim generator over hostile claim text (docs/security.md, surface 1): the input is a doc-comment claim block,
-/// its lines claims and definitions, on a library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
+/// its lines claims and definitions, on a static and an instance library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
 /// The generator never throws; every file it adds parses cleanly; each test it writes is a public method whose body
 /// is <c>checked { await global::Proofmark.Testing.ClaimCheck.…(…); }</c> and nothing else; every name in it is one
 /// the claim's parsed tree uses, the library declares, or Proofmark's helpers define, so no text of the claim becomes
@@ -68,6 +68,16 @@ internal static class GeneratorOracle
                 /// {{line}}
                 /// </code>
                 public static int Add(int a, int b) => a + b;
+            }
+
+            // The same block on an instance member, so a claim written through its type reaches one: "Meter.Read(1) --> 1" seeds it.
+            public sealed class Meter
+            {
+                /// <summary>Reads.</summary>
+                /// <code>
+                /// {{line}}
+                /// </code>
+                public int Read(int n) => n;
             }
             """;
         var compiled = CSharpCompilation.Create("Lib", [CSharpSyntaxTree.ParseText(library, Parse, LibPath)], Platform.Value, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
@@ -142,7 +152,7 @@ internal static class GeneratorOracle
     // the library's own types and members.
     private static readonly HashSet<string> Helpers = new(StringComparer.Ordinal)
     {
-        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc",
+        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc", "Meter", "Read",
     };
 
     /// <summary>
