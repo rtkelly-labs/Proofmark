@@ -103,10 +103,10 @@ public sealed class Retention
         Assert.InRange(walk.Objects, run.GeneratedSources.Length, BoundObjectBudget);
     }
 
-    // Measured: the bound result and the forwarded file's members hold 45 objects and 2,161 characters (the generated
-    // tests' text, the claims and their keys); budgets are about 20% over.
+    // Measured: the bound result and the forwarded file's members hold 45 objects and 2,781 characters (the generated
+    // tests' text, the claims and their keys, and each claim's timing key); budgets are about 20% over.
     private const int BoundObjectBudget = 54;
-    private const int BoundCharacterBudget = 2600;
+    private const int BoundCharacterBudget = 3300;
 
     private const string Lib = """
         namespace Lib;

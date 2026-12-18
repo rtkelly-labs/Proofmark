@@ -74,6 +74,12 @@ internal sealed class XunitV3Emitter : ITestEmitter
             _ = text.Append("#pragma warning disable ").Append(silenced).Append('\n');
         }
 
+        if (test.Timed.Length > 0)
+        {
+            _ = text.Append("            using var proofmarkTiming = global::Proofmark.Testing.ClaimTiming.Start(").Append(Literal(test.Timed))
+                .Append(", ").Append(test.Spot.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(");\n");
+        }
+
         // #line numbers the lines after it in turn, so each line of a statement gets its own directive.
         foreach (var statement in test.Body)
         {

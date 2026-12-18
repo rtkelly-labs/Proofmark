@@ -49,6 +49,12 @@ internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, 
 {
     /// <summary>The namespaces its <c>.claims</c> file imports with <c>using</c> lines; none for a doc comment.</summary>
     public EquatableArray<string> Imports { get; init; } = EquatableArray<string>.Empty;
+
+    /// <summary>
+    /// The <c>.claims</c> file, relative to its project, and its header's ordinal, which its claims' keys start with
+    /// (<c>claims/lib.claims#2</c>); empty for a doc comment, whose claims' keys start with its ID.
+    /// </summary>
+    public string Source { get; init; } = "";
 }
 
 /// <summary>

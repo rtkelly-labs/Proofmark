@@ -12,7 +12,7 @@ namespace Proofmark.Regression.Tests.Gates;
 public sealed partial class ConsumerBuildGate
 {
     private static readonly string[] Allowed =
-        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "AdditionalFiles", "_ProofmarkCompile",
+        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "CompilerVisibleProperty", "AdditionalFiles", "_ProofmarkCompile",
             "_ProofmarkTargetFramework", "RemoveDuplicates", "_ProofmarkClaimCodes", "WarningsNotAsErrors", "EditorConfigFiles"];
 
     private static readonly string Build = Path.Combine(Repo.Root, "src", "Proofmark.Testing", "build");
