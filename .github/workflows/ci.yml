@@ -46,7 +46,7 @@ jobs:
             echo "code=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          # docs/*.md and README.md are specs tests run (Docs/DocExamples runs every block; Catalogue.cs reads errors.md), so they count as code.
+          # docs/*.md and README.md are specs tests run (Docs/DocExamples runs every block; Catalogue.cs reads 12-errors.md), so they count as code.
           code_files="$(git diff --name-only "${PR_BASE}...HEAD" | grep -Ev '^(docs/|\.vscode/|skills/)|\.md$' || true)"
           code_files="${code_files}$(git diff --name-only "${PR_BASE}...HEAD" | grep -xE 'docs/[^/]+\.md|README\.md' || true)"
           if [ -n "${code_files}" ]; then

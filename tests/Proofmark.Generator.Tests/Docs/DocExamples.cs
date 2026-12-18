@@ -76,7 +76,7 @@ public sealed partial class DocExamples
     [Fact]
     public async Task Every_catalogued_claim_code_has_a_verified_example()
     {
-        var catalogue = await File.ReadAllTextAsync(System.IO.Path.Combine(OwnDocs.Root, "docs", "errors.md"), TestContext.Current.CancellationToken);
+        var catalogue = await File.ReadAllTextAsync(System.IO.Path.Combine(OwnDocs.Root, "docs", "12-errors.md"), TestContext.Current.CancellationToken);
         var codes = CatalogueRow().Matches(catalogue).Select(static m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToList();
         var shown = Pages.Select(static row => (string)row.Data)
             .SelectMany(static page => DocPage.Read(page, File.ReadAllText(System.IO.Path.Combine(OwnDocs.Root, page))).Blocks)

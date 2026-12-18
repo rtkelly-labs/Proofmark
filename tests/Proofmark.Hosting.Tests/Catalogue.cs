@@ -4,14 +4,14 @@ using Xunit;
 namespace Proofmark.Hosting.Tests;
 
 /// <summary>
-/// Every code Proofmark.Hosting uses (PM09xx) is listed once in docs/errors.md, every listed one is used, and every
+/// Every code Proofmark.Hosting uses (PM09xx) is listed once in docs/12-errors.md, every listed one is used, and every
 /// one is pinned by a failure scenario in this suite.
 /// </summary>
 public sealed partial class Catalogue
 {
     private static readonly string Root = FindRoot();
 
-    private static string Errors => File.ReadAllText(Path.Combine(Root, "docs", "errors.md"));
+    private static string Errors => File.ReadAllText(Path.Combine(Root, "docs", "12-errors.md"));
 
     private static IReadOnlyList<string> Used() =>
         [.. Directory.GetFiles(Path.Combine(Root, "src", "Proofmark.Hosting"), "*.cs", SearchOption.AllDirectories)

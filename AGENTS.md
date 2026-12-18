@@ -38,7 +38,7 @@ value or an error value.
   `Proofmark.Scenarios`, released with it (`coupled_with`).
 - `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
   Gherkin parser (Cucumber-proven), `ClaimParser`, `ScenarioParser` (scenarios as claims) and `ClaimPrinter`; its
-  codes (PM0510–0511, PM06xx) in `docs/errors.md`.
+  codes (PM0510–0511, PM06xx) in `docs/12-errors.md`.
 - `src/Proofmark.Generator/` — doc and `.claims` file claims to xUnit v3 tests (PM052x–PM053x), packed in
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` and `tests/Proofmark.DocTests/` (dogfood) prove it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).

@@ -64,7 +64,7 @@ public sealed partial class ConsumerBuildGate
     [Fact]
     public void Claim_severity_warning_demotes_every_code_a_claim_s_text_can_cause_and_nothing_else()
     {
-        var catalogue = CodeRow().Matches(File.ReadAllText(Path.Combine(Repo.Root, "docs", "errors.md")))
+        var catalogue = CodeRow().Matches(File.ReadAllText(Path.Combine(Repo.Root, "docs", "12-errors.md")))
             .Select(static m => m.Groups[1].Value)
             .Where(static code => int.Parse(code[2..], System.Globalization.CultureInfo.InvariantCulture) is < 300 or (>= 400 and < 500) or (>= 510 and <= 534 and not 526) or (>= 600 and < 700))
             .ToList();

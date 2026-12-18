@@ -1,5 +1,5 @@
 # <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity> (Proofmark.Testing.targets): a claim that does not become a test
-# is a warning at its doc line instead of an error. These are the codes a claim's own text can cause (docs/errors.md);
+# is a warning at its doc line instead of an error. These are the codes a claim's own text can cause (docs/12-errors.md);
 # the level is low, so a project's own .globalconfig or .editorconfig setting for a code wins.
 is_global = true
 global_level = -1
