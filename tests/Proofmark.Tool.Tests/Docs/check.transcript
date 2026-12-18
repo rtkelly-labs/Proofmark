@@ -1,4 +1,4 @@
-# proofmark check, run by Transcripts.cs in Docs/examples; docs/cli.md shows excerpts.
+# proofmark check, run by Transcripts.cs in Docs/examples; docs/17-cli.md shows excerpts.
 
 # A project: its build binds the claims, and each PMxxxx prints as the IDE shows it. Its claims are warnings here
 # (ProofmarkClaimSeverity), so it exits 0.
