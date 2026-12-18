@@ -43,7 +43,7 @@ value or an error.
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/`, `tests/Proofmark.DocTests/` (dogfood), `samples/` and `realpackages/` prove it.
 - `src/Proofmark.Hosting/` — the host seam, needing no engine (`IHost`, `HostCatalog`, PM09xx; source maps to the
   host's file).
-- `src/Proofmark.Tool/` — the NativeAOT `proofmark` CLI (docs/17-cli.md); `tests/Proofmark.Tool.Tests/`.
+- `src/Proofmark.Tool/` — the `proofmark` CLI; `tests/Proofmark.Tool.Tests/`.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
@@ -111,4 +111,4 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
   has a reason.
-- Build and test one project at a time with `-m:2`; GitHub CI runs the full set.
+- Build and test one project at a time with `-m:2`; CI runs the full set.
