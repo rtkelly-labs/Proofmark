@@ -6,13 +6,13 @@ namespace Proofmark.Tool.Claims;
 /// <param name="Text">The lines between the fences.</param>
 internal sealed record ClaimsFence(int FirstLine, string Info, string Text)
 {
-    /// <summary>The code a <c>claims refuses PMxxxx</c> fence expects, or null.</summary>
-    public string? Refuses
+    /// <summary>The codes a <c>claims refuses PMxxxx...</c> fence expects; none for any other fence.</summary>
+    public IReadOnlyList<string> Refuses
     {
         get
         {
             var words = Info.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return words.Length > 2 && words[1] == "refuses" ? words[2] : null;
+            return words.Length > 2 && words[1] == "refuses" ? words[2..] : [];
         }
     }
 }
