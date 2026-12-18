@@ -1,50 +1,50 @@
 # MoreLINQ's Maxima, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.Maxima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.Maxima
 # test MaximaTest.cs:32 MaximaReturnsMaxima
     ["ax", "hello", "world", "aa", "ab", "ay", "az"] -- Maxima(x => x.Length) --> ["hello", "world"]
 
-M:MoreLinq.MoreEnumerable.Maxima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IComparer{``1})
+MoreLinq.MoreEnumerable.Maxima
 # test MaximaTest.cs:39 MaximaNullComparer
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings -- Maxima(x => x.Length, null) --> strings.Maxima(x => x.Length)
 
-M:MoreLinq.MoreEnumerable.Maxima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.Maxima
 # test MaximaTest.cs:46 MaximaEmptySequence
     [] -- Maxima(x => x.Length) --> []
 # test MaximaTest.cs:52 MaximaWithNaturalComparer
     ["ax", "hello", "world", "aa", "ab", "ay", "az"] -- Maxima(x => x[1]) --> ["az"]
 
-M:MoreLinq.MoreEnumerable.First``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.First
 # test MaximaTest.cs:66 First.ReturnsMaximum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Maxima(s => s.Length) -- First() --> "hello"
 # test MaximaTest.cs:82 First.WithEmptySourceThrows
     [].Maxima(s => s.Length) -- First() --> throws InvalidOperationException
 
-M:MoreLinq.MoreEnumerable.FirstOrDefault``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.FirstOrDefault
 # test MaximaTest.cs:103 FirstOrDefault.ReturnsMaximum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Maxima(s => s.Length) -- FirstOrDefault() --> "hello"
 # test MaximaTest.cs:119 FirstOrDefault.WithEmptySourceReturnsDefault
     [].Maxima(s => s.Length) -- FirstOrDefault() --> null
 
-M:MoreLinq.MoreEnumerable.Last``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.Last
 # test MaximaTest.cs:138 Last.ReturnsMaximum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Maxima(s => s.Length) -- Last() --> "world"
 # test MaximaTest.cs:154 Last.WithEmptySourceThrows
     [].Maxima(s => s.Length) -- Last() --> throws InvalidOperationException
 
-M:MoreLinq.MoreEnumerable.LastOrDefault``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.LastOrDefault
 # test MaximaTest.cs:175 LastOrDefault.ReturnsMaximum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Maxima(s => s.Length) -- LastOrDefault() --> "world"
 # test MaximaTest.cs:191 LastOrDefault.WithEmptySourceReturnsDefault
     [].Maxima(s => s.Length) -- LastOrDefault() --> null
 
-M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)
+MoreLinq.IExtremaEnumerable[_].Take
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
 # test MaximaTest.cs:213 Take.ReturnsMaxima(0)
     strings.Maxima(s => s.Length) -- Take(0) --> []
@@ -55,7 +55,7 @@ M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)
 # test MaximaTest.cs:213 Take.ReturnsMaxima(3)
     strings.Maxima(s => s.Length) -- Take(3) --> ["hello", "world"]
 
-M:MoreLinq.IExtremaEnumerable`1.TakeLast(System.Int32)
+MoreLinq.IExtremaEnumerable[_].TakeLast
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
 # test MaximaTest.cs:242 TakeLast.TakeLastReturnsMaxima(0)
     strings.Maxima(s => s.Length) -- TakeLast(0) --> []

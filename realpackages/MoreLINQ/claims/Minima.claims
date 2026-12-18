@@ -1,50 +1,50 @@
 # MoreLINQ's Minima, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.Minima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.Minima
 # test MinimaTest.cs:32 MinimaReturnsMinima
     ["ax", "hello", "world", "aa", "ab", "ay", "az"] -- Minima(x => x.Length) --> ["ax", "aa", "ab", "ay", "az"]
 
-M:MoreLinq.MoreEnumerable.Minima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IComparer{``1})
+MoreLinq.MoreEnumerable.Minima
 # test MinimaTest.cs:39 MinimaNullComparer
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings -- Minima(x => x.Length, null) --> strings.Minima(x => x.Length)
 
-M:MoreLinq.MoreEnumerable.Minima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.Minima
 # test MinimaTest.cs:46 MinimaEmptySequence
     [] -- Minima(x => x.Length) --> []
 # test MinimaTest.cs:52 MinimaWithNaturalComparer
     ["ax", "hello", "world", "aa", "ab", "ay", "az"] -- Minima(x => x[1]) --> ["aa"]
 
-M:MoreLinq.MoreEnumerable.First``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.First
 # test MinimaTest.cs:66 First.ReturnsMinimum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Minima(s => s.Length) -- First() --> "ax"
 # test MinimaTest.cs:82 First.WithEmptySourceThrows
     [].Minima(s => s.Length) -- First() --> throws InvalidOperationException
 
-M:MoreLinq.MoreEnumerable.FirstOrDefault``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.FirstOrDefault
 # test MinimaTest.cs:101 FirstOrDefault.ReturnsMinimum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Minima(s => s.Length) -- FirstOrDefault() --> "ax"
 # test MinimaTest.cs:117 FirstOrDefault.WithEmptySourceReturnsDefault
     [].Minima(s => s.Length) -- FirstOrDefault() --> null
 
-M:MoreLinq.MoreEnumerable.Last``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.Last
 # test MinimaTest.cs:136 Last.ReturnsMinimum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Minima(s => s.Length) -- Last() --> "az"
 # test MinimaTest.cs:152 Last.WithEmptySourceThrows
     [].Minima(s => s.Length) -- Last() --> throws InvalidOperationException
 
-M:MoreLinq.MoreEnumerable.LastOrDefault``1(MoreLinq.IExtremaEnumerable{``0})
+MoreLinq.MoreEnumerable.LastOrDefault
 # test MinimaTest.cs:171 LastOrDefault.ReturnsMinimum
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
     strings.Minima(s => s.Length) -- LastOrDefault() --> "az"
 # test MinimaTest.cs:187 LastOrDefault.WithEmptySourceReturnsDefault
     [].Minima(s => s.Length) -- LastOrDefault() --> null
 
-M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)
+MoreLinq.IExtremaEnumerable[_].Take
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
 # test MinimaTest.cs:212 Take.ReturnsMinima(0)
     strings.Minima(s => s.Length) -- Take(0) --> []
@@ -61,7 +61,7 @@ M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)
 # test MinimaTest.cs:212 Take.ReturnsMinima(6)
     strings.Minima(s => s.Length) -- Take(6) --> ["ax", "aa", "ab", "ay", "az"]
 
-M:MoreLinq.IExtremaEnumerable`1.TakeLast(System.Int32)
+MoreLinq.IExtremaEnumerable[_].TakeLast
     (strings = ["ax", "hello", "world", "aa", "ab", "ay", "az"])
 # test MinimaTest.cs:240 TakeLast.ReturnsMinima(0)
     strings.Minima(s => s.Length) -- TakeLast(0) --> []
