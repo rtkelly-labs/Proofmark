@@ -12,7 +12,6 @@ line's place; a `HostCatalog` picks the host for a document:
 using System;
 using System.Linq;
 using System.Threading;
-using Proofmark.Expressions;
 using Proofmark.Hosting;
 
 namespace Notes;
@@ -26,10 +25,10 @@ public sealed class LinesHost : IHost
 
     public HostReading Read(HostDocument document, CancellationToken cancellationToken)
     {
-        var writer = new FragmentWriter(document.Path, new Position(1, 1));
+        var writer = new FragmentWriter(document.Path, new DocumentPosition(1, 1));
         foreach (var (line, i) in document.Text.Split('\n').Select((line, i) => (line, i)).Where(static l => !l.line.StartsWith('#')))
         {
-            writer.Write(line, new Position(i + 1, 1)).NewLine();
+            writer.Write(line, new DocumentPosition(i + 1, 1)).NewLine();
         }
 
         return new HostReading([writer.ToFragment(FragmentKind.Claims)], []);
@@ -73,7 +72,6 @@ document's first line ([Errors](./12-errors.md)):
 ```csharp
 using System;
 using System.Threading;
-using Proofmark.Expressions;
 using Proofmark.Hosting;
 
 namespace Notes;
@@ -104,7 +102,7 @@ public sealed class Elsewhere : IHost
     public bool Reads(string path) => true;
 
     public HostReading Read(HostDocument document, CancellationToken cancellationToken) =>
-        new([new FragmentWriter("other.lines", new Position(1, 1)).Write("1 --> 1", new Position(1, 1)).ToFragment(FragmentKind.Claims)], []);
+        new([new FragmentWriter("other.lines", new DocumentPosition(1, 1)).Write("1 --> 1", new DocumentPosition(1, 1)).ToFragment(FragmentKind.Claims)], []);
 }
 
 public static class Refusals
