@@ -9,7 +9,8 @@ namespace Proofmark.Tool.Optimising;
 /// Binding facts from a trial build: the project's <c>.claims</c> files are copied (with the request's texts in place of
 /// theirs) to a scratch folder, the build is pointed at the copies by a targets file
 /// (<c>CustomAfterMicrosoftCommonTargets</c>), and it compiles into the scratch folder too, so neither the files nor the
-/// project's own output change. The compiled tests' IL and PDB then say what each claim line binds
+/// project's build output change. Restore is the project's own, as <c>dotnet build</c>'s: it writes obj's restore files
+/// only when the properties change what it restores, and moving it would have referenced projects share one assets file. The compiled tests' IL and PDB then say what each claim line binds
 /// (<see cref="AssemblyFacts"/>), and each copy's lines are read as the real file's.
 /// </summary>
 internal sealed class BuildBindingFacts(
