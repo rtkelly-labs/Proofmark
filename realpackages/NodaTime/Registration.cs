@@ -17,4 +17,26 @@ using Proofmark.Testing;
     typeof(NodaTime.Period), typeof(NodaTime.PeriodUnits), typeof(NodaTime.Duration), typeof(NodaTime.Instant), typeof(NodaTime.Offset),
     typeof(NodaTime.CalendarSystem), typeof(NodaTime.DateTimeZone), typeof(NodaTime.DateTimeZoneProviders), typeof(NodaTime.ZonedDateTime),
     typeof(NodaTime.NodaConstants), typeof(NodaTime.IsoDayOfWeek), typeof(NodaTime.Text.InvalidPatternException),
-    typeof(NodaTime.Text.UnparsableValueException))]
+    typeof(NodaTime.Text.UnparsableValueException), typeof(NodaTime.Claims.ParseResultTags),
+    // The text patterns and the values only they build.
+    typeof(LocalTimePattern), typeof(OffsetPattern), typeof(ZonedDateTimePattern), typeof(YearMonthPattern),
+    typeof(LocalDateTimePattern), typeof(OffsetDateTimePattern), typeof(DurationPattern), typeof(AnnualDatePattern),
+    typeof(OffsetDatePattern), typeof(OffsetTimePattern), typeof(InstantPattern), typeof(PeriodPattern),
+    typeof(NodaTime.AnnualDate), typeof(NodaTime.OffsetDateTime), typeof(NodaTime.OffsetDate), typeof(NodaTime.OffsetTime))]
+
+namespace NodaTime.Claims
+{
+    /// <summary>A parse's outcome as a claim writes it: <c>Ok(LocalDate(1976, 7, 3))</c> or <c>Fail</c>.</summary>
+    public static class ParseResultTags
+    {
+        /// <summary>The successful parse of <paramref name="value"/>.</summary>
+        public static ParseResult<T> Ok<T>(T value) => ParseResult<T>.ForValue(value);
+
+        /// <summary>A failed parse, whatever it failed with.</summary>
+        public static string Fail => "Fail";
+
+        /// <summary>A ParseResult compares as ("Ok", its value) or "Fail": it has no value equality of its own.</summary>
+        [ProofmarkProjection]
+        public static object CompareAs<T>(ParseResult<T> result) => result.Success ? ("Ok", result.Value) : "Fail";
+    }
+}

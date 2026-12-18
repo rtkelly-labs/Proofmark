@@ -118,8 +118,7 @@ M:NodaTime.ZonedDateTime.op_Addition(NodaTime.ZonedDateTime,NodaTime.Duration)
 # test ZonedDateTimeTest.cs:62 Add_AroundTimeZoneTransition
     (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
     (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
-    (sum = before + Duration.FromDays(1))
-    sum.ToOffsetDateTime() --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)).ToOffsetDateTime()
+    before + Duration.FromDays(1) --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0))
 
 M:NodaTime.ZonedDateTime.Plus(NodaTime.Duration)
 # test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
@@ -181,8 +180,7 @@ M:NodaTime.ZonedDateTime.op_Subtraction(NodaTime.ZonedDateTime,NodaTime.Duration
 # test ZonedDateTimeTest.cs:109 Subtract_AroundTimeZoneTransition
     (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
     (after = sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)))
-    (difference = after - Duration.FromDays(1))
-    difference.ToOffsetDateTime() --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)).ToOffsetDateTime()
+    after - Duration.FromDays(1) --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0))
 
 M:NodaTime.ZonedDateTime.Minus(NodaTime.Duration)
 # test ZonedDateTimeTest.cs:123 SubtractDuration_MethodEquivalents
