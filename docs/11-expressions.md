@@ -80,6 +80,7 @@ write them, and an overflow throws as it would in C#:
 ```claims
 Lib.Calc.Add
     1 + 1, 3 -- Add() --> 5
+    7 / 2, 0 -- Add() --> 3
 
 Lib.Calc.Sum
     [1, 2, 3].map(x, x * 10) -- Sum() --> 60
@@ -87,6 +88,7 @@ Lib.Calc.Sum
 
 Lib.Calc.Price
     0.1 + 0.2, 0 -- Price() --> 0.3
+    7 / 2, 0 -- Price() --> 3.5
 
 Lib.Calc.Total
     [1, 2] -- Total() --> 3
