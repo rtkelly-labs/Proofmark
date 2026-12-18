@@ -68,9 +68,12 @@ public sealed class ClaimTiming : IDisposable
         var line = string.Create(
             CultureInfo.InvariantCulture,
             $"{_key}\t{Microseconds(_call)}\t{Microseconds(total - _call)}\t{_line}\n");
+        // Shared, so another test host (a second target framework) appending to the same file at once isn't refused.
         lock (Appending)
         {
-            File.AppendAllText(_file, line);
+            using var stream = new FileStream(_file, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+            using var writer = new StreamWriter(stream);
+            writer.Write(line);
         }
     }
 

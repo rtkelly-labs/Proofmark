@@ -15,6 +15,12 @@ namespace Proofmark.Generator.DocClaims;
 internal sealed record DocLine(string Text, string Raw, SourceSpot Spot)
 {
     /// <summary>
+    /// A <c>.claims</c> claim's place among its header's claims, counted before the header splits between overloads, so
+    /// its key is the same whichever overload it binds; zero for a doc comment's line, numbered in its block.
+    /// </summary>
+    public int Ordinal { get; init; }
+
+    /// <summary>
     /// The source column of the character at <paramref name="index"/> in <see cref="Text"/>.
     /// <code>
     /// DocLine("x => 1", "x =&amp;gt; 1", col 5) ── SourceColumn(5) ──▶ 13    ('1' sits after the 4-character entity)
