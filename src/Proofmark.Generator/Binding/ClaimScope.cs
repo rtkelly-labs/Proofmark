@@ -114,7 +114,10 @@ internal sealed class ClaimScope
                     group.Key,
                     IsMethod: group.Any(member => member is IMethodSymbol),
                     IsValue: value is not null || group.Any(member => member is IMethodSymbol { Parameters.Length: 0 }),
-                    ValueIsCall: value is null);
+                    ValueIsCall: value is null)
+                {
+                    Returns = Returns(group.OfType<IMethodSymbol>()),
+                };
                 if (!names.TryGetValue(group.Key, out var list))
                 {
                     names[group.Key] = list = [];
@@ -305,6 +308,13 @@ internal sealed class ClaimScope
     /// <summary>Every registered member called <paramref name="name"/>, each overload, from every registered class.</summary>
     public IReadOnlyList<ISymbol> Symbols(string name) => _symbols.TryGetValue(name, out var list) ? list : [];
 
+    /// <summary>The one non-generic type <paramref name="methods"/> all return; empty when there is none.</summary>
+    private static string Returns(IEnumerable<IMethodSymbol> methods)
+    {
+        var returns = methods.Select(method => method.ReturnType).Distinct<ITypeSymbol>(SymbolEqualityComparer.Default).ToList();
+        return returns.Count == 1 && returns[0] is INamedTypeSymbol { IsGenericType: false } named ? Display(named) : "";
+    }
+
     /// <summary>A type as generated code names it: <c>global::Lib.ResultTags</c>.</summary>
     public static string Display(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
@@ -428,7 +438,14 @@ internal sealed record GenericProjection(INamedTypeSymbol Definition, string Met
 /// <param name="IsMethod">Whether it is a method, called with arguments.</param>
 /// <param name="IsValue">Whether a bare name means it: a property, a field, or a method with no parameters.</param>
 /// <param name="ValueIsCall">Whether the bare name is a call, <c>None()</c>, because no property or field has it.</param>
-internal sealed record Registered(string Type, string Name, bool IsMethod, bool IsValue, bool ValueIsCall);
+internal sealed record Registered(string Type, string Name, bool IsMethod, bool IsValue, bool ValueIsCall)
+{
+    /// <summary>
+    /// The type every method of the name returns, as generated code names it, which an outcome's <c>Fail(_)</c> tests a
+    /// value against; empty when they differ or it is generic.
+    /// </summary>
+    public string Returns { get; init; } = "";
+}
 
 /// <summary>
 /// The member a claim block documents, as values: how a claim's call reaches it. A claim with inputs calls it with

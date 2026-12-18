@@ -164,7 +164,7 @@ internal static class GeneratorOracle
     // the library's own types and members.
     private static readonly HashSet<string> Helpers = new(StringComparer.Ordinal)
     {
-        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc", "Meter", "Read", "Gauge", "N",
+        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc", "Meter", "Read", "Gauge", "N", "ClaimPattern", "Any", "Tag", "a",
     };
 
     /// <summary>

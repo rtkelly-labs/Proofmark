@@ -16,7 +16,8 @@ namespace Proofmark.Testing;
 /// null        null == null only
 /// other       Some(3) == Some(3)                 the type's own Equals
 /// </code>
-/// A value whose type has a projection (<see cref="ClaimProjections"/>) is compared as what its projection gives.
+/// A value whose type has a projection (<see cref="ClaimProjections"/>) is compared as what its projection gives, and
+/// an outcome with holes (<see cref="ClaimPattern"/>, <c>Fail(_)</c>) is matched against it.
 /// A string is never a sequence of characters, and a number never equals a string.
 /// </summary>
 public static class ClaimEquality
@@ -28,6 +29,11 @@ public static class ClaimEquality
     public static bool Equal(object? expected, object? actual)
     {
         (expected, actual) = (ClaimProjections.Project(expected), ClaimProjections.Project(actual));
+        if (expected is ClaimPattern pattern)
+        {
+            return pattern.Matches(actual);
+        }
+
         if (expected is null || actual is null)
         {
             return expected is null && actual is null;

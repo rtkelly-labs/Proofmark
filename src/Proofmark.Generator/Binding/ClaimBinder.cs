@@ -410,6 +410,14 @@ internal static class ClaimBinder
         }
 
         untyped = $"await {Check}GivesEqual({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});";
+
+        // An outcome with holes is a pattern, of no type the call's can be: it is only matched, as any value.
+        if (lowering.Patterned)
+        {
+            (var patterned, untyped) = (untyped, null);
+            return patterned;
+        }
+
         return conversion && claim.When.Inputs.Count == 0
             ? $"await {Check}Converts({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
             : $"await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
