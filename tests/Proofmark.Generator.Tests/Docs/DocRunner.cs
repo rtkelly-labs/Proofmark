@@ -1,0 +1,179 @@
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Proofmark.Generator.Tests.Binding;
+using Proofmark.Testing;
+
+namespace Proofmark.Generator.Tests.Docs;
+
+/// <summary>
+/// Runs a page's blocks through the real generator and runtime, as <see cref="DocProject"/> runs any test project, and
+/// reports each block that doesn't do what its info string says, as <c>page:line: what happened</c>. The page's
+/// <c>csharp</c> blocks are its library; each <c>claims</c> block is a <c>.claims</c> file of the test project, at the
+/// page's own path and lines, so every diagnostic and failure already names the page line.
+/// </summary>
+internal static partial class DocRunner
+{
+    /// <summary>Every problem with <paramref name="page"/>'s blocks; none when each does what it says.</summary>
+    public static async Task<IReadOnlyList<string>> Run(DocPage page, string root)
+    {
+        var problems = new List<string>(page.Problems);
+        var library = page.Blocks.Where(static b => b.Kind is { Language: "csharp", Verb: Verb.Passes }).ToList();
+        var project = DocProject.Of([.. library.Select(b => (page.Path, b.AtPageLines))]);
+        var registration = string.Join("\n", library.SelectMany(static b => b.Lines).Where(static l => l.StartsWith("[assembly:", StringComparison.Ordinal)));
+        if (library.Count > 0)
+        {
+            await Check(page, library, project.Generate(registration), problems);
+        }
+
+        foreach (var block in page.Blocks)
+        {
+            switch (block.Kind)
+            {
+                case { Language: "claims", Verb: Verb.Passes or Verb.Fails or Verb.Refuses }:
+                    await Check(page, [block], project.GenerateClaims(block.AtPageLines, page.Path, registration), problems);
+                    break;
+                case { Verb: Verb.Excerpt, From: { } from }:
+                    Excerpt(page, block, root, from, problems);
+                    break;
+                case { Verb: Verb.Shows } when block.After?.Kind.Verb is not (Verb.Fails or Verb.Refuses):
+                    problems.Add($"{page.Path}:{block.Line}: a text block shows the messages of the claims fails or claims refuses block directly above it, and there is none");
+                    break;
+            }
+        }
+
+        return problems;
+    }
+
+    /// <summary>Checks one generator run over <paramref name="blocks"/> against what their info string says, and any text block after them.</summary>
+    private static async Task Check(DocPage page, List<DocBlock> blocks, Generated generated, List<string> problems)
+    {
+        var block = blocks[0];
+        var diagnostics = generated.Run.Diagnostics
+            .Select(static d => (d.Id, Line: d.Location.GetLineSpan().StartLinePosition.Line + 1, Message: d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)))
+            .OrderBy(static d => d.Line)
+            .ToList();
+        var outcomes = await generated.RunTests();
+        var claims = blocks.SelectMany(ClaimLines).ToList();
+        var tested = outcomes.Where(static o => LineOf().IsMatch(o.Key))
+            .ToDictionary(static o => int.Parse(LineOf().Match(o.Key).Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), static o => o.Value);
+        var messages = new List<string>();
+        var where = $"{page.Path}:{block.Line}";
+        if (block.Kind.Verb is Verb.Refuses)
+        {
+            var marked = Marked(block, block.Kind.Code!);
+            var expected = marked.Count > 0 ? marked : claims.Count == 1 ? claims : [];
+            if (expected.Count == 0)
+            {
+                problems.Add($"{where}: a refuses block with several claims marks the refused ones with a # {block.Kind.Code} comment above each");
+                return;
+            }
+
+            var found = diagnostics.Select(static d => $"{d.Id} at line {d.Line}").ToList();
+            if (!found.SequenceEqual(expected.Select(l => $"{block.Kind.Code} at line {l}")))
+            {
+                problems.Add($"{where}: expected {block.Kind.Code} at line {string.Join(", ", expected)}, but the engine gave {(found.Count == 0 ? "no diagnostic" : string.Join("; ", diagnostics.Select(static d => $"{d.Id} at line {d.Line}: {d.Message}")))}");
+            }
+
+            foreach (var d in diagnostics)
+            {
+                messages.Add($"{d.Id} {d.Message}");
+            }
+
+            claims = [.. claims.Except(expected)];
+        }
+        else if (diagnostics.Count > 0)
+        {
+            foreach (var d in diagnostics)
+            {
+                problems.Add($"{page.Path}:{d.Line}: the engine refused it: {d.Id} {d.Message}");
+            }
+        }
+
+        foreach (var line in claims)
+        {
+            var failure = tested.GetValueOrDefault(line);
+            if (!tested.ContainsKey(line))
+            {
+                problems.Add($"{page.Path}:{line}: no test ran this claim");
+            }
+            else if (block.Kind.Verb is Verb.Fails)
+            {
+                if (failure is not ClaimFailedException { Message: var message } || !message.StartsWith("PM0501 ", StringComparison.Ordinal))
+                {
+                    problems.Add($"{page.Path}:{line}: the block says this claim fails, but it {(failure is null ? "passed" : $"threw {failure.GetType().Name}: {failure.Message}")}");
+                }
+                else
+                {
+                    messages.Add(message);
+                    if (Gives(block, line) is { } gives && !message.EndsWith($" does not hold: it gave {gives}", StringComparison.Ordinal))
+                    {
+                        problems.Add($"{page.Path}:{line}: the page says it gives {gives}, but the engine says: {message}");
+                    }
+                }
+            }
+            else if (failure is not null)
+            {
+                problems.Add($"{page.Path}:{line}: the claim failed: {failure.Message}");
+            }
+        }
+
+        if (page.Blocks.FirstOrDefault(b => b.After == block && b.Kind.Verb is Verb.Shows) is { } text && !text.Lines.SequenceEqual(messages))
+        {
+            problems.Add($"{page.Path}:{text.Line}: the text block shows{Lines(text.Lines)}\nbut the engine gave{Lines(messages)}");
+        }
+    }
+
+    /// <summary>The page lines of a block's claims: its indented lines with arrows (a <c>.claims</c> block) or its doc comment lines with arrows (C#).</summary>
+    private static IEnumerable<int> ClaimLines(DocBlock block) =>
+        block.Lines.Select((text, i) => (text, i))
+            .Where(l => block.Kind.Language == "csharp"
+                ? l.text.TrimStart().StartsWith("///", StringComparison.Ordinal) && Arrow().IsMatch(l.text)
+                : l.text.Length > 0 && char.IsWhiteSpace(l.text[0]) && l.text.TrimStart() is not ['#', ..] && Arrow().IsMatch(l.text))
+            .Select(l => block.PageLine(l.i));
+
+    /// <summary>The page lines under a <c># PMxxxx</c> comment.</summary>
+    private static List<int> Marked(DocBlock block, string code) =>
+        [.. block.Lines.Select((text, i) => (text, i)).Where(l => l.i > 0 && block.Lines[l.i - 1].Trim() == $"# {code}").Select(l => block.PageLine(l.i))];
+
+    /// <summary>What the <c># gives ...</c> comment below the claim at <paramref name="line"/> shows, if there is one.</summary>
+    private static string? Gives(DocBlock block, int line)
+    {
+        var below = line - block.Line;
+        return below < block.Lines.Count && block.Lines[below].Trim() is var comment && comment.StartsWith("# gives ", StringComparison.Ordinal) ? comment["# gives ".Length..] : null;
+    }
+
+    /// <summary>An excerpt's lines, trimmed, must each be a line of the named file, in order; the page may leave lines out.</summary>
+    private static void Excerpt(DocPage page, DocBlock block, string root, string from, List<string> problems)
+    {
+        var path = System.IO.Path.Combine(root, from);
+        if (!File.Exists(path))
+        {
+            problems.Add($"{page.Path}:{block.Line}: {from} is no file of the repository");
+            return;
+        }
+
+        var file = File.ReadAllLines(path).Select(static l => l.Trim()).Where(static l => l.Length > 0).ToList();
+        var at = 0;
+        foreach (var line in block.Lines.Select(static l => l.Trim()).Where(static l => l.Length > 0))
+        {
+            at = file.IndexOf(line, at) + 1;
+            if (at == 0)
+            {
+                break;
+            }
+        }
+
+        if (at == 0)
+        {
+            problems.Add($"{page.Path}:{block.Line}: the block is no longer an excerpt of {from}");
+        }
+    }
+
+    private static string Lines(IEnumerable<string> lines) => string.Concat(lines.Select(static l => "\n  " + l));
+
+    [GeneratedRegex(@"(?:^|\s)(?:-->|──▶)(?:\s|$)")]
+    private static partial Regex Arrow();
+
+    [GeneratedRegex(@"Line_(\d+)$")]
+    private static partial Regex LineOf();
+}

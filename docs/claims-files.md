@@ -8,15 +8,28 @@ bound, lowered and run exactly as doc claims are; only where the claims come fro
 
 Install `Proofmark.Testing` in an xUnit v3 test project, reference the library, and list the files:
 
-```xml
+```xml from tests/Skeleton/Lib.Claims.Tests/Lib.Claims.Tests.csproj
 <ItemGroup>
-  <PackageReference Include="Lib" Version="1.2.0" />
+  <PackageReference Include="Lib" Version="$(LibPackageVersion)" />
   <ProofmarkClaimsFile Include="claims/**/*.claims" />
 </ItemGroup>
 ```
 
-Each file reaches the generator as an AdditionalFile marked `ProofmarkClaimsFile`. Register the helpers a claim calls
-with `[assembly: ProofmarkFunctions(typeof(...))]`, as for doc claims:
+Each file reaches the generator as an AdditionalFile marked `ProofmarkClaimsFile`. This page's claims are about this
+library:
+
+```csharp
+namespace Lib;
+
+public static class Calc
+{
+    public static int Add(int a, int b) => a + b;
+}
+
+public readonly record struct Box(int Value);
+```
+
+Register the helpers a claim calls with `[assembly: ProofmarkFunctions(typeof(...))]`, as for doc claims:
 
 ```csharp
 [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Tests.Boxes))]
@@ -43,11 +56,12 @@ qualified form; an import that names no namespace is PM0520, and a `using` line 
 
 ## Format
 
-```text
+```claims
 # Lib's arithmetic, claimed from outside.
 M:Lib.Calc.Add(System.Int32,System.Int32)
     2, 3 -- Add() --> 5
-    1, two -- Add() --> 3    (two = 2)
+    (two = 2)
+    1, two -- Add() --> 3
 
 M:Lib.Box.#ctor(System.Int32)
     Box(3) -- ToString() --> "Box { Value = 3 }"
@@ -71,11 +85,39 @@ diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line
 
 ## Codes
 
-| Code | When | Message |
-|---|---|---|
-| PM0523 | a header no referenced assembly has: `M:Lib.Calc.Ad(System.Int32,System.Int32)` | `M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID` |
-| PM0529 | a type, field or event header (`T:Lib.Calc`), a margin line that is no documentation ID, or a claim under no header | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
-| PM0530 | an indented line under a header that is neither a claim nor a definition: `adds two numbers` | `'adds two numbers' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment` |
+A header no referenced assembly has is PM0523:
+
+```claims refuses PM0523
+# PM0523
+M:Lib.Calc.Ad(System.Int32,System.Int32)
+```
+
+```text
+PM0523 M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID
+```
+
+A type, field or event header, a margin line that is no documentation ID, or a claim under no header is PM0529:
+
+```claims refuses PM0529
+# PM0529
+T:Lib.Calc
+```
+
+```text
+PM0529 'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)
+```
+
+An indented line that is neither a claim nor a definition is PM0530:
+
+```claims refuses PM0530
+M:Lib.Calc.Add(System.Int32,System.Int32)
+    # PM0530
+    adds two numbers
+```
+
+```text
+PM0530 'adds two numbers' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment
+```
 
 Every other code (PM0501, PM052x, PM053x, a claim's parse and type codes) is the doc claims' own; see
 [errors.md](errors.md). Claims under a header that names no member are not read.
