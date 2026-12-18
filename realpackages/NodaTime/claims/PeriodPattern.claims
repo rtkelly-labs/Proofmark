@@ -1,0 +1,339 @@
+# NodaTime's PeriodPattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+M:NodaTime.Text.PeriodPattern.Parse(System.String)
+# test Text/PeriodPatternTest.Roundtrip.cs:22 ParseFailureData[0]
+    PeriodPattern.Roundtrip -- Parse("X5H") --> Fail    message: "The value string does not match a simple character in the format string \"P\"."
+# test Text/PeriodPatternTest.Roundtrip.cs:23 ParseFailureData[1]
+    PeriodPattern.Roundtrip -- Parse("") --> Fail    message: "The value string is empty."
+# test Text/PeriodPatternTest.Roundtrip.cs:24 ParseFailureData[2]
+    PeriodPattern.Roundtrip -- Parse("PJ") --> Fail    message: "The value string does not include a number in the expected position."
+# test Text/PeriodPatternTest.Roundtrip.cs:25 ParseFailureData[3]
+    PeriodPattern.Roundtrip -- Parse("P5J") --> Fail    message: "The period unit specifier 'J' is invalid."
+# test Text/PeriodPatternTest.Roundtrip.cs:26 ParseFailureData[4]
+    PeriodPattern.Roundtrip -- Parse("P5D10M") --> Fail    message: "The period unit specifier 'M' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.Roundtrip.cs:27 ParseFailureData[5]
+    PeriodPattern.Roundtrip -- Parse("P6M5D6D") --> Fail    message: "The period unit specifier 'D' appears multiple times in the input string."
+# test Text/PeriodPatternTest.Roundtrip.cs:28 ParseFailureData[6]
+    PeriodPattern.Roundtrip -- Parse("PT5M10H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.Roundtrip.cs:29 ParseFailureData[7]
+    PeriodPattern.Roundtrip -- Parse("P5H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.Roundtrip.cs:30 ParseFailureData[8]
+    PeriodPattern.Roundtrip -- Parse("PT5Y") --> Fail    message: "The period unit specifier 'Y' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.Roundtrip.cs:31 ParseFailureData[9]
+    PeriodPattern.Roundtrip -- Parse("PX") --> Fail    message: "The value string does not include a number in the expected position."
+# test Text/PeriodPatternTest.Roundtrip.cs:32 ParseFailureData[10]
+    PeriodPattern.Roundtrip -- Parse("P10M-") --> Fail    message: "Input string ended unexpectedly early."
+# test Text/PeriodPatternTest.Roundtrip.cs:33 ParseFailureData[11]
+    PeriodPattern.Roundtrip -- Parse("P5") --> Fail    message: "Input string ended unexpectedly early."
+# test Text/PeriodPatternTest.Roundtrip.cs:35 ParseFailureData[12]
+    PeriodPattern.Roundtrip -- Parse("P2147483648Y") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:36 ParseFailureData[13]
+    PeriodPattern.Roundtrip -- Parse("P-2147483649Y") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:37 ParseFailureData[14]
+    PeriodPattern.Roundtrip -- Parse("P2147483648M") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:38 ParseFailureData[15]
+    PeriodPattern.Roundtrip -- Parse("P-2147483649M") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:39 ParseFailureData[16]
+    PeriodPattern.Roundtrip -- Parse("P2147483648W") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:40 ParseFailureData[17]
+    PeriodPattern.Roundtrip -- Parse("P-2147483649W") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:41 ParseFailureData[18]
+    PeriodPattern.Roundtrip -- Parse("P2147483648D") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:42 ParseFailureData[19]
+    PeriodPattern.Roundtrip -- Parse("P-2147483649D") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:45 ParseFailureData[20]
+    PeriodPattern.Roundtrip -- Parse("PT9223372036854775808X") --> Fail    message: "The value 9223372036854775808 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:46 ParseFailureData[21]
+    PeriodPattern.Roundtrip -- Parse("PT-9223372036854775809X") --> Fail    message: "The value -9223372036854775809 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:47 ParseFailureData[22]
+    PeriodPattern.Roundtrip -- Parse("PT10000000000000000000X") --> Fail    message: "The value 10000000000000000000 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:48 ParseFailureData[23]
+    PeriodPattern.Roundtrip -- Parse("PT-10000000000000000000X") --> Fail    message: "The value -10000000000000000000 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.Roundtrip.cs:52 ParseOnlyData[0]
+    PeriodPattern.Roundtrip -- Parse("PT005H") --> Ok(Period.FromHours(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:53 ParseOnlyData[1]
+    PeriodPattern.Roundtrip -- Parse("PT00000000000000000000005H") --> Ok(Period.FromHours(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:57 ParseOnlyData[2]
+    PeriodPattern.Roundtrip -- Parse("P") --> Ok(Period.Zero)
+# test Text/PeriodPatternTest.Roundtrip.cs:64 FormatAndParseData[0]
+    PeriodPattern.Roundtrip -- Parse("P0D") --> Ok(Period.Zero)
+# test Text/PeriodPatternTest.Roundtrip.cs:67 FormatAndParseData[1]
+    PeriodPattern.Roundtrip -- Parse("P5Y") --> Ok(Period.FromYears(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:68 FormatAndParseData[2]
+    PeriodPattern.Roundtrip -- Parse("P5M") --> Ok(Period.FromMonths(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:69 FormatAndParseData[3]
+    PeriodPattern.Roundtrip -- Parse("P5W") --> Ok(Period.FromWeeks(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:70 FormatAndParseData[4]
+    PeriodPattern.Roundtrip -- Parse("P5D") --> Ok(Period.FromDays(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:71 FormatAndParseData[5]
+    PeriodPattern.Roundtrip -- Parse("PT5H") --> Ok(Period.FromHours(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:72 FormatAndParseData[6]
+    PeriodPattern.Roundtrip -- Parse("PT5M") --> Ok(Period.FromMinutes(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:73 FormatAndParseData[7]
+    PeriodPattern.Roundtrip -- Parse("PT5S") --> Ok(Period.FromSeconds(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:74 FormatAndParseData[8]
+    PeriodPattern.Roundtrip -- Parse("PT5s") --> Ok(Period.FromMilliseconds(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:75 FormatAndParseData[9]
+    PeriodPattern.Roundtrip -- Parse("PT5t") --> Ok(Period.FromTicks(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:76 FormatAndParseData[10]
+    PeriodPattern.Roundtrip -- Parse("PT5n") --> Ok(Period.FromNanoseconds(5))
+# test Text/PeriodPatternTest.Roundtrip.cs:79 FormatAndParseData[11]
+    PeriodPattern.Roundtrip -- Parse("PT25H90M") --> Ok(Period.FromHours(25) + Period.FromMinutes(90))
+# test Text/PeriodPatternTest.Roundtrip.cs:82 FormatAndParseData[12]
+    PeriodPattern.Roundtrip -- Parse("P5Y2M") --> Ok(Period.FromYears(5) + Period.FromMonths(2))
+# test Text/PeriodPatternTest.Roundtrip.cs:83 FormatAndParseData[13]
+    PeriodPattern.Roundtrip -- Parse("P1M") --> Ok(Period.FromMonths(1) + Period.FromHours(0))
+# test Text/PeriodPatternTest.Roundtrip.cs:84 FormatAndParseData[14]
+    PeriodPattern.Roundtrip -- Parse("P1MT-1M") --> Ok(Period.FromMonths(1) + Period.FromMinutes(-1))
+# test Text/PeriodPatternTest.Roundtrip.cs:85 FormatAndParseData[15]
+    PeriodPattern.Roundtrip -- Parse("PT1H-1M") --> Ok(Period.FromHours(1) + Period.FromMinutes(-1))
+# test Text/PeriodPatternTest.NormalizingIso.cs:20 ParseFailureData[0]
+    PeriodPattern.NormalizingIso -- Parse("X5H") --> Fail    message: "The value string does not match a simple character in the format string \"P\"."
+# test Text/PeriodPatternTest.NormalizingIso.cs:21 ParseFailureData[1]
+    PeriodPattern.NormalizingIso -- Parse("") --> Fail    message: "The value string is empty."
+# test Text/PeriodPatternTest.NormalizingIso.cs:22 ParseFailureData[2]
+    PeriodPattern.NormalizingIso -- Parse("P5J") --> Fail    message: "The period unit specifier 'J' is invalid."
+# test Text/PeriodPatternTest.NormalizingIso.cs:23 ParseFailureData[3]
+    PeriodPattern.NormalizingIso -- Parse("P5D10M") --> Fail    message: "The period unit specifier 'M' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:24 ParseFailureData[4]
+    PeriodPattern.NormalizingIso -- Parse("P6M5D6D") --> Fail    message: "The period unit specifier 'D' appears multiple times in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:25 ParseFailureData[5]
+    PeriodPattern.NormalizingIso -- Parse("PT5M10H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:26 ParseFailureData[6]
+    PeriodPattern.NormalizingIso -- Parse("P5H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:27 ParseFailureData[7]
+    PeriodPattern.NormalizingIso -- Parse("PT5Y") --> Fail    message: "The period unit specifier 'Y' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:29 ParseFailureData[8]
+    PeriodPattern.NormalizingIso -- Parse("P") --> Fail    message: "The specified period was empty."
+# test Text/PeriodPatternTest.NormalizingIso.cs:30 ParseFailureData[9]
+    PeriodPattern.NormalizingIso -- Parse("PX") --> Fail    message: "The value string does not include a number in the expected position."
+# test Text/PeriodPatternTest.NormalizingIso.cs:31 ParseFailureData[10]
+    PeriodPattern.NormalizingIso -- Parse("P10M-") --> Fail    message: "Input string ended unexpectedly early."
+# test Text/PeriodPatternTest.NormalizingIso.cs:32 ParseFailureData[11]
+    PeriodPattern.NormalizingIso -- Parse("P5") --> Fail    message: "Input string ended unexpectedly early."
+# test Text/PeriodPatternTest.NormalizingIso.cs:35 ParseFailureData[12]
+    PeriodPattern.NormalizingIso -- Parse("P2147483648Y") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:36 ParseFailureData[13]
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649Y") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:37 ParseFailureData[14]
+    PeriodPattern.NormalizingIso -- Parse("P2147483648M") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:38 ParseFailureData[15]
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649M") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:39 ParseFailureData[16]
+    PeriodPattern.NormalizingIso -- Parse("P2147483648W") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:40 ParseFailureData[17]
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649W") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:41 ParseFailureData[18]
+    PeriodPattern.NormalizingIso -- Parse("P2147483648D") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:42 ParseFailureData[19]
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649D") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:46 ParseFailureData[20]
+    PeriodPattern.NormalizingIso -- Parse("PT9223372036854775808X") --> Fail    message: "The value 9223372036854775808 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:47 ParseFailureData[21]
+    PeriodPattern.NormalizingIso -- Parse("PT-9223372036854775809X") --> Fail    message: "The value -9223372036854775809 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:48 ParseFailureData[22]
+    PeriodPattern.NormalizingIso -- Parse("PT10000000000000000000X") --> Fail    message: "The value 10000000000000000000 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:49 ParseFailureData[23]
+    PeriodPattern.NormalizingIso -- Parse("PT-10000000000000000000X") --> Fail    message: "The value -10000000000000000000 is out of the legal range for the NodaTime.Period type."
+# test Text/PeriodPatternTest.NormalizingIso.cs:51 ParseFailureData[24]
+    PeriodPattern.NormalizingIso -- Parse("P5.5S") --> Fail    message: "The period unit specifier '.' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:52 ParseFailureData[25]
+    PeriodPattern.NormalizingIso -- Parse("PT.5S") --> Fail    message: "The value string does not include a number in the expected position."
+# test Text/PeriodPatternTest.NormalizingIso.cs:53 ParseFailureData[26]
+    PeriodPattern.NormalizingIso -- Parse("PT0.5X") --> Fail    message: "The value string does not match a simple character in the format string \"S\"."
+# test Text/PeriodPatternTest.NormalizingIso.cs:54 ParseFailureData[27]
+    PeriodPattern.NormalizingIso -- Parse("PT0.X") --> Fail    message: "The value string does not include a number in the expected position."
+# test Text/PeriodPatternTest.NormalizingIso.cs:55 ParseFailureData[28]
+    PeriodPattern.NormalizingIso -- Parse("PT5S0.5S") --> Fail    message: "The period unit specifier '.' appears at the wrong place in the input string."
+# test Text/PeriodPatternTest.NormalizingIso.cs:56 ParseFailureData[29]
+    PeriodPattern.NormalizingIso -- Parse("PT5.") --> Fail    message: "The value string does not include a number in the expected position."
+# test Text/PeriodPatternTest.NormalizingIso.cs:57 ParseFailureData[30]
+    PeriodPattern.NormalizingIso -- Parse("PT5.5SX") --> Fail    message: "Expected end of input, but more data remains."
+# test Text/PeriodPatternTest.NormalizingIso.cs:61 ParseOnlyData[0]
+    PeriodPattern.NormalizingIso -- Parse("PT005H") --> Ok(Period.FromHours(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:62 ParseOnlyData[1]
+    PeriodPattern.NormalizingIso -- Parse("PT0,5S") --> Ok(Period.FromMilliseconds(500))
+# test Text/PeriodPatternTest.NormalizingIso.cs:63 ParseOnlyData[2]
+    PeriodPattern.NormalizingIso -- Parse("PT00000000000000000000005H") --> Ok(Period.FromHours(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:64 ParseOnlyData[3]
+    PeriodPattern.NormalizingIso -- Parse("P5W") --> Ok(Period.FromWeeks(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:66 ParseOnlyData[4]
+    PeriodPattern.NormalizingIso -- Parse("PT25H") --> Ok(Period.FromHours(25))
+# test Text/PeriodPatternTest.NormalizingIso.cs:108 FormatAndParseData[0]
+    PeriodPattern.NormalizingIso -- Parse("P0D") --> Ok(Period.Zero)
+# test Text/PeriodPatternTest.NormalizingIso.cs:111 FormatAndParseData[1]
+    PeriodPattern.NormalizingIso -- Parse("P5Y") --> Ok(Period.FromYears(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:112 FormatAndParseData[2]
+    PeriodPattern.NormalizingIso -- Parse("P5M") --> Ok(Period.FromMonths(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:113 FormatAndParseData[3]
+    PeriodPattern.NormalizingIso -- Parse("P5D") --> Ok(Period.FromDays(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:114 FormatAndParseData[4]
+    PeriodPattern.NormalizingIso -- Parse("PT5H") --> Ok(Period.FromHours(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:115 FormatAndParseData[5]
+    PeriodPattern.NormalizingIso -- Parse("PT5M") --> Ok(Period.FromMinutes(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:116 FormatAndParseData[6]
+    PeriodPattern.NormalizingIso -- Parse("PT5S") --> Ok(Period.FromSeconds(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:117 FormatAndParseData[7]
+    PeriodPattern.NormalizingIso -- Parse("PT0.005S") --> Ok(Period.FromMilliseconds(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:118 FormatAndParseData[8]
+    PeriodPattern.NormalizingIso -- Parse("PT0.0000005S") --> Ok(Period.FromTicks(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:119 FormatAndParseData[9]
+    PeriodPattern.NormalizingIso -- Parse("PT0.000000005S") --> Ok(Period.FromNanoseconds(5))
+# test Text/PeriodPatternTest.NormalizingIso.cs:122 FormatAndParseData[10]
+    PeriodPattern.NormalizingIso -- Parse("P5Y2M") --> Ok(Period.FromYears(5) + Period.FromMonths(2))
+# test Text/PeriodPatternTest.NormalizingIso.cs:123 FormatAndParseData[11]
+    PeriodPattern.NormalizingIso -- Parse("P1M") --> Ok(Period.FromMonths(1) + Period.FromHours(0))
+# test Text/PeriodPatternTest.NormalizingIso.cs:124 FormatAndParseData[12]
+    PeriodPattern.NormalizingIso -- Parse("P1MT-1M") --> Ok(Period.FromMonths(1) + Period.FromMinutes(-1))
+# test Text/PeriodPatternTest.NormalizingIso.cs:125 FormatAndParseData[13]
+    PeriodPattern.NormalizingIso -- Parse("PT1.32S") --> Ok(Period.FromSeconds(1) + Period.FromMilliseconds(320))
+# test Text/PeriodPatternTest.NormalizingIso.cs:126 FormatAndParseData[14]
+    PeriodPattern.NormalizingIso -- Parse("PT-1S") --> Ok(Period.FromSeconds(-1))
+# test Text/PeriodPatternTest.NormalizingIso.cs:127 FormatAndParseData[15]
+    PeriodPattern.NormalizingIso -- Parse("PT-1.32S") --> Ok(Period.FromSeconds(-1) + Period.FromMilliseconds(-320))
+# test Text/PeriodPatternTest.NormalizingIso.cs:128 FormatAndParseData[16]
+    PeriodPattern.NormalizingIso -- Parse("PT-0.32S") --> Ok(Period.FromMilliseconds(-320))
+# test Text/PeriodPatternTest.NormalizingIso.cs:130 FormatAndParseData[17]
+    PeriodPattern.NormalizingIso -- Parse("P1DT2H3M4.123456789S") --> Ok(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89))
+
+M:NodaTime.Text.PeriodPattern.Format(NodaTime.Period)
+# test Text/PeriodPatternTest.Roundtrip.cs:64 FormatAndParseData[0]
+    PeriodPattern.Roundtrip -- Format(Period.Zero) --> "P0D"
+# test Text/PeriodPatternTest.Roundtrip.cs:67 FormatAndParseData[1]
+    PeriodPattern.Roundtrip -- Format(Period.FromYears(5)) --> "P5Y"
+# test Text/PeriodPatternTest.Roundtrip.cs:68 FormatAndParseData[2]
+    PeriodPattern.Roundtrip -- Format(Period.FromMonths(5)) --> "P5M"
+# test Text/PeriodPatternTest.Roundtrip.cs:69 FormatAndParseData[3]
+    PeriodPattern.Roundtrip -- Format(Period.FromWeeks(5)) --> "P5W"
+# test Text/PeriodPatternTest.Roundtrip.cs:70 FormatAndParseData[4]
+    PeriodPattern.Roundtrip -- Format(Period.FromDays(5)) --> "P5D"
+# test Text/PeriodPatternTest.Roundtrip.cs:71 FormatAndParseData[5]
+    PeriodPattern.Roundtrip -- Format(Period.FromHours(5)) --> "PT5H"
+# test Text/PeriodPatternTest.Roundtrip.cs:72 FormatAndParseData[6]
+    PeriodPattern.Roundtrip -- Format(Period.FromMinutes(5)) --> "PT5M"
+# test Text/PeriodPatternTest.Roundtrip.cs:73 FormatAndParseData[7]
+    PeriodPattern.Roundtrip -- Format(Period.FromSeconds(5)) --> "PT5S"
+# test Text/PeriodPatternTest.Roundtrip.cs:74 FormatAndParseData[8]
+    PeriodPattern.Roundtrip -- Format(Period.FromMilliseconds(5)) --> "PT5s"
+# test Text/PeriodPatternTest.Roundtrip.cs:75 FormatAndParseData[9]
+    PeriodPattern.Roundtrip -- Format(Period.FromTicks(5)) --> "PT5t"
+# test Text/PeriodPatternTest.Roundtrip.cs:76 FormatAndParseData[10]
+    PeriodPattern.Roundtrip -- Format(Period.FromNanoseconds(5)) --> "PT5n"
+# test Text/PeriodPatternTest.Roundtrip.cs:79 FormatAndParseData[11]
+    PeriodPattern.Roundtrip -- Format(Period.FromHours(25) + Period.FromMinutes(90)) --> "PT25H90M"
+# test Text/PeriodPatternTest.Roundtrip.cs:82 FormatAndParseData[12]
+    PeriodPattern.Roundtrip -- Format(Period.FromYears(5) + Period.FromMonths(2)) --> "P5Y2M"
+# test Text/PeriodPatternTest.Roundtrip.cs:83 FormatAndParseData[13]
+    PeriodPattern.Roundtrip -- Format(Period.FromMonths(1) + Period.FromHours(0)) --> "P1M"
+# test Text/PeriodPatternTest.Roundtrip.cs:84 FormatAndParseData[14]
+    PeriodPattern.Roundtrip -- Format(Period.FromMonths(1) + Period.FromMinutes(-1)) --> "P1MT-1M"
+# test Text/PeriodPatternTest.Roundtrip.cs:85 FormatAndParseData[15]
+    PeriodPattern.Roundtrip -- Format(Period.FromHours(1) + Period.FromMinutes(-1)) --> "PT1H-1M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:108 FormatAndParseData[0]
+    PeriodPattern.NormalizingIso -- Format(Period.Zero) --> "P0D"
+# test Text/PeriodPatternTest.NormalizingIso.cs:111 FormatAndParseData[1]
+    PeriodPattern.NormalizingIso -- Format(Period.FromYears(5)) --> "P5Y"
+# test Text/PeriodPatternTest.NormalizingIso.cs:112 FormatAndParseData[2]
+    PeriodPattern.NormalizingIso -- Format(Period.FromMonths(5)) --> "P5M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:113 FormatAndParseData[3]
+    PeriodPattern.NormalizingIso -- Format(Period.FromDays(5)) --> "P5D"
+# test Text/PeriodPatternTest.NormalizingIso.cs:114 FormatAndParseData[4]
+    PeriodPattern.NormalizingIso -- Format(Period.FromHours(5)) --> "PT5H"
+# test Text/PeriodPatternTest.NormalizingIso.cs:115 FormatAndParseData[5]
+    PeriodPattern.NormalizingIso -- Format(Period.FromMinutes(5)) --> "PT5M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:116 FormatAndParseData[6]
+    PeriodPattern.NormalizingIso -- Format(Period.FromSeconds(5)) --> "PT5S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:117 FormatAndParseData[7]
+    PeriodPattern.NormalizingIso -- Format(Period.FromMilliseconds(5)) --> "PT0.005S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:118 FormatAndParseData[8]
+    PeriodPattern.NormalizingIso -- Format(Period.FromTicks(5)) --> "PT0.0000005S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:119 FormatAndParseData[9]
+    PeriodPattern.NormalizingIso -- Format(Period.FromNanoseconds(5)) --> "PT0.000000005S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:122 FormatAndParseData[10]
+    PeriodPattern.NormalizingIso -- Format(Period.FromYears(5) + Period.FromMonths(2)) --> "P5Y2M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:123 FormatAndParseData[11]
+    PeriodPattern.NormalizingIso -- Format(Period.FromMonths(1) + Period.FromHours(0)) --> "P1M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:124 FormatAndParseData[12]
+    PeriodPattern.NormalizingIso -- Format(Period.FromMonths(1) + Period.FromMinutes(-1)) --> "P1MT-1M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:125 FormatAndParseData[13]
+    PeriodPattern.NormalizingIso -- Format(Period.FromSeconds(1) + Period.FromMilliseconds(320)) --> "PT1.32S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:126 FormatAndParseData[14]
+    PeriodPattern.NormalizingIso -- Format(Period.FromSeconds(-1)) --> "PT-1S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:127 FormatAndParseData[15]
+    PeriodPattern.NormalizingIso -- Format(Period.FromSeconds(-1) + Period.FromMilliseconds(-320)) --> "PT-1.32S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:128 FormatAndParseData[16]
+    PeriodPattern.NormalizingIso -- Format(Period.FromMilliseconds(-320)) --> "PT-0.32S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:130 FormatAndParseData[17]
+    PeriodPattern.NormalizingIso -- Format(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89)) --> "P1DT2H3M4.123456789S"
+
+M:NodaTime.Text.PeriodPattern.AppendFormat(NodaTime.Period,System.Text.StringBuilder)
+# test Text/PeriodPatternTest.Roundtrip.cs:64 FormatAndParseData[0]
+    PeriodPattern.Roundtrip.AppendFormat(Period.Zero, StringBuilder("x")).ToString() --> "xP0D"
+# test Text/PeriodPatternTest.Roundtrip.cs:67 FormatAndParseData[1]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromYears(5), StringBuilder("x")).ToString() --> "xP5Y"
+# test Text/PeriodPatternTest.Roundtrip.cs:68 FormatAndParseData[2]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromMonths(5), StringBuilder("x")).ToString() --> "xP5M"
+# test Text/PeriodPatternTest.Roundtrip.cs:69 FormatAndParseData[3]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromWeeks(5), StringBuilder("x")).ToString() --> "xP5W"
+# test Text/PeriodPatternTest.Roundtrip.cs:70 FormatAndParseData[4]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromDays(5), StringBuilder("x")).ToString() --> "xP5D"
+# test Text/PeriodPatternTest.Roundtrip.cs:71 FormatAndParseData[5]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromHours(5), StringBuilder("x")).ToString() --> "xPT5H"
+# test Text/PeriodPatternTest.Roundtrip.cs:72 FormatAndParseData[6]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromMinutes(5), StringBuilder("x")).ToString() --> "xPT5M"
+# test Text/PeriodPatternTest.Roundtrip.cs:73 FormatAndParseData[7]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromSeconds(5), StringBuilder("x")).ToString() --> "xPT5S"
+# test Text/PeriodPatternTest.Roundtrip.cs:74 FormatAndParseData[8]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromMilliseconds(5), StringBuilder("x")).ToString() --> "xPT5s"
+# test Text/PeriodPatternTest.Roundtrip.cs:75 FormatAndParseData[9]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromTicks(5), StringBuilder("x")).ToString() --> "xPT5t"
+# test Text/PeriodPatternTest.Roundtrip.cs:76 FormatAndParseData[10]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromNanoseconds(5), StringBuilder("x")).ToString() --> "xPT5n"
+# test Text/PeriodPatternTest.Roundtrip.cs:79 FormatAndParseData[11]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromHours(25) + Period.FromMinutes(90), StringBuilder("x")).ToString() --> "xPT25H90M"
+# test Text/PeriodPatternTest.Roundtrip.cs:82 FormatAndParseData[12]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromYears(5) + Period.FromMonths(2), StringBuilder("x")).ToString() --> "xP5Y2M"
+# test Text/PeriodPatternTest.Roundtrip.cs:83 FormatAndParseData[13]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromMonths(1) + Period.FromHours(0), StringBuilder("x")).ToString() --> "xP1M"
+# test Text/PeriodPatternTest.Roundtrip.cs:84 FormatAndParseData[14]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromMonths(1) + Period.FromMinutes(-1), StringBuilder("x")).ToString() --> "xP1MT-1M"
+# test Text/PeriodPatternTest.Roundtrip.cs:85 FormatAndParseData[15]
+    PeriodPattern.Roundtrip.AppendFormat(Period.FromHours(1) + Period.FromMinutes(-1), StringBuilder("x")).ToString() --> "xPT1H-1M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:108 FormatAndParseData[0]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.Zero, StringBuilder("x")).ToString() --> "xP0D"
+# test Text/PeriodPatternTest.NormalizingIso.cs:111 FormatAndParseData[1]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromYears(5), StringBuilder("x")).ToString() --> "xP5Y"
+# test Text/PeriodPatternTest.NormalizingIso.cs:112 FormatAndParseData[2]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromMonths(5), StringBuilder("x")).ToString() --> "xP5M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:113 FormatAndParseData[3]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromDays(5), StringBuilder("x")).ToString() --> "xP5D"
+# test Text/PeriodPatternTest.NormalizingIso.cs:114 FormatAndParseData[4]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromHours(5), StringBuilder("x")).ToString() --> "xPT5H"
+# test Text/PeriodPatternTest.NormalizingIso.cs:115 FormatAndParseData[5]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromMinutes(5), StringBuilder("x")).ToString() --> "xPT5M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:116 FormatAndParseData[6]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromSeconds(5), StringBuilder("x")).ToString() --> "xPT5S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:117 FormatAndParseData[7]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromMilliseconds(5), StringBuilder("x")).ToString() --> "xPT0.005S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:118 FormatAndParseData[8]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromTicks(5), StringBuilder("x")).ToString() --> "xPT0.0000005S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:119 FormatAndParseData[9]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromNanoseconds(5), StringBuilder("x")).ToString() --> "xPT0.000000005S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:122 FormatAndParseData[10]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromYears(5) + Period.FromMonths(2), StringBuilder("x")).ToString() --> "xP5Y2M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:123 FormatAndParseData[11]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromMonths(1) + Period.FromHours(0), StringBuilder("x")).ToString() --> "xP1M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:124 FormatAndParseData[12]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromMonths(1) + Period.FromMinutes(-1), StringBuilder("x")).ToString() --> "xP1MT-1M"
+# test Text/PeriodPatternTest.NormalizingIso.cs:125 FormatAndParseData[13]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromSeconds(1) + Period.FromMilliseconds(320), StringBuilder("x")).ToString() --> "xPT1.32S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:126 FormatAndParseData[14]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromSeconds(-1), StringBuilder("x")).ToString() --> "xPT-1S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:127 FormatAndParseData[15]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromSeconds(-1) + Period.FromMilliseconds(-320), StringBuilder("x")).ToString() --> "xPT-1.32S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:128 FormatAndParseData[16]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromMilliseconds(-320), StringBuilder("x")).ToString() --> "xPT-0.32S"
+# test Text/PeriodPatternTest.NormalizingIso.cs:130 FormatAndParseData[17]
+    PeriodPattern.NormalizingIso.AppendFormat(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89), StringBuilder("x")).ToString() --> "xP1DT2H3M4.123456789S"
