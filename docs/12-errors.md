@@ -13,7 +13,7 @@ missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host ma
 | PM0520–PM0534 | a claim bound to its member | [Claims files](./04-claims-files.md), [Names](./05-names.md), [Outcomes](./06-outcomes.md), [Binding](./07-binding.md) |
 | PM06xx–PM07xx | scenarios and Gherkin | |
 | PM08xx | wiring and fakes | [Wiring](./08-wiring.md) |
-| PM09xx | hosts | |
+| PM09xx | hosts | [Hosts](./13-hosts.md) |
 
 A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark,
 `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` makes the codes a claim's own text can cause (PM01xx, PM02xx,
