@@ -1,7 +1,7 @@
 # MoreLINQ's ZipLongest, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.ZipLongest``3(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``1},System.Func{``0,``1,``2})
+MoreLinq.MoreEnumerable.ZipLongest
 # test ZipLongestTest.cs:44 ZipLongest([1], ["foo", "bar", "baz"])
     [1] -- ZipLongest(["foo", "bar", "baz"], (a, b) => KeyValuePair.Create(a, b)) --> [KeyValuePair.Create(1, "foo"), KeyValuePair.Create(0, "bar"), KeyValuePair.Create(0, "baz")]
 # test ZipLongestTest.cs:44 ZipLongest([1, 2], ["foo", "bar", "baz"])

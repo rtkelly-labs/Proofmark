@@ -1,14 +1,14 @@
 # MoreLINQ's IndexBy, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.IndexBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.IndexBy
 # test IndexByTest.cs:27 IndexBySimpleTest
     ["ana", "beatriz", "carla", "bob", "davi", "adriano", "angelo", "carlos"] -- IndexBy(x => x.First()) --> [KeyValuePair.Create(0, "ana"), KeyValuePair.Create(0, "beatriz"), KeyValuePair.Create(0, "carla"), KeyValuePair.Create(1, "bob"), KeyValuePair.Create(0, "davi"), KeyValuePair.Create(1, "adriano"), KeyValuePair.Create(2, "angelo"), KeyValuePair.Create(1, "carlos")]
 
-M:MoreLinq.MoreEnumerable.IndexBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})
+MoreLinq.MoreEnumerable.IndexBy
 # test IndexByTest.cs:58 IndexByWithEqualityComparer
     ["a", "B", "c", "A", "b", "A"] -- IndexBy(c => c, StringComparer.OrdinalIgnoreCase) --> [KeyValuePair.Create(0, "a"), KeyValuePair.Create(0, "B"), KeyValuePair.Create(0, "c"), KeyValuePair.Create(1, "A"), KeyValuePair.Create(1, "b"), KeyValuePair.Create(2, "A")]
 
-M:MoreLinq.MoreEnumerable.IndexBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.IndexBy
 # test IndexByTest.cs:79 IndexByWithSomeNullKeys
     ["foo", null, "bar", "baz", null, null, "baz", "bar", null, "foo"] -- IndexBy(c => c) --> [KeyValuePair.Create(0, "foo"), KeyValuePair.Create(0, null), KeyValuePair.Create(0, "bar"), KeyValuePair.Create(0, "baz"), KeyValuePair.Create(1, null), KeyValuePair.Create(2, null), KeyValuePair.Create(1, "baz"), KeyValuePair.Create(1, "bar"), KeyValuePair.Create(3, null), KeyValuePair.Create(1, "foo")]

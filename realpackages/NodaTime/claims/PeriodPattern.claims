@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.PeriodPattern.Parse(System.String)
+NodaTime.Text.PeriodPattern.Parse
 # test Text/PeriodPatternTest.Roundtrip.cs:22 ParseFailureData[0]
     PeriodPattern.Roundtrip -- Parse("X5H") --> Fail("The value string does not match a simple character in the format string \"P\".")
 # test Text/PeriodPatternTest.Roundtrip.cs:23 ParseFailureData[1]
@@ -198,7 +198,7 @@ M:NodaTime.Text.PeriodPattern.Parse(System.String)
 # test Text/PeriodPatternTest.NormalizingIso.cs:130 FormatAndParseData[17]
     PeriodPattern.NormalizingIso -- Parse("P1DT2H3M4.123456789S") --> Ok(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89))
 
-M:NodaTime.Text.PeriodPattern.Format(NodaTime.Period)
+NodaTime.Text.PeriodPattern.Format
 # test Text/PeriodPatternTest.Roundtrip.cs:64 FormatAndParseData[0]
     PeriodPattern.Roundtrip -- Format(Period.Zero) --> "P0D"
 # test Text/PeriodPatternTest.Roundtrip.cs:67 FormatAndParseData[1]
@@ -268,7 +268,7 @@ M:NodaTime.Text.PeriodPattern.Format(NodaTime.Period)
 # test Text/PeriodPatternTest.NormalizingIso.cs:130 FormatAndParseData[17]
     PeriodPattern.NormalizingIso -- Format(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89)) --> "P1DT2H3M4.123456789S"
 
-M:NodaTime.Text.PeriodPattern.AppendFormat(NodaTime.Period,System.Text.StringBuilder)
+NodaTime.Text.PeriodPattern.AppendFormat
 # test Text/PeriodPatternTest.Roundtrip.cs:64 FormatAndParseData[0]
     PeriodPattern.Roundtrip.AppendFormat(Period.Zero, StringBuilder("x")).ToString() --> "xP0D"
 # test Text/PeriodPatternTest.Roundtrip.cs:67 FormatAndParseData[1]
@@ -339,7 +339,7 @@ M:NodaTime.Text.PeriodPattern.AppendFormat(NodaTime.Period,System.Text.StringBui
     PeriodPattern.NormalizingIso.AppendFormat(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89), StringBuilder("x")).ToString() --> "xP1DT2H3M4.123456789S"
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.PeriodPattern.Parse(System.String)
+NodaTime.Text.PeriodPattern.Parse
 # test Text/PeriodPatternTest.NormalizingIso.cs:150 ParseNull
     PeriodPattern.NormalizingIso.Parse(null).Success --> false
     PeriodPattern.NormalizingIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

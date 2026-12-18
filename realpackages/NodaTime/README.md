@@ -84,7 +84,7 @@ public void Addition_TruncatesOnShortMonth()
 ```
 
 ```text
-M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)
+NodaTime.LocalDate.operator +(LocalDate, Period)
     LocalDate(2010, 1, 30) + Period.FromMonths(1) --> LocalDate(2010, 2, 28)
 ```
 
@@ -102,7 +102,7 @@ public void PlusMonths_Overflow(int year, int month, int day, int monthsToAdd)
 ```
 
 ```text
-M:NodaTime.LocalDate.PlusMonths(System.Int32)
+NodaTime.LocalDate.PlusMonths
     LocalDate(9999, 12, 31) -- PlusMonths(1) --> throws OverflowException
     LocalDate(9999, 12, 1) -- PlusMonths(1) --> throws OverflowException
     LocalDate(-9998, 1, 1) -- PlusMonths(-1) --> throws OverflowException
@@ -139,7 +139,7 @@ public void BetweenLocalDates_AsymmetricForwardAndBackward()
 ```
 
 ```text
-M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.Period.Between(LocalDate, LocalDate)
     Period.Between(LocalDate(2010, 2, 10), LocalDate(2010, 3, 30)) --> Period.FromMonths(1) + Period.FromDays(20)
     Period.Between(LocalDate(2010, 3, 30), LocalDate(2010, 2, 10)) --> Period.FromMonths(-1) + Period.FromDays(-18)
 ```
@@ -168,7 +168,7 @@ public void Commutation()
 ```
 
 ```text
-M:NodaTime.Duration.op_Multiply(System.Int64,NodaTime.Duration)
+NodaTime.Duration.operator *(long, Duration)
     5 * Duration.FromNanoseconds(3000000) --> Duration.FromNanoseconds(3000000) * 5
 ```
 
@@ -191,7 +191,7 @@ public void OperatorMinus_OutOfRange()
 ```
 
 ```text
-M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.operator -(Instant, Duration)
     Instant.MinValue - Duration.Epsilon --> throws OverflowException
 ```
 
@@ -217,7 +217,7 @@ public void InvalidConstructionToMinute(int hour, int minute)
 ```
 
 ```text
-M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32)
+NodaTime.LocalTime(_, _)
     LocalTime(-1, 0) --> throws ArgumentOutOfRangeException
     LocalTime(24, 0) --> throws ArgumentOutOfRangeException
     LocalTime(0, -1) --> throws ArgumentOutOfRangeException
@@ -243,7 +243,7 @@ public void FromHours_Invalid()
 ```
 
 ```text
-M:NodaTime.Offset.FromHours(System.Int32)
+NodaTime.Offset.FromHours
     Offset.FromHours(19) --> throws ArgumentOutOfRangeException
     Offset.FromHours(-19) --> throws ArgumentOutOfRangeException
 ```
@@ -264,7 +264,7 @@ new Data(2011, 10, 3) { Pattern = "uuuu MMM dd", Text = "2011 OcT 03" },
 ```
 
 ```text
-M:NodaTime.Text.LocalDatePattern.Parse(System.String)
+NodaTime.Text.LocalDatePattern.Parse
     LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 OcT 03") --> Ok(LocalDate(2011, 10, 3))
 ```
 
@@ -291,7 +291,7 @@ public void Constructor_ArgumentValidation()
 ```
 
 ```text
-M:NodaTime.ZonedDateTime.#ctor(NodaTime.Instant,NodaTime.DateTimeZone)
+NodaTime.ZonedDateTime(_, _)
     ZonedDateTime(Instant.FromUnixTimeTicks(1000), null) --> throws ArgumentNullException
 ```
 
@@ -312,11 +312,11 @@ new Data(LocalTime.Midnight) { Culture = Cultures.EnUs, Text = ".", Pattern = "%
 ```
 
 ```text
-M:NodaTime.Text.LocalTimePattern.Parse(System.String)
+NodaTime.Text.LocalTimePattern.Parse
     LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".") --> Ok(LocalTime.Midnight)
-M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
+NodaTime.Text.LocalTimePattern.Format
     LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.Midnight) --> "."
-M:NodaTime.Text.LocalTimePattern.AppendFormat(NodaTime.LocalTime,System.Text.StringBuilder)
+NodaTime.Text.LocalTimePattern.AppendFormat
     LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "x."
 ```
 
@@ -327,6 +327,6 @@ new Data(Offset.Zero) { Culture = Cultures.EnUs, Text = "1", Pattern = "HH", Mes
 ```
 
 ```text
-M:NodaTime.Text.OffsetPattern.Parse(System.String)
+NodaTime.Text.OffsetPattern.Parse
     OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail("The value string does not match the required number from the format string \"HH\".")
 ```

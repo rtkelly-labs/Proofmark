@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.YearMonthPattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.YearMonthPattern.CreateWithInvariantCulture
 # test Text/YearMonthPatternTest.cs:17 InvalidPatternData[0]
     YearMonthPattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/YearMonthPatternTest.cs:18 InvalidPatternData[1]
@@ -48,7 +48,7 @@ M:NodaTime.Text.YearMonthPattern.CreateWithInvariantCulture(System.String)
 # test Text/YearMonthPatternTest.cs:48 InvalidPatternData[21]
     YearMonthPattern.CreateWithInvariantCulture("yyy M") --> throws NodaTime.Text.InvalidPatternException    message: "The number of consecutive copies of the pattern character \"y\" in the format string (3) is invalid."
 
-M:NodaTime.Text.YearMonthPattern.Parse(System.String)
+NodaTime.Text.YearMonthPattern.Parse
 # test Text/YearMonthPatternTest.cs:52 ParseFailureData[0]
     YearMonthPattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail("The value string does not match the text-based field 'g'.")
 # test Text/YearMonthPatternTest.cs:53 ParseFailureData[1]
@@ -150,7 +150,7 @@ M:NodaTime.Text.YearMonthPattern.Parse(System.String)
 # test Text/YearMonthPatternTest.cs:170 FormatAndParseData[32]
     YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("-1234 01") --> Ok(YearMonth(-1234, 1))
 
-M:NodaTime.Text.YearMonthPattern.Format(NodaTime.YearMonth)
+NodaTime.Text.YearMonthPattern.Format
 # test Text/YearMonthPatternTest.cs:105 FormatOnlyData[0]
     YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(1811, 7)) --> "11 7"
 # test Text/YearMonthPatternTest.cs:108 FormatOnlyData[1]
@@ -218,7 +218,7 @@ M:NodaTime.Text.YearMonthPattern.Format(NodaTime.YearMonth)
 # test Text/YearMonthPatternTest.cs:170 FormatAndParseData[32]
     YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(-1234, 1)) --> "-1234 01"
 
-M:NodaTime.Text.YearMonthPattern.AppendFormat(NodaTime.YearMonth,System.Text.StringBuilder)
+NodaTime.Text.YearMonthPattern.AppendFormat
 # test Text/YearMonthPatternTest.cs:105 FormatOnlyData[0]
     YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(1811, 7), StringBuilder("x")).ToString() --> "x11 7"
 # test Text/YearMonthPatternTest.cs:108 FormatOnlyData[1]
@@ -288,18 +288,18 @@ M:NodaTime.Text.YearMonthPattern.AppendFormat(NodaTime.YearMonth,System.Text.Str
 
 # The [Test] methods beside the data rows.
 
-M:NodaTime.Text.YearMonthPattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.YearMonth)
+NodaTime.Text.YearMonthPattern.Create(_, _, _)
 # test Text/YearMonthPatternTest.cs:200 CreateWithTemplateValue
     YearMonthPattern.Create("uuuu", CultureInfo.InvariantCulture, YearMonth(2000, 6)).TemplateValue --> YearMonth(2000, 6)
     YearMonthPattern.Create("uuuu", CultureInfo.InvariantCulture, YearMonth(2000, 6)).Parse("1990").Success --> true
     YearMonthPattern.Create("uuuu", CultureInfo.InvariantCulture, YearMonth(2000, 6)).Parse("1990").Value --> YearMonth(1990, 6)
 
-M:NodaTime.Text.YearMonthPattern.Parse(System.String)
+NodaTime.Text.YearMonthPattern.Parse
 # test Text/YearMonthPatternTest.cs:212 ParseNull
     YearMonthPattern.Iso.Parse(null).Success --> false
     YearMonthPattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
 
-M:NodaTime.Text.YearMonthPattern.WithTwoDigitYearMax(System.Int32)
+NodaTime.Text.YearMonthPattern.WithTwoDigitYearMax
 # test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(0, "00-01", 2000)
     YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(0).Parse("00-01").Value.Year --> 2000
 # test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(0, "01-01", 1901)
