@@ -2,7 +2,7 @@
 
 This member is part of Proofmark's regression suite and serves as a showcase. Its claims are about
 [NodaTime](https://nodatime.org), which Proofmark neither owns nor changes. They live in `.claims` files, one per NodaTime
-type, and run against the published package:
+type or text pattern, and run against the published package:
 
 - `NodaTime` 3.3.7, whose embedded TZDB is 2026f;
 - `NodaTime.Testing` 3.3.7, which supplies the fixed test zone and clock that some claims build.
@@ -14,15 +14,28 @@ Nothing here is proposed to the NodaTime project.
 The claims are a line-for-line translation of 336 tests from NodaTime's own NUnit suite, `NodaTime.Test` at `a0daa7b`.
 Whole files were taken in file order and every test was attempted.
 
-- **301 tests became claims:** 843 claim lines and 111 definition lines, on 162 members.
+- **301 tests became claims:** 815 claim lines and 109 definition lines, on 162 members. (843 before a failed parse
+  became one `Fail` claim in place of two.)
 - **Each `# test` line** in a `.claims` file names the NUnit test the claims under it come from.
-- **107 tests are not fully covered.** 35 have no claim and 72 have only some of their asserts as claims. They are
+- **113 tests are not fully covered.** 35 have no claim and 78 have only some of their asserts as claims. They are
   listed in [untranslated.txt](untranslated.txt) with the reason for each. The main reasons:
   - exception-message text;
   - cultures built in test code;
   - flags, casts and explicit-interface calls the notation has no form for;
   - XML serialization;
-  - internal API.
+  - internal API;
+  - a member of an operator's result, such as `ToInt64Nanoseconds()`: the claim compares what the operator returns.
+- **The text patterns' data rows are translated row for row too.** 959 rows of the `NodaTime.Test/Text` tests for twelve
+  more pattern types (LocalTime, Offset, ZonedDateTime, YearMonth, LocalDateTime, OffsetDateTime, Duration, AnnualDate,
+  OffsetDate, OffsetTime, Instant, Period) gave 1,499 claim lines in one `<Type>Pattern.claims` file each. 168 rows have
+  no claim: 119 need a culture built in test code (CULTURE), 37 read a zone ID from the tests' fake zone provider
+  (SETUP), 5 never run because both Period tests leave `FormatOnlyData` out of `FormatData` (NOT RUN), and 7 have no
+  claim form. Rows on `Cultures.EnUs` whose pattern reads none of its four pinned date and time patterns use the real
+  `en-US`, and rows that name no zone use `DateTimeZoneProviders.Tzdb` in place of the fake provider; both are marked
+  `~` in untranslated.txt.
+- **A parse claims its outcome:** `pattern -- Parse("…") --> Ok(value)` or `--> Fail`. `Registration.cs` projects
+  `ParseResult<T>` onto those two tags. A row's expected exception message is a trailing `message: "…"` note, which the
+  claim does not check yet.
 - **`throws X` is looser than the NUnit original.** It matches `X` or a subclass, while `Assert.Throws<X>` is exact.
 
 The quoted NUnit tests are NodaTime's, under the Apache License 2.0: see [LICENSE.txt](LICENSE.txt) and
@@ -37,13 +50,18 @@ claim the engine can't run yet is therefore reported with its code and counted, 
 `Registration.cs` registers the types whose static members the claims call. Examples: `CultureInfo.InvariantCulture`,
 `LocalDatePattern.CreateWithInvariantCulture`, `DateTimeKind.Utc` and NodaTime.Testing's `SingleTransitionDateTimeZone`.
 
-[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per type. Many claims wait on binder work that is
-queued:
+[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per file: 2,311 of 2,314 pass and none is
+refused. Two kinds of claim wait on engine work:
 
-- NodaTime type names in scope, such as `LocalDate(2010, 1, 30)` and `Period.FromMonths(1)` (PM0520 today, and PM0533
-  for a claim whose definition uses one);
-- definitions evaluated once per claim, which zone identity needs;
-- exception messages.
+- **One value shared across a claim.** A definition is built again at each use today, and a pattern row's zone is
+  written out twice. A `DateTimeZone` compares by reference, so two builds of one zone aren't equal. Three claims fail
+  on this (PM0501); they are listed in untranslated.txt.
+- **Exception messages,** which are notes today.
+
+Blocks repeat their definitions and patterns, which shared file-level definitions would remove. ZonedDateTime.claims
+writes 13 definitions 71 times: its sample zone is defined 17 times in one form and 16 in another. In the pattern
+files, most claims repeat a pattern another claim already builds: 399 of LocalTimePattern's claims build one of
+106 patterns.
 
 The scoreboard climbs as that work lands. A claim that passes and later stops passing fails the suite.
 
@@ -247,13 +265,13 @@ new Data(2011, 10, 3) { Pattern = "uuuu MMM dd", Text = "2011 OcT 03" },
 
 ```text
 M:NodaTime.Text.LocalDatePattern.Parse(System.String)
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd").Parse("2011 OcT 03").Value --> LocalDate(2011, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 OcT 03") --> Ok(LocalDate(2011, 10, 3))
 ```
 
 | Claim | From |
 |---|---|
 | `LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Format(LocalDate(1811, 7, 3)) --> "11 7 3"` | `Text/LocalDatePatternTest.cs:132` |
-| `LocalDatePattern.CreateWithInvariantCulture("yyyy gg").Parse("2011 NodaEra").Success --> false` | `Text/LocalDatePatternTest.cs:56` |
+| `LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail` | `Text/LocalDatePatternTest.cs:56` |
 | `LocalDatePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException` | `Text/LocalDatePatternTest.cs:20` |
 | `LocalDatePattern.Iso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException` | `Text/LocalDatePatternTest.cs:304` |
 
@@ -281,5 +299,34 @@ M:NodaTime.ZonedDateTime.#ctor(NodaTime.Instant,NodaTime.DateTimeZone)
 |---|---|
 | `ZonedDateTime() -- LocalDateTime --> LocalDateTime(1, 1, 1, 0, 0)` | `ZonedDateTimeTest.cs:419` |
 
-Most of ZonedDateTime's claims build a zone in a definition and compare zoned values. They wait on definitions being
-evaluated once per claim, because a zone compares by reference.
+Two of ZonedDateTime's claims fail because a definition is built again at each use: the sum of a zoned value and a
+day is in a different instance of the sample zone from the expected value.
+
+### The other text patterns
+
+A row of LocalTimePattern's `FormatAndParseData` is three claims: a parse, a format, and the `AppendFormat` that
+`PatternTestBase` also runs.
+
+```csharp
+new Data(LocalTime.Midnight) { Culture = Cultures.EnUs, Text = ".", Pattern = "%." },
+```
+
+```text
+M:NodaTime.Text.LocalTimePattern.Parse(System.String)
+    LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".") --> Ok(LocalTime.Midnight)
+M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
+    LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.Midnight) --> "."
+M:NodaTime.Text.LocalTimePattern.AppendFormat(NodaTime.LocalTime,System.Text.StringBuilder)
+    LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "x."
+```
+
+A `ParseFailureData` row is a `Fail` claim, with the message the row expects as a note:
+
+```csharp
+new Data(Offset.Zero) { Culture = Cultures.EnUs, Text = "1", Pattern = "HH", Message = TextErrorMessages.MismatchedNumber, Parameters = {"HH"} },
+```
+
+```text
+M:NodaTime.Text.OffsetPattern.Parse(System.String)
+    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail    message: "The value string does not match the required number from the format string \"HH\"."
+```
