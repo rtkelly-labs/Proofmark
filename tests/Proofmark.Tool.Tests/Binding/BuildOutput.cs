@@ -169,10 +169,22 @@ public sealed class BuildOutput
     [Fact]
     public async Task The_runner_runs_a_real_process_and_gives_its_exit_code_and_output()
     {
-        var result = await new ProcessRunner().Run(DotNet.Host(), ["--version"], AppContext.BaseDirectory, TestContext.Current.CancellationToken);
+        IProcessRunner runner = new ProcessRunner();
+
+        var result = await runner.Run(DotNet.Host(), ["--version"], AppContext.BaseDirectory, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Matches(@"^\d+\.\d+\.\d+", result.Output);
+    }
+
+    [Fact]
+    public async Task The_runner_adds_to_the_environment_the_process_inherits()
+    {
+        // The host traces to standard error when DOTNET_HOST_TRACE is set, and the runner interleaves both streams.
+        var result = await new ProcessRunner().Run(DotNet.Host(), ["--version"], AppContext.BaseDirectory, new Dictionary<string, string>(StringComparer.Ordinal) { ["DOTNET_HOST_TRACE"] = "1" }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("Tracing enabled", result.Output, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -2,6 +2,7 @@ using Proofmark.Tool.Binding;
 using Proofmark.Tool.Claims;
 using Proofmark.Tool.Optimising;
 using Proofmark.Tool.Processes;
+using Proofmark.Tool.Profiling;
 using Proofmark.Tool.Shell;
 using Xunit;
 
@@ -18,7 +19,7 @@ internal sealed class ToolHarness : IDisposable
         Root = Path.Combine(Path.GetTempPath(), "proofmark-tool-tests", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(Root);
         _ = Directory.CreateDirectory(Path.Combine(Root, ".git"));
-        Context = new ToolContext(_out, _error, Root, Binding) { Facts = Facts };
+        Context = new ToolContext(_out, _error, Root, Binding) { Facts = Facts, Timings = Timings, Clock = new FakeClock() };
     }
 
     /// <summary>The folder, which holds a .git folder so it is a repository root.</summary>
@@ -27,6 +28,8 @@ internal sealed class ToolHarness : IDisposable
     public FakeBinding Binding { get; } = new();
 
     public FakeFacts Facts { get; } = new();
+
+    public FakeTimings Timings { get; } = new();
 
     public ToolContext Context { get; }
 
@@ -82,6 +85,30 @@ internal sealed class FakeFacts : IBindingFacts
     }
 }
 
+/// <summary>Timings that run no tests: each request is recorded and answered by <see cref="Answer"/>.</summary>
+internal sealed class FakeTimings : ITimingSource
+{
+    public List<TimingRequest> Requests { get; } = [];
+
+    public Func<TimingRequest, TimingResult> Answer { get; set; } = static _ => new TimingResult([], "net11.0", null);
+
+    public Task<TimingResult> Time(TimingRequest request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request);
+        return Task.FromResult(Answer(request));
+    }
+}
+
+/// <summary>A clock of a microsecond tick that advances 100 µs each time it is read, so a timing of anything is 100 µs.</summary>
+internal sealed class FakeClock : TimeProvider
+{
+    private long _now;
+
+    public override long TimestampFrequency => 1_000_000;
+
+    public override long GetTimestamp() => _now += 100;
+}
+
 /// <summary>A process runner that runs nothing: it records each call and gives the next scripted result.</summary>
 internal sealed class FakeRunner(params ProcessResult[] results) : IProcessRunner
 {
@@ -89,9 +116,17 @@ internal sealed class FakeRunner(params ProcessResult[] results) : IProcessRunne
 
     public List<(string Program, IReadOnlyList<string> Arguments, string Directory)> Calls { get; } = [];
 
-    public Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, CancellationToken cancellationToken)
+    /// <summary>The environment each call added, in order.</summary>
+    public List<IReadOnlyDictionary<string, string>> Environments { get; } = [];
+
+    /// <summary>Runs as each call is made, as the program would (writing a file it was told of, say).</summary>
+    public Action<IReadOnlyList<string>, IReadOnlyDictionary<string, string>> OnRun { get; set; } = static (_, _) => { };
+
+    public Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken)
     {
         Calls.Add((program, arguments, directory));
+        Environments.Add(environment);
+        OnRun(arguments, environment);
         return Task.FromResult(_results.Dequeue());
     }
 }

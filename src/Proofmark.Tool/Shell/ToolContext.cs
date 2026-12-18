@@ -1,6 +1,7 @@
 using Proofmark.Tool.Binding;
 using Proofmark.Tool.Optimising;
 using Proofmark.Tool.Processes;
+using Proofmark.Tool.Profiling;
 
 namespace Proofmark.Tool.Shell;
 
@@ -14,6 +15,12 @@ internal sealed record ToolContext(TextWriter Out, TextWriter Error, string Dire
 {
     /// <summary>Where what each claim line binds comes from (optimise): trial builds of real processes unless set.</summary>
     public IBindingFacts Facts { get; init; } = new BuildBindingFacts(new ProcessRunner(), DotNet.Host());
+
+    /// <summary>Where each claim test's times come from (profile, flamegraph): real <c>dotnet test</c> runs unless set.</summary>
+    public ITimingSource Timings { get; init; } = new TestTimings(new ProcessRunner(), DotNet.Host());
+
+    /// <summary>The clock the tool times its own work by (profile's parse times).</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
 
     /// <summary>The context of the running process: its streams and directory, and binding from <c>dotnet build</c>.</summary>
     public static ToolContext ForProcess(TextWriter output, TextWriter error) =>

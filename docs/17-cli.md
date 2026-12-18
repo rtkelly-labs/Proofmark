@@ -1,6 +1,6 @@
 # The proofmark command line
 
-`proofmark` checks, lays out, measures, shortens and explains a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
+`proofmark` checks, lays out, measures, shortens, explains and profiles a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
 
 ## check
 
@@ -237,3 +237,36 @@ Lib.Tests/claims/first.claims:3: a claim on Lib.Seq.First
 ```
 
 `!!0` is the method's first type parameter, as IL names it.
+
+## profile and flamegraph
+
+`profile` runs each project's tests with Proofmark.Testing's claim timings on and lists the slowest claims. Each column
+is the mean of `--runs` runs, in microseconds. Parse is the tool's own parse of the line, call is the member's call
+with its inputs, and check is the outcome's comparison and verdict:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/profile.transcript
+$ proofmark profile Lib.Tests --top 3
+claim                            runs  parse µs  call µs  check µs  total µs
+Lib.Tests/claims/parse.claims:5     1       2.0    950.0      40.0     992.0
+Lib.Tests/claims/parse.claims:4     1       2.0    230.0      18.0     250.0
+Lib.Tests/claims/calc.claims:3      1       2.0     41.0      12.0      55.0
+the 3 slowest of 4 claims; in all, call 1.3 ms, check 0.1 ms per run
+Lib.Tests/Lib.Tests.csproj: 4 claims timed over 1 run on net11.0
+# exit 0
+```
+
+The tests run with `dotnet test --project` on one framework, the project's first unless `-f` names one. They build
+the project where it is, as `dotnet test` does. Each run is a fresh test process, so a claim's first call includes
+the JIT's work. Binding times will come from the generator.
+
+`flamegraph` draws the same times:
+
+```bash from src/Proofmark.Tool/Commands/FlamegraphCommand.cs
+proofmark flamegraph <paths> -o <out.svg|out.json> [options]
+
+Paths: as for profile. Needs a build: the tests run as profile runs them.
+Each claim is a stack, its project, its source (a .claims file or a documentation ID), its header and its line,
+over its parse, call and check, each the mean of the runs in microseconds; a frame's width is the time under it.
+A .svg file opens in a browser, each frame's title its time and share; a .json file is a speedscope profile
+(open it at https://www.speedscope.app).
+```

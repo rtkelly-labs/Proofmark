@@ -8,7 +8,12 @@ namespace Proofmark.Tool.Processes;
 internal interface IProcessRunner
 {
     /// <summary>Runs <paramref name="program"/> with <paramref name="arguments"/> in <paramref name="directory"/>.</summary>
-    Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, CancellationToken cancellationToken);
+    Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, CancellationToken cancellationToken) =>
+        Run(program, arguments, directory, new Dictionary<string, string>(StringComparer.Ordinal), cancellationToken);
+
+    /// <summary>Runs <paramref name="program"/> with <paramref name="arguments"/> in <paramref name="directory"/>, with
+    /// <paramref name="environment"/> added to the environment it inherits (and passes to the processes it starts).</summary>
+    Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken);
 }
 
 /// <summary>A finished program: its exit code and everything it wrote.</summary>
@@ -17,7 +22,7 @@ internal sealed record ProcessResult(int ExitCode, string Output);
 /// <summary>Starts real processes; nothing is loaded into this one.</summary>
 internal sealed class ProcessRunner : IProcessRunner
 {
-    public async Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, CancellationToken cancellationToken)
+    public async Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken)
     {
         var start = new ProcessStartInfo(program)
         {
@@ -29,6 +34,11 @@ internal sealed class ProcessRunner : IProcessRunner
         foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
+        }
+
+        foreach (var (name, value) in environment)
+        {
+            start.Environment[name] = value;
         }
 
         var output = new StringBuilder();
