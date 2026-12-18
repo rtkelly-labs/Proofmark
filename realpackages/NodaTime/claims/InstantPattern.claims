@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.InstantPattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.InstantPattern.CreateWithInvariantCulture
 # test Text/InstantPatternTest.cs:16 InvalidPatternData[0]
     InstantPattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/InstantPatternTest.cs:17 InvalidPatternData[1]
@@ -20,7 +20,7 @@ M:NodaTime.Text.InstantPattern.CreateWithInvariantCulture(System.String)
 # test Text/InstantPatternTest.cs:24 InvalidPatternData[7]
     InstantPattern.CreateWithInvariantCulture("FFFFFFFFFF") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"F\" than the maximum allowed (9) in the format string."
 
-M:NodaTime.Text.InstantPattern.Parse(System.String)
+NodaTime.Text.InstantPattern.Parse
 # test Text/InstantPatternTest.cs:29 ParseFailureData[0]
     InstantPattern.CreateWithInvariantCulture("uuuuMMdd'T'HH:mm:ss") -- Parse("rubbish") --> Fail("The value string does not match the required number from the format string \"uuuu\".")
 # test Text/InstantPatternTest.cs:30 ParseFailureData[1]
@@ -47,7 +47,7 @@ M:NodaTime.Text.InstantPattern.Parse(System.String)
 # test Text/InstantPatternTest.cs:114 FormatAndParseData[7]
     InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)) -- Parse("06-19 12:00") --> Ok(Instant.FromUtc(1950, 6, 19, 12, 0, 0))
 
-M:NodaTime.Text.InstantPattern.Format(NodaTime.Instant)
+NodaTime.Text.InstantPattern.Format
 # test Text/InstantPatternTest.cs:41 FormatOnlyData[0]
     InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)) -- Format(Instant.FromUtc(1970, 6, 19, 12, 0, 0)) --> "06-19 12:00"
 # test Text/InstantPatternTest.cs:102 FormatAndParseData[0]
@@ -66,7 +66,7 @@ M:NodaTime.Text.InstantPattern.Format(NodaTime.Instant)
 # test Text/InstantPatternTest.cs:114 FormatAndParseData[7]
     InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)) -- Format(Instant.FromUtc(1950, 6, 19, 12, 0, 0)) --> "06-19 12:00"
 
-M:NodaTime.Text.InstantPattern.AppendFormat(NodaTime.Instant,System.Text.StringBuilder)
+NodaTime.Text.InstantPattern.AppendFormat
 # test Text/InstantPatternTest.cs:41 FormatOnlyData[0]
     InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)).AppendFormat(Instant.FromUtc(1970, 6, 19, 12, 0, 0), StringBuilder("x")).ToString() --> "x06-19 12:00"
 # test Text/InstantPatternTest.cs:102 FormatAndParseData[0]
@@ -85,14 +85,14 @@ M:NodaTime.Text.InstantPattern.AppendFormat(NodaTime.Instant,System.Text.StringB
     InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)).AppendFormat(Instant.FromUtc(1950, 6, 19, 12, 0, 0), StringBuilder("x")).ToString() --> "x06-19 12:00"
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.InstantPattern.Parse(System.String)
+NodaTime.Text.InstantPattern.Parse
 # test Text/InstantPatternTest.cs:45 IsoHandlesCommas
     InstantPattern.ExtendedIso -- Parse("2012-01-01T00:00:00,000000001Z") --> Ok(Instant.FromUtc(2012, 1, 1, 0, 0) + Duration.Epsilon)
 # test Text/InstantPatternTest.cs:72 ParseNull
     InstantPattern.General.Parse(null).Success --> false
     InstantPattern.General.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
 
-M:NodaTime.Text.InstantPattern.WithTwoDigitYearMax(System.Int32)
+NodaTime.Text.InstantPattern.WithTwoDigitYearMax
 # test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(0, "00-01-01T00:00:00", 2000)
     InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00").Value.InUtc().Year --> 2000
 # test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(0, "01-01-01T00:00:00", 1901)

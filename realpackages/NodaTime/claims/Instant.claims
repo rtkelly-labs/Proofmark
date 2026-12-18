@@ -1,49 +1,49 @@
 # NodaTime's Instant, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
 # (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:NodaTime.Instant.Equals(NodaTime.Instant)
+NodaTime.Instant.Equals(Instant)
 # test InstantTest.Operators.cs:13 Equality
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(200)) --> false
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(Instant.FromUnixTimeSeconds(172800).PlusNanoseconds(100)) --> false
 
-M:NodaTime.Instant.Equals(System.Object)
+NodaTime.Instant.Equals(object)
 # test InstantTest.Operators.cs:13 Equality
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(null) --> false
 
-M:NodaTime.Instant.GetHashCode
+NodaTime.Instant.GetHashCode
 # test InstantTest.Operators.cs:13 Equality
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).GetHashCode() --> Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).GetHashCode()
 
-M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator ==
 # test InstantTest.Operators.cs:13 Equality
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(200) --> false
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(172800).PlusNanoseconds(100) --> false
 
-M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator !=
 # test InstantTest.Operators.cs:13 Equality
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(200) --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(172800).PlusNanoseconds(100) --> true
 
-M:NodaTime.Instant.CompareTo(NodaTime.Instant)
+NodaTime.Instant.CompareTo
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> 0
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101)) < 0 --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) > 0 --> true
 
-M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator ==
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(172800) --> false
 
-M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator !=
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(172800) --> true
 
-M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator <
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
@@ -51,7 +51,7 @@ M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) < Instant.FromUnixTimeSeconds(172800) --> true
     Instant.FromUnixTimeSeconds(172800) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
 
-M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator >
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
@@ -59,7 +59,7 @@ M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) > Instant.FromUnixTimeSeconds(172800) --> false
     Instant.FromUnixTimeSeconds(172800) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
 
-M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator <=
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
@@ -67,7 +67,7 @@ M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) <= Instant.FromUnixTimeSeconds(172800) --> true
     Instant.FromUnixTimeSeconds(172800) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
 
-M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator >=
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
@@ -75,15 +75,15 @@ M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) >= Instant.FromUnixTimeSeconds(172800) --> false
     Instant.FromUnixTimeSeconds(172800) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
 
-M:NodaTime.Instant.PlusTicks(System.Int64)
+NodaTime.Instant.PlusTicks
 # test InstantTest.Operators.cs:40 PlusTicks
     Instant.FromUnixTimeTicks(5) -- PlusTicks(3) --> Instant.FromUnixTimeTicks(8)
 
-M:NodaTime.Instant.PlusNanoseconds(System.Int64)
+NodaTime.Instant.PlusNanoseconds
 # test InstantTest.Operators.cs:47 PlusNanoseconds
     Instant.FromUnixTimeTicks(5) -- PlusNanoseconds(300) --> Instant.FromUnixTimeTicks(8)
 
-M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.operator +
 # test InstantTest.Operators.cs:54 OperatorPlusDuration_Zero_IsNeutralElement
     NodaConstants.UnixEpoch + Duration.Zero --> NodaConstants.UnixEpoch
     NodaConstants.UnixEpoch.PlusNanoseconds(1) + Duration.Zero --> NodaConstants.UnixEpoch.PlusNanoseconds(1)
@@ -93,38 +93,38 @@ M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)
     NodaConstants.UnixEpoch.PlusNanoseconds(1) + -Duration.Epsilon --> NodaConstants.UnixEpoch
     NodaConstants.UnixEpoch.PlusNanoseconds(-50000000) + Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(-49999999)
 
-M:NodaTime.Instant.Plus(NodaTime.Duration)
+NodaTime.Instant.Plus
 # test InstantTest.Operators.cs:71 OperatorPlus_Equivalents
     NodaConstants.UnixEpoch.PlusNanoseconds(3000000) -- Plus(Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) + Duration.Epsilon
 
-M:NodaTime.Instant.Add(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.Add
 # test InstantTest.Operators.cs:71 OperatorPlus_Equivalents
     Instant.Add(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) + Duration.Epsilon
 
-M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.operator +
 # test InstantTest.Operators.cs:87 OperatorPlus_OutOfRange
     Instant.MaxValue + Duration.Epsilon --> throws OverflowException
 
-M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.operator -(Instant, Duration)
 # test InstantTest.Operators.cs:95 OperatorMinusDuration
     NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Zero --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000)
     NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(2999999)
     NodaConstants.UnixEpoch.PlusNanoseconds(1) - Duration.FromNanoseconds(-1) --> NodaConstants.UnixEpoch.PlusNanoseconds(2)
     NodaConstants.UnixEpoch.PlusNanoseconds(-50000000) - Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(-50000001)
 
-M:NodaTime.Instant.Minus(NodaTime.Duration)
+NodaTime.Instant.Minus(Duration)
 # test InstantTest.Operators.cs:105 OperatorMinus_Duration_Equivalents
     NodaConstants.UnixEpoch.PlusNanoseconds(3000000) -- Minus(Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon
 
-M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.Subtract(Instant, Duration)
 # test InstantTest.Operators.cs:105 OperatorMinus_Duration_Equivalents
     Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon
 
-M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)
+NodaTime.Instant.operator -(Instant, Duration)
 # test InstantTest.Operators.cs:112 OperatorMinus_OutOfRange
     Instant.MinValue - Duration.Epsilon --> throws OverflowException
 
-M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.operator -(Instant, Instant)
 # test InstantTest.Operators.cs:120 OperatorMinusInstant_NonZero
     NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1) --> Duration.FromNanoseconds(2999999)
     NodaConstants.UnixEpoch.PlusNanoseconds(1) - NodaConstants.UnixEpoch.PlusNanoseconds(-1) --> Duration.FromNanoseconds(2)
@@ -134,15 +134,15 @@ M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Instant)
     NodaConstants.UnixEpoch.PlusNanoseconds(1) - NodaConstants.UnixEpoch --> Duration.FromNanoseconds(1)
     NodaConstants.UnixEpoch - NodaConstants.UnixEpoch.PlusNanoseconds(1) --> Duration.FromNanoseconds(-1)
 
-M:NodaTime.Instant.Minus(NodaTime.Instant)
+NodaTime.Instant.Minus(Instant)
 # test InstantTest.Operators.cs:137 OperatorMinus_Instant_Equivalents
     NodaConstants.UnixEpoch.PlusNanoseconds(3000000) -- Minus(NodaConstants.UnixEpoch.PlusNanoseconds(1)) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)
 
-M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Instant)
+NodaTime.Instant.Subtract(Instant, Instant)
 # test InstantTest.Operators.cs:137 OperatorMinus_Instant_Equivalents
     Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), NodaConstants.UnixEpoch.PlusNanoseconds(1)) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)
 
-M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)
+NodaTime.Instant.IComparable.CompareTo
 # test InstantTest.Operators.cs:27 Comparison
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(null) > 0 --> true
     Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> 0

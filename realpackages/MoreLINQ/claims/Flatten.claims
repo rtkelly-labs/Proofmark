@@ -1,16 +1,16 @@
 # MoreLINQ's Flatten, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.Flatten(System.Collections.IEnumerable)
+MoreLinq.MoreEnumerable.Flatten
 # test FlattenTest.cs:30 Flatten
     [1, 2, [3, [4, "foo"], 5, true], "bar", 6, [7, 8, 9, 10]] -- Flatten() --> [1, 2, 3, 4, "foo", 5, true, "bar", 6, 7, 8, 9, 10]
 # test FlattenTest.cs:81 FlattenCast
     [1, 2, 3, 4, 5, [6, 7, [8, 9, [10, 11, 12], 13, 14, 15], 16, 17], 18, 19, 20] -- Flatten() --> [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 
-M:MoreLinq.MoreEnumerable.Flatten(System.Collections.IEnumerable,System.Func{System.Collections.IEnumerable,System.Boolean})
+MoreLinq.MoreEnumerable.Flatten(IEnumerable, Func[IEnumerable, bool])
 # test FlattenTest.cs:164 FlattenPredicateAlwaysFalse
     [1, 2, 3, "bar", [true, false], 6] -- Flatten(x => false) --> [1, 2, 3, "bar", [true, false], 6]
 
-M:MoreLinq.MoreEnumerable.Flatten(System.Collections.IEnumerable)
+MoreLinq.MoreEnumerable.Flatten
 # test FlattenTest.cs:227 FlattenFullIteratedDisposesInnerSequences
     [[4, 5], [6, [true, false], 7]] -- Flatten() --> [4, 5, 6, true, false, 7]
