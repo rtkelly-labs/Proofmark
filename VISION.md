@@ -45,4 +45,4 @@ A claim lives in a doc comment or a `.claims` file, and every one becomes a test
 2. **Not a CEL superset.** Named arguments and lambdas belong to claims; strict CEL refuses them.
 3. **Not a prover.** Proofmark checks claims; proofs stay in Lean or Dafny.
 4. **Not a mocking DSL or prose-glue BDD.** `given` states facts, and Gherkin steps are claims, not regex-matched prose.
-5. **Not a home for consumer domains.** No OpenAPI or YAML in `src/`.
+5. **Not a home for consumer domains.** Proofmark carries no consumer-domain code.
