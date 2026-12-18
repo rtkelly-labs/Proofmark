@@ -4,9 +4,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Fuzz;
 

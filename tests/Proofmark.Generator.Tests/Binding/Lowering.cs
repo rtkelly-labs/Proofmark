@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
-using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Binding;

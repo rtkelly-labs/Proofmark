@@ -14,7 +14,7 @@ namespace Proofmark.Generator.Tests.Docs;
 /// <item><c>csharp</c>: the page's library, compiled with its doc claims run; its <c>[assembly: ...]</c> lines are the
 /// test project's registration too. <c>csharp fails</c> and <c>csharp refuses PM0520</c> are a library of their own,
 /// whose doc claims fail or are refused as a <c>claims</c> block's are; a <c>// PM0520</c> comment marks a refused line.</item>
-/// <item><c>gherkin</c>: a feature <c>Proofmark.Scenarios</c> reads into claims with no diagnostic; <c>gherkin refuses
+/// <item><c>gherkin</c>: a feature <c>Proofmark.Claims</c> reads into claims with no diagnostic; <c>gherkin refuses
 /// PM0601</c>: it gives exactly those codes, at lines marked as a <c>claims</c> block's are.</item>
 /// <item><c>text</c>: the messages of the refuses or fails block directly above it, one per line.</item>
 /// <item><c>&lt;language&gt; from &lt;path&gt;</c>: an excerpt of a file CI builds or runs: each of its lines is a line of that

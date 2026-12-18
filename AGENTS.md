@@ -23,7 +23,7 @@ One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never m
 
 1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written, proto-free port of CEL, frozen to
    CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
-2. **Spec surface** — `Proofmark.Scenarios.SpecParser`, for one-line claims (`Ok(1) -- Map(x => x + 1) --> Ok(2)`)
+2. **Spec surface** — `Proofmark.Claims.SpecParser`, for one-line claims (`Ok(1) -- Map(x => x + 1) --> Ok(2)`)
    and Gherkin steps: strict CEL plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition
    lambdas). New forms follow Purpose's admission policy and are counted in `GrammarInventory`. Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
 
@@ -35,8 +35,8 @@ value or an error value.
 
 - `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
   checker and rules, values, evaluator; NativeAOT- and trim-friendly. Its spec mode is internal, for
-  `Proofmark.Scenarios`, released with it (`coupled_with`).
-- `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
+  `Proofmark.Claims`, released with it (`coupled_with`).
+- `src/Proofmark.Claims/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
   Gherkin parser (Cucumber-proven), `ClaimParser`, `ScenarioParser` (scenarios as claims) and `ClaimPrinter`; its
   codes (PM0510–0511, PM06xx) in `docs/12-errors.md`.
 - `src/Proofmark.Generator/` — doc and `.claims` file claims to xUnit v3 tests (PM052x–PM053x), packed in

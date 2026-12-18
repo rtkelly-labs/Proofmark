@@ -56,35 +56,35 @@ Expect(
         && TypeRules.OptionalField(ExprType.MapOf(ExprType.String, ExprType.Int))?.Equals(ExprType.OptionalOf(ExprType.Int)) == true,
     "optional value operations and type rules");
 
-// Proofmark.Scenarios: the spec surface reads what strict CEL refuses.
-Expect(Proofmark.Scenarios.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");
-Expect(Proofmark.Scenarios.SpecParser.ParseDefinitionValue(new Source("() => 1")).Succeeded, "spec definition lambda");
+// Proofmark.Claims: the spec surface reads what strict CEL refuses.
+Expect(Proofmark.Claims.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");
+Expect(Proofmark.Claims.SpecParser.ParseDefinitionValue(new Source("() => 1")).Succeeded, "spec definition lambda");
 
 var refused = Parser.Parse("1 +");
 var rendered = refused.Diagnostics[0].Render();
 Expect(rendered == "error PM0103 at 1:4\n1 +\n   ^ expected a value after '+', but the expression ended", "diagnostic");
 Console.Out.WriteLine(rendered);
 
-// Proofmark.Scenarios: a Gherkin text parses to its tree, and a bad one gives its exact error.
-var good = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given f(1) == 2\n");
+// Proofmark.Claims: a Gherkin text parses to its tree, and a bad one gives its exact error.
+var good = Proofmark.Claims.Gherkin.GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given f(1) == 2\n");
 Expect(good.Document.Feature?.Children.Count == 1, "gherkin");
-var bad = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("not gherkin");
+var bad = Proofmark.Claims.Gherkin.GherkinParser.Parse("not gherkin");
 Expect(
     bad.Diagnostics.Count == 1 && bad.Diagnostics[0].ToString() == "PM0610 'not gherkin' can't come here; expected the end of the " +
     "text, a '# language:' line, tags, 'Feature:', a comment or a blank line",
     "gherkin error");
 
-// Proofmark.Scenarios: a claim line and its scenario give the same claim, and each prints in the other layout. The
+// Proofmark.Claims: a claim line and its scenario give the same claim, and each prints in the other layout. The
 // line is read in Unicode and the block in ASCII; both print in ASCII.
-var line = Proofmark.Scenarios.ClaimParser.ParseLine("cart ── Place(cart) ──▶ Ok(1)    given f() == 1", new Position(1, 1));
-Expect(line.Line is Proofmark.Scenarios.Claim { Then.Count: 1 } && line.Diagnostics.Count == 0, "claim line");
-var block = Proofmark.Scenarios.ClaimParser.ParseBlock("(d = f() == 1)\ncart -- Place(cart) --> Ok(1)    given d", new Position(1, 1));
-Expect(block.Claims.Count == 1 && block.Claims[0].Given[0] is Proofmark.Scenarios.GivenCondition { Name: "d" }, "claim block");
-var printed = Proofmark.Scenarios.ClaimPrinter.TryPrintFeature("Pay", [(Proofmark.Scenarios.Claim)line.Line!], out var feature);
-var scenarios = Proofmark.Scenarios.ScenarioParser.Parse(feature);
+var line = Proofmark.Claims.ClaimParser.ParseLine("cart ── Place(cart) ──▶ Ok(1)    given f() == 1", new Position(1, 1));
+Expect(line.Line is Proofmark.Claims.Claim { Then.Count: 1 } && line.Diagnostics.Count == 0, "claim line");
+var block = Proofmark.Claims.ClaimParser.ParseBlock("(d = f() == 1)\ncart -- Place(cart) --> Ok(1)    given d", new Position(1, 1));
+Expect(block.Claims.Count == 1 && block.Claims[0].Given[0] is Proofmark.Claims.GivenCondition { Name: "d" }, "claim block");
+var printed = Proofmark.Claims.ClaimPrinter.TryPrintFeature("Pay", [(Proofmark.Claims.Claim)line.Line!], out var feature);
+var scenarios = Proofmark.Claims.ScenarioParser.Parse(feature);
 Expect(printed && scenarios.Claims.Count == 1 && scenarios.Claims[0].When.Operation.Text == "Place(cart)", "scenario");
 Expect(
-    Proofmark.Scenarios.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
+    Proofmark.Claims.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
     back == "cart -- Place(cart) --> Ok(1)    given f() == 1",
     "layout conversion");
 

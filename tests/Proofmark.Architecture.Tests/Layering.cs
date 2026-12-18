@@ -6,7 +6,7 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace Proofmark.Architecture.Tests;
 
 /// <summary>
-/// Proofmark's layers: <c>Proofmark.Cel</c> at the bottom, <c>Proofmark.Scenarios</c> and the host seam on it, the
+/// Proofmark's layers: <c>Proofmark.Cel</c> at the bottom, <c>Proofmark.Claims</c> and the host seam on it, the
 /// generator on both, and the test runtime on nothing, with no cycle at any depth; Roslyn only in the generator, and nothing but
 /// the BCL under the core, which loads inside the consumer's compiler.
 /// </summary>
@@ -15,15 +15,15 @@ public sealed class Layering
     /// <summary>
     /// The Proofmark assemblies each src assembly may reference, which are only those beneath it and only those it
     /// needs: a host adopts Proofmark.Hosting with the core alone, without the spec parser, and generated tests take
-    /// Proofmark.Testing with no Proofmark assembly behind it (the generator carries Cel and Scenarios in the compiler).
+    /// Proofmark.Testing with no Proofmark assembly behind it (the generator carries Cel and Claims in the compiler).
     /// </summary>
     private static readonly Dictionary<string, string[]> MayReference = new(StringComparer.Ordinal)
     {
         ["Proofmark.Cel"] = [],
-        ["Proofmark.Scenarios"] = ["Proofmark.Cel"],
+        ["Proofmark.Claims"] = ["Proofmark.Cel"],
         ["Proofmark.Hosting"] = ["Proofmark.Cel"],
         ["Proofmark.Testing"] = [],
-        ["Proofmark.Generator"] = ["Proofmark.Cel", "Proofmark.Scenarios"],
+        ["Proofmark.Generator"] = ["Proofmark.Cel", "Proofmark.Claims"],
     };
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class Layering
             .ToList();
 
         Assert.Empty(faults);
-        Src.Check(RoslynFreeTypes(Src.Cel, Src.Scenarios, Src.Hosting, Src.Testing));
+        Src.Check(RoslynFreeTypes(Src.Cel, Src.Claims, Src.Hosting, Src.Testing));
     }
 
     /// <summary>The rule above can fail: the generator is made of Roslyn types.</summary>
@@ -88,7 +88,7 @@ public sealed class Layering
     [InlineData(".NETCoreApp,Version=v11.0", "System.Runtime", true)]
     [InlineData(".NETCoreApp,Version=v11.0", "System.Memory", true)]
     [InlineData(".NETCoreApp,Version=v11.0", "Microsoft.Bcl.HashCode", false)]
-    [InlineData(".NETCoreApp,Version=v11.0", "Proofmark.Scenarios", false)]
+    [InlineData(".NETCoreApp,Version=v11.0", "Proofmark.Claims", false)]
     public void The_BCL_is_the_framework_s_own_assemblies(string framework, string name, bool bcl) => Assert.Equal(bcl, Bcl(framework, name));
 
     private static bool Bcl(string framework, string name) =>
