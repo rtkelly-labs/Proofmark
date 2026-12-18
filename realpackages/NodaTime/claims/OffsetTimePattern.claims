@@ -18,15 +18,15 @@ M:NodaTime.Text.OffsetTimePattern.Create(System.String,System.Globalization.Cult
 
 M:NodaTime.Text.OffsetTimePattern.Parse(System.String)
 # test Text/OffsetTimePatternTest.cs:36 ParseFailureData[0]
-    OffsetTimePattern.Create("HH:mm:ss", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail    message: "The value string does not match the required number from the format string \"HH\"."
+    OffsetTimePattern.Create("HH:mm:ss", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"HH\".")
 # test Text/OffsetTimePatternTest.cs:38 ParseFailureData[1]
-    OffsetTimePattern.Create("HH:mm:ss o<+HH>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("16:02 +15:00") --> Fail    message: "The value string does not match a time separator in the format string."
+    OffsetTimePattern.Create("HH:mm:ss o<+HH>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("16:02 +15:00") --> Fail("The value string does not match a time separator in the format string.")
 # test Text/OffsetTimePatternTest.cs:39 ParseFailureData[2]
-    OffsetTimePattern.Create("HH:mm:ss tt o<+HH>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("16:02:00 AM +15:00") --> Fail    message: "The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.OffsetTime type."
+    OffsetTimePattern.Create("HH:mm:ss tt o<+HH>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("16:02:00 AM +15:00") --> Fail("The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.OffsetTime type.")
 # test Text/OffsetTimePatternTest.cs:42 ParseFailureData[3]
-    OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("24:00:00+00") --> Fail    message: "The value 24 is out of range for the field 'H' in the NodaTime.OffsetTime type."
+    OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("24:00:00+00") --> Fail("The value 24 is out of range for the field 'H' in the NodaTime.OffsetTime type.")
 # test Text/OffsetTimePatternTest.cs:43 ParseFailureData[4]
-    OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("24:30:15+00") --> Fail    message: "The value 24 is out of range for the field 'H' in the NodaTime.OffsetTime type."
+    OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("24:30:15+00") --> Fail("The value 24 is out of range for the field 'H' in the NodaTime.OffsetTime type.")
 # test Text/OffsetTimePatternTest.cs:48 ParseOnlyData[0]
     OffsetTimePattern.Create("HH:mm:ss;fff", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("16:05:20,352") --> Ok(LocalTime(16, 5, 20, 352).WithOffset(Offset.Zero))
 # test Text/OffsetTimePatternTest.cs:49 ParseOnlyData[1]
