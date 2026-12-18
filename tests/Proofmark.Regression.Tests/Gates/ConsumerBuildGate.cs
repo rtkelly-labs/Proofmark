@@ -5,7 +5,7 @@ using Xunit;
 namespace Proofmark.Regression.Tests.Gates;
 
 /// <summary>
-/// What the Proofmark.Testing package runs in a consumer's build (docs/security.md, surface 6): its MSBuild files only
+/// What the Proofmark.Testing package runs in a consumer's build (docs/16-security.md, surface 6): its MSBuild files only
 /// declare items and call the consumer's own <c>&lt;ProofmarkDocProject&gt;</c> projects. No task runs a command,
 /// downloads, writes, copies or deletes a file, and a new element must be added here, in review, before it can ship.
 /// </summary>

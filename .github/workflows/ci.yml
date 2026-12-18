@@ -291,7 +291,7 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.17" # pinned, not the latest uv at run time (docs/security.md, CI-10)
+          version: "0.13.17" # pinned, not the latest uv at run time (docs/16-security.md, CI-10)
 
       - name: Audit workflows (zizmor)
         run: uvx zizmor@1.31.1 --offline --format github .

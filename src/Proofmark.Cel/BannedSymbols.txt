@@ -1,4 +1,4 @@
-# Capabilities strict CEL never needs: the evaluator runs untrusted rules (docs/security.md, trust tiers), so nothing in
+# Capabilities strict CEL never needs: the evaluator runs untrusted rules (docs/16-security.md, trust tiers), so nothing in
 # Proofmark.Cel may reach files, the network, processes, the environment, reflection, the wall clock or randomness.
 # Its two host touches, TimeZoneInfo in Values/Time.cs and Stopwatch in Evaluation/Evaluator.cs, are pinned to those
 # files by tests/Proofmark.Cel.Tests/HostCapabilities.cs.
