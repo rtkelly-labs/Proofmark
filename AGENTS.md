@@ -28,8 +28,8 @@ One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never m
    lambdas). New forms follow Purpose's admission policy and are counted in `GrammarInventory`. Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
 
 The `Checker` composes the pure-CEL `TypeRules`, `OperatorRules` and `MacroRules` with an `IShape`; the Roslyn binder
-will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a
-value or an error value.
+composes them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a
+value or an error.
 
 ## Repository layout
 
@@ -41,7 +41,8 @@ value or an error value.
   codes (PM0510–0511, PM06xx) in `docs/12-errors.md`.
 - `src/Proofmark.Generator/` — doc and `.claims` file claims to xUnit v3 tests (PM052x–PM053x), packed in
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` and `tests/Proofmark.DocTests/` (dogfood) prove it.
-- `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
+- `src/Proofmark.Hosting/` — the host seam, needing no engine (`IHost`, `HostCatalog`, PM09xx; source maps to the
+  host's file).
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
@@ -85,8 +86,8 @@ dotnet run eng/build.cs -- --target=Benchmarks --smoke=true   # full runs in CI
 ```
 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
-ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
-in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
+ratchet) and `docs.yml` (strict), runs `packed`, `smoke`, `skeleton`, `dogfood`, `cultures` and `frameworks`
+through `eng/build.cs`, and gates everything in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
 Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `CoverageFloor` and `CoverageTarget` are 100.
 
 ## Build and release rules
@@ -94,9 +95,8 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
   takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
   Add a new package to `.github/release-packages.json`.
-- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the
-  `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `src/Proofmark.Cel/PublicAPI.Unshipped.txt` pair, and each other src project's
-  own pair, up to date.
+- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep each src project's
+  `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` pair up to date.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); `src/Proofmark.Cel/BannedSymbols.txt` bans host access
