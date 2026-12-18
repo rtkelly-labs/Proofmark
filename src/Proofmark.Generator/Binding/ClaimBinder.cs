@@ -130,6 +130,12 @@ internal static class ClaimBinder
     {
         var type = compilation.GetTypeByMetadataName(key.Type);
         var candidates = type?.GetMembers(key.Name).Where(member => Fits(member, key)).ToList() ?? [];
+        if (candidates.Count == 0 && type is not null)
+        {
+            // An explicit interface implementation (int IShape.G()) is named for its interface's member.
+            candidates = [.. type.GetMembers().Where(member => member is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } method && method.ExplicitInterfaceImplementations[0].Name == key.Name && Fits(member, key))];
+        }
+
         return candidates.Count == 1 ? candidates[0] : null;
     }
 
@@ -651,9 +657,9 @@ internal static class ClaimBinder
                 // The call itself is usually the member; otherwise only a name spelled as the member, a construction or an
                 // element access can bind it, so only those are bound.
                 var named = pending.Claims[test.Spot].Named;
-                if (called?.GetDocumentationCommentId() != pins && !body.DescendantNodesAndSelf()
+                if (!Exercises(called, pins, model.Compilation) && !body.DescendantNodesAndSelf()
                     .Where(node => node is BaseObjectCreationExpressionSyntax or ElementAccessExpressionSyntax || (node is SimpleNameSyntax name && name.Identifier.ValueText == named))
-                    .Any(node => model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition.GetDocumentationCommentId() == pins))
+                    .Any(node => Exercises(model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition, pins, model.Compilation)))
                 {
                     failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
                         ?? (pending.Claims[test.Spot].Exact ? body.ToString() : ""));
@@ -663,12 +669,60 @@ internal static class ClaimBinder
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, "");
             }
-            else if (called.GetDocumentationCommentId() != pending.Claims[test.Spot].Pins)
+            else if (!Exercises(called, pins, model.Compilation))
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, called.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
             }
         }
     }
+
+    /// <summary>
+    /// Whether a call of <paramref name="called"/> exercises the member documented as <paramref name="pins"/>: it is that
+    /// member, or one C# dispatches between it and: an override along the chain, or an interface member and its
+    /// implementation, either way round (a claim on Base.F calling Derived.F, or on an explicit IShape.G calling IShape.G).
+    /// </summary>
+    private static bool Exercises(ISymbol? called, string pins, Compilation compilation)
+    {
+        if (called is null)
+        {
+            return false;
+        }
+
+        for (var member = called; member is not null; member = Overridden(member))
+        {
+            if (member.OriginalDefinition.GetDocumentationCommentId() == pins
+                || member.ContainingType.AllInterfaces.SelectMany(face => face.GetMembers())
+                    .Any(face => face.OriginalDefinition.GetDocumentationCommentId() == pins
+                        && SymbolEqualityComparer.Default.Equals(member.ContainingType.FindImplementationForInterfaceMember(face), member)))
+            {
+                return true;
+            }
+        }
+
+        // The documented member overrides or implements what the claim calls: a receiver typed as the base or interface.
+        var documented = DocumentationCommentId.GetFirstSymbolForDeclarationId(pins, compilation);
+        if (documented is not null && called.ContainingType.TypeKind == Microsoft.CodeAnalysis.TypeKind.Interface)
+        {
+            return SymbolEqualityComparer.Default.Equals(documented.ContainingType.FindImplementationForInterfaceMember(called), documented);
+        }
+
+        for (var member = documented; member is not null; member = Overridden(member))
+        {
+            if (SymbolEqualityComparer.Default.Equals(member.OriginalDefinition, called.OriginalDefinition))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ISymbol? Overridden(ISymbol member) => member switch
+    {
+        IMethodSymbol method => method.OverriddenMethod,
+        IPropertySymbol property => property.OverriddenProperty,
+        _ => null,
+    };
 
     private static void Collect(ITypeSymbol type, IReadOnlyList<GenericProjection> generics, List<Projection> into)
     {

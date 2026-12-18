@@ -639,9 +639,10 @@ internal sealed class ClaimLowering
             text.Expression!);
     }
 
-    private static string? TypeName(Expr expression) => expression switch
+    // A bare exception type the claim's scope names (imported, registered or the declaring type) is written as that type.
+    private string? TypeName(Expr expression) => expression switch
     {
-        IdentifierExpr identifier => Escape(identifier.Name),
+        IdentifierExpr identifier => TypeNamed(identifier.Name) ?? Escape(identifier.Name),
         SelectExpr { IsTest: false } select when SyntaxFacts.IsValidIdentifier(select.Field) && TypeName(select.Operand) is { } qualifier
             => $"{qualifier}.{Escape(select.Field)}",
         _ => null,
