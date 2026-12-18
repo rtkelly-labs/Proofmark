@@ -6,6 +6,7 @@ What follows `-->` is the outcome:
 |---|---|---|
 | a value | the call gives a value equal to it | [A value](#a-value), [A projection](#a-projection) |
 | `throws` and a type | the call throws that exception | [throws](#throws) |
+| `runs` | the call completes, whatever it gives | [runs](#runs) |
 | a pattern with `_` | the call gives a value of that shape | [Holes](#holes) |
 | `f(1) runs` | a stand-in was called with those arguments | [Stand-ins](#stand-ins) |
 | `(f not called)`, after four spaces | a stand-in was not called | [Stand-ins](#stand-ins) |
@@ -170,6 +171,27 @@ M:Lib.Text.Length(System.String)
 ```text
 PM0501 "1" -- Split() --> throws System.FormatException does not hold: it threw nothing
 PM0501 "" -- Length() --> throws System.ArgumentException does not hold: it threw EmptyText: no text
+```
+
+## runs
+
+`--> runs` claims only that the call completes without throwing; it works on a member that returns nothing:
+
+```claims
+M:Lib.Text.Split(System.String)
+    "1,2" -- Split() --> runs
+
+M:Lib.Text.Each(System.Int32[],System.Action{System.Int32})
+    [1] -- Each(f) --> runs
+```
+
+```claims fails
+M:Lib.Text.Length(System.String)
+    "" -- Length() --> runs
+```
+
+```text
+PM0501 "" -- Length() --> runs does not hold: it threw EmptyText: no text
 ```
 
 ## Holes
