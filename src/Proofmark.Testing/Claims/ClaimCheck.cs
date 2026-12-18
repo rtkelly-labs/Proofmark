@@ -156,6 +156,55 @@ public static class ClaimCheck
     }
 
     /// <summary>
+    /// Checks a bare <c>runs</c> outcome: the call completes without throwing, whatever it gives; a task it returns is
+    /// awaited.
+    /// <code>
+    /// "1" -- Split() --> runs     ──▶ passes
+    /// "x" -- Parse() --> runs     ──▶ PM0501 … does not hold: it threw FormatException: …
+    /// </code>
+    /// </summary>
+    /// <typeparam name="T">What the call returns; a task is awaited.</typeparam>
+    /// <param name="claim">The claim line, as written.</param>
+    /// <param name="actual">The call under test.</param>
+    /// <returns>A task that fails with PM0501 when the call throws.</returns>
+    [StackTraceHidden]
+    public static async Task Completes<T>(string claim, Func<T> actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        try
+        {
+            switch (actual())
+            {
+                case Task task:
+                    await task.ConfigureAwait(false);
+                    break;
+                case ValueTask task:
+                    await task.ConfigureAwait(false);
+                    break;
+            }
+        }
+        catch (Exception thrown) when (thrown is not ClaimFailedException)
+        {
+            throw Verdict.ThrewFailure(claim, thrown);
+        }
+    }
+
+    /// <summary>Checks a bare <c>runs</c> outcome of a call that returns nothing: see <see cref="Completes{T}"/>.</summary>
+    /// <param name="claim">The claim line, as written.</param>
+    /// <param name="actual">The call under test.</param>
+    /// <returns>A task that fails with PM0501 when the call throws.</returns>
+    [StackTraceHidden]
+    public static Task Completes(string claim, Action actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        return Completes(claim, () =>
+        {
+            actual();
+            return 0;
+        });
+    }
+
+    /// <summary>
     /// The receiver of a claim on an override or interface implementation, checked to be of the type that declares it, so
     /// the claim runs the documented member: a receiver typed as the base or interface may hold another override.
     /// <code>

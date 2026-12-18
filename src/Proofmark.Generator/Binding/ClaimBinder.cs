@@ -272,6 +272,7 @@ internal static class ClaimBinder
             _ when !wired && claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
             ThenRuns runs => Runs(lowering, claim, runs, printed, out refused),
             ThenThrows throws => Throws(lowering, claim, throws, printed),
+            var outcome when lowering.Completes(outcome.Text) => Completes(lowering, claim, printed),
             var outcome => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
         };
 
@@ -316,6 +317,7 @@ internal static class ClaimBinder
             {
                 ThenRuns castRuns => Runs(cast, claim, castRuns, printed, out _),
                 ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
+                var outcome when cast.Completes(outcome.Text) => Completes(cast, claim, printed),
                 var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
             };
             // A claim that never says one of a generic documented member's type parameters can't be pinned to it, and as
@@ -462,6 +464,12 @@ internal static class ClaimBinder
 
     private static string Indent(string lines) =>
         string.Concat(lines.Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
+
+    /// <summary>The check that the call completes, for a bare <c>runs</c> outcome: whatever it gives, a void call too.</summary>
+    private static string? Completes(ClaimLowering lowering, Claim claim, string printed) =>
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
+            ? $"await {Check}Completes({XunitV3Emitter.Literal(printed)}, () => {call});"
+            : null;
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
         lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.ExceptionType(throws.Exception) is { } exception
