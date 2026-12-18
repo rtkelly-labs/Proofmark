@@ -112,7 +112,7 @@ internal static class ClaimsFile
         _ => $"'{header}' is not a member's documentation ID; write one at the margin, {Example}",
     };
 
-    /// <summary>What a method or property ID names, and its name in a claim: a constructor by its type's name.</summary>
+    /// <summary>What a method or property ID names, and its name in a claim: a constructor by its type's name; a property with parameters is an indexer.</summary>
     private static (DocMemberKind Kind, string Name) KindAndName(string docId)
     {
         var parts = docId.Substring(2).Split('(')[0].Split('.');
@@ -120,6 +120,7 @@ internal static class ClaimsFile
         var type = parts.Length > 1 ? parts[parts.Length - 2].Split('`')[0] : "";
         return docId[0] switch
         {
+            'P' when docId.Contains('(') => (DocMemberKind.Indexer, "this[]"),
             'P' => (DocMemberKind.Property, last),
             _ when last is "#ctor" or "#cctor" => (DocMemberKind.Constructor, type),
             _ when last.StartsWith("op_", StringComparison.Ordinal) => (DocMemberKind.Operator, last),
