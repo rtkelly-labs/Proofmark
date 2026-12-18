@@ -1,7 +1,7 @@
 # NodaTime's LocalDatePattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
 # (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture
 # test Text/LocalDatePatternTest.cs:20 InvalidPatternData[0]
     LocalDatePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException
 # test Text/LocalDatePatternTest.cs:21 InvalidPatternData[1]
@@ -49,7 +49,7 @@ M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)
 # test Text/LocalDatePatternTest.cs:52 InvalidPatternData[22]
     LocalDatePattern.CreateWithInvariantCulture("yyy M d") --> throws NodaTime.Text.InvalidPatternException
 
-M:NodaTime.Text.LocalDatePattern.Parse(System.String)
+NodaTime.Text.LocalDatePattern.Parse
 # test Text/LocalDatePatternTest.cs:56 ParseFailureData[0]
     LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail("The value string does not match the text-based field 'g'.")
 # test Text/LocalDatePatternTest.cs:57 ParseFailureData[1]
@@ -218,7 +218,7 @@ M:NodaTime.Text.LocalDatePattern.Parse(System.String)
     LocalDatePattern.Iso.Parse(null).Success --> false
     LocalDatePattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
 
-M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)
+NodaTime.Text.LocalDatePattern.Format
 # test Text/LocalDatePatternTest.cs:132 FormatOnlyData[0]
     LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Format(LocalDate(1811, 7, 3)) --> "11 7 3"
 # test Text/LocalDatePatternTest.cs:135 FormatOnlyData[1]
@@ -320,7 +320,7 @@ M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)
 # test Text/LocalDatePatternTest.cs:237 FormatAndParseData[56]
     LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Format(LocalDate(-1234, 1, 2)) --> "-1234 01 02"
 
-M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)
+NodaTime.Text.LocalDatePattern.AppendFormat
 # test Text/LocalDatePatternTest.cs:132 FormatOnlyData[0]
     LocalDatePattern.CreateWithInvariantCulture("yy M d").AppendFormat(LocalDate(1811, 7, 3), StringBuilder("x")).ToString() --> "x11 7 3"
 # test Text/LocalDatePatternTest.cs:135 FormatOnlyData[1]
@@ -420,11 +420,11 @@ M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.Str
 # test Text/LocalDatePatternTest.cs:237 FormatAndParseData[56]
     LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").AppendFormat(LocalDate(-1234, 1, 2), StringBuilder("x")).ToString() --> "x-1234 01 02"
 
-M:NodaTime.Text.LocalDatePattern.WithCalendar(NodaTime.CalendarSystem)
+NodaTime.Text.LocalDatePattern.WithCalendar
 # test Text/LocalDatePatternTest.cs:258 WithCalendar
     LocalDatePattern.Iso.WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29").Value --> LocalDate(284, 8, 29, CalendarSystem.Coptic)
 
-M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)
+NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax
 # test Text/LocalDatePatternTest.cs:292 WithTwoDigitYearMax
     LocalDatePattern.CreateWithInvariantCulture("yy-MM-dd").WithTwoDigitYearMax(0).Parse("00-01-01").Value.Year --> 2000
     LocalDatePattern.CreateWithInvariantCulture("yy-MM-dd").WithTwoDigitYearMax(0).Parse("01-01-01").Value.Year --> 1901

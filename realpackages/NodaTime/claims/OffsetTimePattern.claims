@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.OffsetTimePattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.OffsetTime)
+NodaTime.Text.OffsetTimePattern.Create
 # test Text/OffsetTimePatternTest.cs:25 InvalidPatternData[0]
     OffsetTimePattern.Create("", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/OffsetTimePatternTest.cs:27 InvalidPatternData[1]
@@ -16,7 +16,7 @@ M:NodaTime.Text.OffsetTimePattern.Create(System.String,System.Globalization.Cult
 # test Text/OffsetTimePatternTest.cs:31 InvalidPatternData[5]
     OffsetTimePattern.Create("x", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"x\" is not valid for the NodaTime.OffsetTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%x\"."
 
-M:NodaTime.Text.OffsetTimePattern.Parse(System.String)
+NodaTime.Text.OffsetTimePattern.Parse
 # test Text/OffsetTimePatternTest.cs:36 ParseFailureData[0]
     OffsetTimePattern.Create("HH:mm:ss", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"HH\".")
 # test Text/OffsetTimePatternTest.cs:38 ParseFailureData[1]
@@ -42,7 +42,7 @@ M:NodaTime.Text.OffsetTimePattern.Parse(System.String)
 # test Text/OffsetTimePatternTest.cs:81 FormatAndParseData[7]
     OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Parse("23:59:59+00") --> Ok(LocalTime(23, 59, 59, 0).WithOffset(Offset.Zero))
 
-M:NodaTime.Text.OffsetTimePattern.Format(NodaTime.OffsetTime)
+NodaTime.Text.OffsetTimePattern.Format
 # test Text/OffsetTimePatternTest.cs:55 FormatOnlyData[0]
     OffsetTimePattern.Create("HH:mm:ss.FF", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).TimeOfDay.WithOffset(Offset.FromHours(1))) --> "13:45:30.09"
 # test Text/OffsetTimePatternTest.cs:71 FormatAndParseData[3]
@@ -56,7 +56,7 @@ M:NodaTime.Text.OffsetTimePattern.Format(NodaTime.OffsetTime)
 # test Text/OffsetTimePatternTest.cs:81 FormatAndParseData[7]
     OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)) -- Format(LocalTime(23, 59, 59, 0).WithOffset(Offset.Zero)) --> "23:59:59+00"
 
-M:NodaTime.Text.OffsetTimePattern.AppendFormat(NodaTime.OffsetTime,System.Text.StringBuilder)
+NodaTime.Text.OffsetTimePattern.AppendFormat
 # test Text/OffsetTimePatternTest.cs:55 FormatOnlyData[0]
     OffsetTimePattern.Create("HH:mm:ss.FF", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).TimeOfDay.WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x13:45:30.09"
 # test Text/OffsetTimePatternTest.cs:71 FormatAndParseData[3]
@@ -71,20 +71,20 @@ M:NodaTime.Text.OffsetTimePattern.AppendFormat(NodaTime.OffsetTime,System.Text.S
     OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)).AppendFormat(LocalTime(23, 59, 59, 0).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x23:59:59+00"
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.OffsetTimePattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.OffsetTimePattern.CreateWithInvariantCulture
 # test Text/OffsetTimePatternTest.cs:88 CreateWithInvariantCulture
     OffsetTimePattern.CreateWithInvariantCulture("HH:mm:sso<g>").Format(LocalTime(12, 34, 56).WithOffset(Offset.FromHours(2))) --> "12:34:56+02"
 
-M:NodaTime.Text.OffsetTimePattern.WithPatternText(System.String)
+NodaTime.Text.OffsetTimePattern.WithPatternText
 # test Text/OffsetTimePatternTest.cs:121 WithPatternText
     OffsetTimePattern.CreateWithInvariantCulture("HH:mm:ss").WithPatternText("HH:mm").Format(LocalTime(13, 30).WithOffset(Offset.FromHours(2))) --> "13:30"
 
-M:NodaTime.Text.OffsetTimePattern.WithTemplateValue(NodaTime.OffsetTime)
+NodaTime.Text.OffsetTimePattern.WithTemplateValue
 # test Text/OffsetTimePatternTest.cs:130 WithTemplateValue
     OffsetTimePattern.CreateWithInvariantCulture("o<G>").WithTemplateValue(LocalTime(13, 30).WithOffset(Offset.Zero)).Parse("+02").Value.TimeOfDay --> LocalTime(13, 30)
     OffsetTimePattern.CreateWithInvariantCulture("o<G>").WithTemplateValue(LocalTime(13, 30).WithOffset(Offset.Zero)).Parse("+02").Value.Offset --> Offset.FromHours(2)
 
-M:NodaTime.Text.OffsetTimePattern.Parse(System.String)
+NodaTime.Text.OffsetTimePattern.Parse
 # test Text/OffsetTimePatternTest.cs:141 ParseNull
     OffsetTimePattern.ExtendedIso.Parse(null).Success --> false
     OffsetTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

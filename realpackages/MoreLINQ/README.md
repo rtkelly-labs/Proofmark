@@ -63,7 +63,7 @@ public void BatchUnevenlyDivisibleSequence()
 ```
 
 ```text
-M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+MoreLinq.MoreEnumerable.Batch
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
 ```
 
@@ -86,7 +86,7 @@ public void SkipUntilPredicateBecomesTrueHalfWay()
 ```
 
 ```text
-M:MoreLinq.MoreEnumerable.SkipUntil``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Boolean})
+MoreLinq.MoreEnumerable.SkipUntil
     [0, 1, 2, 3, 4] -- SkipUntil(x => x == 2) --> [3, 4]
 ```
 
@@ -108,7 +108,7 @@ public void MaximaReturnsMaxima()
 ```
 
 ```text
-M:MoreLinq.MoreEnumerable.Maxima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.Maxima
     ["ax", "hello", "world", "aa", "ab", "ay", "az"] -- Maxima(x => x.Length) --> ["hello", "world"]
 ```
 
@@ -139,7 +139,7 @@ public void TestRankByKeySelector()
 ```
 
 ```text
-M:MoreLinq.MoreEnumerable.RankBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+MoreLinq.MoreEnumerable.RankBy
     [24, 51, 18, 23, 31, 28, 74, 11] -- RankBy(x => x) --> [5, 2, 7, 6, 3, 4, 1, 8]
 ```
 

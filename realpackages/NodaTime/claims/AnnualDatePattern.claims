@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.AnnualDatePattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.AnnualDatePattern.CreateWithInvariantCulture
 # test Text/AnnualDatePatternTest.cs:16 InvalidPatternData[0]
     AnnualDatePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/AnnualDatePatternTest.cs:17 InvalidPatternData[1]
@@ -32,7 +32,7 @@ M:NodaTime.Text.AnnualDatePattern.CreateWithInvariantCulture(System.String)
 # test Text/AnnualDatePatternTest.cs:32 InvalidPatternData[13]
     AnnualDatePattern.CreateWithInvariantCulture("MM-ddT00:00:00") --> throws NodaTime.Text.InvalidPatternException    message: "The character T is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
 
-M:NodaTime.Text.AnnualDatePattern.Parse(System.String)
+NodaTime.Text.AnnualDatePattern.Parse
 # test Text/AnnualDatePatternTest.cs:36 ParseFailureData[0]
     AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 January") --> Fail("The month values specified as text and numbers are inconsistent.")
 # test Text/AnnualDatePatternTest.cs:37 ParseFailureData[1]
@@ -68,7 +68,7 @@ M:NodaTime.Text.AnnualDatePattern.Parse(System.String)
 # test Text/AnnualDatePatternTest.cs:90 FormatAndParseData[12]
     AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM") -- Parse("Oct 09 10") --> Ok(AnnualDate(10, 9))
 
-M:NodaTime.Text.AnnualDatePattern.Format(NodaTime.AnnualDate)
+NodaTime.Text.AnnualDatePattern.Format
 # test Text/AnnualDatePatternTest.cs:65 FormatAndParseData[0]
     AnnualDatePattern.CreateWithInvariantCulture("G") -- Format(AnnualDate(10, 20)) --> "10-20"
 # test Text/AnnualDatePatternTest.cs:68 FormatAndParseData[1]
@@ -86,7 +86,7 @@ M:NodaTime.Text.AnnualDatePattern.Format(NodaTime.AnnualDate)
 # test Text/AnnualDatePatternTest.cs:90 FormatAndParseData[12]
     AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM") -- Format(AnnualDate(10, 9)) --> "Oct 09 10"
 
-M:NodaTime.Text.AnnualDatePattern.AppendFormat(NodaTime.AnnualDate,System.Text.StringBuilder)
+NodaTime.Text.AnnualDatePattern.AppendFormat
 # test Text/AnnualDatePatternTest.cs:65 FormatAndParseData[0]
     AnnualDatePattern.CreateWithInvariantCulture("G").AppendFormat(AnnualDate(10, 20), StringBuilder("x")).ToString() --> "x10-20"
 # test Text/AnnualDatePatternTest.cs:68 FormatAndParseData[1]
@@ -105,13 +105,13 @@ M:NodaTime.Text.AnnualDatePattern.AppendFormat(NodaTime.AnnualDate,System.Text.S
     AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM").AppendFormat(AnnualDate(10, 9), StringBuilder("x")).ToString() --> "xOct 09 10"
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.AnnualDatePattern.Create(System.String,System.Globalization.CultureInfo)
+NodaTime.Text.AnnualDatePattern.Create
 # test Text/AnnualDatePatternTest.cs:114 CreateWithCulture("fr-FR", "08/23")
     AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-FR")).Format(AnnualDate(8, 23)) --> "08/23"
 # test Text/AnnualDatePatternTest.cs:114 CreateWithCulture("fr-CA", "08-23")
     AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-CA")).Format(AnnualDate(8, 23)) --> "08-23"
 
-M:NodaTime.Text.AnnualDatePattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.AnnualDate)
+NodaTime.Text.AnnualDatePattern.Create(_, _, _)
 # test Text/AnnualDatePatternTest.cs:124 CreateWithCultureAndTemplateValue("fr-FR", "08/23")
     AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-FR"), AnnualDate(5, 3)).Format(AnnualDate(8, 23)) --> "08/23"
     AnnualDatePattern.Create("MM", CultureInfo.GetCultureInfo("fr-FR"), AnnualDate(5, 3)).Parse("08").Value --> AnnualDate(8, 3)
@@ -119,7 +119,7 @@ M:NodaTime.Text.AnnualDatePattern.Create(System.String,System.Globalization.Cult
     AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-CA"), AnnualDate(5, 3)).Format(AnnualDate(8, 23)) --> "08-23"
     AnnualDatePattern.Create("MM", CultureInfo.GetCultureInfo("fr-CA"), AnnualDate(5, 3)).Parse("08").Value --> AnnualDate(8, 3)
 
-M:NodaTime.Text.AnnualDatePattern.Parse(System.String)
+NodaTime.Text.AnnualDatePattern.Parse
 # test Text/AnnualDatePatternTest.cs:139 ParseNull
     AnnualDatePattern.Iso.Parse(null).Success --> false
     AnnualDatePattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

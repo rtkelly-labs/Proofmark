@@ -1,7 +1,7 @@
 # MoreLINQ's Pairwise, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.Pairwise``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,``1})
+MoreLinq.MoreEnumerable.Pairwise
 # test PairwiseTest.cs:33 PairwiseWithSequenceShorterThanTwo(0)
     [] -- Pairwise((x, y) => x + y) --> []
 # test PairwiseTest.cs:33 PairwiseWithSequenceShorterThanTwo(1)
