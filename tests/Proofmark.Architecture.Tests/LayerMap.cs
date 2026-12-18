@@ -31,6 +31,9 @@ internal sealed record Layer(string Assembly, int Level, string[] Namespaces)
     /// <summary>The BCL namespaces its types may use, or null for any namespace of the BCL's assemblies.</summary>
     public string[]? Bcl { get; init; }
 
+    /// <summary>Single BCL types its types may use outside <see cref="Bcl"/>'s namespaces, each for a stated reason.</summary>
+    public string[] BclTypes { get; init; } = [];
+
     /// <summary>The assemblies its package ships beside it as analyzers, with what they reference.</summary>
     public string[] Ships { get; init; } = [];
 
@@ -68,12 +71,17 @@ internal static class LayerMap
             [
                 "System", "System.Collections", "System.Collections.Generic", "System.Collections.ObjectModel",
                 "System.Diagnostics", "System.Diagnostics.CodeAnalysis", "System.Globalization", "System.Linq",
-                // An indexer's DefaultMemberAttribute, which the compiler writes.
-                "System.Reflection",
-                "System.Runtime.CompilerServices", "System.Runtime.InteropServices",
-                // The exceptions the engine catches implement ISerializable; Time catches TimeZoneInfo's SecurityException.
-                "System.Runtime.Serialization", "System.Security",
-                "System.Text", "System.Text.RegularExpressions",
+                "System.Runtime.CompilerServices", "System.Runtime.InteropServices", "System.Text",
+                "System.Text.RegularExpressions",
+            ],
+            BclTypes =
+            [
+                // The attribute the compiler writes for an indexer (Prefix<T>), not reflection.
+                "System.Reflection.DefaultMemberAttribute",
+                // The interface the engine's own control-flow exceptions (Spent, Slow, Refusal) inherit from Exception.
+                "System.Runtime.Serialization.ISerializable",
+                // Values/Time.cs catches TimeZoneInfo's SecurityException when a zone can't be read.
+                "System.Security.SecurityException",
             ],
         },
         new("Proofmark.Claims", 1, ["Proofmark.Claims.**", .. Polyfills])
