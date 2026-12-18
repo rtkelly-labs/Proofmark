@@ -54,6 +54,9 @@ internal static class ClaimDiagnostics
     /// <summary>A claim whose C# compiles with a warning the binder maps to the claim: a member marked obsolete.</summary>
     public const string CompilesWithWarning = "PM0528";
 
+    /// <summary>A claim whose call C# binds to another overload than the documented one, which no cast can pick.</summary>
+    public const string Unpinned = "PM0531";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -65,6 +68,7 @@ internal static class ClaimDiagnostics
         [BadProjection] = "A projection method has a shape that can't project",
         [UnfixedType] = "A type argument nothing in the claim fixes",
         [CompilesWithWarning] = "A claim compiles with a C# warning",
+        [Unpinned] = "A claim's call binds another overload than its member",
     };
 
     /// <summary>The PM052x descriptors, built once: never changed after start-up.</summary>

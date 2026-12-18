@@ -28,8 +28,8 @@ PM0527                                  68
 PM0602                                 161
 
 ## rewritten, forwarded
-test classes                           251
-tests                                  367
+test classes                           250
+tests                                  366
 PM0105                                  22
 PM0510                                  22
 PM0511                                  22
@@ -37,10 +37,11 @@ PM0520                                  27
 PM0524                                  31
 PM0525                                 276
 PM0527                                 402
+PM0531                                   1
 
 ## rewritten, own
-test classes                           251
-tests                                  367
+test classes                           250
+tests                                  366
 PM0105                                  22
 PM0510                                  22
 PM0511                                  22
@@ -48,3 +49,4 @@ PM0520                                  27
 PM0524                                  31
 PM0525                                 276
 PM0527                                 402
+PM0531                                   1
