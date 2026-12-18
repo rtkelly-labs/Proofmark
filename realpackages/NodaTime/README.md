@@ -49,8 +49,10 @@ The quoted NUnit tests are NodaTime's, under the Apache License 2.0: see [LICENS
 `claims/*.claims` as `<ProofmarkClaimsFile>` items and sets `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>`. A
 claim the engine can't run yet is therefore reported with its code and counted, and the rest still run.
 
-`Registration.cs` registers the types whose static members the claims call. Examples: `CultureInfo.InvariantCulture`,
-`LocalDatePattern.CreateWithInvariantCulture`, `DateTimeKind.Utc` and NodaTime.Testing's `SingleTransitionDateTimeZone`.
+`Registration.cs` imports NodaTime's namespaces with `[assembly: ProofmarkNamespace("NodaTime")]` and its siblings
+(`NodaTime.Text`, `NodaTime.Calendars`, `NodaTime.TimeZones` and NodaTime.Testing's two), so claims name their types bare:
+`LocalDatePattern.Iso`, `Era.Common`, `SingleTransitionDateTimeZone(…)`. It registers the BCL types the claims call one by
+one, such as `CultureInfo.InvariantCulture` and `DateTimeKind.Utc`.
 
 [scoreboard.txt](scoreboard.txt) counts every claim line, with a table per file: 2,311 of 2,314 pass and none is
 refused. Two kinds of claim wait on engine work:
