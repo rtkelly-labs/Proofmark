@@ -70,7 +70,7 @@ baseline, pinned by commit.
 Real libraries are a regression suite beside the samples: [`realpackages/`](realpackages/README.md) runs each one's
 claims through the packed `Proofmark.Testing` against a per-package scoreboard: its doc claims at a pinned commit, or
 `.claims` files about a pinned package version.
-Resultful at `6d71010` runs 370 of its 1,169 claim lines as tests, and all 370 pass. NodaTime 3.3.7 is the second: 843
+Resultful at `6d71010` runs 395 of its 1,169 claim lines as tests, 389 passing. NodaTime 3.3.7 is the second: 843
 claims from its own tests, in `.claims` files one per type, 28 passing so far.
 
 ## Build
