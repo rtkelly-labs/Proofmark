@@ -9,12 +9,19 @@ dotnet run eng/build.cs -- --target=RealPackages [--member=Resultful]
 PROOFMARK_UPDATE_PARITY=1 dotnet run eng/build.cs -- --target=RealPackages   # re-pin every scoreboard
 ```
 
-The target packs `Proofmark.Testing`, copies this folder out of the repository, and does the following for each member:
+A member is one of two kinds:
 
-1. Fetches the library at its pinned commit into `artifacts/realpackages/<member>/`. Nothing is vendored.
-2. Applies the member's rewrite.
-3. Builds the consumer project.
-4. Runs its tests and compares the result with `scoreboard.txt`.
+- **Doc claims in the library's own source.** The library is fetched at a pinned commit into
+  `artifacts/realpackages/<member>/` (nothing is vendored), and its docs can be rewritten by a scripted step.
+- **Claims in `.claims` files, about a published package we don't own** ([docs/claims-files.md](../docs/claims-files.md)).
+  The claims live in the member's folder, and its consumer references the package at an exact version.
+
+The target packs `Proofmark.Testing` and copies this folder out of the repository. For each member it then:
+
+1. fetches the library, if the member has one;
+2. builds the consumer project;
+3. runs its tests;
+4. compares the result with `scoreboard.txt`.
 
 CI (`.github/workflows/real-packages.yml`) runs it weekly, on dispatch, and on a pull request that is labelled
 `real-packages` or changes `realpackages/` or the parity `.claims` files the Resultful rewrite reads. It fetches
@@ -25,13 +32,14 @@ external code, so it does not run on every pull request.
 | Member | Pinned | Claim lines | Refused | Run | Passing | PM0501 |
 |---|---|---|---|---|---|---|
 | [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 657 | 512 | 433 | 79 |
+| [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 843 | 726 | 28 | 28 | 0 |
 
 ## The scoreboard
 
 `<member>/scoreboard.txt` is in ParityLadder's format. It holds:
 
 - **The rung counts:**
-  - claim lines: doc lines holding the outcome arrow
+  - claim lines: doc or `.claims` lines holding the outcome arrow
   - refused
   - parsed
   - bound
@@ -40,11 +48,14 @@ external code, so it does not run on every pull request.
   - passing
   - failing with PM0501
   - failing otherwise
-- **The lines refused by each code.**
-- **Every claim that ran,** keyed by its member's doc ID and doc line.
+  - neither refused nor run: for example, a claim that uses a refused definition gets no diagnostic of its own
+  - other lines refused: definitions and headers
+- **The claim lines refused by each code.**
+- **For a `.claims` member, a count table per file:** one file per type, for NodaTime.
+- **Every claim that ran,** keyed by its member's doc ID and line.
 
-A packed build does not report the parsed, bound and compiled rungs. So each refused line counts against the earliest
-rung its codes belong to:
+A packed build does not report the parsed, bound and compiled rungs. So each refused claim line counts against the
+earliest rung its codes belong to:
 
 | Rung | Codes |
 |---|---|
@@ -57,9 +68,13 @@ For Resultful this reproduces the in-process corpus exactly: 1,103 parsed, 800 b
 
 These things fail the run:
 
-- the claim lines found differ from the pin, which means the source or the rewrite changed;
+- the claim lines found differ from the pin, which means the claims, the source or the rewrite changed;
 - parsed, bound, compiled, ran or passing falls;
+- more claim lines are neither refused nor run;
 - a claim that passed no longer passes.
+
+Claims are compared by doc ID and text, not by line. A line inserted above a claim therefore moves no claim, though
+the scoreboard still needs re-pinning for the new lines.
 
 Anything else that moved is shown in the job summary. On a scheduled or dispatched run it is a warning and the run
 passes. On a pull request (`--strict-pin=true`) it fails too, so the engine change that moved it re-pins with
@@ -67,15 +82,15 @@ passes. On a pull request (`--strict-pin=true`) it fails too, so the engine chan
 
 ## Severity
 
-Real docs hold claims Proofmark can't read yet, and each of those is a build error by default. The target writes
-`claims.globalconfig`, which sets every code in `docs/errors.md` to warning, so the claims that do convert still
-compile and run. A user adopting Proofmark on such docs today writes the same lines:
-`is_global = true`, then `dotnet_diagnostic.PM0520.severity = warning` and so on. CS8785, a generator that throws,
-stays an error.
+Real claims include some Proofmark can't run yet, and each of those is a build error by default. Each consumer sets
+`<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>`, as a user adopting gradually does, so those claims are
+reported and counted while the rest still compile and run. CS8785, a generator that throws, stays an error.
 
 ## Adding a member
 
-1. **Pin.** Make a folder `<Member>/` with a `member.json`:
+1. **Pin.** Make a folder `<Member>/` with a `member.json` of one of two kinds.
+
+   For doc claims in a library's source, fetched at a commit:
 
    ```json
    {
@@ -88,32 +103,36 @@ stays an error.
 
    - The repository must be public: the fetch is anonymous, and no secret is used.
    - The commit must be a full SHA, so a moved branch or tag can't change what runs.
-2. **Rewrite (optional).** The rewrite is a line map.
+
+   For `.claims` files about published packages:
+
+   ```json
+   { "packages": { "<Package>": "<exact version>" }, "claims": "claims" }
+   ```
+
+   The consumer must reference each package at exactly that version, as `Version="[x.y.z]"`; the target checks it.
+2. **Rewrite (optional, doc claims only).** The rewrite is a line map.
    - `from` and `to` are files in this repository whose four-space-indented lines pair one for one.
    - Each doc line (`/// ` then the line, XML-escaped) that reads as a `from` line becomes its `to` line.
    - `lines` pins how many doc lines change, so a rewrite that silently stops applying fails.
    - Resultful uses the parity suite's pair: `resultful.raw.claims` becomes `resultful.claims`. That is the agreed
      ASCII-arrow and call-syntax rewrite, so the two scoreboards agree.
    - Leave `rewrite` out when the docs are already in Proofmark's notation.
-3. **Registration.** Copy `Resultful/Resultful.Claims.csproj` as `<Member>.Claims.csproj`. It is net10.0 on xUnit v3
-   and MTP, with the library as both `ProjectReference` and `<ProofmarkDocProject>` through `$(RealPackageProject)`.
+3. **Consumer and registration.** Copy a consumer project as `<Member>.Claims.csproj`. Both are net10.0 on xUnit v3 and
+   MTP with `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>`.
+   - `Resultful/Resultful.Claims.csproj` takes the library as both `ProjectReference` and `<ProofmarkDocProject>`,
+     through `$(RealPackageProject)`.
+   - `NodaTime/NodaTime.Claims.csproj` takes `PackageReference`s and `<ProofmarkClaimsFile Include="claims/*.claims" />`.
+
    Then write the vocabulary its claims use in a `Registration.cs`, as a user would:
-   - `[assembly: ProofmarkFunctions(typeof(...))]` for the static classes that define its tags and functions;
+   - `[assembly: ProofmarkFunctions(typeof(...))]` for the classes whose static members the claims call;
    - a static class for any tag the library has no member for (Resultful's `None` and `Unit`);
    - a `[ProofmarkProjection]` for any type without value equality (Resultful's `VoidResult`).
-4. **Scoreboard.** Run the target with `--member=<Member>` and `PROOFMARK_UPDATE_PARITY=1`, read the
+4. **Claims from someone else's tests.** Keep each test's name as a `# test` line above its claims. List the tests
+   that are not claims, with reasons, as NodaTime's `untranslated.txt` does. Include the source's license if you
+   quote it.
+5. **Scoreboard.** Run the target with `--member=<Member>` and `PROOFMARK_UPDATE_PARITY=1`, read the
    `scoreboard.txt` it writes, then add a row to the table above. A large PM0520 count usually means the registration
    is missing.
 
-### A member from a NuGet package, with claims in `.claims` files (next)
-
-NodaTime and then MoreLINQ come next. Their claims are about a library we don't own, so they don't live in its docs.
-They live in `.claims` files in the member's folder, against the published package (pm-31 adds `.claims` input). Such
-a member would:
-
-- pin a package version instead of a commit;
-- reference the package from its consumer project instead of a fetched project;
-- count claim lines in its `.claims` files.
-
-The scoreboard and the gate stay the same. `member.json` and the target gain that kind when the first such member
-lands.
+MoreLINQ comes next, as a `.claims` member like NodaTime.
