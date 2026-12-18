@@ -1,17 +1,17 @@
 # Resultful's claim lines that never say a type (PM0527), rewritten with types in resultful.typed.claims and run
 # again (ParityTyped; do not edit). Resultful is unchanged; the typed tags are the consumer's registration.
 
-lines that never say a type                                                        402
+lines that never say a type                                                        398
 … rewritten with types                                                             226
-… passing                                                                          180
-… still refused                                                                    222
-… … needs a Resultful doc change: say the type (PM0527)                            193
+… passing                                                                          184
+… still refused                                                                    214
+… … needs a Resultful doc change: say the type (PM0527)                            185
 … … needs a Resultful doc change: values meeting the constraint (PM0524)             6
 … … needs a notation decision: name a type argument (PM0524)                         1
 … … needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)    17
 … … needs an engine change: async lambdas at overloaded task delegates (PM0524)      5
 
-## still refused, needs a Resultful doc change: say the type (PM0527) (193)
+## still refused, needs a Resultful doc change: say the type (PM0527) (185)
 64: Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)
     (not rewritten)
     PM0527 'Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)' never says what TError is, nor does Ok(3), so LinqExtensions.SelectMany<TSource, TError, TResult>(Result<TSource, TError>, Func<TSource, Result<TResult, TError>>) has nothing to take it…
@@ -21,18 +21,6 @@ lines that never say a type                                                     
 84: Ok(2) -- Select(x => x * 10) --> Ok(20)
     (not rewritten)
     PM0527 'Ok(2) -- Select(x => x * 10) --> Ok(20)' never says what TError is, nor does Ok(20), so LinqExtensions.Select<TSource, TError, TResult>(Result<TSource, TError>, Func<TSource, TResult>) has nothing to take it from; give an input, a l…
-88: Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)
-    (not rewritten)
-    PM0527 'Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take it from; give an i…
-89: None -- BindAsync(lookup) --> None    (bindFunc not called)
-    NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
-    PM0527 'NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)' never says what TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, …
-93: Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)
-    (not rewritten)
-    PM0527 'Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's…
-94: None -- Bind(lookup) --> None    (bindFunc not called)
-    NoneInt -- Bind(lookup) --> None    (bindFunc not called)
-    PM0527 'NoneInt -- Bind(lookup) --> None    (bindFunc not called)' never says what TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's resul…
 180: Some(5), Some(2) -- Plus() --> Some(5.Plus(2))
     (not rewritten)
     PM0527 'Some(5), Some(2) -- Plus() --> Some(5.Plus(2))' never says what type Some(5.Plus(2)) is, so Option.Plus<TLeft, TRight, TResult>(Option<TLeft>, Option<TRight>) has nothing to take its type arguments from; give the input a value of th…
@@ -54,18 +42,6 @@ lines that never say a type                                                     
 270: [Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None
     [Some(5), NoneInt, Some(3)] -- WhenAll() --> NoneInt    one None makes it None
     PM0527 '[Some(5), NoneInt, Some(3)] -- WhenAll() --> NoneInt    one None makes it None' never says what T is, nor does NoneInt, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has nothing to take it from; give an input, a lambda's result…
-274: Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)
-    (not rewritten)
-    PM0527 'Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda's …
-275: None -- BindAsync(lookup) --> None    (bindFunc not called)
-    NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
-    PM0527 'NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)' never says what TResult is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda's result…
-279: Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)
-    (not rewritten)
-    PM0527 'Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the ou…
-280: None -- Bind(lookup) --> None    (bindFunc not called)
-    NoneInt -- Bind(lookup) --> None    (bindFunc not called)
-    PM0527 'NoneInt -- Bind(lookup) --> None    (bindFunc not called)' never says what TResult is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the outcome …
 351: None --> None
     (not rewritten)
     PM0527 'None --> None' never says what T is, nor does None, so Option<T>.implicit operator Option<T>(None) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
@@ -744,6 +720,10 @@ lines that never say a type                                                     
     FailInt(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
 85: Fail("sold out") -- Select(x => x * 10) --> Fail("sold out")    (mapFunc not called)
     FailIntOf("sold out") -- Select(x => x * 10) --> FailIntOf("sold out")    (mapFunc not called)
+89: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
+94: None -- Bind(lookup) --> None    (bindFunc not called)
+    NoneInt -- Bind(lookup) --> None    (bindFunc not called)
 98: Some(None) -- Flatten() --> None
     Some(NoneInt) -- Flatten() --> None
 99: None -- Flatten() --> None
@@ -814,6 +794,10 @@ lines that never say a type                                                     
     [None, None] -- Values() --> NoInts
 271: [] -- WhenAll() --> Some([])
     [] -- WhenAll() --> Some(NoInts)
+275: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
+280: None -- Bind(lookup) --> None    (bindFunc not called)
+    NoneInt -- Bind(lookup) --> None    (bindFunc not called)
 284: None -- Cast() --> None
     NoneInt -- Cast() --> NoneInt
 287: None -- FoldAsync(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
