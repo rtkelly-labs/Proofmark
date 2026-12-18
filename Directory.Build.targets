@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Build-time-only packages that must not flow to referencing projects. The banned-API analyzer is always private.
+         PublicApiAnalyzers checks Proofmark's own API and must not become a dependency of the package. -->
+    <PaketPrivatePackages>Microsoft.CodeAnalysis.PublicApiAnalyzers</PaketPrivatePackages>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/rtkelly-labs/foundations/dotnet/Common.targets" />
+</Project>

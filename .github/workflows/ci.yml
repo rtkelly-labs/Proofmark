@@ -1,45 +1,203 @@
-name: CI
+name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
+  # Only a pull request on main runs CI. A stacked one runs when its branch is rebased onto main and pushed; a
+  # retarget alone does not run it.
   pull_request:
+    branches: [ main ]
   merge_group:
+  workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'merge_group' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name != 'merge_group' }}
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Paket sends a token only for github lines that name an auth key (`github`), looked up in its credential store.
+  # Unauthenticated, api.github.com allows 60 requests an hour per runner IP.
+  PAKET_GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
-  build:
-    name: build
+  # Job names are short snake_case so branch protection can name them; the aggregate `ci` gate is what main requires.
+  changes:
+    name: changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check for non-docs changes
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT}" != "pull_request" ] || ! git cat-file -e "${PR_BASE}^{commit}" 2>/dev/null; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          code_files="$(git diff --name-only "${PR_BASE}...HEAD" | grep -Ev '^(docs/|\.vscode/|skills/)|\.md$' || true)"
+          if [ -n "${code_files}" ]; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "code=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+  # foundations' reusable workflow: analyze (warnings as errors), format, tests with coverage, and the coverage ratchet
+  # (CoverageFloor/CoverageTarget in Directory.Build.props, both 100). It installs only the global.json SDK, so the
+  # suites run on net11.0 here; `packed` runs them on net10.0 and net11.0.
+  dotnet:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    permissions:
+      contents: read
+    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@863c55c3265b8021fbba8c81f373bbc5d6be9325
+    with:
+      solution: Proofmark.slnx
+      shards: '[{"shard": "core", "projects": "tests/Proofmark.Tests/Proofmark.Tests.csproj"}]'
+      test-args: --framework net11.0 --coverlet-include [Proofmark]*
+
+  # Packs Proofmark, then runs the suites and the NativeAOT smoke app against the packed package on both TFMs.
+  packed:
+    name: packed
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # SourceLink and the package's repository commit
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for the net10.0 test target
 
-      - name: Build, format and test
-        run: dotnet run eng/build.cs -- --target=CI --ci=true
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'paket.lock', '**/*.csproj', 'eng/build.cs') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Pack, and test the packed package (Cake)
+        run: dotnet run eng/build.cs -- --target=TestPacked --ci=true
+
+      - name: Upload packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: packages
+          path: artifacts
+          if-no-files-found: error
 
   smoke:
     name: smoke
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+
+      - name: Authenticate Paket
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Publish and run the NativeAOT smoke check on net10.0 and net11.0
+        run: dotnet run eng/build.cs -- --target=AotSmoke --ci=true
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check file names (ls-lint)
+        uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+
+      - name: Audit workflows (zizmor)
+        run: uvx zizmor@1.31.1 --offline --format github .
+
+  # foundations' docs check (docs/repo-docs.md): links, forbidden text, plan headings and word budgets.
+  docs:
+    permissions:
+      contents: read
+    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@863c55c3265b8021fbba8c81f373bbc5d6be9325
+    with:
+      foundations-ref: 863c55c3265b8021fbba8c81f373bbc5d6be9325
+      strict: true
+
+  # The one required gate: foundations conformance, then every job above passed or was skipped. New jobs go in its
+  # `needs`. release.yml publishes only a commit whose `ci` check passed; this workflow never publishes.
+  ci:
+    name: ci
+    if: always()
+    needs: [ changes, dotnet, packed, smoke, lint, docs ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           global-json-file: global.json
 
-      - name: Publish NativeAOT smoke check
-        run: dotnet run eng/build.cs -- --target=AotSmoke --ci=true
+      - name: Restore the foundations files
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}" && dotnet paket restore --group Build
+
+      - name: Check foundations conformance
+        run: dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
+
+      - name: Verify all required jobs succeeded
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/require-jobs-succeeded.cs

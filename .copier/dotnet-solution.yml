@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier; do not edit manually.
+_commit: 863c55c
+_src_path: gh:rtkelly-labs/foundations
+coverage_floor: 100
+dotnet_sdk_version: 11.0.100
+foundations_sha: 863c55c3265b8021fbba8c81f373bbc5d6be9325
+is_packable: true
+paket_version: 12.0.0
+project_name: Proofmark
+repo_owner: rtkelly-labs
+solution_format: slnx
+solution_name: Proofmark
+solution_scaffold: false
+template: dotnet-solution

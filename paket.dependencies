@@ -1,0 +1,47 @@
+source https://api.nuget.org/v3/index.json
+
+// foundations:base:begin
+storage: none
+strategy: min
+lowest_matching: true
+framework: net11.0
+
+// Analyzers: a new rule is a build error (warnings are errors), so upgrades are deliberate.
+nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+
+// Tests: xunit.v3.mtp-v2 and TrxReport stay pinned together.
+nuget xunit.v3.mtp-v2 = 4.0.3
+nuget Microsoft.Testing.Extensions.TrxReport = 2.5.2
+nuget coverlet.MTP ~> 10.1 lowest_matching: false
+// foundations:base:end
+
+// Repo-specific dependencies below (never touched by foundations).
+
+// Public API tracking (src/Proofmark): every public API change appears in a PublicAPI diff.
+nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
+
+// Proofmark also targets net10.0. The Main group's restriction is foundations' single net11.0, so a net10.0 build
+// would get no packages from it; this group gives net10.0 the same packages at the same versions. Keep the two in step.
+group Net10
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: net10.0
+
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+  nuget xunit.v3.mtp-v2 = 4.0.3
+  nuget Microsoft.Testing.Extensions.TrxReport = 2.5.2
+  nuget coverlet.MTP ~> 10.1 lowest_matching: false
+  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
+
+group Build
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.props github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.Pack.props github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.Tests.props github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.targets github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/BannedSymbols.txt github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/base-packages.json github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/coverage-floor.cs github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/require-jobs-succeeded.cs github
+  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/check-conformance.cs github

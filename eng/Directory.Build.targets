@@ -1,0 +1,4 @@
+<Project>
+  <!-- eng/build.cs is build tooling, not product code: it stops here so it neither needs a Paket restore nor takes the
+       foundations baseline the repository root imports. -->
+</Project>

@@ -1,0 +1,18 @@
+# Keeps the SHA-pinned actions current. Each `uses:` is a 40-char commit SHA with a `# vX.Y.Z` comment; Dependabot
+# bumps both together. It reads no Paket pins: run `dotnet paket outdated` for packages. The foundations reusable
+# workflows are ignored: their SHA is pinned with Paket and Copier too, so it is bumped by hand (see AGENTS.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "rtkelly-labs/foundations*"
+    groups:
+      github-actions:
+        patterns: [ "*" ]
+    commit-message:
+      prefix: ci

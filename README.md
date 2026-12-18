@@ -33,12 +33,19 @@ about software behaviour: a small expression language plus an engine.
 ## Status
 
 Repository establishment only: this repository currently contains the library skeleton, tests,
-NativeAOT smoke check, Cake build entry point and CI. There is no engine code yet.
+NativeAOT smoke check, build and CI. There is no engine code yet. Build settings, analyzers and CI
+come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
 
 ## Build
 
+The .NET 11 SDK, the .NET 10 runtime and [Paket](https://fsprojects.github.io/Paket/) are required;
+Paket restores the shared build files before anything else can evaluate a project. `eng/build.cs`
+and the net10.0 test target run on the .NET 10 runtime.
+
 ```bash
-dotnet run eng/build.cs -- --target=CI
+dotnet tool restore && dotnet paket restore
+dotnet build src/Proofmark/Proofmark.csproj -c Release
+dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release
 dotnet run eng/build.cs -- --target=AotSmoke
 ```
 

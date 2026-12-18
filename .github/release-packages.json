@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "primary_package": "Proofmark",
+  "packages": {
+    "Proofmark": {
+      "ecosystem": "nuget",
+      "package_id": "Proofmark",
+      "path": "src/Proofmark",
+      "inputs": ["src/Proofmark", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
+      "depends_on": [],
+      "coupled_with": []
+    }
+  }
+}

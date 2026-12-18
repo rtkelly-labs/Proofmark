@@ -4,7 +4,7 @@ Proofmark is a .NET library, written in C# and called from C#, for one-line, mac
 claims about software behaviour. This repository is at establishment stage: it carries the
 project layout, build entry point and checks, with no engine code yet.
 
-## 🛑 Repository Conventions & Workflow Policy
+## Repository Conventions & Workflow Policy
 
 1. **Squash Merge Only**: All pull requests must be merged into `main` using **Squash and Merge** exclusively.
 2. **Delete Branch on Merge**: Feature branches must be automatically deleted immediately upon merge into `main`.
@@ -14,9 +14,8 @@ project layout, build entry point and checks, with no engine code yet.
 6. **Gitignored Local TODO File**: A root `TODO.md` file MUST exist for local task tracking and be gitignored.
 7. **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
 8. **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
-9. **Script Language Policy**: Automation scripts in `scripts/` MUST use the repository's approved
-   language stack (e.g., C# `.cs` for .NET, TypeScript/JavaScript for Node, Python `.py` for Python).
-   Alien scripting runtimes (e.g., `.py` in C# repos, `.sh`/`.ps1` everywhere) are prohibited.
+9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover
+   (AOT smoke, pack, packed tests, release); add targets there instead of standalone scripts.
 
 ## What Proofmark is
 
@@ -36,25 +35,60 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 
 ## Repository layout
 
-- `src/Proofmark/Proofmark.csproj` — the C# library, NativeAOT- and trim-friendly
-  (`IsAotCompatible`, `IsTrimmable`).
-- `tests/Proofmark.Tests/Proofmark.Tests.csproj` — xUnit v3 tests.
-- `tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj` — NativeAOT smoke console app.
-- `eng/build.cs` — the single Cake.Sdk build entry point (`#:sdk Cake.Sdk@7.0.0`).
+- `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
+  (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
+- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
+  `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
+  `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
+- `paket.dependencies` — packages (Main group for net11.0, `Net10` group mirroring it for net10.0) and the
+  `Build` group of foundations files, restored into gitignored `paket-files/`. Each project lists its packages
+  in `paket.references`.
+- `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
+- `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
+
+## Foundations
+
+Proofmark adopts [rtkelly-labs/foundations](https://github.com/rtkelly-labs/foundations) at one commit,
+pinned by full SHA in `paket.dependencies`, `paket.lock`, the `uses:` refs in `.github/workflows/ci.yml`
+and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request (`dotnet paket update
+--group Build`); the `ci` job's conformance check fails while they disagree. Keep the `Net10` group's
+packages and versions equal to the Main group's: a new package goes in both groups of `paket.dependencies`
+and under a `group Net10` line in each `paket.references`, or net10.0 silently builds without it.
 
 ## Commands
 
-Build and test with the .NET SDK pinned in `global.json`:
+Restore Paket before anything evaluates a project, then build one project at a time:
 
 ```bash
-dotnet run eng/build.cs -- --target=CI
-dotnet build Proofmark.slnx --configuration Release
-dotnet test Proofmark.slnx --configuration Release
-dotnet run eng/build.cs -- --target=AotSmoke
+dotnet tool restore && dotnet paket restore
+dotnet build src/Proofmark/Proofmark.csproj -c Release -m:2
+dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
+dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release --framework net11.0 \
+  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark]*'
+dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
+dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
+dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
+dotnet run eng/build.cs -- --target=Pack
+dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed package
 ```
 
-Run `dotnet format whitespace Proofmark.slnx --verify-no-changes` before opening a pull request.
-`IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
+CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
+ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
+in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
+Coverage is 100% line and branch on `[Proofmark]*`: `CoverageFloor` and `CoverageTarget` are both 100.
+
+## Build and release rules
+
+- Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
+  takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
+  Add a new package to `.github/release-packages.json`.
+- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the single
+  `src/Proofmark/PublicAPI.Shipped.txt` / `src/Proofmark/PublicAPI.Unshipped.txt` pair up to date.
+- Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
+  package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
+- The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.
+- Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; never `#pragma`.
 
 ## Working rules
 
@@ -63,3 +97,4 @@ Run `dotnet format whitespace Proofmark.slnx --verify-no-changes` before opening
 - Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
 - This stage adds no engine code or parser dependency.
+- Run builds and tests one project at a time with `-m:2`; the machine is shared, and GitHub CI runs the full set.

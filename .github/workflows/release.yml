@@ -1,0 +1,215 @@
+name: release
+
+# Publishing is a manual run of this workflow. Give the packages to release and their versions, e.g.
+# `Proofmark=0.1.0` (or JSON {"Proofmark":"0.1.0"}); versions are never committed. A dry run (the
+# default) plans, checks and packs without publishing, on any branch. A real run publishes from main only, and only a
+# commit whose `ci` check passed. It stages the packages on nuget.org: they go public only when promoted there (signed
+# in with 2FA), and then approving `release-verify` tags them. If a run fails part way, use "Re-run failed jobs".
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Packages and versions, e.g. Proofmark=0.1.0 (no "v")'
+        type: string
+        required: true
+      dry_run:
+        description: Plan, check and pack only; publish nothing
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Validates the map against .github/release-packages.json, nuget.org and the tags (eng/build.cs, ReleasePlan).
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      plan_json: ${{ steps.plan.outputs.plan_json }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # tags and history, for collisions and the release notes
+          fetch-tags: true
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for net10.0; eng/build.cs runs on net10.0
+
+      - name: Plan the release
+        id: plan
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: dotnet run eng/build.cs -- --target=ReleasePlan
+
+  # The commit must have passed ci.yml's `ci` gate. A dry run only warns, so any branch can be tried.
+  verify_ci:
+    name: verify_ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: ${{ inputs.dry_run }}
+    permissions:
+      checks: read
+    steps:
+      - name: The ci check passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          passed=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=ci&filter=latest" --jq '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion == "success")] | length')
+          [ "$passed" -gt 0 ] || { echo "::error::the ci check hasn't passed on $SHA; wait for ci.yml on main, then run again."; exit 1; }
+
+  # Stamps the planned versions (release-versions.props, never committed), packs and verifies.
+  pack:
+    name: pack
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      PLAN_JSON: ${{ needs.plan.outputs.plan_json }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # SourceLink and the package's repository commit
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: |
+            10.0.x
+
+      - name: Write release-versions.props
+        run: dotnet run eng/build.cs -- --target=ReleaseProps
+
+      # The Pack target restores Paket (the foundations build files and packages) with this token.
+      - name: Authenticate Paket
+        env:
+          PAKET_GITHUB_TOKEN: ${{ github.token }}
+        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+
+      - name: Build and pack (Cake)
+        run: dotnet run eng/build.cs -- --target=Pack --ci=true --artifacts=artifacts
+
+      # Last before the upload, so nothing after it can add a file that publish would push.
+      - name: Exactly the planned packages were packed
+        run: dotnet run eng/build.cs -- --target=ReleaseCheckArtifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-artifacts
+          path: artifacts
+          if-no-files-found: error
+          overwrite: true # "Re-run all jobs" packs again
+
+  # No checkout, no repository code: only the packed artifact and a short-lived NuGet key. Stages, never publishes.
+  publish:
+    name: publish
+    needs: [ plan, verify_ci, pack ]
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && needs.verify_ci.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # NuGet trusted publishing: an OIDC token, exchanged for a key that lasts an hour
+    environment: release
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-artifacts
+          path: artifacts
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '11.0.100' # the first SDK with `dotnet package stage push`
+
+      # nuget.org's trusted publishing policy for Proofmark names this repository, release.yml and the release
+      # environment, and may only stage. No long-lived key is stored anywhere.
+      - name: Log in to NuGet
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER || 'rtk_13' }} # the nuget.org account that owns the policy
+
+      # Every package goes into the project's one staging group, Proofmark, and is promoted from there. Each .nupkg's
+      # sibling .snupkg is staged with it. The key is read from NUGET_API_KEY, never the command line.
+      - name: Stage on NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          STAGING_GROUP: Proofmark
+        run: |
+          shopt -s globstar
+          for pkg in artifacts/**/*.nupkg; do
+            dotnet package stage push "$pkg" --group "$STAGING_GROUP" --source https://api.nuget.org/v3/index.json
+            echo "- Staged \`$(basename "$pkg")\` in group \`$STAGING_GROUP\`." >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "Promote group \`$STAGING_GROUP\` on nuget.org (Manage packages, Staging Groups), then approve \`release-verify\`." >> "$GITHUB_STEP_SUMMARY"
+
+  # Approve release-verify once each version is promoted on nuget.org: this tags <package>/v<version> at the run's
+  # commit and creates its GitHub Release.
+  finalize:
+    name: finalize
+    needs: [ plan, publish ]
+    if: ${{ needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # the tag and the release
+    environment: release-verify
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.plan_json) }}
+    steps:
+      # 404 until the package is promoted and indexed (minutes after promotion).
+      - name: Wait until ${{ matrix.package.package_id }} ${{ matrix.package.version }} is on nuget.org
+        env:
+          ID: ${{ matrix.package.package_id }}
+          VERSION: ${{ matrix.package.version }}
+        run: curl -fsS -o /dev/null --retry 60 --retry-delay 20 --retry-all-errors "https://api.nuget.org/v3-flatcontainer/${ID,,}/${VERSION,,}/${ID,,}.nuspec"
+
+      - name: Tag ${{ matrix.package.tag }}
+        if: ${{ !matrix.package.tag_exists }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          TAG: ${{ matrix.package.tag }}
+        # A re-run accepts the tag if an earlier attempt made it at this commit.
+        run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" --silent || [ "$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$SHA" ]
+
+      - name: GitHub Release ${{ matrix.package.tag }}
+        if: ${{ !matrix.package.release_exists }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ matrix.package.tag }}
+          TITLE: ${{ matrix.package.package_id }} ${{ matrix.package.version }}
+          NOTES: ${{ matrix.package.notes }}
+          PRERELEASE: ${{ matrix.package.prerelease }}
+          LATEST: ${{ matrix.package.latest }}
+        run: gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TITLE" --notes "$NOTES" --prerelease="$PRERELEASE" --latest="$LATEST" || gh release view "$TAG" --repo "$REPO" --json tagName

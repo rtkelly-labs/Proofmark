@@ -1,59 +1,55 @@
 # .ls-lint.yml
-# Estate-wide ban on shell (.sh, .bash, .zsh) and PowerShell (.ps1, .psm1) scripts.
-# Exceptions must be explicitly listed in the `ignore:` section below.
-
+# Bans shell (.sh, .bash, .zsh) and PowerShell (.ps1, .psm1) scripts across all repositories.
 ls:
   .sh: exists:0
+  .*.sh: exists:0
   .bash: exists:0
+  .*.bash: exists:0
   .zsh: exists:0
+  .*.zsh: exists:0
   .ps1: exists:0
+  .*.ps1: exists:0
   .psm1: exists:0
+  .*.psm1: exists:0
+  .py: exists:0
+  .pyi: exists:0
   "**":
     .sh: exists:0
+    .*.sh: exists:0
     .bash: exists:0
+    .*.bash: exists:0
     .zsh: exists:0
+    .*.zsh: exists:0
     .ps1: exists:0
+    .*.ps1: exists:0
     .psm1: exists:0
+    .*.psm1: exists:0
+    .py: exists:0
   scripts:
     .dir: regex:.*
     .md: regex:.*
     .json: regex:.*
     .yml: regex:.*
     .yaml: regex:.*
-    .toml: regex:.*
-    .xml: regex:.*
-    .sql: regex:.*
-    .txt: regex:.*
     .cs: regex:.*
-    .fsx: regex:.*
-    .py: exists:0
-    .*: exists:0
-  "scripts/**":
-    .dir: regex:.*
-    .md: regex:.*
-    .json: regex:.*
-    .yml: regex:.*
-    .yaml: regex:.*
-    .toml: regex:.*
-    .xml: regex:.*
-    .sql: regex:.*
-    .txt: regex:.*
-    .cs: regex:.*
-    .fsx: regex:.*
-    .py: exists:0
     .*: exists:0
 
 ignore:
   - .git
-  - .venv
-  - "**/.venv"
   - node_modules
   - "**/node_modules"
   - temp
   - .temp
   - "**/temp"
   - .worktrees
+  - paket-files
   - bin
+  - "**/bin"
   - obj
+  - "**/obj"
   - dist
+  - "**/dist"
   - build
+  - .next
+  - out
+

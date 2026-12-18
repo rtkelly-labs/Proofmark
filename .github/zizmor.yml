@@ -1,0 +1,2 @@
+# zizmor configuration (lint job). Every suppression says why and when it can go.
+rules: {}

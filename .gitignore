@@ -11,6 +11,8 @@ bin/
 obj/
 /artifacts/
 TestResults/
+# Written by the release workflow for one run; never committed.
+release-versions.props
 
 # .NET IDE and developer tooling files
 *.user
@@ -40,3 +42,6 @@ codex.md
 .amazonq/rules/
 .junie/guidelines.md
 AGENT.md
+
+# Paket: files restored from the foundations pin and the restore cache
+paket-files/

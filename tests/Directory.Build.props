@@ -1,0 +1,34 @@
+<Project>
+  <!-- Settings for every project under tests/: foundations' test defaults (Microsoft.Testing.Platform, executable,
+       non-packable, test NoWarn). Nothing here is packed. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(RepoRoot)paket-files/build/rtkelly-labs/foundations/dotnet/Common.Tests.props" />
+
+  <!-- Proofmark targets net10.0 and net11.0. foundations' Common.props sets a single TargetFramework, and a project-level
+       TargetFramework turns multi-targeting off, so it is cleared here. Not at the root: the foundations scripts run
+       with `dotnet run` and import the root props, and a file-based app takes one framework. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFramework></TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UsePackedPackage Condition="'$(UsePackedPackage)' == ''">false</UsePackedPackage>
+  </PropertyGroup>
+
+  <!--
+    TestPacked builds and runs the suites against the freshly packed Proofmark package instead of the project.
+    A unique package version is required so the run can't silently restore a cached or published package.
+  -->
+  <Target Name="_RequireProofmarkPackageVersionForPackedRun" BeforeTargets="CollectPackageReferences;Restore;Build" Condition="'$(UsePackedPackage)' == 'true' and '$(ProofmarkPackageVersion)' == ''">
+    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed Proofmark package." />
+  </Target>
+
+  <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
+    <PackageReference Include="Proofmark" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UsePackedPackage)' != 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Proofmark/Proofmark.csproj" />
+  </ItemGroup>
+</Project>
