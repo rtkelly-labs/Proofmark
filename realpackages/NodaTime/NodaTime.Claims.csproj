@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Claims about NodaTime, a package this project does not own: claims/*.claims, one file per NodaTime type, run by the
+       packed Proofmark.Testing against the published NodaTime (member.json pins the versions; eng/build.cs, target
+       RealPackages, passes the freshly packed Proofmark.Testing's version). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- A claim the engine can't run yet is a warning and counted, so the rest still run (realpackages/README.md). -->
+    <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NodaTime" Version="[3.3.7]" />
+    <PackageReference Include="NodaTime.Testing" Version="[3.3.7]" />
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProofmarkClaimsFile Include="claims/*.claims" />
+  </ItemGroup>
+</Project>
