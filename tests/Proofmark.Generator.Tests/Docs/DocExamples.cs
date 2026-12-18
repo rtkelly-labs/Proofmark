@@ -61,12 +61,12 @@ public sealed partial class DocExamples
     /// </summary>
     private static readonly string[] Pending =
     [
-        // 03-claims: claim text.
-        "PM0510", "PM0511", "PM0534",
+        // 03-claims: a redefinition, once its message names the first definition's line in the file.
+        "PM0628",
         // 09-gherkin: scenarios and Gherkin run as tests, once .feature input lands.
         "PM0601", "PM0602", "PM0603", "PM0604", "PM0605", "PM0606", "PM0607", "PM0608", "PM0609", "PM0610", "PM0611",
-        "PM0612", "PM0613", "PM0614", "PM0620", "PM0621", "PM0622", "PM0623", "PM0624", "PM0625", "PM0626", "PM0627",
-        "PM0628", "PM0630", "PM0631", "PM0701", "PM0702", "PM0703", "PM0704",
+        "PM0612", "PM0613", "PM0614", "PM0621", "PM0622", "PM0623", "PM0624", "PM0625", "PM0626", "PM0627",
+        "PM0630", "PM0631", "PM0701", "PM0702", "PM0703", "PM0704",
         // 08-wiring: wiring and fakes.
         "PM0801", "PM0805", "PM0806", "PM0807", "PM0808", "PM0809", "PM0810", "PM0811", "PM0812", "PM0813", "PM0814",
         "PM0815", "PM0816", "PM0817",
@@ -83,7 +83,7 @@ public sealed partial class DocExamples
             .SelectMany(static b => b.Kind.Verb is Verb.Shows ? b.Lines.Select(static l => l.Split(' ')[0]) : b.Kind.Codes)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Equal(Pending, codes.Where(code => !shown.Contains(code)));
+        Assert.Equal(Pending.Order(StringComparer.Ordinal), codes.Where(code => !shown.Contains(code)));
     }
 
     [GeneratedRegex(@"^\| (PM0[5-8]\d\d) \|", RegexOptions.Multiline)]
