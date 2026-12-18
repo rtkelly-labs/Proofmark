@@ -50,6 +50,8 @@ public sealed class TypeNames
             /// Span(3) -- Length --> 3
             /// Span(3).Length --> 3
             /// Span(Nope) -- Length --> 3
+            /// Span(3) -- Days --> 3
+            /// 3 --> 3
             /// </code>
             public int Length => Days;
 
@@ -118,8 +120,10 @@ public sealed class TypeNames
         Assert.Equal(
             [
                 "PM0520 /lib/Lib.cs(40,14): 'Nope' is not a definition, a lambda parameter, Span.Length or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
-                "PM0520 /lib/Lib.cs(49,14): 'Date' is the type Lib.Time.Date, which a claim names only when it is registered; register it with [assembly: ProofmarkFunctions(typeof(Lib.Time.Date))]",
-                "PM0521 /lib/Lib.cs(56,9): 'Zero' is registered by Span and Clock; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                "PM0520 /lib/Lib.cs(51,14): 'Date' is the type Lib.Time.Date, which a claim names only when it is registered; register it with [assembly: ProofmarkFunctions(typeof(Lib.Time.Date))]",
+                "PM0521 /lib/Lib.cs(58,9): 'Zero' is registered by Span and Clock; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                $"PM0531 /lib/Lib.cs(41,9): '{WalkingSkeleton.Printed("Span(3) -- Days --> 3")}' reads Span.Days, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
+                $"PM0531 /lib/Lib.cs(42,9): '{WalkingSkeleton.Printed("3 --> 3")}' reads 3, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
             ],
             generated.Diagnostics);
         var source = string.Concat(generated.Sources.Values);
