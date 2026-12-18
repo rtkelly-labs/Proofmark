@@ -30,7 +30,7 @@ CEL's typing, operator and macro rules are small composable helpers: the checker
 generator binds a doc claim to the member it documents, resolving names only from lambda parameters, the block's
 definitions, the member and classes registered with `[assembly: ProofmarkFunctions(typeof(...))]`. It lowers the
 claim to C#, leaving generics, overloads and extension methods to C#, and emits an xUnit v3 test. A claim that
-can't bind is a PM052x at its doc line, never a compiler error. Proofmark.Cel's own doc claims run this way, against
+can't bind is a PM052x or PM053x at its doc line, never a compiler error. Proofmark.Cel's own doc claims run this way, against
 its packed packages (`tests/Proofmark.DocTests`).
 
 ## Packages

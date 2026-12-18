@@ -38,7 +38,7 @@ public sealed class ClaimGenerator : IIncrementalGenerator
             .Select(static (input, cancellationToken) => Bind(input.Right, input.Left.Left.Left.Left, input.Left.Left.Left.Right, input.Left.Left.Right, input.Left.Right, cancellationToken))
             .WithTrackingName(TrackingNames.Bind);
         // An implementation output: the IDE never runs binding on a keystroke (it measured about 300 ms on Resultful's
-        // corpus), so the tests and their PM052x appear when the project builds.
+        // corpus), so the tests and their PM052x and PM053x appear when the project builds.
         context.RegisterImplementationSourceOutput(bound, static (output, result) =>
         {
             foreach (var diagnostic in result.Diagnostics)

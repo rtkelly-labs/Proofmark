@@ -11,7 +11,7 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 
 A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark,
 `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` makes the codes a claim's own text can cause (PM01xx, PM02xx,
-PM04xx, PM0510–PM0530 but PM0526, and PM06xx) warnings; [getting-started.md](getting-started.md) says what stays an error.
+PM04xx, PM0510–PM0534 but PM0526, and PM06xx) warnings; [getting-started.md](getting-started.md) says what stays an error.
 
 ## Syntax (PM01xx)
 
@@ -118,7 +118,7 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 | PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
 | PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
-## Claims bound to their members (PM0520–PM0531)
+## Claims bound to their members (PM0520–PM0534)
 
 Why a doc claim did not become a test: a build error at its doc line, and the claim is left out of the tests, so no
 `CSxxxx` reaches the user. Examples document `static int Add(int a, int b)` in `Calc`. PM0520's hint names the public
@@ -138,40 +138,31 @@ types of the member's assembly that define the name: `Lib.Sums defines it: regis
 | PM0529 | a `.claims` file header `T:Lib.Calc` | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
 | PM0530 | a `.claims` file line `adds two numbers` under a header | `'adds two numbers' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment` |
 | PM0531 | `Count("a", "b") --> 2`, documenting `Count<TError>(params TError[])` beside `Count<T>(params string[])` | `'Count("a", "b") --> 2' calls Errors.Count<T>(params string[]), not Errors.Count<TError>(params TError[]): C# picks that overload for these arguments whatever types the call writes; give arguments only Errors.Count<TError>(params TError[]) takes` |
+| PM0532 | claims on `public long this[int i]` | `'this[]' is an indexer, and a claim documents a method, constructor, operator or property, so its claims are not run; move them to one` |
+| PM0533 | `Twice(a) --> 4` under `(a = Nope + 1)` | `'Twice(a) --> 4' uses a, whose definition at line 7 is refused, so the claim is not run; fix the definition` |
+| PM0534 | a `<code>` block with claims and no `</code>` | `this <code> block has claims but never closes, so they are not run; end it with </code>` |
 
-A claim runs the member it documents, never another overload of its name. The documented member's type parameters
-are solved from the claim's typed inputs (`Ok(1)`, `"x"`), its lambdas' constant results (`e => 0`) and its typed
-outcome; a registered call fixes what its overloads that give the place's own type agree on (`Ok(1)` at a
-`Result<T, TError>` says `T` is `int` through `Ok<T, TError>(T)`, and nothing of `TError`). A tag has no type of its
-place's own: a registered value such as `None`, an empty list `[]`, or a registered call C# may bind to another overload
-than the one its place takes, such as `Fail<T>(params string[]) : Result<T>`. Each tag is written as its place's
-solved type: `None` becomes `(Option<string>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`, `Fail(["no"])` becomes
-`Fail<int>(["no"])`, and a list of tags an array of the place's element type. A claim on a generic, overloaded or
-conversion member is then pinned to it: a generic method's call writes its type arguments (`Map<int, int>(…)`), an
-overloaded member's arguments are cast to their places' types (a list an array doesn't convert to is spread into a
-collection expression, and a value that doesn't convert implicitly is left to C#, whose error names it), and a
-conversion claim casts its operand to the operator's result (`(Money)(250)`). A type parameter nothing in the claim
-says is PM0527: none is invented, even where C# would bind another overload as written (`Fail(["no"]) -- Map(x => x +
-1) --> Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A place holding
-an expression C# types itself (`1 + 1`, a lambda's parameter) is left to C#, unpinned; a definition is solved as its
-expression. A claim C# could bind elsewhere (an overload, an extension method a member hides, an inferred generic, a
-conversion) is checked after it compiles: one that calls another member, as `Count<string>("a")` binds
-`Count<T>(params string[])` over `Count<TError>(params TError[])`, or whose cast converts nothing, is PM0531. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
-refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
-does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
-Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,
-and a lambda for a delegate that returns one is written async.
-A claim checks a stand-in at a delegate parameter of the documented member: `(f not called)` and `f(1) runs` name it
-by the parameter or by the name the claim passes. A lambda or a definition passed there records its calls; a name the
-claim never defines becomes a delegate that records its calls and returns a default (a completed task for a task),
-unless the call infers a type argument from what it returns (`Map(f)`), which only a definition can give. A note fails
-as PM0502 when the stand-in ran, and `f(1) runs` as PM0501 when no call had those arguments; a check on a name
-nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log not called)` gives `'(log not called)'
-checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
+A claim runs the member it documents. Its type parameters are solved from the claim's typed inputs, its lambdas'
+constant results and its typed outcome; a definition is solved as its expression, and a registered call states what its
+overloads that give the place's type agree on (`Ok(1)` at a `Result<T, TError>` states `T`, not `TError`). A tag
+(`None`, `[]`, `Fail(["no"])`) is written as its place's solved type. A claim on a generic, overloaded or conversion
+member is pinned to it: type arguments written (`Map<int, int>(…)`), arguments cast to their places' types, a
+conversion's operand cast to its result. A type parameter nothing states is PM0527, never invented; one only an
+expression C# types itself gives (`1 + 1`, a lambda's parameter) is C#'s to infer. Once it compiles, a claim C# could
+bind elsewhere (an overload, an extension method a member hides, an inferred generic, an operator, a conversion) is
+checked: one that runs another member, or whose cast converts nothing, is PM0531. An operator's claims run it, so
+`==` on a documented `operator ==` is C#'s. A member no claim documents is PM0532; a type's block is a legend, not run.
+A claim's pure CEL is typed with the Checker's rules: one CEL refuses keeps the Checker's PM02xx (`1, 2 -- Add() --> 1
++ 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked. Claims never say async: a plain input at a
+`Task<T>` or `ValueTask<T>` place is given completed, and a lambda for a delegate returning one is written async.
+A claim checks a stand-in at a delegate parameter: `(f not called)` and `f(1) runs` name it by the parameter or by the
+name the claim passes. A lambda or definition passed there records its calls; an undefined name becomes a recording
+delegate returning a default, unless the call infers a type argument from what it returns (`Map(f)`). A note fails as
+PM0502 when the stand-in ran, `f(1) runs` as PM0501 when no call had those arguments, and a check on a name nothing
+records is PM0525.
 A `.claims` file's codes (PM0523 at a header, PM0529, PM0530) are explained in [claims-files.md](claims-files.md).
-A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
-equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
-[getting-started.md](getting-started.md) says how a generic one is closed.
+A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own equality
+doesn't; claims never compare by reflection. [getting-started.md](getting-started.md) says how a generic one is closed.
 
 ## Scenarios (PM06xx)
 

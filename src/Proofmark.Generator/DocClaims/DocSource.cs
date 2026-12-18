@@ -31,13 +31,14 @@ internal static class DocSource
     {
         var root = CSharpSyntaxTree.ParseText(text, Parse, path, cancellationToken).GetRoot(cancellationToken);
         var members = new List<LibraryMember>();
-        foreach (var node in root.DescendantNodes(static node => node is not (BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax)))
+        foreach (var node in root.DescendantNodes(static node => node is not (BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax or BaseFieldDeclarationSyntax)))
         {
-            if (!DocReader.MayHaveClaims(node, cancellationToken) || Key(node) is not { } key)
+            if (!DocReader.MayHaveClaims(node, cancellationToken))
             {
                 continue;
             }
 
+            var key = Key(node);
             if (DocReader.Read(new DocSite(node, key.ToString(), key.Kind, key.ClaimName), cancellationToken) is { } member)
             {
                 members.Add(new LibraryMember(key, member));
@@ -47,8 +48,12 @@ internal static class DocSource
         return EquatableArray.From(members);
     }
 
-    /// <summary>The key of a declaration the filter passed, or null for one a claim can't name (an indexer, an operator).</summary>
-    internal static MemberKey? Key(SyntaxNode node)
+    /// <summary>
+    /// The key of a declaration the filter passed: a method, constructor, operator (by its metadata name, as a
+    /// conversion is) or property, a type, or a member no claim documents (an indexer, an event, a field or enum
+    /// member, a finalizer), whose claims the binder reports.
+    /// </summary>
+    internal static MemberKey Key(SyntaxNode node)
     {
         var type = node is BaseTypeDeclarationSyntax declared ? Container(declared) : Container(node.Parent);
         return node switch
@@ -69,9 +74,52 @@ internal static class DocSource
                 0,
                 Parameters(conversion.ParameterList),
                 false),
+            OperatorDeclarationSyntax op => new MemberKey(type, OperatorName(op), DocMemberKind.Operator, 0, Parameters(op.ParameterList), false),
             PropertyDeclarationSyntax property => new MemberKey(type, property.Identifier.Text, DocMemberKind.Property, 0, EquatableArray<string>.Empty, false),
-            _ => null,
+            IndexerDeclarationSyntax => Unclaimed(type, "this[]", DocMemberKind.Indexer),
+            EventDeclarationSyntax happens => Unclaimed(type, happens.Identifier.Text, DocMemberKind.Event),
+            EventFieldDeclarationSyntax raised => Unclaimed(type, raised.Declaration.Variables[0].Identifier.Text, DocMemberKind.Event),
+            DestructorDeclarationSyntax finalizer => Unclaimed(type, $"~{finalizer.Identifier.Text}", DocMemberKind.Finalizer),
+            FieldDeclarationSyntax field => Unclaimed(type, field.Declaration.Variables[0].Identifier.Text, DocMemberKind.Field),
+            _ => Unclaimed(type, ((EnumMemberDeclarationSyntax)node).Identifier.Text, DocMemberKind.Field),
         };
+    }
+
+    private static MemberKey Unclaimed(string type, string name, DocMemberKind kind) =>
+        new(type, name, kind, 0, EquatableArray<string>.Empty, false);
+
+    /// <summary>An operator's metadata name, as C# writes it in the assembly: <c>op_Addition</c>, <c>op_CheckedMultiply</c>.</summary>
+    private static string OperatorName(OperatorDeclarationSyntax op)
+    {
+        var binary = op.ParameterList.Parameters.Count == 2;
+        var name = op.OperatorToken.Kind() switch
+        {
+            SyntaxKind.PlusToken => binary ? "Addition" : "UnaryPlus",
+            SyntaxKind.MinusToken => binary ? "Subtraction" : "UnaryNegation",
+            SyntaxKind.AsteriskToken => "Multiply",
+            SyntaxKind.SlashToken => "Division",
+            SyntaxKind.PercentToken => "Modulus",
+            SyntaxKind.AmpersandToken => "BitwiseAnd",
+            SyntaxKind.BarToken => "BitwiseOr",
+            SyntaxKind.CaretToken => "ExclusiveOr",
+            SyntaxKind.LessThanLessThanToken => "LeftShift",
+            SyntaxKind.GreaterThanGreaterThanToken => "RightShift",
+            SyntaxKind.GreaterThanGreaterThanGreaterThanToken => "UnsignedRightShift",
+            SyntaxKind.EqualsEqualsToken => "Equality",
+            SyntaxKind.ExclamationEqualsToken => "Inequality",
+            SyntaxKind.LessThanToken => "LessThan",
+            SyntaxKind.GreaterThanToken => "GreaterThan",
+            SyntaxKind.LessThanEqualsToken => "LessThanOrEqual",
+            SyntaxKind.GreaterThanEqualsToken => "GreaterThanOrEqual",
+            SyntaxKind.ExclamationToken => "LogicalNot",
+            SyntaxKind.TildeToken => "OnesComplement",
+            SyntaxKind.PlusPlusToken => "Increment",
+            SyntaxKind.MinusMinusToken => "Decrement",
+            SyntaxKind.TrueKeyword => "True",
+            // false, the last token C# overloads: the parser recovers any other (operator &&) as one of these.
+            _ => "False",
+        };
+        return op.CheckedKeyword.IsKind(SyntaxKind.CheckedKeyword) ? $"op_Checked{name}" : $"op_{name}";
     }
 
     /// <summary>The metadata name of the type a declaration sits in: <c>Lib.Outer+Inner`1</c>.</summary>
