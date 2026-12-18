@@ -23,6 +23,10 @@ namespace Lib;
 public static class Calc
 {
     public static int Add(int a, int b) => a + b;
+
+    public static int Pad(int x, int y) => x * 100 + y;
+
+    public static int Pad(int x, int y, int z) => x * 100 + y * 10 + z;
 }
 
 public readonly record struct Box(int Value)
@@ -68,6 +72,20 @@ takes the two-parameter overloads, `Batch(_, int, _)` fixes a parameter's type, 
 parameters, and `IPattern[_].Parse` a generic type. A qualified name, `Lib.Calc.Add`, picks between namespaces;
 `Instant.IComparable.CompareTo` names an explicit implementation.
 
+A step calls one overload, so using it as two is PM0521:
+
+```claims refuses PM0521
+Lib.Calc.Pad
+    (pad1 = Pad(1))
+    4 -- pad1 --> 401
+    # PM0521
+    4, 5 -- pad1 --> 0
+```
+
+```text
+PM0521 '4, 5 -- pad1 --> 0' uses the step pad1 as Calc.Pad(int, int, int), where an earlier claim uses it as Calc.Pad(int, int); a step calls one member, so make a step for each
+```
+
 ## Definitions and comments
 
 A definition on its own line is in scope for the block's claims, steps included ([Steps](./03-claims.md#steps)); a blank
@@ -93,7 +111,7 @@ Lib.Calc.Add
 ```
 
 ```text
-PM0628 'two' is already defined at 89:6; give each definition its own name
+PM0628 'two' is already defined at 107:6; give each definition its own name
 ```
 
 ## No prose
