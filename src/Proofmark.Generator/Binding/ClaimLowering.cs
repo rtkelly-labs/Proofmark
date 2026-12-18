@@ -1,8 +1,8 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Emit;
-using Proofmark.Scenarios;
 using Proofmark.Values;
 using ITypeSymbol = Microsoft.CodeAnalysis.ITypeSymbol;
 using SymbolEqualityComparer = Microsoft.CodeAnalysis.SymbolEqualityComparer;

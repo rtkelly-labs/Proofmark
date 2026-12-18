@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.Text;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Model;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.DocClaims;
 

@@ -1,9 +1,9 @@
 using CsCheck;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Gherkin;
 using Proofmark.Generator.Model;
-using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Gherkin;

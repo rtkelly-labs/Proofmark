@@ -91,7 +91,7 @@ turn, `+` on lists, strings and bytes costs one more per element it builds, and 
 
 ## Macros, named arguments and lambdas (PM04xx)
 
-Named arguments and lambdas belong to the spec surface (claims and Gherkin steps, read by `Proofmark.Scenarios`).
+Named arguments and lambdas belong to the spec surface (claims and Gherkin steps, read by `Proofmark.Claims`).
 Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands, with PM0409 or PM0410.
 
 | Code | Example | Message |
@@ -117,7 +117,7 @@ The verdicts a generated test reports when its claim does not hold (Proofmark.Te
 
 ## Claim text (PM0510–PM0511)
 
-One-line claim syntax (`Proofmark.Scenarios`). Examples are one-line claims.
+One-line claim syntax (`Proofmark.Claims`). Examples are one-line claims.
 
 | Code | Example | Message |
 |---|---|---|

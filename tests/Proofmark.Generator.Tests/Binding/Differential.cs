@@ -6,11 +6,11 @@ using System.Text;
 using CsCheck;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
 using Proofmark.Evaluation;
 using Proofmark.Expressions;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
-using Proofmark.Scenarios;
 using Proofmark.Values;
 using Xunit;
 

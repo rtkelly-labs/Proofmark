@@ -7,7 +7,7 @@
     <TargetFrameworks>net11.0</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Proofmark.Scenarios\Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="..\..\src\Proofmark.Claims\Proofmark.Claims.csproj" />
     <ProjectReference Include="..\..\src\Proofmark.Hosting\Proofmark.Hosting.csproj" />
     <!-- The generator target runs the claim generator in process over hostile claims (docs/16-security.md). -->
     <ProjectReference Include="..\..\src\Proofmark.Generator\Proofmark.Generator.csproj" />
@@ -15,7 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The claim meaning the layout laws compare, shared with the scenario suites. -->
-    <Compile Include="..\Proofmark.Scenarios.Tests\Model\Meaning.cs" Link="Shared\Meaning.cs" />
+    <Compile Include="..\Proofmark.Claims.Tests\Model\Meaning.cs" Link="Shared\Meaning.cs" />
     <None Include="dictionaries\*.dict" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />

@@ -247,7 +247,7 @@ internal sealed class ClaimTyping
     private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
 
     /// <summary>The block's definitions, by name, each solved as its expression where the claim uses it.</summary>
-    public IReadOnlyDictionary<string, Proofmark.Scenarios.ClaimText> Definitions { get; set; } = new Dictionary<string, Proofmark.Scenarios.ClaimText>(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, Proofmark.Claims.ClaimText> Definitions { get; set; } = new Dictionary<string, Proofmark.Claims.ClaimText>(StringComparer.Ordinal);
 
     /// <summary>
     /// Whether an expression C# types itself stands where a type parameter goes: C# infers the call then, and the claim

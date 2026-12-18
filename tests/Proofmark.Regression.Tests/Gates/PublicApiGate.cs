@@ -17,9 +17,9 @@ namespace Proofmark.Regression.Tests.Gates;
 /// </summary>
 public sealed partial class PublicApiGate
 {
-    private static readonly string[] Assemblies = ["Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Hosting", "Proofmark.Testing", "Proofmark.Generator"];
+    private static readonly string[] Assemblies = ["Proofmark.Cel", "Proofmark.Claims", "Proofmark.Hosting", "Proofmark.Testing", "Proofmark.Generator"];
 
-    private static readonly string[] Suites = ["Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Regression.Tests"];
+    private static readonly string[] Suites = ["Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Regression.Tests"];
 
     private static readonly Lazy<IReadOnlyList<MetadataReference>> References = new(LoadReferences);
 

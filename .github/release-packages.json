@@ -8,13 +8,13 @@
       "path": "src/Proofmark.Cel",
       "inputs": ["src/Proofmark.Cel", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": [],
-      "coupled_with": ["Proofmark.Scenarios"]
+      "coupled_with": ["Proofmark.Claims"]
     },
-    "Proofmark.Scenarios": {
+    "Proofmark.Claims": {
       "ecosystem": "nuget",
-      "package_id": "Proofmark.Scenarios",
-      "path": "src/Proofmark.Scenarios",
-      "inputs": ["src/Proofmark.Scenarios", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
+      "package_id": "Proofmark.Claims",
+      "path": "src/Proofmark.Claims",
+      "inputs": ["src/Proofmark.Claims", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": ["Proofmark.Cel"],
       "coupled_with": ["Proofmark.Cel"]
     },
@@ -30,7 +30,7 @@
       "ecosystem": "nuget",
       "package_id": "Proofmark.Testing",
       "path": "src/Proofmark.Testing",
-      "inputs": ["src/Proofmark.Testing", "src/Proofmark.Generator", "src/Proofmark.Scenarios", "src/Proofmark.Cel", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
+      "inputs": ["src/Proofmark.Testing", "src/Proofmark.Generator", "src/Proofmark.Claims", "src/Proofmark.Cel", "src/Directory.Build.props", "src/Directory.Build.targets", "Directory.Build.props", "Directory.Build.targets", "paket.dependencies", "paket.lock", "global.json", "README.md", "LICENSE"],
       "depends_on": [],
       "coupled_with": []
     }

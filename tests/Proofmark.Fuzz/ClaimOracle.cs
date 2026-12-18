@@ -1,6 +1,6 @@
+using Proofmark.Claims;
+using Proofmark.Claims.Tests.Model;
 using Proofmark.Expressions;
-using Proofmark.Scenarios;
-using Proofmark.Scenarios.Tests.Model;
 
 namespace Proofmark.Fuzz;
 

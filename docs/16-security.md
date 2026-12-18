@@ -39,7 +39,7 @@ whose tests run in CI; rule text reaches only `Proofmark.Cel`'s bounded evaluato
 - **Runtime evaluator.** One evaluator serves both the Data and Closed tiers.
   - **Host access:** it can't reach files, the network, processes, the environment, reflection, the wall clock or
     randomness. `src/Proofmark.Cel/BannedSymbols.txt` makes each one a build error (RS0030) in Proofmark.Cel,
-    Proofmark.Scenarios and Proofmark.Hosting. `HostCapabilities` pins the two host touches it does make, each to one
+    Proofmark.Claims and Proofmark.Hosting. `HostCapabilities` pins the two host touches it does make, each to one
     file: the time-zone database, read in `Values/Time.cs` for named zones such as `getHours('Australia/Sydney')`, and a
     stopwatch in `Evaluation/Evaluator.cs`, which meters patterns and never reaches a value.
   - **Steps:** a run stops past its step limit (PM0318). Every function pays a step for each item and character it is

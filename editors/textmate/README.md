@@ -1,6 +1,6 @@
 # Proofmark TextMate grammars
 
-TextMate grammars for Proofmark's claim syntax (`claims.tmLanguage.json`) and English Gherkin with embedded claim steps (`gherkin-proofmark.tmLanguage.json`), derived directly from the lexers in `src/Proofmark.Cel`, `src/Proofmark.Scenarios`, and `src/Proofmark.Generator`.
+TextMate grammars for Proofmark's claim syntax (`claims.tmLanguage.json`) and English Gherkin with embedded claim steps (`gherkin-proofmark.tmLanguage.json`), derived directly from the lexers in `src/Proofmark.Cel`, `src/Proofmark.Claims`, and `src/Proofmark.Generator`.
 
 ## Grammars
 
@@ -13,7 +13,7 @@ TextMate grammars for Proofmark's claim syntax (`claims.tmLanguage.json`) and En
 
 ## `source.claims` token classes
 
-Derived from `src/Proofmark.Cel/Expressions/Lexer.cs`, `Parser.cs`, `src/Proofmark.Scenarios/ClaimArrows.cs`, `ClaimLineReader.cs`, and `src/Proofmark.Generator/DocClaims/ClaimsFile.cs`.
+Derived from `src/Proofmark.Cel/Expressions/Lexer.cs`, `Parser.cs`, `src/Proofmark.Claims/ClaimArrows.cs`, `ClaimLineReader.cs`, and `src/Proofmark.Generator/DocClaims/ClaimsFile.cs`.
 
 | Token class | Source rule | TextMate scope |
 |---|---|---|
@@ -48,7 +48,7 @@ Derived from `src/Proofmark.Cel/Expressions/Lexer.cs`, `Parser.cs`, `src/Proofma
 
 ## `source.gherkin.proofmark` token classes
 
-Derived from `src/Proofmark.Scenarios/Gherkin/GherkinParser.cs` and `GherkinLine.cs`.
+Derived from `src/Proofmark.Claims/Gherkin/GherkinParser.cs` and `GherkinLine.cs`.
 
 | Token class | Source rule | TextMate scope |
 |---|---|---|

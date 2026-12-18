@@ -31,7 +31,7 @@ public sealed record ParseResult
 /// <c>?:</c>, <c>||</c>, <c>&amp;&amp;</c>, relations (<c>== != &lt; &lt;= &gt; &gt;= in</c>), <c>+ -</c>,
 /// <c>* / %</c>, unary <c>! -</c>, then member access, indexing and calls. Macros expand into comprehensions.
 /// It never throws: bad input gives a diagnostic. It reads CEL and nothing more: the spec surface's named arguments
-/// and lambdas are refused, and Proofmark.Scenarios reads them over the same tree.
+/// and lambdas are refused, and Proofmark.Claims reads them over the same tree.
 /// </summary>
 /// <example>
 /// <code>
@@ -75,7 +75,7 @@ public static class Parser
 
     /// <summary>
     /// Parses a text, reading the <see cref="SpecForm"/>s too when <paramref name="spec"/> is set. Only the spec surface's
-    /// front end, in Proofmark.Scenarios, asks for them; a <paramref name="definition"/> value may be a lambda as a whole.
+    /// front end, in Proofmark.Claims, asks for them; a <paramref name="definition"/> value may be a lambda as a whole.
     /// </summary>
     /// <param name="source">The expression text and its host position.</param>
     /// <param name="spec">Whether to read the spec surface's forms, which strict CEL refuses.</param>

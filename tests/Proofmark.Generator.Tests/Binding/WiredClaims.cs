@@ -170,12 +170,12 @@ public sealed class WiredClaims
     [Fact]
     public void A_claims_scenario_names_are_found_wherever_it_uses_them_in_order_of_first_use()
     {
-        var line = Proofmark.Scenarios.ClaimParser.ParseLine(
+        var line = Proofmark.Claims.ClaimParser.ParseLine(
             "_a, _ ── F(x => _b, [_c], {\"k\": _d}, [1].exists(y, _e)) ──▶ _a    given _f.G() == 1    (_g.H not called)",
             new Proofmark.Expressions.Position(1, 1));
 
         Assert.Empty(line.Diagnostics);
-        Assert.Equal(["_a", "_b", "_c", "_d", "_e", "_f", "_g"], Proofmark.Generator.Binding.ClaimWiring.Names((Proofmark.Scenarios.Claim)line.Line!));
+        Assert.Equal(["_a", "_b", "_c", "_d", "_e", "_f", "_g"], Proofmark.Generator.Binding.ClaimWiring.Names((Proofmark.Claims.Claim)line.Line!));
     }
 
     [Fact]

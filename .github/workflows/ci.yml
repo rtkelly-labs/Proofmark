@@ -67,14 +67,14 @@ jobs:
     with:
       solution: Proofmark.slnx
       shards: >-
-        [{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"},
-         {"shard": "scenarios", "projects": "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj"},
+        [{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj"},
+         {"shard": "scenarios", "projects": "tests/Proofmark.Claims.Tests/Proofmark.Claims.Tests.csproj"},
          {"shard": "generator", "projects": "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj"},
          {"shard": "hosting", "projects": "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj"},
          {"shard": "regression", "projects": "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj"},
          {"shard": "architecture", "projects": "tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"}]
       test-args: >-
-        --framework net11.0 --coverlet-include [Proofmark.Cel]* --coverlet-include [Proofmark.Scenarios]*
+        --framework net11.0 --coverlet-include [Proofmark.Cel]* --coverlet-include [Proofmark.Claims]*
         --coverlet-include [Proofmark.Generator]* --coverlet-include [Proofmark.Testing]* --coverlet-include [Proofmark.Hosting]*
         --seed ${{ github.run_number }}
 

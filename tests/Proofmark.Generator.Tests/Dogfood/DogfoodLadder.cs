@@ -1,7 +1,7 @@
 using System.Text;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Tests.Parity;
-using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Dogfood;
