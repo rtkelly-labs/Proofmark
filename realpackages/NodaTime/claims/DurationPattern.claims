@@ -144,33 +144,33 @@ M:NodaTime.Text.DurationPattern.Create(System.String,System.Globalization.Cultur
 
 M:NodaTime.Text.DurationPattern.Parse(System.String)
 # test Text/DurationPatternTest.cs:47 ParseFailureData[0]
-    DurationPattern.Create("H:mm", CultureInfo.InvariantCulture) -- Parse("1:60") --> Fail    message: "The value 60 is out of range for the field 'm' in the NodaTime.Duration type."
+    DurationPattern.Create("H:mm", CultureInfo.InvariantCulture) -- Parse("1:60") --> Fail("The value 60 is out of range for the field 'm' in the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:49 ParseFailureData[1]
-    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777217:00:00:00.000000000") --> Fail    message: "The value 16777217 is out of range for the field 'D' in the NodaTime.Duration type."
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777217:00:00:00.000000000") --> Fail("The value 16777217 is out of range for the field 'D' in the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:51 ParseFailureData[2]
-    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653185:00:00.000000000") --> Fail    message: "The value 402653185 is out of range for the field 'H' in the NodaTime.Duration type."
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653185:00:00.000000000") --> Fail("The value 402653185 is out of range for the field 'H' in the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:53 ParseFailureData[3]
-    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191041:00.000000000") --> Fail    message: "The value 24159191041 is out of range for the field 'M' in the NodaTime.Duration type."
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191041:00.000000000") --> Fail("The value 24159191041 is out of range for the field 'M' in the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:55 ParseFailureData[4]
-    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462401.000000000") --> Fail    message: "The value 1449551462401 is out of range for the field 'S' in the NodaTime.Duration type."
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462401.000000000") --> Fail("The value 1449551462401 is out of range for the field 'S' in the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:59 ParseFailureData[5]
-    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-16777216:00:00:00.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-16777216:00:00:00.000000001") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:61 ParseFailureData[6]
-    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777216:00:00:00.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777216:00:00:00.000000000") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:63 ParseFailureData[7]
-    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-402653184:00:00.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-402653184:00:00.000000001") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:65 ParseFailureData[8]
-    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653184:00:00.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653184:00:00.000000000") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:67 ParseFailureData[9]
-    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-24159191040:00.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-24159191040:00.000000001") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:69 ParseFailureData[10]
-    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191040:00.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191040:00.000000000") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:71 ParseFailureData[11]
-    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("-1449551462400.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("-1449551462400.000000001") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:73 ParseFailureData[12]
-    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462400.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462400.000000000") --> Fail("Value is out of the legal range for the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:75 ParseFailureData[13]
-    DurationPattern.Create("'x'S", CultureInfo.InvariantCulture) -- Parse("x") --> Fail    message: "The value string does not match the required number from the format string \"S\"."
+    DurationPattern.Create("'x'S", CultureInfo.InvariantCulture) -- Parse("x") --> Fail("The value string does not match the required number from the format string \"S\".")
 # test Text/DurationPatternTest.cs:83 FormatAndParseData[0]
     DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture) -- Parse("+01:02") --> Ok(Duration.FromHours(1) + Duration.FromMinutes(2))
 # test Text/DurationPatternTest.cs:84 FormatAndParseData[1]

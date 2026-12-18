@@ -34,19 +34,19 @@ M:NodaTime.Text.AnnualDatePattern.CreateWithInvariantCulture(System.String)
 
 M:NodaTime.Text.AnnualDatePattern.Parse(System.String)
 # test Text/AnnualDatePatternTest.cs:36 ParseFailureData[0]
-    AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 January") --> Fail    message: "The month values specified as text and numbers are inconsistent."
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 January") --> Fail("The month values specified as text and numbers are inconsistent.")
 # test Text/AnnualDatePatternTest.cs:37 ParseFailureData[1]
-    AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 FooBar") --> Fail    message: "The value string does not match the text-based field 'M'."
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 FooBar") --> Fail("The value string does not match the text-based field 'M'.")
 # test Text/AnnualDatePatternTest.cs:38 ParseFailureData[2]
-    AnnualDatePattern.CreateWithInvariantCulture("MM/dd") -- Parse("02-29") --> Fail    message: "The value string does not match a date separator in the format string."
+    AnnualDatePattern.CreateWithInvariantCulture("MM/dd") -- Parse("02-29") --> Fail("The value string does not match a date separator in the format string.")
 # test Text/AnnualDatePatternTest.cs:40 ParseFailureData[3]
-    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd") -- Parse("Oct 09") --> Fail    message: "The value string does not match the text-based field 'M'."
+    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd") -- Parse("Oct 09") --> Fail("The value string does not match the text-based field 'M'.")
 # test Text/AnnualDatePatternTest.cs:42 ParseFailureData[4]
-    AnnualDatePattern.CreateWithInvariantCulture("MMM dd") -- Parse("October 09") --> Fail    message: "The value string does not match a simple character in the format string \" \"."
+    AnnualDatePattern.CreateWithInvariantCulture("MMM dd") -- Parse("October 09") --> Fail("The value string does not match a simple character in the format string \" \".")
 # test Text/AnnualDatePatternTest.cs:45 ParseFailureData[5]
-    AnnualDatePattern.CreateWithInvariantCulture("MM dd") -- Parse("15 29") --> Fail    message: "The month 15 is out of range in the ISO calendar."
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd") -- Parse("15 29") --> Fail("The month 15 is out of range in the ISO calendar.")
 # test Text/AnnualDatePatternTest.cs:46 ParseFailureData[6]
-    AnnualDatePattern.CreateWithInvariantCulture("MM dd") -- Parse("02 35") --> Fail    message: "The day 35 is out of range in month 2."
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd") -- Parse("02 35") --> Fail("The day 35 is out of range in month 2.")
 # test Text/AnnualDatePatternTest.cs:51 ParseOnlyData[0]
     AnnualDatePattern.CreateWithInvariantCulture("MMM dd") -- Parse("OcT 03") --> Ok(AnnualDate(10, 3))
 # test Text/AnnualDatePatternTest.cs:52 ParseOnlyData[1]
