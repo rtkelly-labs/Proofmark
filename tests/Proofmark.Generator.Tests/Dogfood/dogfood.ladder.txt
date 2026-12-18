@@ -127,11 +127,13 @@ src/Proofmark.Cel/Expressions/Checker.cs: public static class Checker
     {"a": 1}.a --> 1
     "tea".matches("^t.a$") --> true
 
-## self claims the lowered C# gives as: not lowered: PM0522 (1)
+## self claims the lowered C# gives as: not lowered: PM0522 (2)
     has({"a": 1}.a) --> true
         PM0522 has({"a": 1}.a) is not run as a test yet
+    optional.none().orValue(2) --> 2
+        PM0522 'optional.none()' is CEL's optional, which is not run as a test yet; write the value itself
 
-## self claims the lowered C# gives as: not lowered: PM0525 (7)
+## self claims the lowered C# gives as: not lowered: PM0525 (6)
     int(2.9) --> 2
         PM0525 'int' is a stand-in, which is not run as a test yet; define it in the block, such as (int = x => x + 1)
     int("-12") --> -12
@@ -144,8 +146,6 @@ src/Proofmark.Cel/Expressions/Checker.cs: public static class Checker
         PM0525 'string' is a stand-in, which is not run as a test yet; define it in the block, such as (string = x => x + 1)
     bool("t") --> true
         PM0525 'bool' is a stand-in, which is not run as a test yet; define it in the block, such as (bool = x => x + 1)
-    optional.none().orValue(2) --> 2
-        PM0525 'optional' is a stand-in, which is not run as a test yet; define it in the block, such as (optional = x => x + 1)
 
 ## self claims the lowered C# gives as: error (1)
     [0, -1].all(x, 1 / x > 0) --> false
