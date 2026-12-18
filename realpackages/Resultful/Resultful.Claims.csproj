@@ -9,12 +9,9 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- A claim the engine can't run yet is a warning and counted, so the rest still run (realpackages/README.md). -->
+    <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>
   </PropertyGroup>
-  <ItemGroup>
-    <!-- Every claim code as a warning, so the claims that convert still compile and run beside those refused; the
-         target writes it from docs/errors.md (README.md, "Severity"). -->
-    <GlobalAnalyzerConfigFiles Include="..\claims.globalconfig" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
     <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
