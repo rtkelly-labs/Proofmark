@@ -256,3 +256,260 @@ M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)
 M:NodaTime.Period.FromNanoseconds(System.Int64)
 # test PeriodTest.cs:1162 FromNanoseconds
     Period.FromNanoseconds(1234567890) -- Nanoseconds --> 1234567890
+
+P:NodaTime.Period.Hours
+# test PeriodTest.cs:435 Addition_WithDifferent_PeriodTypes
+    Period.FromHours(3) + Period.FromMinutes(20) -- Hours --> 3
+# test PeriodTest.cs:454 Addition_With_IdenticalPeriodTypes
+    Period.FromHours(3) + Period.FromHours(2) -- Hours --> 5
+# test PeriodTest.cs:505 Subtraction_WithDifferent_PeriodTypes
+    Period.FromHours(3) - Period.FromMinutes(20) -- Hours --> 3
+# test PeriodTest.cs:516 Subtraction_With_IdenticalPeriodTypes
+    Period.FromHours(3) - Period.FromHours(2) -- Hours --> 1
+
+P:NodaTime.Period.Minutes
+# test PeriodTest.cs:435 Addition_WithDifferent_PeriodTypes
+    Period.FromHours(3) + Period.FromMinutes(20) -- Minutes --> 20
+# test PeriodTest.cs:505 Subtraction_WithDifferent_PeriodTypes
+    Period.FromHours(3) - Period.FromMinutes(20) -- Minutes --> -20
+
+M:NodaTime.Period.op_Addition(NodaTime.Period,NodaTime.Period)
+# test PeriodTest.cs:445 Addition_MaxAndMinValue
+    Period.MaxValue + Period.MinValue --> Period.FromYears(-1) + Period.FromMonths(-1) + Period.FromWeeks(-1) + Period.FromDays(-1) + Period.FromHours(-1) + Period.FromMinutes(-1) + Period.FromSeconds(-1) + Period.FromMilliseconds(-1) + Period.FromTicks(-1) + Period.FromNanoseconds(-1)
+# test PeriodTest.cs:1169 AddPeriodToPeriod_NoOverflow
+    Period.FromHours(9223372036854775807) + Period.FromMinutes(60) --> Period.FromMinutes(60) + Period.FromHours(9223372036854775807)
+# test PeriodTest.cs:1177 AddPeriodToPeriod_Overflow
+    Period.FromHours(9223372036854775807) + Period.FromHours(1) --> throws OverflowException
+
+M:NodaTime.Period.Add(NodaTime.Period,NodaTime.Period)
+# test PeriodTest.cs:454 Addition_With_IdenticalPeriodTypes
+    Period.Add(Period.FromHours(3), Period.FromHours(2)) --> Period.FromHours(3) + Period.FromHours(2)
+
+M:NodaTime.LocalDateTime.op_Addition(NodaTime.LocalDateTime,NodaTime.Period)
+# test PeriodTest.cs:464 Addition_DayCrossingMonthBoundary
+    LocalDateTime(2010, 2, 20, 10, 0) + Period.FromDays(10) --> LocalDateTime(2010, 3, 2, 10, 0)
+# test PeriodTest.cs:472 Addition_OneYearOnLeapDay
+    LocalDateTime(2012, 2, 29, 10, 0) + Period.FromYears(1) --> LocalDateTime(2013, 2, 28, 10, 0)
+# test PeriodTest.cs:481 Addition_FourYearsOnLeapDay
+    LocalDateTime(2012, 2, 29, 10, 0) + Period.FromYears(4) --> LocalDateTime(2016, 2, 29, 10, 0)
+# test PeriodTest.cs:490 Addition_YearMonthDay
+    LocalDateTime(2007, 1, 30, 0, 0) + (Period.FromYears(1) + Period.FromMonths(1) + Period.FromDays(2)) --> LocalDateTime(2008, 3, 2, 0, 0)
+
+M:NodaTime.Period.Subtract(NodaTime.Period,NodaTime.Period)
+# test PeriodTest.cs:505 Subtraction_WithDifferent_PeriodTypes
+    Period.Subtract(Period.FromHours(3), Period.FromMinutes(20)) --> Period.FromHours(3) - Period.FromMinutes(20)
+# test PeriodTest.cs:516 Subtraction_With_IdenticalPeriodTypes
+    Period.Subtract(Period.FromHours(3), Period.FromHours(2)) --> Period.FromHours(3) - Period.FromHours(2)
+
+M:NodaTime.Period.op_UnaryNegation(NodaTime.Period)
+# test PeriodTest.cs:526 UnaryNegation
+    -(Period.FromYears(2) + Period.FromMonths(3) + Period.FromWeeks(4) + Period.FromDays(5) + Period.FromHours(6) + Period.FromMinutes(7) + Period.FromSeconds(8) + Period.FromMilliseconds(9) + Period.FromTicks(10) + Period.FromNanoseconds(11)) --> Period.FromYears(-2) + Period.FromMonths(-3) + Period.FromWeeks(-4) + Period.FromDays(-5) + Period.FromHours(-6) + Period.FromMinutes(-7) + Period.FromSeconds(-8) + Period.FromMilliseconds(-9) + Period.FromTicks(-10) + Period.FromNanoseconds(-11)
+
+M:NodaTime.Period.Equals(NodaTime.Period)
+# test PeriodTest.cs:542 Equality_WhenEqual
+    Period.FromHours(10) -- Equals(Period.FromHours(10)) --> true
+    Period.FromMinutes(15) -- Equals(Period.FromMinutes(15)) --> true
+    Period.FromDays(5) -- Equals(Period.FromDays(5)) --> true
+# test PeriodTest.cs:550 Equality_WithDifferentPeriodTypes_OnlyConsidersValues
+    Period.FromMinutes(1) + Period.FromHours(1) - Period.FromMinutes(1) -- Equals(Period.FromHours(1)) --> true
+# test PeriodTest.cs:558 Equality_WhenUnequal
+    Period.FromHours(10) -- Equals(Period.FromHours(20)) --> false
+    Period.FromMinutes(15) -- Equals(Period.FromSeconds(15)) --> false
+    Period.FromHours(1) -- Equals(Period.FromMinutes(60)) --> false
+    Period.FromHours(1) -- Equals(null) --> false
+
+M:NodaTime.Period.op_Equality(NodaTime.Period,NodaTime.Period)
+# test PeriodTest.cs:569 EqualityOperators
+    Period.FromHours(1) == Period.FromHours(1) --> true
+    Period.FromHours(1) == Period.FromHours(2) --> false
+    Period.FromHours(1) == null --> false
+    null == Period.FromHours(1) --> false
+
+M:NodaTime.Period.op_Inequality(NodaTime.Period,NodaTime.Period)
+# test PeriodTest.cs:569 EqualityOperators
+    Period.FromHours(1) != Period.FromHours(1) --> false
+    Period.FromHours(1) != Period.FromHours(2) --> true
+    Period.FromHours(1) != null --> true
+    null != Period.FromHours(1) --> true
+
+P:NodaTime.Period.HasTimeComponent
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Years, false)
+    Period.FromYears(1) -- HasTimeComponent --> false
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Weeks, false)
+    Period.FromWeeks(1) -- HasTimeComponent --> false
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Months, false)
+    Period.FromMonths(1) -- HasTimeComponent --> false
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Days, false)
+    Period.FromDays(1) -- HasTimeComponent --> false
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Hours, true)
+    Period.FromHours(1) -- HasTimeComponent --> true
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Minutes, true)
+    Period.FromMinutes(1) -- HasTimeComponent --> true
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Seconds, true)
+    Period.FromSeconds(1) -- HasTimeComponent --> true
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Milliseconds, true)
+    Period.FromMilliseconds(1) -- HasTimeComponent --> true
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Ticks, true)
+    Period.FromTicks(1) -- HasTimeComponent --> true
+# test PeriodTest.cs:601 HasTimeComponent_SingleValued(PeriodUnits.Nanoseconds, true)
+    Period.FromNanoseconds(1) -- HasTimeComponent --> true
+# test PeriodTest.cs:625 HasTimeComponent_Compound
+    (dt1 = LocalDateTime(2000, 1, 1, 10, 45, 0))
+    (dt2 = LocalDateTime(2000, 2, 4, 11, 50, 0))
+    Period.Between(dt1.Date, dt2.Date) -- HasTimeComponent --> false
+    Period.Between(dt1.Date + LocalTime.Midnight, dt2.Date + LocalTime.Midnight) -- HasTimeComponent --> false
+    Period.Between(dt1.TimeOfDay, dt1.TimeOfDay) -- HasTimeComponent --> false
+    Period.Between(dt1, dt2) -- HasTimeComponent --> true
+    Period.Between(dt1.TimeOfDay, dt2.TimeOfDay) -- HasTimeComponent --> true
+# test PeriodTest.cs:891 ToDuration_ValidWithZeroValuesInMonthYearUnits
+    (monthAndYear = Period.FromMonths(1) + Period.FromYears(1))
+    monthAndYear - monthAndYear + Period.FromDays(1) -- HasTimeComponent --> false
+
+P:NodaTime.Period.HasDateComponent
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Years, true)
+    Period.FromYears(1) -- HasDateComponent --> true
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Weeks, true)
+    Period.FromWeeks(1) -- HasDateComponent --> true
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Months, true)
+    Period.FromMonths(1) -- HasDateComponent --> true
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Days, true)
+    Period.FromDays(1) -- HasDateComponent --> true
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Hours, false)
+    Period.FromHours(1) -- HasDateComponent --> false
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Minutes, false)
+    Period.FromMinutes(1) -- HasDateComponent --> false
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Seconds, false)
+    Period.FromSeconds(1) -- HasDateComponent --> false
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Milliseconds, false)
+    Period.FromMilliseconds(1) -- HasDateComponent --> false
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Ticks, false)
+    Period.FromTicks(1) -- HasDateComponent --> false
+# test PeriodTest.cs:618 HasDateComponent_SingleValued(PeriodUnits.Nanoseconds, false)
+    Period.FromNanoseconds(1) -- HasDateComponent --> false
+# test PeriodTest.cs:647 HasDateComponent_Compound
+    (dt1 = LocalDateTime(2000, 1, 1, 10, 45, 0))
+    (dt2 = LocalDateTime(2000, 2, 4, 11, 50, 0))
+    Period.Between(dt1.TimeOfDay, dt2.TimeOfDay) -- HasDateComponent --> false
+    Period.Between(dt1, dt1.Date + dt2.TimeOfDay) -- HasDateComponent --> false
+    Period.Between(dt1.Date, dt1.Date) -- HasDateComponent --> false
+    Period.Between(dt1, dt2) -- HasDateComponent --> true
+    Period.Between(dt1.Date, dt2.Date) -- HasDateComponent --> true
+
+M:NodaTime.Period.ToString
+# test PeriodTest.cs:669 ToString_Positive
+    Period.FromDays(1) + Period.FromHours(2) -- ToString() --> "P1DT2H"
+# test PeriodTest.cs:676 ToString_AllUnits
+    Period.FromYears(1) + Period.FromMonths(2) + Period.FromWeeks(3) + Period.FromDays(4) + Period.FromHours(5) + Period.FromMinutes(6) + Period.FromSeconds(7) + Period.FromMilliseconds(8) + Period.FromTicks(9) + Period.FromNanoseconds(10) -- ToString() --> "P1Y2M3W4DT5H6M7S8s9t10n"
+# test PeriodTest.cs:683 ToString_Negative
+    Period.FromDays(-1) + Period.FromHours(-2) -- ToString() --> "P-1DT-2H"
+# test PeriodTest.cs:690 ToString_Mixed
+    Period.FromDays(-1) + Period.FromHours(2) -- ToString() --> "P-1DT2H"
+# test PeriodTest.cs:697 ToString_Zero
+    Period.Zero -- ToString() --> "P0D"
+# test PeriodTest.cs:840 ToString_SingleUnit
+    Period.FromHours(5) -- ToString() --> "PT5H"
+# test PeriodTest.cs:847 ToString_MultipleUnits
+    Period.FromHours(5) + Period.FromMinutes(30) -- ToString() --> "PT5H30M"
+
+M:NodaTime.Period.ToBuilder
+# test PeriodTest.cs:703 ToBuilder_SingleUnit
+    Period.FromHours(5).ToBuilder().Build() --> Period.FromHours(5)
+# test PeriodTest.cs:711 ToBuilder_MultipleUnits
+    (Period.FromHours(5) + Period.FromWeeks(2)).ToBuilder().Build() --> Period.FromHours(5) + Period.FromWeeks(2)
+
+M:NodaTime.Period.ToDuration
+# test PeriodTest.cs:854 ToDuration_InvalidWithYears
+    Period.FromYears(1) -- ToDuration() --> throws InvalidOperationException
+# test PeriodTest.cs:861 ToDuration_InvalidWithMonths
+    Period.FromMonths(1) -- ToDuration() --> throws InvalidOperationException
+# test PeriodTest.cs:868 ToDuration_ValidAllAcceptableUnits
+    (Period.FromWeeks(1) + Period.FromDays(2) + Period.FromHours(3) + Period.FromMinutes(4) + Period.FromSeconds(5) + Period.FromMilliseconds(6) + Period.FromTicks(7)).ToDuration().BclCompatibleTicks --> 7886450060007
+# test PeriodTest.cs:891 ToDuration_ValidWithZeroValuesInMonthYearUnits
+    (monthAndYear = Period.FromMonths(1) + Period.FromYears(1))
+    monthAndYear - monthAndYear + Period.FromDays(1) -- ToDuration() --> Duration.FromDays(1)
+# test PeriodTest.cs:901 ToDuration_Overflow
+    Period.FromSeconds(9223372036854775807) -- ToDuration() --> throws OverflowException
+# test PeriodTest.cs:909 ToDuration_Overflow_WhenPossiblyValid
+    Period.FromSeconds(9223372036854775807) + Period.FromMinutes(-153722867280912930) -- ToDuration() --> throws OverflowException
+
+M:NodaTime.Period.CreateComparer(NodaTime.LocalDateTime)
+# test PeriodTest.cs:964 Comparer_NullWithNull
+    Period.CreateComparer(LocalDateTime(2000, 1, 1, 0, 0)).Compare(null, null) --> 0
+# test PeriodTest.cs:971 Comparer_NullWithNonNull
+    Period.CreateComparer(LocalDateTime(2000, 1, 1, 0, 0)).Compare(null, Period.Zero) < 0 --> true
+# test PeriodTest.cs:978 Comparer_NonNullWithNull
+    Period.CreateComparer(LocalDateTime(2000, 1, 1, 0, 0)).Compare(Period.Zero, null) > 0 --> true
+# test PeriodTest.cs:985 Comparer_DurationablePeriods
+    (comparer = Period.CreateComparer(LocalDateTime(2000, 1, 1, 0, 0)))
+    comparer.Compare(Period.FromHours(25), Period.FromDays(1)) > 0 --> true
+    comparer.Compare(Period.FromDays(1), Period.FromHours(25)) < 0 --> true
+    comparer.Compare(Period.FromHours(25), Period.FromHours(25)) --> 0
+# test PeriodTest.cs:996 Comparer_NonDurationablePeriods
+    (januaryComparer = Period.CreateComparer(LocalDateTime(2000, 1, 1, 0, 0)))
+    (februaryComparer = Period.CreateComparer(LocalDateTime(2000, 2, 1, 0, 0)))
+    januaryComparer.Compare(Period.FromMonths(1), Period.FromDays(30)) > 0 --> true
+    januaryComparer.Compare(Period.FromDays(30), Period.FromMonths(1)) < 0 --> true
+    januaryComparer.Compare(Period.FromMonths(1), Period.FromMonths(1)) --> 0
+    februaryComparer.Compare(Period.FromMonths(1), Period.FromDays(30)) < 0 --> true
+    februaryComparer.Compare(Period.FromDays(30), Period.FromMonths(1)) > 0 --> true
+    februaryComparer.Compare(Period.FromMonths(1), Period.FromMonths(1)) --> 0
+
+P:NodaTime.Period.Nanoseconds
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Nanoseconds --> 9223372036854775807
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Nanoseconds --> -9223372036854775807 - 1
+
+P:NodaTime.Period.Ticks
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Ticks --> 9223372036854775807
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Ticks --> -9223372036854775807 - 1
+
+P:NodaTime.Period.Milliseconds
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Milliseconds --> 9223372036854775807
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Milliseconds --> -9223372036854775807 - 1
+
+P:NodaTime.Period.Seconds
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Seconds --> 9223372036854775807
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Seconds --> -9223372036854775807 - 1
+
+P:NodaTime.Period.Minutes
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Minutes --> 9223372036854775807
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Minutes --> -9223372036854775807 - 1
+
+P:NodaTime.Period.Hours
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Hours --> 9223372036854775807
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Hours --> -9223372036854775807 - 1
+
+P:NodaTime.Period.Days
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Days --> 2147483647
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Days --> -2147483648
+
+P:NodaTime.Period.Weeks
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Weeks --> 2147483647
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Weeks --> -2147483648
+
+P:NodaTime.Period.Months
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Months --> 2147483647
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Months --> -2147483648
+
+P:NodaTime.Period.Years
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MaxValue, int.MaxValue, long.MaxValue)
+    Period.MaxValue -- Years --> 2147483647
+# test PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers(Period.MinValue, int.MinValue, long.MinValue)
+    Period.MinValue -- Years --> -2147483648

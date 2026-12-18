@@ -141,3 +141,10 @@ M:NodaTime.Instant.Minus(NodaTime.Instant)
 M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Instant)
 # test InstantTest.Operators.cs:137 OperatorMinus_Instant_Equivalents
     Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), NodaConstants.UnixEpoch.PlusNanoseconds(1)) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)
+
+M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)
+# test InstantTest.Operators.cs:27 Comparison
+    Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(null) > 0 --> true
+    Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> 0
+    Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101)) < 0 --> true
+    Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) > 0 --> true
