@@ -210,11 +210,23 @@ internal static class ClaimBinder
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
             var defined = new BlockDefinitions(
                 definitions,
-                [.. all.Where(definition => definition.Value.Expression is null).Select(definition => definition.Name.Text)],
+                [.. all.Where(definition => definition.Value.Expression is null || ClaimSteps.Refusal(definition.Value.Expression) is not null).Select(definition => definition.Name.Text)],
                 all.GroupBy(definition => definition.Name.Text, StringComparer.Ordinal).ToDictionary(group => group.Key, group => Spot(block, group.First().Name.Position).Line, StringComparer.Ordinal));
             // Each definition reports its own refusal at its line, once, whatever the claims that use it fail on first.
             foreach (var definition in definitions.Values)
             {
+                // A step with a '_' has no value to lower alone; one with a '_' a step can't have is refused at it.
+                if (ClaimSteps.Refusal(definition.Expression!) is { } wrong)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.NotRunYet, wrong, Spot(block, text, definition.Span.Start)));
+                    continue;
+                }
+
+                if (ClaimSteps.Holed(definition.Expression!))
+                {
+                    continue;
+                }
+
                 var alone = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused };
                 if (alone.Untyped(definition.Expression!, definition.Span.Start) is null && alone.Failure is { } failure
                     && failure.Offset >= definition.Span.Start && failure.Offset < definition.Span.End)
@@ -229,8 +241,20 @@ internal static class ClaimBinder
             for (var index = 0; index < parsed.Claims.Count; index++)
             {
                 var claim = parsed.Claims[index];
-                if (!refused.Contains(claim.Location.Line)
-                    && Case(claim, block, text, target, symbol, scope, defined, diagnostics, pending, cancellationToken) is { } test)
+                if (refused.Contains(claim.Location.Line))
+                {
+                    continue;
+                }
+
+                // A step the operation names is applied: its call, the input at its first place or its '_'.
+                var applied = ClaimSteps.Apply(claim, definitions, (call, at) => call.Function == target.Name && at < target.Parameters.Count ? target.Parameters[at] : null, out var step, out var misapplied);
+                if (misapplied is not null)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.NotRunYet, misapplied, Spot(block, claim.Location)));
+                    continue;
+                }
+
+                if (Case(applied, block, text, target, symbol, scope, defined, diagnostics, pending, claim, step, cancellationToken) is { } test)
                 {
                     var place = block.Lines[claim.Location.Line - 1].Ordinal;
                     var key = $"{source}.{(place > 0 ? place : index + 1)}";
@@ -252,10 +276,14 @@ internal static class ClaimBinder
         BlockDefinitions defined,
         List<ClaimDiagnostic> diagnostics,
         Pending pending,
+        Claim written,
+        string? step,
         CancellationToken cancellationToken)
     {
         var spot = Spot(block, claim.Location);
-        var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
+        var printed = ClaimPrinter.TryPrintLine(written, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
+        // A claim that applies a step says which call the step is, in what its check reports: (batch3 is Batch(3)).
+        var said = step is null ? printed : $"{printed} ({step})";
         string? NotYet(string id, string message)
         {
             diagnostics.Add(new ClaimDiagnostic(id, message, spot));
@@ -285,10 +313,10 @@ internal static class ClaimBinder
             _ when names.Count > 0 && pending.Wirings.Count > 1 => NotYet(ClaimDiagnostics.NotRunYet, $"the claim names {names[0]}, and {pending.Wirings.Count} classes are [ProofmarkWiring]; keep one"),
             _ when wired && setup is null => null,
             _ when !wired && claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
-            ThenRuns runs => Runs(lowering, claim, runs, printed, out refused),
-            ThenThrows throws => Throws(lowering, claim, throws, printed),
-            var outcome when lowering.Completes(outcome.Text) => Completes(lowering, claim, printed),
-            var outcome => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
+            ThenRuns runs => Runs(lowering, claim, runs, said, out refused),
+            ThenThrows throws => Throws(lowering, claim, throws, said),
+            var outcome when lowering.Completes(outcome.Text) => Completes(lowering, claim, said),
+            var outcome => Gives(lowering, claim, outcome.Text, said, target.IsConversion, out untyped),
         };
 
         // A check on a stand-in that nothing records could never fail, so the claim is not run until one does.
@@ -331,10 +359,10 @@ internal static class ClaimBinder
             var castUntyped = default(string);
             var castCode = claim.Then[0] switch
             {
-                ThenRuns castRuns => Runs(cast, claim, castRuns, printed, out _),
-                ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
-                var outcome when cast.Completes(outcome.Text) => Completes(cast, claim, printed),
-                var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
+                ThenRuns castRuns => Runs(cast, claim, castRuns, said, out _),
+                ThenThrows castThrows => Throws(cast, claim, castThrows, said),
+                var outcome when cast.Completes(outcome.Text) => Completes(cast, claim, said),
+                var outcome => Gives(cast, claim, outcome.Text, said, target.IsConversion, out castUntyped),
             };
             // A claim that never says one of a generic documented member's type parameters can't be pinned to it, and as
             // written C# can bind another overload of the name: it is PM0527, in claim terms, and nothing is invented.
