@@ -30,7 +30,7 @@ whose tests run in CI; rule text reaches only `Proofmark.Cel`'s bounded evaluato
   registration, `System.IO.File.Delete(path)` as surely as this:
 
   ```claims
-  M:System.Math.Max(System.Int32,System.Int32)
+  System.Math.Max(int, int)
       System.Math.Max(1, 2) --> 2
   ```
 
