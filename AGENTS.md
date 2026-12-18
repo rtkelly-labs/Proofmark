@@ -43,7 +43,7 @@ value or an error.
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/`, `tests/Proofmark.DocTests/` (dogfood), `samples/` and `realpackages/` prove it.
 - `src/Proofmark.Hosting/` — the host seam, needing no engine (`IHost`, `HostCatalog`, PM09xx; source maps to the
   host's file).
-- `src/Proofmark.Tool/` — the `proofmark` CLI; `tests/Proofmark.Tool.Tests/`.
+- `src/Proofmark.Tool/` — the CLI.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
