@@ -1,0 +1,6 @@
+[assembly: ProofmarkNamespace("NodaTime")]
+[assembly: ProofmarkNamespace("NodaTime.Text")]
+[assembly: ProofmarkNamespace("NodaTime.Calendars")]
+[assembly: ProofmarkNamespace("NodaTime.TimeZones")]
+[assembly: ProofmarkNamespace("NodaTime.Testing")]
+[assembly: ProofmarkNamespace("NodaTime.Testing.TimeZones")]
