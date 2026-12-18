@@ -283,7 +283,8 @@ public sealed partial class PublicApiGate
             References.Value,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
-    /// <summary>The framework, then every assembly beside this suite (the src assemblies, xUnit, CsCheck, Verify, Roslyn).</summary>
+    /// <summary>The framework, then every assembly beside this suite (the src assemblies, xUnit, CsCheck, Verify, Roslyn, and TextMateSharp for
+    /// Generator.Tests' docs highlighting).</summary>
     private static List<MetadataReference> LoadReferences()
     {
         var paths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
