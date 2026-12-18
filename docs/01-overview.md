@@ -100,6 +100,7 @@ PM0520 'Sum' is not a definition, a lambda parameter, Cart.Total(int[]) or a reg
 | know what a name means | [Names](./05-names.md) |
 | claim what a call gives | [Outcomes](./06-outcomes.md) |
 | know which member runs | [Binding](./07-binding.md) |
+| claim on a service and its collaborators | [Wiring](./08-wiring.md) |
 | look up a code | [Errors](./12-errors.md) |
 | see what is defended | [Security](./16-security.md) |
 

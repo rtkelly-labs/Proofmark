@@ -25,13 +25,15 @@ internal static partial class DocRunner
     {
         var problems = new List<string>(page.Problems);
         var ran = new List<DocBlock>();
-        var library = page.Blocks.Where(static b => b.Kind is { Language: "csharp", Verb: Verb.Passes }).ToList();
+        var passing = page.Blocks.Where(static b => b.Kind is { Language: "csharp", Verb: Verb.Passes }).ToList();
+        var library = passing.Where(static b => !TestProject(b)).ToList();
+        var tests = passing.Where(TestProject).ToList();
         var project = DocProject.Of([.. library.Select(b => (page.Path, b.AtPageLines))]);
-        var registration = Registration(library);
-        if (library.Count > 0)
+        string[] testSources = [Registration(library), .. tests.Select(static b => b.AtPageLines)];
+        if (passing.Count > 0)
         {
-            await Check(page, library, project.Generate(registration), problems);
-            ran = [.. library];
+            await Check(page, [.. library, .. tests], project.Generate(testSources), problems);
+            ran = [.. library, .. tests];
         }
 
         foreach (var block in page.Blocks)
@@ -39,7 +41,12 @@ internal static partial class DocRunner
             switch (block.Kind)
             {
                 case { Language: "claims", Verb: Verb.Passes or Verb.Fails or Verb.Refuses }:
-                    await Check(page, [block], project.GenerateClaims(block.AtPageLines, page.Path, registration), problems);
+                    await Check(page, [block], project.GenerateClaims(block.AtPageLines, page.Path, testSources), problems);
+                    ran.Add(block);
+                    break;
+                case { Language: "csharp", Verb: Verb.Fails or Verb.Refuses } when TestProject(block):
+                    // In place of the page's own test-project blocks: a wiring class it refuses stands alone.
+                    await Check(page, [block], project.Generate(Registration(library), block.AtPageLines), problems);
                     ran.Add(block);
                     break;
                 case { Language: "csharp", Verb: Verb.Fails or Verb.Refuses }:
@@ -157,7 +164,7 @@ internal static partial class DocRunner
             }
             else if (block.Kind.Verb is Verb.Fails)
             {
-                if (failure is not ClaimFailedException { Message: var message } || message[..7] is not ("PM0501 " or "PM0502 "))
+                if (failure is not ClaimFailedException { Message: var message } || message[..7] is not ("PM0501 " or "PM0502 " or "PM0801 "))
                 {
                     problems.Add($"{page.Path}:{line}: the block says this claim fails, but it {(failure is null ? "passed" : $"threw {failure.GetType().Name}: {failure.Message}")}");
                 }
@@ -187,6 +194,12 @@ internal static partial class DocRunner
             problems.Add($"{page.Path}:{text.Line}: the text block shows{Lines(text.Lines)}\nbut the engine gave{Lines(messages)}");
         }
     }
+
+    /// <summary>
+    /// Whether a C# block is the test project's, not the library's: it uses Proofmark.Testing, which a library never
+    /// references (a <c>[ProofmarkWiring]</c> class). It compiles in the test project beside the page's library, at its page lines.
+    /// </summary>
+    private static bool TestProject(DocBlock block) => block.Lines.Any(static l => l.StartsWith("using Proofmark.Testing", StringComparison.Ordinal));
 
     /// <summary>
     /// The <c>[assembly: ...]</c> lines of <paramref name="blocks"/>: the test project's registration, each at its page line,
