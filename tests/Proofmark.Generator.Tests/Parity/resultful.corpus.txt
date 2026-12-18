@@ -4,9 +4,9 @@ claim lines                               1169
 … parsed                                  1103
 … on a type (a legend, not run)              0
 … bound                                    800
-… compiled                                 366
-… ran                                      366
-… passing                                  366
+… compiled                                 370
+… ran                                      370
+… passing                                  370
 
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1) (72)
 684: Ok -- Map2Async(f, _ => 3) --> Ok(3)    (f not called)
@@ -1400,13 +1400,13 @@ claim lines                               1169
 1445: "sold out" --> Fail(["sold out"])
     PM0527 '"sold out" --> Fail(["sold out"])' never says what T is, nor does Fail(["sold out"]), so Result<T>.implicit operator Result<T>(string) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
 
-## PM0527 '…' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, F… (1)
-43: [] -- TryReduceUntil(capAt9) --> None
-    PM0527 '[] -- TryReduceUntil(capAt9) --> None' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take it from; give an input, a lambda's result or the outcom…
+## PM0527 '…' never says what T is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<… (1)
+94: None -- Bind(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the …
 
-## PM0527 '…' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<… (1)
-39: [] -- TryReduceUntilAsync(capAt9) --> None
-    PM0527 '[] -- TryReduceUntilAsync(capAt9) --> None' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take it from; give an input, a lambda's resu…
+## PM0527 '…' never says what T is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Ta… (1)
+89: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda'…
 
 ## PM0527 '…' never says what T is, nor does None, so Option.Fold<T, TResult>(Task<Option<T>>, TResult, Func<T… (1)
 137: None -- Fold(10, (acc, x) => acc + x) --> 10    (func not called)
@@ -1463,6 +1463,14 @@ claim lines                               1169
 ## PM0527 '…' never says what T is, nor does None, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has noth… (1)
 270: [Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None
     PM0527 '[Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None' never says what T is, nor does None, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has nothing to take it from; give an input, a lambda's result or the o…
+
+## PM0527 '…' never says what T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has no… (1)
+280: None -- Bind(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the outcome a value o…
+
+## PM0527 '…' never says what T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult… (1)
+275: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda's result or the o…
 
 ## PM0527 '…' never says what T is, nor does None, so Option<T>.Fold<TResult>(TResult, Func<TResult, T, TResul… (1)
 298: None -- Fold(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
@@ -1576,14 +1584,6 @@ claim lines                               1169
 15: seed: 0, [] -- FoldUntil(capAt9) --> 0
     PM0527 'seed: 0, [] -- FoldUntil(capAt9) --> 0' never says what T is, nor does [], so EnumerableExtensions.FoldUntil<TResult, T>(IEnumerable<T>, TResult, Func<TResult, T, Option<TResult>>) has nothing to take it from; give an input, a lambd…
 
-## PM0527 '…' never says what T is, nor does [], so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T… (1)
-29: [] -- ReduceUntil(capAt9) --> throws ArgumentException
-    PM0527 '[] -- ReduceUntil(capAt9) --> throws ArgumentException' never says what T is, nor does [], so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take it from; give an input, a lambda's result o…
-
-## PM0527 '…' never says what T is, nor does [], so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, F… (1)
-25: [] -- ReduceUntilAsync(capAt9) --> throws ArgumentException
-    PM0527 '[] -- ReduceUntilAsync(capAt9) --> throws ArgumentException' never says what T is, nor does [], so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take it from; give an input, a l…
-
 ## PM0527 '…' never says what T is, nor does [], so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TRe… (1)
 134: seed: Some(10), [] -- Fold((a, b) => a + b) --> Some(10)
     PM0527 'seed: Some(10), [] -- Fold((a, b) => a + b) --> Some(10)' never says what T is, nor does [], so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TResult>, Func<TResult, T, TResult>) has nothing to take it from; give an input, …
@@ -1663,14 +1663,6 @@ claim lines                               1169
 ## PM0527 '…' never says what T or TError is, so Result.Fail<T, TError>(params TError[]) has nothing to take t… (1)
 523: Fail(null) --> throws ArgumentNullException
     PM0527 'Fail(null) --> throws ArgumentNullException' never says what T or TError is, so Result.Fail<T, TError>(params TError[]) has nothing to take them from; give an input, a lambda's result or the outcome a value of that type
-
-## PM0527 '…' never says what T or TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func… (1)
-94: None -- Bind(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what T or TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take them from; give an input, a lambda's r…
-
-## PM0527 '…' never says what T or TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>,… (1)
-89: None -- BindAsync(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what T or TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take them from; give an inp…
 
 ## PM0527 '…' never says what T1 is, nor does Fail(["sold out"]), so Result.Plus<T0, T1, T2, T3, T4, T5, T6, T… (1)
 934: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
@@ -2264,30 +2256,6 @@ claim lines                               1169
 52: Some(2) -- SelectMany(x => None) --> None
     PM0527 'Some(2) -- SelectMany(x => None) --> None' never says what TResult is, nor does None, so LinqExtensions.SelectMany<TSource, TResult>(Option<TSource>, Func<TSource, Option<TResult>>) has nothing to take it from; give an input, a lamb…
 
-## PM0527 '…' never says what TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, O… (1)
-93: Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's…
-
-## PM0527 '…' never says what TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func… (1)
-88: Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take it from; give an i…
-
-## PM0527 '…' never says what TResult is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) … (1)
-279: Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the ou…
-
-## PM0527 '…' never says what TResult is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<T… (1)
-274: Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda's …
-
-## PM0527 '…' never says what TResult or T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResul… (1)
-280: None -- Bind(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what TResult or T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take them from; give an input, a lambda's result or the outc…
-
-## PM0527 '…' never says what TResult or T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Opt… (1)
-275: None -- BindAsync(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what TResult or T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take them from; give an input, a lambda's re…
-
 ## PM0527 '…' never says what TRight is, nor does Fail(["declined"]), so Result.Plus<TLeft, TRight>(Result<TLe… (1)
 828: Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])
     PM0527 'Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])' never says what TRight is, nor does Fail(["declined"]), so Result.Plus<TLeft, TRight>(Result<TLeft>, Result<TRight>) has nothing to take it from; give an input, a lambda's …
@@ -2344,6 +2312,14 @@ claim lines                               1169
 36: [] -- TryReduceAsync((a, b) => a + b) --> None
     PM0527 '[] -- TryReduceAsync((a, b) => a + b) --> None' never says what type None is, so EnumerableExtensions.TryReduceAsync<T>(IEnumerable<T>, Func<T, T, Task<T>>) has nothing to take its type arguments from; give the input a value of the …
 
+## PM0527 '…' never says what type None is, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, Func<T, … (1)
+43: [] -- TryReduceUntil(capAt9) --> None
+    PM0527 '[] -- TryReduceUntil(capAt9) --> None' never says what type None is, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take its type arguments from; give the input a value of the type it…
+
+## PM0527 '…' never says what type None is, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<T>, Fun… (1)
+39: [] -- TryReduceUntilAsync(capAt9) --> None
+    PM0527 '[] -- TryReduceUntilAsync(capAt9) --> None' never says what type None is, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take its type arguments from; give the input a valu…
+
 ## PM0527 '…' never says what type None is, so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TResult>… (1)
 133: seed: None, [Some(5), Some(3)] -- Fold((a, b) => a + b) --> None
     PM0527 'seed: None, [Some(5), Some(3)] -- Fold((a, b) => a + b) --> None' never says what type None is, so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TResult>, Func<TResult, T, TResult>) has nothing to take its type arguments fr…
@@ -2395,6 +2371,14 @@ claim lines                               1169
 ## PM0527 '…' never says what type [] is, so EnumerableExtensions.ReduceAsync<T>(IEnumerable<T>, Func<T, T, Ta… (1)
 22: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
     PM0527 '[] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException' never says what type [] is, so EnumerableExtensions.ReduceAsync<T>(IEnumerable<T>, Func<T, T, Task<T>>) has nothing to take its type arguments from; give the input a v…
+
+## PM0527 '…' never says what type [] is, so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T, T, Op… (1)
+29: [] -- ReduceUntil(capAt9) --> throws ArgumentException
+    PM0527 '[] -- ReduceUntil(capAt9) --> throws ArgumentException' never says what type [] is, so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take its type arguments from; give the input a value of…
+
+## PM0527 '…' never says what type [] is, so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, Func<T, … (1)
+25: [] -- ReduceUntilAsync(capAt9) --> throws ArgumentException
+    PM0527 '[] -- ReduceUntilAsync(capAt9) --> throws ArgumentException' never says what type [] is, so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take its type arguments from; give the …
 
 ## PM0527 '…' never says what type [] is, so Option.Reduce<T>(IEnumerable<Option<T>>, Func<T, T, T>) has nothi… (1)
 212: [] -- Reduce((a, b) => a + b) --> throws ArgumentException

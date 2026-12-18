@@ -153,10 +153,10 @@ collection expression, and a value that doesn't convert implicitly is left to C#
 conversion claim casts its operand to the operator's result (`(Money)(250)`). A type parameter nothing in the claim
 says is PM0527: none is invented, even where C# would bind another overload as written (`Fail(["no"]) -- Map(x => x +
 1) --> Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A place holding
-an expression C# types itself (`1 + 1`, `x => x + 1`) is left to C#, unpinned. A claim
-pinned to an overloaded member or a conversion is checked after it compiles: one whose call C# still binds to another
-overload, as it does `Count<string>("a")` to `Count<T>(params string[])` over `Count<TError>(params TError[])`, or whose
-cast converts nothing, is PM0531. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+an expression C# types itself (`1 + 1`, a lambda's parameter) is left to C#, unpinned; a definition is solved as its
+expression. A claim C# could bind elsewhere (an overload, an extension method a member hides, an inferred generic, a
+conversion) is checked after it compiles: one that calls another member, as `Count<string>("a")` binds
+`Count<T>(params string[])` over `Count<TError>(params TError[])`, or whose cast converts nothing, is PM0531. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
 Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,

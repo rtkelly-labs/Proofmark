@@ -77,6 +77,7 @@ internal sealed class ClaimLowering
         this.target = target;
         this.definitions = definitions;
         _typing = typing;
+        _ = typing?.Definitions = definitions;
         _ = typing?.IsWide = _types.IsWide;
         foreach (var definition in definitions.Values)
         {
