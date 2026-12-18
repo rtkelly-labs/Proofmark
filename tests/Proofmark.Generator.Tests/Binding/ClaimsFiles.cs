@@ -164,6 +164,27 @@ public sealed class ClaimsFiles
     }
 
     [Fact]
+    public void A_definition_in_a_claims_tail_is_a_note_that_says_where_it_belongs()
+    {
+        var generated = Library.Value.GenerateClaims("Lib.Calc.Add\n    1, two -- Add() --> 3    (two = 2)\n    1, twox -- Add() --> 3    (two = 2)\n");
+
+        Assert.Equal(
+            [
+                $"PM0525 {Path}(2,8): 'two' is defined in a note, and a definition in a note isn't read: put (two = 2) on its own line above the claim",
+                $"PM0525 {Path}(3,8): 'twox' is a stand-in, which is not run as a test yet; define it in the block, such as (twox = x => x + 1)",
+            ],
+            generated.Diagnostics);
+    }
+
+    [Fact]
+    public void A_second_definition_of_a_name_says_the_file_line_of_the_first()
+    {
+        var generated = Library.Value.GenerateClaims("# Lib.\n\nLib.Calc.Add\n    (two = 2)\n\n    (two = 3)\n    1, two -- Add() --> 3\n");
+
+        Assert.Equal([$"PM0628 {Path}(6,6): 'two' is already defined at 4:6; give each definition its own name"], generated.Diagnostics);
+    }
+
+    [Fact]
     public void A_claim_under_no_header_is_PM0529_at_its_line_and_column_before_the_binders_codes()
     {
         var generated = Library.Value.GenerateClaims("# Lib.\n\t2, 3 -- Add() --> 5\n  1, 1 -- Add() --> 2\nM:Lib.Calc.Ad(System.Int32,System.Int32)\n    2, 3 -- Ad() --> 5\n");
