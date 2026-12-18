@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -40,6 +41,7 @@ internal static class ClaimBinder
         IReadOnlyList<DocMember> own,
         IReadOnlyList<LibraryMember> library,
         IReadOnlyList<WiringModel> wirings,
+        bool timed,
         CancellationToken cancellationToken)
     {
         if (compilation.GetTypeByMetadataName("Xunit.FactAttribute") is null || compilation.GetTypeByMetadataName("Proofmark.Testing.ClaimCheck") is null)
@@ -58,7 +60,7 @@ internal static class ClaimBinder
             .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
             .ThenBy(m => m.Item1.Spot.Line);
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Pending(compilation, wirings) { Generics = scope.Generics };
+        var pending = new Pending(compilation, wirings) { Generics = scope.Generics, Timed = timed };
         foreach (var diagnostic in wirings.SelectMany(wiring => wiring.Diagnostics))
         {
             diagnostics.Add(ClaimWiring.From(diagnostic));
@@ -95,7 +97,12 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
+            var started = Stopwatch.GetTimestamp();
             var cases = Cases(member, target, symbol, scope.Importing(member.Imports), diagnostics, pending, cancellationToken);
+            if (timed)
+            {
+                diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.Timing, $"claims bound in {Microseconds(started)} µs (measured when last bound)", member.Spot));
+            }
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
@@ -119,6 +126,13 @@ internal static class ClaimBinder
             ? result
             : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(projections))]) };
     }
+
+    /// <summary>
+    /// The whole microseconds since <paramref name="started"/>, for PM0539, whose fixed form a profiler reads: "bound in
+    /// 812 µs (measured when last bound)". A build whose inputs did not change reports the times its binding measured.
+    /// </summary>
+    private static string Microseconds(long started) =>
+        ((Stopwatch.GetTimestamp() - started) * 1_000_000 / Stopwatch.Frequency).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private static string? Unclaimed(DocMemberKind kind) => kind switch
     {
@@ -254,7 +268,14 @@ internal static class ClaimBinder
                     continue;
                 }
 
-                if (Case(applied, block, text, target, symbol, scope, defined, diagnostics, pending, claim, step, cancellationToken) is { } test)
+                var started = Stopwatch.GetTimestamp();
+                var made = Case(applied, block, text, target, symbol, scope, defined, diagnostics, pending, claim, step, cancellationToken);
+                if (pending.Timed)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.Timing, $"bound in {Microseconds(started)} µs (measured when last bound)", Spot(block, claim.Location)));
+                }
+
+                if (made is { } test)
                 {
                     var place = block.Lines[claim.Location.Line - 1].Ordinal;
                     var key = $"{source}.{(place > 0 ? place : index + 1)}";
@@ -1081,6 +1102,9 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
 
     /// <summary>The generic projections, each registered for the closed types of it the kept claims compare.</summary>
     public IReadOnlyList<GenericProjection> Generics { get; init; } = [];
+
+    /// <summary>Whether each claim reports how long it took to bind, PM0539: the build set ProofmarkTimings=true.</summary>
+    public bool Timed { get; init; }
 
     /// <summary>Each closed type of a generic projection's type a kept claim compares, with the projection.</summary>
     public List<Projection> Projected { get; } = [];

@@ -154,6 +154,16 @@ Each code's rule, with a verified example and its fix, is on the page that owns 
 Checker's PM02xx (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked.
 `==` on a documented `operator ==` is C#'s, and a type's block is a legend, not run.
 
+## Bind timings (PM0539)
+
+Info, never an error, and only when the build asks for it with `-p:ProofmarkTimings=true`: each claim reports how long
+it took to bind, at its line, and each member how long its claims took, at the member. A build whose inputs did not
+change reports the times its binding last measured.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0539 | `1, 2 -- Add() --> 3`, built with `-p:ProofmarkTimings=true` | `bound in 812 µs (measured when last bound)` |
+
 ## Claims (PM06xx)
 
 PM060x are scenario shapes, PM061x Gherkin syntax, PM062x claim lines and PM063x outlines. In the examples, `⏎`

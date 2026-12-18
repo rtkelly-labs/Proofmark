@@ -35,7 +35,8 @@ public sealed class ClaimGenerator : IIncrementalGenerator
             .Combine(LibraryMembers(context).Collect())
             .Combine(Wirings(context).Collect())
             .Combine(context.CompilationProvider)
-            .Select(static (input, cancellationToken) => Bind(input.Right, input.Left.Left.Left.Left, input.Left.Left.Left.Right, input.Left.Left.Right, input.Left.Right, cancellationToken))
+            .Combine(context.AnalyzerConfigOptionsProvider.Select(static (options, _) => Timed(options.GlobalOptions)))
+            .Select(static (input, cancellationToken) => Bind(input.Left.Right, input.Left.Left.Left.Left.Left, input.Left.Left.Left.Left.Right, input.Left.Left.Left.Right, input.Left.Left.Right, input.Right, cancellationToken))
             .WithTrackingName(TrackingNames.Bind);
         // An implementation output: the IDE never runs binding on a keystroke (it measured about 300 ms on Resultful's
         // corpus), so the tests and their PM052x and PM053x appear when the project builds.
@@ -63,9 +64,10 @@ public sealed class ClaimGenerator : IIncrementalGenerator
         System.Collections.Immutable.ImmutableArray<ClaimsFileRead> files,
         System.Collections.Immutable.ImmutableArray<LibraryMember> library,
         System.Collections.Immutable.ImmutableArray<WiringModel> wirings,
+        bool timed,
         CancellationToken cancellationToken)
     {
-        var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, cancellationToken);
+        var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, timed, cancellationToken);
         var problems = files.SelectMany(static file => file.Problems)
             .Select(static problem => new ClaimDiagnostic(
                 problem.Kind == ClaimsFileProblemKind.NotAClaim ? ClaimDiagnostics.NotAClaim : ClaimDiagnostics.NoHeader,
@@ -94,6 +96,10 @@ public sealed class ClaimGenerator : IIncrementalGenerator
                 ? ClaimsFile.Read(pair.Left.Path, text, cancellationToken, Relative(pair.Left.Path, pair.Right.GlobalOptions))
                 : ClaimsFileRead.Empty)
             .WithTrackingName(TrackingNames.ClaimsFiles);
+
+    /// <summary>Whether the build asked each claim to report how long it took to bind (PM0539): ProofmarkTimings=true.</summary>
+    internal static bool Timed(Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions options) =>
+        options.TryGetValue("build_property.ProofmarkTimings", out var value) && string.Equals(value, "true", System.StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The file relative to the project, which a claim's key names so it is the same wherever the project is built;
