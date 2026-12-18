@@ -482,6 +482,19 @@ internal sealed record DocTarget(
     /// <summary>The name of the assembly that holds the member, where a PM0520 looks for a class to register.</summary>
     public string Assembly { get; init; } = "";
 
+    /// <summary>
+    /// The declaring type's name when the member is an override or implements an interface member, so a claim's receiver
+    /// is checked at run time to be of it (<c>Base.Make() -- F()</c> may run another override); empty otherwise, and for a
+    /// generic or ref-like type, which no type test or type argument can name.
+    /// </summary>
+    public string Dispatched { get; init; } = "";
+
+    /// <summary>
+    /// The interface an explicit implementation is called through (<c>global::System.IComparable</c> for
+    /// <c>int IComparable.CompareTo(object)</c>), as only a receiver of the interface type reaches it; empty otherwise.
+    /// </summary>
+    public string Through { get; init; } = "";
+
     /// <summary>The receiver of an instance method, then each parameter's type.</summary>
     private static IEnumerable<ITypeSymbol> PlaceTypes(IMethodSymbol method) =>
         (method.IsStatic ? [] : new[] { (ITypeSymbol)method.ContainingType }).Concat(method.Parameters.Select(p => p.Type));
@@ -490,10 +503,24 @@ internal sealed record DocTarget(
     private static ITypeSymbol? Awaited(ITypeSymbol type) =>
         DelegateSlot.Awaited(type) == 1 ? ((INamedTypeSymbol)type).TypeArguments[0] : null;
 
+    /// <summary>The interface member <paramref name="symbol"/> explicitly implements; null when it implements none.</summary>
+    private static ISymbol? Explicit(ISymbol symbol) => symbol switch
+    {
+        IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } method => method.ExplicitInterfaceImplementations[0],
+        IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 } property => property.ExplicitInterfaceImplementations[0],
+        _ => null,
+    };
+
+    /// <summary>Whether a call of <paramref name="symbol"/> through a base or interface may run another member.</summary>
+    private static bool Dispatchable(ISymbol symbol) =>
+        !symbol.IsStatic && !symbol.ContainingType.IsGenericType && !symbol.ContainingType.IsRefLikeType
+            && (symbol.IsOverride || symbol.ContainingType.AllInterfaces.SelectMany(face => face.GetMembers())
+                .Any(face => SymbolEqualityComparer.Default.Equals(symbol.ContainingType.FindImplementationForInterfaceMember(face), symbol)));
+
     /// <summary>The target for <paramref name="symbol"/>.</summary>
     public static DocTarget Of(ISymbol symbol, DocMemberKind kind, string name) => new(
         ClaimScope.Display(symbol.ContainingType),
-        name,
+        Explicit(symbol)?.Name ?? name,
         kind,
         symbol.IsStatic,
         symbol is IMethodSymbol { IsExtensionMethod: true },
@@ -513,6 +540,8 @@ internal sealed record DocTarget(
         Spreads = symbol is IMethodSymbol spread && spread.Parameters.Length > 0 && spread.Parameters[spread.Parameters.Length - 1].IsParams,
         // A params array's slot is its element's: each lambda in ThenAsync(f, g) is one of its delegates.
         TypeName = symbol.ContainingType.IsGenericType ? "" : symbol.ContainingType.Name,
+        Dispatched = Dispatchable(symbol) ? symbol.ContainingType.Name : "",
+        Through = Explicit(symbol) is { } face ? ClaimScope.Display(face.ContainingType) : "",
         Delegates = symbol is IMethodSymbol owner
             ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p is { IsParams: true, Type: IArrayTypeSymbol array } ? array.ElementType : p.Type, owner))]
             : [],
