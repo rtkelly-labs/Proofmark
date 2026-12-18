@@ -337,3 +337,12 @@ M:NodaTime.Text.PeriodPattern.AppendFormat(NodaTime.Period,System.Text.StringBui
     PeriodPattern.NormalizingIso.AppendFormat(Period.FromMilliseconds(-320), StringBuilder("x")).ToString() --> "xPT-0.32S"
 # test Text/PeriodPatternTest.NormalizingIso.cs:130 FormatAndParseData[17]
     PeriodPattern.NormalizingIso.AppendFormat(Period.FromDays(1) + Period.FromHours(2) + Period.FromMinutes(3) + Period.FromSeconds(4) + Period.FromMilliseconds(123) + Period.FromTicks(4567) + Period.FromNanoseconds(89), StringBuilder("x")).ToString() --> "xP1DT2H3M4.123456789S"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.PeriodPattern.Parse(System.String)
+# test Text/PeriodPatternTest.NormalizingIso.cs:150 ParseNull
+    PeriodPattern.NormalizingIso.Parse(null).Success --> false
+    PeriodPattern.NormalizingIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+# test Text/PeriodPatternTest.Roundtrip.cs:120 ParseNull
+    PeriodPattern.Roundtrip.Parse(null).Success --> false
+    PeriodPattern.Roundtrip.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

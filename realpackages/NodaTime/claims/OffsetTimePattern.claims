@@ -69,3 +69,22 @@ M:NodaTime.Text.OffsetTimePattern.AppendFormat(NodaTime.OffsetTime,System.Text.S
     OffsetTimePattern.Create("HH':'mm':'ss'x'FFFFFFFFFo<Z+HH:mm>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).TimeOfDay.WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x13:45:30x09+01:00"
 # test Text/OffsetTimePatternTest.cs:81 FormatAndParseData[7]
     OffsetTimePattern.Create("HH:mm:sso<g>", CultureInfo.InvariantCulture, LocalTime.Midnight.WithOffset(Offset.Zero)).AppendFormat(LocalTime(23, 59, 59, 0).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x23:59:59+00"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.OffsetTimePattern.CreateWithInvariantCulture(System.String)
+# test Text/OffsetTimePatternTest.cs:88 CreateWithInvariantCulture
+    OffsetTimePattern.CreateWithInvariantCulture("HH:mm:sso<g>").Format(LocalTime(12, 34, 56).WithOffset(Offset.FromHours(2))) --> "12:34:56+02"
+
+M:NodaTime.Text.OffsetTimePattern.WithPatternText(System.String)
+# test Text/OffsetTimePatternTest.cs:121 WithPatternText
+    OffsetTimePattern.CreateWithInvariantCulture("HH:mm:ss").WithPatternText("HH:mm").Format(LocalTime(13, 30).WithOffset(Offset.FromHours(2))) --> "13:30"
+
+M:NodaTime.Text.OffsetTimePattern.WithTemplateValue(NodaTime.OffsetTime)
+# test Text/OffsetTimePatternTest.cs:130 WithTemplateValue
+    OffsetTimePattern.CreateWithInvariantCulture("o<G>").WithTemplateValue(LocalTime(13, 30).WithOffset(Offset.Zero)).Parse("+02").Value.TimeOfDay --> LocalTime(13, 30)
+    OffsetTimePattern.CreateWithInvariantCulture("o<G>").WithTemplateValue(LocalTime(13, 30).WithOffset(Offset.Zero)).Parse("+02").Value.Offset --> Offset.FromHours(2)
+
+M:NodaTime.Text.OffsetTimePattern.Parse(System.String)
+# test Text/OffsetTimePatternTest.cs:141 ParseNull
+    OffsetTimePattern.ExtendedIso.Parse(null).Success --> false
+    OffsetTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
