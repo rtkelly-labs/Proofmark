@@ -162,6 +162,14 @@ void RunToolSmoke(string tfm, string outputDir, string ciProp)
     {
         throw new InvalidOperationException($"Tool smoke: explain did not read the catalogue or the claim.\n{explained}");
     }
+
+    // profile and flamegraph run the projects' tests, which this smoke doesn't build; their tests cover them, so here
+    // each only starts natively and gives its help.
+    var helped = Run(0, "help", "profile") + Run(0, "flamegraph", "--help");
+    if (!helped.Contains("PROOFMARK_TIMINGS", StringComparison.Ordinal) || !helped.Contains("speedscope", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException($"Tool smoke: profile or flamegraph gave no help.\n{helped}");
+    }
 }
 
 // Directory.Build.props imports files Paket restores, so Paket runs before MSBuild evaluates any project.

@@ -16,6 +16,9 @@ internal static class Cli
           measure <paths>   Measure each claim line's complexity and type noise, per line or per file.
           optimise <paths>  Drop what a claim or header need not write, where it then binds the same.
           explain <what>    A code's catalogue entry (PMxxxx), or what a claims line is and binds (file:line).
+          profile <paths>   Time each claim's test: parse, call and check, slowest first (runs the tests).
+          flamegraph <paths> -o <out.svg|out.json>
+                            The same times as a flame graph, or a speedscope profile.
           help <command>    A command's options.
 
         Run `proofmark help <command>` for its options.
@@ -42,6 +45,10 @@ internal static class Cli
                 return rest.Contains("--help") ? Show(context, OptimiseCommand.Help) : await OptimiseCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "explain":
                 return rest.Contains("--help") ? Show(context, ExplainCommand.Help) : await ExplainCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "profile":
+                return rest.Contains("--help") ? Show(context, ProfileCommand.Help) : await ProfileCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "flamegraph":
+                return rest.Contains("--help") ? Show(context, FlamegraphCommand.Help) : await FlamegraphCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "help" or "--help" or "-h":
                 return Show(context, rest.FirstOrDefault() switch
                 {
@@ -50,6 +57,8 @@ internal static class Cli
                     "measure" => MeasureCommand.Help,
                     "optimise" => OptimiseCommand.Help,
                     "explain" => ExplainCommand.Help,
+                    "profile" => ProfileCommand.Help,
+                    "flamegraph" => FlamegraphCommand.Help,
                     _ => Help,
                 });
             default:

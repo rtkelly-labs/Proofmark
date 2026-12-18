@@ -60,12 +60,7 @@ internal sealed class BuildBindingFacts(
 
         var project = JsonElement.Parse(evaluated.Output[start..]);
         var properties = project.GetProperty("Properties");
-        var framework = request.Framework
-            ?? properties.GetProperty("TargetFramework").GetString() switch
-            {
-                "" or null => properties.GetProperty("TargetFrameworks").GetString()!.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault(),
-                var single => single,
-            };
+        var framework = request.Framework ?? FirstFramework(properties);
         var files = project.GetProperty("Items").TryGetProperty("ProofmarkClaimsFile", out var items)
             ? [.. items.EnumerateArray().Select(static item => Path.GetFullPath(item.GetProperty("FullPath").GetString()!))]
             : new List<string>();
@@ -133,6 +128,14 @@ internal sealed class BuildBindingFacts(
     private static ToolDiagnostic Failure(FactsRequest request, string message) =>
         new(request.Project, 0, 0, ToolDiagnostic.Error, "BUILD", message, Bound: true);
 
-    private static string Tail(string output) =>
+    internal static string Tail(string output) =>
         string.Join(" / ", output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).TakeLast(5));
+
+    /// <summary>A project's one target framework, or the first of its several: what a build without <c>-f</c> picks for
+    /// it here, from <c>-getProperty:TargetFramework</c> and <c>-getProperty:TargetFrameworks</c>.</summary>
+    internal static string? FirstFramework(JsonElement properties) => properties.GetProperty("TargetFramework").GetString() switch
+    {
+        "" or null => properties.GetProperty("TargetFrameworks").GetString()!.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault(),
+        var single => single,
+    };
 }

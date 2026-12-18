@@ -1,6 +1,7 @@
 using Proofmark.Tool.Binding;
 using Proofmark.Tool.Optimising;
 using Proofmark.Tool.Processes;
+using Proofmark.Tool.Profiling;
 using Proofmark.Tool.Shell;
 using Xunit;
 
@@ -14,6 +15,8 @@ namespace Proofmark.Tool.Tests.Docs;
 /// <c># the builds bind each line the same</c> stands in for optimise's two trial builds: each claim line of the
 /// project's files binds one thing, rewritten or not, as the IL of a rewrite that changes nothing shows.
 /// <c># the build binds &lt;fact&gt; | &lt;fact&gt;</c> stands in for explain's build: each claim line binds those facts.
+/// <c># the tests time &lt;key&gt; &lt;call&gt; &lt;check&gt; &lt;line&gt; | …</c> stands in for profile's test runs: those rows,
+/// as ClaimTiming writes them, with a clock under which every parse takes 2 µs.
 /// </summary>
 public sealed class Transcripts
 {
@@ -28,11 +31,18 @@ public sealed class Transcripts
         var examples = Path.Combine(Docs, "examples");
         string? build = null;
         IReadOnlyList<string>? same = null;
+        IReadOnlyList<TimingRow>? timed = null;
         foreach (var (command, expected, exit) in Read(await File.ReadAllLinesAsync(Path.Combine(Docs, transcript), TestContext.Current.CancellationToken)))
         {
             if (command.StartsWith("# the build prints ", StringComparison.Ordinal))
             {
                 build = command["# the build prints ".Length..];
+                continue;
+            }
+
+            if (command.StartsWith(Times, StringComparison.Ordinal))
+            {
+                timed = [.. TestTimings.Read(command[Times.Length..].Split(" | ").Select(static row => row.Replace(' ', '\t')))];
                 continue;
             }
 
@@ -45,18 +55,25 @@ public sealed class Transcripts
             var output = new StringWriter();
             var recorded = build is null ? "" : (await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, build), TestContext.Current.CancellationToken)).Replace("{root}", examples.Replace('\\', '/'), StringComparison.Ordinal);
             var binding = new BuildBindingSource(new FakeRunner(new ProcessResult(0, recorded), new ProcessResult(0, recorded)), "dotnet");
-            var context = new ToolContext(output, TextWriter.Null, examples, binding) { Facts = new FakeFacts { Answer = same is { } facts ? request => Bound(request, facts) : static _ => throw new InvalidOperationException("no build stands in") } };
+            var context = new ToolContext(output, TextWriter.Null, examples, binding)
+            {
+                Facts = new FakeFacts { Answer = same is { } facts ? request => Bound(request, facts) : static _ => throw new InvalidOperationException("no build stands in") },
+                Timings = new FakeTimings { Answer = timed is { } rows ? _ => new TimingResult(rows, "net11.0", null) : static _ => throw new InvalidOperationException("no test run stands in") },
+                Clock = new FakeClock(),
+            };
 
             var code = await Cli.Run(command.Split(" ", StringSplitOptions.RemoveEmptyEntries)[2..], context, TestContext.Current.CancellationToken);
 
             Assert.Equal((expected, exit), (output.ToString().Replace("\r\n", "\n", StringComparison.Ordinal), code));
-            (build, same) = (null, null);
+            (build, same, timed) = (null, null, null);
         }
     }
 
     private const string SameBuilds = "# the builds bind each line the same";
 
     private const string Binds = "# the build binds ";
+
+    private const string Times = "# the tests time ";
 
     private static FactsResult Bound(FactsRequest request, IReadOnlyList<string> facts) => new(true, [], Directory
         .EnumerateFiles(Path.GetDirectoryName(request.Project)!, "*.claims", SearchOption.AllDirectories)
@@ -69,7 +86,7 @@ public sealed class Transcripts
     {
         for (var i = 0; i < lines.Length; i++)
         {
-            if (lines[i].StartsWith("# the build prints ", StringComparison.Ordinal) || lines[i] == SameBuilds || lines[i].StartsWith(Binds, StringComparison.Ordinal))
+            if (lines[i].StartsWith("# the build prints ", StringComparison.Ordinal) || lines[i] == SameBuilds || lines[i].StartsWith(Binds, StringComparison.Ordinal) || lines[i].StartsWith(Times, StringComparison.Ordinal))
             {
                 yield return (lines[i], "", 0);
             }

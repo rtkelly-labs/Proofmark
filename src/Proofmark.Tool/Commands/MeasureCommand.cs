@@ -110,14 +110,14 @@ internal static partial class MeasureCommand
         $"{Count(files.Sum(static file => file.Claims.Count), "claim")} in {Count(files.Count, "file")}");
 
     /// <summary>Rows under a header, the first column left-aligned and the rest right-aligned, then a summary line.</summary>
-    private static string Table(string[] header, List<string[]> rows, string summary)
+    internal static string Table(string[] header, List<string[]> rows, string summary)
     {
         var widths = header.Select((name, column) => rows.Select(row => row[column].Length).Append(name.Length).Max()).ToArray();
         string Row(string[] cells) => string.Join("  ", cells.Select((cell, column) => column == 0 ? cell.PadRight(widths[0]) : cell.PadLeft(widths[column]))).TrimEnd();
         return string.Join("\n", [Row(header), .. rows.Select(Row), summary]);
     }
 
-    private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+    internal static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 

@@ -487,7 +487,7 @@ public sealed class Optimise
     {
         public List<string[]> Calls { get; } = [];
 
-        public Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, CancellationToken cancellationToken)
+        public Task<ProcessResult> Run(string program, IReadOnlyList<string> arguments, string directory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken)
         {
             Calls.Add([.. arguments]);
             return Task.FromResult(answer(arguments));
