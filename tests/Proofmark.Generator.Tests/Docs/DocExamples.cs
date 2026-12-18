@@ -61,6 +61,8 @@ public sealed partial class DocExamples
     /// </summary>
     private static readonly string[] Pending =
     [
+        // 12-errors: bind timings, info under -p:ProofmarkTimings=true, which a docs block can't set; pinned in Binding/BindTimings.
+        "PM0539",
         // 03-claims: a redefinition, once its message names the first definition's line in the file.
         // 09-gherkin: scenarios and Gherkin run as tests, once .feature input lands.
         "PM0601", "PM0602", "PM0603", "PM0604", "PM0605", "PM0606", "PM0607", "PM0608", "PM0609", "PM0610", "PM0611",

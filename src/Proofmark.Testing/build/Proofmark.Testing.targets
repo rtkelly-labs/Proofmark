@@ -43,6 +43,8 @@
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkClaimsFile" />
     <!-- A claim's timing key names its .claims file relative to the project, the same wherever the project is built. -->
     <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+    <!-- -p:ProofmarkTimings=true: each claim reports how long it took to bind, as info PM0539 at its line. -->
+    <CompilerVisibleProperty Include="ProofmarkTimings" />
     <!-- Full paths, so a diagnostic or a failure names the .claims file wherever the build runs from. -->
     <AdditionalFiles Include="@(ProofmarkClaimsFile->'%(FullPath)')" ProofmarkClaimsFile="true" />
     <!-- EditorConfigFiles, not GlobalAnalyzerConfigFiles: the SDK reads that item into this one before a package's targets

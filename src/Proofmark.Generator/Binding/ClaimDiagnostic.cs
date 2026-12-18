@@ -72,6 +72,9 @@ internal static class ClaimDiagnostics
     /// <summary>A doc comment's <c>&lt;code&gt;</c> block with claims that never closes.</summary>
     public const string UnclosedBlock = "PM0534";
 
+    /// <summary>How long a claim, and a member's claims, took to bind: info, only under <c>ProofmarkTimings=true</c>.</summary>
+    public const string Timing = "PM0539";
+
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {
         [UnknownName] = "A claim names something nothing in scope defines",
@@ -89,6 +92,7 @@ internal static class ClaimDiagnostics
         [Unclaimed] = "Claims on a member no claim documents",
         [RefusedDefinition] = "A claim uses a refused definition",
         [UnclosedBlock] = "A claim block never closes",
+        [Timing] = "How long a claim took to bind",
     };
 
     /// <summary>The PM052x and PM053x descriptors, built once: never changed after start-up.</summary>
@@ -111,6 +115,6 @@ internal static class ClaimDiagnostics
         title,
         "{0}",
         "Proofmark.Claims",
-        id == CompilesWithWarning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+        id == CompilesWithWarning ? DiagnosticSeverity.Warning : id == Timing ? DiagnosticSeverity.Info : DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 }

@@ -21,6 +21,15 @@ internal sealed class DocProject
 
     public const string ClaimsPath = "/tests/claims/lib.claims";
 
+    private readonly List<KeyValuePair<string, string>> _globals = [];
+
+    /// <summary>The project with a build property the generator can see, as a CompilerVisibleProperty is: build_property.Name.</summary>
+    public DocProject With(string property, string value)
+    {
+        _globals.Add(new($"build_property.{property}", value));
+        return this;
+    }
+
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
     internal static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
@@ -93,7 +102,7 @@ internal sealed class DocProject
             [new ClaimGenerator().AsSourceGenerator()],
             additional,
             Parse,
-            new Options(additional));
+            new Options(additional) { Globals = [.. _globals] });
         var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
         return new Generated(this, ran.GetRunResult(), output);
     }
@@ -114,7 +123,7 @@ internal sealed class DocProject
             [new ClaimGenerator().AsSourceGenerator()],
             [additional],
             Parse,
-            new Options(ClaimsFile.Metadata, additional));
+            new Options(ClaimsFile.Metadata, additional) { Globals = [.. _globals] });
         var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
         return new Generated(this, ran.GetRunResult(), output);
     }
@@ -142,7 +151,10 @@ internal sealed class DocProject
         {
         }
 
-        public override AnalyzerConfigOptions GlobalOptions => None;
+        /// <summary>The build properties the project makes visible to the generator.</summary>
+        public KeyValuePair<string, string>[] Globals { get; init; } = [];
+
+        public override AnalyzerConfigOptions GlobalOptions => new Values(Globals);
 
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => None;
 

@@ -343,7 +343,7 @@ public sealed class ClaimsFiles
         var line = new DocLine("2, 3 -- Ad() --> 5", "2, 3 -- Ad() --> 5", new SourceSpot(Path, 3, 5));
         var member = new DocMember("M:Lib.Calc.Ad(System.Int32,System.Int32)", DocMemberKind.Method, "Ad", header, EquatableArray.Of(new DocBlock(null, EquatableArray.Of(line))));
 
-        var result = ClaimBinder.Bind(compilation, [member], [], [], Token);
+        var result = ClaimBinder.Bind(compilation, [member], [], [], false, Token);
 
         Assert.Equal(
             [new ClaimDiagnostic("PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID", header)],
