@@ -110,7 +110,7 @@ public static partial class Cart
 }
 ```
 
-A method and a conversion of a value ([Binding](./07-binding.md)):
+A method, a property and a conversion of a value ([Binding](./07-binding.md)):
 
 ```csharp
 namespace Shop;
@@ -119,6 +119,9 @@ public sealed record Money(decimal Amount)
 {
     /// <code>Money(2.5) -- Twice() --> Money(5)</code>
     public Money Twice() => new(Amount * 2);
+
+    /// <code>Money(2.5) -- Cents --> 250</code>
+    public decimal Cents => Amount * 100;
 
     /// <code>2.5 --> Money(2.5)</code>
     public static implicit operator Money(decimal amount) => new(amount);
