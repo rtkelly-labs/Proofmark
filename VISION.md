@@ -11,14 +11,14 @@
 [1, 2, 3, 4, 5] -- Batch(2) --> [[1, 2], [3, 4], [5]]
 ```
 
-A claim lives in a doc comment or a `.claims` file, and every one becomes a test.
+A claim lives in a doc comment, a `.claims` file or a Gherkin `.feature` file, and every one becomes a test.
 
-| Kind | States | Example | Status |
-|---|---|---|---|
-| Example | the exact outcome | `"x" -- Parse() --> throws FormatException` | built |
-| Pattern | the parts that matter | `"a,b" -- Split() --> [_, "b"]` | built |
-| Postcondition | what must hold of the outcome | `xs -- Batch(2) --> r where r.flatten() == xs` | not built |
-| Property | what holds for generated inputs | `for xs: list(int), n: int where n > 0` | not built |
+| Kind | States | Example |
+|---|---|---|
+| Example | the exact outcome | `"x" -- Parse() --> throws FormatException` |
+| Pattern | the parts that matter | `"a,b" -- Split() --> [_, "b"]` |
+| Postcondition | what must hold of the outcome | `xs -- Batch(2) --> r where r.flatten() == xs` |
+| Property | what holds for generated inputs | `for xs: list(int), n: int where n > 0` |
 
 ## The divide: Proofmark resolves, CEL checks
 
@@ -45,4 +45,4 @@ A claim lives in a doc comment or a `.claims` file, and every one becomes a test
 2. **Not a CEL superset.** Named arguments and lambdas belong to claims; strict CEL refuses them.
 3. **Not a prover.** Proofmark checks claims; proofs stay in Lean or Dafny.
 4. **Not a mocking DSL or prose-glue BDD.** `given` states facts, and Gherkin steps are claims, not regex-matched prose.
-5. **Not a home for consumer domains.** Proofmark carries no consumer-domain code.
+5. **Not a home for consumer domains.** Proofmark carries no consumer-domain code; hosts bring their own.
