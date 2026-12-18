@@ -233,4 +233,3 @@ M:NodaTime.Text.DurationPattern.Parse(System.String)
 # test Text/DurationPatternTest.cs:135 ParseNull
     DurationPattern.Roundtrip.Parse(null).Success --> false
     DurationPattern.Roundtrip.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
-
