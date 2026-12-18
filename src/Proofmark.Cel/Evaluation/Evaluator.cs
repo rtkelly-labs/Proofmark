@@ -37,6 +37,18 @@ public static class Evaluator
     /// <param name="stepLimit">The most steps the run may take; past it the whole run stops with PM0318.</param>
     /// <returns>The value, or an error value saying what went wrong.</returns>
     public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+        => Evaluate(expression, bindings, stepLimit, string.Empty);
+
+    /// <summary>
+    /// The value of an expression whose names resolve in a container, as <see cref="Checker.Check(ParseResult, IShape, string)"/>
+    /// resolves them, within <paramref name="stepLimit"/> steps.
+    /// </summary>
+    /// <param name="expression">The tree, from <see cref="Parser"/> or built in code.</param>
+    /// <param name="bindings">The values of its free names, by their full names; a name with none gives PM0312.</param>
+    /// <param name="stepLimit">The most steps the run may take; past it the whole run stops with PM0318.</param>
+    /// <param name="container">The dotted namespace names resolve in; empty for none.</param>
+    /// <returns>The value, or an error value saying what went wrong.</returns>
+    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container)
     {
         if (expression.Depth > SyntaxErrors.DepthLimit)
         {
@@ -45,7 +57,7 @@ public static class Evaluator
 
         try
         {
-            return new Run(bindings ?? Empty, stepLimit).Value(expression);
+            return new Run(bindings ?? Empty, stepLimit, container ?? string.Empty).Value(expression);
         }
         catch (Spent)
         {
@@ -59,7 +71,7 @@ public static class Evaluator
     /// <summary>Why a run stopped: its steps were spent. Private, and always caught by <see cref="Evaluate(Expr, IReadOnlyDictionary{string, Value}, long)"/>.</summary>
     private sealed class Spent : Exception;
 
-    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container)
     {
         private readonly List<KeyValuePair<string, Value>> _scope = [];
         private long _steps;
@@ -85,17 +97,77 @@ public static class Evaluator
             ConstantExpr c => c.Value,
             IdentifierExpr i => Name(i.Name),
             SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
-            SelectExpr s => ValueOperations.Select(Value(s.Operand), s.Field),
-            ListExpr l => Values.Value.List(l.Elements.Select(Value).ToList()),
-            MapExpr m => Values.Value.Map(m.Entries.Select(e => new KeyValuePair<Value, Value>(Value(e.Key), Value(e.Value))).ToList()),
+            SelectExpr s => Qualified(s) ?? ValueOperations.Select(Value(s.Operand), s.Field),
+            ListExpr l when l.OptionalIndices.Count == 0 => Values.Value.List(l.Elements.Select(Value).ToList()),
+            ListExpr l => List(l),
+            MapExpr m => Map(m),
             ComprehensionExpr c => Loop(c),
             CallExpr c => Call(c),
             _ => Errors.NoFunction("=>"),
         };
 
-        private Value Name(string name)
+        /// <summary>A list with optional elements, <c>[?x]</c>: each adds its value, or nothing when it has none.</summary>
+        private Value List(ListExpr list)
         {
-            for (var i = _scope.Count - 1; i >= 0; i--)
+            var items = new List<Value>(list.Elements.Count);
+            for (var i = 0; i < list.Elements.Count; i++)
+            {
+                var item = Value(list.Elements[i]);
+                if (list.IsOptional(i) && ValueOperations.Unwrapped(item) is var unwrapped)
+                {
+                    if (unwrapped is null)
+                    {
+                        continue;
+                    }
+
+                    item = unwrapped;
+                }
+
+                items.Add(item);
+            }
+
+            return Values.Value.List(items);
+        }
+
+        /// <summary>A map, whose optional entries, <c>{?k: x}</c>, add their value, or nothing when it has none.</summary>
+        private Value Map(MapExpr map)
+        {
+            var entries = new List<KeyValuePair<Value, Value>>(map.Entries.Count);
+            foreach (var entry in map.Entries)
+            {
+                var key = Value(entry.Key);
+                var value = Value(entry.Value);
+                if (entry.IsOptional && ValueOperations.Unwrapped(value) is var unwrapped)
+                {
+                    if (unwrapped is null)
+                    {
+                        continue;
+                    }
+
+                    value = unwrapped;
+                }
+
+                entries.Add(new(key, value));
+            }
+
+            return Values.Value.Map(entries);
+        }
+
+        /// <summary>The value bound to the dotted name a selection spells (see <see cref="QualifiedNames"/>), or <c>null</c>.</summary>
+        /// <remarks>Without a container or a dotted binding no selection can name a variable, so it costs nothing then.</remarks>
+        private Value? Qualified(SelectExpr select)
+            => QualifiedNames.Root(select) is { } root && Local(root) is null
+                && (container.Length > 0 || Denotations.StartsDotted(root) || (_dotted ??= QualifiedNames.AnyDotted(bindings.Keys)))
+                ? Named(QualifiedNames.Of(select, root))
+                : null;
+
+        private Value? Named(string name) => QualifiedNames.Resolve(name, container, Bound) ?? Denotations.Value(name);
+
+        private bool? _dotted;
+
+        private Value? Local(string name)
+        {
+            for (var i = _scope.Count - 1; i >= 0 && !QualifiedNames.Rooted(name); i--)
             {
                 if (string.Equals(_scope[i].Key, name, StringComparison.Ordinal))
                 {
@@ -103,29 +175,46 @@ public static class Evaluator
                 }
             }
 
-            return bindings.TryGetValue(name, out var value) ? value : Errors.NoValue(name);
+            return null;
         }
+
+        private Value? Bound(string name) => bindings.TryGetValue(name, out var value) ? value : null;
+
+        private Value Name(string name) => Local(name)
+            ?? (container.Length == 0 && !QualifiedNames.Rooted(name) ? Bound(name) : QualifiedNames.Resolve(name, container, Bound))
+            ?? Denotations.Value(name)
+            ?? Errors.NoValue(name);
 
         private Value Loop(ComprehensionExpr loop)
         {
             var range = Value(loop.Range);
-            if (ValueOperations.Items(range) is not { } items)
+            var optional = Optionals.IsMacro(loop.Macro.Function);
+            if ((optional ? Once(range) : ValueOperations.Items(range)) is not { } items)
             {
-                return range as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", "a list or a map", range);
+                return range as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", optional ? "an optional" : "a list or a map", range);
             }
 
             var accumulator = Value(loop.Initial);
-            foreach (var item in items)
+            if (loop.Variable2.Length == 0)
             {
-                Spend(1);
-                _scope.Add(new(loop.Variable, item));
-                _scope.Add(new(loop.Accumulator, accumulator));
-                var go = Value(loop.Condition) is not BoolValue { Truth: false };
-                accumulator = go ? Value(loop.Step) : accumulator;
-                _scope.RemoveRange(_scope.Count - 2, 2);
-                if (!go)
+                foreach (var item in items)
                 {
-                    break;
+                    if (!Turn(loop, ref accumulator, item, null))
+                    {
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                // Over a list, the index and the item; over a map, the key and its value.
+                var pairs = range is MapValue map ? map.Entries : items.Select(static (item, i) => new KeyValuePair<Value, Value>(Values.Value.Of((long)i), item));
+                foreach (var pair in pairs)
+                {
+                    if (!Turn(loop, ref accumulator, pair.Key, pair.Value))
+                    {
+                        break;
+                    }
                 }
             }
 
@@ -135,12 +224,48 @@ public static class Evaluator
             return result;
         }
 
+        /// <summary>What <c>optMap</c> and <c>optFlatMap</c> loop over: an optional's value, if it has one.</summary>
+        private static IEnumerable<Value>? Once(Value range) => range switch
+        {
+            OptionalValue { Inner: { } value } => [value],
+            OptionalValue => [],
+            _ => null,
+        };
+
+        /// <summary>One turn of a loop, with its variables bound; whether the loop goes on.</summary>
+        private bool Turn(ComprehensionExpr loop, ref Value accumulator, Value first, Value? second)
+        {
+            Spend(1);
+            var bound = second is null ? 2 : 3;
+            _scope.Add(new(loop.Variable, first));
+            if (second is not null)
+            {
+                _scope.Add(new(loop.Variable2, second));
+            }
+
+            _scope.Add(new(loop.Accumulator, accumulator));
+            var go = Value(loop.Condition) is not BoolValue { Truth: false };
+            accumulator = go ? Value(loop.Step) : accumulator;
+            _scope.RemoveRange(_scope.Count - bound, bound);
+            return go;
+        }
+
         private Value Call(CallExpr call)
         {
+            if (Optionals.Qualified(call) is { } qualified)
+            {
+                return Call(qualified);
+            }
+
             var args = call.Arguments;
             var plain = call.Target is null && call.Names.Count == 0;
             switch (call.Function)
             {
+                // An optional's fallback is only worked out when it is needed, as in cel-go.
+                case "or" when call.Target is not null && call.Names.Count == 0 && args.Count == 1:
+                    return ValueOperations.Or(Value(call.Target), () => Value(args[0]));
+                case "orValue" when call.Target is not null && call.Names.Count == 0 && args.Count == 1:
+                    return ValueOperations.OrValue(Value(call.Target), () => Value(args[0]));
                 case Operators.And when plain && args.Count == 2:
                     var left = Value(args[0]);
                     // Stryker disable once Conditional : short-circuiting only saves work: && absorbs errors in either order (Logic's law)
@@ -156,6 +281,14 @@ public static class Evaluator
             if (call.Names.Count > 0 || args.Any(static a => a is LambdaExpr))
             {
                 return Errors.NoFunction(call.Function);
+            }
+
+            if (call.Function == Parser.MapInsert && plain && args.Count == 3)
+            {
+                // transformMap's step: the running map, copied with one more entry, so it is charged like a join.
+                var built = ValueOperations.Insert(Value(args[0]), Value(args[1]), Value(args[2]));
+                Spend(built is MapValue m ? m.Count : 0);
+                return built;
             }
 
             var target = call.Target is null ? null : Value(call.Target);

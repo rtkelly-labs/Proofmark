@@ -9,24 +9,34 @@ namespace Proofmark.Generator.Tests.Parity;
 /// and printed in Proofmark's, so the rewrite is mechanical; each rule it applies, and each shape it has no verdict for,
 /// is named, so the parity suite can count and list them.
 /// <code>
-/// Fail ["sold out"] ── Map(f) ──▶ Fail ["sold out"]    (f not called) ──▶ Fail(["sold out"]) ── Map(f) ──▶ Fail(["sold out"])    (f not called)
-/// (Ok 1, Ok 2) ── Plus(merge) ──▶ Ok (1, 2)                          ──▶ Ok(1), Ok(2) ── Plus(merge) ──▶ Ok((1, 2))   [no verdict: tuple value]
-/// seed 10, [5, 2] ── FoldAsync(async (a, b) => a + b) ──▶ 17           ──▶ seed: 10, [5, 2] ── FoldAsync((a, b) => a + b) ──▶ 17
+/// Fail ["sold out"] ── Map(f) ──▶ Fail ["sold out"]    (f not called) ──▶ Fail(["sold out"]) -- Map(f) --> Fail(["sold out"])    (f not called)
+/// (Ok 1, Ok 2) ── Plus(merge) ──▶ Ok (1, 2)                          ──▶ Ok(1), Ok(2) -- Plus(merge) --> Ok((1, 2))   [no verdict: tuple value]
+/// seed 10, [5, 2] ── FoldAsync(async (a, b) => a + b) ──▶ 17           ──▶ seed: 10, [5, 2] -- FoldAsync((a, b) => a + b) --> 17
 /// </code>
 /// This is the script Resultful runs when it switches (it moves to Resultful's <c>scripts/</c> then); until then the
 /// parity suite runs it over a pinned snapshot.
 /// </summary>
 internal static partial class ResultfulRewrite
 {
-    public const string Arrow = "──▶";
-    public const string Dash = "──";
+    /// <summary>Resultful's outcome arrow, as its lines are written.</summary>
+    public const string RawArrow = "──▶";
+
+    /// <summary>Resultful's arrow before the call.</summary>
+    public const string RawDash = "──";
+
+    /// <summary>The outcome arrow the rewrite writes: ASCII, Proofmark's canonical spelling.</summary>
+    public const string Arrow = "-->";
+
+    /// <summary>The arrow before the call the rewrite writes.</summary>
+    public const string Dash = "--";
 
     /// <summary>Rules, as the parity suite counts them.</summary>
     public static class Rules
     {
         public const string TagCall = "tag as a call: Ok 1 → Ok(1)";
         public const string FailList = "Fail [..] → Fail([..])";
-        public const string TupleSpread = "tuple input spread: (a, b) ── → a, b ──";
+        public const string TupleSpread = "tuple input spread: (a, b) ── → a, b --";
+        public const string Arrows = "arrows in ASCII: ── → --, ──▶ → -->";
         public const string NamedSlot = "named slot: seed 10, → seed: 10,";
         public const string TaskOf = "task of x → x";
         public const string Async = "async lambda → lambda";
@@ -83,7 +93,7 @@ internal static partial class ResultfulRewrite
         {
             var text = Definition().Match(line) is { Success: true } definition
                 ? $"({definition.Groups[1].Value} = {new Printer(applied, none).Print(new Parser(definition.Groups[2].Value).Whole())})"
-                : line.Contains(Arrow, StringComparison.Ordinal) ? Claim(line, isConversion, returnsNothing, applied, none)
+                : line.Contains(RawArrow, StringComparison.Ordinal) ? Claim(line, isConversion, returnsNothing, applied, none)
                 : line; // a prose line: (plusFunc runs only when both have a value)
             return new(text, applied, none);
         }
@@ -105,7 +115,7 @@ internal static partial class ResultfulRewrite
 
     private static string Claim(string line, bool isConversion, bool returnsNothing, List<string> applied, List<string> none)
     {
-        var sides = line.Split(Arrow);
+        var sides = line.Split(RawArrow);
         if (sides.Length != 2)
         {
             throw new FormatException("more than one arrow");
@@ -119,7 +129,7 @@ internal static partial class ResultfulRewrite
             none.Add(NoVerdict.CheckedLookingNote);
         }
 
-        var left = sides[0].Split(Dash).Select(s => s.Trim()).ToList();
+        var left = sides[0].Split(RawDash).Select(s => s.Trim()).ToList();
         var printer = new Printer(applied, none);
         var parts = new List<string>();
         if (left.Count > 2 || (isConversion && left.Count != 1))
@@ -137,6 +147,7 @@ internal static partial class ResultfulRewrite
             parts.Add(Call(new Parser(left[^1]).Call(), printer, none));
         }
 
+        applied.Add(Rules.Arrows);
         var text = string.Join($" {Dash} ", parts) + $" {Arrow} " + Expected(expected.Trim(), returnsNothing, printer, applied);
         return note.Length > 0 ? text + "    " + note : text;
     }

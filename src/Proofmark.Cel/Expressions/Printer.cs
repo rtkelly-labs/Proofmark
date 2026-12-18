@@ -58,22 +58,27 @@ public static class Printer
             case SelectExpr { IsTest: true } s:
                 text.Append("has(");
                 Write(text, s.Operand, Member);
-                text.Append('.').Append(s.Field).Append(')');
+                Field(text.Append('.'), s.Field).Append(')');
                 break;
             case SelectExpr s:
                 Write(text, s.Operand, Member);
-                text.Append('.').Append(s.Field);
+                Field(text.Append('.'), s.Field);
                 break;
             case ListExpr l:
                 text.Append('[');
-                Join(text, l.Elements, static (t, e) => Write(t, e, Lowest));
+                for (var i = 0; i < l.Elements.Count; i++)
+                {
+                    text.Append(i == 0 ? string.Empty : ", ").Append(l.IsOptional(i) ? "?" : string.Empty);
+                    Write(text, l.Elements[i], Lowest);
+                }
+
                 text.Append(']');
                 break;
             case MapExpr m:
                 text.Append('{');
                 Join(text, m.Entries, static (t, e) =>
                 {
-                    Write(t, e.Key, Lowest);
+                    Write(t.Append(e.IsOptional ? "?" : string.Empty), e.Key, Lowest);
                     t.Append(": ");
                     Write(t, e.Value, Lowest);
                 });
@@ -122,11 +127,15 @@ public static class Printer
                 var literal = call.Function == Operators.Negate && args[0] is ConstantExpr { Value: IntValue or DoubleValue } c && !Signed(c);
                 Write(text, args[0], literal ? Member + 1 : UnaryLevel);
                 return;
-            case Operators.Index when plain && args.Count == 2:
+            case Operators.Index or Operators.OptionalIndex when plain && args.Count == 2:
                 Write(text, args[0], Member);
-                text.Append('[');
+                text.Append(call.Function == Operators.Index ? "[" : "[?");
                 Write(text, args[1], Lowest);
                 text.Append(']');
+                return;
+            case Operators.OptionalSelect when plain && args.Count == 2 && args[1] is ConstantExpr { Value: StringValue field }:
+                Write(text, args[0], Member);
+                Field(text.Append(".?"), field.Text);
                 return;
         }
 
@@ -193,4 +202,8 @@ public static class Printer
             write(text, items[i]);
         }
     }
+
+    /// <summary>A field name, in backticks when it isn't a plain name (<c>`content-type`</c>).</summary>
+    private static StringBuilder Field(StringBuilder text, string field)
+        => Lexer.IsPlainName(field) ? text.Append(field) : text.Append('`').Append(field).Append('`');
 }

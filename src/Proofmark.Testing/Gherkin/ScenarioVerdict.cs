@@ -8,7 +8,7 @@ namespace Proofmark.Testing.Gherkin;
 /// not the <c>Then</c>; a predicate that does not hold shows the values its subject had. Each throws
 /// <see cref="ClaimFailedException"/> and is hidden from the stack trace, so the top frame is the step's own line.
 /// <code>
-/// Given createPet(NewPet(name: "Rex")) ──▶ Created, it gave Conflict ──▶ PM0701 setup failed: Given createPet(NewPet(name: "Rex")) ──▶ Created gave Conflict
+/// Given createPet(NewPet(name: "Rex")) --> Created, it gave Conflict ──▶ PM0701 setup failed: Given createPet(NewPet(name: "Rex")) --> Created gave Conflict
 /// Then response.total > 0, total was -5                              ──▶ PM0702 Then response.total > 0 does not hold: total is -5
 /// </code>
 /// </summary>

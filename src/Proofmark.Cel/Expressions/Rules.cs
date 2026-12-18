@@ -33,18 +33,52 @@ public static class TypeRules
         ValueKind.Null => ExprType.Null,
         ValueKind.List => ExprType.ListOf(ExprType.Dyn),
         ValueKind.Map => ExprType.MapOf(ExprType.Dyn, ExprType.Dyn),
+        ValueKind.Type => ExprType.TypeOf(Denotations.Of(((TypeValue)value).Name) ?? ExprType.Dyn),
+        ValueKind.Timestamp => ExprType.Timestamp,
+        ValueKind.Duration => ExprType.Duration,
+        ValueKind.Optional => ExprType.OptionalOf(((OptionalValue)value).Inner is { } inner ? Literal(inner) : ExprType.Dyn),
         _ => ExprType.Error,
     };
 
     /// <summary>The type of a field selected from a value of <paramref name="operand"/>'s type: <c>map(string, V).f ──▶ V</c>.</summary>
     /// <param name="operand">The type selected from.</param>
     /// <returns>The field's type, or <c>null</c> when that type has no fields.</returns>
+    /// <remarks>
+    /// A field of an optional is an optional (<c>optional_type(map(string, V)).f ──▶ optional_type(V)</c>): selecting from
+    /// an optional chains, as CEL's optional types define, giving none where the value or its field is missing.
+    /// </remarks>
     public static ExprType? Field(ExprType operand) => operand.Kind switch
     {
         TypeKind.Error or TypeKind.Dyn => operand,
         TypeKind.Map when operand.Arguments[0].Kind is TypeKind.String or TypeKind.Dyn => operand.Arguments[1],
+        TypeKind.Optional => Field(operand.Arguments[0]) is { } field ? Optional(field) : null,
         _ => null,
     };
+
+    /// <summary>
+    /// The type of an optional selection, <c>a.?f</c>: an optional of the field's type, which is none when the field is
+    /// missing. <c>map(string, V).?f ──▶ optional_type(V)</c>; from an optional it chains, as <see cref="Field"/> does.
+    /// </summary>
+    /// <param name="operand">The type selected from.</param>
+    /// <returns>The optional type, or <c>null</c> when that type has no fields.</returns>
+    public static ExprType? OptionalField(ExprType operand)
+        => operand.Kind == TypeKind.Optional ? Field(operand) : Field(operand) is { } field ? Optional(field) : null;
+
+    /// <summary>
+    /// The type an optional holds, for <c>[?x]</c>, <c>{?k: x}</c> and the variable of <c>optMap</c> and <c>optFlatMap</c>:
+    /// <c>optional_type(int) ──▶ int</c>.
+    /// </summary>
+    /// <param name="optional">The optional's type.</param>
+    /// <returns>The type it holds; <c>dyn</c> or an error passes through; <c>null</c> when the type is no optional.</returns>
+    public static ExprType? Unwrapped(ExprType optional) => optional.Kind switch
+    {
+        TypeKind.Optional => optional.Arguments[0],
+        TypeKind.Dyn or TypeKind.Error => optional,
+        _ => null,
+    };
+
+    // An optional of a type; an error stays an error, so it is reported once.
+    private static ExprType Optional(ExprType type) => type.Kind == TypeKind.Error ? type : ExprType.OptionalOf(type);
 
     /// <summary>The type of a list literal: its elements' one type, or <c>list(dyn)</c> when they differ.</summary>
     /// <param name="elements">The elements' types, in order.</param>
@@ -203,16 +237,40 @@ public static class MacroRules
         _ => null,
     };
 
+    /// <summary>
+    /// The types a two-variable macro's variables take: over a list, an int index and the items; over a map, the keys
+    /// and the values.
+    /// </summary>
+    /// <param name="range">The type looped over.</param>
+    /// <returns>The two types; <c>dyn</c> or an error passes through to both; <c>null</c> when the type can't be looped over.</returns>
+    public static (ExprType Key, ExprType Value)? Pair(ExprType range) => range.Kind switch
+    {
+        TypeKind.List => (ExprType.Int, range.Arguments[0]),
+        TypeKind.Map => (range.Arguments[0], range.Arguments[1]),
+        TypeKind.Dyn or TypeKind.Error => (range, range),
+        _ => null,
+    };
+
     /// <summary>The type a macro gives, once its condition (if any) is a bool.</summary>
-    /// <param name="macro">The macro: <c>all</c>, <c>exists</c>, <c>exists_one</c>, <c>filter</c> or <c>map</c>.</param>
-    /// <param name="item">The variable's type, from <see cref="Item"/>.</param>
-    /// <param name="transform">The type of <c>map</c>'s transform; unused by the other macros.</param>
+    /// <param name="macro">
+    /// The macro: <c>all</c>, <c>exists</c>, <c>exists_one</c>, <c>existsOne</c>, <c>filter</c>, <c>map</c>,
+    /// <c>transformList</c> or <c>transformMap</c>.
+    /// </param>
+    /// <param name="item">The variable's type, from <see cref="Item"/>; for <c>transformMap</c>, the key's, from <see cref="Pair"/>.</param>
+    /// <param name="transform">The type of the transform of <c>map</c>, <c>transformList</c> or <c>transformMap</c>; unused by the other macros.</param>
     /// <returns>The result type, or <c>null</c> for a name that is no macro.</returns>
+    /// <remarks>
+    /// <c>optMap</c> gives an optional of its transform's type; <c>optFlatMap</c> gives its transform's type, which
+    /// <see cref="TypeRules.Unwrapped"/> must accept. Their variable takes the optional's value (<see cref="TypeRules.Unwrapped"/>).
+    /// </remarks>
     public static ExprType? Result(string macro, ExprType item, ExprType? transform) => macro switch
     {
-        "all" or "exists" or "exists_one" => ExprType.Bool,
+        "all" or "exists" or "exists_one" or "existsOne" => ExprType.Bool,
         "filter" => ExprType.ListOf(item),
-        "map" => ExprType.ListOf(transform ?? ExprType.Dyn),
+        "map" or "transformList" => ExprType.ListOf(transform ?? ExprType.Dyn),
+        "transformMap" => ExprType.MapOf(item, transform ?? ExprType.Dyn),
+        "optMap" => ExprType.OptionalOf(transform ?? ExprType.Dyn),
+        "optFlatMap" => transform ?? ExprType.OptionalOf(ExprType.Dyn),
         _ => null,
     };
 }

@@ -27,9 +27,13 @@ public sealed class ScenarioErrors
         "3:11 0-20",
         "PM0602 'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)")]
     [InlineData(
+        "When f() --> 1\nThen 1",
+        "3:14 4-7",
+        "PM0626 a When has no outcome; move '-->' and what follows into a Then step")]
+    [InlineData(
         "Given a() == 1",
         "2:3 2-10",
-        "PM0604 the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)")]
+        "PM0604 the scenario has no When; a scenario has one call under test, e.g. When cart, card -- _orders.Place(cart, card)")]
     [InlineData(
         "When f()",
         "2:3 2-10",
@@ -69,19 +73,19 @@ public sealed class ScenarioErrors
     [InlineData(
         "When f() ──▶ 1\nThen 1",
         "3:14 4-7",
-        "PM0626 a When has no outcome; move '──▶' and what follows into a Then step")]
+        "PM0626 a When has no outcome; move '-->' and what follows into a Then step")]
     [InlineData(
         "When a ── b ── f()\nThen 1",
         "3:17 7-9",
-        "PM0620 a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given")]
+        "PM0620 a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given")]
     [InlineData(
         "When a ──\nThen 1",
         "3:12 2-4",
-        "PM0621 the claim has no operation; write inputs ── operation ──▶ expected")]
+        "PM0621 the claim has no operation; write inputs -- operation --> expected")]
     [InlineData(
         "Given f() ──▶\nWhen f()\nThen 1",
         "3:15 4-7",
-        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
+        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) --> Created")]
     [InlineData(
         "When await f(1)\nThen 1",
         "3:10 0-5",
@@ -105,7 +109,7 @@ public sealed class ScenarioErrors
     [InlineData(
         "Background:\n    Given a() ──▶\n  Scenario: s\n    When f()\n    Then 1",
         "3:15 4-7",
-        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created")]
+        "PM0625 a prior call needs a call and its outcome, e.g. given createPet(pet) --> Created")]
     [InlineData(
         "Background:\n    Given a() == 1\n    And f()\n    Then 1\n  Scenario: s\n    When f()\n    Then 1",
         "5:5 4-10",

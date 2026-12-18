@@ -160,6 +160,16 @@ public sealed class ClaimRecord
         Assert.Empty(claim.Examples[1].Rows);
     }
 
+    [Theory]
+    [InlineData("When <a>--<b>", "when a - -b  then c")]
+    [InlineData("When <a> -- f(<b>)", "when a ── f(b)  then c")]
+    public void An_outline_step_splits_on_the_arrows_as_written_not_as_blanked(string when, string meaning)
+    {
+        var feature = $"Feature: f\n  Scenario Outline: s\n    {when}\n    Then <c>\n    Examples:\n      | a | b | c |\n      | 1 | 2 | 3 |\n";
+
+        Assert.Equal(meaning, Meaning.Of(Assert.Single(Claims(feature))));
+    }
+
     [Fact]
     public void An_escaped_cell_keeps_its_value_and_spans_its_raw_text()
     {

@@ -230,20 +230,59 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
             ^ (HashAll(Names, StringComparer.Ordinal.GetHashCode) * 7);
 }
 
-/// <summary>A list, <c>[1, 2]</c>.</summary>
+/// <summary>A list, <c>[1, 2]</c>; or, with optional elements, <c>[?m.?a, 2]</c>, which leaves out each optional that has no value.</summary>
 /// <param name="elements">The elements, in order.</param>
 /// <param name="span">Where it is in the source.</param>
-public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default) : Expr(span, Deepest(elements ?? []))
+/// <param name="optionalIndices">The positions of the elements written with <c>?</c>, as CEL's optional types allow; none by default.</param>
+public sealed class ListExpr(IReadOnlyList<Expr> elements, Span span = default, IReadOnlyList<int>? optionalIndices = null) : Expr(span, Deepest(elements ?? []))
 {
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.List;
 
+    // Which elements are optional, by position; none for the usual list, which has no optional element.
+    private readonly bool[]? _optional = Marks(optionalIndices, elements?.Count ?? 0);
+
     /// <summary>The elements, in order.</summary>
     public IReadOnlyList<Expr> Elements { get; } = Frozen(elements);
 
-    private protected override bool Same(Expr other) => SameAll(((ListExpr)other).Elements, Elements);
+    /// <summary>
+    /// The positions of the optional elements, <c>[?x]</c>, in order and each once: each must be an optional, and is left
+    /// out when it has no value. Positions outside the list, given in code, are dropped.
+    /// </summary>
+    public IReadOnlyList<int> OptionalIndices { get; } = Positions(optionalIndices, elements?.Count ?? 0);
 
-    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode());
+    /// <summary>Whether the element at a position is optional: <c>[?x]</c>. Constant time, so a walk over a list stays linear.</summary>
+    /// <param name="index">The element's position.</param>
+    /// <returns><c>true</c> when it was written with <c>?</c>.</returns>
+    public bool IsOptional(int index) => _optional is { } marks && index >= 0 && index < marks.Length && marks[index];
+
+    private protected override bool Same(Expr other)
+        => SameAll(((ListExpr)other).Elements, Elements) && Marked(((ListExpr)other)._optional, _optional);
+
+    private static readonly IReadOnlyList<int> NoPositions = Frozen<int>([]);
+
+    // Most lists have no optional element, so they share one empty list rather than each building their own.
+    private static IReadOnlyList<int> Positions(IReadOnlyList<int>? given, int count)
+        => Marks(given, count) is { } marks ? Frozen(Enumerable.Range(0, count).Where(i => marks[i])) : NoPositions;
+
+    private static bool[]? Marks(IReadOnlyList<int>? given, int count)
+    {
+        bool[]? marks = null;
+        foreach (var index in given ?? [])
+        {
+            if (index >= 0 && index < count)
+            {
+                (marks ??= new bool[count])[index] = true;
+            }
+        }
+
+        return marks;
+    }
+
+    private static bool Marked(bool[]? left, bool[]? right) => left is null ? right is null : right is not null && left.SequenceEqual(right);
+
+    // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
+    private protected override int Hash() => HashAll(Elements, static e => e.GetHashCode()) ^ (_optional is null ? 0 : HashAll(_optional, static m => m ? 1 : 0) * 7);
 }
 
 /// <summary>A map, <c>{"a": 1}</c>.</summary>
@@ -261,71 +300,105 @@ public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default
     private protected override bool Same(Expr other)
     {
         var entries = ((MapExpr)other).Entries;
-        return entries.Count == Entries.Count && entries.Zip(Entries, static (a, b) => a.Key.Equals(b.Key) && a.Value.Equals(b.Value)).All(static same => same);
+        return entries.Count == Entries.Count
+            && entries.Zip(Entries, static (a, b) => a.IsOptional == b.IsOptional && a.Key.Equals(b.Key) && a.Value.Equals(b.Value)).All(static same => same);
     }
 
-    private protected override int Hash() => HashAll(Entries, static e => unchecked((e.Key.GetHashCode() * 397) ^ e.Value.GetHashCode()));
+    // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
+    private protected override int Hash() => HashAll(Entries, static e => unchecked((e.Key.GetHashCode() * 397) ^ e.Value.GetHashCode() ^ (e.IsOptional ? 1 : 0)));
 }
 
-/// <summary>One entry of a map: <c>key: value</c>.</summary>
+/// <summary>One entry of a map: <c>key: value</c>; or, when <see cref="IsOptional"/>, <c>?key: value</c>.</summary>
 /// <param name="Key">The key.</param>
 /// <param name="Value">The value.</param>
-public sealed record MapEntry(Expr Key, Expr Value);
+public sealed record MapEntry(Expr Key, Expr Value)
+{
+    /// <summary>
+    /// Whether the entry is optional, <c>{?key: value}</c>, as CEL's optional types allow: its value must be an
+    /// optional, and the entry is left out when that has no value.
+    /// </summary>
+    public bool IsOptional { get; init; }
+}
 
 /// <summary>
 /// A loop over a list's items or a map's keys, as CEL defines it. Each macro (<c>all</c>, <c>exists</c>,
-/// <c>exists_one</c>, <c>map</c>, <c>filter</c>) expands into one, keeping the call it came from in <see cref="Macro"/>.
+/// <c>exists_one</c>, <c>map</c>, <c>filter</c>, and the two-variable <c>all</c>, <c>exists</c>, <c>existsOne</c>,
+/// <c>transformList</c> and <c>transformMap</c>) expands into one, keeping the call it came from in <see cref="Macro"/>.
 /// </summary>
-/// <param name="variable">The name bound to each item.</param>
-/// <param name="range">The list or map looped over.</param>
-/// <param name="accumulator">The name of the running result.</param>
-/// <param name="initial">The running result's first value.</param>
-/// <param name="condition">Evaluated before each item; the loop stops when it is <c>false</c>.</param>
-/// <param name="step">The running result's next value, for each item.</param>
-/// <param name="result">The loop's value, from the final running result.</param>
-/// <param name="macro">The macro call this loop came from; it is what the printer writes.</param>
-/// <param name="span">Where it is in the source.</param>
-public sealed class ComprehensionExpr(
-    string variable,
-    Expr range,
-    string accumulator,
-    Expr initial,
-    Expr condition,
-    Expr step,
-    Expr result,
-    CallExpr macro,
-    Span span = default) : Expr(span, Deepest(range, initial, condition, step, result, macro))
+public sealed class ComprehensionExpr : Expr
 {
+    /// <summary>
+    /// A loop with one variable, bound to each item of a list or each key of a map; or, given <paramref name="variable2"/>,
+    /// with two: over a list, the index and the item; over a map, the key and the value.
+    /// </summary>
+    /// <param name="variable">The name bound to each item; in a two-variable loop, to each index or key.</param>
+    /// <param name="range">The list or map looped over.</param>
+    /// <param name="accumulator">The name of the running result.</param>
+    /// <param name="initial">The running result's first value.</param>
+    /// <param name="condition">Evaluated before each item; the loop stops when it is <c>false</c>.</param>
+    /// <param name="step">The running result's next value, for each item.</param>
+    /// <param name="result">The loop's value, from the final running result.</param>
+    /// <param name="macro">The macro call this loop came from; it is what the printer writes.</param>
+    /// <param name="span">Where it is in the source.</param>
+    /// <param name="variable2">The name bound to each item or value in a two-variable loop; empty for a one-variable loop.</param>
+    public ComprehensionExpr(
+        string variable,
+        Expr range,
+        string accumulator,
+        Expr initial,
+        Expr condition,
+        Expr step,
+        Expr result,
+        CallExpr macro,
+        Span span = default,
+        string variable2 = "")
+        : base(span, Deepest(range, initial, condition, step, result, macro))
+    {
+        Variable = variable ?? string.Empty;
+        Variable2 = variable2 ?? string.Empty;
+        Range = range;
+        Accumulator = accumulator ?? string.Empty;
+        Initial = initial;
+        Condition = condition;
+        Step = step;
+        Result = result;
+        Macro = macro;
+    }
+
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.Comprehension;
 
-    /// <summary>The name bound to each item.</summary>
-    public string Variable { get; } = variable ?? string.Empty;
+    /// <summary>The name bound to each item; in a two-variable loop, to each index or key.</summary>
+    public string Variable { get; }
+
+    /// <summary>In a two-variable loop, the name bound to each item or value; empty in a one-variable loop.</summary>
+    public string Variable2 { get; }
 
     /// <summary>The list or map looped over.</summary>
-    public Expr Range { get; } = range;
+    public Expr Range { get; }
 
     /// <summary>The name of the running result.</summary>
-    public string Accumulator { get; } = accumulator ?? string.Empty;
+    public string Accumulator { get; }
 
     /// <summary>The running result's first value.</summary>
-    public Expr Initial { get; } = initial;
+    public Expr Initial { get; }
 
     /// <summary>Evaluated before each item; the loop stops when it is <c>false</c>.</summary>
-    public Expr Condition { get; } = condition;
+    public Expr Condition { get; }
 
     /// <summary>The running result's next value, for each item.</summary>
-    public Expr Step { get; } = step;
+    public Expr Step { get; }
 
     /// <summary>The loop's value, from the final running result.</summary>
-    public Expr Result { get; } = result;
+    public Expr Result { get; }
 
     /// <summary>The macro call this loop came from.</summary>
-    public CallExpr Macro { get; } = macro;
+    public CallExpr Macro { get; }
 
     private protected override bool Same(Expr other)
         => other is ComprehensionExpr c
             && string.Equals(c.Variable, Variable, StringComparison.Ordinal)
+            && string.Equals(c.Variable2, Variable2, StringComparison.Ordinal)
             && string.Equals(c.Accumulator, Accumulator, StringComparison.Ordinal)
             && c.Range.Equals(Range) && c.Initial.Equals(Initial) && c.Condition.Equals(Condition)
             && c.Step.Equals(Step) && c.Result.Equals(Result) && c.Macro.Equals(Macro);
@@ -411,6 +484,12 @@ public static class Operators
 
     /// <summary><c>a[b]</c>.</summary>
     public const string Index = "_[_]";
+
+    /// <summary><c>a.?b</c>, CEL's optional selection: its second argument is the field name, as a string literal.</summary>
+    public const string OptionalSelect = "_?._";
+
+    /// <summary><c>a[?b]</c>, CEL's optional index.</summary>
+    public const string OptionalIndex = "_[?_]";
 
     /// <summary><c>a in b</c>.</summary>
     public const string In = "@in";

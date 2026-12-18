@@ -9,6 +9,6 @@ member Refund (Method) at doc-gherkin-shapes.cs:19:5
     gherkin ✓ → scenario ✗ → expression ✓
       error PM0604 at doc-gherkin-shapes.cs:15:9
           /// Scenario: Refund
-              ^ the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)
+              ^ the scenario has no When; a scenario has one call under test, e.g. When cart, card -- _orders.Place(cart, card)
     stopped at scenario
 check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet
