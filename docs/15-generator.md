@@ -52,6 +52,10 @@ namespace Proofmark.Claims
 | `#line 6 "/lib/Lib.cs"` | the claim's place, so a failure, a warning and a breakpoint land on the doc comment |
 | `checked` | C#'s overflow check, so arithmetic that overflows throws |
 
+Each test also carries a key for its claim, the member and the claim's place in its doc comment. With the environment
+variable `PROOFMARK_TIMINGS` naming a file, each test appends one tab-separated line to it: the key, the call's
+microseconds, the check's, and the claim's line.
+
 A claim's C# warning is PM0528 at its line ([Binding](./07-binding.md)), and a claim that doesn't hold is PM0501
 ([Outcomes](./06-outcomes.md)).
 
