@@ -223,7 +223,7 @@ public sealed class DispatchedMembers
     }
 
     [Fact]
-    public async Task An_explicit_implementation_is_called_through_its_interface()
+    public async Task An_explicit_implementation_is_called_through_its_interface_wherever_it_is_called()
     {
         var generated = DocProject.Of("""
             namespace Lib;
@@ -237,6 +237,7 @@ public sealed class DispatchedMembers
                 /// Day(1) -- CompareTo(Day(1)) --> 0
                 /// Day(1) -- CompareTo(null) --> 1
                 /// Day(1) -- CompareTo("x") --> throws System.ArgumentException
+                /// Day(2).CompareTo(null) > 0 --> true
                 /// </code>
                 int System.IComparable.CompareTo(object? other) => other switch
                 {
@@ -249,7 +250,7 @@ public sealed class DispatchedMembers
 
         Assert.Empty(generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Equal(3, outcomes.Count);
+        Assert.Equal(4, outcomes.Count);
         Assert.All(outcomes.Values, Assert.Null);
     }
 
