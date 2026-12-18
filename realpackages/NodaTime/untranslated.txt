@@ -122,6 +122,11 @@
 ! Text/LocalDatePatternTest.cs:228 FormatAndParseData[49] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
 ! Text/LocalDatePatternTest.cs:229 FormatAndParseData[50] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
 
+## explicit IComparable claims name the value CompareTo returns
+~ InstantTest.Operators.cs:27 Comparison | OTHER | the test checks the sign of IComparable.CompareTo (> 0, < 0); a claim runs the explicit implementation only as its own call, so it names the value NodaTime returns (1, -1)
+~ LocalDateTest.Comparison.cs:133 IComparableCompareTo_SameCalendar | OTHER | the test checks the sign of IComparable.CompareTo; the claims name the value NodaTime returns (-1, 1)
+~ LocalDateTest.Comparison.cs:151 IComparableCompareTo_Null_Positive | OTHER | the test checks CompareTo(null) > 0; the claim names the value NodaTime returns (1)
+
 ## operator claims compare what the operator returns
 ~ DurationTest.Operators.cs:18 OperatorPlus_Zero_IsNeutralElement | OTHER | the test checks ToInt64Nanoseconds() of the sum; the claim compares the Duration itself (Duration.FromNanoseconds(n))
 ~ DurationTest.Operators.cs:26 OperatorPlus_NonZero | OTHER | the test checks ToInt64Nanoseconds() of the sum; the claim compares the Duration itself

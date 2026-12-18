@@ -135,10 +135,10 @@ M:NodaTime.Instant.PlusNanoseconds(System.Int64)@Instant:84  Instant.FromUnixTim
 M:NodaTime.Instant.PlusTicks(System.Int64)@Instant:80  Instant.FromUnixTimeTicks(5) -- PlusTicks(3) --> Instant.FromUnixTimeTicks(8)
 M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Duration)@Instant:121  Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon
 M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Instant)@Instant:143  Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), NodaConstants.UnixEpoch.PlusNanoseconds(1)) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)
-M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:147  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(null) > 0 --> true
+M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:147  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(null) --> 1
 M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:148  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> 0
-M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:149  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101)) < 0 --> true
-M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:150  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) > 0 --> true
+M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:149  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101)) --> -1
+M:NodaTime.Instant.System#IComparable#CompareTo(System.Object)@Instant:150  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> 1
 M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:106  Instant.MaxValue + Duration.Epsilon --> throws OverflowException
 M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:88  NodaConstants.UnixEpoch + Duration.Zero --> NodaConstants.UnixEpoch
 M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:89  NodaConstants.UnixEpoch.PlusNanoseconds(1) + Duration.Zero --> NodaConstants.UnixEpoch.PlusNanoseconds(1)
@@ -257,10 +257,10 @@ M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:5
 M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.Period)@LocalDate:36  LocalDate.Subtract(LocalDate(2010, 1, 1), Period.FromHours(1)) --> throws ArgumentException
 M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.Period)@LocalDate:40  LocalDate.Subtract(start, period) --> start - period
 M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:245  LocalDate(2011, 1, 2) -- CompareTo(LocalDate(1500, 1, 1, CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Astronomical))) --> throws ArgumentException
-M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:247  LocalDate(2012, 3, 5).CompareTo(LocalDate(2012, 6, 4)) < 0 --> true
-M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:248  LocalDate(2012, 3, 5).CompareTo(LocalDate(2012, 1, 4)) > 0 --> true
+M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:247  LocalDate(2012, 3, 5) -- CompareTo(LocalDate(2012, 6, 4)) --> -1
+M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:248  LocalDate(2012, 3, 5) -- CompareTo(LocalDate(2012, 1, 4)) --> 1
 M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:249  LocalDate(2012, 3, 5) -- CompareTo(LocalDate(2012, 3, 5)) --> 0
-M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:251  LocalDate(2012, 3, 5).CompareTo(null) > 0 --> true
+M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:251  LocalDate(2012, 3, 5) -- CompareTo(null) --> 1
 M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)@LocalDate:253  LocalDate(2012, 3, 5) -- CompareTo(LocalDateTime(2012, 3, 6, 15, 42)) --> throws ArgumentException
 M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)@LocalDate:10  LocalDate(2010, 1, 1) + null --> throws ArgumentNullException
 M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)@LocalDate:6  LocalDate(2010, 6, 19) + (Period.FromMonths(3) + Period.FromDays(10)) --> LocalDate(2010, 9, 29)
