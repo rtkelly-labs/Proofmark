@@ -1,0 +1,229 @@
+# NodaTime's DurationPattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+M:NodaTime.Text.DurationPattern.Format(NodaTime.Duration)
+# test Text/DurationPatternTest.cs:19 FormatOnlyData[0]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(-1) + Duration.FromMinutes(0)) --> "01:00"
+# test Text/DurationPatternTest.cs:22 FormatOnlyData[1]
+    DurationPattern.Create("D:hh:mm:ss.ffff", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789)) --> "1:02:03:04.1234"
+# test Text/DurationPatternTest.cs:23 FormatOnlyData[2]
+    DurationPattern.Create("D:hh:mm:ss.FFFF", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789)) --> "1:02:03:04.1234"
+# test Text/DurationPatternTest.cs:83 FormatAndParseData[0]
+    DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(1) + Duration.FromMinutes(2)) --> "+01:02"
+# test Text/DurationPatternTest.cs:84 FormatAndParseData[1]
+    DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(-1) + Duration.FromMinutes(-2)) --> "-01:02"
+# test Text/DurationPatternTest.cs:85 FormatAndParseData[2]
+    DurationPattern.Create("-HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(1) + Duration.FromMinutes(2)) --> "01:02"
+# test Text/DurationPatternTest.cs:86 FormatAndParseData[3]
+    DurationPattern.Create("-HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(-1) + Duration.FromMinutes(-2)) --> "-01:02"
+# test Text/DurationPatternTest.cs:88 FormatAndParseData[4]
+    DurationPattern.Create("D:h:m", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3)) --> "1:2:3"
+# test Text/DurationPatternTest.cs:89 FormatAndParseData[5]
+    DurationPattern.Create("DD:hh:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3)) --> "01:02:03"
+# test Text/DurationPatternTest.cs:90 FormatAndParseData[6]
+    DurationPattern.Create("D:hh:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(242) + Duration.FromMinutes(3)) --> "10:02:03"
+# test Text/DurationPatternTest.cs:92 FormatAndParseData[7]
+    DurationPattern.Create("H:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(2) + Duration.FromMinutes(3)) --> "2:03"
+# test Text/DurationPatternTest.cs:93 FormatAndParseData[8]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(2) + Duration.FromMinutes(3)) --> "02:03"
+# test Text/DurationPatternTest.cs:94 FormatAndParseData[9]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3)) --> "26:03"
+# test Text/DurationPatternTest.cs:95 FormatAndParseData[10]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(260) + Duration.FromMinutes(3)) --> "260:03"
+# test Text/DurationPatternTest.cs:97 FormatAndParseData[11]
+    DurationPattern.Create("H:mm:ss", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(2) + Duration.FromMinutes(3) + Duration.FromSeconds(4)) --> "2:03:04"
+# test Text/DurationPatternTest.cs:99 FormatAndParseData[12]
+    DurationPattern.Create("D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789)) --> "1:02:03:04.123456789"
+# test Text/DurationPatternTest.cs:100 FormatAndParseData[13]
+    DurationPattern.Create("D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456000)) --> "1:02:03:04.123456000"
+# test Text/DurationPatternTest.cs:101 FormatAndParseData[14]
+    DurationPattern.Create("D:hh:mm:ss.FFFFFFFFF", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789)) --> "1:02:03:04.123456789"
+# test Text/DurationPatternTest.cs:102 FormatAndParseData[15]
+    DurationPattern.Create("D:hh:mm:ss.FFFFFFFFF", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456000)) --> "1:02:03:04.123456"
+# test Text/DurationPatternTest.cs:103 FormatAndParseData[16]
+    DurationPattern.Create("M:ss", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(1) + Duration.FromMinutes(2) + Duration.FromSeconds(3)) --> "62:03"
+# test Text/DurationPatternTest.cs:104 FormatAndParseData[17]
+    DurationPattern.Create("MMM:ss", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(1) + Duration.FromMinutes(2) + Duration.FromSeconds(3)) --> "062:03"
+# test Text/DurationPatternTest.cs:106 FormatAndParseData[18]
+    DurationPattern.Create("SS.FFFF", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(0) + Duration.FromMinutes(1) + Duration.FromSeconds(2) + Duration.FromNanoseconds(123400000)) --> "62.1234"
+# test Text/DurationPatternTest.cs:108 FormatAndParseData[19]
+    DurationPattern.Create("SS'x'FFFF", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(0) + Duration.FromMinutes(1) + Duration.FromSeconds(2) + Duration.FromNanoseconds(123400000)) --> "62x1234"
+# test Text/DurationPatternTest.cs:121 FormatAndParseData[25]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MinValue) --> "-16777216:00:00:00.000000000"
+# test Text/DurationPatternTest.cs:122 FormatAndParseData[26]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MaxValue) --> "16777215:23:59:59.999999999"
+# test Text/DurationPatternTest.cs:123 FormatAndParseData[27]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MinValue) --> "-402653184:00:00.000000000"
+# test Text/DurationPatternTest.cs:124 FormatAndParseData[28]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MaxValue) --> "402653183:59:59.999999999"
+# test Text/DurationPatternTest.cs:125 FormatAndParseData[29]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MinValue) --> "-24159191040:00.000000000"
+# test Text/DurationPatternTest.cs:126 FormatAndParseData[30]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MaxValue) --> "24159191039:59.999999999"
+# test Text/DurationPatternTest.cs:127 FormatAndParseData[31]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MinValue) --> "-1449551462400.000000000"
+# test Text/DurationPatternTest.cs:128 FormatAndParseData[32]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MaxValue) --> "1449551462399.999999999"
+
+M:NodaTime.Text.DurationPattern.AppendFormat(NodaTime.Duration,System.Text.StringBuilder)
+# test Text/DurationPatternTest.cs:19 FormatOnlyData[0]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(-1) + Duration.FromMinutes(0), StringBuilder("x")).ToString() --> "x01:00"
+# test Text/DurationPatternTest.cs:22 FormatOnlyData[1]
+    DurationPattern.Create("D:hh:mm:ss.ffff", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1:02:03:04.1234"
+# test Text/DurationPatternTest.cs:23 FormatOnlyData[2]
+    DurationPattern.Create("D:hh:mm:ss.FFFF", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1:02:03:04.1234"
+# test Text/DurationPatternTest.cs:83 FormatAndParseData[0]
+    DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(1) + Duration.FromMinutes(2), StringBuilder("x")).ToString() --> "x+01:02"
+# test Text/DurationPatternTest.cs:84 FormatAndParseData[1]
+    DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(-1) + Duration.FromMinutes(-2), StringBuilder("x")).ToString() --> "x-01:02"
+# test Text/DurationPatternTest.cs:85 FormatAndParseData[2]
+    DurationPattern.Create("-HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(1) + Duration.FromMinutes(2), StringBuilder("x")).ToString() --> "x01:02"
+# test Text/DurationPatternTest.cs:86 FormatAndParseData[3]
+    DurationPattern.Create("-HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(-1) + Duration.FromMinutes(-2), StringBuilder("x")).ToString() --> "x-01:02"
+# test Text/DurationPatternTest.cs:88 FormatAndParseData[4]
+    DurationPattern.Create("D:h:m", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x1:2:3"
+# test Text/DurationPatternTest.cs:89 FormatAndParseData[5]
+    DurationPattern.Create("DD:hh:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x01:02:03"
+# test Text/DurationPatternTest.cs:90 FormatAndParseData[6]
+    DurationPattern.Create("D:hh:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(242) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x10:02:03"
+# test Text/DurationPatternTest.cs:92 FormatAndParseData[7]
+    DurationPattern.Create("H:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(2) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x2:03"
+# test Text/DurationPatternTest.cs:93 FormatAndParseData[8]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(2) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x02:03"
+# test Text/DurationPatternTest.cs:94 FormatAndParseData[9]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x26:03"
+# test Text/DurationPatternTest.cs:95 FormatAndParseData[10]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(260) + Duration.FromMinutes(3), StringBuilder("x")).ToString() --> "x260:03"
+# test Text/DurationPatternTest.cs:97 FormatAndParseData[11]
+    DurationPattern.Create("H:mm:ss", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(2) + Duration.FromMinutes(3) + Duration.FromSeconds(4), StringBuilder("x")).ToString() --> "x2:03:04"
+# test Text/DurationPatternTest.cs:99 FormatAndParseData[12]
+    DurationPattern.Create("D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1:02:03:04.123456789"
+# test Text/DurationPatternTest.cs:100 FormatAndParseData[13]
+    DurationPattern.Create("D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456000), StringBuilder("x")).ToString() --> "x1:02:03:04.123456000"
+# test Text/DurationPatternTest.cs:101 FormatAndParseData[14]
+    DurationPattern.Create("D:hh:mm:ss.FFFFFFFFF", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1:02:03:04.123456789"
+# test Text/DurationPatternTest.cs:102 FormatAndParseData[15]
+    DurationPattern.Create("D:hh:mm:ss.FFFFFFFFF", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456000), StringBuilder("x")).ToString() --> "x1:02:03:04.123456"
+# test Text/DurationPatternTest.cs:103 FormatAndParseData[16]
+    DurationPattern.Create("M:ss", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(1) + Duration.FromMinutes(2) + Duration.FromSeconds(3), StringBuilder("x")).ToString() --> "x62:03"
+# test Text/DurationPatternTest.cs:104 FormatAndParseData[17]
+    DurationPattern.Create("MMM:ss", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(1) + Duration.FromMinutes(2) + Duration.FromSeconds(3), StringBuilder("x")).ToString() --> "x062:03"
+# test Text/DurationPatternTest.cs:106 FormatAndParseData[18]
+    DurationPattern.Create("SS.FFFF", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(0) + Duration.FromMinutes(1) + Duration.FromSeconds(2) + Duration.FromNanoseconds(123400000), StringBuilder("x")).ToString() --> "x62.1234"
+# test Text/DurationPatternTest.cs:108 FormatAndParseData[19]
+    DurationPattern.Create("SS'x'FFFF", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(0) + Duration.FromMinutes(1) + Duration.FromSeconds(2) + Duration.FromNanoseconds(123400000), StringBuilder("x")).ToString() --> "x62x1234"
+# test Text/DurationPatternTest.cs:121 FormatAndParseData[25]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MinValue, StringBuilder("x")).ToString() --> "x-16777216:00:00:00.000000000"
+# test Text/DurationPatternTest.cs:122 FormatAndParseData[26]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MaxValue, StringBuilder("x")).ToString() --> "x16777215:23:59:59.999999999"
+# test Text/DurationPatternTest.cs:123 FormatAndParseData[27]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MinValue, StringBuilder("x")).ToString() --> "x-402653184:00:00.000000000"
+# test Text/DurationPatternTest.cs:124 FormatAndParseData[28]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MaxValue, StringBuilder("x")).ToString() --> "x402653183:59:59.999999999"
+# test Text/DurationPatternTest.cs:125 FormatAndParseData[29]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MinValue, StringBuilder("x")).ToString() --> "x-24159191040:00.000000000"
+# test Text/DurationPatternTest.cs:126 FormatAndParseData[30]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MaxValue, StringBuilder("x")).ToString() --> "x24159191039:59.999999999"
+# test Text/DurationPatternTest.cs:127 FormatAndParseData[31]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MinValue, StringBuilder("x")).ToString() --> "x-1449551462400.000000000"
+# test Text/DurationPatternTest.cs:128 FormatAndParseData[32]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MaxValue, StringBuilder("x")).ToString() --> "x1449551462399.999999999"
+
+M:NodaTime.Text.DurationPattern.Create(System.String,System.Globalization.CultureInfo)
+# test Text/DurationPatternTest.cs:36 InvalidPatternData[0]
+    DurationPattern.Create("", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/DurationPatternTest.cs:37 InvalidPatternData[1]
+    DurationPattern.Create("HH:MM", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "Only one of \"D\", \"H\", \"M\" or \"S\" can occur in a duration format string."
+# test Text/DurationPatternTest.cs:38 InvalidPatternData[2]
+    DurationPattern.Create("HH D", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "Only one of \"D\", \"H\", \"M\" or \"S\" can occur in a duration format string."
+# test Text/DurationPatternTest.cs:39 InvalidPatternData[3]
+    DurationPattern.Create("MM mm", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"m\" is specified multiple times in the pattern."
+# test Text/DurationPatternTest.cs:40 InvalidPatternData[4]
+    DurationPattern.Create("G", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"G\" is not valid for the NodaTime.Duration type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%G\"."
+
+M:NodaTime.Text.DurationPattern.Parse(System.String)
+# test Text/DurationPatternTest.cs:47 ParseFailureData[0]
+    DurationPattern.Create("H:mm", CultureInfo.InvariantCulture) -- Parse("1:60") --> Fail    message: "The value 60 is out of range for the field 'm' in the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:49 ParseFailureData[1]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777217:00:00:00.000000000") --> Fail    message: "The value 16777217 is out of range for the field 'D' in the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:51 ParseFailureData[2]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653185:00:00.000000000") --> Fail    message: "The value 402653185 is out of range for the field 'H' in the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:53 ParseFailureData[3]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191041:00.000000000") --> Fail    message: "The value 24159191041 is out of range for the field 'M' in the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:55 ParseFailureData[4]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462401.000000000") --> Fail    message: "The value 1449551462401 is out of range for the field 'S' in the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:59 ParseFailureData[5]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-16777216:00:00:00.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:61 ParseFailureData[6]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777216:00:00:00.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:63 ParseFailureData[7]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-402653184:00:00.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:65 ParseFailureData[8]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653184:00:00.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:67 ParseFailureData[9]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-24159191040:00.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:69 ParseFailureData[10]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191040:00.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:71 ParseFailureData[11]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("-1449551462400.000000001") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:73 ParseFailureData[12]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462400.000000000") --> Fail    message: "Value is out of the legal range for the NodaTime.Duration type."
+# test Text/DurationPatternTest.cs:75 ParseFailureData[13]
+    DurationPattern.Create("'x'S", CultureInfo.InvariantCulture) -- Parse("x") --> Fail    message: "The value string does not match the required number from the format string \"S\"."
+# test Text/DurationPatternTest.cs:83 FormatAndParseData[0]
+    DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture) -- Parse("+01:02") --> Ok(Duration.FromHours(1) + Duration.FromMinutes(2))
+# test Text/DurationPatternTest.cs:84 FormatAndParseData[1]
+    DurationPattern.Create("+HH:mm", CultureInfo.InvariantCulture) -- Parse("-01:02") --> Ok(Duration.FromHours(-1) + Duration.FromMinutes(-2))
+# test Text/DurationPatternTest.cs:85 FormatAndParseData[2]
+    DurationPattern.Create("-HH:mm", CultureInfo.InvariantCulture) -- Parse("01:02") --> Ok(Duration.FromHours(1) + Duration.FromMinutes(2))
+# test Text/DurationPatternTest.cs:86 FormatAndParseData[3]
+    DurationPattern.Create("-HH:mm", CultureInfo.InvariantCulture) -- Parse("-01:02") --> Ok(Duration.FromHours(-1) + Duration.FromMinutes(-2))
+# test Text/DurationPatternTest.cs:88 FormatAndParseData[4]
+    DurationPattern.Create("D:h:m", CultureInfo.InvariantCulture) -- Parse("1:2:3") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:89 FormatAndParseData[5]
+    DurationPattern.Create("DD:hh:mm", CultureInfo.InvariantCulture) -- Parse("01:02:03") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:90 FormatAndParseData[6]
+    DurationPattern.Create("D:hh:mm", CultureInfo.InvariantCulture) -- Parse("10:02:03") --> Ok(Duration.FromHours(242) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:92 FormatAndParseData[7]
+    DurationPattern.Create("H:mm", CultureInfo.InvariantCulture) -- Parse("2:03") --> Ok(Duration.FromHours(2) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:93 FormatAndParseData[8]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Parse("02:03") --> Ok(Duration.FromHours(2) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:94 FormatAndParseData[9]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Parse("26:03") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:95 FormatAndParseData[10]
+    DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Parse("260:03") --> Ok(Duration.FromHours(260) + Duration.FromMinutes(3))
+# test Text/DurationPatternTest.cs:97 FormatAndParseData[11]
+    DurationPattern.Create("H:mm:ss", CultureInfo.InvariantCulture) -- Parse("2:03:04") --> Ok(Duration.FromHours(2) + Duration.FromMinutes(3) + Duration.FromSeconds(4))
+# test Text/DurationPatternTest.cs:99 FormatAndParseData[12]
+    DurationPattern.Create("D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("1:02:03:04.123456789") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789))
+# test Text/DurationPatternTest.cs:100 FormatAndParseData[13]
+    DurationPattern.Create("D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("1:02:03:04.123456000") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456000))
+# test Text/DurationPatternTest.cs:101 FormatAndParseData[14]
+    DurationPattern.Create("D:hh:mm:ss.FFFFFFFFF", CultureInfo.InvariantCulture) -- Parse("1:02:03:04.123456789") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456789))
+# test Text/DurationPatternTest.cs:102 FormatAndParseData[15]
+    DurationPattern.Create("D:hh:mm:ss.FFFFFFFFF", CultureInfo.InvariantCulture) -- Parse("1:02:03:04.123456") --> Ok(Duration.FromHours(26) + Duration.FromMinutes(3) + Duration.FromSeconds(4) + Duration.FromNanoseconds(123456000))
+# test Text/DurationPatternTest.cs:103 FormatAndParseData[16]
+    DurationPattern.Create("M:ss", CultureInfo.InvariantCulture) -- Parse("62:03") --> Ok(Duration.FromHours(1) + Duration.FromMinutes(2) + Duration.FromSeconds(3))
+# test Text/DurationPatternTest.cs:104 FormatAndParseData[17]
+    DurationPattern.Create("MMM:ss", CultureInfo.InvariantCulture) -- Parse("062:03") --> Ok(Duration.FromHours(1) + Duration.FromMinutes(2) + Duration.FromSeconds(3))
+# test Text/DurationPatternTest.cs:106 FormatAndParseData[18]
+    DurationPattern.Create("SS.FFFF", CultureInfo.InvariantCulture) -- Parse("62.1234") --> Ok(Duration.FromHours(0) + Duration.FromMinutes(1) + Duration.FromSeconds(2) + Duration.FromNanoseconds(123400000))
+# test Text/DurationPatternTest.cs:108 FormatAndParseData[19]
+    DurationPattern.Create("SS'x'FFFF", CultureInfo.InvariantCulture) -- Parse("62x1234") --> Ok(Duration.FromHours(0) + Duration.FromMinutes(1) + Duration.FromSeconds(2) + Duration.FromNanoseconds(123400000))
+# test Text/DurationPatternTest.cs:121 FormatAndParseData[25]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-16777216:00:00:00.000000000") --> Ok(Duration.MinValue)
+# test Text/DurationPatternTest.cs:122 FormatAndParseData[26]
+    DurationPattern.Create("-D:hh:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("16777215:23:59:59.999999999") --> Ok(Duration.MaxValue)
+# test Text/DurationPatternTest.cs:123 FormatAndParseData[27]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-402653184:00:00.000000000") --> Ok(Duration.MinValue)
+# test Text/DurationPatternTest.cs:124 FormatAndParseData[28]
+    DurationPattern.Create("-H:mm:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("402653183:59:59.999999999") --> Ok(Duration.MaxValue)
+# test Text/DurationPatternTest.cs:125 FormatAndParseData[29]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("-24159191040:00.000000000") --> Ok(Duration.MinValue)
+# test Text/DurationPatternTest.cs:126 FormatAndParseData[30]
+    DurationPattern.Create("-M:ss.fffffffff", CultureInfo.InvariantCulture) -- Parse("24159191039:59.999999999") --> Ok(Duration.MaxValue)
+# test Text/DurationPatternTest.cs:127 FormatAndParseData[31]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("-1449551462400.000000000") --> Ok(Duration.MinValue)
+# test Text/DurationPatternTest.cs:128 FormatAndParseData[32]
+    DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462399.999999999") --> Ok(Duration.MaxValue)
