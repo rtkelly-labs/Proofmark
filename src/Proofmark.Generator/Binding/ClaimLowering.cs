@@ -1387,5 +1387,5 @@ internal sealed class ClaimLowering
     internal static string Escape(string name) =>
         SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
-    private static string Short(string type) => type.Substring(type.LastIndexOf('.') + 1);
+    private static string Short(string type) => type.Substring(Math.Max(type.LastIndexOf('.'), type.LastIndexOf(':')) + 1);
 }

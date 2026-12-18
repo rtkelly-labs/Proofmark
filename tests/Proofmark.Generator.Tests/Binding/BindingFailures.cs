@@ -45,6 +45,24 @@ public sealed class BindingFailures
     }
 
     [Fact]
+    public void Two_registered_classes_of_the_global_namespace_are_named_bare()
+    {
+        const string registered = """
+            [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(A), typeof(B))]
+
+            public static class A { public static int Twice(int x) => x * 2; }
+
+            public static class B { public static int Twice(int x) => x + x; }
+            """;
+
+        var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ Twice(2) + 1")).Generate(registered);
+
+        Assert.Equal(
+            [$"PM0521 {DocProject.LibPath}(7,27): 'Twice' is registered by A and B; write A.Twice or B.Twice, or register only one of them"],
+            generated.Diagnostics);
+    }
+
+    [Fact]
     public void A_form_not_run_as_a_test_yet_is_PM0522()
     {
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ {}")).Generate();
