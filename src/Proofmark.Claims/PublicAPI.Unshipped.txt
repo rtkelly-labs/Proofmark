@@ -242,6 +242,37 @@ Proofmark.Claims.GivenPriorCall.Expected.init -> void
 Proofmark.Claims.GivenPriorCall.GivenPriorCall(Proofmark.Claims.ClaimText! Text, Proofmark.Claims.ClaimText! Call, Proofmark.Claims.ClaimText! Expected) -> void
 Proofmark.Claims.GivenPriorCall.Text.get -> Proofmark.Claims.ClaimText!
 Proofmark.Claims.GivenPriorCall.Text.init -> void
+Proofmark.Claims.Headers.ClaimTypeName
+Proofmark.Claims.Headers.ClaimTypeName.ClaimTypeName(Proofmark.Claims.Headers.ClaimTypeName! original) -> void
+Proofmark.Claims.Headers.ClaimsHeader
+Proofmark.Claims.Headers.ClaimsHeader.<Clone>$() -> Proofmark.Claims.Headers.ClaimsHeader!
+Proofmark.Claims.Headers.ClaimsHeader.ClaimsHeader(System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.HeaderSegment!>! Segments, Proofmark.Claims.Headers.HeaderOperator? Operator, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Parameters) -> void
+Proofmark.Claims.Headers.ClaimsHeader.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.HeaderSegment!>! Segments, out Proofmark.Claims.Headers.HeaderOperator? Operator, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Parameters) -> void
+Proofmark.Claims.Headers.ClaimsHeader.Equals(Proofmark.Claims.Headers.ClaimsHeader? other) -> bool
+Proofmark.Claims.Headers.ClaimsHeader.Operator.get -> Proofmark.Claims.Headers.HeaderOperator?
+Proofmark.Claims.Headers.ClaimsHeader.Operator.init -> void
+Proofmark.Claims.Headers.ClaimsHeader.Parameters.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>?
+Proofmark.Claims.Headers.ClaimsHeader.Parameters.init -> void
+Proofmark.Claims.Headers.ClaimsHeader.Segments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.HeaderSegment!>!
+Proofmark.Claims.Headers.ClaimsHeader.Segments.init -> void
+Proofmark.Claims.Headers.HeaderOperator
+Proofmark.Claims.Headers.HeaderOperator.<Clone>$() -> Proofmark.Claims.Headers.HeaderOperator!
+Proofmark.Claims.Headers.HeaderOperator.Deconstruct(out string! Token, out Proofmark.Claims.Headers.ClaimTypeName? Result) -> void
+Proofmark.Claims.Headers.HeaderOperator.Equals(Proofmark.Claims.Headers.HeaderOperator? other) -> bool
+Proofmark.Claims.Headers.HeaderOperator.HeaderOperator(string! Token, Proofmark.Claims.Headers.ClaimTypeName? Result) -> void
+Proofmark.Claims.Headers.HeaderOperator.Result.get -> Proofmark.Claims.Headers.ClaimTypeName?
+Proofmark.Claims.Headers.HeaderOperator.Result.init -> void
+Proofmark.Claims.Headers.HeaderOperator.Token.get -> string!
+Proofmark.Claims.Headers.HeaderOperator.Token.init -> void
+Proofmark.Claims.Headers.HeaderSegment
+Proofmark.Claims.Headers.HeaderSegment.<Clone>$() -> Proofmark.Claims.Headers.HeaderSegment!
+Proofmark.Claims.Headers.HeaderSegment.Arguments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>?
+Proofmark.Claims.Headers.HeaderSegment.Arguments.init -> void
+Proofmark.Claims.Headers.HeaderSegment.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Arguments) -> void
+Proofmark.Claims.Headers.HeaderSegment.Equals(Proofmark.Claims.Headers.HeaderSegment? other) -> bool
+Proofmark.Claims.Headers.HeaderSegment.HeaderSegment(string! Name, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Arguments) -> void
+Proofmark.Claims.Headers.HeaderSegment.Name.get -> string!
+Proofmark.Claims.Headers.HeaderSegment.Name.init -> void
 Proofmark.Claims.IClaimGiven
 Proofmark.Claims.IClaimGiven.Text.get -> Proofmark.Claims.ClaimText!
 Proofmark.Claims.IClaimLine
@@ -273,6 +304,7 @@ Proofmark.Claims.ScenarioParseResult.Diagnostics.get -> System.Collections.Gener
 Proofmark.Claims.ScenarioParseResult.Document.get -> Proofmark.Claims.Gherkin.GherkinDocument!
 Proofmark.Claims.ScenarioParseResult.Equals(Proofmark.Claims.ScenarioParseResult? other) -> bool
 Proofmark.Claims.ScenarioParser
+Proofmark.Claims.SpecParser
 Proofmark.Claims.ThenRuns
 Proofmark.Claims.ThenRuns.<Clone>$() -> Proofmark.Claims.ThenRuns!
 Proofmark.Claims.ThenRuns.Call.get -> Proofmark.Claims.ClaimText!
@@ -298,6 +330,7 @@ Proofmark.Claims.ThenValue.Equals(Proofmark.Claims.ThenValue? other) -> bool
 Proofmark.Claims.ThenValue.Text.get -> Proofmark.Claims.ClaimText!
 Proofmark.Claims.ThenValue.Text.init -> void
 Proofmark.Claims.ThenValue.ThenValue(Proofmark.Claims.ClaimText! Text) -> void
+abstract Proofmark.Claims.Headers.ClaimTypeName.<Clone>$() -> Proofmark.Claims.Headers.ClaimTypeName!
 override Proofmark.Claims.Claim.Equals(object? obj) -> bool
 override Proofmark.Claims.Claim.GetHashCode() -> int
 override Proofmark.Claims.Claim.ToString() -> string!
@@ -376,6 +409,17 @@ override Proofmark.Claims.GivenCondition.ToString() -> string!
 override Proofmark.Claims.GivenPriorCall.Equals(object? obj) -> bool
 override Proofmark.Claims.GivenPriorCall.GetHashCode() -> int
 override Proofmark.Claims.GivenPriorCall.ToString() -> string!
+override Proofmark.Claims.Headers.ClaimTypeName.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.ClaimTypeName.GetHashCode() -> int
+override Proofmark.Claims.Headers.ClaimsHeader.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.ClaimsHeader.GetHashCode() -> int
+override Proofmark.Claims.Headers.ClaimsHeader.ToString() -> string!
+override Proofmark.Claims.Headers.HeaderOperator.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.HeaderOperator.GetHashCode() -> int
+override Proofmark.Claims.Headers.HeaderOperator.ToString() -> string!
+override Proofmark.Claims.Headers.HeaderSegment.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.HeaderSegment.GetHashCode() -> int
+override Proofmark.Claims.Headers.HeaderSegment.ToString() -> string!
 override Proofmark.Claims.NotCalledNote.Equals(object? obj) -> bool
 override Proofmark.Claims.NotCalledNote.GetHashCode() -> int
 override Proofmark.Claims.NotCalledNote.ToString() -> string!
@@ -394,6 +438,7 @@ override Proofmark.Claims.ThenThrows.ToString() -> string!
 override Proofmark.Claims.ThenValue.Equals(object? obj) -> bool
 override Proofmark.Claims.ThenValue.GetHashCode() -> int
 override Proofmark.Claims.ThenValue.ToString() -> string!
+override abstract Proofmark.Claims.Headers.ClaimTypeName.ToString() -> string!
 static Proofmark.Claims.Claim.operator !=(Proofmark.Claims.Claim? left, Proofmark.Claims.Claim? right) -> bool
 static Proofmark.Claims.Claim.operator ==(Proofmark.Claims.Claim? left, Proofmark.Claims.Claim? right) -> bool
 static Proofmark.Claims.ClaimBlockResult.operator !=(Proofmark.Claims.ClaimBlockResult? left, Proofmark.Claims.ClaimBlockResult? right) -> bool
@@ -453,6 +498,18 @@ static Proofmark.Claims.GivenCondition.operator !=(Proofmark.Claims.GivenConditi
 static Proofmark.Claims.GivenCondition.operator ==(Proofmark.Claims.GivenCondition? left, Proofmark.Claims.GivenCondition? right) -> bool
 static Proofmark.Claims.GivenPriorCall.operator !=(Proofmark.Claims.GivenPriorCall? left, Proofmark.Claims.GivenPriorCall? right) -> bool
 static Proofmark.Claims.GivenPriorCall.operator ==(Proofmark.Claims.GivenPriorCall? left, Proofmark.Claims.GivenPriorCall? right) -> bool
+static Proofmark.Claims.Headers.ClaimTypeName.Hole.get -> Proofmark.Claims.Headers.ClaimTypeName!
+static Proofmark.Claims.Headers.ClaimTypeName.Parse(string! text, out string? error) -> Proofmark.Claims.Headers.ClaimTypeName?
+static Proofmark.Claims.Headers.ClaimTypeName.operator !=(Proofmark.Claims.Headers.ClaimTypeName? left, Proofmark.Claims.Headers.ClaimTypeName? right) -> bool
+static Proofmark.Claims.Headers.ClaimTypeName.operator ==(Proofmark.Claims.Headers.ClaimTypeName? left, Proofmark.Claims.Headers.ClaimTypeName? right) -> bool
+static Proofmark.Claims.Headers.ClaimsHeader.Names(string! header) -> bool
+static Proofmark.Claims.Headers.ClaimsHeader.Parse(string! text, out string? error) -> Proofmark.Claims.Headers.ClaimsHeader?
+static Proofmark.Claims.Headers.ClaimsHeader.operator !=(Proofmark.Claims.Headers.ClaimsHeader? left, Proofmark.Claims.Headers.ClaimsHeader? right) -> bool
+static Proofmark.Claims.Headers.ClaimsHeader.operator ==(Proofmark.Claims.Headers.ClaimsHeader? left, Proofmark.Claims.Headers.ClaimsHeader? right) -> bool
+static Proofmark.Claims.Headers.HeaderOperator.operator !=(Proofmark.Claims.Headers.HeaderOperator? left, Proofmark.Claims.Headers.HeaderOperator? right) -> bool
+static Proofmark.Claims.Headers.HeaderOperator.operator ==(Proofmark.Claims.Headers.HeaderOperator? left, Proofmark.Claims.Headers.HeaderOperator? right) -> bool
+static Proofmark.Claims.Headers.HeaderSegment.operator !=(Proofmark.Claims.Headers.HeaderSegment? left, Proofmark.Claims.Headers.HeaderSegment? right) -> bool
+static Proofmark.Claims.Headers.HeaderSegment.operator ==(Proofmark.Claims.Headers.HeaderSegment? left, Proofmark.Claims.Headers.HeaderSegment? right) -> bool
 static Proofmark.Claims.NotCalledNote.operator !=(Proofmark.Claims.NotCalledNote? left, Proofmark.Claims.NotCalledNote? right) -> bool
 static Proofmark.Claims.NotCalledNote.operator ==(Proofmark.Claims.NotCalledNote? left, Proofmark.Claims.NotCalledNote? right) -> bool
 static Proofmark.Claims.ProseNote.operator !=(Proofmark.Claims.ProseNote? left, Proofmark.Claims.ProseNote? right) -> bool
@@ -460,13 +517,15 @@ static Proofmark.Claims.ProseNote.operator ==(Proofmark.Claims.ProseNote? left, 
 static Proofmark.Claims.ScenarioParseResult.operator !=(Proofmark.Claims.ScenarioParseResult? left, Proofmark.Claims.ScenarioParseResult? right) -> bool
 static Proofmark.Claims.ScenarioParseResult.operator ==(Proofmark.Claims.ScenarioParseResult? left, Proofmark.Claims.ScenarioParseResult? right) -> bool
 static Proofmark.Claims.ScenarioParser.Parse(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Claims.ScenarioParseResult!
+static Proofmark.Claims.SpecParser.Parse(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Claims.SpecParser.Parse(string! text) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Claims.SpecParser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
 static Proofmark.Claims.ThenRuns.operator !=(Proofmark.Claims.ThenRuns? left, Proofmark.Claims.ThenRuns? right) -> bool
 static Proofmark.Claims.ThenRuns.operator ==(Proofmark.Claims.ThenRuns? left, Proofmark.Claims.ThenRuns? right) -> bool
 static Proofmark.Claims.ThenThrows.operator !=(Proofmark.Claims.ThenThrows? left, Proofmark.Claims.ThenThrows? right) -> bool
 static Proofmark.Claims.ThenThrows.operator ==(Proofmark.Claims.ThenThrows? left, Proofmark.Claims.ThenThrows? right) -> bool
 static Proofmark.Claims.ThenValue.operator !=(Proofmark.Claims.ThenValue? left, Proofmark.Claims.ThenValue? right) -> bool
 static Proofmark.Claims.ThenValue.operator ==(Proofmark.Claims.ThenValue? left, Proofmark.Claims.ThenValue? right) -> bool
-Proofmark.Claims.SpecParser
-static Proofmark.Claims.SpecParser.Parse(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
-static Proofmark.Claims.SpecParser.Parse(string! text) -> Proofmark.Expressions.ParseResult!
-static Proofmark.Claims.SpecParser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+virtual Proofmark.Claims.Headers.ClaimTypeName.EqualityContract.get -> System.Type!
+virtual Proofmark.Claims.Headers.ClaimTypeName.Equals(Proofmark.Claims.Headers.ClaimTypeName? other) -> bool
+virtual Proofmark.Claims.Headers.ClaimTypeName.PrintMembers(System.Text.StringBuilder! builder) -> bool

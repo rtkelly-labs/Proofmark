@@ -1,11 +1,12 @@
 using Microsoft.CodeAnalysis;
+using Proofmark.Claims.Headers;
 using Proofmark.Generator.DocClaims;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Binding;
 
 /// <summary>A type as a header's hole writes it matches a parameter's type by keyword, name, qualifier, type arguments, rank and nullability.</summary>
-public sealed class ClaimTypeNames
+public sealed class TypeNameMatching
 {
     [Theory]
     [InlineData("_", "Lib.Box", true)]
@@ -50,13 +51,11 @@ public sealed class ClaimTypeNames
             """)]);
         Assert.Empty(compilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error));
         var parameter = compilation.GetTypeByMetadataName("Lib.Use")!.GetMembers("M").OfType<IMethodSymbol>().Single().Parameters[0];
-        var at = 0;
-
-        var type = ClaimTypeName.Parse(written, ref at, out var error);
+        var type = ClaimTypeName.Parse(written, out var error);
 
         Assert.Null(error);
-        Assert.Equal(written.Length, at);
-        Assert.Equal(matches, type!.Matches(parameter.Type));
+        Assert.Equal(written, type!.ToString());
+        Assert.Equal(matches, ClaimTypeNames.Matches(type, parameter.Type));
     }
 
     [Theory]
@@ -65,11 +64,10 @@ public sealed class ClaimTypeNames
     [InlineData("Func[, int]", "',' at column 6 begins no type; write a type name or _")]
     [InlineData("System.", "a name is missing after '.' at column 7")]
     [InlineData("List[int", "']' is missing at column 9 to close the type arguments")]
+    [InlineData("int)", "')' follows the type")]
     public void A_type_name_that_is_no_type_says_why(string written, string message)
     {
-        var at = 0;
-
-        Assert.Null(ClaimTypeName.Parse(written, ref at, out var error));
+        Assert.Null(ClaimTypeName.Parse(written, out var error));
         Assert.Equal(message, error);
     }
 }

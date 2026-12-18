@@ -1,4 +1,4 @@
-namespace Proofmark.Generator.DocClaims;
+namespace Proofmark.Claims.Headers;
 
 /// <summary>
 /// A <c>.claims</c> header that names a member, not its signature: the type that declares it, then the member, with
@@ -18,18 +18,28 @@ namespace Proofmark.Generator.DocClaims;
 /// <param name="Segments">The dotted names, each with its type arguments: the type's path, then the member's name.</param>
 /// <param name="Operator">The operator or conversion it names; null for a named member or a constructor.</param>
 /// <param name="Parameters">The parameter types in parentheses, holes included; null when it writes none.</param>
-internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, HeaderOperator? Operator, IReadOnlyList<ClaimTypeName>? Parameters)
+public sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, HeaderOperator? Operator, IReadOnlyList<ClaimTypeName>? Parameters)
 {
     // Longest first, so >>> is read before >> and > could be.
     private static readonly string[] Operators =
         [">>>", "==", "!=", "<=", ">=", "++", "--", "<<", ">>", "+", "-", "*", "/", "%", "<", ">", "!", "~", "&", "|", "^"];
 
     /// <summary>Whether a header is a member's name rather than its documentation ID (<c>M:</c>, <c>P:</c>).</summary>
-    public static bool Names(string header) => header.Length < 2 || header[1] != ':';
+    /// <param name="header">The header, as its line writes it.</param>
+    /// <returns>True for a name such as <c>Calc.Add</c>; false for <c>M:Lib.Calc.Add(System.Int32)</c>.</returns>
+    public static bool Names(string header)
+    {
+        ArgumentNullException.ThrowIfNull(header);
+        return header.Length < 2 || header[1] != ':';
+    }
 
     /// <summary>Reads <paramref name="text"/> as a header; null with <paramref name="error"/> saying what is wrong.</summary>
+    /// <param name="text">The header, such as <c>MoreEnumerable.Batch(_, int, _)</c>.</param>
+    /// <param name="error">Why it is no member's name; null when it is one.</param>
+    /// <returns>The header, or null.</returns>
     public static ClaimsHeader? Parse(string text, out string? error)
     {
+        ArgumentNullException.ThrowIfNull(text);
         error = null;
         var at = 0;
         var segments = new List<HeaderSegment>();
@@ -37,7 +47,7 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
         do
         {
             var start = at;
-            var word = ClaimTypeName.Identifier(text, ref at);
+            var word = HeaderText.Identifier(text, ref at);
             if (segments.Count > 0 && word is "operator" or "implicit" or "explicit")
             {
                 op = word == "operator" ? OperatorAfter(text, ref at, out error) : Conversion(text, ref at, word == "implicit", out error);
@@ -56,7 +66,7 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
             }
 
             List<ClaimTypeName>? arguments = null;
-            if (ClaimTypeName.Take(text, ref at, '['))
+            if (HeaderText.Take(text, ref at, '['))
             {
                 if ((arguments = Types(text, ref at, ']', out error)) is null)
                 {
@@ -66,15 +76,15 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
 
             segments.Add(new HeaderSegment(word, arguments));
         }
-        while (ClaimTypeName.Take(text, ref at, '.'));
+        while (HeaderText.Take(text, ref at, '.'));
 
         List<ClaimTypeName>? parameters = null;
-        if (ClaimTypeName.Take(text, ref at, '(') && (parameters = ClaimTypeName.Take(text, ref at, ')') ? [] : Types(text, ref at, ')', out error)) is null)
+        if (HeaderText.Take(text, ref at, '(') && (parameters = HeaderText.Take(text, ref at, ')') ? [] : Types(text, ref at, ')', out error)) is null)
         {
             return null;
         }
 
-        ClaimTypeName.Spaces(text, ref at);
+        HeaderText.Spaces(text, ref at);
         if (at < text.Length)
         {
             error = $"'{text.Substring(at)}' follows the member; a header ends with its parameters, such as Calc.Add(_, _)";
@@ -98,9 +108,9 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
 
             types.Add(type);
         }
-        while (ClaimTypeName.Take(text, ref at, ','));
+        while (HeaderText.Take(text, ref at, ','));
 
-        if (!ClaimTypeName.Take(text, ref at, close))
+        if (!HeaderText.Take(text, ref at, close))
         {
             error = $"'{close}' is missing at column {at + 1}";
             return null;
@@ -112,14 +122,14 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
     /// <summary>The operator after <c>operator</c>: <c>==</c>, <c>+</c>, or <c>true</c> and <c>false</c>.</summary>
     private static HeaderOperator? OperatorAfter(string text, ref int at, out string? error)
     {
-        ClaimTypeName.Spaces(text, ref at);
+        HeaderText.Spaces(text, ref at);
         var rest = text.Substring(at);
         var token = Operators.FirstOrDefault(candidate => rest.StartsWith(candidate, StringComparison.Ordinal));
         if (token is not null)
         {
             at += token.Length;
         }
-        else if (ClaimTypeName.Identifier(text, ref at) is { } truth && truth is "true" or "false")
+        else if (HeaderText.Identifier(text, ref at) is { } truth && truth is "true" or "false")
         {
             token = truth;
         }
@@ -136,8 +146,8 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
     /// <summary>The conversion after <c>implicit</c> or <c>explicit</c>: <c>operator decimal</c>, its result type.</summary>
     private static HeaderOperator? Conversion(string text, ref int at, bool implicitly, out string? error)
     {
-        ClaimTypeName.Spaces(text, ref at);
-        if (ClaimTypeName.Identifier(text, ref at) != "operator")
+        HeaderText.Spaces(text, ref at);
+        if (HeaderText.Identifier(text, ref at) != "operator")
         {
             error = $"'{(implicitly ? "implicit" : "explicit")}' is followed by no operator; write {(implicitly ? "implicit" : "explicit")} operator and the type it converts to, such as implicit operator decimal";
             return null;
@@ -145,14 +155,30 @@ internal sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, Heade
 
         return ClaimTypeName.Parse(text, ref at, out error) is { } result ? new HeaderOperator(implicitly ? "implicit" : "explicit", result) : null;
     }
+
+    /// <summary>The header as a claims file writes it, which <see cref="Parse"/> reads back as this header.</summary>
+    /// <returns>Such as <c>IPattern[_].Parse(string)</c> or <c>Money.implicit operator decimal</c>.</returns>
+    public override string ToString()
+    {
+        var path = string.Join(".", Segments);
+        var member = Operator is null ? path
+            : Operator.Result is { } result ? $"{path}.{Operator.Token} operator {result}"
+            : $"{path}.operator {Operator.Token}";
+        return member + (Parameters is null ? "" : "(" + string.Join(", ", Parameters) + ")");
+    }
 }
 
 /// <summary>One dotted name of a header, and the type arguments in square brackets after it, if it writes any.</summary>
 /// <param name="Name">The name.</param>
 /// <param name="Arguments">Its type arguments, holes included; null when it writes none.</param>
-internal sealed record HeaderSegment(string Name, IReadOnlyList<ClaimTypeName>? Arguments);
+public sealed record HeaderSegment(string Name, IReadOnlyList<ClaimTypeName>? Arguments)
+{
+    /// <summary>The name and its type arguments: <c>IPattern[_]</c>.</summary>
+    /// <returns>The segment as a header writes it.</returns>
+    public override string ToString() => Name + (Arguments is null ? "" : "[" + string.Join(", ", Arguments) + "]");
+}
 
 /// <summary>The operator a header names: <c>==</c>, or a conversion's <c>implicit</c> or <c>explicit</c> and its result type.</summary>
 /// <param name="Token">The operator, or <c>implicit</c> or <c>explicit</c>.</param>
 /// <param name="Result">A conversion's result type; null for an operator.</param>
-internal sealed record HeaderOperator(string Token, ClaimTypeName? Result);
+public sealed record HeaderOperator(string Token, ClaimTypeName? Result);
