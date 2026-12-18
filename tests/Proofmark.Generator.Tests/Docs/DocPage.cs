@@ -7,10 +7,11 @@ namespace Proofmark.Generator.Tests.Docs;
 /// <list type="bullet">
 /// <item><c>claims</c>: a <c>.claims</c> file whose every claim passes; <c>claims refuses PM0527</c>: it gives exactly that
 /// code, at each line under a <c># PM0527</c> comment or else at its only claim; <c>claims fails</c>: each claim fails
-/// (PM0501), with the message a <c># gives ...</c> comment below it shows.</item>
+/// (PM0501, or PM0502 for a stand-in a note says was not called), with the message a <c># gives ...</c>
+/// comment below it shows.</item>
 /// <item><c>csharp</c>: the page's library, compiled with its doc claims run; its <c>[assembly: ...]</c> lines are the
 /// test project's registration too. <c>csharp fails</c> and <c>csharp refuses PM0520</c> are a library of their own,
-/// whose doc claims fail or are refused as a <c>claims</c> block's are.</item>
+/// whose doc claims fail or are refused as a <c>claims</c> block's are; a <c>// PM0520</c> comment marks a refused line.</item>
 /// <item><c>text</c>: the messages of the refuses or fails block directly above it, one per line.</item>
 /// <item><c>&lt;language&gt; from &lt;path&gt;</c>: an excerpt of a file CI builds or runs: each of its lines is a line of that
 /// file, in order, though it may leave lines out.</item>
