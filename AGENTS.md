@@ -45,7 +45,8 @@ value or an error value.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
-- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules: layers, cycles, grants, static state, cached models.
+- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules generated from one layer map (`LayerMap.cs`): layers,
+  seams, cycles, the CEL engine's isolation (`CelIsolation.cs`); plus grants, static state, cached models.
 - `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz); `security.yml`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
