@@ -45,3 +45,6 @@ AGENT.md
 
 # Paket: files restored from the foundations pin and the restore cache
 paket-files/
+
+# Verify: a mismatched snapshot writes a .received file beside the .verified one; never commit it.
+*.received.*

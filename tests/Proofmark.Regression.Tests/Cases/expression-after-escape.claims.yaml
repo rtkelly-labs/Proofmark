@@ -1,0 +1,4 @@
+# guards: a quoted item's escapes shift columns; an error after them still lands on its own character
+# expect: PM0101 at expression-after-escape.claims.yaml:4:12
+concat:
+  - "\"a\" & \"b\" ── concat(xs) ──▶ \"ab\""

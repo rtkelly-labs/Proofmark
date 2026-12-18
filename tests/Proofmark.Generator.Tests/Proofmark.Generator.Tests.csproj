@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Suites for the claim generator (driven in-process by CSharpGeneratorDriver, so its coverage is measured) and for
+       the Proofmark.Testing helpers that generated tests call. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
+    <!-- The Gherkin suites parse features themselves; the generator's own reference is private. -->
+    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Resultful parity snapshot and its pinned rewrite, read by the Parity suites from the output folder. -->
+    <None Include="Parity/*.claims;Parity/*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

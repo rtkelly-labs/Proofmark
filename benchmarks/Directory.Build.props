@@ -1,0 +1,11 @@
+<Project>
+  <!-- Settings for the benchmark app under benchmarks/: the foundations baseline from the root, as one net11.0 console app.
+       It is not a test project (BenchmarkDotNet runs it, not Microsoft.Testing.Platform) and nothing here is packed. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+</Project>

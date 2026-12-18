@@ -1,0 +1,6 @@
+# Cucumber Gherkin conformance data: byte-exact, never normalised.
+tests/Proofmark.Scenarios.Tests/Gherkin/testdata/** -text
+
+# Verify snapshots and the regression cases they trace: byte-exact on every OS.
+*.verified.txt text eol=lf
+tests/Proofmark.Regression.Tests/Cases/** text eol=lf

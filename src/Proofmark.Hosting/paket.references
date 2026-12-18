@@ -1,0 +1,10 @@
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.PublicApiAnalyzers
+
+group Net10
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.PublicApiAnalyzers
+
+group NetStandard
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.PublicApiAnalyzers

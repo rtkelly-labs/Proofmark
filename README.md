@@ -4,37 +4,40 @@
 
 # Proofmark
 
-Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked claims
-about software behaviour: a small expression language plus an engine.
+Proofmark is an executable specification engine for .NET. Declarative, type-checked claims about software
+behaviour become xUnit v3 tests, fakes and verifiable contracts, so the spec documents behaviour better than the
+implementation does.
 
-## Layers
+```text
+Ok(1) ── Map(x => x + 1) ──▶ Ok(2)
+size(items) <= 10 && items.all(i, i > 0)
+```
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency on CEL, and CEL is never part of a name in this repository.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
-   arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok 1 ── Map(x => x + 1) ──▶ Ok 2`, with stand-in functions that record calls.
+## Two front ends over one expression tree
 
-## One syntax tree, three evaluators by trust
+- **Strict CEL** (`Proofmark.Cel`): a hand-written port of a subset of CEL, proven against a vendored
+  cel-conformance subset and frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates
+  with no side effects: a bounded run that gives a value or an error value. It reads no syntax beyond CEL, so
+  `f(a: 1)` and `xs.Map(x => x + 1)` are refused with exact diagnostics. NativeAOT- and trim-safe.
+- **The spec surface** (`Proofmark.Scenarios`): one-line claims, `.claims` blocks and Gherkin scenarios, whose
+  expressions are strict CEL plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`),
+  read by `SpecParser` into the same tree.
 
-| Evaluator | Trust level | What it does |
-|:--|:--|:--|
-| **Reflective** | Trusted code | Binds .NET methods. |
-| **Data** | Data only | Evaluates over JSON values. |
-| **Closed** | Untrusted input | Runs host functions only, always terminates. |
+CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape, and
+the generator's .NET binder will compose them with Roslyn symbols.
 
-## Consumers
+## Packages
 
-- **Resultful** — doc-comment claims
-- **Diffra** — YAML rule vocabulary
-- **Matchmark** — OpenAPI spec rules
+| Package | What it is |
+|---|---|
+| `Proofmark.Cel` | strict CEL: tree, lexer, parser, checker and rules, values, bounded evaluator |
+| `Proofmark.Scenarios` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
+| `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
+| `Proofmark.Testing` | runtime helpers for generated tests (the generator is not packed yet) |
 
-## Status
-
-Repository establishment only: this repository currently contains the library skeleton, tests,
-NativeAOT smoke check, build and CI. There is no engine code yet. Build settings, analyzers and CI
-come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
+Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
+baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchmark (OpenAPI rules) and Diffra
+(YAML rules).
 
 ## Build
 
@@ -44,8 +47,8 @@ and the net10.0 test target run on the .NET 10 runtime.
 
 ```bash
 dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark/Proofmark.csproj -c Release
-dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release
+dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release
+dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release
 dotnet run eng/build.cs -- --target=AotSmoke
 ```
 

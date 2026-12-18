@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- netstandard2.0 because the Roslyn source generator reads specs with these parsers. -->
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>Proofmark.Scenarios</AssemblyName>
+    <RootNamespace>Proofmark.Scenarios</RootNamespace>
+    <Description>Proofmark's scenario model: Gherkin scenarios and one-line claims, parsed into one Given/When/Then record.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>Proofmark.Scenarios</PackageId>
+    <PackageTags>proofmark;gherkin;claims;testing;dotnet</PackageTags>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- foundations' Common.props embeds the PDB; the package ships it in the .snupkg instead. -->
+    <DebugType>portable</DebugType>
+    <!-- CA1716: Gherkin's own names (Step, Rule) are the clearest names for its tree; Visual Basic's 'Step' keyword
+         is the only clash, and a VB caller can escape it. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
+  </PropertyGroup>
+  <!-- netstandard2.0 has no AOT or trimming analysis; the net targets carry both. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Proofmark.Cel\Proofmark.Cel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Scenarios.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

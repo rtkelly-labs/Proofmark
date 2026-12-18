@@ -1,0 +1,4 @@
+# guards: a YAML escape (\\) that yields a core escape error ('\q') lands on the YAML escape's backslash
+# expect: PM0107 at escapes-in-quoted.claims.yaml:4:9
+show:
+  - "f('\\q') ──▶ 1"
