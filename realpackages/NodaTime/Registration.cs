@@ -11,4 +11,10 @@ using Proofmark.Testing;
     typeof(CultureInfo), typeof(LocalDatePattern), typeof(SingleTransitionDateTimeZone), typeof(FakeClock), typeof(TimeSpan),
     typeof(NodaTime.Calendars.Era), typeof(NodaTime.Calendars.IslamicLeapYearPattern), typeof(NodaTime.Calendars.IslamicEpoch),
     typeof(NodaTime.TimeZones.Resolvers), typeof(DateTime), typeof(DateTimeKind), typeof(DateTimeOffset), typeof(JulianCalendar),
-    typeof(System.Text.StringBuilder))]
+    typeof(System.Text.StringBuilder),
+    // NodaTime's own types, named in claims (LocalDate(2010, 6, 19), Period.FromMonths(1), DateTimeZoneProviders.Tzdb[...]).
+    typeof(NodaTime.LocalDate), typeof(NodaTime.LocalTime), typeof(NodaTime.LocalDateTime), typeof(NodaTime.YearMonth),
+    typeof(NodaTime.Period), typeof(NodaTime.PeriodUnits), typeof(NodaTime.Duration), typeof(NodaTime.Instant), typeof(NodaTime.Offset),
+    typeof(NodaTime.CalendarSystem), typeof(NodaTime.DateTimeZone), typeof(NodaTime.DateTimeZoneProviders), typeof(NodaTime.ZonedDateTime),
+    typeof(NodaTime.NodaConstants), typeof(NodaTime.IsoDayOfWeek), typeof(NodaTime.Text.InvalidPatternException),
+    typeof(NodaTime.Text.UnparsableValueException))]
