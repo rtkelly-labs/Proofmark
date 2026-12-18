@@ -1215,13 +1215,13 @@ sealed class ReleaseException(string message) : Exception(message);
 // A real package's scoreboard, in the ParityLadder format: the rung counts, the claim lines refused by code, a count
 // table per .claims file, and each claim that ran keyed by its member's doc ID and line. Parsed, bound and compiled are
 // not reported by a packed build, so each refused claim line counts against the earliest rung its codes belong to:
-// PM0520–0523, PM0525 and PM0526 at binding, PM0524, PM0527 and PM0528 at compiling, every other code at parsing. A
-// claim is compared by its doc ID and text (and which repeat of that text it is), never by its line, so a line added
-// above it moves no claim.
+// PM0520–0523, PM0525, PM0526, PM0529, PM0532 and PM0533 at binding, PM0524, PM0527, PM0528 and PM0531 at compiling,
+// every other code at parsing. A claim is compared by its doc ID and text (and which repeat of that text it is), never
+// by its line, so a line added above it moves no claim.
 sealed class Scoreboard
 {
-    private static readonly string[] BindCodes = ["PM0520", "PM0521", "PM0522", "PM0523", "PM0525", "PM0526"];
-    private static readonly string[] CompileCodes = ["PM0524", "PM0527", "PM0528"];
+    private static readonly string[] BindCodes = ["PM0520", "PM0521", "PM0522", "PM0523", "PM0525", "PM0526", "PM0529", "PM0532", "PM0533"];
+    private static readonly string[] CompileCodes = ["PM0524", "PM0527", "PM0528", "PM0531"];
     internal static readonly string[] Rungs = ["claim lines", "… refused", "… parsed", "… bound", "… compiled", "… ran", "… passing", "… failing with PM0501", "… failing otherwise", "… neither refused nor run", "other lines refused"];
 
     private string _header = "";
