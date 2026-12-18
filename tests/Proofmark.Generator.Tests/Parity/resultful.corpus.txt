@@ -982,10 +982,6 @@ claim lines                               1169
 283: Some("SAVE10") -- Cast() --> Some(TCast("SAVE10"))    (throws if the value isn't a TCast)
     PM0520 'TCast' is not a definition, a lambda parameter, Option<T>.Cast<TCast>() or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
 
-## PM0520 '…' is not a definition, a lambda parameter, Option<T>.None or a registered function; register the c… (1)
-1724: Option<string>.None --> None
-    PM0520 'Option' is not a definition, a lambda parameter, Option<T>.None or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
-
 ## PM0520 '…' is not a definition, a lambda parameter, Result<T, TError>.Cast<TCast>() or a registered functio… (1)
 1460: Ok(1) -- Cast() --> Ok(TCast(1))    (throws if the value isn't a TCast)
     PM0520 'TCast' is not a definition, a lambda parameter, Result<T, TError>.Cast<TCast>() or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
@@ -1009,6 +1005,10 @@ claim lines                               1169
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (plusFunc = x => … (1)
 854: Fail(["sold out"]), Fail(["declined"]) -- Plus(plusFunc) --> Fail(["sold out", "declined"])    (plusFunc not called)
     PM0525 'plusFunc' is a stand-in, which is not run as a test yet; define it in the block, such as (plusFunc = x => x + 1)
+
+## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (string = x => x … (1)
+1724: Option<string>.None --> None
+    PM0525 'string' is a stand-in, which is not run as a test yet; define it in the block, such as (string = x => x + 1)
 
 ## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.BindValue<T, TError>(Task<VoidResult<… (1)
 389: Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")

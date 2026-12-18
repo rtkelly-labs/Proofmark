@@ -123,6 +123,9 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 Why a doc claim did not become a test: a build error at its doc line, and the claim is left out of the tests, so no
 `CSxxxx` reaches the user. Examples document `static int Add(int a, int b)` in `Calc`. PM0520's hint names the public
 types of the member's assembly that define the name: `Lib.Sums defines it: register it with [assembly: ProofmarkFunctions(typeof(Lib.Sums))]`.
+A claim names the member's own type and the registered classes as types: `Span(1)` constructs one, `Span.FromDays(1)`
+and `Day.Monday` name its statics. Any other type of the assembly is PM0520 `'Span' is the type Lib.Span, which a claim
+names only when it is registered`.
 
 | Code | Example | Message |
 |---|---|---|
