@@ -32,8 +32,15 @@ internal static class ClaimsFile
     /// member: a header for a type, field or event, a header that is no documentation ID, or a claim line above every
     /// header. It never throws for any text.
     /// </summary>
-    public static ClaimsFileRead Read(string path, SourceText text, CancellationToken cancellationToken)
+    /// <param name="path">The file's full path, which diagnostics name.</param>
+    /// <param name="text">The file's text.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <param name="name">The file relative to its project, which its claims' keys name; its path when not known.</param>
+    /// <returns>The members, the problems and the imports.</returns>
+    public static ClaimsFileRead Read(string path, SourceText text, CancellationToken cancellationToken, string? name = null)
     {
+        var source = (name ?? path).Replace('\\', '/');
+        var headers = 0;
         var members = new List<DocMember>();
         var problems = new List<ClaimsFileProblem>();
         var imports = new List<ClaimsImport>();
@@ -45,7 +52,7 @@ internal static class ClaimsFile
             if (member is { } done)
             {
                 var (kind, name) = KindAndName(done.DocId);
-                members.Add(new DocMember(done.DocId, kind, name, done.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(done.Lines)))) { Imports = imported });
+                members.Add(new DocMember(done.DocId, kind, name, done.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(done.Lines)))) { Imports = imported, Source = $"{source}#{++headers}" });
             }
 
             member = null;

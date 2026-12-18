@@ -116,15 +116,7 @@ public static class ClaimCheck
         ArgumentNullException.ThrowIfNull(actual);
         try
         {
-            switch (actual())
-            {
-                case Task task:
-                    await task.ConfigureAwait(false);
-                    break;
-                case ValueTask task:
-                    await task.ConfigureAwait(false);
-                    break;
-            }
+            await Completion(actual).ConfigureAwait(false);
         }
         catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
@@ -173,15 +165,7 @@ public static class ClaimCheck
         ArgumentNullException.ThrowIfNull(actual);
         try
         {
-            switch (actual())
-            {
-                case Task task:
-                    await task.ConfigureAwait(false);
-                    break;
-                case ValueTask task:
-                    await task.ConfigureAwait(false);
-                    break;
-            }
+            await Completion(actual).ConfigureAwait(false);
         }
         catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
@@ -254,15 +238,7 @@ public static class ClaimCheck
         ArgumentNullException.ThrowIfNull(actual);
         try
         {
-            switch (actual())
-            {
-                case Task task:
-                    await task.ConfigureAwait(false);
-                    break;
-                case ValueTask task:
-                    await task.ConfigureAwait(false);
-                    break;
-            }
+            await Completion(actual).ConfigureAwait(false);
         }
         catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
@@ -308,6 +284,7 @@ public static class ClaimCheck
     [StackTraceHidden]
     private static T Run<T>(string claim, Func<T> actual)
     {
+        var calling = ClaimTiming.Calling();
         try
         {
             return actual();
@@ -316,11 +293,16 @@ public static class ClaimCheck
         {
             throw Verdict.ThrewFailure(claim, thrown);
         }
+        finally
+        {
+            ClaimTiming.Called(calling);
+        }
     }
 
     [StackTraceHidden]
     private static async Task<T> RunAsync<T>(string claim, Func<Task<T>> actual)
     {
+        var calling = ClaimTiming.Calling();
         try
         {
             return await actual().ConfigureAwait(false);
@@ -328,6 +310,33 @@ public static class ClaimCheck
         catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
             throw Verdict.ThrewFailure(claim, thrown);
+        }
+        finally
+        {
+            ClaimTiming.Called(calling);
+        }
+    }
+
+    /// <summary>Runs the call and awaits a task it returns, timed as the claim's call however it ends.</summary>
+    [StackTraceHidden]
+    private static async Task Completion<T>(Func<T> actual)
+    {
+        var calling = ClaimTiming.Calling();
+        try
+        {
+            switch (actual())
+            {
+                case Task task:
+                    await task.ConfigureAwait(false);
+                    break;
+                case ValueTask task:
+                    await task.ConfigureAwait(false);
+                    break;
+            }
+        }
+        finally
+        {
+            ClaimTiming.Called(calling);
         }
     }
 }

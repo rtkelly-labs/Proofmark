@@ -91,9 +91,19 @@ public sealed class ClaimGenerator : IIncrementalGenerator
             .Where(static pair => pair.Right.GetOptions(pair.Left).TryGetValue(ClaimsFile.Metadata, out var value)
                 && string.Equals(value, "true", System.StringComparison.OrdinalIgnoreCase))
             .Select(static (pair, cancellationToken) => pair.Left.GetText(cancellationToken) is { } text
-                ? ClaimsFile.Read(pair.Left.Path, text, cancellationToken)
+                ? ClaimsFile.Read(pair.Left.Path, text, cancellationToken, Relative(pair.Left.Path, pair.Right.GlobalOptions))
                 : ClaimsFileRead.Empty)
             .WithTrackingName(TrackingNames.ClaimsFiles);
+
+    /// <summary>
+    /// The file relative to the project, which a claim's key names so it is the same wherever the project is built;
+    /// null when the build names no project directory or the file is outside it.
+    /// </summary>
+    internal static string? Relative(string path, Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions options) =>
+        options.TryGetValue("build_property.MSBuildProjectDirectory", out var project) && project.Length > 0
+            && path.StartsWith(project, System.StringComparison.Ordinal) && path.Length > project.Length
+            ? path.Substring(project.Length).TrimStart('/', '\\')
+            : null;
 
     /// <summary>Each <c>[ProofmarkWiring]</c> class, read into an equatable model that holds no symbol.</summary>
     internal static IncrementalValuesProvider<WiringModel> Wirings(IncrementalGeneratorInitializationContext context) =>
