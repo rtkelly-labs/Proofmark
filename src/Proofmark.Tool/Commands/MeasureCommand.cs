@@ -72,6 +72,7 @@ internal static partial class MeasureCommand
         var output = format == "json"
             ? JsonSerializer.Serialize(new MeasureReport([.. files.Select(MeasuredFile.Of)]), ToolJson.Readable.MeasureReport)
             : arguments.Has("--lines") ? LineTable(files) : FileTable(files);
+        output += documentation.Types.Count == 0 && format == "text" ? " (no --docs: no overloads or package types known)" : "";
         await Output.Write(context, output, cancellationToken).ConfigureAwait(false);
         return 0;
     }
