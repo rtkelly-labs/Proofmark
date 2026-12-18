@@ -60,6 +60,7 @@ public sealed class DocExamples
         { Calc + "```claims refuses PM0520\nM:Lib.Calc.Add(System.Int32,System.Int32)\n    2, 3 -- Add() --> 5\n```\n", ["page.md:10: expected PM0520 at line 12, but the engine gave no diagnostic"] },
         { Calc + "```claims refuses PM0520\nM:Lib.Calc.Add(System.Int32,System.Int32)\n    2, 3 -- Add() --> 5\n    2, 3 -- Add() --> Sum(5)\n```\n", ["page.md:10: a refuses block with several claims marks the refused ones with a # PM0520 comment above each"] },
         { "```csharp\nnamespace Lib;\n\npublic static class Calc\n{\n    /// <code>\n    /// 1 -- Twice() --> 3\n    /// </code>\n    public static int Twice(int x) => x * 2;\n}\n```\n", ["page.md:7: the claim failed: PM0501 1 -- Twice() --> 3 does not hold: it gave 2"] },
+        { "```csharp fails\nnamespace Lib;\n\npublic static class Calc\n{\n    /// <code>\n    /// 1 -- Twice() --> 2\n    /// </code>\n    public static int Twice(int x) => x * 2;\n}\n```\n", ["page.md:7: the block says this claim fails, but it passed"] },
         { "```xml from tests/nowhere.csproj\n<Project />\n```\n", ["page.md:1: tests/nowhere.csproj is no file of the repository"] },
         { "```xml from tests/Skeleton/global.json\n<Project />\n```\n", ["page.md:1: the block is no longer an excerpt of tests/Skeleton/global.json"] },
     };
@@ -69,7 +70,7 @@ public sealed class DocExamples
     public async Task A_block_that_does_not_do_what_it_says_is_reported_at_its_line(string page, string[] problems) =>
         Assert.Equal(problems, await DocRunner.Run(DocPage.Read("page.md", page), OwnDocs.Root));
 
-    /// <summary>Each verb, kept: a passing claim, a refusal at its marked line with its message shown, a failure with what it gave, a doc claim, an excerpt.</summary>
+    /// <summary>Each verb, kept: a passing claim, a refusal at its marked line with its message shown, a failure with what it gave, doc claims that pass, fail and are refused, an excerpt.</summary>
     [Fact]
     public async Task A_page_whose_blocks_do_what_they_say_has_no_problems()
     {
@@ -110,6 +111,38 @@ public sealed class DocExamples
 
             ```json from tests/Skeleton/global.json
             "runner": "Microsoft.Testing.Platform"
+            ```
+
+            ```csharp fails
+            namespace Wrong;
+
+            public static class Calc
+            {
+                /// <code>
+                /// 2, 3 -- Add() --> 6
+                /// </code>
+                public static int Add(int a, int b) => a + b;
+            }
+            ```
+
+            ```text
+            PM0501 2, 3 -- Add() --> 6 does not hold: it gave 5
+            ```
+
+            ```csharp refuses PM0520
+            namespace Unbound;
+
+            public static class Calc
+            {
+                /// <code>
+                /// 2, 3 -- Add() --> Sum(5)
+                /// </code>
+                public static int Add(int a, int b) => a + b;
+            }
+            ```
+
+            ```text
+            PM0520 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
             ```
             """;
 

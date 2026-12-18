@@ -241,7 +241,7 @@ Task("Skeleton")
             "with ProofmarkClaimSeverity=warning the unbindable claim is warning PM0520 at Calc.cs(8,…) and the build succeeds", lenientOutput);
         Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line, a warning with ProofmarkClaimSeverity=warning.");
 
-        // Central package management (docs/getting-started.md): tests/SkeletonCpm laid over a fresh copy gives a
+        // Central package management (docs/02-getting-started.md): tests/SkeletonCpm laid over a fresh copy gives a
         // Directory.Packages.props and a test project whose PackageReferences carry no version, and the claim passes.
         var cpm = System.IO.Path.Combine(root, "cpm");
         CopyDirectory("tests/Skeleton", cpm);

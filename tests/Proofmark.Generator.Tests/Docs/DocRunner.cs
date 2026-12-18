@@ -19,7 +19,7 @@ internal static partial class DocRunner
         var problems = new List<string>(page.Problems);
         var library = page.Blocks.Where(static b => b.Kind is { Language: "csharp", Verb: Verb.Passes }).ToList();
         var project = DocProject.Of([.. library.Select(b => (page.Path, b.AtPageLines))]);
-        var registration = string.Join("\n", library.SelectMany(static b => b.Lines).Where(static l => l.StartsWith("[assembly:", StringComparison.Ordinal)));
+        var registration = Registration(library);
         if (library.Count > 0)
         {
             await Check(page, library, project.Generate(registration), problems);
@@ -31,6 +31,9 @@ internal static partial class DocRunner
             {
                 case { Language: "claims", Verb: Verb.Passes or Verb.Fails or Verb.Refuses }:
                     await Check(page, [block], project.GenerateClaims(block.AtPageLines, page.Path, registration), problems);
+                    break;
+                case { Language: "csharp", Verb: Verb.Fails or Verb.Refuses }:
+                    await Check(page, [block], DocProject.Of([(page.Path, block.AtPageLines)]).Generate(Registration([block])), problems);
                     break;
                 case { Verb: Verb.Excerpt, From: { } from }:
                     Excerpt(page, block, root, from, problems);
@@ -122,6 +125,10 @@ internal static partial class DocRunner
             problems.Add($"{page.Path}:{text.Line}: the text block shows{Lines(text.Lines)}\nbut the engine gave{Lines(messages)}");
         }
     }
+
+    /// <summary>The <c>[assembly: ...]</c> lines of <paramref name="blocks"/>: the test project's registration.</summary>
+    private static string Registration(List<DocBlock> blocks) =>
+        string.Join("\n", blocks.SelectMany(static b => b.Lines).Where(static l => l.StartsWith("[assembly:", StringComparison.Ordinal)));
 
     /// <summary>The page lines of a block's claims: its indented lines with arrows (a <c>.claims</c> block) or its doc comment lines with arrows (C#).</summary>
     private static IEnumerable<int> ClaimLines(DocBlock block) =>
