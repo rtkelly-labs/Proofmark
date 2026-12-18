@@ -1,0 +1,5 @@
+# MoreLINQ's LeftJoin, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+# No test below translates: every result is a (Side, tuple, tuple) value tuple over an enum the test file defines,
+# and the rest are laziness checks (ml-untranslated/LeftJoin.txt).

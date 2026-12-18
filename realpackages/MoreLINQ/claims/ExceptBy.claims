@@ -1,0 +1,14 @@
+# MoreLINQ's ExceptBy, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:MoreLinq.MoreEnumerable.ExceptBy``2(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+# test ExceptByTest.cs:27 SimpleExceptBy
+    ["aaa", "bb", "c", "dddd"] -- ExceptBy(["xx", "y"], x => x.Length) --> ["aaa", "dddd"]
+# test ExceptByTest.cs:43 ExceptByDoesNotRepeatSourceElementsWithDuplicateKeys
+    ["aaa", "bb", "c", "a", "b", "c", "dddd"] -- ExceptBy(["xx"], x => x.Length) --> ["aaa", "c", "dddd"]
+
+M:MoreLinq.MoreEnumerable.ExceptBy``2(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})
+# test ExceptByTest.cs:52 ExceptByWithComparer
+    ["first", "second", "third", "fourth"] -- ExceptBy(["FIRST", "thiRD", "FIFTH"], word => word, StringComparer.OrdinalIgnoreCase) --> ["second", "fourth"]
+# test ExceptByTest.cs:61 ExceptByNullComparer
+    ["aaa", "bb", "c", "dddd"] -- ExceptBy(["xx", "y"], x => x.Length, null) --> ["aaa", "dddd"]
