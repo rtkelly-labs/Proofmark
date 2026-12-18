@@ -158,7 +158,7 @@ public sealed class Printing
         Assert.NotEqual(loop, new ComprehensionExpr(loop.Variable, loop.Range, loop.Accumulator, loop.Initial, loop.Condition, loop.Step, loop.Range, loop.Macro));
         Assert.NotEqual(loop, new ComprehensionExpr(loop.Variable, loop.Range, loop.Accumulator, loop.Initial, loop.Condition, loop.Step, loop.Result, new CallExpr(null, "f", [])));
         Assert.Equal(string.Empty, new ComprehensionExpr(null!, loop.Range, null!, loop.Initial, loop.Condition, loop.Step, loop.Result, loop.Macro).Variable + new ComprehensionExpr(null!, loop.Range, null!, loop.Initial, loop.Condition, loop.Step, loop.Result, loop.Macro).Accumulator);
-        Assert.Equal(string.Empty, new SelectExpr(new IdentifierExpr("a"), null!).Field);
+        Assert.Throws<ArgumentNullException>(() => new SelectExpr(new IdentifierExpr("a"), null!));
         Assert.Equal(string.Empty, new CallExpr(null, null!, []).Function);
         Assert.Equal(new Span(1, 4), Span.Cover(new Span(1, 2), new Span(3, 4)));
         Assert.Equal(3, new Span(1, 4).Length);

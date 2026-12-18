@@ -74,6 +74,16 @@ public sealed class Selectors
     }
 
     [Fact]
+    public void A_plain_name_is_non_empty_and_holds_only_identifier_characters()
+    {
+        Assert.False(Lexer.IsPlainName(string.Empty));
+        Assert.False(Lexer.IsPlainName("1st"));
+        Assert.False(Lexer.IsPlainName("in"));
+        Assert.False(Lexer.IsPlainName("a:b"));
+        Assert.True(Lexer.IsPlainName("a_1"));
+    }
+
+    [Fact]
     public void A_backticked_field_lexes_as_one_quoted_name()
     {
         var tokens = Lexer.Tokenize(new Source("a.`content-type`")).Tokens;
@@ -83,8 +93,15 @@ public sealed class Selectors
     }
 
     [Fact]
-    public void An_empty_field_built_in_code_prints_as_empty_backticks()
-        => Assert.Equal("a.``", Printer.Print(new SelectExpr(new IdentifierExpr("a"), string.Empty)));
+    public void A_field_that_cannot_be_spelled_is_refused_when_built()
+    {
+        var operand = new IdentifierExpr("a");
+
+        Assert.Equal("field", Assert.Throws<ArgumentNullException>(() => new SelectExpr(operand, null!)).ParamName);
+        Assert.Equal("field", Assert.Throws<ArgumentException>(() => new SelectExpr(operand, string.Empty)).ParamName);
+        Assert.Equal("field", Assert.Throws<ArgumentException>(() => new SelectExpr(operand, "a:b")).ParamName);
+        Assert.Equal("field", Assert.Throws<ArgumentException>(() => new SelectExpr(operand, "a`b")).ParamName);
+    }
 
     [Fact]
     public void A_backticked_field_is_never_part_of_a_dotted_name()
