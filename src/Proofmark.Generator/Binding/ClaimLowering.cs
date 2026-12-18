@@ -43,6 +43,9 @@ internal sealed class ClaimLowering
 
     // Each piece's own text, where the claim gives one: a fractional literal is written from it, never through a double.
     private readonly Dictionary<Expr, string> _texts = new(ClaimTypes.ByReference.Instance);
+
+    /// <summary>Each input computed at a place of a number type, which it is written in: <c>1 + 1</c> at an int adds ints.</summary>
+    private readonly Dictionary<Expr, BareInput> _numbers = new(ClaimTypes.ByReference.Instance);
     private readonly ClaimTypes _types = new();
     private readonly Dictionary<Expr, int> _slots = new(ClaimTypes.ByReference.Instance);
     private readonly Dictionary<string, string> _recorded = new(StringComparer.Ordinal);
@@ -504,6 +507,11 @@ internal sealed class ClaimLowering
                 _lifts[inputs[index]] = lift;
             }
 
+            if (target.Places[index] is { } numbered && numbered.Number.Length > 0 && Computed(inputs[index], numbered.Many))
+            {
+                _numbers[inputs[index]] = numbered;
+            }
+
             var bare = IsBare(inputs[index]);
             if (bare && target.Places[index] is { } place)
             {
@@ -675,6 +683,102 @@ internal sealed class ClaimLowering
         return own is null || _typing.Fits(type, own) ? $"(({ClaimScope.Display(type)})({value}))" : value;
     }
 
+    /// <summary>
+    /// Whether the input is computed in a type CEL chooses (its ints 64-bit) where the place takes a .NET number: arithmetic
+    /// or a choice at one number, a list or a map or filter at many.
+    /// </summary>
+    private bool Computed(Expr input, bool many) => many
+        ? input is ListExpr { Elements.Count: > 0 } || input is ComprehensionExpr { Macro.Function: "map" or "filter" }
+        : input is CallExpr { Function: Operators.Conditional } || (input is CallExpr call && Numeric(call) && Arithmetic(call.Function) is not null);
+
+    /// <summary>The C# operator of CEL arithmetic; null for any other function. Only numbers reach it at a number place.</summary>
+    private static string? Arithmetic(string function) => function switch
+    {
+        Operators.Add => "+",
+        Operators.Subtract => "-",
+        Operators.Multiply => "*",
+        Operators.Divide => "/",
+        Operators.Remainder => "%",
+        Operators.Negate => "-",
+        _ => null,
+    };
+
+    /// <summary>
+    /// The input written in the place's number type <paramref name="number"/>, as the host would write it: its literals
+    /// with the type's suffix (<c>0.1m</c>), its arithmetic in the type (checked, as the test is, so an overflow is the
+    /// host's), a list as an array of it, a map or filter giving one; anything else as it lowers.
+    /// </summary>
+    private string? Numbered(Expr expression, string number, bool many)
+    {
+        switch (expression)
+        {
+            case ListExpr { Elements.Count: > 0 } list when many:
+                var items = list.Elements.Select(item => Numbered(item, number, many: false)).ToList();
+                return items.Any(item => item is null) ? null : $"new {number}[] {{ {string.Join(", ", items)} }}";
+            case ComprehensionExpr { Macro: var macro } when many && macro.Function is "map" or "filter":
+                return Mapped(macro, number);
+            case ConstantExpr { Value: IntValue } constant when !many:
+                return Suffixed(Constant(constant.Value), number switch
+                {
+                    "long" => "L",
+                    "ulong" => "UL",
+                    "uint" => "U",
+                    "decimal" => "m",
+                    "float" => "f",
+                    "double" => "d",
+                    _ => "",
+                });
+            case ConstantExpr { Value: DoubleValue fraction } constant when !many:
+                var written = Fractional(constant, fraction.Number);
+                return number switch
+                {
+                    "decimal" => Suffixed(written, "m"),
+                    "float" => Suffixed(written, "f"),
+                    _ => written,
+                };
+            case CallExpr { Function: Operators.Conditional } choice when !many:
+                return Lower(choice.Arguments[0]) is { } condition && Numbered(choice.Arguments[1], number, many) is { } whenTrue
+                    && Numbered(choice.Arguments[2], number, many) is { } whenFalse
+                    ? $"({condition} ? {whenTrue} : {whenFalse})"
+                    : null;
+            case CallExpr call when !many && Arithmetic(call.Function) is { } op:
+                var operands = call.Arguments.Select(operand => Numbered(operand, number, many)).ToList();
+                if (operands.Any(operand => operand is null))
+                {
+                    return null;
+                }
+
+                var value = operands.Count == 1 ? $"({op}{operands[0]})" : $"({operands[0]} {op} {operands[1]})";
+                // C# computes a short or a byte as an int, so the result is cast back, checked as the test is.
+                return number is "sbyte" or "byte" or "short" or "ushort" ? $"(({number}){value})" : value;
+            default:
+                return Lower(expression);
+        }
+    }
+
+    /// <summary>A map or filter at many numbers: a filter's list and a map's result in the number type, as an array.</summary>
+    private string? Mapped(CallExpr macro, string number)
+    {
+        var variable = (IdentifierExpr)macro.Arguments[0];
+        var filter = macro.Function == "filter";
+        // A filter keeps its list's items, so they are the place's numbers; a map's are too when they're int literals,
+        // which CEL would make 64-bit: [1, 2].map(x, x * 10) at an int[] maps ints.
+        var numbered = filter || macro.Target is ListExpr { Elements.Count: > 0 } literal && literal.Elements.All(item => item is ConstantExpr { Value: IntValue });
+        var items = numbered ? Numbered(macro.Target!, number, many: true) : Lower(macro.Target!);
+        _parameters.Add(variable.Name);
+        var kept = filter || macro.Arguments.Count == 3 ? Lower(macro.Arguments[1]) : "";
+        var result = filter ? "" : Numbered(macro.Arguments[macro.Arguments.Count - 1], number, many: false);
+        _parameters.RemoveAt(_parameters.Count - 1);
+        if (items is null || kept is null || result is null)
+        {
+            return null;
+        }
+
+        var v = Escape(variable.Name);
+        var source = kept.Length == 0 ? items : $"{Linq}Where({items}, {v} => {kept})";
+        return filter ? $"{Linq}ToArray({source})" : $"{Linq}ToArray({Linq}Select({source}, {v} => {result}))";
+    }
+
     /// <summary>Whether the input has no type of its own: <c>[]</c>, or a name that isn't a scenario name or a definition.</summary>
     private bool IsBare(Expr input) => input switch
     {
@@ -713,6 +817,12 @@ internal sealed class ClaimLowering
         {
             _ = _typed.Remove(expression);
             return Typed(expression, typed);
+        }
+
+        if (_numbers.TryGetValue(expression, out var numbered))
+        {
+            _ = _numbers.Remove(expression);
+            return Numbered(expression, numbered.Number, numbered.Many);
         }
 
         var bare = _bare.FirstOrDefault(entry => ReferenceEquals(entry.Input, expression));

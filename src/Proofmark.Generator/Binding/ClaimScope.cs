@@ -342,8 +342,49 @@ internal sealed class ClaimScope
 /// <param name="Cast">The type, as a cast names it.</param>
 internal sealed record BareInput(string Cast)
 {
+    /// <summary>
+    /// The C# name of the number type the place takes (<c>int</c> for an int place, or for an <c>int[]</c> or a sequence
+    /// of ints), which arithmetic and lists in a claim's input are written in, as the host would write them; empty
+    /// when the place takes no number.
+    /// </summary>
+    public string Number { get; init; } = "";
+
+    /// <summary>Whether the place takes many numbers, an array or a sequence an array is, rather than one.</summary>
+    public bool Many { get; init; }
+
     /// <summary>The bare input for a place of <paramref name="type"/>; null when the type is open.</summary>
-    public static BareInput? Of(ITypeSymbol type) => Open(type) ? null : new BareInput(ClaimScope.Display(type));
+    public static BareInput? Of(ITypeSymbol type) => Open(type) ? null : new BareInput(ClaimScope.Display(type))
+    {
+        Number = NumberOf(type) ?? (Element(type) is { } element ? NumberOf(element) ?? "" : ""),
+        Many = NumberOf(type) is null && Element(type) is { } many && NumberOf(many) is not null,
+    };
+
+    /// <summary>The C# name of a number type; null for any other type.</summary>
+    private static string? NumberOf(ITypeSymbol type) => type.SpecialType switch
+    {
+        SpecialType.System_SByte => "sbyte",
+        SpecialType.System_Byte => "byte",
+        SpecialType.System_Int16 => "short",
+        SpecialType.System_UInt16 => "ushort",
+        SpecialType.System_Int32 => "int",
+        SpecialType.System_UInt32 => "uint",
+        SpecialType.System_Int64 => "long",
+        SpecialType.System_UInt64 => "ulong",
+        SpecialType.System_Single => "float",
+        SpecialType.System_Double => "double",
+        SpecialType.System_Decimal => "decimal",
+        _ => null,
+    };
+
+    /// <summary>The element of an array, or of a sequence an array converts to (<c>IReadOnlyList&lt;T&gt;</c>); null otherwise.</summary>
+    private static ITypeSymbol? Element(ITypeSymbol type) => type switch
+    {
+        IArrayTypeSymbol array => array.ElementType,
+        INamedTypeSymbol { TypeArguments.Length: 1 } named when named.OriginalDefinition.SpecialType is SpecialType.System_Collections_Generic_IEnumerable_T
+            or SpecialType.System_Collections_Generic_IReadOnlyList_T or SpecialType.System_Collections_Generic_IReadOnlyCollection_T
+            or SpecialType.System_Collections_Generic_IList_T or SpecialType.System_Collections_Generic_ICollection_T => named.TypeArguments[0],
+        _ => null,
+    };
 
     /// <summary>Whether the type has a type parameter in it, which generated code can't name.</summary>
     internal static bool Open(ITypeSymbol type) => type switch

@@ -129,7 +129,6 @@ public sealed class PlacedLiterals
                 /// <code>
                 /// Whole(0.12345678901234567890123456789) --> true
                 /// Whole(1e30) --> true
-                /// Whole(1.5 + 2.5) --> true
                 /// </code>
                 public static bool Whole(decimal x) => true;
 
@@ -145,8 +144,7 @@ public sealed class PlacedLiterals
             [
                 $"PM0524 /lib/Lib.cs(7,9): '{WalkingSkeleton.Printed("Whole(0.12345678901234567890123456789) --> true")}' does not compile against Calc.Whole(decimal): Argument 1: cannot convert from 'double' to 'decimal'",
                 $"PM0524 /lib/Lib.cs(8,9): '{WalkingSkeleton.Printed("Whole(1e30) --> true")}' does not compile against Calc.Whole(decimal): Argument 1: cannot convert from 'double' to 'decimal'",
-                $"PM0524 /lib/Lib.cs(9,9): '{WalkingSkeleton.Printed("Whole(1.5 + 2.5) --> true")}' does not compile against Calc.Whole(decimal): Argument 1: cannot convert from 'double' to 'decimal'",
-                $"PM0524 /lib/Lib.cs(15,9): '{WalkingSkeleton.Printed("Half(0.123456789) --> 0.0")}' does not compile against Calc.Half(float): Argument 1: cannot convert from 'double' to 'float'",
+                $"PM0524 /lib/Lib.cs(14,9): '{WalkingSkeleton.Printed("Half(0.123456789) --> 0.0")}' does not compile against Calc.Half(float): Argument 1: cannot convert from 'double' to 'float'",
             ],
             generated.Diagnostics);
     }
