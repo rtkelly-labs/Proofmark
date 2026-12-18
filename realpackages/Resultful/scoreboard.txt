@@ -1,6 +1,6 @@
 # Resultful at 6d710101961a5965778bce87db4d6e12532ab8ef, its claims run by the packed Proofmark.Testing (RealPackages; do not edit).
-# A claim line is a doc line holding the outcome arrow. Parsed and bound count each refused line at the earliest
-# rung its codes belong to (realpackages/README.md); a claim is keyed by its member's doc ID and doc line.
+# A claim line holds the outcome arrow. Parsed and bound count each refused claim line at the earliest rung its codes
+# belong to (realpackages/README.md); a claim is keyed by its member's doc ID and line, and compared by doc ID and text.
 
 claim lines                               1169
 … refused                                  657
@@ -11,6 +11,8 @@ claim lines                               1169
 … passing                                  433
 … failing with PM0501                       79
 … failing otherwise                          0
+… neither refused nor run                    0
+other lines refused                          0
 
 ## refused lines by code
 PM0105                                      22
