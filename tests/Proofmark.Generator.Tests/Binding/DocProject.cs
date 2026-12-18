@@ -31,6 +31,7 @@ internal sealed class DocProject
         MetadataReference.CreateFromFile(typeof(Xunit.FactAttribute).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Xunit.TheoryDataRow).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Proofmark.Expressions.Parser).Assembly.Location),
     ]);
 
     private DocProject(Compilation library, MetadataReference reference, IReadOnlyList<(string Path, string Text)> sources)
