@@ -190,6 +190,17 @@ internal static class ClaimBinder
                 definitions,
                 [.. all.Where(definition => definition.Value.Expression is null).Select(definition => definition.Name.Text)],
                 all.GroupBy(definition => definition.Name.Text, StringComparer.Ordinal).ToDictionary(group => group.Key, group => Spot(block, group.First().Name.Position).Line, StringComparer.Ordinal));
+            // Each definition reports its own refusal at its line, once, whatever the claims that use it fail on first.
+            foreach (var definition in definitions.Values)
+            {
+                var alone = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused };
+                if (alone.Untyped(definition.Expression!, definition.Span.Start) is null && alone.Failure is { } failure
+                    && failure.Offset >= definition.Span.Start && failure.Offset < definition.Span.End)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(failure.Id, failure.Message, Spot(block, text, failure.Offset)));
+                }
+            }
+
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
                 if (Case(claim, block, text, target, symbol, scope, defined, diagnostics, pending, cancellationToken) is { } test)
@@ -346,17 +357,10 @@ internal static class ClaimBinder
 
         if (code is null)
         {
-            // A claim a definition's refusal failed says so, naming it; the definition's own diagnostic is reported once,
-            // where it is defined, however many claims use it.
+            // A claim a definition's refusal failed says so, naming it. The definition reported its own refusal at its line
+            // (Cases), once, however many claims use it; lowering stops at its first failure, so that refusal is the claim's.
             if (lowering.RefusedDefinition is { } name)
             {
-                var inner = lowering.Failure!.Value;
-                var at = new ClaimDiagnostic(inner.Id, inner.Message, Spot(block, text, inner.Offset));
-                if (inner.Id != ClaimDiagnostics.RefusedDefinition && !diagnostics.Contains(at))
-                {
-                    diagnostics.Add(at);
-                }
-
                 diagnostics.Add(new ClaimDiagnostic(
                     ClaimDiagnostics.RefusedDefinition,
                     $"'{printed}' uses {name}, whose definition at line {defined.Lines[name]} is refused, so the claim is not run; fix the definition",
