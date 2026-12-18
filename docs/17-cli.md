@@ -1,10 +1,10 @@
 # The proofmark command line
 
-`proofmark` checks, lays out and measures a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
+`proofmark` checks, lays out, measures and shortens a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
 
 ## check
 
-Each project is built, and every PMxxxx its claims get prints as the IDE shows it:
+Each project is built, and every [PMxxxx](./12-errors.md) its claims get prints as the IDE shows it:
 
 ```bash from tests/Proofmark.Tool.Tests/Docs/check.transcript
 $ proofmark check Lib.Tests/Lib.Tests.csproj
@@ -29,7 +29,7 @@ Lib.Tests/claims/calc.claims:4:23: warning PM0520: 'Twice' is not a definition, 
 $ proofmark check claims/calc.claims --no-build
 claims/calc.claims:5:6: error PM0628: 'two' is already defined at 4:6; give each definition its own name (parsed, not bound)
 claims/calc.claims:7:5: error PM0530: '2 plus 3 is 5' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment (parsed, not bound)
-claims/calc.claims:8:1: error PM0529: 'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
+claims/calc.claims:8:17: error PM0620: a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given (parsed, not bound)
 3 errors, 0 warnings; 0 projects built, 1 file parsed, not bound
 # exit 1
 ```
@@ -80,13 +80,13 @@ Exit code: 0 when no diagnostic is an error, 1 when one is, 2 for a usage error.
 ```claims from tests/Proofmark.Tool.Tests/Docs/examples/layout/messy.claims
 using Lib.Text
 using Lib
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
   1,2 -- Add() --> 3
    two, 2 ── Add() ──▶ 4      given two == 2
   (two=2)
 # with a zero
   0 , 0 --  Add()  --> 0
-P:Lib.Calc.Zero
+Lib.Calc.Zero
 
 
     Zero --> 0
@@ -98,14 +98,14 @@ becomes this, each claim's arrows spaced and each definition above its section's
 using Lib
 using Lib.Text
 
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     (two = 2)
     1, 2 -- Add() --> 3
     two, 2 -- Add() --> 4    given two == 2
 # with a zero
     0, 0 -- Add() --> 0
 
-P:Lib.Calc.Zero
+Lib.Calc.Zero
     Zero --> 0
 ```
 
@@ -126,8 +126,8 @@ claim writes that the binder could find alone:
 ```bash from tests/Proofmark.Tool.Tests/Docs/measure.transcript
 $ proofmark measure layout/tidy.claims
 file                claims  tokens  mean score  line noise  header noise  noise/claim
-layout/tidy.claims       4      30         1.2           0             4         1.00
-1 file, 4 claims, line noise 0, header noise 4 (no --docs: no overloads or package types known)
+layout/tidy.claims       4      30         1.2           0             0         0.00
+1 file, 4 claims, line noise 0, header noise 0 (no --docs: no overloads or package types known)
 # exit 0
 ```
 
@@ -149,3 +149,30 @@ layout/tidy.claims       4      30         1.2           0             4        
 
 `--docs <file.xml>` reads a package's XML documentation for its type names and overloads; without it, a run says so.
 `--import` adds a namespace the claims import, and `--format json` gives every measure as data.
+
+## optimise
+
+`optimise` drops the qualifiers a claim line need not write. R1 drops a namespace the claims import, and R2 calls the
+header's member bare:
+
+```claims from tests/Proofmark.Tool.Tests/Docs/examples/qualified/parse.claims
+using Lib.Text
+
+Lib.Calc.Parse
+    Calc.Parse("1") --> 1
+    Calc.Parse("x") --> throws Lib.Text.BadInput
+```
+
+A rewrite is kept only where it changes nothing the claim binds. The project is built twice in a scratch folder, its
+`.claims` files as they are and as rewritten, and each line's compiled test must name the same members and types. The
+files and the project's own output stay untouched until `--write`. Without a build, each rewrite is listed unproven:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/optimise.transcript
+$ proofmark optimise qualified/parse.claims --no-build
+qualified/parse.claims:4: R2 drops 'Calc.': not proven (--no-build)
+qualified/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.': not proven (--no-build)
+0 lines bind the same when rewritten; 2 not rewritten
+# exit 0
+```
+
+It takes `check`'s build options, and `measure`'s `--docs` and `--import`.

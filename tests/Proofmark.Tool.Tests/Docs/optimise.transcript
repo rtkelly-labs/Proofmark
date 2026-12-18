@@ -1,0 +1,8 @@
+# proofmark optimise, run by Transcripts.cs in Docs/examples; docs/17-cli.md shows excerpts.
+
+# Without a build, each rewrite is listed, unproven.
+$ proofmark optimise qualified/parse.claims --no-build
+qualified/parse.claims:4: R2 drops 'Calc.': not proven (--no-build)
+qualified/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.': not proven (--no-build)
+0 lines bind the same when rewritten; 2 not rewritten
+# exit 0
