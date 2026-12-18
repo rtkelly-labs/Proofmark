@@ -54,7 +54,7 @@ We follow a strict, modern GitHub workflow across our repositories:
      `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the
      target's pinned count), and `Generator.Tests`' `Dogfood/` runs them in process, requires each to fail with PM0501
      when its value is altered, and holds `Dogfood/Self/*.claims` (pure CEL) to the Evaluator, the lowered C# and
-     cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/errors.md` PM01–PM04
+     cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/12-errors.md` PM01–PM04
      row's Example must give its Message exactly (`Catalogue.cs`).
    - Every fenced block in `docs/*.md` and `README.md` runs (`Generator.Tests`' `Docs/DocExamples`). Its info string is
      `<language> [fails | refuses PMxxxx... | from <path>]`, the language first for highlighters: `claims` (each claim
