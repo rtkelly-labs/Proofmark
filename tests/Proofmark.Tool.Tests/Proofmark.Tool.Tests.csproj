@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The proofmark command line's suites, run in-process against the tool's own code. Packages come from
+       paket.references; target frameworks from tests/Directory.Build.props. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Proofmark.Tool\Proofmark.Tool.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Real `dotnet build` output from the .NET 10 and 11 SDKs, read at run time by Binding/BuildOutput.cs. -->
+    <None Include="Binding\testdata\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- docs/cli.md's transcripts and the folder they run in, read at run time by Docs/Transcripts.cs. -->
+    <None Include="Docs\*.transcript;Docs\examples\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

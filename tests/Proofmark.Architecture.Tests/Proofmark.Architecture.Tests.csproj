@@ -8,6 +8,7 @@
     <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
     <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Tool/Proofmark.Tool.csproj" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
