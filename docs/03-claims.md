@@ -105,6 +105,47 @@ Lib.Calc.Less
 PM0525 'two' is a stand-in, which is not run as a test yet; define it in the block, such as (two = x => x + 1)
 ```
 
+## Steps
+
+A definition of a call is a step: a claim names it as its call, and its input fills the first place, or the `_`:
+
+```claims
+Lib.Calc.Add
+    (add3 = Add(3))
+    4 -- add3 --> 7
+
+Lib.Calc.Less
+    (from10 = Less(10, _))
+    15 -- from10 --> -5
+```
+
+A failure names the step it applied:
+
+```claims fails
+Lib.Calc.Add
+    (add3 = Add(3))
+    4 -- add3 --> 8
+```
+
+```text
+PM0501 4 -- add3 --> 8 (add3 is Add(3)) does not hold: it gave 7
+```
+
+A step with two holes is PM0522, and so is a claim that uses it:
+
+```claims refuses PM0522
+Lib.Calc.Less
+    # PM0522
+    (both = Less(_, _))
+    # PM0522
+    1 -- both --> 0
+```
+
+```text
+PM0522 a step takes one input, so it has one '_'; make another step for the other
+PM0522 'both' is a step whose definition is refused, so the claim is not run; fix the definition
+```
+
 ## No async
 
 A claim never says `await`; a task is awaited for it ([Async members](./07-binding.md#async-members)):

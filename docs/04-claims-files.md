@@ -70,7 +70,8 @@ parameters, and `IPattern[_].Parse` a generic type. A qualified name, `Lib.Calc.
 
 ## Definitions and comments
 
-A definition on its own line is in scope for the block's claims; a blank line or a `#` line is skipped:
+A definition on its own line is in scope for the block's claims, steps included ([Steps](./03-claims.md#steps)); a blank
+line or a `#` line is skipped:
 
 ```claims
 # Lib's arithmetic, claimed from outside.
@@ -92,7 +93,7 @@ Lib.Calc.Add
 ```
 
 ```text
-PM0628 'two' is already defined at 88:6; give each definition its own name
+PM0628 'two' is already defined at 89:6; give each definition its own name
 ```
 
 ## No prose
