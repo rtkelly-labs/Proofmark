@@ -1,0 +1,12 @@
+# proofmark format, run by Transcripts.cs in Docs/examples; docs/17-cli.md shows excerpts.
+
+# --check changes nothing: it names each file not laid out canonically, and exits 1 if there is one.
+$ proofmark format layout --check
+layout/messy.claims
+1 of 2 files not laid out canonically
+# exit 1
+
+# A file already laid out canonically passes.
+$ proofmark format layout/tidy.claims --check
+0 of 1 file not laid out canonically
+# exit 0

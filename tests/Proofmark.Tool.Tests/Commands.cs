@@ -19,15 +19,17 @@ public sealed class Commands
     }
 
     [Theory]
-    [InlineData("help", "check")]
-    [InlineData("check", "--help")]
-    public async Task A_command_s_help_says_what_it_needs(string first, string second)
+    [InlineData("help", "check", "proofmark check <paths> [options]", "Needs a build")]
+    [InlineData("check", "--help", "proofmark check <paths> [options]", "Needs a build")]
+    [InlineData("help", "format", "proofmark format <paths> [--check]", "No build")]
+    [InlineData("format", "--help", "proofmark format <paths> [--check]", "No build")]
+    public async Task A_command_s_help_says_whether_it_needs_a_build(string first, string second, string usage, string build)
     {
         using var tool = new ToolHarness();
 
         Assert.Equal(0, await tool.Run(first, second));
-        Assert.StartsWith("proofmark check <paths> [options]", tool.Out, StringComparison.Ordinal);
-        Assert.Contains("Needs a build", tool.Out, StringComparison.Ordinal);
+        Assert.StartsWith(usage, tool.Out, StringComparison.Ordinal);
+        Assert.Contains(build, tool.Out, StringComparison.Ordinal);
     }
 
     [Theory]

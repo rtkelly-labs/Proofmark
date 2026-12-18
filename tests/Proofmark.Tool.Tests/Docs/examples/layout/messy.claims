@@ -1,0 +1,12 @@
+using Lib.Text
+using Lib
+M:Lib.Calc.Add(System.Int32,System.Int32)
+  1,2 -- Add() --> 3
+   two, 2 ── Add() ──▶ 4      given two == 2
+  (two=2)
+# with a zero
+  0 , 0 --  Add()  --> 0
+P:Lib.Calc.Zero
+
+
+    Zero --> 0
