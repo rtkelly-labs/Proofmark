@@ -39,8 +39,9 @@ example on these pages runs this way.
 
 ## Who it is for
 
-Library authors who want their documented behaviour checked by the build ([Getting started](./02-getting-started.md)),
-and hosts that evaluate rules others write with a bounded CEL evaluator ([Strict CEL](./10-cel.md)).
+- library authors who want their documented behaviour checked by the build ([Getting started](./02-getting-started.md));
+- teams claiming the behaviour of a package they don't own, in `.claims` files ([Claims files](./04-claims-files.md));
+- hosts that evaluate rules others write, with a bounded CEL evaluator ([Strict CEL](./10-cel.md)).
 
 ## At a glance
 
@@ -49,8 +50,6 @@ Each claim below is a doc comment on the `Shop` library, and runs.
 A claim whose call takes every argument needs no inputs, and a block may define a name ([Claims](./03-claims.md)):
 
 ```csharp
-using System.Linq;
-
 namespace Shop;
 
 public static partial class Cart
@@ -93,8 +92,6 @@ public static partial class Cart
 Stand-ins checked for their calls ([Outcomes](./06-outcomes.md#stand-ins)):
 
 ```csharp
-using System.Linq;
-
 namespace Shop;
 
 public static partial class Cart
@@ -167,6 +164,6 @@ PM0520 'Sum' is not a definition, a lambda parameter, Prices.Total(int[]) or a r
 | claim on a service and its collaborators | [Wiring](./08-wiring.md) |
 | run CEL without claims | [Strict CEL](./10-cel.md) |
 | write CEL in a claim | [Expressions](./11-expressions.md) |
-| read claims from another file format | [Hosts](./13-hosts.md) |
 | look up a code | [Errors](./12-errors.md) |
+| read claims from another file format | [Hosts](./13-hosts.md) |
 | see what is defended | [Security](./16-security.md) |
