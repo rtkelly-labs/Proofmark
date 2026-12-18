@@ -103,7 +103,7 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 ## Working rules
 
 - Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
-- Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
+- Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful. Every docs block runs (`Docs/DocExamples`).
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
   has a reason.
