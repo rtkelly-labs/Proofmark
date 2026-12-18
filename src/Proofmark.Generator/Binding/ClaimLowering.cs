@@ -139,6 +139,121 @@ internal sealed class ClaimLowering
         return Untyped(expression);
     }
 
+    /// <summary>Whether <paramref name="owner"/>.<paramref name="function"/> names the documented static method or constructor.</summary>
+    private bool Documented(Expr owner, string function)
+    {
+        if (function != target.Name)
+        {
+            return false;
+        }
+
+        if (target.Kind == DocClaims.DocMemberKind.Constructor)
+        {
+            return Parts(owner) is { } parts && FullType([.. parts, function]) == target.Type;
+        }
+
+        return target.Kind == DocClaims.DocMemberKind.Method && target.IsStatic
+            && ((owner is IdentifierExpr named && named.Name == target.TypeName) || (Parts(owner) is { } typed && FullType(typed) == target.Type));
+    }
+
+    /// <summary>The type all of a dotted name's parts name, when one assembly defines it; null otherwise.</summary>
+    private string? FullType(List<string> parts) =>
+        scope.Qualified(parts) is { } found && found.Taken == parts.Count && found.Assemblies.Count == 1 ? found.Type : null;
+
+    /// <summary>
+    /// The parts of a chain of plain names (<c>NodaTime.Text.LocalDatePattern</c>) whose first part nothing in the claim's
+    /// scope names: no lambda parameter, definition, registered function or type the claim names bare. Null otherwise.
+    /// </summary>
+    private List<string>? Parts(Expr expression)
+    {
+        var parts = new List<string>();
+        var part = expression;
+        while (part is SelectExpr select && !select.IsTest && SyntaxFacts.IsValidIdentifier(select.Field))
+        {
+            parts.Add(select.Field);
+            part = select.Operand;
+        }
+
+        if (part is not IdentifierExpr root || _parameters.Contains(root.Name) || _scenario.Contains(root.Name) || definitions.ContainsKey(root.Name)
+            || scope.Find(root.Name).Count > 0 || TypeNamed(root.Name) is not null)
+        {
+            return null;
+        }
+
+        parts.Add(root.Name);
+        parts.Reverse();
+        return parts;
+    }
+
+    /// <summary>
+    /// A dotted name whose leading parts name a public type (<c>NodaTime.Duration.Zero</c>, <c>NodaTime.LocalDate(2010, 6,
+    /// 19)</c>, <c>NodaTime.LocalDate.Add(a, b)</c>), written through that type; false when it names none, so it lowers as
+    /// a selection or a call on a value. The longest prefix that names a type wins, as CEL's selections resolve.
+    /// </summary>
+    private bool Qualified(Expr expression, out string? text)
+    {
+        text = null;
+        var call = expression as CallExpr;
+        var parts = Parts(call?.Target ?? expression);
+        if (parts is null)
+        {
+            return false;
+        }
+
+        if (call is not null)
+        {
+            parts.Add(call.Function);
+        }
+
+        var found = scope.Qualified(parts);
+        if (found is null && scope.Namespace(parts) is var space && space > 0)
+        {
+            // A namespace, or one written with a name it holds no type of, says so, not that its first part is unknown.
+            var named = string.Join(".", parts.Take(space));
+            text = Fail(
+                ClaimDiagnostics.UnknownName,
+                space == parts.Count
+                    ? $"'{named}' is a namespace, not a value; write a type of it, such as {named}.Name"
+                    : $"'{named}.{parts[space]}' is not a public type of the namespace {named}",
+                expression);
+            return true;
+        }
+
+        // A name that is all type is a value only when it is constructed.
+        if (found is null || (call is null && found.Taken == parts.Count))
+        {
+            return false;
+        }
+
+        if (found.Assemblies.Count > 1)
+        {
+            text = Fail(
+                ClaimDiagnostics.Ambiguous,
+                $"'{string.Join(".", parts.Take(found.Taken))}' is defined by {string.Join(" and ", found.Assemblies)}; reference only one of them",
+                expression);
+            return true;
+        }
+
+        var members = string.Concat(parts.Skip(found.Taken).Select(part => "." + Escape(part)));
+        if (call is null)
+        {
+            text = found.Type + members;
+            return true;
+        }
+
+        // The documented constructor or member, written qualified, takes its arguments at its parameters.
+        var constructs = found.Taken == parts.Count;
+        var member = constructs ? target.Type : found.Taken == parts.Count - 1 ? $"{found.Type}.{call.Function}" : "";
+        if (member == (target.Kind == DocClaims.DocMemberKind.Constructor ? target.Type : $"{target.Type}.{target.Name}"))
+        {
+            Mark(call);
+        }
+
+        var arguments = Arguments(call);
+        text = arguments is null ? null : constructs ? $"new {found.Type}({arguments})" : $"{found.Type}{members}({arguments})";
+        return true;
+    }
+
     private string? Untyped(Expr expression) =>
         expression is ListExpr list && list.Elements.Count == 0 ? "global::System.Array.Empty<object>()" : Lower(expression);
 
@@ -152,10 +267,9 @@ internal sealed class ClaimLowering
 
         Root((operationText.Expression!, operationText.Span.Start));
         var operation = operationText.Expression!;
-        // The documented static method called through its own type (Span.FromDays(2)) is the documented call, pinned as
-        // FromDays(2) is: as written, C# could bind another overload.
-        if (target.Kind == DocClaims.DocMemberKind.Method && target.IsStatic
-            && operation is CallExpr qualified && qualified.Target is IdentifierExpr owner && owner.Name == target.TypeName && qualified.Function == target.Name)
+        // The documented static method or constructor called through its own type (Span.FromDays(2), or qualified,
+        // Lib.Time.Span.FromDays(2)) is the documented call, pinned as FromDays(2) is: as written, C# could bind another overload.
+        if (operation is CallExpr qualified && qualified.Target is { } owner && Documented(owner, qualified.Function))
         {
             operation = new CallExpr(null, qualified.Function, qualified.Arguments, qualified.Span, qualified.Names);
             Root((operation, operationText.Span.Start));
@@ -482,6 +596,11 @@ internal sealed class ClaimLowering
             return recording;
         }
 
+        if (expression is SelectExpr or CallExpr { Target: not null } && Qualified(expression, out var qualified))
+        {
+            return qualified;
+        }
+
         return expression switch
         {
             ConstantExpr constant when _types.IsWide(constant) => Wide(constant),
@@ -734,7 +853,7 @@ internal sealed class ClaimLowering
         return Fail(
             ClaimDiagnostics.UnknownName,
             types.Count > 0
-                ? $"'{name}' is the type {types[0]}, which a claim names only when it is registered; register it with [assembly: ProofmarkFunctions(typeof({types[0]}))]"
+                ? $"'{name}' is the type {types[0]}, which a claim names bare only when it is registered; write it qualified, {types[0]}, or register it with [assembly: ProofmarkFunctions(typeof({types[0]}))]"
                 : $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(defining)}",
             node);
     }

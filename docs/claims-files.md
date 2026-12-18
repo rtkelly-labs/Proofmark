@@ -29,6 +29,12 @@ public static class Boxes
 }
 ```
 
+A claim names the documented member's own type bare (`Box(1)`, `Box.Empty`) and a registered class's types. Any other
+public type is written fully qualified, `NodaTime.LocalDate(2010, 6, 19)` or `NodaTime.Duration.Zero`, and needs no
+registration: the longest leading part that names a type is the type, the rest its members. `Add(a, b)`,
+`LocalDate.Add(a, b)` and `NodaTime.LocalDate.Add(a, b)` are the same documented call; a qualified call of another member
+is PM0531. `throws NodaTime.Text.InvalidPatternException` names its exception the same way.
+
 ## Format
 
 ```text

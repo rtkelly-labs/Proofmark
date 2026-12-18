@@ -189,6 +189,51 @@ internal sealed class ClaimScope
             .Distinct(StringComparer.Ordinal)
             .OrderBy(type => type, StringComparer.Ordinal)];
 
+    /// <summary>
+    /// The longest prefix of a dotted name's parts (<c>NodaTime.LocalDate.Add</c>) that names a public, non-generic type of
+    /// the compilation or one it references, and how many parts it takes; null when no prefix names one. A fully
+    /// qualified name is explicit, so it needs no registration. Two assemblies that define the type give both.
+    /// </summary>
+    public QualifiedType? Qualified(IReadOnlyList<string> parts)
+    {
+        QualifiedType? longest = null;
+        var space = _compilation.GlobalNamespace;
+        for (var at = 0; at < parts.Count && space is not null; at++)
+        {
+            var types = Visible(space.GetTypeMembers(parts[at], 0));
+            var taken = at + 1;
+            while (types.Count == 1 && taken < parts.Count && Visible(types[0].GetTypeMembers(parts[taken], 0)) is { Count: > 0 } nested)
+            {
+                types = nested;
+                taken++;
+            }
+
+            longest = types.Count > 0 ? new QualifiedType(Display(types[0]), [.. types.Select(type => type.ContainingAssembly.Name).OrderBy(name => name, StringComparer.Ordinal)], taken) : longest;
+            space = Child(space, parts[at]);
+        }
+
+        return longest;
+    }
+
+    /// <summary>How many of a dotted name's leading parts name a namespace (<c>Lib.Text</c> of <c>Lib.Text.Nope</c>); 0 for none.</summary>
+    public int Namespace(IReadOnlyList<string> parts)
+    {
+        var space = _compilation.GlobalNamespace;
+        var taken = 0;
+        while (taken < parts.Count && Child(space, parts[taken]) is { } child)
+        {
+            space = child;
+            taken++;
+        }
+
+        return taken;
+    }
+
+    private static INamespaceSymbol? Child(INamespaceSymbol space, string name) => space.GetNamespaceMembers().FirstOrDefault(member => member.Name == name);
+
+    private static List<INamedTypeSymbol> Visible(IEnumerable<INamedTypeSymbol> types) =>
+        [.. types.Where(type => type.DeclaredAccessibility == Accessibility.Public)];
+
     /// <summary>Every registered member called <paramref name="name"/>, each overload, from every registered class.</summary>
     public IReadOnlyList<ISymbol> Symbols(string name) => _symbols.TryGetValue(name, out var list) ? list : [];
 
@@ -405,3 +450,9 @@ internal sealed record DocTarget(
             : [],
     };
 }
+
+/// <summary>The type a dotted name's leading parts name, as generated code names it, and how many parts that takes.</summary>
+/// <param name="Type">The type, as generated code names it.</param>
+/// <param name="Assemblies">The assembly that defines it, or each one when two do, which C# could not choose between.</param>
+/// <param name="Taken">How many of the name's parts name the type; the rest are its members.</param>
+internal sealed record QualifiedType(string Type, IReadOnlyList<string> Assemblies, int Taken);
