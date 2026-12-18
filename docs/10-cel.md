@@ -110,7 +110,7 @@ M:Rules.Cel.Run(System.String)
     "1 / 0" -- Run() --> "PM0302"
 ```
 
-Strict CEL refuses the claim forms, named arguments and lambdas:
+Strict CEL refuses the claim forms, named arguments and lambdas ([Expressions](./11-expressions.md)):
 
 ```claims
 M:Rules.Cel.Run(System.String)
