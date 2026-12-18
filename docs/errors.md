@@ -9,12 +9,9 @@ missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host ma
 Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
 generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wiring and fakes, PM09xx hosts.
 
-A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark, set
-`<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` in the test project: the codes a claim's own text can cause
-(PM01xx, PM02xx, PM04xx, PM0510–PM0530 but PM0526, and PM06xx) become warnings, kept warnings under
-`TreatWarningsAsErrors`, and the claims that bind run. A projection's shape (PM0526), wiring (PM08xx), hosts (PM09xx)
-and a generator that throws (CS8785) stay errors, as do Gherkin scenarios run as tests (PM07xx). The default, `error`,
-is what CI should run.
+A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark,
+`<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` makes the codes a claim's own text can cause (PM01xx, PM02xx,
+PM04xx, PM0510–PM0530 but PM0526, and PM06xx) warnings; [getting-started.md](getting-started.md) says what stays an error.
 
 ## Syntax (PM01xx)
 
@@ -123,10 +120,9 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 
 ## Claims bound to their members (PM0520–PM0531)
 
-Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
-the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
-`static int Add(int a, int b)` in `Calc`. When public types of the documented member's assembly (a static class, an enum) define a name PM0520
-can't find, its hint names them instead: `Lib.Sums defines it: register it with [assembly: ProofmarkFunctions(typeof(Lib.Sums))]`.
+Why a doc claim did not become a test: a build error at its doc line, and the claim is left out of the tests, so no
+`CSxxxx` reaches the user. Examples document `static int Add(int a, int b)` in `Calc`. PM0520's hint names the public
+types of the member's assembly that define the name: `Lib.Sums defines it: register it with [assembly: ProofmarkFunctions(typeof(Lib.Sums))]`.
 
 | Code | Example | Message |
 |---|---|---|
@@ -156,11 +152,11 @@ overloaded member's arguments are cast to their places' types (a list an array d
 collection expression, and a value that doesn't convert implicitly is left to C#, whose error names it), and a
 conversion claim casts its operand to the operator's result (`(Money)(250)`). A type parameter nothing in the claim
 says is PM0527: none is invented, even where C# would bind another overload as written (`Fail(["no"]) -- Map(x => x +
-1) --> Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A place an
-expression C# types itself stands at (`1 + 1`, `x => x + 1`) is C#'s to infer, and such a claim is not pinned. A claim
+1) --> Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A place holding
+an expression C# types itself (`1 + 1`, `x => x + 1`) is left to C#, unpinned. A claim
 pinned to an overloaded member or a conversion is checked after it compiles: one whose call C# still binds to another
 overload, as it does `Count<string>("a")` to `Count<T>(params string[])` over `Count<TError>(params TError[])`, or whose
-cast applies no conversion, its value already the operator's result type, is PM0531. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+cast converts nothing, is PM0531. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
 Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,
@@ -174,11 +170,8 @@ nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log 
 checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
 A `.claims` file's codes (PM0523 at a header, PM0529, PM0530) are explained in [claims-files.md](claims-files.md).
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
-equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection. A generic one
-takes a generic type over its own type parameters (`CompareAs<T>(Result<T> result)`, each without constraints, one for
-each generic type) and is registered for each closed type of it the bound claims compare: the documented member's
-result and the outcome as the claim's typing closes them, or as C# binds the claim where the typing can't. A closed
-projection of the same type is the one used.
+equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
+[getting-started.md](getting-started.md) says how a generic one is closed.
 
 ## Scenarios (PM06xx)
 
