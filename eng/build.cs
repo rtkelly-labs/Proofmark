@@ -25,7 +25,7 @@ var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 const string Solution = "Proofmark.slnx";
 // The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
 // for its package. Proofmark.Claims reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together;
-// Proofmark.Hosting's suite runs on the Hosting and Cel packages.
+// Proofmark.Hosting's suite runs on the Hosting package, which references no other (and on Cel, which every suite takes).
 var packedSuites = new[]
 {
     "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",

@@ -17,14 +17,19 @@ namespace Proofmark.Architecture.Tests;
 public sealed partial class CelIsolation
 {
     /// <summary>
-    /// The engine's types that still break a rule here, each with what remains, while the split that makes the engine
-    /// independent lands. Remove a type when it stops: a listed type that no longer breaks a rule fails, so the list only
-    /// shrinks. Edited by the engine split's author.
+    /// The engine's types that still break the use rule, each with what remains, while the split that makes the engine
+    /// independent lands. Each list mutes only its own rule, and a listed type that no longer breaks it fails, so the
+    /// lists only shrink. Edited by the engine split's author.
     /// </summary>
-    internal static readonly Dictionary<string, string> Pending = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string> PendingUses = new(StringComparer.Ordinal)
     {
         ["Proofmark.Excerpt"] = "src/Shared/Excerpt.cs is linked in; the engine keeps its own helper in its namespace",
         ["Proofmark.Values.Quoting"] = "quotes through the linked Proofmark.Excerpt",
+    };
+
+    /// <summary>The engine's types that still name Proofmark, each with what remains; see <see cref="PendingUses"/>.</summary>
+    internal static readonly Dictionary<string, string> PendingNames = new(StringComparer.Ordinal)
+    {
         ["Proofmark.Expressions.SyntaxErrors"] = "PM01xx and PM04xx codes, and \"Proofmark has no loops\" and its kin",
         ["Proofmark.Expressions.TypeErrors"] = "PM02xx codes",
         ["Proofmark.Values.Errors"] = "PM03xx codes",
@@ -52,23 +57,20 @@ public sealed partial class CelIsolation
 
     [Fact]
     public void The_engine_uses_only_its_own_namespaces_and_its_BCL_allowlist() =>
-        AssertNone(Builds().SelectMany(static b => UseFaults(Engine, b.Architecture)), "Uses beyond the engine's own namespaces and BCL allowlist");
+        AssertNone(Uses(), PendingUses, "Uses beyond the engine's own namespaces and BCL allowlist");
 
     [Fact]
     public void The_engine_names_no_Proofmark() =>
-        AssertNone(Src.Builds(Src.Cel).SelectMany(static b => NameFaults(b.Path)), "Proofmark named inside the engine");
+        AssertNone(Names(), PendingNames, "Proofmark named inside the engine");
 
     [Fact]
-    public void Each_pending_type_still_breaks_a_rule()
+    public void Each_pending_type_still_breaks_its_rule()
     {
-        var breaking = Builds().SelectMany(static b => UseFaults(Engine, b.Architecture))
-            .Concat(Src.Builds(Src.Cel).SelectMany(static b => NameFaults(b.Path)))
-            .Select(static f => f.Type)
-            .ToHashSet(StringComparer.Ordinal);
+        var stale = Stale(Uses(), PendingUses).Select(static t => $"{t} (PendingUses)")
+            .Concat(Stale(Names(), PendingNames).Select(static t => $"{t} (PendingNames)"))
+            .ToList();
 
-        var stale = Pending.Keys.Where(type => !breaking.Contains(type)).ToList();
-
-        Assert.True(stale.Count == 0, "Pending, but no longer breaking a rule (remove them):\n" + string.Join("\n", stale));
+        Assert.True(stale.Count == 0, "Pending, but no longer breaking that rule (remove them):\n" + string.Join("\n", stale));
     }
 
     [Fact]
@@ -107,9 +109,19 @@ public sealed partial class CelIsolation
             faults);
     }
 
-    private static void AssertNone(IEnumerable<(string Type, string Fault)> faults, string what)
+    private static IEnumerable<(string Type, string Fault)> Uses() => Builds().SelectMany(static b => UseFaults(Engine, b.Architecture));
+
+    private static IEnumerable<(string Type, string Fault)> Names() => Src.Builds(Src.Cel).SelectMany(static b => NameFaults(b.Path));
+
+    private static IEnumerable<string> Stale(IEnumerable<(string Type, string Fault)> faults, Dictionary<string, string> pending)
     {
-        var unlisted = faults.Where(static f => !Pending.ContainsKey(f.Type)).Select(static f => f.Fault).Distinct().ToList();
+        var breaking = faults.Select(static f => f.Type).ToHashSet(StringComparer.Ordinal);
+        return pending.Keys.Where(type => !breaking.Contains(type));
+    }
+
+    private static void AssertNone(IEnumerable<(string Type, string Fault)> faults, Dictionary<string, string> pending, string what)
+    {
+        var unlisted = faults.Where(f => !pending.ContainsKey(f.Type)).Select(static f => f.Fault).Distinct().ToList();
 
         Assert.True(unlisted.Count == 0, $"{what}:\n{string.Join("\n", unlisted)}");
     }
