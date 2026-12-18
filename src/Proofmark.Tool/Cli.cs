@@ -1,0 +1,49 @@
+
+using Proofmark.Tool.Commands;
+using Proofmark.Tool.Shell;
+
+namespace Proofmark.Tool;
+
+/// <summary>The <c>proofmark</c> command line: picks the command, and gives usage errors exit code 2.</summary>
+internal static class Cli
+{
+    public const string Help = """
+        proofmark <command> [options]
+
+        Commands:
+          check <paths>     Bind each project's claims and print every PMxxxx as the IDE shows it (needs a build).
+          help <command>    A command's options.
+
+        Run `proofmark help <command>` for its options.
+        """;
+
+    /// <summary>Runs the command <paramref name="args"/> names and gives its exit code.</summary>
+    public static async Task<int> Run(IReadOnlyList<string> args, ToolContext context, CancellationToken cancellationToken = default)
+    {
+        if (args.Count == 0)
+        {
+            return Output.Usage(context, "name a command", Help);
+        }
+
+        var rest = args.Skip(1).ToList();
+        switch (args[0])
+        {
+            case "check":
+                return rest.Contains("--help") ? Show(context, CheckCommand.Help) : await CheckCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "help" or "--help" or "-h":
+                return Show(context, rest.FirstOrDefault() switch
+                {
+                    "check" => CheckCommand.Help,
+                    _ => Help,
+                });
+            default:
+                return Output.Usage(context, $"'{args[0]}' is no command", Help);
+        }
+    }
+
+    private static int Show(ToolContext context, string help)
+    {
+        context.Out.WriteLine(help);
+        return 0;
+    }
+}

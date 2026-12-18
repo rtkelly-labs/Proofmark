@@ -23,7 +23,10 @@ internal static class Src
 
     public static readonly Assembly Generator = typeof(Proofmark.Generator.ClaimGenerator).Assembly;
 
-    public static readonly Assembly[] All = [Cel, Scenarios, Hosting, Testing, Generator];
+    // The tool has no public type to name; it is loaded by name, from the ProjectReference beside this suite.
+    public static readonly Assembly Tool = Assembly.Load(new AssemblyName("Proofmark.Tool"));
+
+    public static readonly Assembly[] All = [Cel, Scenarios, Hosting, Testing, Generator, Tool];
 
     public static readonly LoadedArchitecture Loaded = new ArchLoader().LoadAssemblies(All).Build();
 

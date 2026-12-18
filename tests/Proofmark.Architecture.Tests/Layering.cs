@@ -24,6 +24,8 @@ public sealed class Layering
         ["Proofmark.Hosting"] = ["Proofmark.Cel"],
         ["Proofmark.Testing"] = [],
         ["Proofmark.Generator"] = ["Proofmark.Cel", "Proofmark.Scenarios"],
+        // The proofmark tool reads claims with Scenarios and binds through `dotnet build`, never the generator in-process.
+        ["Proofmark.Tool"] = ["Proofmark.Cel", "Proofmark.Scenarios"],
     };
 
     [Fact]
@@ -56,7 +58,7 @@ public sealed class Layering
             .ToList();
 
         Assert.Empty(faults);
-        Src.Check(RoslynFreeTypes(Src.Cel, Src.Scenarios, Src.Hosting, Src.Testing));
+        Src.Check(RoslynFreeTypes(Src.Cel, Src.Scenarios, Src.Hosting, Src.Testing, Src.Tool));
     }
 
     /// <summary>The rule above can fail: the generator is made of Roslyn types.</summary>

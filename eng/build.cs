@@ -33,6 +33,7 @@ var packedSuites = new[]
     "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
 };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
+const string ToolProject = "src/Proofmark.Tool/Proofmark.Tool.csproj";
 var targetFrameworks = new[] { "net10.0", "net11.0" };
 
 void RunDotNet(string args)
@@ -93,6 +94,43 @@ void RunAotSmoke(string outputDir)
     }
 }
 
+// The proofmark tool, published with NativeAOT: the publish shows no trim or AOT warning (each one is listed, none folded,
+// and the baseline makes them errors; the output is checked too, so a warning can't pass by being demoted), and the
+// native binary checks the repository's claims, a broken claims file, and its own help.
+void RunToolSmoke(string tfm, string outputDir, string ciProp)
+{
+    var (published, publishOutput) = Capture($"publish {ToolProject} --configuration {configuration} -m:2 -f {tfm} -o \"{outputDir}\"{ciProp}");
+    var trimWarnings = System.Text.RegularExpressions.Regex.Matches(publishOutput, @"\b(warning|error) IL[23]\d{3}\b").Select(static m => m.Value).Distinct().ToList();
+    if (published != 0 || trimWarnings.Count > 0)
+    {
+        throw new InvalidOperationException($"Tool smoke: the NativeAOT publish of {ToolProject} on {tfm} failed or warned ({string.Join(", ", trimWarnings)}).\n{publishOutput}");
+    }
+
+    var tool = System.IO.Path.Combine(outputDir, OperatingSystem.IsWindows() ? "Proofmark.Tool.exe" : "Proofmark.Tool");
+    string Run(int expected, params string[] arguments)
+    {
+        var (exit, output) = RunCaptured(tool, arguments, throwOnError: false);
+        if (exit != expected)
+        {
+            throw new InvalidOperationException($"Tool smoke: proofmark {string.Join(' ', arguments)} exited {exit}, not {expected}.\n{output}");
+        }
+
+        return output;
+    }
+
+    _ = Run(0, "help", "check");
+    var repository = Run(0, "check", "realpackages", "docs", "README.md", "--no-build");
+    Information($"Tool smoke ({tfm}): {repository.Split('\n')[^1]}");
+    var fixture = System.IO.Path.Combine(tempRoot, "tool-smoke", tfm, "bad.claims");
+    EnsureDirectoryExists(System.IO.Path.GetDirectoryName(fixture)!);
+    System.IO.File.WriteAllText(fixture, "T:Lib.Calc\n    1 -- F() --> 2\n");
+    var broken = Run(1, "check", fixture, "--format", "json");
+    if (!broken.Contains("\"code\": \"PM0529\"", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException($"Tool smoke: a header naming a type is no PM0529.\n{broken}");
+    }
+}
+
 // Directory.Build.props imports files Paket restores, so Paket runs before MSBuild evaluates any project.
 Task("Restore")
     .Does(() =>
@@ -123,6 +161,7 @@ Task("AotSmoke")
             var outputDir = System.IO.Path.Combine(aotOutput, tfm);
             RunDotNet($"publish {AotSmokeProject} --configuration {configuration} -m:2 -f {tfm} -o \"{outputDir}\"{ciProp}");
             RunAotSmoke(outputDir);
+            RunToolSmoke(tfm, System.IO.Path.Combine(aotOutput, $"tool-{tfm}"), ciProp);
         }
     });
 
@@ -656,6 +695,7 @@ Task("Cultures")
             "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
             "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
             "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj",
+            "tests/Proofmark.Tool.Tests/Proofmark.Tool.Tests.csproj",
         };
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
         foreach (var suite in suites)
@@ -798,11 +838,13 @@ Task("CoverageFrameworks")
         var framework = Argument<string>("coverage-framework");
         var assets = Argument("assets", "");
         var netStandard = assets == "netstandard2.0";
-        // Proofmark.Testing has no netstandard2.0 build; the netstandard2.0 run leaves it out.
+        // Proofmark.Testing and the proofmark tool have no netstandard2.0 build; the netstandard2.0 run leaves them out.
         var assemblies = netStandard
             ? new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Hosting" }
-            : new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting" };
-        var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
+            : new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting", "Proofmark.Tool" };
+        var suites = netStandard
+            ? new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" }
+            : new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Tool.Tests" };
         var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
         CleanDirectory(results);
         // Real source paths, not CI's deterministic /_/ ones: coverlet maps /_/ back only for the source roots it saw

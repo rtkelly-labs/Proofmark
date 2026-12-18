@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The `proofmark` command line: check, format and measure claims. A NativeAOT executable with no trim or AOT
+       warning: it reads claims with Proofmark.Scenarios and gets binding from `dotnet build`, never from an
+       in-process Roslyn compilation (docs/cli.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Proofmark.Tool</AssemblyName>
+    <RootNamespace>Proofmark.Tool</RootNamespace>
+    <Description>The proofmark command line: check, format and measure Proofmark claims.</Description>
+    <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <!-- Every trim and AOT warning is shown on its own (none is folded into one per assembly) and, with the baseline's
+         TreatWarningsAsErrors, fails the publish. -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Proofmark.Scenarios\Proofmark.Scenarios.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Tool.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

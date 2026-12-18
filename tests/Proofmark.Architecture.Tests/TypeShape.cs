@@ -24,6 +24,8 @@ public sealed class TypeShape
         ["Proofmark.Testing"] = [],
         // The regression suite drives the generator's doc-comment front end.
         ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Regression.Tests"],
+        // The tool's suites run each command in-process; the tool has no public API.
+        ["Proofmark.Tool"] = ["Proofmark.Tool.Tests"],
     };
 
     [Fact]
