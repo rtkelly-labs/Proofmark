@@ -176,4 +176,4 @@ While a library works through its first diagnostics, `<ProofmarkClaimSeverity>wa
 test project makes the claims that bind build and run and the rest warnings, even under `TreatWarningsAsErrors`.
 
 A projection's shape (PM0526), PM07xx–PM09xx and CS8785 stay errors, and when no claim binds the run fails with exit
-code 8, `Zero tests ran`. Every code is in [errors.md](./errors.md).
+code 8, `Zero tests ran`. Every code is in [12-errors.md](./12-errors.md).

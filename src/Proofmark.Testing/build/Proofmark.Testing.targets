@@ -26,7 +26,7 @@
        rest: the codes a claim's own text can cause (ProofmarkClaims.warning.globalconfig) become warnings, kept warnings
        under TreatWarningsAsErrors. A projection's shape (PM0526), Gherkin scenarios run as tests (PM07xx), wiring (PM08xx),
        hosts (PM09xx) and CS8785 stay errors.
-       The two lists are one: tests/Proofmark.Regression.Tests/Gates/ClaimSeverity.cs checks them against docs/errors.md. -->
+       The two lists are one: tests/Proofmark.Regression.Tests/Gates/ClaimSeverity.cs checks them against docs/12-errors.md. -->
   <PropertyGroup>
     <_ProofmarkClaimCodes>
       PM0101;PM0102;PM0103;PM0104;PM0105;PM0106;PM0107;PM0108;PM0109;PM0110;PM0111;PM0112;PM0113;PM0114;PM0115;PM0116;

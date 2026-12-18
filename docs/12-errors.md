@@ -1,17 +1,23 @@
 # Proofmark error catalogue
 
-Every diagnostic and runtime error has a stable code, listed here once. A test in each layer's suite fails when a
-code is used but not listed, listed but not used, or listed twice. Messages are one sentence in Proofmark's words,
+Every diagnostic and runtime error has a stable code, listed here once. Messages are one sentence in Proofmark's words,
 then a hint after a semicolon when the fix is known; a rendered diagnostic adds the position, the source line (at
 most 60 characters of it) and a caret. A message that names another position (PM0102, PM0104, PM0105 for a
 missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
-Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
-generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wiring and fakes, PM09xx hosts.
+| Range | Area | Page |
+|---|---|---|
+| PM01xx–PM04xx | CEL syntax, types, runtime, macros, named arguments and lambdas | |
+| PM0501–PM0502 | a claim that does not hold | [Outcomes](./06-outcomes.md) |
+| PM0510–PM0511 | claim text | |
+| PM0520–PM0534 | a claim bound to its member | [Claims files](./04-claims-files.md), [Names](./05-names.md), [Outcomes](./06-outcomes.md), [Binding](./07-binding.md) |
+| PM06xx–PM07xx | scenarios and Gherkin | |
+| PM08xx | wiring and fakes | |
+| PM09xx | hosts | |
 
 A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark,
 `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` makes the codes a claim's own text can cause (PM01xx, PM02xx,
-PM04xx, PM0510–PM0534 but PM0526, and PM06xx) warnings; [02-getting-started.md](./02-getting-started.md) says what stays an error.
+PM04xx, PM0510–PM0534 but PM0526, and PM06xx) warnings; [Getting started](./02-getting-started.md) says what stays an error.
 
 ## Syntax (PM01xx)
 
@@ -111,7 +117,7 @@ The verdicts a generated test reports when its claim does not hold (Proofmark.Te
 
 ## Claim text (PM0510–PM0511)
 
-The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. Examples are one-line claims.
+One-line claim syntax (`Proofmark.Scenarios`). Examples are one-line claims.
 
 | Code | Example | Message |
 |---|---|---|
@@ -120,12 +126,8 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 
 ## Claims bound to their members (PM0520–PM0534)
 
-Why a doc claim did not become a test: a build error at its doc line, and the claim is left out of the tests, so no
-`CSxxxx` reaches the user. Examples document `static int Add(int a, int b)` in `Calc`. PM0520's hint names the public
-types of the member's assembly that define the name: `Lib.Sums defines it: register it with [assembly: ProofmarkFunctions(typeof(Lib.Sums))]`.
-A claim names the member's own type and the registered classes as types: `Span(1)` constructs one, `Span.FromDays(1)`
-and `Day.Monday` name its statics. Any other type of the assembly is PM0520 `'Span' is the type Lib.Span, which a claim
-names only when it is registered`.
+Build errors at a claim's line (`Proofmark.Testing`); a refused claim is left out of the tests, so no `CSxxxx` reaches
+the user. Examples document `static int Add(int a, int b)` in `Calc`.
 
 | Code | Example | Message |
 |---|---|---|
@@ -145,28 +147,12 @@ names only when it is registered`.
 | PM0533 | `Twice(a) --> 4` under `(a = Nope + 1)` | `'Twice(a) --> 4' uses a, whose definition at line 7 is refused, so the claim is not run; fix the definition` |
 | PM0534 | a `<code>` block with claims and no `</code>` | `this <code> block has claims but never closes, so they are not run; end it with </code>` |
 
-A claim runs the member it documents. Its type parameters are solved from the claim's typed inputs, its lambdas'
-constant results and its typed outcome; a definition is solved as its expression, and a registered call states what its
-overloads that give the place's type agree on (`Ok(1)` at a `Result<T, TError>` states `T`, not `TError`). A tag
-(`None`, `[]`, `Fail(["no"])`) is written as its place's solved type. A claim on a generic, overloaded or conversion
-member is pinned to it: type arguments written (`Map<int, int>(…)`), arguments cast to their places' types, a
-conversion's operand cast to its result, and a number outcome written as that result (`3.75` at `decimal`). A type parameter nothing states is PM0527, never invented; one only an
-expression C# types itself gives (`1 + 1`, a lambda's parameter) is C#'s to infer. Once it compiles, a claim C# could
-bind elsewhere (an overload, an extension method a member hides, an inferred generic, an operator, a conversion) is
-checked: one that runs another member, whose cast converts nothing, or on a property that never reads it, is PM0531.
-Every claim exercises its documented member, or an override or interface implementation C# dispatches to for it: one that never calls it (`Sum(a, b)` under `Add`) is PM0531 too, as is a run whose receiver, typed as the base or interface, holds another type. An operator's claims run it, so
-`==` on a documented `operator ==` is C#'s. A refused definition reports why at its own line, once, used or not. A member no claim documents is PM0532; a type's block is a legend, not run.
-A claim's pure CEL is typed with the Checker's rules: one CEL refuses keeps the Checker's PM02xx (`1, 2 -- Add() --> 1
-+ 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked. Claims never say async: a plain input at a
-`Task<T>` or `ValueTask<T>` place is given completed, and a lambda for a delegate returning one is written async, each in a params array too.
-A claim checks a stand-in at a delegate parameter: `(f not called)` and `f(1) runs` name it by the parameter or by the
-name the claim passes. A lambda or definition passed there records its calls; an undefined name becomes a recording
-delegate returning a default, unless the call infers a type argument from what it returns (`Map(f)`). A note fails as
-PM0502 when the stand-in ran, `f(1) runs` as PM0501 when no call had those arguments, and a check on a name nothing
-records is PM0525.
-A `.claims` file's codes (PM0523 at a header, PM0529, PM0530) are explained in [04-claims-files.md](./04-claims-files.md).
-A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own equality
-doesn't; claims never compare by reflection. [02-getting-started.md](./02-getting-started.md) says how a generic one is closed.
+Each code's rule, with a verified example and its fix, is on the page that owns it: names (PM0520, PM0521, PM0529's
+`using`) in [Names](./05-names.md); outcomes, holes and projections (PM0501, PM0502, PM0522, PM0526) in
+[Outcomes](./06-outcomes.md); which member runs (PM0524, PM0525, PM0527, PM0528, PM0531–PM0533) in
+[Binding](./07-binding.md); a `.claims` file's headers (PM0523, PM0529, PM0530) in [Claims files](./04-claims-files.md). A claim's pure CEL is typed with the Checker's rules: one CEL refuses keeps the
+Checker's PM02xx (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked.
+`==` on a documented `operator ==` is C#'s, and a type's block is a legend, not run.
 
 ## Scenarios (PM06xx)
 
@@ -215,8 +201,7 @@ starts a new line.
 PM0801 is a verdict a generated fake reports at run time (Proofmark.Testing); the rest are generator errors at the
 wiring class, method or Given. A doc claim that names scenario names (`_orders.Place("tea", "card") --> "out of stock"
 given _inventory.Stock("tea") == 0`) is composed from the test project's one `[ProofmarkWiring]` class, with a fake
-for each unwired collaborator from its exact Givens; its PM08xx are at the claim's line. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
-collaborator nobody names is faked, and a fake's "not called" is PM0502.
+for each unwired collaborator from its exact Givens; its PM08xx are at the claim's line.
 
 | Code | Example | Message |
 |---|---|---|

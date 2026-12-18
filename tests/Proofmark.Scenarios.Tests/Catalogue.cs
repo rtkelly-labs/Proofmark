@@ -6,14 +6,14 @@ using Xunit;
 namespace Proofmark.Scenarios.Tests;
 
 /// <summary>
-/// Every code slice 2 uses (PM0510–PM0519 and PM06xx) is listed once in docs/errors.md, every listed one is used,
+/// Every code slice 2 uses (PM0510–PM0519 and PM06xx) is listed once in docs/12-errors.md, every listed one is used,
 /// every one is pinned by a failure scenario in this suite, and no public entry point throws for a catalogue example.
 /// </summary>
 public sealed partial class Catalogue
 {
     private static readonly string Root = FindRoot();
 
-    private static string Errors => File.ReadAllText(Path.Combine(Root, "docs", "errors.md"));
+    private static string Errors => File.ReadAllText(Path.Combine(Root, "docs", "12-errors.md"));
 
     private static IReadOnlyList<string> Used() =>
         [.. Directory.GetFiles(Path.Combine(Root, "src", "Proofmark.Scenarios"), "*.cs", SearchOption.AllDirectories)

@@ -116,7 +116,7 @@ PM0529 'T:Lib.Calc' names a type; a claims file names a method (M:) or a propert
 PM0529 'F:Lib.Calc.Zero' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)
 ```
 
-Every other code is the doc claims' own; see [errors.md](./errors.md).
+Every other code is the doc claims' own; see [12-errors.md](./12-errors.md).
 
 ## Names
 

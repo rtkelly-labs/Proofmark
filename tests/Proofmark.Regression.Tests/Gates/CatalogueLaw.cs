@@ -7,14 +7,14 @@ namespace Proofmark.Regression.Tests.Gates;
 
 /// <summary>
 /// The catalogue law across every src assembly: every PM code used anywhere is documented exactly once in
-/// docs/errors.md, every documented code is used, and every code is reached by a scenario or a regression case. Codes
+/// docs/12-errors.md, every documented code is used, and every code is reached by a scenario or a regression case. Codes
 /// are read from string literals (a constant, or the start of a message), never from comments, so a code named only in
 /// a remark (PM0802, reserved) is not counted as used. The per-slice catalogue suites check their own ranges; this one
 /// checks the ranges no slice owns alone (PM050x, PM07xx, PM08xx) and the whole.
 /// </summary>
 public sealed partial class CatalogueLaw
 {
-    private static readonly string ErrorsText = File.ReadAllText(Path.Combine(Repo.Root, "docs", "errors.md"));
+    private static readonly string ErrorsText = File.ReadAllText(Path.Combine(Repo.Root, "docs", "12-errors.md"));
 
     [Fact]
     public void Every_code_is_documented_exactly_once()
