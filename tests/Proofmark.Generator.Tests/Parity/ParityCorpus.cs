@@ -4,6 +4,7 @@ using System.Runtime.Loader;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Model;
@@ -52,11 +53,11 @@ public sealed class ParityCorpus
         }
 
         var legends = members.Where(m => m.Kind == DocMemberKind.Type).SelectMany(m => m.Blocks.SelectMany(b => b.Lines)).Select(l => l.Spot.Line).ToHashSet();
-        // CEL's own refusals (PM02xx, the Checker's) are found in binding, as PM052x are: the line parsed.
-        static bool Binding(string id) => id.StartsWith("PM052", StringComparison.Ordinal) || id.StartsWith("PM02", StringComparison.Ordinal);
+        // CEL's own refusals (PM02xx, the Checker's) are found in binding, as PM052x and PM053x are: the line parsed.
+        static bool Binding(string id) => id.StartsWith("PM052", StringComparison.Ordinal) || id.StartsWith("PM053", StringComparison.Ordinal) || id.StartsWith("PM02", StringComparison.Ordinal);
         var parseCodes = bound.Diagnostics.Where(d => !Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
-        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
-        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType).Select(d => d.Spot.Line).ToHashSet();
+        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
+        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned).Select(d => d.Spot.Line).ToHashSet();
         var passing = ran.Where(r => r.Value is null).Select(r => r.Key).ToHashSet();
         foreach (var (line, thrown) in ran.Where(r => r.Value is not null))
         {
@@ -86,6 +87,74 @@ public sealed class ParityCorpus
         Assert.Equal(1169, lines.Count);
         Assert.True(passing.Count > 0, "no Resultful claim passes");
         ParityFiles.Pinned("resultful.corpus.txt", text.ToString());
+
+        // A claim that compiles calls the member it documents, never another overload of the name, so a pass is the
+        // member's; one C# binds elsewhere whatever the call writes is PM0531 (Fail<string>(…) binds
+        // Fail<T>(params string[]) over the documented Fail<TError>(params TError[]), at line 514).
+        Assert.Empty(Misbound(output));
+    }
+
+    /// <summary>
+    /// Each generated claim whose checked call binds a member other than the one its Member trait names, as
+    /// "line calls bound, not documented": the oracle that a claim runs the member it documents.
+    /// </summary>
+    private static List<string> Misbound(Compilation output)
+    {
+        var misbound = new List<string>();
+        foreach (var tree in output.SyntaxTrees.Where(tree => tree.FilePath.EndsWith(".g.cs", StringComparison.Ordinal)))
+        {
+            var model = output.GetSemanticModel(tree);
+            foreach (var test in tree.GetRoot(Token).DescendantNodes().OfType<MethodDeclarationSyntax>())
+            {
+                var documented = test.AttributeLists.SelectMany(list => list.Attributes)
+                    .Where(attribute => attribute.Name.ToString().EndsWith("Trait", StringComparison.Ordinal))
+                    .Select(attribute => attribute.ArgumentList!.Arguments)
+                    .Where(arguments => arguments[0].ToString() == "\"Member\"")
+                    .Select(arguments => ((LiteralExpressionSyntax)arguments[1].Expression).Token.ValueText)
+                    .FirstOrDefault();
+                var check = test.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .FirstOrDefault(call => call.Expression is MemberAccessExpressionSyntax { Expression: var on } && on.ToString() == "global::Proofmark.Testing.ClaimCheck");
+                var lambda = check?.ArgumentList.Arguments.Select(argument => argument.Expression).OfType<LambdaExpressionSyntax>().FirstOrDefault();
+                if (documented is null || lambda?.ExpressionBody is not { } body)
+                {
+                    continue;
+                }
+
+                var called = Called(model, body);
+                var id = called is null ? "nothing" : DocumentationCommentId.CreateDeclarationId(called)!;
+                if (id != documented && !id.StartsWith(documented + "~", StringComparison.Ordinal))
+                {
+                    misbound.Add($"{check!.GetLocation().GetMappedLineSpan().StartLinePosition.Line + 1} calls {id.Split('~')[0]}, not {documented}");
+                }
+            }
+        }
+
+        return misbound;
+    }
+
+    /// <summary>
+    /// The member a claim's call binds: a conversion operator for a cast the claim's call is written as, else the
+    /// method or property the call is, through casts, parentheses and await; an extension method as declared.
+    /// </summary>
+    private static ISymbol? Called(SemanticModel model, ExpressionSyntax body)
+    {
+        while (body is ParenthesizedExpressionSyntax or CastExpressionSyntax or AwaitExpressionSyntax)
+        {
+            if (body is CastExpressionSyntax cast && model.GetSymbolInfo(cast, Token).Symbol is IMethodSymbol { MethodKind: MethodKind.Conversion } conversion)
+            {
+                return conversion.OriginalDefinition;
+            }
+
+            body = body switch
+            {
+                ParenthesizedExpressionSyntax parenthesized => parenthesized.Expression,
+                CastExpressionSyntax inner => inner.Expression,
+                _ => ((AwaitExpressionSyntax)body).Expression,
+            };
+        }
+
+        var symbol = model.GetSymbolInfo(body, Token).Symbol;
+        return symbol is IMethodSymbol method ? (method.ReducedFrom ?? method).OriginalDefinition : symbol?.OriginalDefinition;
     }
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);

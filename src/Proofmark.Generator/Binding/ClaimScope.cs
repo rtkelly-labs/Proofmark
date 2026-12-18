@@ -21,16 +21,31 @@ internal sealed class ClaimScope
     public const string ProjectionAttribute = "Proofmark.Testing.ProofmarkProjectionAttribute";
 
     private readonly Dictionary<string, List<Registered>> _names;
+    private readonly Dictionary<string, List<ISymbol>> _symbols;
 
-    private ClaimScope(Dictionary<string, List<Registered>> names, List<Projection> projections, List<ClaimDiagnostic> problems)
+    private ClaimScope(
+        Dictionary<string, List<Registered>> names,
+        Dictionary<string, List<ISymbol>> symbols,
+        List<Projection> projections,
+        List<GenericProjection> generics,
+        List<ClaimDiagnostic> problems)
     {
         _names = names;
+        _symbols = symbols;
         Projections = projections;
+        Generics = generics;
         Problems = problems;
     }
 
     /// <summary>The registered classes' <c>[ProofmarkProjection]</c> methods, each a static method of one closed parameter.</summary>
     public IReadOnlyList<Projection> Projections { get; }
+
+    /// <summary>
+    /// The registered classes' generic <c>[ProofmarkProjection]</c> methods, each of one parameter of a generic type over
+    /// the method's own type parameters, at most one for each generic type: registered for each closed type of it the
+    /// bound claims compare.
+    /// </summary>
+    public IReadOnlyList<GenericProjection> Generics { get; }
 
     /// <summary>A PM0526 for each projection method of another shape.</summary>
     public IReadOnlyList<ClaimDiagnostic> Problems { get; }
@@ -39,6 +54,7 @@ internal sealed class ClaimScope
     public static ClaimScope Of(Compilation compilation)
     {
         var names = new Dictionary<string, List<Registered>>(StringComparer.Ordinal);
+        var symbols = new Dictionary<string, List<ISymbol>>(StringComparer.Ordinal);
         var registrations = compilation.Assembly.GetAttributes()
             .Where(attribute => attribute.AttributeClass?.ToDisplayString() == Attribute)
             .ToList();
@@ -69,38 +85,72 @@ internal sealed class ClaimScope
                 }
 
                 list.Add(registered);
+                symbols[group.Key] = (symbols.TryGetValue(group.Key, out var overloads) ? overloads : Enumerable.Empty<ISymbol>()).Concat(group).ToList();
             }
         }
 
         var projections = new List<Projection>();
+        var generics = new List<GenericProjection>();
         var problems = new List<ClaimDiagnostic>();
         foreach (var method in types.SelectMany(type => type.GetMembers()).OfType<IMethodSymbol>()
             .Where(method => method.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == ProjectionAttribute)))
         {
-            if (method is { IsStatic: true, DeclaredAccessibility: Accessibility.Public, IsGenericMethod: false, ReturnsVoid: false, Parameters.Length: 1 }
-                && method.Parameters[0] is { RefKind: RefKind.None, Type: var parameter } && !parameter.IsRefLikeType)
-            {
-                projections.Add(new Projection(Display(parameter), $"{Display(method.ContainingType)}.{method.Name}"));
-            }
-            else
+            var shaped = method is { IsStatic: true, DeclaredAccessibility: Accessibility.Public, ReturnsVoid: false, Parameters.Length: 1 }
+                && method.Parameters[0] is { RefKind: RefKind.None, Type: { IsRefLikeType: false } };
+            var parameter = method.Parameters.FirstOrDefault()?.Type;
+            var why = !shaped
+                ? "a projection is a public static method that takes one value of a closed type, or of a generic type over the method's own type parameters, and returns what claims compare it as"
+                : method.IsGenericMethod && Generic(method) is null
+                    ? "a generic projection takes a generic type over its own type parameters, each without constraints, such as CompareAs<T>(Result<T> result)"
+                    : method.IsGenericMethod && generics.FirstOrDefault(other => SymbolEqualityComparer.Default.Equals(other.Definition, parameter!.OriginalDefinition)) is { } first
+                        ? $"{first.Name} projects {parameter!.OriginalDefinition.ToDisplayString()} already"
+                        : null;
+            if (why is not null)
             {
                 var at = (method.Locations.FirstOrDefault(location => location.IsInSource)
                     ?? registrations[0].ApplicationSyntaxReference!.GetSyntax().GetLocation()).GetLineSpan();
                 problems.Add(new ClaimDiagnostic(
                     ClaimDiagnostics.BadProjection,
-                    $"{method.ContainingType.Name}.{method.Name} can't be a projection: a projection is a public static method that takes one value of a closed type and returns what claims compare it as",
+                    $"{method.ContainingType.Name}.{method.Name} can't be a projection: {why}",
                     new SourceSpot(at.Path, at.StartLinePosition.Line + 1, at.StartLinePosition.Character + 1)));
+            }
+            else if (method.IsGenericMethod)
+            {
+                generics.Add(new GenericProjection(((INamedTypeSymbol)parameter!).OriginalDefinition, $"{Display(method.ContainingType)}.{method.Name}", $"{method.ContainingType.Name}.{method.Name}"));
+            }
+            else
+            {
+                projections.Add(new Projection(Display(parameter!), $"{Display(method.ContainingType)}.{method.Name}"));
             }
         }
 
-        return new ClaimScope(names, projections, problems);
+        return new ClaimScope(names, symbols, projections, generics, problems);
     }
 
     /// <summary>The registered members called <paramref name="name"/>, one per class: none, one, or an ambiguity.</summary>
     public IReadOnlyList<Registered> Find(string name) => _names.TryGetValue(name, out var list) ? list : [];
 
+    /// <summary>Every registered member called <paramref name="name"/>, each overload, from every registered class.</summary>
+    public IReadOnlyList<ISymbol> Symbols(string name) => _symbols.TryGetValue(name, out var list) ? list : [];
+
     /// <summary>A type as generated code names it: <c>global::Lib.ResultTags</c>.</summary>
     public static string Display(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+    /// <summary>
+    /// The generic type a generic projection method takes, when it takes one over exactly its own type parameters, in
+    /// order and each without constraints, so every closed type of it can be passed; null for any other parameter.
+    /// </summary>
+    private static INamedTypeSymbol? Generic(IMethodSymbol method)
+    {
+        var named = method.Parameters[0].Type as INamedTypeSymbol;
+        var over = named is not null && Enumerable.SequenceEqual(named.TypeArguments, method.TypeParameters.Cast<ITypeSymbol>(), SymbolEqualityComparer.Default);
+        var free = method.TypeParameters.All(parameter => parameter is
+        {
+            HasReferenceTypeConstraint: false, HasValueTypeConstraint: false, HasUnmanagedTypeConstraint: false,
+            HasNotNullConstraint: false, HasConstructorConstraint: false, ConstraintTypes.Length: 0,
+        });
+        return over && free ? named!.OriginalDefinition : null;
+    }
 }
 
 /// <summary>
@@ -193,6 +243,12 @@ internal sealed record DelegateSlot(int Arity, DelegateReturn Returns, bool Sett
 /// <param name="Type">The projected type: <c>global::Resultful.VoidResult</c>.</param>
 /// <param name="Method">The method: <c>global::Corpus.ResultfulTags.CompareAs</c>.</param>
 internal sealed record Projection(string Type, string Method);
+
+/// <summary>A generic projection: the generic type it projects, and the method as generated code and a message name it.</summary>
+/// <param name="Definition">The generic type: <c>Resultful.Result&lt;T&gt;</c>.</param>
+/// <param name="Method">The method: <c>global::Corpus.ResultfulTags.CompareAs</c>.</param>
+/// <param name="Name">The method as a message names it: <c>ResultfulTags.CompareAs</c>.</param>
+internal sealed record GenericProjection(INamedTypeSymbol Definition, string Method, string Name);
 
 /// <summary>A registered member: its class, its name, and how a claim can use it.</summary>
 /// <param name="Type">The registered class: <c>global::Lib.ResultTags</c>.</param>
