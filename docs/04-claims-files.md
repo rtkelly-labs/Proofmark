@@ -66,8 +66,7 @@ Box.implicit operator Box
 Each claim calls the overload its arguments fit. When more than one fits, holes narrow the header: `Batch(_, _)`
 takes the two-parameter overloads, `Batch(_, int, _)` fixes a parameter's type, `Batch[_, _](_, _)` the type
 parameters, and `IPattern[_].Parse` a generic type. A qualified name, `Lib.Calc.Add`, picks between namespaces;
-`Instant.IComparable.CompareTo` names an explicit implementation. A documentation ID, `M:Lib.Calc.Add(System.Int32,System.Int32)`,
-still names its one member, as tooling writes it.
+`Instant.IComparable.CompareTo` names an explicit implementation.
 
 ## Definitions and comments
 
@@ -105,28 +104,21 @@ A header no referenced assembly has is PM0523:
 
 ```claims refuses PM0523
 # PM0523
-M:Lib.Calc.Ad(System.Int32,System.Int32)
+Lib.Calc.Ad
 ```
 
 ```text
-PM0523 M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID
+PM0523 'Calc' has no public member 'Ad' a claim can call
 ```
 
-A claim under no header, and a type or field header, are PM0529:
+A claim under no header is PM0529:
 
 ```claims refuses PM0529
-# PM0529
     2, 3 -- Add() --> 5
-# PM0529
-T:Lib.Calc
-# PM0529
-F:Lib.Calc.Zero
 ```
 
 ```text
 PM0529 '2, 3 -- Add() --> 5' is under no member; put the member's name above it at the margin, such as Calc.Add
-PM0529 'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add
-PM0529 'F:Lib.Calc.Zero' names a field or an event, which a claim can't call; name a method or a property, such as Calc.Add
 ```
 
 Every other code is the doc claims' own; see [12-errors.md](./12-errors.md).
