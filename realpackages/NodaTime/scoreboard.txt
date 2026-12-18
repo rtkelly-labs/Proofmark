@@ -1,0 +1,61 @@
+# NodaTime at NodaTime 3.3.7 and NodaTime.Testing 3.3.7, its claims run by the packed Proofmark.Testing (RealPackages; do not edit).
+# A claim line holds the outcome arrow. Parsed and bound count each refused claim line at the earliest rung its codes
+# belong to (realpackages/README.md); a claim is keyed by its member's doc ID and line, and compared by doc ID and text.
+
+claim lines                                843
+… refused                                  726
+… parsed                                   843
+… bound                                    117
+… compiled                                  28
+… ran                                       28
+… passing                                   28
+… failing with PM0501                        0
+… failing otherwise                          0
+… neither refused nor run                   89
+other lines refused                         61
+
+## refused lines by code
+PM0520                                     726
+
+## by file                         claims refused     ran passing  PM0501
+CalendarSystem                         2       2       0       0       0
+Duration                              76      76       0       0       0
+Instant                               64      64       0       0       0
+LocalDate                            102      72      10      10       0
+LocalDatePattern                     251     251       0       0       0
+LocalTime                             72      54      18      18       0
+Offset                                20      20       0       0       0
+Period                               139     139       0       0       0
+ZonedDateTime                        117      48       0       0       0
+
+## passing (28)
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):190  LocalDate(2023, 7, 27).Year --> 2023
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):191  LocalDate(2023, 7, 27).Month --> 7
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):192  LocalDate(2023, 7, 27).Day --> 27
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):194  LocalDate(10000, 1, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):195  LocalDate(-9999, 1, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):196  LocalDate(2010, 13, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):197  LocalDate(2010, 0, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):198  LocalDate(2010, 1, 100) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):199  LocalDate(2010, 2, 30) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32):200  LocalDate(2010, 1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32):6  LocalTime(-1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32):7  LocalTime(24, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32):8  LocalTime(0, -1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32):9  LocalTime(0, 60) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32):13  LocalTime(-1, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32):14  LocalTime(24, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32):15  LocalTime(0, -1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32):16  LocalTime(0, 60, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32):17  LocalTime(0, 0, 60) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32):18  LocalTime(0, 0, -1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):22  LocalTime(-1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):23  LocalTime(24, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):24  LocalTime(0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):25  LocalTime(0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):26  LocalTime(0, 0, 60, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):27  LocalTime(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):28  LocalTime(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32):29  LocalTime(0, 0, 0, 1000) --> throws ArgumentOutOfRangeException
+
+## failing (0)
