@@ -22,6 +22,8 @@ public sealed class ImportedNamespaces
             {
                 public static Span Zero => new(0);
             }
+
+            public sealed class BadSpan : System.Exception { }
         }
 
         namespace Lib.Other
@@ -41,6 +43,12 @@ public sealed class ImportedNamespaces
                 /// Day(1) -- Plus(Span(Root(2).N)) --> Day(3)
                 /// </code>
                 public Day Plus(Lib.Time.Span span) => new(N + span.Days);
+
+                /// <summary>A day, never before the first.</summary>
+                /// <code>
+                /// Of(-1) --> throws BadSpan
+                /// </code>
+                public static Day Of(int n) => n < 0 ? throw new Lib.Time.BadSpan() : new(n);
             }
         }
         """;
@@ -55,12 +63,13 @@ public sealed class ImportedNamespaces
 
         Assert.Equal(
             [
-                "PM0520 /lib/Lib.cs(28,33): 'Root' is the type Lib.Root, which a claim names bare only when its namespace is imported or it is registered; write it qualified, Lib.Root, or import its namespace with [assembly: ProofmarkNamespace(\"Lib\")]",
+                "PM0520 /lib/Lib.cs(30,33): 'Root' is the type Lib.Root, which a claim names bare only when its namespace is imported or it is registered; write it qualified, Lib.Root, or import its namespace with [assembly: ProofmarkNamespace(\"Lib\")]",
                 "PM0520 /tests/Test0.cs(2,12): 'Lib.Nope' in [assembly: ProofmarkNamespace] names no namespace of the project or the assemblies it references",
             ],
             generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Equal(3, outcomes.Count);
+        // An imported exception type is named bare after throws, as any type is.
+        Assert.Equal(4, outcomes.Count);
         Assert.All(outcomes.Values, Assert.Null);
     }
 
@@ -71,9 +80,9 @@ public sealed class ImportedNamespaces
 
         Assert.Equal(
             [
-                "PM0521 /lib/Lib.cs(25,28): 'Span' is a type of more than one imported namespace; write Lib.Time.Span or Lib.Other.Span",
-                "PM0521 /lib/Lib.cs(26,28): 'Span' is a type of more than one imported namespace; write Lib.Time.Span or Lib.Other.Span",
+                "PM0521 /lib/Lib.cs(27,28): 'Span' is a type of more than one imported namespace; write Lib.Time.Span or Lib.Other.Span",
                 "PM0521 /lib/Lib.cs(28,28): 'Span' is a type of more than one imported namespace; write Lib.Time.Span or Lib.Other.Span",
+                "PM0521 /lib/Lib.cs(30,28): 'Span' is a type of more than one imported namespace; write Lib.Time.Span or Lib.Other.Span",
             ],
             generated.Diagnostics);
     }
@@ -99,5 +108,23 @@ public sealed class ImportedNamespaces
         var outcomes = await generated.RunTests();
         Assert.Single(outcomes);
         Assert.All(outcomes.Values, Assert.Null);
+    }
+
+    [Fact]
+    public void A_null_or_unfinished_registration_or_import_is_no_crash()
+    {
+        var generated = DocProject.Of(Lib).Generate("""
+            [assembly: Proofmark.Testing.ProofmarkNamespace(null)]
+            [assembly: Proofmark.Testing.ProofmarkNamespace((string)null, "Lib.Time")]
+            [assembly: Proofmark.Testing.ProofmarkFunctions(null)]
+            [assembly: Proofmark.Testing.ProofmarkNamespace(Nope)]
+            """);
+
+        Assert.Equal(
+            [
+                "PM0520 /lib/Lib.cs(30,33): 'Root' is the type Lib.Root, which a claim names bare only when its namespace is imported or it is registered; write it qualified, Lib.Root, or import its namespace with [assembly: ProofmarkNamespace(\"Lib\")]",
+                "PM0520 /tests/Test0.cs(2,12): 'null' in [assembly: ProofmarkNamespace] names no namespace of the project or the assemblies it references",
+            ],
+            generated.Diagnostics);
     }
 }

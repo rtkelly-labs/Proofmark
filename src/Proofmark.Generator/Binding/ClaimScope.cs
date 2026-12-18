@@ -96,7 +96,7 @@ internal sealed class ClaimScope
             .ToList();
         var types = registrations
             .SelectMany(attribute => attribute.ConstructorArguments)
-            .SelectMany(argument => argument.Kind == TypedConstantKind.Array ? argument.Values : [argument])
+            .SelectMany(Values)
             .Select(argument => argument.Value)
             .OfType<INamedTypeSymbol>()
             .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)
@@ -163,7 +163,7 @@ internal sealed class ClaimScope
         var namespaces = new List<string>();
         foreach (var attribute in compilation.Assembly.GetAttributes().Where(attribute => attribute.AttributeClass?.ToDisplayString() == NamespaceAttribute))
         {
-            foreach (var name in attribute.ConstructorArguments.SelectMany(argument => argument.Values).Select(value => value.Value as string ?? ""))
+            foreach (var name in attribute.ConstructorArguments.SelectMany(Values).Select(value => value.Value as string ?? "null"))
             {
                 if (IsNamespace(compilation, name))
                 {
@@ -293,6 +293,9 @@ internal sealed class ClaimScope
 
         return taken;
     }
+
+    /// <summary>A params attribute argument's values: the array's elements, none for a null array.</summary>
+    private static IEnumerable<TypedConstant> Values(TypedConstant argument) => argument.IsNull ? [] : argument.Values;
 
     private static INamespaceSymbol? Child(INamespaceSymbol space, string name) => space.GetNamespaceMembers().FirstOrDefault(member => member.Name == name);
 
