@@ -57,12 +57,12 @@ M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},S
 
 M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})
 # test BatchTest.cs:159 BatchPoolTest.BatchBadSize(0)
-    [] -- Batch(0, ArrayPool<object>.Shared, current => current, xs => xs) --> throws ArgumentOutOfRangeException
+    [] -- Batch(0, SharedPool(), current => current, xs => xs) --> throws ArgumentOutOfRangeException
 # test BatchTest.cs:159 BatchPoolTest.BatchBadSize(-1)
-    [] -- Batch(-1, ArrayPool<object>.Shared, current => current, xs => xs) --> throws ArgumentOutOfRangeException
+    [] -- Batch(-1, SharedPool(), current => current, xs => xs) --> throws ArgumentOutOfRangeException
 
 M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})
-    (pool = ArrayPool<int>.Shared)
+    (pool = SharedIntPool())
 # test BatchTest.cs:168 BatchPoolTest.BatchEvenlyDivisibleSequence
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.ToArray()) --> [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 # test BatchTest.cs:183 BatchPoolTest.BatchUnevenlyDivisibleSequence
@@ -93,12 +93,12 @@ M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Gener
     [] -- Batch(100, pool, current => current.ToArray()) --> []
 
 M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})
-    (pool = ArrayPool<int>.Shared)
+    (pool = SharedIntPool())
     (scale = 2)
 # test BatchTest.cs:256 BatchPoolTest.BatchFilterBucket
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Where(n => n % 2 == 0).Select(n => n * scale), xs => xs.ToArray()) --> [[4], [8, 12], [16]]
 
 M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})
-    (pool = ArrayPool<int>.Shared)
+    (pool = SharedIntPool())
 # test BatchTest.cs:276 BatchPoolTest.BatchSumBucket
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Sum()) --> [6, 15, 24]
