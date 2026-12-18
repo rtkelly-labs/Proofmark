@@ -143,6 +143,4 @@ A claim's names, and a file's `using` lines, are in [05-names.md](./05-names.md)
 
 ## Caching
 
-Each `.claims` file is its own pipeline input: an edit to one file reads that file again and no other, an edit to the
-test project's code reads none, and an edit that leaves a file's members equal (trailing spaces, a blank line after
-the last claim) adds no test again. Binding itself runs once per compilation over every member, as for doc claims.
+What an edit reads again is in [15-generator.md](./15-generator.md#caching).
