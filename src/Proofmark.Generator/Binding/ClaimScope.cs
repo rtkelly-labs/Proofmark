@@ -166,6 +166,29 @@ internal sealed class ClaimScope
         space.GetTypeMembers().SelectMany(type => Types(type).Prepend(type))
             .Concat(space is INamespaceSymbol ns ? ns.GetNamespaceMembers().SelectMany(Types) : []);
 
+    /// <summary>
+    /// The registered class called <paramref name="name"/>, as generated code names it: a claim constructs it
+    /// (<c>Span(1)</c>) and names its static members (<c>Span.FromDays(1)</c>). Null for none, or for two of the name.
+    /// </summary>
+    public string? TypeNamed(string name)
+    {
+        var named = _registered.Where(type => type.Name == name && type is { DeclaredAccessibility: Accessibility.Public, IsGenericType: false }).Take(2).ToList();
+        return named.Count == 1 ? Display(named[0]) : null;
+    }
+
+    /// <summary>
+    /// The public, non-generic types of <paramref name="assembly"/> called <paramref name="name"/> that no registration
+    /// names, as <c>typeof</c> names them: what a PM0520 on a type's name tells the user to register.
+    /// </summary>
+    public IReadOnlyList<string> Unregistered(string name, string assembly) =>
+        [.. _compilation.SourceModule.ReferencedAssemblySymbols.Append(_compilation.Assembly)
+            .Where(candidate => candidate.Name == assembly)
+            .SelectMany(candidate => Types(candidate.GlobalNamespace))
+            .Where(type => type.Name == name && type is { DeclaredAccessibility: Accessibility.Public, IsGenericType: false } && !_registered.Contains(type))
+            .Select(type => type.ToDisplayString())
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(type => type, StringComparer.Ordinal)];
+
     /// <summary>Every registered member called <paramref name="name"/>, each overload, from every registered class.</summary>
     public IReadOnlyList<ISymbol> Symbols(string name) => _symbols.TryGetValue(name, out var list) ? list : [];
 
@@ -337,6 +360,9 @@ internal sealed record DocTarget(
     /// <summary>Each parameter's delegate slot, in order; null for a parameter that is not a delegate.</summary>
     public IReadOnlyList<DelegateSlot?> Delegates { get; init; } = [];
 
+    /// <summary>The declaring type's own name, which a claim may construct or name statics on; empty for a generic type.</summary>
+    public string TypeName { get; init; } = "";
+
     /// <summary>Whether its last parameter is a params array, which takes every argument past it.</summary>
     public bool Spreads { get; init; }
 
@@ -373,6 +399,7 @@ internal sealed record DocTarget(
             : [],
         Spreads = symbol is IMethodSymbol spread && spread.Parameters.Length > 0 && spread.Parameters[spread.Parameters.Length - 1].IsParams,
         // A params array's slot is its element's: each lambda in ThenAsync(f, g) is one of its delegates.
+        TypeName = symbol.ContainingType.IsGenericType ? "" : symbol.ContainingType.Name,
         Delegates = symbol is IMethodSymbol owner
             ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p is { IsParams: true, Type: IArrayTypeSymbol array } ? array.ElementType : p.Type, owner))]
             : [],

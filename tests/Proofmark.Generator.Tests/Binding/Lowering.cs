@@ -95,7 +95,7 @@ public sealed class Lowering
     [InlineData(Twice, "2 ── Twice() ──▶ 4", "global::Lib.Calc.Twice(2) ──▶ 4")]
     [InlineData(Add, "1 ── 2 + 3 ──▶ 5", "PM0522 @5: '2 + 3' after inputs is not a call; write the member the claim documents, such as Add(…)")]
     // An instance member: the first input is the receiver.
-    [InlineData(Plus, "Box(1) ── Plus(2) ──▶ 3", "PM0520 @0: 'Box' is not a definition, a lambda parameter, Box.Plus(int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]")]
+    [InlineData(Plus, "Box(1) ── Plus(2) ──▶ 3", "(new global::Lib.Box(1)).Plus(2) ──▶ 3")]
     [InlineData(Plus, "One ── Plus(2) ──▶ 3", "global::Lib.Tags.One.Plus(2) ──▶ 3")]
     [InlineData(Plus, "One, 2 ── Plus() ──▶ 3", "global::Lib.Tags.One.Plus(2) ──▶ 3")]
     [InlineData(Plus, "One ── Plus(n: 2) ──▶ 3", "global::Lib.Tags.One.Plus(n: 2) ──▶ 3")]
