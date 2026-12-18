@@ -14,8 +14,8 @@ Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose
 6. **Gitignored Local TODO File**: A gitignored root `TODO.md` tracks local tasks.
 7. **Auto-Merge Enabled**: PRs may enable squash auto-merge once required checks pass.
 8. **Pinned Action SHAs**: Workflows pin actions by 40-character commit SHA, never mutable tags.
-9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover
-   (AOT smoke, pack, packed tests, release); add targets there instead of standalone scripts.
+9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover;
+   add targets there instead of standalone scripts.
 
 ## What Proofmark is
 
@@ -51,8 +51,7 @@ value or an error.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for net11.0, `Net10` group mirroring it for net10.0, `NetStandard`
-  analyzers for netstandard2.0) and the
+- `paket.dependencies` — packages (Main for net11.0, `Net10` for net10.0, `NetStandard` analyzers) and the
   `Build` group of foundations files, restored into gitignored `paket-files/`. Each project lists its packages
   in `paket.references`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
@@ -105,7 +104,7 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 
 ## Working rules
 
-- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+- Keep commits conventional.
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful. Every docs block runs (`Docs/DocExamples`).
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
