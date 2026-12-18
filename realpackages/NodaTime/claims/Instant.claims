@@ -126,13 +126,13 @@ M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)
 
 M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Instant)
 # test InstantTest.Operators.cs:120 OperatorMinusInstant_NonZero
-    (NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)).ToInt64Nanoseconds() --> 2999999
-    (NodaConstants.UnixEpoch.PlusNanoseconds(1) - NodaConstants.UnixEpoch.PlusNanoseconds(-1)).ToInt64Nanoseconds() --> 2
-    (NodaConstants.UnixEpoch.PlusNanoseconds(-50000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)).ToInt64Nanoseconds() --> -50000001
+    NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1) --> Duration.FromNanoseconds(2999999)
+    NodaConstants.UnixEpoch.PlusNanoseconds(1) - NodaConstants.UnixEpoch.PlusNanoseconds(-1) --> Duration.FromNanoseconds(2)
+    NodaConstants.UnixEpoch.PlusNanoseconds(-50000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1) --> Duration.FromNanoseconds(-50000001)
 # test InstantTest.Operators.cs:128 OperatorMinusInstant_UnixEpoch_IsNeutralElement
-    (NodaConstants.UnixEpoch - NodaConstants.UnixEpoch).ToInt64Nanoseconds() --> 0
-    (NodaConstants.UnixEpoch.PlusNanoseconds(1) - NodaConstants.UnixEpoch).ToInt64Nanoseconds() --> 1
-    (NodaConstants.UnixEpoch - NodaConstants.UnixEpoch.PlusNanoseconds(1)).ToInt64Nanoseconds() --> -1
+    NodaConstants.UnixEpoch - NodaConstants.UnixEpoch --> Duration.FromNanoseconds(0)
+    NodaConstants.UnixEpoch.PlusNanoseconds(1) - NodaConstants.UnixEpoch --> Duration.FromNanoseconds(1)
+    NodaConstants.UnixEpoch - NodaConstants.UnixEpoch.PlusNanoseconds(1) --> Duration.FromNanoseconds(-1)
 
 M:NodaTime.Instant.Minus(NodaTime.Instant)
 # test InstantTest.Operators.cs:137 OperatorMinus_Instant_Equivalents
