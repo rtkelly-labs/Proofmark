@@ -199,8 +199,9 @@ internal static partial class ExplainCommand
         return overloads.Select((overload, at) => $"  {(at == 0 ? "overloads" : ""),-10} {overload.Id}{(narrowed.Contains(overload) && overloads.Count > 1 ? "   (the header names it)" : "")}");
     }
 
-    /// <summary>What a claim's compiled test binds: the header's member, the type arguments C# inferred for it, and every
-    /// other member and type it names; or why nothing is known.</summary>
+    /// <summary>What a claim's compiled test binds: the header's member (on the header's type, else on the type that
+    /// declares it), the type arguments C# inferred for it, and every other member and type it names; or why nothing is
+    /// known.</summary>
     private static IEnumerable<string> Binds(FactsResult? facts, Input input, int number, string header, bool noBuild)
     {
         if (facts is null)
@@ -216,7 +217,9 @@ internal static partial class ExplainCommand
         var named = names.Where(static name => !name.StartsWith("ldc ", StringComparison.Ordinal) && !name.StartsWith("ldstr ", StringComparison.Ordinal)
             && name != "ldnull" && !name.StartsWith("Proofmark.Testing.", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal).ToList();
         var targets = Targets(header);
+        // A member the header's type inherits is called through the type that declares it, so failing the type, the name.
         var bound = named.Where(name => Member(name) is { } member && targets.Contains(member)).ToList();
+        bound = bound.Count > 0 ? bound : [.. named.Where(name => Member(name) is { } member && targets.Any(target => target.Member == member.Member))];
         return
         [
             .. bound.Count == 0 ? ["  binds      no call to the header's member"] : bound.Select(static (name, at) => $"  {(at == 0 ? "binds" : ""),-10} {name}"),

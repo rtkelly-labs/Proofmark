@@ -14,7 +14,7 @@ public sealed class Explain
 {
     // A preamble (1–3, a claim under no member at 3), Add's block (5–9: a claim, a definition, prose, a claim with every
     // part), a generic member (11), a doc-ID constructor (14), a header that does not parse (17), an operator (20), a
-    // constructor by its type alone (23) and a property by doc ID (25).
+    // constructor by its type alone (23), a property by doc ID (25) and a member a type inherits (27).
     private const string Claims = """
         # Calc's claims
         using Lib.Text
@@ -42,6 +42,8 @@ public sealed class Explain
             Calc(1) --> runs
         P:Lib.Calc.Pi
             Pi --> 3
+        Lib.Derived.Run
+            Run() --> runs
         """;
 
     private const string Docs = """
@@ -252,6 +254,12 @@ public sealed class Explain
           outcome    3
           binds      Lib.Calc::get_Pi():System.Double
         """)]
+    [InlineData(28, """
+        a claim on Lib.Derived.Run
+          call       Run()
+          outcome    runs
+          binds      Lib.Base::Run():System.Void
+        """)]
     [InlineData(1, "a comment")]
     public async Task With_a_build_a_claim_shows_what_its_compiled_test_binds(int line, string expected)
     {
@@ -281,6 +289,7 @@ public sealed class Explain
                 [(claims, 21)] = ["Lib.Money::op_Addition(Lib.Money, Lib.Money):Lib.Money", "Lib.Outer+Inner::Go():System.Void"],
                 [(claims, 24)] = ["Lib.Calc::.ctor(System.Int32):System.Void"],
                 [(claims, 26)] = ["Lib.Calc::get_Pi():System.Double"],
+                [(claims, 28)] = ["Lib.Base::Run():System.Void"],
             });
 
         Assert.Equal(0, await tool.Run("explain", $"{claims}:{line}:5", "-c", "Debug", "-f", "net10.0", "-p:X=1"));
