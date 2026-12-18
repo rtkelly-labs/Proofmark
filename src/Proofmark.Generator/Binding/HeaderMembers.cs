@@ -35,6 +35,11 @@ internal static class HeaderMembers
         var lines = header.Blocks[0].Lines;
         var claims = group.ToDictionary(member => member, _ => new List<DocLine>(), SymbolEqualityComparer.Default);
         var shared = new List<DocLine>();
+
+        // A claim that applies a named step fits as the step's call, and every use of one step calls one member.
+        var definitions = lines.Select(line => ClaimParser.ParseLine(line.Text, new Position(1, 1)).Line).OfType<ClaimDefinition>()
+            .GroupBy(definition => definition.Name.Text).ToDictionary(named => named.Key, named => named.Last().Value);
+        var steps = new Dictionary<string, ISymbol>();
         foreach (var line in lines)
         {
             if (group.Count == 1 || ClaimParser.ParseLine(line.Text, new Position(1, 1)).Line is not Claim claim)
@@ -44,9 +49,22 @@ internal static class HeaderMembers
             }
 
             // A group of more than one is a method's overloads or a type's constructors: a property's name is its own.
-            var fits = group.Where(member => Fits((IMethodSymbol)member, claim)).ToList();
+            var fitted = ClaimSteps.Fitted(claim, definitions);
+            var fits = group.Where(member => Fits((IMethodSymbol)member, fitted)).ToList();
+            var step = claim.When.Operation.Expression is IdentifierExpr { Name: var name } && !ReferenceEquals(fitted, claim) ? name : null;
+            if (fits.Count == 1 && step is not null && steps.TryGetValue(step, out var earlier) && !SymbolEqualityComparer.Default.Equals(earlier, fits[0]))
+            {
+                diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.Ambiguous, $"'{line.Text}' uses the step {step} as {Hole(fits[0])}, where an earlier claim uses it as {Hole(earlier)}; a step calls one member, so make a step for each", line.Spot));
+                continue;
+            }
+
             if (fits.Count == 1)
             {
+                if (step is not null)
+                {
+                    steps[step] = fits[0];
+                }
+
                 claims[fits[0]].Add(line);
                 continue;
             }
