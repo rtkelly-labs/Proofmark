@@ -229,7 +229,7 @@ M:Lib.Text.Split(System.String)
 ```
 
 ```text
-PM0522 '--> _' says nothing about what the call gives; claim a value, or a pattern whose holes stand inside it, such as Ok(_) or [_, 2]
+PM0522 '--> _' says nothing about what the call gives; write --> runs to claim only that it completes
 PM0522 '_' matches any value only in an outcome, as a list's item, a map's value or a call's argument, such as Fail(_)
 ```
 
