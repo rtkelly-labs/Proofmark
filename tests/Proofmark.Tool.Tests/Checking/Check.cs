@@ -221,6 +221,15 @@ public sealed class Check
             ```csharp
                 not claims
             ```
+
+            ```claims refuses PM0628 PM0530
+            {Header}
+                # PM0628
+                (c = 1)
+                (c = 2)
+                # PM0530
+                1 -- F( --> 2
+            ```
             """);
 
         Assert.Equal(1, await tool.Run("check", "docs"));
