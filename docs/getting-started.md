@@ -146,6 +146,11 @@ namespace Corpus
 
 Without it, `None`, `Unit` and the comparisons of Resultful's claims are PM0520s and PM0501s.
 
+A generic projection takes a generic type over its own type parameters (`CompareAs<T>(Result<T> result)`, each without
+constraints, one for each generic type; any other shape is PM0526) and is registered for each closed type of it the
+bound claims compare: the documented member's result and the outcome as the claim's typing closes them, or as C# binds
+the claim where the typing can't. A closed projection of the same type is the one used.
+
 ## 4. Adopting gradually
 
 A claim that does not become a test is a build error at its doc line, which is what CI should run. While a library
