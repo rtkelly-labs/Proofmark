@@ -1,0 +1,89 @@
+# NodaTime's OffsetDatePattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+M:NodaTime.Text.OffsetDatePattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.OffsetDate)
+# test Text/OffsetDatePatternTest.cs:25 InvalidPatternData[0]
+    OffsetDatePattern.Create("", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/OffsetDatePatternTest.cs:27 InvalidPatternData[1]
+    OffsetDatePattern.Create("dd MM uuuu gg", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be used without the \"year of era\" specifier."
+# test Text/OffsetDatePatternTest.cs:29 InvalidPatternData[2]
+    OffsetDatePattern.Create("dd MM yyyy gg c", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be specified in the same pattern as the calendar specifier."
+# test Text/OffsetDatePatternTest.cs:30 InvalidPatternData[3]
+    OffsetDatePattern.Create("g", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"g\" is not valid for the NodaTime.OffsetDate type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%g\"."
+# test Text/OffsetDatePatternTest.cs:32 InvalidPatternData[4]
+    OffsetDatePattern.Create("l<d> uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
+# test Text/OffsetDatePatternTest.cs:33 InvalidPatternData[5]
+    OffsetDatePattern.Create("l<uuuu-MM-dd> dd", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
+# test Text/OffsetDatePatternTest.cs:34 InvalidPatternData[6]
+    OffsetDatePattern.Create("l<d> l<f>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDatePatternTest.cs:35 InvalidPatternData[7]
+    OffsetDatePattern.Create("l<\\", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+
+M:NodaTime.Text.OffsetDatePattern.Parse(System.String)
+# test Text/OffsetDatePatternTest.cs:39 ParseFailureData[0]
+    OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail    message: "The value string does not match the required number from the format string \"dd\"."
+# test Text/OffsetDatePatternTest.cs:40 ParseFailureData[1]
+    OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("29 02 2001") --> Fail    message: "The day 29 is out of range in month 2 of year 2001."
+# test Text/OffsetDatePatternTest.cs:41 ParseFailureData[2]
+    OffsetDatePattern.Create("(c)", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("(xxx)") --> Fail    message: "The specified calendar id is not recognized."
+# test Text/OffsetDatePatternTest.cs:44 ParseFailureData[3]
+    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("0000-01-01 +18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+# test Text/OffsetDatePatternTest.cs:45 ParseFailureData[4]
+    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("0000-01-01 -18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+# test Text/OffsetDatePatternTest.cs:46 ParseFailureData[5]
+    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("-9999-01-01 +00:00") --> Fail    message: "The value -9999 is out of range for the field 'u' in the NodaTime.OffsetDate type."
+# test Text/OffsetDatePatternTest.cs:64 FormatAndParseData[1]
+    OffsetDatePattern.Create("uuuu-MM-dd(c';'o<g>)", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("2009-06-15(ISO;+01)") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)))
+# test Text/OffsetDatePatternTest.cs:66 FormatAndParseData[3]
+    OffsetDatePattern.Create("uuuu-MM-dd'C'c o<g>", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("1976-06-19CCoptic +00") --> Ok(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).Date.WithOffset(Offset.Zero))
+# test Text/OffsetDatePatternTest.cs:73 FormatAndParseData[6]
+    OffsetDatePattern.Create("l<uuuu*MM*dd>'X'o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("2015*10*24X+03") --> Ok(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDatePatternTest.cs:74 FormatAndParseData[7]
+    OffsetDatePattern.Create("l<d>'X'o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("10/24/2015X+03") --> Ok(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDatePatternTest.cs:77 FormatAndParseData[8]
+    OffsetDatePattern.Create("l<D> o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("Saturday, 24 October 2015 +03") --> Ok(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDatePatternTest.cs:78 FormatAndParseData[9]
+    OffsetDatePattern.Create("l<d> o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("10/24/2015 +03") --> Ok(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDatePatternTest.cs:81 FormatAndParseData[10]
+    OffsetDatePattern.Create("d MMMM yyyy (g) o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("15 June 2009 (A.D.) +01") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)))
+
+M:NodaTime.Text.OffsetDatePattern.Format(NodaTime.OffsetDate)
+# test Text/OffsetDatePatternTest.cs:53 FormatOnlyData[0]
+    OffsetDatePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDate(2011, 10, 19).WithOffset(Offset.Zero)) --> "Wed 2011"
+# test Text/OffsetDatePatternTest.cs:57 FormatOnlyData[1]
+    OffsetDatePattern.Create("uuuu-MM-dd", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1))) --> "2009-06-15"
+# test Text/OffsetDatePatternTest.cs:64 FormatAndParseData[1]
+    OffsetDatePattern.Create("uuuu-MM-dd(c';'o<g>)", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1))) --> "2009-06-15(ISO;+01)"
+# test Text/OffsetDatePatternTest.cs:66 FormatAndParseData[3]
+    OffsetDatePattern.Create("uuuu-MM-dd'C'c o<g>", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).Date.WithOffset(Offset.Zero)) --> "1976-06-19CCoptic +00"
+# test Text/OffsetDatePatternTest.cs:73 FormatAndParseData[6]
+    OffsetDatePattern.Create("l<uuuu*MM*dd>'X'o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3))) --> "2015*10*24X+03"
+# test Text/OffsetDatePatternTest.cs:74 FormatAndParseData[7]
+    OffsetDatePattern.Create("l<d>'X'o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3))) --> "10/24/2015X+03"
+# test Text/OffsetDatePatternTest.cs:77 FormatAndParseData[8]
+    OffsetDatePattern.Create("l<D> o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3))) --> "Saturday, 24 October 2015 +03"
+# test Text/OffsetDatePatternTest.cs:78 FormatAndParseData[9]
+    OffsetDatePattern.Create("l<d> o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3))) --> "10/24/2015 +03"
+# test Text/OffsetDatePatternTest.cs:81 FormatAndParseData[10]
+    OffsetDatePattern.Create("d MMMM yyyy (g) o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1))) --> "15 June 2009 (A.D.) +01"
+
+M:NodaTime.Text.OffsetDatePattern.AppendFormat(NodaTime.OffsetDate,System.Text.StringBuilder)
+# test Text/OffsetDatePatternTest.cs:53 FormatOnlyData[0]
+    OffsetDatePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDate(2011, 10, 19).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "xWed 2011"
+# test Text/OffsetDatePatternTest.cs:57 FormatOnlyData[1]
+    OffsetDatePattern.Create("uuuu-MM-dd", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x2009-06-15"
+# test Text/OffsetDatePatternTest.cs:64 FormatAndParseData[1]
+    OffsetDatePattern.Create("uuuu-MM-dd(c';'o<g>)", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x2009-06-15(ISO;+01)"
+# test Text/OffsetDatePatternTest.cs:66 FormatAndParseData[3]
+    OffsetDatePattern.Create("uuuu-MM-dd'C'c o<g>", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).Date.WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x1976-06-19CCoptic +00"
+# test Text/OffsetDatePatternTest.cs:73 FormatAndParseData[6]
+    OffsetDatePattern.Create("l<uuuu*MM*dd>'X'o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x2015*10*24X+03"
+# test Text/OffsetDatePatternTest.cs:74 FormatAndParseData[7]
+    OffsetDatePattern.Create("l<d>'X'o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x10/24/2015X+03"
+# test Text/OffsetDatePatternTest.cs:77 FormatAndParseData[8]
+    OffsetDatePattern.Create("l<D> o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 +03"
+# test Text/OffsetDatePatternTest.cs:78 FormatAndParseData[9]
+    OffsetDatePattern.Create("l<d> o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDate(2015, 10, 24).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x10/24/2015 +03"
+# test Text/OffsetDatePatternTest.cs:81 FormatAndParseData[10]
+    OffsetDatePattern.Create("d MMMM yyyy (g) o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x15 June 2009 (A.D.) +01"

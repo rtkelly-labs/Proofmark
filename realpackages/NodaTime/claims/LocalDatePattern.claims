@@ -51,199 +51,171 @@ M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)
 
 M:NodaTime.Text.LocalDatePattern.Parse(System.String)
 # test Text/LocalDatePatternTest.cs:56 ParseFailureData[0]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy gg").Parse("2011 NodaEra").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy gg").Parse("2011 NodaEra").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail
 # test Text/LocalDatePatternTest.cs:57 ParseFailureData[1]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy uuuu gg").Parse("0010 0009 B.C.").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy uuuu gg").Parse("0010 0009 B.C.").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy uuuu gg") -- Parse("0010 0009 B.C.") --> Fail
 # test Text/LocalDatePatternTest.cs:58 ParseFailureData[2]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd").Parse("2011 10 09 Saturday").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd").Parse("2011 10 09 Saturday").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 Saturday") --> Fail
 # test Text/LocalDatePatternTest.cs:59 ParseFailureData[3]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd").Parse("2011 10 09 Sat").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd").Parse("2011 10 09 Sat").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 Sat") --> Fail
 # test Text/LocalDatePatternTest.cs:60 ParseFailureData[4]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd MMMM").Parse("2011 10 09 January").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd MMMM").Parse("2011 10 09 January").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd MMMM") -- Parse("2011 10 09 January") --> Fail
 # test Text/LocalDatePatternTest.cs:61 ParseFailureData[5]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd").Parse("2011 10 09 FooBar").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd").Parse("2011 10 09 FooBar").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 FooBar") --> Fail
 # test Text/LocalDatePatternTest.cs:62 ParseFailureData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd").Parse("2011 10 09 FooBar").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd").Parse("2011 10 09 FooBar").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 FooBar") --> Fail
 # test Text/LocalDatePatternTest.cs:63 ParseFailureData[7]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").Parse("2011/02-29").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").Parse("2011/02-29").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd") -- Parse("2011/02-29") --> Fail
 # test Text/LocalDatePatternTest.cs:65 ParseFailureData[8]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd").Parse("2011 Oct 09").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd").Parse("2011 Oct 09").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd") -- Parse("2011 Oct 09") --> Fail
 # test Text/LocalDatePatternTest.cs:67 ParseFailureData[9]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd").Parse("2011 October 09").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd").Parse("2011 October 09").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 October 09") --> Fail
 # test Text/LocalDatePatternTest.cs:73 ParseFailureData[11]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("0000 01 01").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("0000 01 01").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("0000 01 01") --> Fail
 # test Text/LocalDatePatternTest.cs:74 ParseFailureData[12]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("2011 15 29").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("2011 15 29").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("2011 15 29") --> Fail
 # test Text/LocalDatePatternTest.cs:75 ParseFailureData[13]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("2011 02 35").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("2011 02 35").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("2011 02 35") --> Fail
 # test Text/LocalDatePatternTest.cs:77 ParseFailureData[14]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("-15 01 01").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd").Parse("-15 01 01").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("-15 01 01") --> Fail
 # test Text/LocalDatePatternTest.cs:80 ParseFailureData[15]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("2011 02 29").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("2011 02 29").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("2011 02 29") --> Fail
 # test Text/LocalDatePatternTest.cs:81 ParseFailureData[16]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("1900 02 29").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("1900 02 29").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("1900 02 29") --> Fail
 # test Text/LocalDatePatternTest.cs:84 ParseFailureData[17]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy uu").Parse("2011 10").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy uu").Parse("2011 10").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy uu") -- Parse("2011 10") --> Fail
 # test Text/LocalDatePatternTest.cs:87 ParseFailureData[18]
-    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd").Parse("2015 01 01").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd").Parse("2015 01 01").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd") -- Parse("2015 01 01") --> Fail
 # test Text/LocalDatePatternTest.cs:90 ParseFailureData[19]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse("9999").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse("9999").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail
 # test Text/LocalDatePatternTest.cs:91 ParseFailureData[20]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse("9999").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse("9999").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail
 # test Text/LocalDatePatternTest.cs:92 ParseFailureData[21]
-    LocalDatePattern.CreateWithInvariantCulture("R").Parse("-9999-01-01").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("R").Parse("-9999-01-01").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("-9999-01-01") --> Fail
 # test Text/LocalDatePatternTest.cs:93 ParseFailureData[22]
-    LocalDatePattern.CreateWithInvariantCulture("R").Parse("-9999-12-31").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("R").Parse("-9999-12-31").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("-9999-12-31") --> Fail
 # test Text/LocalDatePatternTest.cs:96 ParseFailureData[23]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy-MM-dd").Parse("1984-00-15").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("yyyy-MM-dd").Parse("1984-00-15").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("yyyy-MM-dd") -- Parse("1984-00-15") --> Fail
 # test Text/LocalDatePatternTest.cs:97 ParseFailureData[24]
-    LocalDatePattern.CreateWithInvariantCulture("M/d/yyyy").Parse("00/15/1984").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("M/d/yyyy").Parse("00/15/1984").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("M/d/yyyy") -- Parse("00/15/1984") --> Fail
 # test Text/LocalDatePatternTest.cs:100 ParseFailureData[25]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c").Parse("2011 10 09 iso").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c").Parse("2011 10 09 iso").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c") -- Parse("2011 10 09 iso") --> Fail
 # test Text/LocalDatePatternTest.cs:103 ParseFailureData[26]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'dd' ('c')'").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)).Parse("0100-01 (ISO)").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'dd' ('c')'").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)).Parse("0100-01 (ISO)").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'dd' ('c')'").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)) -- Parse("0100-01 (ISO)") --> Fail
 # test Text/LocalDatePatternTest.cs:104 ParseFailureData[27]
-    LocalDatePattern.CreateWithInvariantCulture("MM'-'dd' ('c')'").Parse("05-06 (Um Al Qura)").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("MM'-'dd' ('c')'").Parse("05-06 (Um Al Qura)").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("MM'-'dd' ('c')'") -- Parse("05-06 (Um Al Qura)") --> Fail
 # test Text/LocalDatePatternTest.cs:105 ParseFailureData[28]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'MM").WithTemplateValue(LocalDate(2000, 1, 31)).Parse("2005-02").Success --> false
-    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'MM").WithTemplateValue(LocalDate(2000, 1, 31)).Parse("2005-02").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'MM").WithTemplateValue(LocalDate(2000, 1, 31)) -- Parse("2005-02") --> Fail
 # test Text/LocalDatePatternTest.cs:110 ParseOnlyData[0]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg").Parse("0001 10 03 BCE").Value --> LocalDate(0, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg") -- Parse("0001 10 03 BCE") --> Ok(LocalDate(0, 10, 3))
 # test Text/LocalDatePatternTest.cs:113 ParseOnlyData[1]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("2000 02 29").Value --> LocalDate(2000, 2, 29)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("2000 02 29") --> Ok(LocalDate(2000, 2, 29))
 # test Text/LocalDatePatternTest.cs:114 ParseOnlyData[2]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("2004 02 29").Value --> LocalDate(2004, 2, 29)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("2004 02 29") --> Ok(LocalDate(2004, 2, 29))
 # test Text/LocalDatePatternTest.cs:117 ParseOnlyData[3]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd").Parse("2011 OcT 03").Value --> LocalDate(2011, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 OcT 03") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:118 ParseOnlyData[4]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd").Parse("2011 OcToBeR 03").Value --> LocalDate(2011, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd") -- Parse("2011 OcToBeR 03") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:120 ParseOnlyData[5]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd").Parse("2011 10 09 sUN").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 sUN") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:121 ParseOnlyData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd").Parse("2011 10 09 SuNDaY").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 SuNDaY") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:142 FormatAndParseData[0]
-    LocalDatePattern.CreateWithInvariantCulture("d").Parse("10/20/2011").Value --> LocalDate(2011, 10, 20)
+    LocalDatePattern.CreateWithInvariantCulture("d") -- Parse("10/20/2011") --> Ok(LocalDate(2011, 10, 20))
 # test Text/LocalDatePatternTest.cs:143 FormatAndParseData[1]
-    LocalDatePattern.CreateWithInvariantCulture("D").Parse("Thursday, 20 October 2011").Value --> LocalDate(2011, 10, 20)
+    LocalDatePattern.CreateWithInvariantCulture("D") -- Parse("Thursday, 20 October 2011") --> Ok(LocalDate(2011, 10, 20))
 # test Text/LocalDatePatternTest.cs:145 FormatAndParseData[2]
-    LocalDatePattern.CreateWithInvariantCulture("M").Parse("October 20").Value --> LocalDate(2000, 10, 20)
+    LocalDatePattern.CreateWithInvariantCulture("M") -- Parse("October 20") --> Ok(LocalDate(2000, 10, 20))
 # test Text/LocalDatePatternTest.cs:147 FormatAndParseData[3]
-    LocalDatePattern.CreateWithInvariantCulture("R").Parse("2011-10-20").Value --> LocalDate(2011, 10, 20)
-    LocalDatePattern.Iso.Parse("2011-10-20").Value --> LocalDate(2011, 10, 20)
+    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("2011-10-20") --> Ok(LocalDate(2011, 10, 20))
+    LocalDatePattern.Iso -- Parse("2011-10-20") --> Ok(LocalDate(2011, 10, 20))
 # test Text/LocalDatePatternTest.cs:149 FormatAndParseData[4]
-    LocalDatePattern.CreateWithInvariantCulture("r").Parse("2011-10-20 (Coptic)").Value --> LocalDate(2011, 10, 20, CalendarSystem.Coptic)
-    LocalDatePattern.FullRoundtrip.Parse("2011-10-20 (Coptic)").Value --> LocalDate(2011, 10, 20, CalendarSystem.Coptic)
+    LocalDatePattern.CreateWithInvariantCulture("r") -- Parse("2011-10-20 (Coptic)") --> Ok(LocalDate(2011, 10, 20, CalendarSystem.Coptic))
+    LocalDatePattern.FullRoundtrip -- Parse("2011-10-20 (Coptic)") --> Ok(LocalDate(2011, 10, 20, CalendarSystem.Coptic))
 # test Text/LocalDatePatternTest.cs:152 FormatAndParseData[5]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").Parse("2011/10/03").Value --> LocalDate(2011, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd") -- Parse("2011/10/03") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:153 FormatAndParseData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").WithCulture(CultureInfo.GetCultureInfo("fr-CA")).Parse("2011-10-03").Value --> LocalDate(2011, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").WithCulture(CultureInfo.GetCultureInfo("fr-CA")) -- Parse("2011-10-03") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:154 FormatAndParseData[7]
-    LocalDatePattern.CreateWithInvariantCulture("uuuuMMdd").Parse("20111003").Value --> LocalDate(2011, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuuMMdd") -- Parse("20111003") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:156 FormatAndParseData[8]
-    LocalDatePattern.CreateWithInvariantCulture("yy M d").Parse("01 7 3").Value --> LocalDate(2001, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Parse("01 7 3") --> Ok(LocalDate(2001, 7, 3))
 # test Text/LocalDatePatternTest.cs:157 FormatAndParseData[9]
-    LocalDatePattern.CreateWithInvariantCulture("yy M d").Parse("11 7 3").Value --> LocalDate(2011, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Parse("11 7 3") --> Ok(LocalDate(2011, 7, 3))
 # test Text/LocalDatePatternTest.cs:158 FormatAndParseData[10]
-    LocalDatePattern.CreateWithInvariantCulture("yy M d").Parse("30 7 3").Value --> LocalDate(2030, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Parse("30 7 3") --> Ok(LocalDate(2030, 7, 3))
 # test Text/LocalDatePatternTest.cs:160 FormatAndParseData[11]
-    LocalDatePattern.CreateWithInvariantCulture("yy M d").Parse("31 7 3").Value --> LocalDate(1931, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Parse("31 7 3") --> Ok(LocalDate(1931, 7, 3))
 # test Text/LocalDatePatternTest.cs:161 FormatAndParseData[12]
-    LocalDatePattern.CreateWithInvariantCulture("yy M d").Parse("76 7 3").Value --> LocalDate(1976, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Parse("76 7 3") --> Ok(LocalDate(1976, 7, 3))
 # test Text/LocalDatePatternTest.cs:164 FormatAndParseData[13]
-    LocalDatePattern.CreateWithInvariantCulture("uu M d").WithTemplateValue(LocalDate(50, 1, 1)).Parse("25 7 3").Value --> LocalDate(25, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uu M d").WithTemplateValue(LocalDate(50, 1, 1)) -- Parse("25 7 3") --> Ok(LocalDate(25, 7, 3))
 # test Text/LocalDatePatternTest.cs:165 FormatAndParseData[14]
-    LocalDatePattern.CreateWithInvariantCulture("uu M d").WithTemplateValue(LocalDate(50, 1, 1)).Parse("35 7 3").Value --> LocalDate(35, 7, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uu M d").WithTemplateValue(LocalDate(50, 1, 1)) -- Parse("35 7 3") --> Ok(LocalDate(35, 7, 3))
 # test Text/LocalDatePatternTest.cs:167 FormatAndParseData[15]
-    LocalDatePattern.CreateWithInvariantCulture("MM/dd").Parse("10/03").Value --> LocalDate(2000, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("MM/dd") -- Parse("10/03") --> Ok(LocalDate(2000, 10, 3))
 # test Text/LocalDatePatternTest.cs:168 FormatAndParseData[16]
-    LocalDatePattern.CreateWithInvariantCulture("MM/dd").WithTemplateValue(LocalDate(1885, 10, 3)).Parse("10/03").Value --> LocalDate(1885, 10, 3)
+    LocalDatePattern.CreateWithInvariantCulture("MM/dd").WithTemplateValue(LocalDate(1885, 10, 3)) -- Parse("10/03") --> Ok(LocalDate(1885, 10, 3))
 # test Text/LocalDatePatternTest.cs:183 FormatAndParseData[23]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg").Parse("2011 01 03 A.D.").Value --> LocalDate(2011, 1, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg") -- Parse("2011 01 03 A.D.") --> Ok(LocalDate(2011, 1, 3))
 # test Text/LocalDatePatternTest.cs:184 FormatAndParseData[24]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu yyyy MM dd gg").Parse("2011 2011 01 03 A.D.").Value --> LocalDate(2011, 1, 3)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu yyyy MM dd gg") -- Parse("2011 2011 01 03 A.D.") --> Ok(LocalDate(2011, 1, 3))
 # test Text/LocalDatePatternTest.cs:185 FormatAndParseData[25]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg").Parse("0002 01 03 B.C.").Value --> LocalDate(-1, 1, 3)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg") -- Parse("0002 01 03 B.C.") --> Ok(LocalDate(-1, 1, 3))
 # test Text/LocalDatePatternTest.cs:188 FormatAndParseData[26]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd").Parse("2011 10 09 Sunday").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 Sunday") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:189 FormatAndParseData[27]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd").Parse("2011 10 09 Sun").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 Sun") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:192 FormatAndParseData[28]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd").Parse("2011 October 09").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd") -- Parse("2011 October 09") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:193 FormatAndParseData[29]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd").Parse("2011 Oct 09").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 Oct 09") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:197 FormatAndParseData[30]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu yy MM/dd").Parse("1825 25 10/09").Value --> LocalDate(1825, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu yy MM/dd") -- Parse("1825 25 10/09") --> Ok(LocalDate(1825, 10, 9))
 # test Text/LocalDatePatternTest.cs:200 FormatAndParseData[31]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd").Parse("-0043 03 15").Value --> LocalDate(-43, 3, 15)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("-0043 03 15") --> Ok(LocalDate(-43, 3, 15))
 # test Text/LocalDatePatternTest.cs:203 FormatAndParseData[32]
-    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd").Parse("ISO 2011 10 09").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd") -- Parse("ISO 2011 10 09") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:204 FormatAndParseData[33]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c").Parse("2011 10 09 ISO").Value --> LocalDate(2011, 10, 9)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c") -- Parse("2011 10 09 ISO") --> Ok(LocalDate(2011, 10, 9))
 # test Text/LocalDatePatternTest.cs:205 FormatAndParseData[34]
-    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd").Parse("Coptic 2011 10 09").Value --> LocalDate(2011, 10, 9, CalendarSystem.Coptic)
+    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd") -- Parse("Coptic 2011 10 09") --> Ok(LocalDate(2011, 10, 9, CalendarSystem.Coptic))
 # test Text/LocalDatePatternTest.cs:206 FormatAndParseData[35]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c").Parse("2011 10 09 Coptic").Value --> LocalDate(2011, 10, 9, CalendarSystem.Coptic)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c") -- Parse("2011 10 09 Coptic") --> Ok(LocalDate(2011, 10, 9, CalendarSystem.Coptic))
 # test Text/LocalDatePatternTest.cs:207 FormatAndParseData[36]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c").Parse("0180 15 19 Badi").Value --> LocalDate(180, 15, 19, CalendarSystem.Badi)
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c") -- Parse("0180 15 19 Badi") --> Ok(LocalDate(180, 15, 19, CalendarSystem.Badi))
 # test Text/LocalDatePatternTest.cs:210 FormatAndParseData[37]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").Parse("5787-02-05 (Hebrew Civil)").Value --> LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'") -- Parse("5787-02-05 (Hebrew Civil)") --> Ok(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil))
 # test Text/LocalDatePatternTest.cs:211 FormatAndParseData[38]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").Parse("0004-02-05 (Gregorian)").Value --> LocalDate(4, 2, 5, CalendarSystem.Gregorian)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'") -- Parse("0004-02-05 (Gregorian)") --> Ok(LocalDate(4, 2, 5, CalendarSystem.Gregorian))
 # test Text/LocalDatePatternTest.cs:212 FormatAndParseData[39]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").Parse("0004-02-05 (Julian)").Value --> LocalDate(4, 2, 5, CalendarSystem.Julian)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'") -- Parse("0004-02-05 (Julian)") --> Ok(LocalDate(4, 2, 5, CalendarSystem.Julian))
 # test Text/LocalDatePatternTest.cs:213 FormatAndParseData[40]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").Parse("0004-02-05 (ISO)").Value --> LocalDate(4, 2, 5, CalendarSystem.Iso)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'") -- Parse("0004-02-05 (ISO)") --> Ok(LocalDate(4, 2, 5, CalendarSystem.Iso))
 # test Text/LocalDatePatternTest.cs:215 FormatAndParseData[41]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(-1, 1, 1)).Parse("0004-02-05 (Gregorian)").Value --> LocalDate(-3, 2, 5, CalendarSystem.Gregorian)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(-1, 1, 1)) -- Parse("0004-02-05 (Gregorian)") --> Ok(LocalDate(-3, 2, 5, CalendarSystem.Gregorian))
 # test Text/LocalDatePatternTest.cs:216 FormatAndParseData[42]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(-1, 1, 1)).Parse("0004-02-05 (Julian)").Value --> LocalDate(-3, 2, 5, CalendarSystem.Julian)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(-1, 1, 1)) -- Parse("0004-02-05 (Julian)") --> Ok(LocalDate(-3, 2, 5, CalendarSystem.Julian))
 # test Text/LocalDatePatternTest.cs:217 FormatAndParseData[43]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(-1, 1, 1)).Parse("0004-02-05 (ISO)").Value --> LocalDate(-3, 2, 5)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(-1, 1, 1)) -- Parse("0004-02-05 (ISO)") --> Ok(LocalDate(-3, 2, 5))
 # test Text/LocalDatePatternTest.cs:219 FormatAndParseData[44]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).Parse("0004-02-05 (Gregorian)").Value --> LocalDate(4, 2, 5, CalendarSystem.Gregorian)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) -- Parse("0004-02-05 (Gregorian)") --> Ok(LocalDate(4, 2, 5, CalendarSystem.Gregorian))
 # test Text/LocalDatePatternTest.cs:220 FormatAndParseData[45]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).Parse("0004-02-05 (Julian)").Value --> LocalDate(4, 2, 5, CalendarSystem.Julian)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) -- Parse("0004-02-05 (Julian)") --> Ok(LocalDate(4, 2, 5, CalendarSystem.Julian))
 # test Text/LocalDatePatternTest.cs:221 FormatAndParseData[46]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).Parse("0004-02-05 (ISO)").Value --> LocalDate(4, 2, 5)
+    LocalDatePattern.CreateWithInvariantCulture("yyyy'-'MM'-'dd' ('c')'").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) -- Parse("0004-02-05 (ISO)") --> Ok(LocalDate(4, 2, 5))
 # test Text/LocalDatePatternTest.cs:232 FormatAndParseData[51]
-    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").Parse("012 01 02").Value --> LocalDate(12, 1, 2)
+    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Parse("012 01 02") --> Ok(LocalDate(12, 1, 2))
 # test Text/LocalDatePatternTest.cs:233 FormatAndParseData[52]
-    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").Parse("-012 01 02").Value --> LocalDate(-12, 1, 2)
+    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Parse("-012 01 02") --> Ok(LocalDate(-12, 1, 2))
 # test Text/LocalDatePatternTest.cs:234 FormatAndParseData[53]
-    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").Parse("123 01 02").Value --> LocalDate(123, 1, 2)
+    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Parse("123 01 02") --> Ok(LocalDate(123, 1, 2))
 # test Text/LocalDatePatternTest.cs:235 FormatAndParseData[54]
-    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").Parse("-123 01 02").Value --> LocalDate(-123, 1, 2)
+    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Parse("-123 01 02") --> Ok(LocalDate(-123, 1, 2))
 # test Text/LocalDatePatternTest.cs:236 FormatAndParseData[55]
-    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").Parse("1234 01 02").Value --> LocalDate(1234, 1, 2)
+    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Parse("1234 01 02") --> Ok(LocalDate(1234, 1, 2))
 # test Text/LocalDatePatternTest.cs:237 FormatAndParseData[56]
-    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd").Parse("-1234 01 02").Value --> LocalDate(-1234, 1, 2)
+    LocalDatePattern.CreateWithInvariantCulture("uuu MM dd") -- Parse("-1234 01 02") --> Ok(LocalDate(-1234, 1, 2))
 # test Text/LocalDatePatternTest.cs:282 ParseNull
     LocalDatePattern.Iso.Parse(null).Success --> false
     LocalDatePattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

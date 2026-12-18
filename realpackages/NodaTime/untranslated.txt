@@ -120,3 +120,442 @@
 ! Text/LocalDatePatternTest.cs:226 FormatAndParseData[48] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
 ! Text/LocalDatePatternTest.cs:228 FormatAndParseData[49] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
 ! Text/LocalDatePatternTest.cs:229 FormatAndParseData[50] | CULTURE | Culture = Cultures.AwkwardDayOfWeekCulture is built in the test project
+
+## operator claims compare what the operator returns
+~ DurationTest.Operators.cs:18 OperatorPlus_Zero_IsNeutralElement | OTHER | the test checks ToInt64Nanoseconds() of the sum; the claim compares the Duration itself (Duration.FromNanoseconds(n))
+~ DurationTest.Operators.cs:26 OperatorPlus_NonZero | OTHER | the test checks ToInt64Nanoseconds() of the sum; the claim compares the Duration itself
+~ DurationTest.Operators.cs:45 OperatorMinus_Zero_IsNeutralElement | OTHER | the test checks ToInt64Nanoseconds() of the difference; the claim compares the Duration itself
+~ DurationTest.Operators.cs:53 OperatorMinus_NonZero | OTHER | the test checks ToInt64Nanoseconds() of the difference; the claim compares the Duration itself
+~ InstantTest.Operators.cs:120 OperatorMinusInstant_NonZero | OTHER | the test checks ToInt64Nanoseconds() of the Duration between the instants; the claim compares the Duration itself
+~ InstantTest.Operators.cs:128 OperatorMinusInstant_UnixEpoch_IsNeutralElement | OTHER | the test checks ToInt64Nanoseconds() of the Duration between the instants; the claim compares the Duration itself
+
+## 40-localtime-pattern
+~ Text/LocalTimePatternTest.cs:137 FormatOnlyData[25] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:138 FormatOnlyData[26] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:139 FormatOnlyData[27] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:140 FormatOnlyData[28] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:141 FormatOnlyData[29] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:142 FormatOnlyData[30] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:143 FormatOnlyData[31] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:144 FormatOnlyData[32] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:145 FormatOnlyData[33] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:146 FormatOnlyData[34] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalTimePatternTest.cs:149 FormatOnlyData[35] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/LocalTimePatternTest.cs:158 FormatAndParseData[0] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:159 FormatAndParseData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalTimePatternTest.cs:160 FormatAndParseData[2] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:161 FormatAndParseData[3] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/LocalTimePatternTest.cs:162 FormatAndParseData[4] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:163 FormatAndParseData[5] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:164 FormatAndParseData[6] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:165 FormatAndParseData[7] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:166 FormatAndParseData[8] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:167 FormatAndParseData[9] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:168 FormatAndParseData[10] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:169 FormatAndParseData[11] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:170 FormatAndParseData[12] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:171 FormatAndParseData[13] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:172 FormatAndParseData[14] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:173 FormatAndParseData[15] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:174 FormatAndParseData[16] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:175 FormatAndParseData[17] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:176 FormatAndParseData[18] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:177 FormatAndParseData[19] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:178 FormatAndParseData[20] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:179 FormatAndParseData[21] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:180 FormatAndParseData[22] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:181 FormatAndParseData[23] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:182 FormatAndParseData[24] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:183 FormatAndParseData[25] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:184 FormatAndParseData[26] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:185 FormatAndParseData[27] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:186 FormatAndParseData[28] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:187 FormatAndParseData[29] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:188 FormatAndParseData[30] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:189 FormatAndParseData[31] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:190 FormatAndParseData[32] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:191 FormatAndParseData[33] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:192 FormatAndParseData[34] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:193 FormatAndParseData[35] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:194 FormatAndParseData[36] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:195 FormatAndParseData[37] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:196 FormatAndParseData[38] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:197 FormatAndParseData[39] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:198 FormatAndParseData[40] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:199 FormatAndParseData[41] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:200 FormatAndParseData[42] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:201 FormatAndParseData[43] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:202 FormatAndParseData[44] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:205 FormatAndParseData[45] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:206 FormatAndParseData[46] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:207 FormatAndParseData[47] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:208 FormatAndParseData[48] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:209 FormatAndParseData[49] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:210 FormatAndParseData[50] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:211 FormatAndParseData[51] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:212 FormatAndParseData[52] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalTimePatternTest.cs:213 FormatAndParseData[53] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:214 FormatAndParseData[54] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:215 FormatAndParseData[55] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:216 FormatAndParseData[56] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:217 FormatAndParseData[57] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:218 FormatAndParseData[58] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:219 FormatAndParseData[59] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:220 FormatAndParseData[60] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:222 FormatAndParseData[61] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:225 FormatAndParseData[63] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/LocalTimePatternTest.cs:230 FormatAndParseData[68] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern T expands
+! Text/LocalTimePatternTest.cs:231 FormatAndParseData[69] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern T expands
+! Text/LocalTimePatternTest.cs:232 FormatAndParseData[70] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern T expands
+! Text/LocalTimePatternTest.cs:233 FormatAndParseData[71] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern T expands
+! Text/LocalTimePatternTest.cs:235 FormatAndParseData[72] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/LocalTimePatternTest.cs:236 FormatAndParseData[73] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalTimePatternTest.cs:239 FormatAndParseData[75] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/LocalTimePatternTest.cs:240 FormatAndParseData[76] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:246 FormatAndParseData[79] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:247 FormatAndParseData[80] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:248 FormatAndParseData[81] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:249 FormatAndParseData[82] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:250 FormatAndParseData[83] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:251 FormatAndParseData[84] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:252 FormatAndParseData[85] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:253 FormatAndParseData[86] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:254 FormatAndParseData[87] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:257 FormatAndParseData[88] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:259 FormatAndParseData[89] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:260 FormatAndParseData[90] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:261 FormatAndParseData[91] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:262 FormatAndParseData[92] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:265 FormatAndParseData[93] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:266 FormatAndParseData[94] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:267 FormatAndParseData[95] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:268 FormatAndParseData[96] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:269 FormatAndParseData[97] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:270 FormatAndParseData[98] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalTimePatternTest.cs:271 FormatAndParseData[99] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalTimePatternTest.cs:276 FormatAndParseData[100] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:277 FormatAndParseData[101] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:278 FormatAndParseData[102] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:279 FormatAndParseData[103] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:281 FormatAndParseData[104] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:282 FormatAndParseData[105] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:283 FormatAndParseData[106] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:284 FormatAndParseData[107] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:288 FormatAndParseData[108] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:289 FormatAndParseData[109] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:290 FormatAndParseData[110] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:291 FormatAndParseData[111] | CULTURE | test-built culture CreateCustomAmPmCulture
+
+## 41-offset-pattern
+~ Text/OffsetPatternTest.cs:24 FormatOnlyData[0] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:27 FormatOnlyData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:28 FormatOnlyData[2] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:29 FormatOnlyData[3] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:30 FormatOnlyData[4] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:31 FormatOnlyData[5] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:32 FormatOnlyData[6] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:34 FormatOnlyData[7] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:35 FormatOnlyData[8] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:36 FormatOnlyData[9] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:37 FormatOnlyData[10] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:38 FormatOnlyData[11] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:39 FormatOnlyData[12] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:40 FormatOnlyData[13] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:41 FormatOnlyData[14] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:42 FormatOnlyData[15] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:43 FormatOnlyData[16] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:44 FormatOnlyData[17] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:45 FormatOnlyData[18] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:46 FormatOnlyData[19] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:47 FormatOnlyData[20] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:48 FormatOnlyData[21] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:55 ParseOnlyData[0] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:56 ParseOnlyData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:57 ParseOnlyData[2] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:58 ParseOnlyData[3] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:59 ParseOnlyData[4] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:60 ParseOnlyData[5] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:61 ParseOnlyData[6] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:62 ParseOnlyData[7] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:99 ParseFailureData[0] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:100 ParseFailureData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:101 ParseFailureData[2] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:102 ParseFailureData[3] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:103 ParseFailureData[4] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:104 ParseFailureData[5] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:105 ParseFailureData[6] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:106 ParseFailureData[7] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:107 ParseFailureData[8] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:108 ParseFailureData[9] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:109 ParseFailureData[10] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:110 ParseFailureData[11] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:111 ParseFailureData[12] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:112 ParseFailureData[13] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:113 ParseFailureData[14] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:114 ParseFailureData[15] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:115 ParseFailureData[16] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:116 ParseFailureData[17] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:117 ParseFailureData[18] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:119 ParseFailureData[20] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:120 ParseFailureData[21] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:128 FormatAndParseData[0] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:129 FormatAndParseData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetPatternTest.cs:130 FormatAndParseData[2] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:131 FormatAndParseData[3] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/OffsetPatternTest.cs:132 FormatAndParseData[4] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:133 FormatAndParseData[5] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:134 FormatAndParseData[6] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:135 FormatAndParseData[7] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:136 FormatAndParseData[8] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:137 FormatAndParseData[9] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:138 FormatAndParseData[10] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:139 FormatAndParseData[11] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:141 FormatAndParseData[12] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:142 FormatAndParseData[13] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:143 FormatAndParseData[14] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:146 FormatAndParseData[15] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:147 FormatAndParseData[16] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:148 FormatAndParseData[17] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:149 FormatAndParseData[18] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:150 FormatAndParseData[19] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:151 FormatAndParseData[20] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:152 FormatAndParseData[21] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:153 FormatAndParseData[22] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:154 FormatAndParseData[23] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:155 FormatAndParseData[24] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:156 FormatAndParseData[25] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:157 FormatAndParseData[26] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetPatternTest.cs:158 FormatAndParseData[27] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:159 FormatAndParseData[28] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:160 FormatAndParseData[29] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:161 FormatAndParseData[30] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:162 FormatAndParseData[31] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:163 FormatAndParseData[32] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:164 FormatAndParseData[33] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:165 FormatAndParseData[34] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:166 FormatAndParseData[35] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:167 FormatAndParseData[36] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/OffsetPatternTest.cs:170 FormatAndParseData[37] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:171 FormatAndParseData[38] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:172 FormatAndParseData[39] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:173 FormatAndParseData[40] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:174 FormatAndParseData[41] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:175 FormatAndParseData[42] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:176 FormatAndParseData[43] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:177 FormatAndParseData[44] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:178 FormatAndParseData[45] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:179 FormatAndParseData[46] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:180 FormatAndParseData[47] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:181 FormatAndParseData[48] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetPatternTest.cs:182 FormatAndParseData[49] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:183 FormatAndParseData[50] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:184 FormatAndParseData[51] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:185 FormatAndParseData[52] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:186 FormatAndParseData[53] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetPatternTest.cs:187 FormatAndParseData[54] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:188 FormatAndParseData[55] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:189 FormatAndParseData[56] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:190 FormatAndParseData[57] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/OffsetPatternTest.cs:191 FormatAndParseData[58] | CULTURE | test-built culture Cultures.DotTimeSeparator
+~ Text/OffsetPatternTest.cs:194 FormatAndParseData[59] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:195 FormatAndParseData[60] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/OffsetPatternTest.cs:196 FormatAndParseData[61] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+
+## 42-zoneddatetime-pattern
+~ Text/ZonedDateTimePatternTest.cs:45 InvalidPatternData[0] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:46 InvalidPatternData[1] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:48 InvalidPatternData[2] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:50 InvalidPatternData[3] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:51 InvalidPatternData[4] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:53 InvalidPatternData[5] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:54 InvalidPatternData[6] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:55 InvalidPatternData[7] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:56 InvalidPatternData[8] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:57 InvalidPatternData[9] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:58 InvalidPatternData[10] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:59 InvalidPatternData[11] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:60 InvalidPatternData[12] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:61 InvalidPatternData[13] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:62 InvalidPatternData[14] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:67 ParseFailureData[0] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:69 ParseFailureData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:72 ParseFailureData[2] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:74 ParseFailureData[3] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:76 ParseFailureData[4] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:79 ParseFailureData[5] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:80 ParseFailureData[6] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:82 ParseFailureData[7] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:83 ParseFailureData[8] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:84 ParseFailureData[9] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:85 ParseFailureData[10] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:86 ParseFailureData[11] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:89 ParseFailureData[12] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:92 ParseFailureData[13] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:98 ParseFailureData[15] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:101 ParseFailureData[16] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:102 ParseFailureData[17] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:107 ParseOnlyData[0] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:110 ParseOnlyData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:113 ParseOnlyData[2] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:116 ParseOnlyData[3] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:117 ParseOnlyData[4] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:120 ParseOnlyData[5] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:121 ParseOnlyData[6] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:124 ParseOnlyData[7] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:125 ParseOnlyData[8] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:126 ParseOnlyData[9] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:127 ParseOnlyData[10] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:130 ParseOnlyData[11] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:131 ParseOnlyData[12] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:135 FormatOnlyData[0] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:138 FormatOnlyData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:141 FormatOnlyData[2] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:144 FormatOnlyData[3] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:146 FormatOnlyData[4] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:151 FormatOnlyData[6] | CULTURE | test-built culture Cultures.FrFr
+! Text/ZonedDateTimePatternTest.cs:152 FormatOnlyData[7] | CULTURE | test-built culture Cultures.FrFr
+! Text/ZonedDateTimePatternTest.cs:154 FormatOnlyData[8] | CULTURE | test-built culture Cultures.FrFr
+! Text/ZonedDateTimePatternTest.cs:155 FormatOnlyData[9] | CULTURE | test-built culture Cultures.FrFr
+! Text/ZonedDateTimePatternTest.cs:161 FormatAndParseData[0] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:162 FormatAndParseData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:163 FormatAndParseData[2] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:164 FormatAndParseData[3] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:165 FormatAndParseData[4] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:166 FormatAndParseData[5] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:169 FormatAndParseData[6] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:170 FormatAndParseData[7] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:171 FormatAndParseData[8] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:172 FormatAndParseData[9] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:173 FormatAndParseData[10] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:174 FormatAndParseData[11] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:177 FormatAndParseData[12] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:178 FormatAndParseData[13] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:181 FormatAndParseData[14] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:183 FormatAndParseData[15] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:186 FormatAndParseData[16] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:189 FormatAndParseData[17] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:192 FormatAndParseData[18] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:195 FormatAndParseData[19] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:202 FormatAndParseData[21] | CULTURE | test-built culture Cultures.FrFr
+~ Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:204 FormatAndParseData[23] | CULTURE | test-built culture Cultures.FrFr
+~ Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:208 FormatAndParseData[25] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:209 FormatAndParseData[26] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:210 FormatAndParseData[27] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:211 FormatAndParseData[28] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:214 FormatAndParseData[29] | SETUP | the test's fake zone provider (TestProvider)
+! Text/ZonedDateTimePatternTest.cs:215 FormatAndParseData[30] | SETUP | the test's fake zone provider (TestProvider)
+~ Text/ZonedDateTimePatternTest.cs:236 FormatAndParseData[43] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:239 FormatAndParseData[44] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+~ Text/ZonedDateTimePatternTest.cs:245 FormatAndParseData[46] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+
+## 43-yearmonth-pattern
+! Text/YearMonthPatternTest.cs:97 ParseOnlyData[3] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/YearMonthPatternTest.cs:98 ParseOnlyData[4] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/YearMonthPatternTest.cs:99 ParseOnlyData[5] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/YearMonthPatternTest.cs:100 ParseOnlyData[6] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/YearMonthPatternTest.cs:118 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrCa
+! Text/YearMonthPatternTest.cs:137 FormatAndParseData[13] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+! Text/YearMonthPatternTest.cs:138 FormatAndParseData[14] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+
+## 44-localdatetime-pattern
+! Text/LocalDateTimePatternTest.cs:82 ParseOnlyData[10] | SYNTAX | no claim form for DefaultLiteralExpression `default`
+! Text/LocalDateTimePatternTest.cs:95 FormatAndParseData[0] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern f expands
+! Text/LocalDateTimePatternTest.cs:97 FormatAndParseData[1] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern F expands
+! Text/LocalDateTimePatternTest.cs:99 FormatAndParseData[2] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern g expands
+! Text/LocalDateTimePatternTest.cs:101 FormatAndParseData[3] | CULTURE | test-built culture Cultures.EnUs, whose pinned date and time patterns the standard pattern G expands
+~ Text/LocalDateTimePatternTest.cs:103 FormatAndParseData[4] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalDateTimePatternTest.cs:104 FormatAndParseData[5] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalDateTimePatternTest.cs:105 FormatAndParseData[6] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalDateTimePatternTest.cs:106 FormatAndParseData[7] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalDateTimePatternTest.cs:109 FormatAndParseData[8] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalDateTimePatternTest.cs:111 FormatAndParseData[9] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+~ Text/LocalDateTimePatternTest.cs:112 FormatAndParseData[10] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalDateTimePatternTest.cs:115 FormatAndParseData[11] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:116 FormatAndParseData[12] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:117 FormatAndParseData[13] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:118 FormatAndParseData[14] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:120 FormatAndParseData[15] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:121 FormatAndParseData[16] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:122 FormatAndParseData[17] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:123 FormatAndParseData[18] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:124 FormatAndParseData[19] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:125 FormatAndParseData[20] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:126 FormatAndParseData[21] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:127 FormatAndParseData[22] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:130 FormatAndParseData[23] | CULTURE | test-built culture Cultures.FrFr
+~ Text/LocalDateTimePatternTest.cs:131 FormatAndParseData[24] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalDateTimePatternTest.cs:132 FormatAndParseData[25] | CULTURE | test-built culture Cultures.FrFr
+~ Text/LocalDateTimePatternTest.cs:133 FormatAndParseData[26] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/LocalDateTimePatternTest.cs:136 FormatAndParseData[27] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:145 FormatAndParseData[32] | CULTURE | test-built culture Cultures.AwkwardAmPmDesignatorCulture
+! Text/LocalDateTimePatternTest.cs:146 FormatAndParseData[33] | CULTURE | test-built culture Cultures.AwkwardAmPmDesignatorCulture
+! Text/LocalDateTimePatternTest.cs:149 FormatAndParseData[34] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:150 FormatAndParseData[35] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:152 FormatAndParseData[36] | CULTURE | test-built culture Cultures.FrFr
+
+## 45-offsetdatetime-pattern
+! Text/OffsetDateTimePatternTest.cs:92 FormatAndParseData[0] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetDateTimePatternTest.cs:93 FormatAndParseData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetDateTimePatternTest.cs:94 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetDateTimePatternTest.cs:95 FormatAndParseData[3] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetDateTimePatternTest.cs:98 FormatAndParseData[4] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetDateTimePatternTest.cs:99 FormatAndParseData[5] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetDateTimePatternTest.cs:100 FormatAndParseData[6] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetDateTimePatternTest.cs:103 FormatAndParseData[7] | CULTURE | test-built culture Cultures.FrFr
+
+## 46-duration-pattern
+! Text/DurationPatternTest.cs:110 FormatAndParseData[20] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/DurationPatternTest.cs:113 FormatAndParseData[21] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/DurationPatternTest.cs:114 FormatAndParseData[22] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/DurationPatternTest.cs:117 FormatAndParseData[23] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/DurationPatternTest.cs:118 FormatAndParseData[24] | CULTURE | test-built culture Cultures.DotTimeSeparator
+
+## 47-annualdate-pattern
+! Text/AnnualDatePatternTest.cs:55 ParseOnlyData[2] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/AnnualDatePatternTest.cs:56 ParseOnlyData[3] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/AnnualDatePatternTest.cs:57 ParseOnlyData[4] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/AnnualDatePatternTest.cs:58 ParseOnlyData[5] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
+! Text/AnnualDatePatternTest.cs:69 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrCa
+! Text/AnnualDatePatternTest.cs:81 FormatAndParseData[7] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+! Text/AnnualDatePatternTest.cs:82 FormatAndParseData[8] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+! Text/AnnualDatePatternTest.cs:84 FormatAndParseData[9] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+! Text/AnnualDatePatternTest.cs:86 FormatAndParseData[10] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+
+## 48-offsetdate-pattern
+! Text/OffsetDatePatternTest.cs:63 FormatAndParseData[0] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetDatePatternTest.cs:64 FormatAndParseData[1] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetDatePatternTest.cs:65 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetDatePatternTest.cs:66 FormatAndParseData[3] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetDatePatternTest.cs:69 FormatAndParseData[4] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetDatePatternTest.cs:70 FormatAndParseData[5] | CULTURE | test-built culture Cultures.FrFr
+
+## 49-offsettime-pattern
+! Text/OffsetTimePatternTest.cs:57 FormatOnlyData[1] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetTimePatternTest.cs:64 FormatAndParseData[0] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetTimePatternTest.cs:65 FormatAndParseData[1] | CULTURE | test-built culture Cultures.FrFr
+! Text/OffsetTimePatternTest.cs:68 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrFr
+
+## 50-instant-pattern
+! Text/InstantPatternTest.cs:105 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrFr
+
+## 51-period-pattern
+! Text/PeriodPatternTest.Roundtrip.cs:19 InvalidPatternData[0] | OTHER | not a new Data row
+! Text/PeriodPatternTest.Roundtrip.cs:88 FormatAndParseData[16] | SYNTAX | no claim form for PredefinedType `int`
+! Text/PeriodPatternTest.Roundtrip.cs:101 FormatAndParseData[17] | SYNTAX | no claim form for PredefinedType `int`
+! Text/PeriodPatternTest.NormalizingIso.cs:17 InvalidPatternData[0] | OTHER | not a new Data row
+! Text/PeriodPatternTest.NormalizingIso.cs:69 ParseOnlyData[5] | SYNTAX | no claim form for PredefinedType `int`
+! Text/PeriodPatternTest.NormalizingIso.cs:82 ParseOnlyData[6] | SYNTAX | no claim form for PredefinedType `int`
+! Text/PeriodPatternTest.NormalizingIso.cs:100 FormatOnlyData[0] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
+! Text/PeriodPatternTest.NormalizingIso.cs:101 FormatOnlyData[1] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
+! Text/PeriodPatternTest.NormalizingIso.cs:102 FormatOnlyData[2] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
+! Text/PeriodPatternTest.NormalizingIso.cs:103 FormatOnlyData[3] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
+! Text/PeriodPatternTest.NormalizingIso.cs:104 FormatOnlyData[4] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
+
+## claims that fail (PM0501) because a zone is built twice
+~ ZonedDateTimeTest.cs:62 Add_AroundTimeZoneTransition | ENGINE | sampleZone is built again at each use and a DateTimeZone compares by reference, so before + Duration.FromDays(1) is not equal to sampleZone.AtStrictly(...)
+~ ZonedDateTimeTest.cs:109 Subtract_AroundTimeZoneTransition | ENGINE | as above, for after - Duration.FromDays(1)
+~ Text/ZonedDateTimePatternTest.cs:125 ParseOnlyData[8] | ENGINE | the test's TestZone1 is one static zone; the claim builds it twice (template and expected value), and a DateTimeZone compares by reference

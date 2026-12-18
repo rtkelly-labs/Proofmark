@@ -58,9 +58,9 @@ baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchm
 Real libraries are a regression suite beside the samples: [`realpackages/`](realpackages/README.md) runs each one's
 claims through the packed `Proofmark.Testing` against a per-package scoreboard: its doc claims at a pinned commit, or
 `.claims` files about a pinned package version.
-Resultful at `6d71010` runs 395 of its 1,169 claim lines as tests, 389 passing. NodaTime 3.3.7 is the second: 843
-claims from its own tests, in `.claims` files one per type, 28 passing so far. MoreLINQ 4.4.0 is the third: 192 claims
-from its tests of 26 operators, 111 passing.
+Resultful at `6d71010` runs 395 of its 1,169 claim lines as tests, 389 passing. NodaTime 3.3.7 is the second: 2,314
+claims from its own tests, in `.claims` files one per type or text pattern, 2,311 passing. MoreLINQ 4.4.0 is the third:
+192 claims from its tests of 26 operators, 141 passing.
 
 ## Build
 
