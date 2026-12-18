@@ -1,5 +1,6 @@
 using Proofmark.Tool.Binding;
 using Proofmark.Tool.Claims;
+using Proofmark.Tool.Optimising;
 using Proofmark.Tool.Processes;
 using Proofmark.Tool.Shell;
 using Xunit;
@@ -17,13 +18,15 @@ internal sealed class ToolHarness : IDisposable
         Root = Path.Combine(Path.GetTempPath(), "proofmark-tool-tests", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(Root);
         _ = Directory.CreateDirectory(Path.Combine(Root, ".git"));
-        Context = new ToolContext(_out, _error, Root, Binding);
+        Context = new ToolContext(_out, _error, Root, Binding) { Facts = Facts };
     }
 
     /// <summary>The folder, which holds a .git folder so it is a repository root.</summary>
     public string Root { get; }
 
     public FakeBinding Binding { get; } = new();
+
+    public FakeFacts Facts { get; } = new();
 
     public ToolContext Context { get; }
 
@@ -62,6 +65,20 @@ internal sealed class FakeBinding : IBindingSource
         Requests.Add(request);
         var found = Results.GetValueOrDefault(request.Project) ?? [];
         return Task.FromResult(new BindingResult(!found.Any(static diagnostic => diagnostic.IsError), found));
+    }
+}
+
+/// <summary>Binding facts that build nothing: each request is recorded and answered by <see cref="Answer"/>.</summary>
+internal sealed class FakeFacts : IBindingFacts
+{
+    public List<FactsRequest> Requests { get; } = [];
+
+    public Func<FactsRequest, FactsResult> Answer { get; set; } = static _ => new FactsResult(true, [], new Dictionary<(string, int), IReadOnlyList<string>>());
+
+    public Task<FactsResult> Bind(FactsRequest request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request);
+        return Task.FromResult(Answer(request));
     }
 }
 
