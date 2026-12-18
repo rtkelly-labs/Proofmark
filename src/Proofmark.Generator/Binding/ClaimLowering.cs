@@ -152,6 +152,14 @@ internal sealed class ClaimLowering
 
         Root((operationText.Expression!, operationText.Span.Start));
         var operation = operationText.Expression!;
+        // The documented static method called through its own type (Span.FromDays(2)) is the documented call, pinned as
+        // FromDays(2) is: as written, C# could bind another overload.
+        if (operation is CallExpr { Target: IdentifierExpr { Name: var owner } } qualified && owner == target.TypeName
+            && qualified.Function == target.Name)
+        {
+            operation = new CallExpr(null, qualified.Function, qualified.Arguments, qualified.Span, qualified.Names);
+        }
+
         // The documented static method written as the claim's own call, `Fail("no") --> …`, takes its arguments as
         // inputs, so they are typed and the call pinned like any other.
         var documented = operation is CallExpr { Target: null } own && own.Function == target.Name && target.IsStatic && target.Kind == DocClaims.DocMemberKind.Method;
@@ -573,7 +581,8 @@ internal sealed class ClaimLowering
 
         return Registered(name, identifier, call: null) is { } found
             ? found
-            : Failure is null ? Unknown(name, identifier) : null;
+            : Failure is not null ? null
+            : TypeNamed(name) ?? Unknown(name, identifier);
     }
 
     private string? Call(CallExpr call)
@@ -664,8 +673,16 @@ internal sealed class ClaimLowering
 
         return Registered(name, call, call) is { } found
             ? found
-            : Failure is null ? Unknown(name, call) : null;
+            : Failure is not null ? null
+            : TypeNamed(name) is { } type ? (Arguments(call) is { } constructed ? $"new {type}({constructed})" : null)
+            : Unknown(name, call);
     }
+
+    /// <summary>
+    /// A type a claim names, as generated code names it: the documented member's declaring type, or a registered class.
+    /// Registered functions, definitions and parameters come first, so a function <c>Money(long)</c> beside the type wins.
+    /// </summary>
+    private string? TypeNamed(string name) => name == target.TypeName ? target.Type : scope.TypeNamed(name);
 
     /// <summary>A registered member called <paramref name="name"/>: called with <paramref name="call"/>'s arguments, or as a value.</summary>
     private string? Registered(string name, Expr node, CallExpr? call)
@@ -695,7 +712,7 @@ internal sealed class ClaimLowering
 
     /// <summary>
     /// A name nothing in scope defines: a stand-in, or PM0520, whose hint names the types of the documented member's
-    /// assembly that define it, when some do, as the type to register; a definition the block refuses is PM0533's.
+    /// assembly that define it, or the type it is, as the type to register; a definition the block refuses is PM0533's.
     /// </summary>
     private string? Unknown(string name, Expr node)
     {
@@ -705,12 +722,20 @@ internal sealed class ClaimLowering
             return Fail(ClaimDiagnostics.RefusedDefinition, name, node);
         }
 
-        return char.IsLower(name[0])
-            ? Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node)
-            : Fail(
-                ClaimDiagnostics.UnknownName,
-                $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(scope.Defining(name, target.Assembly))}",
-                node);
+        if (char.IsLower(name[0]))
+        {
+            return Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node);
+        }
+
+        // A type of the library nothing registers, and no class defines as a function, is named as the type it is.
+        var defining = scope.Defining(name, target.Assembly);
+        var types = defining.Count == 0 ? scope.Unregistered(name, target.Assembly) : [];
+        return Fail(
+            ClaimDiagnostics.UnknownName,
+            types.Count > 0
+                ? $"'{name}' is the type {types[0]}, which a claim names only when it is registered; register it with [assembly: ProofmarkFunctions(typeof({types[0]}))]"
+                : $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(defining)}",
+            node);
     }
 
     /// <summary>What a PM0520 says to register: the type that defines the name, or the ones that do, when there are any.</summary>
