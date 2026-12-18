@@ -1,0 +1,259 @@
+# MoreLinq.Test (v4.4.0) tests with no claim (!) or only some asserts as claims (~): test | category | reason.
+# LAZY: 45 tests whose point is laziness (BreakingSequence, 'is lazy'), 44 with no claim; they size the engine's lazy-throws item.
+
+## Batch
+~ BatchTest.cs:28 BatchBadSize | MSG | partial: the parameter name 'size' is not checked
+~ BatchTest.cs:35 BatchEvenlyDivisibleSequence | PARTIAL | partial: the reader's ReadEnd/disposal check is dropped
+~ BatchTest.cs:47 BatchUnevenlyDivisibleSequence | PARTIAL | partial: the reader's ReadEnd/disposal check is dropped
+~ BatchTest.cs:66 BatchSequencesAreIndependentInstances | SIDE | partial: that the batches stay independent instances after reading on is not checked; only their contents
+! BatchTest.cs:82 BatchIsLazy | LAZY | BreakingSequence: proves Batch does not enumerate
+~ BatchTest.cs:96 BatchCollectionSmallerThanSize | OTHER | partial: the Breaking* collection source kinds (SourceKind, test helper) are a plain list
+~ BatchTest.cs:106 BatchReadOnlyCollectionSmallerThanSize | OTHER | partial: the ReadOnlyCollection source (test helper) is a plain list
+~ BatchTest.cs:120 BatchEmptySource | OTHER | partial: the Breaking* collection source kinds (SourceKind, test helper) are a plain list
+~ BatchTest.cs:129 BatchUsesCollectionCountAtIterationTime | SIDE | partial: the list mutated after Batch is claimed at its state when enumerated ([1, 2, 3]); the second mutation and BreakException are dropped
+~ BatchTest.cs:159 BatchPoolTest.BatchBadSize | MSG | partial: the parameter name 'size' is not checked; the BreakingFunc selectors are plain lambdas
+~ BatchTest.cs:168 BatchPoolTest.BatchEvenlyDivisibleSequence | SETUP | partial: TestArrayPool (defined in the test) is ArrayPool<int>.Shared, so its rent/return check is dropped; TestingSequence's enumeration check dropped
+~ BatchTest.cs:183 BatchPoolTest.BatchUnevenlyDivisibleSequence | SETUP | partial: TestArrayPool (defined in the test) is ArrayPool<int>.Shared; TestingSequence's enumeration check dropped
+! BatchTest.cs:198 BatchPoolTest.BatchIsLazy | LAZY | BreakingSequence and BreakingFunc: proves Batch does not enumerate
+~ BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize | SETUP | partial: TestArrayPool is ArrayPool<int>.Shared; the Breaking* source kinds are a plain list
+~ BatchTest.cs:226 BatchPoolTest.BatchReadOnlyCollectionSmallerThanSize | SETUP | partial: TestArrayPool is ArrayPool<int>.Shared; the ReadOnlyCollection source is a plain list
+~ BatchTest.cs:244 BatchPoolTest.BatchEmptySource | SETUP | partial: TestArrayPool is ArrayPool<int>.Shared; the Breaking* source kinds are a plain list
+~ BatchTest.cs:256 BatchPoolTest.BatchFilterBucket | SETUP | partial: TestArrayPool is ArrayPool<int>.Shared; query syntax written as Where/Select; TestingSequence's enumeration check dropped
+~ BatchTest.cs:276 BatchPoolTest.BatchSumBucket | SETUP | partial: TestArrayPool is ArrayPool<int>.Shared; TestingSequence's enumeration check dropped
+! BatchTest.cs:295 BatchPoolTest.BatchUpdatesCurrentListInPlace | SIDE | asserts the shared current buffer mutating in place as the reader advances; TestArrayPool
+! BatchTest.cs:316 BatchPoolTest.BatchCurrentListIndexerWithBadIndexThrowsArgumentOutOfRangeException | SYNTAX | throws from an indexer on the yielded buffer mid-enumeration (current[100]); TestArrayPool
+! BatchTest.cs:330 BatchPoolTest.BatchCallsBucketSelectorBeforeIteratingSource | SIDE | counts source iterations seen from inside the bucket selector
+! BatchTest.cs:357 BatchPoolTest.BatchBucketSelectorCurrentList | SIDE | captures the buffer's contents in a local from inside the bucket selector
+
+## CountBy
+! CountByTest.cs:41 CountByWithSecondOccurenceImmediatelyAfterFirst | SYNTAX | char keys ('j', 'a', 'f') in the expected pairs: no char literal in the notation
+! CountByTest.cs:75 CountByHasKeysOrderedLikeGroupBy | OTHER | random input (MoreEnumerable.Random) compared against GroupBy's keys, no fixed expected value
+! CountByTest.cs:86 CountByIsLazy | LAZY | BreakingSequence and BreakingFunc: proves CountBy does not enumerate
+
+## DistinctBy
+! DistinctByTest.cs:36 DistinctByIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! DistinctByTest.cs:58 DistinctByIsLazyWithComparer | LAZY | BreakingSequence/BreakingFunc laziness check
+
+## ExceptBy
+! ExceptByTest.cs:36 ExceptByIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! ExceptByTest.cs:70 ExceptByIsLazyWithComparer | LAZY | BreakingSequence/BreakingFunc laziness check
+
+## Flatten
+~ FlattenTest.cs:81 FlattenCast | OTHER | partial: the test's .Cast<int>() after Flatten is dropped; the flattened objects are compared to 1..20
+! FlattenTest.cs:110 FlattenIsLazy | LAZY | BreakingSequence laziness check
+! FlattenTest.cs:118 FlattenPredicate | SYNTAX | predicate is a type test (obj is not IEnumerable<bool>) and the outcome holds chars 'b', 'a', 'r'
+! FlattenTest.cs:186 FlattenPredicateAlwaysTrue | SYNTAX | outcome holds chars 'b', 'a', 'r'; no char literal
+! FlattenTest.cs:221 FlattenPredicateIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+~ FlattenTest.cs:227 FlattenFullIteratedDisposesInnerSequences | PARTIAL | partial: TestingSequence's enumeration check (the inner sequences' disposal is the test's point)
+! FlattenTest.cs:248 FlattenInterruptedIterationDisposesInnerSequences | SIDE | disposal of inner TestingSequences when an inner MoreEnumerable.From throws
+! FlattenTest.cs:263 FlattenEvaluatesInnerSequencesLazily | LAZY | inner sequence throws past element 10; laziness is the point
+! FlattenTest.cs:299 FlattenSelectorIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! FlattenTest.cs:305 FlattenSelector | SETUP | Series/Attribute classes defined in the test and a type-switch selector
+! FlattenTest.cs:343 FlattenSelectorFilteringOnlyIntegers | SYNTAX | type-switch selector (int/IEnumerable) and a char 'c' in the source
+! FlattenTest.cs:376 FlattenSelectorWithTree | SETUP | Tree<T> record defined in the test and a type-switch selector
+
+## FullJoin
+! FullJoinTest.cs:30 FullJoinWithHomogeneousSequencesIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! FullJoinTest.cs:44 FullJoinWithHomogeneousSequencesWithComparerIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! FullJoinTest.cs:59 FullJoinIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! FullJoinTest.cs:73 FullJoinWithComparerIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! FullJoinTest.cs:88 FullJoinResults | SYNTAX | (int, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+! FullJoinTest.cs:123 FullJoinWithComparerResults | SYNTAX | (string, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+! FullJoinTest.cs:159 FullJoinEmptyLeft | SYNTAX | (int, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+! FullJoinTest.cs:185 FullJoinEmptyRight | SYNTAX | (int, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+
+## GroupAdjacent
+! GroupAdjacentTest.cs:29 GroupAdjacentIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+~ GroupAdjacentTest.cs:45 GroupAdjacentSourceSequence | OTHER | partial: groupings compared as their elements; each grouping's Key assert is not written
+~ GroupAdjacentTest.cs:74 GroupAdjacentSourceSequenceComparer | OTHER | partial: groupings compared as their elements; each grouping's Key assert is not written
+! GroupAdjacentTest.cs:87 GroupAdjacentSourceSequenceElementSelector | SYNTAX | source is anonymous objects { Month, Value }
+! GroupAdjacentTest.cs:116 GroupAdjacentSourceSequenceElementSelectorComparer | SYNTAX | source is anonymous objects { Month, Value }
+! GroupAdjacentTest.cs:145 GroupAdjacentSourceSequenceResultSelector | SYNTAX | source is anonymous objects { Month, Value }
+! GroupAdjacentTest.cs:174 GroupAdjacentSourceSequenceResultSelectorComparer | SYNTAX | source is anonymous objects { Month, Value }
+~ GroupAdjacentTest.cs:203 GroupAdjacentSourceSequenceWithSomeNullKeys | OTHER | partial: int? source written as a literal with nulls; groupings compared as their elements, Key asserts not written
+
+## Index
+! IndexTest.cs:26 IndexIsLazy | LAZY | BreakingSequence: proves Index does not enumerate
+
+## IndexBy
+! IndexByTest.cs:44 IndexByWithSecondOccurenceImmediatelyAfterFirst | SYNTAX | outcome pairs hold char values ('j'); no char literal in the notation
+! IndexByTest.cs:73 IndexByIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! IndexByTest.cs:98 IndexBytDoesNotIterateUnnecessaryElements | LAZY | MoreEnumerable.From with a throwing element, Take(5) then ElementAt(5) throws TestException
+
+## Interleave
+! InterleaveTest.cs:33 TestInterleaveIsLazy | LAZY | BreakingSequence laziness check
+! InterleaveTest.cs:43 TestInterleaveDisposesOnErrorAtGetEnumerator | SIDE | disposal of a TestingSequence when a BreakingSequence throws
+! InterleaveTest.cs:58 TestInterleaveDisposesOnErrorAtMoveNext | SIDE | disposal of TestingSequences when MoveNext throws
+! InterleaveTest.cs:72 TestInterleaveDoNotCallGetEnumeratorEagerly | LAZY | BreakingSequence never enumerated by Take(1)
+! InterleaveTest.cs:84 TestInterleaveDoNoCallMoveNextEagerly | LAZY | throwing sequence never advanced by Take(1)
+! InterleaveTest.cs:99 TestInterleaveDisposesOnError | SIDE | disposal of a TestingSequence when a BreakingSequence throws
+! InterleaveTest.cs:115 TestInterleaveDisposesOnPartialEnumeration(0) | SIDE | asserts only TestingSequence disposal after Take(0).Consume(); no result assert
+! InterleaveTest.cs:115 TestInterleaveDisposesOnPartialEnumeration(1) | SIDE | asserts only TestingSequence disposal after Take(1).Consume(); no result assert
+! InterleaveTest.cs:115 TestInterleaveDisposesOnPartialEnumeration(2) | SIDE | asserts only TestingSequence disposal after Take(2).Consume(); no result assert
+! InterleaveTest.cs:115 TestInterleaveDisposesOnPartialEnumeration(3) | SIDE | asserts only TestingSequence disposal after Take(3).Consume(); no result assert
+! InterleaveTest.cs:207 TestInterleaveDisposesAllIterators | SIDE | asserts only TestingSequence disposal after Consume(); no result assert
+
+## Lag
+! LagTest.cs:32 TestLagIsLazy | LAZY | BreakingSequence and BreakingFunc: proves Lag does not enumerate
+~ LagTest.cs:42 TestLagNegativeOffsetException | MSG | partial: the parameter name 'offset' is not checked
+~ LagTest.cs:52 TestLagZeroOffset | MSG | partial: the parameter name 'offset' is not checked
+! LagTest.cs:62 TestLagExplicitDefaultValue | OTHER | asserts only Count() and the first 10 items (result.Take(10)), never the whole result; a claim has no notation for a slice of the result
+! LagTest.cs:78 TestLagImplicitDefaultValue | OTHER | asserts only Count() and the first 10 items (result.Take(10)), never the whole result; a claim has no notation for a slice of the result
+! LagTest.cs:109 TestLagPassesCorrectLagValueOffsetBy1 | SYNTAX | anonymous objects built in the result selector, checked with All(...) over Range(1, 100)
+! LagTest.cs:124 TestLagPassesCorrectLagValuesOffsetBy2 | SYNTAX | anonymous objects built in the result selector, checked with All(...) over slices
+! LagTest.cs:136 TestLagWithNullableReferences | SYNTAX | anonymous objects ({ A, B }) built in the result selector and in the expected values
+! LagTest.cs:148 TestLagWithNonNullableReferences | SYNTAX | anonymous objects ({ A, B }) built in the result selector and in the expected values
+
+## Lead
+! LeadTest.cs:32 TestLeadIsLazy | LAZY | BreakingSequence and BreakingFunc: proves Lead does not enumerate
+~ LeadTest.cs:42 TestLeadNegativeOffset | MSG | partial: the parameter name 'offset' is not checked
+~ LeadTest.cs:52 TestLeadZeroOffset | MSG | partial: the parameter name 'offset' is not checked
+! LeadTest.cs:62 TestLeadExplicitDefaultValue | OTHER | asserts only Count() and the last 10 items (result.Skip(90)), never the whole result; a claim has no notation for a slice of the result
+! LeadTest.cs:78 TestLeadImplicitDefaultValue | OTHER | asserts only Count() and the last 10 items (result.Skip(90)), never the whole result; a claim has no notation for a slice of the result
+! LeadTest.cs:94 TestLeadOffsetGreaterThanSequenceLength | SYNTAX | anonymous objects ({ A, B }) built in the result selector and in the expected values
+! LeadTest.cs:110 TestLeadPassesCorrectValueOffsetBy1 | SYNTAX | anonymous objects built in the result selector, checked with All(...) over Range(1, 100)
+! LeadTest.cs:125 TestLeadPassesCorrectValueOffsetBy2 | SYNTAX | anonymous objects built in the result selector, checked with All(...) over slices
+! LeadTest.cs:138 TestLagWithNullableReferences | SYNTAX | anonymous objects ({ A, B }) built in the result selector and in the expected values
+! LeadTest.cs:150 TestLagWithNonNullableReferences | SYNTAX | anonymous objects ({ A, B }) built in the result selector and in the expected values
+
+## LeftJoin
+! LeftJoinTest.cs:30 LeftJoinWithHomogeneousSequencesIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! LeftJoinTest.cs:43 LeftJoinWithHomogeneousSequencesWithComparerIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! LeftJoinTest.cs:57 LeftJoinIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! LeftJoinTest.cs:70 LeftJoinWithComparerIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! LeftJoinTest.cs:84 LeftJoinResults | SYNTAX | (int, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+! LeftJoinTest.cs:113 LeftJoinWithComparerResults | SYNTAX | (string, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+! LeftJoinTest.cs:143 LeftJoinEmptyLeft | SYNTAX | (int, string) tuple input; the empty result's element type is a (Side, tuple, tuple) tuple over the test's own Side enum
+! LeftJoinTest.cs:165 LeftJoinEmptyRight | SYNTAX | (int, string) tuple inputs and (Side, tuple, tuple) results over the test's own Side enum
+
+## Maxima
+! MaximaTest.cs:26 MaximaIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! MaximaTest.cs:58 MaximaWithComparer | SETUP | Comparable<char>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:66 First.ReturnsMaximum | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:74 First.WithComparerReturnsMaximum | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:82 First.WithEmptySourceThrows | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:91 First.WithEmptySourceWithComparerThrows | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:103 FirstOrDefault.ReturnsMaximum | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:111 FirstOrDefault.WithComparerReturnsMaximum | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:119 FirstOrDefault.WithEmptySourceReturnsDefault | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:127 FirstOrDefault.WithEmptySourceWithComparerReturnsDefault | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:138 Last.ReturnsMaximum | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:146 Last.WithComparerReturnsMaximumPerComparer | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:154 Last.WithEmptySourceThrows | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:163 Last.WithEmptySourceWithComparerThrows | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:175 LastOrDefault.ReturnsMaximum | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:183 LastOrDefault.WithComparerReturnsMaximumPerComparer | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:191 LastOrDefault.WithEmptySourceReturnsDefault | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:199 LastOrDefault.WithEmptySourceWithComparerReturnsDefault | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:213 Take.ReturnsMaxima | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:227 Take.WithComparerReturnsMaximaPerComparer | SETUP | Comparable<char>.DescendingOrderComparer is a test helper
+~ MaximaTest.cs:242 TakeLast.TakeLastReturnsMaxima | PARTIAL | partial: TestingSequence's enumeration check
+! MaximaTest.cs:256 TakeLast.WithComparerReturnsMaximaPerComparer | SETUP | Comparable<char>.DescendingOrderComparer is a test helper
+
+## Minima
+! MinimaTest.cs:26 MinimaIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! MinimaTest.cs:58 MinimaWithComparer | SETUP | Comparable<char>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:66 First.ReturnsMinimum | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:74 First.WithComparerReturnsMinimum | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:82 First.WithEmptySourceThrows | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:90 First.WithEmptySourceWithComparerThrows | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:101 FirstOrDefault.ReturnsMinimum | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:109 FirstOrDefault.WithComparerReturnsMinimum | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:117 FirstOrDefault.WithEmptySourceReturnsDefault | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:125 FirstOrDefault.WithEmptySourceWithComparerReturnsDefault | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:136 Last.ReturnsMinimum | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:144 Last.WithComparerReturnsMinimumPerComparer | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:152 Last.WithEmptySourceThrows | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:160 Last.WithEmptySourceWithComparerThrows | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:171 LastOrDefault.ReturnsMinimum | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:179 LastOrDefault.WithComparerReturnsMinimumPerComparer | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:187 LastOrDefault.WithEmptySourceReturnsDefault | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:195 LastOrDefault.WithEmptySourceWithComparerReturnsDefault | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:212 Take.ReturnsMinima | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:222 Take.WithComparerReturnsMinimaPerComparer | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+~ MinimaTest.cs:240 TakeLast.ReturnsMinima | PARTIAL | partial: TestingSequence's enumeration check
+! MinimaTest.cs:250 TakeLast.WithComparerReturnsMinimaPerComparer | SETUP | Comparable<int>.DescendingOrderComparer is a test helper
+
+## OrderBy
+~ OrderByTest.cs:34 TestOrderBySelectorPreserved | OTHER | partial: the test compares to the BCL's OrderByDescending/OrderBy results; the claims compare to the sorted literal those give
+! OrderByTest.cs:57 TestOrderByComparerPreserved | SETUP | NumericStringComparer is a Comparer<string>.Create lambda defined in the test
+! OrderByTest.cs:84 TestThenBySelectorPreserved | SYNTAX | source is anonymous objects { A, B }; also ThenBy, not OrderBy
+! OrderByTest.cs:115 TestThenByComparerPreserved | SETUP | anonymous objects { A, B } and NumericStringComparer defined in the test; also ThenBy, not OrderBy
+
+## Pairwise
+! PairwiseTest.cs:26 PairwiseIsLazy | LAZY | BreakingSequence and BreakingFunc: proves Pairwise does not enumerate
+~ PairwiseTest.cs:33 PairwiseWithSequenceShorterThanTwo | LAZY | partial: proves resultSelector (BreakingFunc) is never called
+~ PairwiseTest.cs:42 PairwiseWideSourceSequence | PARTIAL | partial: TestingSequence's enumeration check
+
+## PartialSort
+~ PartialSortTest.cs:66 PartialSortWithComparer | SYNTAX | partial: the test compares each result's first char ('A', 'C', 'E', 'G', 'I'); the claim compares the one-letter strings
+! PartialSortTest.cs:78 PartialSortIsLazy | LAZY | BreakingSequence laziness check
+! PartialSortTest.cs:84 PartialSortByIsStable | OTHER | [Ignore("TODO")] in MoreLINQ; asserts reference equality of PartialSortBy's results
+
+## Partition
+! PartitionTest.cs:28 Partition | SYNTAX | result is a ValueTuple of two sequences; no notation for a tuple outcome
+! PartitionTest.cs:39 PartitionWithEmptySequence | SYNTAX | result is a ValueTuple of two sequences; no notation for a tuple outcome
+~ PartitionTest.cs:50 PartitionWithResultSelector | SYNTAX | partial: Tuple.Create selector replaced by one projection per assert
+~ PartitionTest.cs:61 PartitionBooleanGrouping | SYNTAX | partial: Tuple.Create selector replaced by one projection per assert
+! PartitionTest.cs:73 PartitionNullableBooleanGrouping | SYNTAX | GroupBy key needs a (bool?)null cast; int?[] source with nulls
+~ PartitionTest.cs:87 PartitionBooleanGroupingWithSingleKey | SYNTAX | partial: projections for Tuple.Create; group keys (r1.Key 1, r2.Key 2) not asserted, groups compared as nested lists
+~ PartitionTest.cs:109 PartitionBooleanGroupingWitTwoKeys | SYNTAX | partial: projections for Tuple.Create; group key (r2.Key 2) not asserted
+~ PartitionTest.cs:127 PartitionBooleanGroupingWitThreeKeys | SYNTAX | partial: Tuple.Create selector replaced by one projection per assert
+~ PartitionTest.cs:141 PartitionBooleanGroupingWithSingleKeyWithComparer | SYNTAX | partial: projections for Tuple.Create; remaining groups compared as nested lists
+~ PartitionTest.cs:159 PartitionBooleanGroupingWithTwoKeysWithComparer | SYNTAX | partial: projections for Tuple.Create; group keys (baz.Key "baz", qux.Key "QUx") not asserted
+~ PartitionTest.cs:184 PartitionBooleanGroupingWithThreeKeysWithComparer | SYNTAX | partial: projections for Tuple.Create; group key (qux.Key "QUx") not asserted
+
+## Rank
+! RankTest.cs:34 TestRankIsLazy | LAZY | BreakingSequence laziness check
+! RankTest.cs:43 TestRankByIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+~ RankTest.cs:52 TestRankNullComparer | PARTIAL | partial: TestingSequence's enumeration check
+~ RankTest.cs:63 TestRankByNullComparer | PARTIAL | partial: TestingSequence's enumeration check
+~ RankTest.cs:75 TestRankDescendingSequence | PARTIAL | partial: TestingSequence's enumeration check; result.Length assert covered by the sequence outcome
+~ RankTest.cs:91 TestRankByAscendingSeries | PARTIAL | partial: TestingSequence's enumeration check; result.Length assert covered by the sequence outcome
+~ RankTest.cs:106 TestRankEquivalentItems | PARTIAL | partial: TestingSequence's enumeration check; result.Length assert covered by the sequence outcome
+~ RankTest.cs:120 TestRankGroupedItems | PARTIAL | partial: TestingSequence's enumeration check; Distinct().Count() == 10 assert not written separately
+! RankTest.cs:137 TestRankOfHighestItemIsOne | SYNTAX | asserts on result.OrderBy(x => x).First(), not on the ranked sequence
+~ RankTest.cs:150 TestRankByKeySelector | SYNTAX | partial: anonymous objects { Name, Age, ExpectedRank } reduced to their Age keys with RankBy(x => x); TestingSequence's enumeration check dropped
+! RankTest.cs:174 TestRankCustomComparer | SETUP | Comparer<DateTime>/Comparer<int>.Create lambdas and DateTime values built in the test
+
+## RunLengthEncode
+! RunLengthEncodeTest.cs:34 TestRunLengthEncodeIsLazy | LAZY | BreakingSequence laziness check
+~ RunLengthEncodeTest.cs:56 TestRunLengthEncodeCustomComparer | OTHER | partial: the test lowercases each key (ToLowerInvariant) before comparing; the claim compares the raw pairs
+! RunLengthEncodeTest.cs:102 TestRunLengthEncodeOneRun | SYNTAX | char sequence ('q' repeated) and char key; no char literal
+
+## Scan
+! ScanTest.cs:40 ScanIsLazy | LAZY | BreakingSequence and BreakingFunc: proves Scan does not enumerate
+! ScanTest.cs:46 ScanDoesNotIterateExtra | LAZY | Range(1, 3) concatenated with a BreakingSequence: proves Scan reads no further than asked
+~ ScanTest.cs:55 SeededScanEmpty | OTHER | partial: result.Single() == -1 is claimed as the whole result [-1]
+! ScanTest.cs:69 SeededScanIsLazy | LAZY | BreakingSequence and BreakingFunc: proves Scan does not enumerate
+! ScanTest.cs:75 SeededScanDoesNotIterateExtra | LAZY | Range(1, 3) concatenated with a BreakingSequence: proves Scan reads no further than asked
+
+## SkipUntil
+! SkipUntilTest.cs:48 SkipUntilEvaluatesSourceLazily | LAZY | BreakingSequence laziness check
+~ SkipUntilTest.cs:77 TestSkipUntil | PARTIAL | partial: TestingSequence's enumeration check
+
+## TakeUntil
+! TakeUntilTest.cs:47 TakeUntilEvaluatesSourceLazily | LAZY | BreakingSequence laziness check
+! TakeUntilTest.cs:53 TakeUntilEvaluatesPredicateLazily | LAZY | proves the predicate is not called past Take(3); needs a chained .Take(3) after the claimed call
+
+## Window
+! WindowTest.cs:32 TestWindowIsLazy | LAZY | BreakingSequence: proves Window does not enumerate
+! WindowTest.cs:38 WindowModifiedBeforeMoveNextDoesNotAffectNextWindow | SIDE | writes into a yielded window (window1[1] = -1) and reads the next one
+! WindowTest.cs:51 WindowModifiedAfterMoveNextDoesNotAffectNextWindow | SIDE | writes into a yielded window (window1[1] = -1) and reads the next one
+! WindowTest.cs:64 WindowModifiedDoesNotAffectPreviousWindow | SIDE | writes into a yielded window (window2[0] = -1) and reads the previous one
+~ WindowTest.cs:80 TestWindowNegativeWindowSizeException | MSG | partial: the parameter name 'size' is not checked
+~ WindowTest.cs:106 TestWindowOfSingleElement | OTHER | partial: the Count() assert and per-window Single() loop are one claim on the whole result (Enumerable.Range(1, 100) as a literal definition)
+! WindowTest.cs:141 TestWindowSmallerThanSequence | LOOP | 68 windows of 33 items each over Range(1, 100), checked in a loop against Skip/Take
+~ WindowTest.cs:161 TestWindowWindowsImmutability | PARTIAL | partial: TestingSequence's enumeration check
+
+## ZipLongest
+! ZipLongestTest.cs:44 ZipLongest([], ["foo", "bar", "baz"]) | SYNTAX | result is (int, string?) tuples from Tuple.Create; empty first input needs all three type arguments, one a KeyValuePair type
+~ ZipLongestTest.cs:44 ZipLongest([1], ["foo", "bar", "baz"]) | SYNTAX | partial: Tuple.Create written as KeyValuePair.Create (same pairs); TestingSequence's enumeration check dropped
+~ ZipLongestTest.cs:44 ZipLongest([1, 2], ["foo", "bar", "baz"]) | SYNTAX | partial: Tuple.Create written as KeyValuePair.Create (same pairs); TestingSequence's enumeration check dropped
+! ZipLongestTest.cs:44 ZipLongest([1, 2, 3], []) | SYNTAX | result is (int, string?) tuples with null strings; KeyValuePair.Create(1, null) cannot infer its type
+! ZipLongestTest.cs:44 ZipLongest([1, 2, 3], ["foo"]) | SYNTAX | result is (int, string?) tuples with null strings; KeyValuePair.Create(2, null) cannot infer its type
+! ZipLongestTest.cs:44 ZipLongest([1, 2, 3], ["foo", "bar"]) | SYNTAX | result is (int, string?) tuples with a null string; KeyValuePair.Create(3, null) cannot infer its type
+~ ZipLongestTest.cs:44 ZipLongest([1, 2, 3], ["foo", "bar", "baz"]) | SYNTAX | partial: Tuple.Create written as KeyValuePair.Create (same pairs); TestingSequence's enumeration check dropped
+! ZipLongestTest.cs:52 ZipLongestIsLazy | LAZY | BreakingSequence/BreakingFunc laziness check
+! ZipLongestTest.cs:59 ZipLongestDisposeSequencesEagerly | SIDE | disposes the shorter TestingSequence mid-iteration over an infinite Generate
+! ZipLongestTest.cs:74 ZipLongestDisposesInnerSequencesCaseGetEnumeratorThrows | SIDE | disposal of a TestingSequence when a BreakingSequence throws
