@@ -4,33 +4,164 @@
 # and compared by doc ID and text.
 
 claim lines                                843
-… refused                                  815
+… refused                                   20
 … parsed                                   843
-… bound                                     28
-… compiled                                  28
-… ran                                       28
-… passing                                   28
+… bound                                    843
+… compiled                                 823
+… ran                                      823
+… passing                                  823
 … failing with PM0501                        0
 … failing otherwise                          0
 … neither refused nor run                    0
-other lines refused                         61
+other lines refused                          0
 
 ## refused lines by code
-PM0520                                     726
-PM0533                                     134
+PM0531                                      20
 
 ## by file                         claims refused     ran passing  PM0501
-CalendarSystem                         2       2       0       0       0
-Duration                              76      76       0       0       0
-Instant                               64      64       0       0       0
-LocalDate                            102      92      10      10       0
-LocalDatePattern                     251     251       0       0       0
-LocalTime                             72      54      18      18       0
-Offset                                20      20       0       0       0
-Period                               139     139       0       0       0
-ZonedDateTime                        117     117       0       0       0
+CalendarSystem                         2       0       2       2       0
+Duration                              76      12      64      64       0
+Instant                               64       6      58      58       0
+LocalDate                            102       0     102     102       0
+LocalDatePattern                     251       0     251     251       0
+LocalTime                             72       0      72      72       0
+Offset                                20       0      20      20       0
+Period                               139       0     139     139       0
+ZonedDateTime                        117       2     115     115       0
 
-## passing (28)
+## passing (823)
+M:NodaTime.CalendarSystem.IsLeapYear(System.Int32)@CalendarSystem:6  CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Civil) -- IsLeapYear(2) --> true
+M:NodaTime.CalendarSystem.IsLeapYear(System.Int32)@CalendarSystem:7  CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Civil) -- IsLeapYear(3) --> false
+M:NodaTime.Duration.Add(NodaTime.Duration,NodaTime.Duration)@Duration:16  Duration.Add(Duration.FromNanoseconds(100), Duration.FromNanoseconds(200)) --> Duration.FromNanoseconds(100) + Duration.FromNanoseconds(200)
+M:NodaTime.Duration.Divide(NodaTime.Duration,NodaTime.Duration)@Duration:81  Duration.Divide(Duration.FromNanoseconds(-50000000), Duration.FromNanoseconds(3000000)) --> Duration.FromNanoseconds(-50000000) / Duration.FromNanoseconds(3000000)
+M:NodaTime.Duration.Divide(NodaTime.Duration,System.Double)@Duration:77  Duration.Divide(Duration.FromNanoseconds(3000000), 2000000.0) --> Duration.FromNanoseconds(3000000) / 2000000.0
+M:NodaTime.Duration.Divide(NodaTime.Duration,System.Int64)@Duration:73  Duration.Divide(Duration.FromNanoseconds(3000000), 2000000) --> Duration.FromNanoseconds(3000000) / 2000000
+M:NodaTime.Duration.Minus(NodaTime.Duration)@Duration:38  Duration.FromNanoseconds(100) -- Minus(Duration.FromNanoseconds(200)) --> Duration.FromNanoseconds(100) - Duration.FromNanoseconds(200)
+M:NodaTime.Duration.Multiply(NodaTime.Duration,System.Double)@Duration:146  Duration.Multiply(Duration.FromNanoseconds(-50000), 1000.0) --> Duration.FromNanoseconds(-50000) * 1000.0
+M:NodaTime.Duration.Multiply(NodaTime.Duration,System.Int64)@Duration:138  Duration.Multiply(Duration.FromNanoseconds(-50000), 1000) --> Duration.FromNanoseconds(-50000) * 1000
+M:NodaTime.Duration.Multiply(System.Double,NodaTime.Duration)@Duration:150  Duration.Multiply(1000.0, Duration.FromNanoseconds(-50000)) --> 1000.0 * Duration.FromNanoseconds(-50000)
+M:NodaTime.Duration.Multiply(System.Int64,NodaTime.Duration)@Duration:142  Duration.Multiply(1000, Duration.FromNanoseconds(-50000)) --> 1000 * Duration.FromNanoseconds(-50000)
+M:NodaTime.Duration.Negate(NodaTime.Duration)@Duration:158  Duration.Negate(Duration.FromNanoseconds(5000)) --> Duration.FromNanoseconds(-5000)
+M:NodaTime.Duration.Plus(NodaTime.Duration)@Duration:20  Duration.FromNanoseconds(100) -- Plus(Duration.FromNanoseconds(200)) --> Duration.FromNanoseconds(100) + Duration.FromNanoseconds(200)
+M:NodaTime.Duration.Subtract(NodaTime.Duration,NodaTime.Duration)@Duration:34  Duration.Subtract(Duration.FromNanoseconds(100), Duration.FromNanoseconds(200)) --> Duration.FromNanoseconds(100) - Duration.FromNanoseconds(200)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,NodaTime.Duration)@Duration:55  Duration.FromDays(1) / Duration.FromDays(2) --> 0.5
+M:NodaTime.Duration.op_Division(NodaTime.Duration,NodaTime.Duration)@Duration:56  Duration.FromDays(1) / Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2) --> 2.0
+M:NodaTime.Duration.op_Division(NodaTime.Duration,NodaTime.Duration)@Duration:57  Duration.FromDays(-1) / Duration.FromDays(3) --> -1.0 / 3.0
+M:NodaTime.Duration.op_Division(NodaTime.Duration,NodaTime.Duration)@Duration:69  Duration.FromNanoseconds(3000000) / Duration.Zero --> throws DivideByZeroException
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Double)@Duration:49  (Duration.FromDays(2) + Duration.FromNanoseconds(100)) / 2.0 --> Duration.FromDays(1) + Duration.FromNanoseconds(50)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Double)@Duration:50  (Duration.FromDays(2) + Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)) / -0.5 --> Duration.FromDays(-5)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Double)@Duration:51  Duration.FromDays(1) / 2.0 --> Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Double)@Duration:61  Duration.FromNanoseconds(3000000) / 0.0 --> throws DivideByZeroException
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Int64)@Duration:42  Duration.FromDays(1) / 2 --> Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Int64)@Duration:43  Duration.FromNanoseconds(3000000) / 3000 --> Duration.FromNanoseconds(1000)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Int64)@Duration:44  Duration.FromNanoseconds(3000000) / 2000000 --> Duration.FromNanoseconds(1)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Int64)@Duration:45  Duration.FromNanoseconds(3000000) / -2000000 --> Duration.FromDays(-1) + Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay - 1)
+M:NodaTime.Duration.op_Division(NodaTime.Duration,System.Int64)@Duration:65  Duration.FromNanoseconds(3000000) / 0 --> throws DivideByZeroException
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Double)@Duration:118  Duration.FromDays(1) * 0.5 --> Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Double)@Duration:119  (Duration.FromDays(1) + Duration.FromNanoseconds(200)) * 2.5 --> Duration.FromDays(2) + Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2 + 500)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Double)@Duration:120  (Duration.FromDays(-2) + Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)) * 2.0 --> Duration.FromDays(-3)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:100  (Duration.FromDays(-101) + Duration.FromNanoseconds(10000)) * 800 --> Duration.FromDays(-80800) + Duration.FromNanoseconds(8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:101  (Duration.FromDays(-99) + Duration.FromNanoseconds(10000)) * 1234 --> Duration.FromDays(-122166) + Duration.FromNanoseconds(12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:102  (Duration.FromDays(-101) + Duration.FromNanoseconds(10000)) * 1234 --> Duration.FromDays(-124634) + Duration.FromNanoseconds(12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:103  (Duration.FromDays(-99) + Duration.FromNanoseconds(10000)) * -800 --> Duration.FromDays(79200) + Duration.FromNanoseconds(-8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:104  (Duration.FromDays(-101) + Duration.FromNanoseconds(10000)) * -800 --> Duration.FromDays(80800) + Duration.FromNanoseconds(-8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:105  (Duration.FromDays(-99) + Duration.FromNanoseconds(10000)) * -1234 --> Duration.FromDays(122166) + Duration.FromNanoseconds(-12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:106  (Duration.FromDays(-101) + Duration.FromNanoseconds(10000)) * -1234 --> Duration.FromDays(124634) + Duration.FromNanoseconds(-12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:107  (Duration.FromDays(99) + Duration.FromNanoseconds(10000)) * 800 --> Duration.FromDays(79200) + Duration.FromNanoseconds(8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:108  (Duration.FromDays(101) + Duration.FromNanoseconds(10000)) * 800 --> Duration.FromDays(80800) + Duration.FromNanoseconds(8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:109  (Duration.FromDays(99) + Duration.FromNanoseconds(10000)) * 1234 --> Duration.FromDays(122166) + Duration.FromNanoseconds(12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:110  (Duration.FromDays(101) + Duration.FromNanoseconds(10000)) * 1234 --> Duration.FromDays(124634) + Duration.FromNanoseconds(12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:111  (Duration.FromDays(99) + Duration.FromNanoseconds(10000)) * -800 --> Duration.FromDays(-79200) + Duration.FromNanoseconds(-8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:112  (Duration.FromDays(101) + Duration.FromNanoseconds(10000)) * -800 --> Duration.FromDays(-80800) + Duration.FromNanoseconds(-8000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:113  (Duration.FromDays(99) + Duration.FromNanoseconds(10000)) * -1234 --> Duration.FromDays(-122166) + Duration.FromNanoseconds(-12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:114  (Duration.FromDays(101) + Duration.FromNanoseconds(10000)) * -1234 --> Duration.FromDays(-124634) + Duration.FromNanoseconds(-12340000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:85  Duration.FromNanoseconds(3000) * 1000 --> Duration.FromNanoseconds(3000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:86  Duration.FromNanoseconds(50000) * -1000 --> Duration.FromNanoseconds(-50000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:87  Duration.FromNanoseconds(-50000) * 1000 --> Duration.FromNanoseconds(-50000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:88  Duration.FromNanoseconds(-3000) * -1000 --> Duration.FromNanoseconds(3000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:89  Duration.FromNanoseconds(0) * 0 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:90  Duration.FromNanoseconds(1) * 0 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:91  Duration.FromNanoseconds(3000000) * 0 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:92  Duration.FromNanoseconds(-50000000) * 0 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:93  (Duration.FromDays(1) + Duration.FromNanoseconds(1)) * 0 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:94  Duration.FromNanoseconds(0) * 10 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:95  Duration.FromNanoseconds(0) * -10 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:96  Duration.FromNanoseconds(3000000) * 1 --> Duration.FromNanoseconds(3000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:97  Duration.FromNanoseconds(0) * 1 --> Duration.Zero
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:98  Duration.FromNanoseconds(-5000000) * 1 --> Duration.FromNanoseconds(-5000000)
+M:NodaTime.Duration.op_Multiply(NodaTime.Duration,System.Int64)@Duration:99  (Duration.FromDays(-99) + Duration.FromNanoseconds(10000)) * 800 --> Duration.FromDays(-79200) + Duration.FromNanoseconds(8000000)
+M:NodaTime.Duration.op_Multiply(System.Double,NodaTime.Duration)@Duration:124  0.5 * Duration.FromDays(1) --> Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)
+M:NodaTime.Duration.op_Multiply(System.Double,NodaTime.Duration)@Duration:125  2.5 * (Duration.FromDays(1) + Duration.FromNanoseconds(200)) --> Duration.FromDays(2) + Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2 + 500)
+M:NodaTime.Duration.op_Multiply(System.Double,NodaTime.Duration)@Duration:126  2.0 * (Duration.FromDays(-2) + Duration.FromNanoseconds(NodaConstants.NanosecondsPerDay / 2)) --> Duration.FromDays(-3)
+M:NodaTime.Duration.op_Multiply(System.Double,NodaTime.Duration)@Duration:134  5.5 * Duration.FromNanoseconds(3000000) --> Duration.FromNanoseconds(3000000) * 5.5
+M:NodaTime.Duration.op_Multiply(System.Int64,NodaTime.Duration)@Duration:130  5 * Duration.FromNanoseconds(3000000) --> Duration.FromNanoseconds(3000000) * 5
+M:NodaTime.Duration.op_UnaryNegation(NodaTime.Duration)@Duration:154  -Duration.FromNanoseconds(5000) --> Duration.FromNanoseconds(-5000)
+M:NodaTime.Instant.Add(NodaTime.Instant,NodaTime.Duration)@Instant:102  Instant.Add(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) + Duration.Epsilon
+M:NodaTime.Instant.CompareTo(NodaTime.Instant)@Instant:32  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> 0
+M:NodaTime.Instant.CompareTo(NodaTime.Instant)@Instant:33  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101)) < 0 --> true
+M:NodaTime.Instant.CompareTo(NodaTime.Instant)@Instant:34  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101).CompareTo(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) > 0 --> true
+M:NodaTime.Instant.Equals(NodaTime.Instant)@Instant:6  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100)) --> true
+M:NodaTime.Instant.Equals(NodaTime.Instant)@Instant:7  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(200)) --> false
+M:NodaTime.Instant.Equals(NodaTime.Instant)@Instant:8  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(Instant.FromUnixTimeSeconds(172800).PlusNanoseconds(100)) --> false
+M:NodaTime.Instant.Equals(System.Object)@Instant:12  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) -- Equals(null) --> false
+M:NodaTime.Instant.GetHashCode@Instant:16  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).GetHashCode() --> Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100).GetHashCode()
+M:NodaTime.Instant.Minus(NodaTime.Duration)@Instant:117  NodaConstants.UnixEpoch.PlusNanoseconds(3000000) -- Minus(Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon
+M:NodaTime.Instant.Minus(NodaTime.Instant)@Instant:139  NodaConstants.UnixEpoch.PlusNanoseconds(3000000) -- Minus(NodaConstants.UnixEpoch.PlusNanoseconds(1)) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)
+M:NodaTime.Instant.Plus(NodaTime.Duration)@Instant:98  NodaConstants.UnixEpoch.PlusNanoseconds(3000000) -- Plus(Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) + Duration.Epsilon
+M:NodaTime.Instant.PlusNanoseconds(System.Int64)@Instant:84  Instant.FromUnixTimeTicks(5) -- PlusNanoseconds(300) --> Instant.FromUnixTimeTicks(8)
+M:NodaTime.Instant.PlusTicks(System.Int64)@Instant:80  Instant.FromUnixTimeTicks(5) -- PlusTicks(3) --> Instant.FromUnixTimeTicks(8)
+M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Duration)@Instant:121  Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), Duration.Epsilon) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon
+M:NodaTime.Instant.Subtract(NodaTime.Instant,NodaTime.Instant)@Instant:143  Instant.Subtract(NodaConstants.UnixEpoch.PlusNanoseconds(3000000), NodaConstants.UnixEpoch.PlusNanoseconds(1)) --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - NodaConstants.UnixEpoch.PlusNanoseconds(1)
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:106  Instant.MaxValue + Duration.Epsilon --> throws OverflowException
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:88  NodaConstants.UnixEpoch + Duration.Zero --> NodaConstants.UnixEpoch
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:89  NodaConstants.UnixEpoch.PlusNanoseconds(1) + Duration.Zero --> NodaConstants.UnixEpoch.PlusNanoseconds(1)
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:90  NodaConstants.UnixEpoch + Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(1)
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:92  NodaConstants.UnixEpoch.PlusNanoseconds(3000000) + Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(3000001)
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:93  NodaConstants.UnixEpoch.PlusNanoseconds(1) + -Duration.Epsilon --> NodaConstants.UnixEpoch
+M:NodaTime.Instant.op_Addition(NodaTime.Instant,NodaTime.Duration)@Instant:94  NodaConstants.UnixEpoch.PlusNanoseconds(-50000000) + Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(-49999999)
+M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)@Instant:20  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
+M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)@Instant:21  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(200) --> false
+M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)@Instant:22  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(172800).PlusNanoseconds(100) --> false
+M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)@Instant:38  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
+M:NodaTime.Instant.op_Equality(NodaTime.Instant,NodaTime.Instant)@Instant:39  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) == Instant.FromUnixTimeSeconds(172800) --> false
+M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)@Instant:56  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
+M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)@Instant:57  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
+M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)@Instant:58  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
+M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)@Instant:59  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) > Instant.FromUnixTimeSeconds(172800) --> false
+M:NodaTime.Instant.op_GreaterThan(NodaTime.Instant,NodaTime.Instant)@Instant:60  Instant.FromUnixTimeSeconds(172800) > Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
+M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:72  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
+M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:73  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
+M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:74  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
+M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:75  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) >= Instant.FromUnixTimeSeconds(172800) --> false
+M:NodaTime.Instant.op_GreaterThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:76  Instant.FromUnixTimeSeconds(172800) >= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
+M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)@Instant:26  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
+M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)@Instant:27  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(200) --> true
+M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)@Instant:28  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(172800).PlusNanoseconds(100) --> true
+M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)@Instant:43  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
+M:NodaTime.Instant.op_Inequality(NodaTime.Instant,NodaTime.Instant)@Instant:44  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) != Instant.FromUnixTimeSeconds(172800) --> true
+M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)@Instant:48  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
+M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)@Instant:49  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
+M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)@Instant:50  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
+M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)@Instant:51  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) < Instant.FromUnixTimeSeconds(172800) --> true
+M:NodaTime.Instant.op_LessThan(NodaTime.Instant,NodaTime.Instant)@Instant:52  Instant.FromUnixTimeSeconds(172800) < Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
+M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:64  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> true
+M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:65  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> true
+M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:66  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(100) --> false
+M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:67  Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) <= Instant.FromUnixTimeSeconds(172800) --> true
+M:NodaTime.Instant.op_LessThanOrEqual(NodaTime.Instant,NodaTime.Instant)@Instant:68  Instant.FromUnixTimeSeconds(172800) <= Instant.FromUnixTimeSeconds(86400).PlusNanoseconds(101) --> false
+M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)@Instant:110  NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Zero --> NodaConstants.UnixEpoch.PlusNanoseconds(3000000)
+M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)@Instant:111  NodaConstants.UnixEpoch.PlusNanoseconds(3000000) - Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(2999999)
+M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)@Instant:112  NodaConstants.UnixEpoch.PlusNanoseconds(1) - Duration.FromNanoseconds(-1) --> NodaConstants.UnixEpoch.PlusNanoseconds(2)
+M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)@Instant:113  NodaConstants.UnixEpoch.PlusNanoseconds(-50000000) - Duration.Epsilon --> NodaConstants.UnixEpoch.PlusNanoseconds(-50000001)
+M:NodaTime.Instant.op_Subtraction(NodaTime.Instant,NodaTime.Duration)@Instant:125  Instant.MinValue - Duration.Epsilon --> throws OverflowException
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)@LocalDate:218  LocalDate(Era.Common, 0, 1, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)@LocalDate:219  LocalDate(Era.BeforeCommon, 0, 1, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)@LocalDate:220  LocalDate(Era.Common, 10000, 1, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)@LocalDate:221  LocalDate(Era.BeforeCommon, 10000, 1, 1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)@LocalDate:223  LocalDate(Era.BeforeCommon, 11, 1, 1) --> LocalDate(-10, 1, 1)
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)@LocalDate:225  LocalDate(Era.Common, 50, 6, 19) --> LocalDate(50, 6, 19)
+M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:229  LocalDate(Era.AnnoMartyrum, 50, 6, 19, CalendarSystem.Coptic) --> LocalDate(50, 6, 19, CalendarSystem.Coptic)
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:188  LocalDate(2000, 1, 1).Calendar --> CalendarSystem.Iso
 M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:190  LocalDate(2023, 7, 27).Year --> 2023
 M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:191  LocalDate(2023, 7, 27).Month --> 7
 M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:192  LocalDate(2023, 7, 27).Day --> 27
@@ -41,6 +172,90 @@ M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:197
 M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:198  LocalDate(2010, 1, 100) --> throws ArgumentOutOfRangeException
 M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:199  LocalDate(2010, 2, 30) --> throws ArgumentOutOfRangeException
 M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)@LocalDate:200  LocalDate(2010, 1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:204  LocalDate(2023, 7, 27, CalendarSystem.Julian).Year --> 2023
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:205  LocalDate(2023, 7, 27, CalendarSystem.Julian).Month --> 7
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:206  LocalDate(2023, 7, 27, CalendarSystem.Julian).Day --> 27
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:208  LocalDate(10000, 1, 1, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:209  LocalDate(-9999, 1, 1, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:210  LocalDate(2010, 13, 1, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:211  LocalDate(2010, 0, 1, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:212  LocalDate(2010, 1, 100, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:213  LocalDate(2010, 2, 30, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)@LocalDate:214  LocalDate(2010, 1, 0, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.Add(NodaTime.LocalDate,NodaTime.Period)@LocalDate:22  LocalDate.Add(LocalDate(2010, 1, 1), Period.FromHours(1)) --> throws ArgumentException
+M:NodaTime.LocalDate.Add(NodaTime.LocalDate,NodaTime.Period)@LocalDate:26  LocalDate.Add(start, period) --> start + period
+M:NodaTime.LocalDate.CompareTo(NodaTime.LocalDate)@LocalDate:166  LocalDate(2011, 1, 2) -- CompareTo(LocalDate(2011, 1, 2)) --> 0
+M:NodaTime.LocalDate.CompareTo(NodaTime.LocalDate)@LocalDate:167  LocalDate(2011, 1, 2).CompareTo(LocalDate(2011, 1, 5)) < 0 --> true
+M:NodaTime.LocalDate.CompareTo(NodaTime.LocalDate)@LocalDate:168  LocalDate(2011, 1, 5).CompareTo(LocalDate(2011, 1, 2)) > 0 --> true
+M:NodaTime.LocalDate.CompareTo(NodaTime.LocalDate)@LocalDate:170  LocalDate(2011, 1, 2) -- CompareTo(LocalDate(1500, 1, 1, CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Astronomical))) --> throws ArgumentException
+M:NodaTime.LocalDate.Equals(NodaTime.LocalDate)@LocalDate:80  LocalDate(2011, 1, 2, CalendarSystem.Julian) -- Equals(LocalDate(2011, 1, 2, CalendarSystem.Julian)) --> true
+M:NodaTime.LocalDate.Equals(NodaTime.LocalDate)@LocalDate:82  LocalDate(2011, 1, 2, CalendarSystem.Julian) -- Equals(LocalDate(2011, 1, 3, CalendarSystem.Julian)) --> false
+M:NodaTime.LocalDate.Equals(NodaTime.LocalDate)@LocalDate:84  LocalDate(2011, 1, 2, CalendarSystem.Julian) -- Equals(LocalDate(2011, 1, 2, CalendarSystem.Iso)) --> false
+M:NodaTime.LocalDate.Equals(System.Object)@LocalDate:112  LocalDate(2011, 1, 2) -- Equals(null) --> false
+M:NodaTime.LocalDate.Equals(System.Object)@LocalDate:114  LocalDate(2011, 1, 2) -- Equals(Instant.FromUnixTimeTicks(0)) --> false
+M:NodaTime.LocalDate.FromWeekYearWeekAndDay(System.Int32,System.Int32,NodaTime.IsoDayOfWeek)@LocalDate:233  LocalDate.FromWeekYearWeekAndDay(2005, 53, IsoDayOfWeek.Sunday) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.Int32,NodaTime.IsoDayOfWeek)@LocalDate:237  LocalDate.FromYearMonthWeekAndDay(2014, 8, 3, IsoDayOfWeek.Sunday) --> LocalDate(2014, 8, 17)
+M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.Int32,NodaTime.IsoDayOfWeek)@LocalDate:238  LocalDate.FromYearMonthWeekAndDay(2014, 8, 3, IsoDayOfWeek.Friday) --> LocalDate(2014, 8, 15)
+M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.Int32,NodaTime.IsoDayOfWeek)@LocalDate:239  LocalDate.FromYearMonthWeekAndDay(2014, 8, 3, IsoDayOfWeek.Thursday) --> LocalDate(2014, 8, 21)
+M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.Int32,NodaTime.IsoDayOfWeek)@LocalDate:240  LocalDate.FromYearMonthWeekAndDay(2014, 8, 5, IsoDayOfWeek.Sunday) --> LocalDate(2014, 8, 31)
+M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.Int32,NodaTime.IsoDayOfWeek)@LocalDate:241  LocalDate.FromYearMonthWeekAndDay(2014, 8, 5, IsoDayOfWeek.Monday) --> LocalDate(2014, 8, 25)
+M:NodaTime.LocalDate.GetHashCode@LocalDate:88  LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() == LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() --> true
+M:NodaTime.LocalDate.GetHashCode@LocalDate:90  LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() == LocalDate(2011, 1, 3, CalendarSystem.Julian).GetHashCode() --> false
+M:NodaTime.LocalDate.GetHashCode@LocalDate:92  LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() == LocalDate(2011, 1, 2, CalendarSystem.Iso).GetHashCode() --> false
+M:NodaTime.LocalDate.Max(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:174  LocalDate.Max(LocalDate(2011, 1, 2), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> throws ArgumentException
+M:NodaTime.LocalDate.Max(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:176  LocalDate.Max(LocalDate(1500, 1, 2, CalendarSystem.Julian), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> LocalDate(1500, 1, 2, CalendarSystem.Julian)
+M:NodaTime.LocalDate.Max(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:177  LocalDate.Max(LocalDate(1500, 1, 1, CalendarSystem.Julian), LocalDate(1500, 1, 2, CalendarSystem.Julian)) --> LocalDate(1500, 1, 2, CalendarSystem.Julian)
+M:NodaTime.LocalDate.Min(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:181  LocalDate.Min(LocalDate(2011, 1, 2), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> throws ArgumentException
+M:NodaTime.LocalDate.Min(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:183  LocalDate.Min(LocalDate(1500, 1, 2, CalendarSystem.Julian), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> LocalDate(1500, 1, 1, CalendarSystem.Julian)
+M:NodaTime.LocalDate.Min(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:184  LocalDate.Min(LocalDate(1500, 1, 1, CalendarSystem.Julian), LocalDate(1500, 1, 2, CalendarSystem.Julian)) --> LocalDate(1500, 1, 1, CalendarSystem.Julian)
+M:NodaTime.LocalDate.Minus(NodaTime.LocalDate)@LocalDate:64  start + period -- Minus(start) --> period
+M:NodaTime.LocalDate.Minus(NodaTime.Period)@LocalDate:46  start -- Minus(period) --> start - period
+M:NodaTime.LocalDate.Plus(NodaTime.Period)@LocalDate:32  start -- Plus(period) --> start + period
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:68  LocalDate(9999, 12, 31) -- PlusMonths(1) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:69  LocalDate(9999, 12, 1) -- PlusMonths(1) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:70  LocalDate(9999, 11, 30) -- PlusMonths(2) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:71  LocalDate(9999, 11, 1) -- PlusMonths(2) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:72  LocalDate(9998, 12, 31) -- PlusMonths(13) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:73  LocalDate(9998, 12, 1) -- PlusMonths(13) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:74  LocalDate(-9998, 1, 1) -- PlusMonths(-1) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:75  LocalDate(-9998, 2, 1) -- PlusMonths(-2) --> throws OverflowException
+M:NodaTime.LocalDate.PlusMonths(System.Int32)@LocalDate:76  LocalDate(-9997, 1, 1) -- PlusMonths(-13) --> throws OverflowException
+M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:58  LocalDate.Subtract(start + period, start) --> period
+M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.Period)@LocalDate:36  LocalDate.Subtract(LocalDate(2010, 1, 1), Period.FromHours(1)) --> throws ArgumentException
+M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.Period)@LocalDate:40  LocalDate.Subtract(start, period) --> start - period
+M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)@LocalDate:10  LocalDate(2010, 1, 1) + null --> throws ArgumentNullException
+M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)@LocalDate:6  LocalDate(2010, 6, 19) + (Period.FromMonths(3) + Period.FromDays(10)) --> LocalDate(2010, 9, 29)
+M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)@LocalDate:8  LocalDate(2010, 1, 30) + Period.FromMonths(1) --> LocalDate(2010, 2, 28)
+M:NodaTime.LocalDate.op_Equality(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:100  LocalDate(2011, 1, 2, CalendarSystem.Julian) == LocalDate(2011, 1, 2, CalendarSystem.Iso) --> false
+M:NodaTime.LocalDate.op_Equality(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:96  LocalDate(2011, 1, 2, CalendarSystem.Julian) == LocalDate(2011, 1, 2, CalendarSystem.Julian) --> true
+M:NodaTime.LocalDate.op_Equality(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:98  LocalDate(2011, 1, 2, CalendarSystem.Julian) == LocalDate(2011, 1, 3, CalendarSystem.Julian) --> false
+M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:145  date1 > date2 --> false
+M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:146  date1 > date3 --> false
+M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:147  date2 > date1 --> false
+M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:148  date3 > date1 --> true
+M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:150  LocalDate(2011, 1, 2) > LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
+M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:157  date1 >= date2 --> true
+M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:158  date1 >= date3 --> false
+M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:159  date2 >= date1 --> true
+M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:160  date3 >= date1 --> true
+M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:162  LocalDate(2011, 1, 2) >= LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
+M:NodaTime.LocalDate.op_Inequality(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:104  LocalDate(2011, 1, 2, CalendarSystem.Julian) != LocalDate(2011, 1, 2, CalendarSystem.Julian) --> false
+M:NodaTime.LocalDate.op_Inequality(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:106  LocalDate(2011, 1, 2, CalendarSystem.Julian) != LocalDate(2011, 1, 3, CalendarSystem.Julian) --> true
+M:NodaTime.LocalDate.op_Inequality(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:108  LocalDate(2011, 1, 2, CalendarSystem.Julian) != LocalDate(2011, 1, 2, CalendarSystem.Iso) --> true
+M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:121  date1 < date2 --> false
+M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:122  date1 < date3 --> true
+M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:123  date2 < date1 --> false
+M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:124  date3 < date1 --> false
+M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:126  LocalDate(2011, 1, 2) < LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
+M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:133  date1 <= date2 --> true
+M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:134  date1 <= date3 --> true
+M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:135  date2 <= date1 --> true
+M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:136  date3 <= date1 --> false
+M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:138  LocalDate(2011, 1, 2) <= LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
+M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.LocalDate)@LocalDate:52  start + period - start --> period
+M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.Period)@LocalDate:14  LocalDate(2010, 9, 29) - (Period.FromMonths(3) + Period.FromDays(10)) --> LocalDate(2010, 6, 19)
+M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.Period)@LocalDate:16  LocalDate(2010, 3, 30) - Period.FromMonths(1) --> LocalDate(2010, 2, 28)
+M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.Period)@LocalDate:18  LocalDate(2010, 1, 1) - null --> throws ArgumentNullException
 M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32)@LocalTime:6  LocalTime(-1, 0) --> throws ArgumentOutOfRangeException
 M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32)@LocalTime:7  LocalTime(24, 0) --> throws ArgumentOutOfRangeException
 M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32)@LocalTime:8  LocalTime(0, -1) --> throws ArgumentOutOfRangeException
@@ -59,5 +274,584 @@ M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)@
 M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:27  LocalTime(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
 M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:28  LocalTime(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
 M:NodaTime.LocalTime.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:29  LocalTime(0, 0, 0, 1000) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:33  LocalTime.FromHourMinuteSecondMillisecondTick(-1, 0, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:34  LocalTime.FromHourMinuteSecondMillisecondTick(24, 0, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:35  LocalTime.FromHourMinuteSecondMillisecondTick(0, -1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:36  LocalTime.FromHourMinuteSecondMillisecondTick(0, 60, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:37  LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:38  LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:39  LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:40  LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 1000, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:41  LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondMillisecondTick(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:42  LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 0, 10000) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:62  LocalTime.FromHourMinuteSecondNanosecond(-1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:63  LocalTime.FromHourMinuteSecondNanosecond(24, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:64  LocalTime.FromHourMinuteSecondNanosecond(0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:65  LocalTime.FromHourMinuteSecondNanosecond(0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:66  LocalTime.FromHourMinuteSecondNanosecond(0, 0, 60, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:67  LocalTime.FromHourMinuteSecondNanosecond(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:68  LocalTime.FromHourMinuteSecondNanosecond(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondNanosecond(System.Int32,System.Int32,System.Int32,System.Int64)@LocalTime:69  LocalTime.FromHourMinuteSecondNanosecond(0, 0, 0, 1000000000) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:46  LocalTime.FromHourMinuteSecondTick(-1, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:47  LocalTime.FromHourMinuteSecondTick(24, 0, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:48  LocalTime.FromHourMinuteSecondTick(0, -1, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:49  LocalTime.FromHourMinuteSecondTick(0, 60, 0, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:50  LocalTime.FromHourMinuteSecondTick(0, 0, 60, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:51  LocalTime.FromHourMinuteSecondTick(0, 0, -1, 0) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:52  LocalTime.FromHourMinuteSecondTick(0, 0, 0, -1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:53  LocalTime.FromHourMinuteSecondTick(0, 0, 0, 10000000) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:55  LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).Hour --> 1
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:56  LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).Minute --> 2
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:57  LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).Second --> 3
+M:NodaTime.LocalTime.FromHourMinuteSecondTick(System.Int32,System.Int32,System.Int32,System.Int32)@LocalTime:58  LocalTime.FromHourMinuteSecondTick(1, 2, 3, 9999999).TickOfSecond --> 9999999
+M:NodaTime.LocalTime.FromHoursSinceMidnight(System.Int32)@LocalTime:113  LocalTime.FromHoursSinceMidnight(0) --> LocalTime.Midnight
+M:NodaTime.LocalTime.FromHoursSinceMidnight(System.Int32)@LocalTime:114  LocalTime.FromHoursSinceMidnight(23) --> LocalTime.Midnight - Period.FromHours(1)
+M:NodaTime.LocalTime.FromHoursSinceMidnight(System.Int32)@LocalTime:116  LocalTime.FromHoursSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromHoursSinceMidnight(System.Int32)@LocalTime:117  LocalTime.FromHoursSinceMidnight(24) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromMillisecondsSinceMidnight(System.Int32)@LocalTime:89  LocalTime.FromMillisecondsSinceMidnight(0) --> LocalTime.Midnight
+M:NodaTime.LocalTime.FromMillisecondsSinceMidnight(System.Int32)@LocalTime:90  LocalTime.FromMillisecondsSinceMidnight(86399999) --> LocalTime.Midnight - Period.FromMilliseconds(1)
+M:NodaTime.LocalTime.FromMillisecondsSinceMidnight(System.Int32)@LocalTime:92  LocalTime.FromMillisecondsSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromMillisecondsSinceMidnight(System.Int32)@LocalTime:93  LocalTime.FromMillisecondsSinceMidnight(86400000) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromMinutesSinceMidnight(System.Int32)@LocalTime:105  LocalTime.FromMinutesSinceMidnight(0) --> LocalTime.Midnight
+M:NodaTime.LocalTime.FromMinutesSinceMidnight(System.Int32)@LocalTime:106  LocalTime.FromMinutesSinceMidnight(1439) --> LocalTime.Midnight - Period.FromMinutes(1)
+M:NodaTime.LocalTime.FromMinutesSinceMidnight(System.Int32)@LocalTime:108  LocalTime.FromMinutesSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromMinutesSinceMidnight(System.Int32)@LocalTime:109  LocalTime.FromMinutesSinceMidnight(1440) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromNanosecondsSinceMidnight(System.Int64)@LocalTime:73  LocalTime.FromNanosecondsSinceMidnight(0) --> LocalTime.Midnight
+M:NodaTime.LocalTime.FromNanosecondsSinceMidnight(System.Int64)@LocalTime:74  LocalTime.FromNanosecondsSinceMidnight(86399999999999) --> LocalTime.Midnight.PlusNanoseconds(-1)
+M:NodaTime.LocalTime.FromNanosecondsSinceMidnight(System.Int64)@LocalTime:76  LocalTime.FromNanosecondsSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromNanosecondsSinceMidnight(System.Int64)@LocalTime:77  LocalTime.FromNanosecondsSinceMidnight(86400000000000) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromSecondsSinceMidnight(System.Int32)@LocalTime:100  LocalTime.FromSecondsSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromSecondsSinceMidnight(System.Int32)@LocalTime:101  LocalTime.FromSecondsSinceMidnight(86400) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromSecondsSinceMidnight(System.Int32)@LocalTime:97  LocalTime.FromSecondsSinceMidnight(0) --> LocalTime.Midnight
+M:NodaTime.LocalTime.FromSecondsSinceMidnight(System.Int32)@LocalTime:98  LocalTime.FromSecondsSinceMidnight(86399) --> LocalTime.Midnight - Period.FromSeconds(1)
+M:NodaTime.LocalTime.FromTicksSinceMidnight(System.Int64)@LocalTime:81  LocalTime.FromTicksSinceMidnight(0) --> LocalTime.Midnight
+M:NodaTime.LocalTime.FromTicksSinceMidnight(System.Int64)@LocalTime:82  LocalTime.FromTicksSinceMidnight(863999999999) --> LocalTime.Midnight - Period.FromTicks(1)
+M:NodaTime.LocalTime.FromTicksSinceMidnight(System.Int64)@LocalTime:84  LocalTime.FromTicksSinceMidnight(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.LocalTime.FromTicksSinceMidnight(System.Int64)@LocalTime:85  LocalTime.FromTicksSinceMidnight(864000000000) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromHours(System.Int32)@Offset:41  Offset.FromHours(-15).Seconds --> -54000
+M:NodaTime.Offset.FromHours(System.Int32)@Offset:43  Offset.FromHours(19) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromHours(System.Int32)@Offset:44  Offset.FromHours(-19) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromHoursAndMinutes(System.Int32,System.Int32)@Offset:48  Offset.FromHoursAndMinutes(5, 30).Seconds --> 19800
+M:NodaTime.Offset.FromMilliseconds(System.Int32)@Offset:17  Offset.FromMilliseconds(-900000).Seconds --> -900
+M:NodaTime.Offset.FromMilliseconds(System.Int32)@Offset:18  Offset.FromMilliseconds(-900000).Milliseconds --> -900000
+M:NodaTime.Offset.FromMilliseconds(System.Int32)@Offset:20  Offset.FromMilliseconds(64800001) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromMilliseconds(System.Int32)@Offset:21  Offset.FromMilliseconds(-64800001) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromNanoseconds(System.Int64)@Offset:33  Offset.FromNanoseconds(-900000000000).Seconds --> -900
+M:NodaTime.Offset.FromNanoseconds(System.Int64)@Offset:34  Offset.FromNanoseconds(-900000000000).Nanoseconds --> -900000000000
+M:NodaTime.Offset.FromNanoseconds(System.Int64)@Offset:36  Offset.FromNanoseconds(64800000000001) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromNanoseconds(System.Int64)@Offset:37  Offset.FromNanoseconds(-64800000000001) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromSeconds(System.Int32)@Offset:10  Offset.FromSeconds(12345).Seconds --> 12345
+M:NodaTime.Offset.FromSeconds(System.Int32)@Offset:12  Offset.FromSeconds(64801) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromSeconds(System.Int32)@Offset:13  Offset.FromSeconds(-64801) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromTicks(System.Int64)@Offset:25  Offset.FromTicks(-9000000000).Seconds --> -900
+M:NodaTime.Offset.FromTicks(System.Int64)@Offset:26  Offset.FromTicks(-9000000000).Ticks --> -9000000000
+M:NodaTime.Offset.FromTicks(System.Int64)@Offset:28  Offset.FromTicks(648000000001) --> throws ArgumentOutOfRangeException
+M:NodaTime.Offset.FromTicks(System.Int64)@Offset:29  Offset.FromTicks(-648000000001) --> throws ArgumentOutOfRangeException
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:27  Period.Between(LocalDate(2017, 11, 1, CalendarSystem.Coptic), LocalDate(2017, 11, 5, CalendarSystem.Gregorian)) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:56  Period.Between(LocalDate(2010, 6, 19), LocalDate(2011, 3, 1)) --> Period.FromMonths(8) + Period.FromDays(10)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:58  Period.Between(LocalDate(2010, 6, 19), LocalDate(2012, 3, 1)) --> Period.FromYears(1) + Period.FromMonths(8) + Period.FromDays(11)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:60  Period.Between(LocalDate(2011, 3, 1), LocalDate(2010, 6, 19)) --> Period.FromMonths(-8) + Period.FromDays(-12)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:62  Period.Between(LocalDate(2012, 3, 1), LocalDate(2010, 6, 19)) --> Period.FromYears(-1) + Period.FromMonths(-8) + Period.FromDays(-12)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:72  Period.Between(LocalDate(2010, 2, 10), LocalDate(2010, 3, 30)) --> Period.FromMonths(1) + Period.FromDays(20)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:73  Period.Between(LocalDate(2010, 3, 30), LocalDate(2010, 2, 10)) --> Period.FromMonths(-1) + Period.FromDays(-18)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:75  Period.Between(LocalDate(2013, 3, 31), LocalDate(2013, 4, 30)) --> Period.FromMonths(1)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:76  Period.Between(LocalDate(2013, 4, 30), LocalDate(2013, 3, 31)) --> Period.FromDays(-30)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:78  Period.Between(LocalDate(2012, 2, 29), LocalDate(2013, 2, 28)) --> Period.FromYears(1)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:79  Period.Between(LocalDate(2013, 2, 28), LocalDate(2012, 2, 29)) --> Period.FromMonths(-11) + Period.FromDays(-28)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:81  Period.Between(LocalDate(2012, 3, 5), LocalDate(2013, 3, 5)) --> Period.FromYears(1)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate)@Period:82  Period.Between(LocalDate(2013, 3, 5), LocalDate(2012, 3, 5)) --> Period.FromYears(-1)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:22  Period.Between(LocalDate(2010, 6, 19), LocalDate(2011, 3, 1), PeriodUnits.None) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:23  Period.Between(LocalDate(2010, 6, 19), LocalDate(2011, 3, 1), PeriodUnits.AllTimeUnits) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:31  Period.Between(LocalDate(2016, 5, 16), LocalDate(2019, 3, 13), PeriodUnits.Years) --> Period.FromYears(2)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:32  Period.Between(LocalDate(2016, 5, 16), LocalDate(2017, 7, 13), PeriodUnits.Months) --> Period.FromMonths(13)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:33  Period.Between(LocalDate(2016, 5, 16), LocalDate(2016, 7, 13), PeriodUnits.Weeks) --> Period.FromWeeks(8)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:34  Period.Between(LocalDate(2016, 5, 16), LocalDate(2016, 7, 13), PeriodUnits.Days) --> Period.FromDays(58)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:66  Period.Between(LocalDate(2010, 6, 19), LocalDate(2012, 3, 1), PeriodUnits.Months) --> Period.FromMonths(20)
+M:NodaTime.Period.Between(NodaTime.LocalDate,NodaTime.LocalDate,NodaTime.PeriodUnits)@Period:68  Period.Between(LocalDate(2012, 3, 1), LocalDate(2010, 6, 19), PeriodUnits.Months) --> Period.FromMonths(-20)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:10  Period.Between(LocalDateTime(2010, 6, 19, 4, 45, 10), LocalDateTime(2010, 6, 19, 2, 30, 15)) --> Period.FromHours(-2) + Period.FromMinutes(-14) + Period.FromSeconds(-55)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:12  Period.Between(LocalDateTime(2010, 6, 19, 2, 30, 15), LocalDateTime(2010, 6, 19, 2, 30, 15).PlusDays(1).PlusMinutes(-1)) --> Period.FromHours(23) + Period.FromMinutes(59)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:211  Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2014, 1, 1, 16, 0, 0)) --> Period.Zero
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:6  Period.Between(LocalDateTime(2012, 2, 21, 0, 0), LocalDateTime(2012, 2, 28, 0, 0)) --> Period.FromDays(7)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:8  Period.Between(LocalDateTime(2010, 6, 19, 2, 30, 15), LocalDateTime(2010, 6, 19, 4, 45, 10)) --> Period.FromHours(2) + Period.FromMinutes(14) + Period.FromSeconds(55)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:86  Period.Between(LocalDateTime(2012, 2, 29, 2, 0), LocalDateTime(2013, 2, 28, 3, 0)) --> Period.FromYears(1) + Period.FromHours(1)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:87  Period.Between(LocalDateTime(2012, 2, 29, 4, 0), LocalDateTime(2013, 2, 28, 3, 0)) --> Period.FromMonths(11) + Period.FromDays(29) + Period.FromHours(23)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:88  Period.Between(LocalDateTime(2013, 2, 28, 3, 0), LocalDateTime(2012, 2, 29, 2, 0)) --> Period.FromMonths(-11) + Period.FromDays(-28) + Period.FromHours(-1)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:89  Period.Between(LocalDateTime(2013, 2, 28, 3, 0), LocalDateTime(2012, 2, 29, 4, 0)) --> Period.FromMonths(-11) + Period.FromDays(-27) + Period.FromHours(-23)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:92  Period.Between(LocalDateTime(2, 12, 30, 2, 0, islamic), LocalDateTime(3, 12, 29, 3, 0, islamic)) --> Period.FromYears(1) + Period.FromHours(1)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:93  Period.Between(LocalDateTime(2, 12, 30, 4, 0, islamic), LocalDateTime(3, 12, 29, 3, 0, islamic)) --> Period.FromMonths(11) + Period.FromDays(28) + Period.FromHours(23)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:94  Period.Between(LocalDateTime(3, 12, 29, 3, 0, islamic), LocalDateTime(2, 12, 30, 2, 0, islamic)) --> Period.FromMonths(-11) + Period.FromDays(-29) + Period.FromHours(-1)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime)@Period:95  Period.Between(LocalDateTime(3, 12, 29, 3, 0, islamic), LocalDateTime(2, 12, 30, 4, 0, islamic)) --> Period.FromMonths(-11) + Period.FromDays(-28) + Period.FromHours(-23)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:16  Period.Between(LocalDateTime(2000, 1, 7, 10, 0), LocalDateTime(2000, 1, 5, 8, 0), PeriodUnits.Days) --> Period.FromDays(-2)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:18  Period.Between(LocalDateTime(-5000, 1, 1, 0, 1, 2, 123), LocalDateTime(9000, 1, 1, 1, 2, 3, 456), PeriodUnits.AllTimeUnits) --> Period.FromHours(122721481) + Period.FromMinutes(1) + Period.FromSeconds(1) + Period.FromMilliseconds(333)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:182  Period.Between(extremeMin, extremeMax, PeriodUnits.Years) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:183  Period.Between(extremeMin, extremeMax, PeriodUnits.Months) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:184  Period.Between(extremeMin, extremeMax, PeriodUnits.Weeks) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:185  Period.Between(extremeMin, extremeMax, PeriodUnits.Days) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:186  Period.Between(extremeMin, extremeMax, PeriodUnits.YearMonthDay) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:187  Period.Between(extremeMin, extremeMax, PeriodUnits.AllDateUnits) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:188  Period.Between(extremeMin, extremeMax, PeriodUnits.Hours) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:189  Period.Between(extremeMin, extremeMax, PeriodUnits.Minutes) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:190  Period.Between(extremeMin, extremeMax, PeriodUnits.Seconds) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:191  Period.Between(extremeMin, extremeMax, PeriodUnits.HourMinuteSecond) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:192  Period.Between(extremeMin, extremeMax, PeriodUnits.Milliseconds) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:193  Period.Between(extremeMin, extremeMax, PeriodUnits.Ticks) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:194  Period.Between(extremeMin, extremeMax, PeriodUnits.AllTimeUnits) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:195  Period.Between(extremeMin, extremeMax, PeriodUnits.DateAndTime) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:196  Period.Between(extremeMin, extremeMax, PeriodUnits.AllUnits) != null --> true
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:198  Period.Between(LocalDate.MinIsoValue.At(LocalTime.MinValue), LocalDate.MaxIsoValue.At(LocalTime.MaxValue), PeriodUnits.Nanoseconds) --> throws OverflowException
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:200  Period.Between(LocalDateTime(2015, 2, 28, 16, 0, 0), LocalDateTime(2016, 2, 29, 8, 0, 0), PeriodUnits.Years).ToBuilder()[PeriodUnits.Years] --> 1
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:201  Period.Between(LocalDateTime(2016, 2, 29, 8, 0, 0), LocalDateTime(2015, 2, 28, 16, 0, 0), PeriodUnits.Years).ToBuilder()[PeriodUnits.Years] --> 0
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:202  Period.Between(LocalDateTime(2015, 2, 28, 16, 0, 0), LocalDateTime(2016, 2, 29, 8, 0, 0), PeriodUnits.Months).ToBuilder()[PeriodUnits.Months] --> 12
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:203  Period.Between(LocalDateTime(2016, 2, 29, 8, 0, 0), LocalDateTime(2015, 2, 28, 16, 0, 0), PeriodUnits.Months).ToBuilder()[PeriodUnits.Months] --> -11
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:204  Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2014, 1, 3, 8, 0, 0), PeriodUnits.Days).ToBuilder()[PeriodUnits.Days] --> 1
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:205  Period.Between(LocalDateTime(2014, 1, 3, 8, 0, 0), LocalDateTime(2014, 1, 1, 16, 0, 0), PeriodUnits.Days).ToBuilder()[PeriodUnits.Days] --> -1
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:206  Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2014, 1, 3, 8, 0, 0), PeriodUnits.Hours).ToBuilder()[PeriodUnits.Hours] --> 40
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:207  Period.Between(LocalDateTime(2014, 1, 3, 8, 0, 0), LocalDateTime(2014, 1, 1, 16, 0, 0), PeriodUnits.Hours).ToBuilder()[PeriodUnits.Hours] --> -40
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:215  Period.Between(LocalDateTime(2014, 1, 1, 16, 0, 0), LocalDateTime(2015, 2, 3, 8, 0, 0), PeriodUnits.DateAndTime) --> Period.FromYears(1) + Period.FromMonths(1) + Period.FromDays(1) + Period.FromHours(16)
+M:NodaTime.Period.Between(NodaTime.LocalDateTime,NodaTime.LocalDateTime,NodaTime.PeriodUnits)@Period:99  Period.Between(LocalDateTime(2010, 6, 19, 2, 30, 15), LocalDateTime(2010, 6, 19, 4, 45, 10), PeriodUnits.None) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime)@Period:122  Period.Between(LocalTime(10, 0), LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5)) --> Period.FromHours(5) + Period.FromMinutes(30) + Period.FromSeconds(45) + Period.FromMilliseconds(20) + Period.FromTicks(5)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime)@Period:124  Period.Between(LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5), LocalTime(10, 0)) --> Period.FromHours(-5) + Period.FromMinutes(-30) + Period.FromSeconds(-45) + Period.FromMilliseconds(-20) + Period.FromTicks(-5)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:110  Period.Between(LocalTime(10, 0), LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5), PeriodUnits.None) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:111  Period.Between(LocalTime(10, 0), LocalTime.FromHourMinuteSecondMillisecondTick(15, 30, 45, 20, 5), PeriodUnits.YearMonthDay) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:113  Period.Between(LocalTime(1, 2, 3), LocalTime(5, 0, 0), PeriodUnits.Hours) --> Period.FromHours(3)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:114  Period.Between(LocalTime(1, 2, 3), LocalTime(3, 0, 0), PeriodUnits.Minutes) --> Period.FromMinutes(117)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:115  Period.Between(LocalTime(1, 2, 3), LocalTime(1, 5, 2), PeriodUnits.Seconds) --> Period.FromSeconds(179)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:116  Period.Between(LocalTime(1, 2, 3), LocalTime.FromHourMinuteSecondNanosecond(1, 2, 4, 123400000), PeriodUnits.Milliseconds) --> Period.FromMilliseconds(1123)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:117  Period.Between(LocalTime(1, 2, 3), LocalTime.FromHourMinuteSecondNanosecond(1, 2, 4, 123400000), PeriodUnits.Ticks) --> Period.FromTicks(11234000)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:118  Period.Between(LocalTime(1, 2, 3), LocalTime.FromHourMinuteSecondNanosecond(1, 2, 4, 123400000), PeriodUnits.Nanoseconds) --> Period.FromNanoseconds(1123400000)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:128  Period.Between(LocalTime(11, 30), LocalTime(17, 15), PeriodUnits.Hours) --> Period.FromHours(5)
+M:NodaTime.Period.Between(NodaTime.LocalTime,NodaTime.LocalTime,NodaTime.PeriodUnits)@Period:130  Period.Between(LocalTime(17, 15), LocalTime(11, 30), PeriodUnits.Hours) --> Period.FromHours(-5)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:225  Period.Between(YearMonth(2017, 11, CalendarSystem.Coptic), YearMonth(2017, 11, CalendarSystem.Gregorian)) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:244  Period.Between(YearMonth(2017, 5), YearMonth(2017, 5)) --> Period.FromYears(0) + Period.FromMonths(0)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:245  Period.Between(YearMonth(2016, 5), YearMonth(2017, 5)) --> Period.FromYears(1) + Period.FromMonths(0)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:246  Period.Between(YearMonth(2017, 5), YearMonth(2016, 5)) --> Period.FromYears(-1) + Period.FromMonths(0)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:247  Period.Between(YearMonth(2016, 5), YearMonth(2017, 6)) --> Period.FromYears(1) + Period.FromMonths(1)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:248  Period.Between(YearMonth(2017, 6), YearMonth(2016, 5)) --> Period.FromYears(-1) + Period.FromMonths(-1)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:249  Period.Between(YearMonth(2016, 5), YearMonth(2018, 10)) --> Period.FromYears(2) + Period.FromMonths(5)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:250  Period.Between(YearMonth(2018, 10), YearMonth(2016, 5)) --> Period.FromYears(-2) + Period.FromMonths(-5)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:251  Period.Between(YearMonth(2016, 5), YearMonth(2017, 4)) --> Period.FromYears(0) + Period.FromMonths(11)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:252  Period.Between(YearMonth(2017, 4), YearMonth(2016, 5)) --> Period.FromYears(0) + Period.FromMonths(-11)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:253  Period.Between(YearMonth(2013, 5), YearMonth(2017, 4)) --> Period.FromYears(3) + Period.FromMonths(11)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth)@Period:254  Period.Between(YearMonth(2017, 4), YearMonth(2013, 5)) --> Period.FromYears(-3) + Period.FromMonths(-11)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:219  Period.Between(YearMonth(2010, 1), YearMonth(2011, 3), PeriodUnits.None) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:220  Period.Between(YearMonth(2010, 1), YearMonth(2011, 3), PeriodUnits.AllTimeUnits) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:221  Period.Between(YearMonth(2010, 1), YearMonth(2011, 3), PeriodUnits.Days) --> throws ArgumentException
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:229  Period.Between(YearMonth(2016, 5), YearMonth(2017, 3), PeriodUnits.Years) --> Period.FromYears(0)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:230  Period.Between(YearMonth(2017, 3), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(0)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:231  Period.Between(YearMonth(2016, 5), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(0)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:232  Period.Between(YearMonth(2016, 5), YearMonth(2019, 3), PeriodUnits.Years) --> Period.FromYears(2)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:233  Period.Between(YearMonth(2019, 3), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(-2)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:234  Period.Between(YearMonth(2016, 5), YearMonth(2019, 5), PeriodUnits.Years) --> Period.FromYears(3)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:235  Period.Between(YearMonth(2019, 5), YearMonth(2016, 5), PeriodUnits.Years) --> Period.FromYears(-3)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:236  Period.Between(YearMonth(2016, 5), YearMonth(2017, 7), PeriodUnits.Months) --> Period.FromMonths(14)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:237  Period.Between(YearMonth(2017, 7), YearMonth(2016, 5), PeriodUnits.Months) --> Period.FromMonths(-14)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:238  Period.Between(YearMonth(2016, 5), YearMonth(2017, 5), PeriodUnits.Months) --> Period.FromMonths(12)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:239  Period.Between(YearMonth(2017, 5), YearMonth(2016, 5), PeriodUnits.Months) --> Period.FromMonths(-12)
+M:NodaTime.Period.Between(NodaTime.YearMonth,NodaTime.YearMonth,NodaTime.PeriodUnits)@Period:240  Period.Between(YearMonth(2016, 7), YearMonth(2016, 7), PeriodUnits.Months) --> Period.FromMonths(0)
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:38  Period.DaysBetween(LocalDate(2020, 6, 13, CalendarSystem.Iso), LocalDate(2020, 6, 15, CalendarSystem.Julian)) --> throws ArgumentException
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:40  Period.DaysBetween(LocalDate(2020, 6, 13, CalendarSystem.Iso), LocalDate(2020, 6, 13, CalendarSystem.Iso)) --> 0
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:42  Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 17)) --> 1
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:43  Period.DaysBetween(LocalDate(2020, 6, 15), LocalDate(2020, 6, 18)) --> 3
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:44  Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 26)) --> 10
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:45  Period.DaysBetween(LocalDate(2020, 6, 15), LocalDate(2021, 6, 19)) --> 369
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:46  Period.DaysBetween(LocalDate(2020, 3, 23), LocalDate(2020, 6, 12)) --> 81
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:48  Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 15)) --> -1
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:49  Period.DaysBetween(LocalDate(2020, 6, 15), LocalDate(2020, 6, 12)) --> -3
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:50  Period.DaysBetween(LocalDate(2016, 5, 16), LocalDate(2016, 5, 6)) --> -10
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:51  Period.DaysBetween(LocalDate(2021, 6, 19), LocalDate(2020, 6, 15)) --> -369
+M:NodaTime.Period.DaysBetween(NodaTime.LocalDate,NodaTime.LocalDate)@Period:52  Period.DaysBetween(LocalDate(2020, 5, 16), LocalDate(2019, 5, 16)) --> -366
+M:NodaTime.Period.FromNanoseconds(System.Int64)@Period:258  Period.FromNanoseconds(1234567890) -- Nanoseconds --> 1234567890
+M:NodaTime.Period.NanosecondsBetween(NodaTime.LocalTime,NodaTime.LocalTime)@Period:103  Period.NanosecondsBetween(LocalTime.MinValue, LocalTime.MaxValue) --> LocalTime.MaxValue.NanosecondOfDay
+M:NodaTime.Period.NanosecondsBetween(NodaTime.LocalTime,NodaTime.LocalTime)@Period:104  Period.NanosecondsBetween(LocalTime.MaxValue, LocalTime.MinValue) --> -LocalTime.MaxValue.NanosecondOfDay
+M:NodaTime.Period.NanosecondsBetween(NodaTime.LocalTime,NodaTime.LocalTime)@Period:105  Period.NanosecondsBetween(LocalTime.MinValue, LocalTime.MinValue.PlusNanoseconds(1)) --> 1
+M:NodaTime.Period.NanosecondsBetween(NodaTime.LocalTime,NodaTime.LocalTime)@Period:106  Period.NanosecondsBetween(LocalTime.MinValue.PlusNanoseconds(1), LocalTime.MinValue) --> -1
+M:NodaTime.Period.Normalize@Period:134  Period.FromWeeks(2) + Period.FromDays(5) -- Normalize() --> Period.FromDays(19)
+M:NodaTime.Period.Normalize@Period:136  Period.FromHours(25) + Period.FromDays(1) -- Normalize() --> Period.FromHours(1) + Period.FromDays(2)
+M:NodaTime.Period.Normalize@Period:138  Period.FromHours(1) + Period.FromMinutes(150) -- Normalize() --> Period.FromHours(3) + Period.FromMinutes(30)
+M:NodaTime.Period.Normalize@Period:140  Period.FromMinutes(1) + Period.FromSeconds(150) -- Normalize() --> Period.FromMinutes(3) + Period.FromSeconds(30)
+M:NodaTime.Period.Normalize@Period:142  Period.FromSeconds(1) + Period.FromMilliseconds(1500) -- Normalize() --> Period.FromSeconds(2) + Period.FromMilliseconds(500)
+M:NodaTime.Period.Normalize@Period:144  Period.FromMilliseconds(1) + Period.FromTicks(15000) -- Normalize() --> Period.FromMilliseconds(2) + Period.FromNanoseconds(500000)
+M:NodaTime.Period.Normalize@Period:146  Period.FromTicks(1) + Period.FromNanoseconds(150) -- Normalize() --> Period.FromNanoseconds(250)
+M:NodaTime.Period.Normalize@Period:148  Period.FromHours(1) + Period.FromMinutes(119) + Period.FromSeconds(150) -- Normalize() --> Period.FromHours(3) + Period.FromMinutes(1) + Period.FromSeconds(30)
+M:NodaTime.Period.Normalize@Period:150  Period.FromHours(-1) + Period.FromMinutes(-119) + Period.FromSeconds(-150) -- Normalize() --> Period.FromHours(-3) + Period.FromMinutes(-1) + Period.FromSeconds(-30)
+M:NodaTime.Period.Normalize@Period:152  Period.FromHours(3) + Period.FromMinutes(-1) -- Normalize() --> Period.FromHours(2) + Period.FromMinutes(59)
+M:NodaTime.Period.Normalize@Period:154  Period.FromHours(1) + Period.FromMinutes(-121) -- Normalize() --> Period.FromHours(-1) + Period.FromMinutes(-1)
+M:NodaTime.Period.Normalize@Period:156  Period.FromYears(2) + Period.FromMonths(1) + Period.FromDays(400) -- Normalize() --> Period.FromYears(2) + Period.FromMonths(1) + Period.FromDays(400)
+M:NodaTime.Period.Normalize@Period:158  Period.FromYears(0) -- Normalize() --> Period.Zero
+M:NodaTime.Period.Normalize@Period:160  Period.FromHours(9223372036854775807) -- Normalize() --> throws OverflowException
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:357  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(1811, 7, 3), StringBuilder(\"x\")).ToString() --> \"x11 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:359  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(-94, 7, 3), StringBuilder(\"x\")).ToString() --> \"x95 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:361  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(-93, 7, 3), StringBuilder(\"x\")).ToString() --> \"x94 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:363  LocalDatePattern.CreateWithInvariantCulture(\"d\").AppendFormat(LocalDate(2011, 10, 20), StringBuilder(\"x\")).ToString() --> \"x10/20/2011\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:365  LocalDatePattern.CreateWithInvariantCulture(\"D\").AppendFormat(LocalDate(2011, 10, 20), StringBuilder(\"x\")).ToString() --> \"xThursday, 20 October 2011\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:367  LocalDatePattern.CreateWithInvariantCulture(\"M\").AppendFormat(LocalDate(2000, 10, 20), StringBuilder(\"x\")).ToString() --> \"xOctober 20\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:369  LocalDatePattern.CreateWithInvariantCulture(\"R\").AppendFormat(LocalDate(2011, 10, 20), StringBuilder(\"x\")).ToString() --> \"x2011-10-20\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:371  LocalDatePattern.CreateWithInvariantCulture(\"r\").AppendFormat(LocalDate(2011, 10, 20, CalendarSystem.Coptic), StringBuilder(\"x\")).ToString() --> \"x2011-10-20 (Coptic)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:373  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").AppendFormat(LocalDate(2011, 10, 3), StringBuilder(\"x\")).ToString() --> \"x2011/10/03\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:375  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").WithCulture(CultureInfo.GetCultureInfo(\"fr-CA\")).AppendFormat(LocalDate(2011, 10, 3), StringBuilder(\"x\")).ToString() --> \"x2011-10-03\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:377  LocalDatePattern.CreateWithInvariantCulture(\"uuuuMMdd\").AppendFormat(LocalDate(2011, 10, 3), StringBuilder(\"x\")).ToString() --> \"x20111003\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:379  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(2001, 7, 3), StringBuilder(\"x\")).ToString() --> \"x01 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:381  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(2011, 7, 3), StringBuilder(\"x\")).ToString() --> \"x11 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:383  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(2030, 7, 3), StringBuilder(\"x\")).ToString() --> \"x30 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:385  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(1931, 7, 3), StringBuilder(\"x\")).ToString() --> \"x31 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:387  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").AppendFormat(LocalDate(1976, 7, 3), StringBuilder(\"x\")).ToString() --> \"x76 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:389  LocalDatePattern.CreateWithInvariantCulture(\"uu M d\").WithTemplateValue(LocalDate(50, 1, 1)).AppendFormat(LocalDate(25, 7, 3), StringBuilder(\"x\")).ToString() --> \"x25 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:391  LocalDatePattern.CreateWithInvariantCulture(\"uu M d\").WithTemplateValue(LocalDate(50, 1, 1)).AppendFormat(LocalDate(35, 7, 3), StringBuilder(\"x\")).ToString() --> \"x35 7 3\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:393  LocalDatePattern.CreateWithInvariantCulture(\"MM/dd\").AppendFormat(LocalDate(2000, 10, 3), StringBuilder(\"x\")).ToString() --> \"x10/03\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:395  LocalDatePattern.CreateWithInvariantCulture(\"MM/dd\").WithTemplateValue(LocalDate(1885, 10, 3)).AppendFormat(LocalDate(1885, 10, 3), StringBuilder(\"x\")).ToString() --> \"x10/03\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:397  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\").AppendFormat(LocalDate(2011, 1, 3), StringBuilder(\"x\")).ToString() --> \"x2011 01 03 A.D.\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:399  LocalDatePattern.CreateWithInvariantCulture(\"uuuu yyyy MM dd gg\").AppendFormat(LocalDate(2011, 1, 3), StringBuilder(\"x\")).ToString() --> \"x2011 2011 01 03 A.D.\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:401  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\").AppendFormat(LocalDate(-1, 1, 3), StringBuilder(\"x\")).ToString() --> \"x0002 01 03 B.C.\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:403  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").AppendFormat(LocalDate(2011, 10, 9), StringBuilder(\"x\")).ToString() --> \"x2011 10 09 Sunday\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:405  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").AppendFormat(LocalDate(2011, 10, 9), StringBuilder(\"x\")).ToString() --> \"x2011 10 09 Sun\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:407  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMMM dd\").AppendFormat(LocalDate(2011, 10, 9), StringBuilder(\"x\")).ToString() --> \"x2011 October 09\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:409  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMM dd\").AppendFormat(LocalDate(2011, 10, 9), StringBuilder(\"x\")).ToString() --> \"x2011 Oct 09\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:411  LocalDatePattern.CreateWithInvariantCulture(\"uuuu yy MM/dd\").AppendFormat(LocalDate(1825, 10, 9), StringBuilder(\"x\")).ToString() --> \"x1825 25 10/09\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:413  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").AppendFormat(LocalDate(-43, 3, 15), StringBuilder(\"x\")).ToString() --> \"x-0043 03 15\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:415  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\").AppendFormat(LocalDate(2011, 10, 9), StringBuilder(\"x\")).ToString() --> \"xISO 2011 10 09\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:417  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").AppendFormat(LocalDate(2011, 10, 9), StringBuilder(\"x\")).ToString() --> \"x2011 10 09 ISO\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:419  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\").AppendFormat(LocalDate(2011, 10, 9, CalendarSystem.Coptic), StringBuilder(\"x\")).ToString() --> \"xCoptic 2011 10 09\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:421  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").AppendFormat(LocalDate(2011, 10, 9, CalendarSystem.Coptic), StringBuilder(\"x\")).ToString() --> \"x2011 10 09 Coptic\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:423  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").AppendFormat(LocalDate(180, 15, 19, CalendarSystem.Badi), StringBuilder(\"x\")).ToString() --> \"x0180 15 19 Badi\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:425  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").AppendFormat(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil), StringBuilder(\"x\")).ToString() --> \"x5787-02-05 (Hebrew Civil)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:427  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").AppendFormat(LocalDate(4, 2, 5, CalendarSystem.Gregorian), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (Gregorian)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:429  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").AppendFormat(LocalDate(4, 2, 5, CalendarSystem.Julian), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (Julian)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:431  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").AppendFormat(LocalDate(4, 2, 5, CalendarSystem.Iso), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (ISO)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:433  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)).AppendFormat(LocalDate(-3, 2, 5, CalendarSystem.Gregorian), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (Gregorian)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:435  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)).AppendFormat(LocalDate(-3, 2, 5, CalendarSystem.Julian), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (Julian)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:437  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)).AppendFormat(LocalDate(-3, 2, 5), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (ISO)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:439  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).AppendFormat(LocalDate(4, 2, 5, CalendarSystem.Gregorian), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (Gregorian)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:441  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).AppendFormat(LocalDate(4, 2, 5, CalendarSystem.Julian), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (Julian)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:443  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).AppendFormat(LocalDate(4, 2, 5), StringBuilder(\"x\")).ToString() --> \"x0004-02-05 (ISO)\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:445  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").AppendFormat(LocalDate(12, 1, 2), StringBuilder(\"x\")).ToString() --> \"x012 01 02\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:447  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").AppendFormat(LocalDate(-12, 1, 2), StringBuilder(\"x\")).ToString() --> \"x-012 01 02\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:449  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").AppendFormat(LocalDate(123, 1, 2), StringBuilder(\"x\")).ToString() --> \"x123 01 02\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:451  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").AppendFormat(LocalDate(-123, 1, 2), StringBuilder(\"x\")).ToString() --> \"x-123 01 02\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:453  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").AppendFormat(LocalDate(1234, 1, 2), StringBuilder(\"x\")).ToString() --> \"x1234 01 02\"
+M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.StringBuilder)@LocalDatePattern:455  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").AppendFormat(LocalDate(-1234, 1, 2), StringBuilder(\"x\")).ToString() --> \"x-1234 01 02\"
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:10  LocalDatePattern.CreateWithInvariantCulture(\"%\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:12  LocalDatePattern.CreateWithInvariantCulture(\"\\\\\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:14  LocalDatePattern.CreateWithInvariantCulture(\"%%\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:16  LocalDatePattern.CreateWithInvariantCulture(\"%\\\\\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:18  LocalDatePattern.CreateWithInvariantCulture(\"MMMMM\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:20  LocalDatePattern.CreateWithInvariantCulture(\"ddddd\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:22  LocalDatePattern.CreateWithInvariantCulture(\"M%\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:24  LocalDatePattern.CreateWithInvariantCulture(\"yyyyy\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:26  LocalDatePattern.CreateWithInvariantCulture(\"uuuuu\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:28  LocalDatePattern.CreateWithInvariantCulture(\"ggg\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:30  LocalDatePattern.CreateWithInvariantCulture(\"'qwe\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:32  LocalDatePattern.CreateWithInvariantCulture(\"'qwe\\\\\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:34  LocalDatePattern.CreateWithInvariantCulture(\"'qwe\\\\'\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:36  LocalDatePattern.CreateWithInvariantCulture(\"dd MM uuuu gg\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:38  LocalDatePattern.CreateWithInvariantCulture(\"dd MM yyyy gg c\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:40  LocalDatePattern.CreateWithInvariantCulture(\"uuuu'\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:42  LocalDatePattern.CreateWithInvariantCulture(\"uuuu\\\\\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:44  LocalDatePattern.CreateWithInvariantCulture(\"uuuu-mm-dd\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:46  LocalDatePattern.CreateWithInvariantCulture(\"uuuu-MM-ddT00:00:00\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:48  LocalDatePattern.CreateWithInvariantCulture(\"y M d\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:50  LocalDatePattern.CreateWithInvariantCulture(\"yyy M d\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:6  LocalDatePattern.CreateWithInvariantCulture(\"\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)@LocalDatePattern:8  LocalDatePattern.CreateWithInvariantCulture(\"!\") --> throws NodaTime.Text.InvalidPatternException
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:253  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(1811, 7, 3)) --> \"11 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:255  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(-94, 7, 3)) --> \"95 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:257  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(-93, 7, 3)) --> \"94 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:259  LocalDatePattern.CreateWithInvariantCulture(\"d\") -- Format(LocalDate(2011, 10, 20)) --> \"10/20/2011\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:261  LocalDatePattern.CreateWithInvariantCulture(\"D\") -- Format(LocalDate(2011, 10, 20)) --> \"Thursday, 20 October 2011\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:263  LocalDatePattern.CreateWithInvariantCulture(\"M\") -- Format(LocalDate(2000, 10, 20)) --> \"October 20\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:265  LocalDatePattern.CreateWithInvariantCulture(\"R\") -- Format(LocalDate(2011, 10, 20)) --> \"2011-10-20\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:266  LocalDatePattern.Iso -- Format(LocalDate(2011, 10, 20)) --> \"2011-10-20\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:268  LocalDatePattern.CreateWithInvariantCulture(\"r\") -- Format(LocalDate(2011, 10, 20, CalendarSystem.Coptic)) --> \"2011-10-20 (Coptic)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:269  LocalDatePattern.FullRoundtrip -- Format(LocalDate(2011, 10, 20, CalendarSystem.Coptic)) --> \"2011-10-20 (Coptic)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:271  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\") -- Format(LocalDate(2011, 10, 3)) --> \"2011/10/03\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:273  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").WithCulture(CultureInfo.GetCultureInfo(\"fr-CA\")) -- Format(LocalDate(2011, 10, 3)) --> \"2011-10-03\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:275  LocalDatePattern.CreateWithInvariantCulture(\"uuuuMMdd\") -- Format(LocalDate(2011, 10, 3)) --> \"20111003\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:277  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(2001, 7, 3)) --> \"01 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:279  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(2011, 7, 3)) --> \"11 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:281  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(2030, 7, 3)) --> \"30 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:283  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(1931, 7, 3)) --> \"31 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:285  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\") -- Format(LocalDate(1976, 7, 3)) --> \"76 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:287  LocalDatePattern.CreateWithInvariantCulture(\"uu M d\").WithTemplateValue(LocalDate(50, 1, 1)) -- Format(LocalDate(25, 7, 3)) --> \"25 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:289  LocalDatePattern.CreateWithInvariantCulture(\"uu M d\").WithTemplateValue(LocalDate(50, 1, 1)) -- Format(LocalDate(35, 7, 3)) --> \"35 7 3\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:291  LocalDatePattern.CreateWithInvariantCulture(\"MM/dd\") -- Format(LocalDate(2000, 10, 3)) --> \"10/03\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:293  LocalDatePattern.CreateWithInvariantCulture(\"MM/dd\").WithTemplateValue(LocalDate(1885, 10, 3)) -- Format(LocalDate(1885, 10, 3)) --> \"10/03\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:295  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\") -- Format(LocalDate(2011, 1, 3)) --> \"2011 01 03 A.D.\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:297  LocalDatePattern.CreateWithInvariantCulture(\"uuuu yyyy MM dd gg\") -- Format(LocalDate(2011, 1, 3)) --> \"2011 2011 01 03 A.D.\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:299  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\") -- Format(LocalDate(-1, 1, 3)) --> \"0002 01 03 B.C.\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:301  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\") -- Format(LocalDate(2011, 10, 9)) --> \"2011 10 09 Sunday\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:303  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\") -- Format(LocalDate(2011, 10, 9)) --> \"2011 10 09 Sun\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:305  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMMM dd\") -- Format(LocalDate(2011, 10, 9)) --> \"2011 October 09\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:307  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMM dd\") -- Format(LocalDate(2011, 10, 9)) --> \"2011 Oct 09\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:309  LocalDatePattern.CreateWithInvariantCulture(\"uuuu yy MM/dd\") -- Format(LocalDate(1825, 10, 9)) --> \"1825 25 10/09\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:311  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\") -- Format(LocalDate(-43, 3, 15)) --> \"-0043 03 15\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:313  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\") -- Format(LocalDate(2011, 10, 9)) --> \"ISO 2011 10 09\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:315  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\") -- Format(LocalDate(2011, 10, 9)) --> \"2011 10 09 ISO\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:317  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\") -- Format(LocalDate(2011, 10, 9, CalendarSystem.Coptic)) --> \"Coptic 2011 10 09\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:319  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\") -- Format(LocalDate(2011, 10, 9, CalendarSystem.Coptic)) --> \"2011 10 09 Coptic\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:321  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\") -- Format(LocalDate(180, 15, 19, CalendarSystem.Badi)) --> \"0180 15 19 Badi\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:323  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\") -- Format(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) --> \"5787-02-05 (Hebrew Civil)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:325  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\") -- Format(LocalDate(4, 2, 5, CalendarSystem.Gregorian)) --> \"0004-02-05 (Gregorian)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:327  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\") -- Format(LocalDate(4, 2, 5, CalendarSystem.Julian)) --> \"0004-02-05 (Julian)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:329  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\") -- Format(LocalDate(4, 2, 5, CalendarSystem.Iso)) --> \"0004-02-05 (ISO)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:331  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)) -- Format(LocalDate(-3, 2, 5, CalendarSystem.Gregorian)) --> \"0004-02-05 (Gregorian)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:333  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)) -- Format(LocalDate(-3, 2, 5, CalendarSystem.Julian)) --> \"0004-02-05 (Julian)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:335  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)) -- Format(LocalDate(-3, 2, 5)) --> \"0004-02-05 (ISO)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:337  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) -- Format(LocalDate(4, 2, 5, CalendarSystem.Gregorian)) --> \"0004-02-05 (Gregorian)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:339  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) -- Format(LocalDate(4, 2, 5, CalendarSystem.Julian)) --> \"0004-02-05 (Julian)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:341  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)) -- Format(LocalDate(4, 2, 5)) --> \"0004-02-05 (ISO)\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:343  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\") -- Format(LocalDate(12, 1, 2)) --> \"012 01 02\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:345  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\") -- Format(LocalDate(-12, 1, 2)) --> \"-012 01 02\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:347  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\") -- Format(LocalDate(123, 1, 2)) --> \"123 01 02\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:349  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\") -- Format(LocalDate(-123, 1, 2)) --> \"-123 01 02\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:351  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\") -- Format(LocalDate(1234, 1, 2)) --> \"1234 01 02\"
+M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)@LocalDatePattern:353  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\") -- Format(LocalDate(-1234, 1, 2)) --> \"-1234 01 02\"
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:100  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"1900 02 29\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:102  LocalDatePattern.CreateWithInvariantCulture(\"yyyy uu\").Parse(\"2011 10\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:103  LocalDatePattern.CreateWithInvariantCulture(\"yyyy uu\").Parse(\"2011 10\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:105  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\").Parse(\"2015 01 01\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:106  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\").Parse(\"2015 01 01\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:108  LocalDatePattern.CreateWithInvariantCulture(\"uuuu\").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse(\"9999\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:109  LocalDatePattern.CreateWithInvariantCulture(\"uuuu\").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse(\"9999\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:111  LocalDatePattern.CreateWithInvariantCulture(\"yyyy\").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse(\"9999\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:112  LocalDatePattern.CreateWithInvariantCulture(\"yyyy\").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)).Parse(\"9999\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:114  LocalDatePattern.CreateWithInvariantCulture(\"R\").Parse(\"-9999-01-01\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:115  LocalDatePattern.CreateWithInvariantCulture(\"R\").Parse(\"-9999-01-01\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:117  LocalDatePattern.CreateWithInvariantCulture(\"R\").Parse(\"-9999-12-31\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:118  LocalDatePattern.CreateWithInvariantCulture(\"R\").Parse(\"-9999-12-31\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:120  LocalDatePattern.CreateWithInvariantCulture(\"yyyy-MM-dd\").Parse(\"1984-00-15\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:121  LocalDatePattern.CreateWithInvariantCulture(\"yyyy-MM-dd\").Parse(\"1984-00-15\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:123  LocalDatePattern.CreateWithInvariantCulture(\"M/d/yyyy\").Parse(\"00/15/1984\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:124  LocalDatePattern.CreateWithInvariantCulture(\"M/d/yyyy\").Parse(\"00/15/1984\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:126  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").Parse(\"2011 10 09 iso\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:127  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").Parse(\"2011 10 09 iso\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:129  LocalDatePattern.CreateWithInvariantCulture(\"uuuu'-'dd' ('c')'\").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)).Parse(\"0100-01 (ISO)\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:130  LocalDatePattern.CreateWithInvariantCulture(\"uuuu'-'dd' ('c')'\").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)).Parse(\"0100-01 (ISO)\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:132  LocalDatePattern.CreateWithInvariantCulture(\"MM'-'dd' ('c')'\").Parse(\"05-06 (Um Al Qura)\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:133  LocalDatePattern.CreateWithInvariantCulture(\"MM'-'dd' ('c')'\").Parse(\"05-06 (Um Al Qura)\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:135  LocalDatePattern.CreateWithInvariantCulture(\"uuuu'-'MM\").WithTemplateValue(LocalDate(2000, 1, 31)).Parse(\"2005-02\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:136  LocalDatePattern.CreateWithInvariantCulture(\"uuuu'-'MM\").WithTemplateValue(LocalDate(2000, 1, 31)).Parse(\"2005-02\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:138  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\").Parse(\"0001 10 03 BCE\").Value --> LocalDate(0, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:140  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"2000 02 29\").Value --> LocalDate(2000, 2, 29)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:142  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"2004 02 29\").Value --> LocalDate(2004, 2, 29)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:144  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMM dd\").Parse(\"2011 OcT 03\").Value --> LocalDate(2011, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:146  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMMM dd\").Parse(\"2011 OcToBeR 03\").Value --> LocalDate(2011, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:148  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").Parse(\"2011 10 09 sUN\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:150  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").Parse(\"2011 10 09 SuNDaY\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:152  LocalDatePattern.CreateWithInvariantCulture(\"d\").Parse(\"10/20/2011\").Value --> LocalDate(2011, 10, 20)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:154  LocalDatePattern.CreateWithInvariantCulture(\"D\").Parse(\"Thursday, 20 October 2011\").Value --> LocalDate(2011, 10, 20)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:156  LocalDatePattern.CreateWithInvariantCulture(\"M\").Parse(\"October 20\").Value --> LocalDate(2000, 10, 20)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:158  LocalDatePattern.CreateWithInvariantCulture(\"R\").Parse(\"2011-10-20\").Value --> LocalDate(2011, 10, 20)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:159  LocalDatePattern.Iso.Parse(\"2011-10-20\").Value --> LocalDate(2011, 10, 20)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:161  LocalDatePattern.CreateWithInvariantCulture(\"r\").Parse(\"2011-10-20 (Coptic)\").Value --> LocalDate(2011, 10, 20, CalendarSystem.Coptic)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:162  LocalDatePattern.FullRoundtrip.Parse(\"2011-10-20 (Coptic)\").Value --> LocalDate(2011, 10, 20, CalendarSystem.Coptic)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:164  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").Parse(\"2011/10/03\").Value --> LocalDate(2011, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:166  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").WithCulture(CultureInfo.GetCultureInfo(\"fr-CA\")).Parse(\"2011-10-03\").Value --> LocalDate(2011, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:168  LocalDatePattern.CreateWithInvariantCulture(\"uuuuMMdd\").Parse(\"20111003\").Value --> LocalDate(2011, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:170  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").Parse(\"01 7 3\").Value --> LocalDate(2001, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:172  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").Parse(\"11 7 3\").Value --> LocalDate(2011, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:174  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").Parse(\"30 7 3\").Value --> LocalDate(2030, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:176  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").Parse(\"31 7 3\").Value --> LocalDate(1931, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:178  LocalDatePattern.CreateWithInvariantCulture(\"yy M d\").Parse(\"76 7 3\").Value --> LocalDate(1976, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:180  LocalDatePattern.CreateWithInvariantCulture(\"uu M d\").WithTemplateValue(LocalDate(50, 1, 1)).Parse(\"25 7 3\").Value --> LocalDate(25, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:182  LocalDatePattern.CreateWithInvariantCulture(\"uu M d\").WithTemplateValue(LocalDate(50, 1, 1)).Parse(\"35 7 3\").Value --> LocalDate(35, 7, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:184  LocalDatePattern.CreateWithInvariantCulture(\"MM/dd\").Parse(\"10/03\").Value --> LocalDate(2000, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:186  LocalDatePattern.CreateWithInvariantCulture(\"MM/dd\").WithTemplateValue(LocalDate(1885, 10, 3)).Parse(\"10/03\").Value --> LocalDate(1885, 10, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:188  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\").Parse(\"2011 01 03 A.D.\").Value --> LocalDate(2011, 1, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:190  LocalDatePattern.CreateWithInvariantCulture(\"uuuu yyyy MM dd gg\").Parse(\"2011 2011 01 03 A.D.\").Value --> LocalDate(2011, 1, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:192  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd gg\").Parse(\"0002 01 03 B.C.\").Value --> LocalDate(-1, 1, 3)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:194  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").Parse(\"2011 10 09 Sunday\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:196  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").Parse(\"2011 10 09 Sun\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:198  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMMM dd\").Parse(\"2011 October 09\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:200  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMM dd\").Parse(\"2011 Oct 09\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:202  LocalDatePattern.CreateWithInvariantCulture(\"uuuu yy MM/dd\").Parse(\"1825 25 10/09\").Value --> LocalDate(1825, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:204  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"-0043 03 15\").Value --> LocalDate(-43, 3, 15)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:206  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\").Parse(\"ISO 2011 10 09\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:208  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").Parse(\"2011 10 09 ISO\").Value --> LocalDate(2011, 10, 9)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:210  LocalDatePattern.CreateWithInvariantCulture(\"c uuuu MM dd\").Parse(\"Coptic 2011 10 09\").Value --> LocalDate(2011, 10, 9, CalendarSystem.Coptic)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:212  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").Parse(\"2011 10 09 Coptic\").Value --> LocalDate(2011, 10, 9, CalendarSystem.Coptic)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:214  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd c\").Parse(\"0180 15 19 Badi\").Value --> LocalDate(180, 15, 19, CalendarSystem.Badi)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:216  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").Parse(\"5787-02-05 (Hebrew Civil)\").Value --> LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:218  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").Parse(\"0004-02-05 (Gregorian)\").Value --> LocalDate(4, 2, 5, CalendarSystem.Gregorian)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:220  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").Parse(\"0004-02-05 (Julian)\").Value --> LocalDate(4, 2, 5, CalendarSystem.Julian)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:222  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").Parse(\"0004-02-05 (ISO)\").Value --> LocalDate(4, 2, 5, CalendarSystem.Iso)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:224  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)).Parse(\"0004-02-05 (Gregorian)\").Value --> LocalDate(-3, 2, 5, CalendarSystem.Gregorian)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:226  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)).Parse(\"0004-02-05 (Julian)\").Value --> LocalDate(-3, 2, 5, CalendarSystem.Julian)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:228  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(-1, 1, 1)).Parse(\"0004-02-05 (ISO)\").Value --> LocalDate(-3, 2, 5)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:230  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).Parse(\"0004-02-05 (Gregorian)\").Value --> LocalDate(4, 2, 5, CalendarSystem.Gregorian)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:232  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).Parse(\"0004-02-05 (Julian)\").Value --> LocalDate(4, 2, 5, CalendarSystem.Julian)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:234  LocalDatePattern.CreateWithInvariantCulture(\"yyyy'-'MM'-'dd' ('c')'\").WithTemplateValue(LocalDate(5787, 2, 5, CalendarSystem.HebrewCivil)).Parse(\"0004-02-05 (ISO)\").Value --> LocalDate(4, 2, 5)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:236  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").Parse(\"012 01 02\").Value --> LocalDate(12, 1, 2)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:238  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").Parse(\"-012 01 02\").Value --> LocalDate(-12, 1, 2)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:240  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").Parse(\"123 01 02\").Value --> LocalDate(123, 1, 2)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:242  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").Parse(\"-123 01 02\").Value --> LocalDate(-123, 1, 2)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:244  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").Parse(\"1234 01 02\").Value --> LocalDate(1234, 1, 2)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:246  LocalDatePattern.CreateWithInvariantCulture(\"uuu MM dd\").Parse(\"-1234 01 02\").Value --> LocalDate(-1234, 1, 2)
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:248  LocalDatePattern.Iso.Parse(null).Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:249  LocalDatePattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:54  LocalDatePattern.CreateWithInvariantCulture(\"yyyy gg\").Parse(\"2011 NodaEra\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:55  LocalDatePattern.CreateWithInvariantCulture(\"yyyy gg\").Parse(\"2011 NodaEra\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:57  LocalDatePattern.CreateWithInvariantCulture(\"yyyy uuuu gg\").Parse(\"0010 0009 B.C.\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:58  LocalDatePattern.CreateWithInvariantCulture(\"yyyy uuuu gg\").Parse(\"0010 0009 B.C.\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:60  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").Parse(\"2011 10 09 Saturday\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:61  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").Parse(\"2011 10 09 Saturday\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:63  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").Parse(\"2011 10 09 Sat\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:64  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").Parse(\"2011 10 09 Sat\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:66  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd MMMM\").Parse(\"2011 10 09 January\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:67  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd MMMM\").Parse(\"2011 10 09 January\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:69  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").Parse(\"2011 10 09 FooBar\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:70  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd ddd\").Parse(\"2011 10 09 FooBar\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:72  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").Parse(\"2011 10 09 FooBar\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:73  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd dddd\").Parse(\"2011 10 09 FooBar\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:75  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").Parse(\"2011/02-29\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:76  LocalDatePattern.CreateWithInvariantCulture(\"uuuu/MM/dd\").Parse(\"2011/02-29\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:78  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMMM dd\").Parse(\"2011 Oct 09\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:79  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMMM dd\").Parse(\"2011 Oct 09\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:81  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMM dd\").Parse(\"2011 October 09\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:82  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MMM dd\").Parse(\"2011 October 09\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:84  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"0000 01 01\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:85  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"0000 01 01\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:87  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"2011 15 29\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:88  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"2011 15 29\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:90  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"2011 02 35\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:91  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"2011 02 35\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:93  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"-15 01 01\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:94  LocalDatePattern.CreateWithInvariantCulture(\"yyyy MM dd\").Parse(\"-15 01 01\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:96  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"2011 02 29\").Success --> false
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:97  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"2011 02 29\").GetValueOrThrow() --> throws NodaTime.Text.UnparsableValueException
+M:NodaTime.Text.LocalDatePattern.Parse(System.String)@LocalDatePattern:99  LocalDatePattern.CreateWithInvariantCulture(\"uuuu MM dd\").Parse(\"1900 02 29\").Success --> false
+M:NodaTime.Text.LocalDatePattern.WithCalendar(NodaTime.CalendarSystem)@LocalDatePattern:459  LocalDatePattern.Iso.WithCalendar(CalendarSystem.Coptic).Parse(\"0284-08-29\").Value --> LocalDate(284, 8, 29, CalendarSystem.Coptic)
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:463  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(0).Parse(\"00-01-01\").Value.Year --> 2000
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:464  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(0).Parse(\"01-01-01\").Value.Year --> 1901
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:465  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(50).Parse(\"49-01-01\").Value.Year --> 2049
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:466  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(50).Parse(\"50-01-01\").Value.Year --> 2050
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:467  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(50).Parse(\"51-01-01\").Value.Year --> 1951
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:468  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(99).Parse(\"00-01-01\").Value.Year --> 2000
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:469  LocalDatePattern.CreateWithInvariantCulture(\"yy-MM-dd\").WithTwoDigitYearMax(99).Parse(\"99-01-01\").Value.Year --> 2099
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:471  LocalDatePattern.Iso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:472  LocalDatePattern.Iso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:473  LocalDatePattern.Iso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+M:NodaTime.Text.LocalDatePattern.WithTwoDigitYearMax(System.Int32)@LocalDatePattern:474  LocalDatePattern.Iso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.Instant,NodaTime.DateTimeZone)@ZonedDateTime:315  ZonedDateTime(Instant.FromUnixTimeTicks(1000), null) --> throws ArgumentNullException
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.Instant,NodaTime.DateTimeZone,NodaTime.CalendarSystem)@ZonedDateTime:319  ZonedDateTime(Instant.FromUnixTimeTicks(1000), null, CalendarSystem.Iso) --> throws ArgumentNullException
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.Instant,NodaTime.DateTimeZone,NodaTime.CalendarSystem)@ZonedDateTime:320  ZonedDateTime(Instant.FromUnixTimeTicks(1000), SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4), null) --> throws ArgumentNullException
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.LocalDateTime,NodaTime.DateTimeZone,NodaTime.Offset)@ZonedDateTime:325  ZonedDateTime(LocalDateTime(2000, 1, 2, 3, 4, 5), fallBackZone, fallBackZone.EarlyInterval.WallOffset).ToOffsetDateTime() --> LocalDateTime(2000, 1, 2, 3, 4, 5).InZoneStrictly(fallBackZone).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.LocalDateTime,NodaTime.DateTimeZone,NodaTime.Offset)@ZonedDateTime:327  ZonedDateTime(LocalDateTime(2011, 6, 13, 1, 30), fallBackZone, fallBackZone.EarlyInterval.WallOffset).ToOffsetDateTime() --> LocalDateTime(2011, 6, 13, 1, 30).InZone(fallBackZone, Resolvers.CreateMappingResolver(Resolvers.ReturnEarlier, Resolvers.ThrowWhenSkipped)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.LocalDateTime,NodaTime.DateTimeZone,NodaTime.Offset)@ZonedDateTime:329  ZonedDateTime(LocalDateTime(2011, 6, 13, 1, 30), fallBackZone, fallBackZone.LateInterval.WallOffset).ToOffsetDateTime() --> LocalDateTime(2011, 6, 13, 1, 30).InZone(fallBackZone, Resolvers.CreateMappingResolver(Resolvers.ReturnLater, Resolvers.ThrowWhenSkipped)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.#ctor(NodaTime.LocalDateTime,NodaTime.DateTimeZone,NodaTime.Offset)@ZonedDateTime:331  ZonedDateTime(LocalDateTime(2000, 1, 1, 0, 0, 0), fallBackZone, fallBackZone.LateInterval.WallOffset) --> throws ArgumentException
+M:NodaTime.ZonedDateTime.Add(NodaTime.ZonedDateTime,NodaTime.Duration)@ZonedDateTime:113  ZonedDateTime.Add(before, Duration.FromDays(1)).ToOffsetDateTime() --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.Add(NodaTime.ZonedDateTime,NodaTime.Duration)@ZonedDateTime:115  ZonedDateTime.Add(before, Duration.FromDays(1)).ToOffsetDateTime() --> (before + Duration.FromDays(1)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.Equals(NodaTime.ZonedDateTime)@ZonedDateTime:301  fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First() -- Equals(Instant.FromUtc(2011, 6, 12, 21, 30).InUtc()) --> false
+M:NodaTime.ZonedDateTime.FromDateTimeOffset(System.DateTimeOffset)@ZonedDateTime:227  ZonedDateTime.FromDateTimeOffset(DateTimeOffset(2011, 3, 5, 1, 0, 0, TimeSpan.FromHours(3))) --> DateTimeZone.ForOffset(Offset.FromHours(3)).AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0))
+M:NodaTime.ZonedDateTime.IsDaylightSavingTime@ZonedDateTime:222  winter -- IsDaylightSavingTime() --> false
+M:NodaTime.ZonedDateTime.IsDaylightSavingTime@ZonedDateTime:223  Instant.FromUtc(2014, 3, 30, 1, 0).InZone(london) -- IsDaylightSavingTime() --> true
+M:NodaTime.ZonedDateTime.Minus(NodaTime.Duration)@ZonedDateTime:191  after.Minus(Duration.FromDays(1)).ToOffsetDateTime() --> (after - Duration.FromDays(1)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.Minus(NodaTime.ZonedDateTime)@ZonedDateTime:203  end -- Minus(start) --> Duration.FromHours(8) + Duration.FromMinutes(9)
+M:NodaTime.ZonedDateTime.Plus(NodaTime.Duration)@ZonedDateTime:128  before.Plus(Duration.FromDays(1)).ToOffsetDateTime() --> (before + Duration.FromDays(1)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusHours(System.Int32)@ZonedDateTime:134  before.PlusHours(3).ToOffsetDateTime() --> (before + Duration.FromHours(3)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusHours(System.Int32)@ZonedDateTime:135  before.PlusHours(-3).ToOffsetDateTime() --> (before + Duration.FromHours(-3)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusMilliseconds(System.Int64)@ZonedDateTime:155  before.PlusMilliseconds(40000).ToOffsetDateTime() --> (before + Duration.FromMilliseconds(40000)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusMilliseconds(System.Int64)@ZonedDateTime:156  before.PlusMilliseconds(-40000).ToOffsetDateTime() --> (before + Duration.FromMilliseconds(-40000)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusMinutes(System.Int32)@ZonedDateTime:141  before.PlusMinutes(23).ToOffsetDateTime() --> (before + Duration.FromMinutes(23)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusMinutes(System.Int32)@ZonedDateTime:142  before.PlusMinutes(-23).ToOffsetDateTime() --> (before + Duration.FromMinutes(-23)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusNanoseconds(System.Int64)@ZonedDateTime:169  before.PlusNanoseconds(12345).ToOffsetDateTime() --> (before + Duration.FromNanoseconds(12345)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusNanoseconds(System.Int64)@ZonedDateTime:170  before.PlusNanoseconds(-12345).ToOffsetDateTime() --> (before + Duration.FromNanoseconds(-12345)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusSeconds(System.Int64)@ZonedDateTime:148  before.PlusSeconds(321).ToOffsetDateTime() --> (before + Duration.FromSeconds(321)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusSeconds(System.Int64)@ZonedDateTime:149  before.PlusSeconds(-321).ToOffsetDateTime() --> (before + Duration.FromSeconds(-321)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusTicks(System.Int64)@ZonedDateTime:162  before.PlusTicks(5432112345).ToOffsetDateTime() --> (before + Duration.FromTicks(5432112345)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.PlusTicks(System.Int64)@ZonedDateTime:163  before.PlusTicks(-5432112345).ToOffsetDateTime() --> (before + Duration.FromTicks(-5432112345)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.Subtract(NodaTime.ZonedDateTime,NodaTime.Duration)@ZonedDateTime:176  ZonedDateTime.Subtract(after, Duration.FromDays(1)).ToOffsetDateTime() --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.Subtract(NodaTime.ZonedDateTime,NodaTime.Duration)@ZonedDateTime:178  ZonedDateTime.Subtract(after, Duration.FromDays(1)).ToOffsetDateTime() --> (after - Duration.FromDays(1)).ToOffsetDateTime()
+M:NodaTime.ZonedDateTime.Subtract(NodaTime.ZonedDateTime,NodaTime.ZonedDateTime)@ZonedDateTime:209  ZonedDateTime.Subtract(end, start) --> Duration.FromHours(8) + Duration.FromMinutes(9)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:235  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)) -- ToDateTimeOffset() --> DateTimeOffset(2011, 3, 5, 1, 0, 0, TimeSpan.FromHours(3))
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:237  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0, CalendarSystem.Julian)) -- ToDateTimeOffset() --> DateTimeOffset(2011, 3, 5, 1, 0, 0, 0, JulianCalendar(), TimeSpan.FromHours(3))
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:239  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(20)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:240  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(20)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(0).Add(TimeSpan.FromMinutes(30))
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:241  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-20)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:242  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-20)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(-1).Add(TimeSpan.FromMinutes(-30))
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:243  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(55)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:244  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(55)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(0).Add(TimeSpan.FromMinutes(30))
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:245  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-55)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:246  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-55)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(-1).Add(TimeSpan.FromMinutes(-30))
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:248  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-15))) -- ToDateTimeOffset() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:249  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(15))) -- ToDateTimeOffset() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:251  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-14))).ToDateTimeOffset().Offset.TotalHours --> -14.0
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:252  ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(14))).ToDateTimeOffset().Offset.TotalHours --> 14.0
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:254  beforeYearOne -- ToDateTimeOffset() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:256  LocalDateTime(100, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeOffset() --> DateTimeOffset(100, 1, 1, 13, 15, 55, TimeSpan.FromHours(1)).AddTicks(NodaConstants.TicksPerSecond - 1)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:257  LocalDateTime(1900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeOffset() --> DateTimeOffset(1900, 1, 1, 13, 15, 55, TimeSpan.FromHours(1)).AddTicks(NodaConstants.TicksPerSecond - 1)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:258  LocalDateTime(2900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeOffset() --> DateTimeOffset(2900, 1, 1, 13, 15, 55, TimeSpan.FromHours(1)).AddTicks(NodaConstants.TicksPerSecond - 1)
+M:NodaTime.ZonedDateTime.ToDateTimeOffset@ZonedDateTime:260  yearZero -- ToDateTimeOffset() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeUnspecified@ZonedDateTime:281  beforeYearOne -- ToDateTimeUnspecified() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeUnspecified@ZonedDateTime:283  LocalDateTime(0, 12, 31, 23, 30).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))) -- ToDateTimeUnspecified() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeUnspecified@ZonedDateTime:285  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)) -- ToDateTimeUnspecified() --> DateTime(2011, 3, 5, 1, 0, 0, DateTimeKind.Unspecified)
+M:NodaTime.ZonedDateTime.ToDateTimeUnspecified@ZonedDateTime:286  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)).ToDateTimeUnspecified().Kind --> DateTimeKind.Unspecified
+M:NodaTime.ZonedDateTime.ToDateTimeUnspecified@ZonedDateTime:288  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0, CalendarSystem.Julian)) -- ToDateTimeUnspecified() --> DateTime(2011, 3, 5, 1, 0, 0, 0, JulianCalendar(), DateTimeKind.Unspecified)
+M:NodaTime.ZonedDateTime.ToDateTimeUnspecified@ZonedDateTime:289  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0, CalendarSystem.Julian)).ToDateTimeUnspecified().Kind --> DateTimeKind.Unspecified
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:266  beforeYearOne -- ToDateTimeUtc() --> throws InvalidOperationException
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:268  LocalDateTime(100, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeUtc() --> DateTime(100, 1, 1, 12, 15, 55, DateTimeKind.Utc).AddTicks(NodaConstants.TicksPerSecond - 1)
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:269  LocalDateTime(1900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeUtc() --> DateTime(1900, 1, 1, 12, 15, 55, DateTimeKind.Utc).AddTicks(NodaConstants.TicksPerSecond - 1)
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:270  LocalDateTime(2900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeUtc() --> DateTime(2900, 1, 1, 12, 15, 55, DateTimeKind.Utc).AddTicks(NodaConstants.TicksPerSecond - 1)
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:272  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)) -- ToDateTimeUtc() --> DateTime(2011, 3, 4, 22, 0, 0, DateTimeKind.Utc)
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:273  sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)).ToDateTimeUtc().Kind --> DateTimeKind.Utc
+M:NodaTime.ZonedDateTime.ToDateTimeUtc@ZonedDateTime:275  LocalDateTime(0, 12, 31, 23, 30).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))) -- ToDateTimeUtc() --> DateTime(1, 1, 1, 0, 30, 0, DateTimeKind.Utc)
+M:NodaTime.ZonedDateTime.ToOffsetDateTime@ZonedDateTime:295  sampleZone.AtStrictly(earlyLocal).ToOffsetDateTime().LocalDateTime --> earlyLocal
+M:NodaTime.ZonedDateTime.ToOffsetDateTime@ZonedDateTime:296  sampleZone.AtStrictly(earlyLocal).ToOffsetDateTime().Offset --> sampleZone.EarlyInterval.WallOffset
+M:NodaTime.ZonedDateTime.ToString(System.String,System.IFormatProvider)@ZonedDateTime:339  LocalDateTime(2013, 7, 23, 13, 5, 20).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)) -- ToString(\"uuuu/MM/dd HH:mm:ss z\", CultureInfo.InvariantCulture) --> \"2013/07/23 13:05:20 Single\"
+M:NodaTime.ZonedDateTime.ToString@ZonedDateTime:335  LocalDateTime(2013, 7, 23, 13, 5, 20).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)) -- ToString() --> \"2013-07-23T13:05:20 Single (+04)\"
+M:NodaTime.ZonedDateTime.WithZone(NodaTime.DateTimeZone)@ZonedDateTime:215  zoned.WithZone(newZone).LocalDateTime --> LocalDateTime(2012, 2, 4, 4, 35, 0)
+M:NodaTime.ZonedDateTime.WithZone(NodaTime.DateTimeZone)@ZonedDateTime:216  zoned.WithZone(newZone).ToInstant() --> Instant.FromUtc(2012, 2, 4, 12, 35)
+M:NodaTime.ZonedDateTime.op_Equality(NodaTime.ZonedDateTime,NodaTime.ZonedDateTime)@ZonedDateTime:306  fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First() == Instant.FromUtc(2011, 6, 12, 21, 30).InUtc() --> false
+M:NodaTime.ZonedDateTime.op_Inequality(NodaTime.ZonedDateTime,NodaTime.ZonedDateTime)@ZonedDateTime:311  fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First() != Instant.FromUtc(2011, 6, 12, 21, 30).InUtc() --> true
+M:NodaTime.ZonedDateTime.op_Subtraction(NodaTime.ZonedDateTime,NodaTime.ZonedDateTime)@ZonedDateTime:197  end - start --> Duration.FromHours(8) + Duration.FromMinutes(9)
+P:NodaTime.Offset.Milliseconds@Offset:6  Offset.Zero -- Milliseconds --> 0
+P:NodaTime.Period.NormalizingEqualityComparer@Period:164  Period.NormalizingEqualityComparer.Equals(Period.FromYears(1), null) --> false
+P:NodaTime.Period.NormalizingEqualityComparer@Period:165  Period.NormalizingEqualityComparer.Equals(null, Period.FromYears(1)) --> false
+P:NodaTime.Period.NormalizingEqualityComparer@Period:167  Period.NormalizingEqualityComparer.Equals(null, null) --> true
+P:NodaTime.Period.NormalizingEqualityComparer@Period:170  Period.NormalizingEqualityComparer.Equals(oneYear, oneYear) --> true
+P:NodaTime.Period.NormalizingEqualityComparer@Period:172  Period.NormalizingEqualityComparer.Equals(Period.FromHours(2), Period.FromMinutes(150)) --> false
+P:NodaTime.Period.NormalizingEqualityComparer@Period:174  Period.NormalizingEqualityComparer.Equals(Period.FromHours(2), Period.FromMinutes(120)) --> true
+P:NodaTime.Period.NormalizingEqualityComparer@Period:176  Period.NormalizingEqualityComparer.GetHashCode(Period.FromHours(2)) --> Period.NormalizingEqualityComparer.GetHashCode(Period.FromMinutes(120))
+P:NodaTime.ZonedDateTime.ClockHourOfHalfDay@ZonedDateTime:52  value -- ClockHourOfHalfDay --> 8
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:368  ZonedDateTime.Comparer.Instant.Compare(londonEvening, losAngelesLunchtime) --> 0
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:369  ZonedDateTime.Comparer.Instant.Compare(losAngelesAfternoon, londonEvening) > 0 --> true
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:370  ZonedDateTime.Comparer.Instant.Compare(londonEvening, losAngelesAfternoon) < 0 --> true
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:371  ZonedDateTime.Comparer.Instant.Compare(londonPersian, londonEvening) --> 0
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:372  ZonedDateTime.Comparer.Instant.Equals(londonPersian, londonEvening) --> true
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:373  ZonedDateTime.Comparer.Instant.GetHashCode(londonPersian) --> ZonedDateTime.Comparer.Instant.GetHashCode(londonEvening)
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:374  ZonedDateTime.Comparer.Instant.Equals(losAngelesLunchtime, londonEvening) --> true
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:375  ZonedDateTime.Comparer.Instant.GetHashCode(losAngelesLunchtime) --> ZonedDateTime.Comparer.Instant.GetHashCode(londonEvening)
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:376  ZonedDateTime.Comparer.Instant.Equals(losAngelesAfternoon, londonEvening) --> false
+P:NodaTime.ZonedDateTime.Comparer.Instant@ZonedDateTime:377  ZonedDateTime.Comparer.Instant.GetHashCode(losAngelesAfternoon) != ZonedDateTime.Comparer.Instant.GetHashCode(londonEvening) --> true
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:349  ZonedDateTime.Comparer.Local.Compare(losAngelesAfternoon, londonAfternoon) --> 0
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:350  ZonedDateTime.Comparer.Local.Compare(londonEvening, losAngelesAfternoon) > 0 --> true
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:351  ZonedDateTime.Comparer.Local.Compare(losAngelesAfternoon, londonEvening) < 0 --> true
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:352  ZonedDateTime.Comparer.Local.Compare(londonPersian, londonEvening) --> throws ArgumentException
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:353  ZonedDateTime.Comparer.Local.Equals(londonPersian, londonEvening) --> false
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:354  ZonedDateTime.Comparer.Local.GetHashCode(londonPersian) != ZonedDateTime.Comparer.Local.GetHashCode(londonEvening) --> true
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:355  ZonedDateTime.Comparer.Local.Equals(londonAfternoon, londonEvening) --> false
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:356  ZonedDateTime.Comparer.Local.GetHashCode(londonAfternoon) != ZonedDateTime.Comparer.Local.GetHashCode(londonEvening) --> true
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:357  ZonedDateTime.Comparer.Local.Equals(londonAfternoon, losAngelesAfternoon) --> true
+P:NodaTime.ZonedDateTime.Comparer.Local@ZonedDateTime:358  ZonedDateTime.Comparer.Local.GetHashCode(londonAfternoon) --> ZonedDateTime.Comparer.Local.GetHashCode(losAngelesAfternoon)
+P:NodaTime.ZonedDateTime.Date@ZonedDateTime:7  value -- Date --> LocalDate(2012, 2, 10)
+P:NodaTime.ZonedDateTime.Day@ZonedDateTime:37  value -- Day --> 10
+P:NodaTime.ZonedDateTime.DayOfWeek@ZonedDateTime:42  value -- DayOfWeek --> IsoDayOfWeek.Friday
+P:NodaTime.ZonedDateTime.DayOfYear@ZonedDateTime:47  value -- DayOfYear --> 41
+P:NodaTime.ZonedDateTime.Era@ZonedDateTime:17  value -- Era --> Era.Common
+P:NodaTime.ZonedDateTime.Hour@ZonedDateTime:57  value -- Hour --> 8
+P:NodaTime.ZonedDateTime.LocalDateTime@ZonedDateTime:92  ZonedDateTime(Instant.FromUtc(2012, 2, 4, 12, 35), SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)).LocalDateTime --> LocalDateTime(2012, 2, 4, 16, 35, 0)
+P:NodaTime.ZonedDateTime.LocalDateTime@ZonedDateTime:94  fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First().LocalDateTime --> fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).Last().LocalDateTime
+P:NodaTime.ZonedDateTime.LocalDateTime@ZonedDateTime:96  ZonedDateTime() -- LocalDateTime --> LocalDateTime(1, 1, 1, 0, 0)
+P:NodaTime.ZonedDateTime.Millisecond@ZonedDateTime:72  value -- Millisecond --> 123
+P:NodaTime.ZonedDateTime.Minute@ZonedDateTime:62  value -- Minute --> 9
+P:NodaTime.ZonedDateTime.Month@ZonedDateTime:32  value -- Month --> 2
+P:NodaTime.ZonedDateTime.NanosecondOfDay@ZonedDateTime:87  value -- NanosecondOfDay --> 8 * NodaConstants.NanosecondsPerHour + 9 * NodaConstants.NanosecondsPerMinute + 10 * NodaConstants.NanosecondsPerSecond + 123456789
+P:NodaTime.ZonedDateTime.Offset@ZonedDateTime:101  fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First().Offset != fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).Last().Offset --> true
+P:NodaTime.ZonedDateTime.Offset@ZonedDateTime:103  ZonedDateTime() -- Offset --> Offset.Zero
+P:NodaTime.ZonedDateTime.Second@ZonedDateTime:67  value -- Second --> 10
+P:NodaTime.ZonedDateTime.TickOfDay@ZonedDateTime:82  value -- TickOfDay --> 8 * NodaConstants.TicksPerHour + 9 * NodaConstants.TicksPerMinute + 10 * NodaConstants.TicksPerSecond + 1234567
+P:NodaTime.ZonedDateTime.TickOfSecond@ZonedDateTime:77  value -- TickOfSecond --> 1234567
+P:NodaTime.ZonedDateTime.TimeOfDay@ZonedDateTime:12  value -- TimeOfDay --> LocalTime.FromHourMinuteSecondNanosecond(8, 9, 10, 123456789)
+P:NodaTime.ZonedDateTime.Year@ZonedDateTime:22  value -- Year --> 2012
+P:NodaTime.ZonedDateTime.YearOfEra@ZonedDateTime:27  value -- YearOfEra --> 2012
+P:NodaTime.ZonedDateTime.Zone@ZonedDateTime:107  ZonedDateTime() -- Zone --> DateTimeZone.Utc
 
 ## failing (0)
