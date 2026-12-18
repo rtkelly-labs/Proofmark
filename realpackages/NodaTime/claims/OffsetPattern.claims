@@ -286,49 +286,49 @@ M:NodaTime.Text.OffsetPattern.Parse(System.String)
 # test Text/OffsetPatternTest.cs:63 ParseOnlyData[8]
     OffsetPattern.CreateWithInvariantCulture("Z+HH:mm") -- Parse("+00:00") --> Ok(Offset.Zero)
 # test Text/OffsetPatternTest.cs:99 ParseFailureData[0]
-    OffsetPattern.CreateWithInvariantCulture("g").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("") --> Fail    message: "The value string is empty."
+    OffsetPattern.CreateWithInvariantCulture("g").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("") --> Fail("The value string is empty.")
 # test Text/OffsetPatternTest.cs:100 ParseFailureData[1]
-    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail    message: "The value string does not match the required number from the format string \"HH\"."
+    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail("The value string does not match the required number from the format string \"HH\".")
 # test Text/OffsetPatternTest.cs:101 ParseFailureData[2]
-    OffsetPattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail    message: "The value string does not match the required number from the format string \"mm\"."
+    OffsetPattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail("The value string does not match the required number from the format string \"mm\".")
 # test Text/OffsetPatternTest.cs:102 ParseFailureData[3]
-    OffsetPattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail    message: "The value string does not match the required number from the format string \"ss\"."
+    OffsetPattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail("The value string does not match the required number from the format string \"ss\".")
 # test Text/OffsetPatternTest.cs:103 ParseFailureData[4]
-    OffsetPattern.CreateWithInvariantCulture("HH:mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12:34 ") --> Fail    message: "The format matches a prefix of the value string but not the entire string. Part not matching: \" \"."
+    OffsetPattern.CreateWithInvariantCulture("HH:mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12:34 ") --> Fail("The format matches a prefix of the value string but not the entire string. Part not matching: \" \".")
 # test Text/OffsetPatternTest.cs:104 ParseFailureData[5]
-    OffsetPattern.CreateWithInvariantCulture("H ").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1a") --> Fail    message: "The value string does not match a simple character in the format string \" \"."
+    OffsetPattern.CreateWithInvariantCulture("H ").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1a") --> Fail("The value string does not match a simple character in the format string \" \".")
 # test Text/OffsetPatternTest.cs:105 ParseFailureData[6]
-    OffsetPattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2:") --> Fail    message: "The format matches a prefix of the value string but not the entire string. Part not matching: \":\"."
+    OffsetPattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2:") --> Fail("The format matches a prefix of the value string but not the entire string. Part not matching: \":\".")
 # test Text/OffsetPatternTest.cs:106 ParseFailureData[7]
-    OffsetPattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match a simple character in the format string \".\"."
+    OffsetPattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match a simple character in the format string \".\".")
 # test Text/OffsetPatternTest.cs:107 ParseFailureData[8]
-    OffsetPattern.CreateWithInvariantCulture("%:").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match a time separator in the format string."
+    OffsetPattern.CreateWithInvariantCulture("%:").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match a time separator in the format string.")
 # test Text/OffsetPatternTest.cs:108 ParseFailureData[9]
-    OffsetPattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match the required number from the format string \"H\"."
+    OffsetPattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match the required number from the format string \"H\".")
 # test Text/OffsetPatternTest.cs:109 ParseFailureData[10]
-    OffsetPattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match the required number from the format string \"m\"."
+    OffsetPattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match the required number from the format string \"m\".")
 # test Text/OffsetPatternTest.cs:110 ParseFailureData[11]
-    OffsetPattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match the required number from the format string \"s\"."
+    OffsetPattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match the required number from the format string \"s\".")
 # test Text/OffsetPatternTest.cs:111 ParseFailureData[12]
-    OffsetPattern.CreateWithInvariantCulture(".H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match a simple character in the format string \".\"."
+    OffsetPattern.CreateWithInvariantCulture(".H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match a simple character in the format string \".\".")
 # test Text/OffsetPatternTest.cs:112 ParseFailureData[13]
-    OffsetPattern.CreateWithInvariantCulture("\\'").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail    message: "The value string does not match an escaped character in the format string: \"'\""
+    OffsetPattern.CreateWithInvariantCulture("\\'").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("a") --> Fail("The value string does not match an escaped character in the format string: \"'\"")
 # test Text/OffsetPatternTest.cs:113 ParseFailureData[14]
-    OffsetPattern.CreateWithInvariantCulture("'abc'").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("axc") --> Fail    message: "The value string does not match a quoted string in the pattern."
+    OffsetPattern.CreateWithInvariantCulture("'abc'").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("axc") --> Fail("The value string does not match a quoted string in the pattern.")
 # test Text/OffsetPatternTest.cs:114 ParseFailureData[15]
-    OffsetPattern.CreateWithInvariantCulture("%*").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("z") --> Fail    message: "The value string does not match a simple character in the format string \"*\"."
+    OffsetPattern.CreateWithInvariantCulture("%*").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("z") --> Fail("The value string does not match a simple character in the format string \"*\".")
 # test Text/OffsetPatternTest.cs:115 ParseFailureData[16]
-    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("24") --> Fail    message: "The value 24 is out of range for the field 'H' in the NodaTime.Offset type."
+    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("24") --> Fail("The value 24 is out of range for the field 'H' in the NodaTime.Offset type.")
 # test Text/OffsetPatternTest.cs:116 ParseFailureData[17]
-    OffsetPattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("60") --> Fail    message: "The value 60 is out of range for the field 'm' in the NodaTime.Offset type."
+    OffsetPattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("60") --> Fail("The value 60 is out of range for the field 'm' in the NodaTime.Offset type.")
 # test Text/OffsetPatternTest.cs:117 ParseFailureData[18]
-    OffsetPattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("60") --> Fail    message: "The value 60 is out of range for the field 's' in the NodaTime.Offset type."
+    OffsetPattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("60") --> Fail("The value 60 is out of range for the field 's' in the NodaTime.Offset type.")
 # test Text/OffsetPatternTest.cs:118 ParseFailureData[19]
-    OffsetPattern.CreateWithInvariantCulture("-HH") -- Parse("+12") --> Fail    message: "A positive value sign is not valid at this point."
+    OffsetPattern.CreateWithInvariantCulture("-HH") -- Parse("+12") --> Fail("A positive value sign is not valid at this point.")
 # test Text/OffsetPatternTest.cs:119 ParseFailureData[20]
-    OffsetPattern.CreateWithInvariantCulture("+HH:mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("+18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+    OffsetPattern.CreateWithInvariantCulture("+HH:mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("+18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
 # test Text/OffsetPatternTest.cs:120 ParseFailureData[21]
-    OffsetPattern.CreateWithInvariantCulture("+HH:mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("-18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+    OffsetPattern.CreateWithInvariantCulture("+HH:mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("-18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
 # test Text/OffsetPatternTest.cs:128 FormatAndParseData[0]
     OffsetPattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".") --> Ok(Offset.Zero)
 # test Text/OffsetPatternTest.cs:129 FormatAndParseData[1]

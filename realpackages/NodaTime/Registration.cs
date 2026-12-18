@@ -26,17 +26,40 @@ using Proofmark.Testing;
 
 namespace NodaTime.Claims
 {
-    /// <summary>A parse's outcome as a claim writes it: <c>Ok(LocalDate(1976, 7, 3))</c> or <c>Fail</c>.</summary>
+    /// <summary>A parse's outcome as a claim writes it: <c>Ok(LocalDate(1976, 7, 3))</c> or <c>Fail("message")</c>.</summary>
     public static class ParseResultTags
     {
         /// <summary>The successful parse of <paramref name="value"/>.</summary>
         public static ParseResult<T> Ok<T>(T value) => ParseResult<T>.ForValue(value);
 
-        /// <summary>A failed parse, whatever it failed with.</summary>
-        public static string Fail => "Fail";
+        /// <summary>A failed parse with <paramref name="message"/>.</summary>
+        public static ParseFailure Fail(string message) => new(message);
 
-        /// <summary>A ParseResult compares as ("Ok", its value) or "Fail": it has no value equality of its own.</summary>
+        /// <summary>
+        /// A ParseResult compares as ("Ok", its value) or a <see cref="ParseFailure"/> with its exception's message: it has
+        /// no value equality of its own.
+        /// </summary>
         [ProofmarkProjection]
-        public static object CompareAs<T>(ParseResult<T> result) => result.Success ? ("Ok", result.Value) : "Fail";
+        public static object CompareAs<T>(ParseResult<T> result) =>
+            result.Success ? ("Ok", result.Value) : new ParseFailure(ParseFailure.Reason(result.Exception.Message));
+    }
+
+    /// <summary>
+    /// A failed parse. Its message is NodaTime's reason, without the " Value being parsed: ..." it appends, which the
+    /// NodaTime tests leave out too: they check the message starts with the reason.
+    /// </summary>
+    public sealed record ParseFailure(string Message)
+    {
+        private const string ValueSuffix = " Value being parsed: ";
+
+        /// <summary>The reason in a NodaTime parse message: the text before " Value being parsed: ".</summary>
+        public static string Reason(string message)
+        {
+            var at = message.IndexOf(ValueSuffix, StringComparison.Ordinal);
+            return at < 0 ? message : message[..at];
+        }
+
+        /// <inheritdoc />
+        public override string ToString() => $"Fail(\"{Message}\")";
     }
 }

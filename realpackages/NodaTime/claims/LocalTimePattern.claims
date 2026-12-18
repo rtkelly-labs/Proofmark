@@ -40,29 +40,29 @@ M:NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture(System.String)
 
 M:NodaTime.Text.LocalTimePattern.Parse(System.String)
 # test Text/LocalTimePatternTest.cs:49 ParseFailureData[0]
-    LocalTimePattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail    message: "The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalTime type."
+    LocalTimePattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail("The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalTime type.")
 # test Text/LocalTimePatternTest.cs:50 ParseFailureData[1]
-    LocalTimePattern.CreateWithInvariantCulture("HH tt") -- Parse("17 AM") --> Fail    message: "The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.LocalTime type."
+    LocalTimePattern.CreateWithInvariantCulture("HH tt") -- Parse("17 AM") --> Fail("The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.LocalTime type.")
 # test Text/LocalTimePatternTest.cs:51 ParseFailureData[2]
-    LocalTimePattern.CreateWithInvariantCulture("h t") -- Parse("5 foo") --> Fail    message: "The value string does not match the AM or PM designator for the culture at the required place."
+    LocalTimePattern.CreateWithInvariantCulture("h t") -- Parse("5 foo") --> Fail("The value string does not match the AM or PM designator for the culture at the required place.")
 # test Text/LocalTimePatternTest.cs:52 ParseFailureData[3]
-    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04.") --> Fail("The value string does not match the required number from the format string \"FF\".")
 # test Text/LocalTimePatternTest.cs:53 ParseFailureData[4]
-    LocalTimePattern.CreateWithInvariantCulture("ss;FF") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss;FF") -- Parse("04.") --> Fail("The value string does not match the required number from the format string \"FF\".")
 # test Text/LocalTimePatternTest.cs:54 ParseFailureData[5]
-    LocalTimePattern.CreateWithInvariantCulture("ss.ff") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss.ff") -- Parse("04.") --> Fail("The value string does not match the required number from the format string \"ff\".")
 # test Text/LocalTimePatternTest.cs:55 ParseFailureData[6]
-    LocalTimePattern.CreateWithInvariantCulture("ss;ff") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss;ff") -- Parse("04.") --> Fail("The value string does not match the required number from the format string \"ff\".")
 # test Text/LocalTimePatternTest.cs:56 ParseFailureData[7]
-    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04.x") --> Fail("The value string does not match the required number from the format string \"FF\".")
 # test Text/LocalTimePatternTest.cs:57 ParseFailureData[8]
-    LocalTimePattern.CreateWithInvariantCulture("ss;FF") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss;FF") -- Parse("04.x") --> Fail("The value string does not match the required number from the format string \"FF\".")
 # test Text/LocalTimePatternTest.cs:58 ParseFailureData[9]
-    LocalTimePattern.CreateWithInvariantCulture("ss.ff") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss.ff") -- Parse("04.x") --> Fail("The value string does not match the required number from the format string \"ff\".")
 # test Text/LocalTimePatternTest.cs:59 ParseFailureData[10]
-    LocalTimePattern.CreateWithInvariantCulture("ss;ff") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+    LocalTimePattern.CreateWithInvariantCulture("ss;ff") -- Parse("04.x") --> Fail("The value string does not match the required number from the format string \"ff\".")
 # test Text/LocalTimePatternTest.cs:60 ParseFailureData[11]
-    LocalTimePattern.CreateWithInvariantCulture("HH tt") -- Parse("05 Foo") --> Fail    message: "The value string does not match the AM or PM designator for the culture at the required place."
+    LocalTimePattern.CreateWithInvariantCulture("HH tt") -- Parse("05 Foo") --> Fail("The value string does not match the AM or PM designator for the culture at the required place.")
 # test Text/LocalTimePatternTest.cs:64 ParseOnlyData[0]
     LocalTimePattern.CreateWithInvariantCulture("%f") -- Parse("4") --> Ok(LocalTime(0, 0, 0, 400))
 # test Text/LocalTimePatternTest.cs:65 ParseOnlyData[1]
