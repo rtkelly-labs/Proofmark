@@ -149,6 +149,20 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public async Task A_dispatched_receiver_passes_when_of_the_declaring_type_or_null_and_fails_past_a_claimed_throw()
+    {
+        Assert.Equal("text", ClaimCheck.Dispatches("text", static r => r is string, "String", "Trim"));
+        Assert.Null(ClaimCheck.Dispatches((object?)null, static r => r is string, "String", "Trim"));
+        Assert.Equal(
+            "PM0531 ran Int32.Trim, not String.Trim: the receiver was a Int32",
+            Assert.Throws<ClaimFailedException>(() => ClaimCheck.Dispatches((object)5, static r => r is string, "String", "Trim")).Message);
+        Assert.Equal(
+            "PM0531 ran Int32.Trim, not String.Trim: the receiver was a Int32",
+            await Fails(() => ClaimCheck.Throws(Claim, typeof(Exception), () => ClaimCheck.Dispatches((object)5, static r => r is string, "String", "Trim"))));
+        Assert.Equal("runs", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Dispatches(5, null!, "String", "Trim")).ParamName);
+    }
+
+    [Fact]
     public async Task Null_arguments_are_refused()
     {
         Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<int>)null!)).ParamName);
