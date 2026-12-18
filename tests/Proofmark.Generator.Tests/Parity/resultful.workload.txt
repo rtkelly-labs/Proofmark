@@ -2,49 +2,49 @@
 # every run they time against these counts.
 
 ## forwarded
-test classes                            47
-tests                                   50
+test classes                            30
+tests                                   31
 PM0103                                   8
 PM0105                                1311
 PM0510                                  22
 PM0511                                 363
 PM0520                                  77
-PM0524                                  12
+PM0524                                   3
 PM0525                                  37
-PM0527                                  40
+PM0527                                  68
 PM0602                                 161
 
 ## own
-test classes                            47
-tests                                   50
+test classes                            30
+tests                                   31
 PM0103                                   8
 PM0105                                1311
 PM0510                                  22
 PM0511                                 363
 PM0520                                  77
-PM0524                                  12
+PM0524                                   3
 PM0525                                  37
-PM0527                                  40
+PM0527                                  68
 PM0602                                 161
 
 ## rewritten, forwarded
-test classes                           331
-tests                                  512
+test classes                           251
+tests                                  367
 PM0105                                  22
 PM0510                                  22
 PM0511                                  22
 PM0520                                  27
-PM0524                                  42
+PM0524                                  31
 PM0525                                 276
-PM0527                                 246
+PM0527                                 402
 
 ## rewritten, own
-test classes                           331
-tests                                  512
+test classes                           251
+tests                                  367
 PM0105                                  22
 PM0510                                  22
 PM0511                                  22
 PM0520                                  27
-PM0524                                  42
+PM0524                                  31
 PM0525                                 276
-PM0527                                 246
+PM0527                                 402

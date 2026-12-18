@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Proofmark.Expressions;
 using Proofmark.Values;
@@ -24,12 +25,16 @@ internal sealed class ClaimTyping
     private readonly ClaimScope _scope;
     private readonly HashSet<ITypeParameterSymbol> _solvable = new(SymbolEqualityComparer.Default);
     private readonly Dictionary<ITypeParameterSymbol, ITypeSymbol> _solved = new(SymbolEqualityComparer.Default);
+    private readonly ISymbol _member;
+    private readonly ImmutableArray<ITypeParameterSymbol> _own;
 
     /// <summary>A typing for the documented <paramref name="member"/>, whose own and whose type's type parameters it solves.</summary>
     public ClaimTyping(Compilation compilation, ClaimScope scope, ISymbol member)
     {
         _compilation = compilation;
         _scope = scope;
+        _member = member;
+        _own = member is IMethodSymbol { TypeParameters: var own } ? own : [];
         _solvable.UnionWith(member is IMethodSymbol method ? method.TypeParameters : []);
         for (var type = member.ContainingType; type is not null; type = type.ContainingType)
         {
@@ -66,7 +71,8 @@ internal sealed class ClaimTyping
         }
 
         var last = Places.Count - 1;
-        return index < last || (count == Places.Count && input is ListExpr) ? Places[Math.Min(index, last)]
+        // A list, or null, as the one argument at the params place is the array itself, as C# takes it.
+        return index < last || (count == Places.Count && input is ListExpr or ConstantExpr { Value.Kind: ValueKind.Null }) ? Places[Math.Min(index, last)]
             : ((IArrayTypeSymbol)Places[last]).ElementType;
     }
 
@@ -93,14 +99,177 @@ internal sealed class ClaimTyping
                 Solve(returned, lambda.Body);
                 break;
             default:
-                if (TypeOf(expression) is { } type)
+                var learned = new Dictionary<ITypeParameterSymbol, ITypeSymbol>(_solved, Same);
+                var type = TypeOf(expression);
+                if (type is not null && Unify(at, type, learned))
                 {
-                    _ = Unify(at, type, _solved);
+                    Learn(learned);
+                }
+                else if (expression is CallExpr { Target: null, Names.Count: 0 } call && _scope.Symbols(call.Function).Count > 0)
+                {
+                    Through(at, call.Function, call.Arguments);
+                }
+                else if (expression is IdentifierExpr identifier)
+                {
+                    Through(at, identifier.Name, []);
+                }
+                else if (type is null && expression is not ConstantExpr)
+                {
+                    // An operator or member expression C# types itself, and may fix the type arguments of its place.
+                    _vague.UnionWith(Parameters(at));
                 }
 
                 break;
         }
     }
+
+    private void Learn(Dictionary<ITypeParameterSymbol, ITypeSymbol> learned)
+    {
+        foreach (var pair in learned)
+        {
+            _solved[pair.Key] = pair.Value;
+        }
+    }
+
+    /// <summary>
+    /// Learns what a registered call fixes at <paramref name="place"/> through the overloads that give the place's own
+    /// generic type, the arguments fixing what they can of each: <c>Ok(1)</c> at a <c>Result&lt;T, TError&gt;</c> says
+    /// <c>T</c> is <c>int</c> through <c>Ok&lt;T, TError&gt;(T)</c>, and nothing of <c>TError</c>. A type parameter the
+    /// overloads give differently, or only as one of their own still open, is learned from none.
+    /// </summary>
+    private void Through(ITypeSymbol place, string name, IReadOnlyList<Expr> arguments)
+    {
+        var types = arguments.Select(TypeOf).ToList();
+
+        var methods = _scope.Symbols(name).OfType<IMethodSymbol>().ToList();
+        var fits = Giving(place, methods, arguments, types, expanded: false);
+        fits = fits.Count > 0 ? fits : Giving(place, methods, arguments, types, expanded: true);
+        foreach (var parameter in fits.Count == 0 ? [] : fits[0].Keys.ToList())
+        {
+            if (!_solved.ContainsKey(parameter) && fits.All(fit => fit.TryGetValue(parameter, out var value) && Same.Equals(value, fits[0][parameter])))
+            {
+                _solved[parameter] = fits[0][parameter];
+            }
+        }
+    }
+
+    /// <summary>For each method whose arguments fit in the one form and whose return is the place's generic type, what it fixes of the place.</summary>
+    private List<Dictionary<ITypeParameterSymbol, ITypeSymbol>> Giving(ITypeSymbol place, List<IMethodSymbol> methods, IReadOnlyList<Expr> arguments, List<ITypeSymbol?> types, bool expanded)
+    {
+        var fits = new List<Dictionary<ITypeParameterSymbol, ITypeSymbol>>();
+        foreach (var method in methods)
+        {
+            var own = new Dictionary<ITypeParameterSymbol, ITypeSymbol>(Same);
+            var solvable = new HashSet<ITypeParameterSymbol>(method.TypeParameters, Same);
+            var learned = new Dictionary<ITypeParameterSymbol, ITypeSymbol>(Same);
+            if (Form(method, types.Count, expanded) is { } places
+                && places.Select((at, i) => types[i] is not { } type || Unify(at, type, own, solvable)).All(ok => ok))
+            {
+                // An argument this typing can't type, C# may: what it stands for is C#'s to infer, at the place too.
+                var inferred = new HashSet<ITypeParameterSymbol>(
+                    places.Where((at, i) => types[i] is null && arguments[i] is not ConstantExpr).SelectMany(at => Own(at, solvable)), Same);
+                if (Gives(place, method.ReturnType, own, solvable, learned, inferred))
+                {
+                    fits.Add(learned);
+                }
+            }
+        }
+
+        return fits;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="returned"/>, with what the method's arguments fixed of its own type parameters, has the
+    /// shape of <paramref name="place"/>, learning each of the member's type parameters it gives a closed type.
+    /// </summary>
+    private bool Gives(ITypeSymbol place, ITypeSymbol returned, Dictionary<ITypeParameterSymbol, ITypeSymbol> own, HashSet<ITypeParameterSymbol> solvable, Dictionary<ITypeParameterSymbol, ITypeSymbol> learned, HashSet<ITypeParameterSymbol> inferred)
+    {
+        if (place is ITypeParameterSymbol vague && Names(returned, inferred))
+        {
+            _ = _vague.Add(vague);
+        }
+
+        if (returned is ITypeParameterSymbol parameter)
+        {
+            if (!own.TryGetValue(parameter, out var fixedType))
+            {
+                return true;
+            }
+
+            returned = fixedType;
+        }
+
+        if (place is ITypeParameterSymbol placed)
+        {
+            if (!Names(returned, solvable))
+            {
+                learned[placed] = returned;
+            }
+
+            return true;
+        }
+
+        // An open place is a generic type, of the same definition as what fits it; an array place learns nothing here.
+        return BareInput.Open(place)
+            ? Same.Equals(place.OriginalDefinition, returned.OriginalDefinition) && place is INamedTypeSymbol named
+                && named.TypeArguments.Zip(((INamedTypeSymbol)returned).TypeArguments, (p, g) => (p, g)).All(pair => Gives(pair.p, pair.g, own, solvable, learned, inferred))
+            : Same.Equals(place, returned);
+    }
+
+    /// <summary>The method's own type parameters a type names.</summary>
+    private static IEnumerable<ITypeParameterSymbol> Own(ITypeSymbol type, HashSet<ITypeParameterSymbol> parameters) =>
+        Parts(type).OfType<ITypeParameterSymbol>().Where(parameters.Contains);
+
+    /// <summary>Whether a type names any of <paramref name="parameters"/> still open.</summary>
+    private static bool Names(ITypeSymbol type, HashSet<ITypeParameterSymbol> parameters) => Own(type, parameters).Any();
+
+    /// <summary>A type and every type it is built of: an array's element type, a generic type's arguments, in depth.</summary>
+    private static IEnumerable<ITypeSymbol> Parts(ITypeSymbol type) =>
+        [type, .. (type is INamedTypeSymbol named ? named.TypeArguments : type is IArrayTypeSymbol array ? [array.ElementType] : []).SelectMany(Parts)];
+
+    /// <summary>Whether the documented member has type parameters: its own, or its containing types'.</summary>
+    public bool Generic => _solvable.Count > 0;
+
+    private readonly HashSet<ITypeParameterSymbol> _vague = new(SymbolEqualityComparer.Default);
+
+    /// <summary>
+    /// Whether an expression C# types itself stands where a type parameter goes: C# infers the call then, and the claim
+    /// is not pinned, as this typing could solve the parameter otherwise than C# does (`1 + 1` is a long to C#).
+    /// </summary>
+    public bool Vague => _vague.Count > 0;
+
+    /// <summary>The member's type parameters a type names.</summary>
+    private IEnumerable<ITypeParameterSymbol> Parameters(ITypeSymbol type) => Own(type, _solvable);
+
+    /// <summary>Whether a registered name has a generic method among its overloads, which C# may not pick.</summary>
+    public bool HasGeneric(string name) => _scope.Symbols(name).OfType<IMethodSymbol>().Any(method => method.IsGenericMethod);
+
+    /// <summary>Whether the documented member's type declares another method of its name, which C# may bind instead.</summary>
+    public bool Overloaded => _member is IMethodSymbol && _member.ContainingType.GetMembers(_member.Name).Length > 1;
+
+    /// <summary>
+    /// The documented member's type parameters no input, lambda or outcome of the claim solves, in order, but for those
+    /// an expression C# types itself stands at, which C# may infer.
+    /// </summary>
+    public IReadOnlyList<string> Open =>
+        ((_member as IMethodSymbol)?.TypeParameters ?? []).Concat(Containing(_member.ContainingType).SelectMany(type => type.TypeParameters))
+            .Where(parameter => !_solved.ContainsKey(parameter) && !_vague.Contains(parameter)).Select(parameter => parameter.Name).ToList();
+
+    private static IEnumerable<INamedTypeSymbol> Containing(INamedTypeSymbol? type)
+    {
+        for (; type is not null; type = type.ContainingType)
+        {
+            yield return type;
+        }
+    }
+
+    /// <summary>
+    /// The documented method's type arguments as a call writes them, <c>&lt;int, string&gt;</c>, once all are solved, so
+    /// C# binds that method and no overload; empty for a method that has none, or while one is open.
+    /// </summary>
+    public string Arguments => !Vague && _own.Length > 0 && _own.All(_solved.ContainsKey)
+        ? $"<{string.Join(", ", _own.Select(parameter => ClaimScope.Display(_solved[parameter])))}>"
+        : "";
 
     /// <summary><paramref name="type"/> with every solved type parameter put in; null while any is still open.</summary>
     public ITypeSymbol? Closed(ITypeSymbol type) => type switch
@@ -183,9 +352,10 @@ internal sealed class ClaimTyping
     /// type arguments fixed by its arguments and, when given, by the type it must give: the one overload that fits,
     /// constructed; null when none or more than one does.
     /// </summary>
-    public IMethodSymbol? Bound(string name, IReadOnlyList<Expr> arguments, ITypeSymbol? gives)
+    public IMethodSymbol? Bound(string name, IReadOnlyList<Expr> arguments, ITypeSymbol? gives, bool loose = false)
     {
-        var types = arguments.Select(TypeOf).ToList();
+        // Loose, a registered call or name among the arguments fits any place: it is written as that place's type.
+        var types = arguments.Select(argument => loose && argument is CallExpr or IdentifierExpr ? null : TypeOf(argument)).ToList();
         var methods = _scope.Symbols(name).OfType<IMethodSymbol>().ToList();
 
         // C# prefers an overload the arguments fit as declared to one they fit only with its params array expanded.
@@ -213,7 +383,8 @@ internal sealed class ClaimTyping
 
             var map = new Dictionary<ITypeParameterSymbol, ITypeSymbol>(SymbolEqualityComparer.Default);
             var solvable = new HashSet<ITypeParameterSymbol>(method.TypeParameters, SymbolEqualityComparer.Default);
-            var fit = (gives is null || Unify(method.ReturnType, gives, map, solvable))
+            // What a method gives must convert to the type wanted, not the other way: a closed return is a conversion.
+            var fit = (gives is null || (BareInput.Open(method.ReturnType) ? Unify(method.ReturnType, gives, map, solvable) : _compilation.ClassifyCommonConversion(method.ReturnType, gives).IsImplicit))
                 && places.Select((place, i) => types[i] is not { } type || Unify(place, type, map, solvable)).All(ok => ok)
                 && method.TypeParameters.All(map.ContainsKey);
             if (fit)

@@ -45,6 +45,7 @@ internal sealed class ClaimLowering
     private readonly Dictionary<string, string> _recorded = new(StringComparer.Ordinal);
     private readonly Dictionary<Expr, string> _lifts = new(ClaimTypes.ByReference.Instance);
     private readonly Dictionary<Expr, ITypeSymbol> _typed = new(ClaimTypes.ByReference.Instance);
+    private readonly Dictionary<Expr, (ITypeSymbol Type, bool Spread)> _pinned = new(ClaimTypes.ByReference.Instance);
     private readonly ClaimTyping? _typing;
 
     /// <summary>The local a generated test's stand-ins record their calls into.</summary>
@@ -95,8 +96,8 @@ internal sealed class ClaimLowering
     /// <summary>The claim's outcome, which the typing also solves the member's result from.</summary>
     public Expr? Outcome { get; init; }
 
-    /// <summary>Whether the member's type parameters are solved for a claim with no tag too, for the types it compares.</summary>
-    public bool Solves { get; init; }
+    /// <summary>Whether the claim's call is the documented member's, its inputs and outcome typed against it.</summary>
+    public bool Pinned { get; private set; }
 
     /// <summary>A piece of the claim (an input, the operation, the outcome, a definition) and its offset, typed by CEL's rules.</summary>
     private void Root((Expr Root, int Offset) piece)
@@ -138,9 +139,12 @@ internal sealed class ClaimLowering
 
         Root((operationText.Expression!, operationText.Span.Start));
         var operation = operationText.Expression!;
-        if (inputs.Count == 0)
+        // The documented static method written as the claim's own call, `Fail("no") --> …`, takes its arguments as
+        // inputs, so they are typed and the call pinned like any other.
+        var documented = operation is CallExpr { Target: null } own && own.Function == target.Name && target.IsStatic && target.Kind == DocClaims.DocMemberKind.Method;
+        if (inputs.Count == 0 && !documented)
         {
-            return Lower(operation);
+            return target.IsConversion && _typing is { } typing ? Converted(operation, typing.Result!, typing) : Lower(operation);
         }
 
         var (name, arguments, names) = operation switch
@@ -163,7 +167,7 @@ internal sealed class ClaimLowering
         {
             // A static or extension method takes the inputs, then the call's own arguments, in parameter order.
             var slots = Slots(positional.Concat(callPositional).ToList(), named.Concat(callNamed).ToList());
-            return slots is null ? null : $"{target.Type}.{name}({slots})";
+            return slots is null ? null : $"{target.Type}.{name}{_typing?.Arguments}({slots})";
         }
 
         // An instance member, or another call: the first input is the receiver, the rest lead the arguments.
@@ -189,7 +193,19 @@ internal sealed class ClaimLowering
         // A name without parentheses is a property: `Some(1) -- IsSome --> true`.
         return operation is IdentifierExpr
             ? $"{Receiver(receiver)}.{Escape(name)}"
-            : $"{Receiver(receiver)}.{Escape(name)}({rest})";
+            : $"{Receiver(receiver)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
+    }
+
+    /// <summary>
+    /// A conversion operator's operand, typed as its parameter and cast to what it gives, so C# applies the operator the
+    /// claim documents and no other conversion; left as written while the operator's type is open.
+    /// </summary>
+    private string? Converted(Expr operand, ITypeSymbol result, ClaimTyping typing)
+    {
+        // The typed lowering runs only once the claim lowered as written, so its operand lowers.
+        Type([operand]);
+        var value = Lower(operand)!;
+        return typing.Closed(result) is { } closed ? $"(({ClaimScope.Display(closed)})({value}))" : value;
     }
 
     /// <summary>
@@ -238,13 +254,8 @@ internal sealed class ClaimLowering
             return;
         }
 
-        // A claim with no tag where Register looks has nothing to type, and most claims have none: typing costs symbols,
-        // so it is solved only for a tag, or for the closed types a generic projection compares (Solves).
         OpenBare = null;
-        if (!Solves && !inputs.Append(Outcome).Any(Tagged))
-        {
-            return;
-        }
+        Pinned = true;
 
         var placed = inputs.Select((input, i) => (Place: typing.Place(i, inputs.Count, input), Input: input))
             .Where(pair => pair.Place is not null)
@@ -264,6 +275,31 @@ internal sealed class ClaimLowering
         foreach (var (place, input) in placed)
         {
             Register(place, input);
+        }
+
+        // An argument of a member that has overloads is written as its place's closed type, so C# binds the member the
+        // claim documents and no overload that fits the value as written better: a lambda, a list or null. The
+        // receiver is the call's own; an argument given as a completed task is typed inside it.
+        if (!typing.Overloaded || typing.Vague)
+        {
+            return;
+        }
+
+        foreach (var (place, input) in placed.Skip(target.IsStatic ? 0 : 1))
+        {
+            if (_lifts.ContainsKey(input) || IsTag(input) || typing.Closed(place) is not { } closed)
+            {
+                continue;
+            }
+
+            // Only a value that converts implicitly is cast: a cast would make `1.5` an int where C# refuses it. A list
+            // is written as a collection expression, which converts to any collection place.
+            var own = typing.TypeOf(input);
+            var fits = own is not null && typing.Fits(closed, own);
+            if (fits || own is null || input is ListExpr)
+            {
+                _pinned[input] = (closed, Spread: !fits && input is ListExpr);
+            }
         }
     }
 
@@ -297,7 +333,9 @@ internal sealed class ClaimLowering
                     // Every input and the outcome are solved already, so a tag whose own type fitted would have closed it.
                     OpenBare ??= tag;
                 }
-                else if (own is null || !SymbolEqualityComparer.Default.Equals(own, closed))
+                // C# can bind a registered call to another overload than the one that gives its place's type (it
+                // prefers a non-generic method), so a call is always written with the type arguments that give it.
+                else if (own is null || (tag is CallExpr call && typing.HasGeneric(call.Function)) || !SymbolEqualityComparer.Default.Equals(own, closed))
                 {
                     _typed[tag] = closed;
                 }
@@ -310,15 +348,6 @@ internal sealed class ClaimLowering
     /// Whether C# may not type the expression where it stands: <c>[]</c>, or a registered value or call (a tag), which
     /// C# binds without its place.
     /// </summary>
-    /// <summary>Whether a tag is where <see cref="Register"/> looks: the expression, a list's elements or a lambda's body.</summary>
-    private bool Tagged(Expr? expression) => expression switch
-    {
-        null => false,
-        ListExpr { Elements.Count: > 0 } list => list.Elements.Any(Tagged),
-        LambdaExpr lambda => Tagged(lambda.Body),
-        _ => IsTag(expression),
-    };
-
     private bool IsTag(Expr expression) => expression switch
     {
         ListExpr list => list.Elements.Count == 0,
@@ -328,7 +357,7 @@ internal sealed class ClaimLowering
     };
 
     private bool Registers(string name) =>
-        name != target.Name && !_scenario.Contains(name) && !definitions.ContainsKey(name) && scope.Find(name).Count == 1;
+        !_scenario.Contains(name) && !definitions.ContainsKey(name) && scope.Find(name).Count == 1;
 
     /// <summary>
     /// A tag written as <paramref name="type"/>: a list as an array of its element type, a registered call with the
@@ -343,9 +372,25 @@ internal sealed class ClaimLowering
             return $"new {ClaimScope.Display(element)}[] {{ {string.Join(", ", list.Elements.Select(item => Lower(item)!))} }}";
         }
 
-        if (expression is CallExpr call && _typing!.Bound(call.Function, call.Arguments, type) is { IsGenericMethod: true } method)
+        if (expression is CallExpr call && (_typing!.Bound(call.Function, call.Arguments, type) ?? _typing.Bound(call.Function, call.Arguments, type, loose: true)) is { IsGenericMethod: true } method)
         {
+            // A tag the call takes is written as the type the chosen method takes there: Some(Fail("no")) as an
+            // Option<Result<int, string>> takes a Result<int, string>.
+            for (var i = 0; i < call.Arguments.Count && i < method.Parameters.Length; i++)
+            {
+                if (IsTag(call.Arguments[i]) && !SymbolEqualityComparer.Default.Equals(_typing.TypeOf(call.Arguments[i]), method.Parameters[i].Type))
+                {
+                    _typed[call.Arguments[i]] = method.Parameters[i].Type;
+                }
+            }
+
             return $"{ClaimScope.Display(method.ContainingType)}.{Escape(call.Function)}<{string.Join(", ", method.TypeArguments.Select(ClaimScope.Display))}>({Arguments(call)!})";
+        }
+
+        // A registered method written without parentheses, such as Ok, is a call with no arguments.
+        if (expression is IdentifierExpr identifier && _typing!.Bound(identifier.Name, [], type) is { IsGenericMethod: true } named)
+        {
+            return $"{ClaimScope.Display(named.ContainingType)}.{Escape(identifier.Name)}<{string.Join(", ", named.TypeArguments.Select(ClaimScope.Display))}>()";
         }
 
         // A value of a type of its own that doesn't convert is left to C#, whose error names it.
@@ -377,6 +422,15 @@ internal sealed class ClaimLowering
         {
             _ = _lifts.Remove(expression);
             return Lower(expression) is { } value ? $"{lift}({value})" : null;
+        }
+
+        if (_pinned.TryGetValue(expression, out var pinned))
+        {
+            // A list whose array doesn't convert to its place is spread into a collection expression, which does. Only
+            // the typed lowering pins, once the claim lowered as written, so the value lowers.
+            _ = _pinned.Remove(expression);
+            var value = Lower(expression)!;
+            return $"(({ClaimScope.Display(pinned.Type)})({(pinned.Spread ? $"[.. {value}]" : value)}))";
         }
 
         if (_typed.TryGetValue(expression, out var typed))

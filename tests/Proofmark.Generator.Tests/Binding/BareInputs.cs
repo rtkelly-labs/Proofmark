@@ -102,8 +102,8 @@ public sealed class BareInputs
 
         Assert.Equal(
             [
+                $"PM0527 {DocProject.LibPath}(45,9): '{WalkingSkeleton.Printed("[] ── Any() ──▶ false")}' never says what T is, nor does [], so Sums.Any<T>(IEnumerable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
                 $"PM0524 {DocProject.LibPath}(39,9): '{WalkingSkeleton.Printed("[] ── Name() ──▶ \"x\"")}' does not compile against Sums.Name(object): Cannot initialize type 'object' with a collection expression because the type is not constructible.",
-                $"PM0527 {DocProject.LibPath}(45,9): '{WalkingSkeleton.Printed("[] ── Any() ──▶ false")}' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
                 $"PM0524 {DocProject.LibPath}(57,9): '{WalkingSkeleton.Printed("Zero ── Twice() ──▶ Zero.Nope")}' does not compile against Sums.Twice(Meters): 'int' does not contain a definition for 'Nope' and no accessible extension method 'Nope' accepting a first argument of type 'int' could be found (are you missing a using directive or an assembly reference?)",
             ],
             generated.Diagnostics);
