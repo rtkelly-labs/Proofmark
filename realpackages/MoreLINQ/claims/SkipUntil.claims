@@ -1,0 +1,28 @@
+# MoreLINQ's SkipUntil, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:MoreLinq.MoreEnumerable.SkipUntil``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Boolean})
+# test SkipUntilTest.cs:27 SkipUntilPredicateNeverFalse
+    [0, 1, 2, 3, 4] -- SkipUntil(x => x != 100) --> [1, 2, 3, 4]
+# test SkipUntilTest.cs:34 SkipUntilPredicateNeverTrue
+    [0, 1, 2, 3, 4] -- SkipUntil(x => x == 100) --> []
+# test SkipUntilTest.cs:41 SkipUntilPredicateBecomesTrueHalfWay
+    [0, 1, 2, 3, 4] -- SkipUntil(x => x == 2) --> [3, 4]
+# test SkipUntilTest.cs:54 SkipUntilEvaluatesPredicateLazily
+    [-2, -1, 0, 1, 2] -- SkipUntil(x => 1 / x == -1) --> [0, 1, 2]
+# test SkipUntilTest.cs:77 TestSkipUntil([], 0)
+    [] -- SkipUntil(v => v >= 0) --> []
+# test SkipUntilTest.cs:77 TestSkipUntil([0], 0)
+    [0] -- SkipUntil(v => v >= 0) --> []
+# test SkipUntilTest.cs:77 TestSkipUntil([0], 1)
+    [0] -- SkipUntil(v => v >= 1) --> []
+# test SkipUntilTest.cs:77 TestSkipUntil([1, 2, 3], 0)
+    [1, 2, 3] -- SkipUntil(v => v >= 0) --> [2, 3]
+# test SkipUntilTest.cs:77 TestSkipUntil([1, 2, 3], 1)
+    [1, 2, 3] -- SkipUntil(v => v >= 1) --> [2, 3]
+# test SkipUntilTest.cs:77 TestSkipUntil([1, 2, 3], 2)
+    [1, 2, 3] -- SkipUntil(v => v >= 2) --> [3]
+# test SkipUntilTest.cs:77 TestSkipUntil([1, 2, 3], 3)
+    [1, 2, 3] -- SkipUntil(v => v >= 3) --> []
+# test SkipUntilTest.cs:77 TestSkipUntil([1, 2, 3], 4)
+    [1, 2, 3] -- SkipUntil(v => v >= 4) --> []
