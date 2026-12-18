@@ -70,6 +70,18 @@ Lib.Calc.Sum
     [1, 2] -- Sum() --> [1, 2].all(x, x > 0) ? 3 : 0
 ```
 
+In an input, arithmetic, a list and a `map` or `filter` are written in the type the parameter takes, as C# would
+write them, and an overflow throws as it would in C#:
+
+```claims
+Lib.Calc.Add
+    1 + 1, 3 -- Add() --> 5
+
+Lib.Calc.Sum
+    [1, 2, 3].map(x, x * 10) -- Sum() --> 60
+    [1, 2, 3].filter(x, x > 1) -- Sum() --> 5
+```
+
 ## Named arguments and lambdas
 
 Arguments may be named, in any order; a lambda takes one, several or no parameters:
@@ -123,18 +135,6 @@ Lib.Calc.Add
 
 ```text
 PM0202 '+' can't add an int and a double; convert one with int() or double()
-```
-
-Arithmetic in an input is a 64-bit CEL int, which an `int` parameter does not take, though a literal takes its
-parameter's type:
-
-```claims refuses PM0524
-Lib.Calc.Add
-    1 + 1, 3 -- Add() --> 5
-```
-
-```text
-PM0524 '1 + 1, 3 -- Add() --> 5' does not compile against Calc.Add(int, int): Argument 1: cannot convert from 'long' to 'int'
 ```
 
 `has()` is not run yet:
