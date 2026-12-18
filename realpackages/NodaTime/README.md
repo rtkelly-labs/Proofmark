@@ -40,7 +40,8 @@ claim the engine can't run yet is therefore reported with its code and counted, 
 [scoreboard.txt](scoreboard.txt) counts every claim line, with a table per type. Many claims wait on binder work that is
 queued:
 
-- NodaTime type names in scope, such as `LocalDate(2010, 1, 30)` and `Period.FromMonths(1)` (PM0520 today);
+- NodaTime type names in scope, such as `LocalDate(2010, 1, 30)` and `Period.FromMonths(1)` (PM0520 today, and PM0533
+  for a claim whose definition uses one);
 - definitions evaluated once per claim, which zone identity needs;
 - exception messages.
 
