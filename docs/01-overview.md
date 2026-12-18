@@ -180,3 +180,4 @@ PM0520 'Sum' is not a definition, a lambda parameter, Prices.Total(int[]) or a r
 | look up a code | [Errors](./12-errors.md) |
 | read claims from another file format | [Hosts](./13-hosts.md) |
 | see what is defended | [Security](./16-security.md) |
+| check claims from the command line | [CLI](./17-cli.md) |
