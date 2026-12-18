@@ -236,7 +236,7 @@ PM0522 '_' matches any value only in an outcome, as a list's item, a map's value
 ## Stand-ins
 
 A name the claim passes at a delegate parameter and never defines is a stand-in, which records its calls and returns
-a default. A note after four spaces checks it was not called; `--> f(1) runs` that it was called with those arguments:
+a default; one used anywhere else is PM0525 ([07-binding.md](./07-binding.md#stand-ins-and-definitions)). A note after four spaces checks it was not called; `--> f(1) runs` that it was called with those arguments:
 
 ```claims
 M:Lib.Text.OrElse(System.Nullable{System.Int32},System.Func{System.Int32})

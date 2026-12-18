@@ -63,18 +63,19 @@ internal static partial class DocRunner
         var where = $"{page.Path}:{block.Line}";
         if (block.Kind.Verb is Verb.Refuses)
         {
-            var marked = Marked(block, block.Kind.Code!);
-            var expected = marked.Count > 0 ? marked : claims.Count == 1 ? claims : [];
+            var codes = block.Kind.Codes;
+            var marked = codes.SelectMany(code => Marked(block, code).Select(line => (Code: code, Line: line))).OrderBy(static m => m.Line).ToList();
+            var expected = marked.Count > 0 ? marked : codes.Count == 1 && claims.Count == 1 ? [(codes[0], claims[0])] : [];
             if (expected.Count == 0)
             {
-                problems.Add($"{where}: a refuses block with several claims marks the refused ones with a # {block.Kind.Code} comment above each");
+                problems.Add($"{where}: a refuses block with several claims marks the refused ones with a # {string.Join(" or # ", codes)} comment above each");
                 return;
             }
 
             var found = diagnostics.Select(static d => $"{d.Id} at line {d.Line}").ToList();
-            if (!found.SequenceEqual(expected.Select(l => $"{block.Kind.Code} at line {l}")))
+            if (!found.SequenceEqual(expected.Select(static e => $"{e.Code} at line {e.Line}")))
             {
-                problems.Add($"{where}: expected {block.Kind.Code} at line {string.Join(", ", expected)}, but the engine gave {(found.Count == 0 ? "no diagnostic" : string.Join("; ", diagnostics.Select(static d => $"{d.Id} at line {d.Line}: {d.Message}")))}");
+                problems.Add($"{where}: expected {string.Join(", ", expected.Select(static e => $"{e.Code} at line {e.Line}"))}, but the engine gave {(found.Count == 0 ? "no diagnostic" : string.Join("; ", diagnostics.Select(static d => $"{d.Id} at line {d.Line}: {d.Message}")))}");
             }
 
             foreach (var d in diagnostics)
@@ -82,7 +83,7 @@ internal static partial class DocRunner
                 messages.Add($"{d.Id} {d.Message}");
             }
 
-            claims = [.. claims.Except(expected)];
+            claims = [.. claims.Except(expected.Select(static e => e.Line))];
         }
         else if (diagnostics.Count > 0)
         {
@@ -97,7 +98,11 @@ internal static partial class DocRunner
             var failure = tested.GetValueOrDefault(line);
             if (!tested.ContainsKey(line))
             {
-                problems.Add($"{page.Path}:{line}: no test ran this claim");
+                // In a refuses block the diagnostics are the check: a claim under a refused member has no test.
+                if (block.Kind.Verb is not Verb.Refuses)
+                {
+                    problems.Add($"{page.Path}:{line}: no test ran this claim");
+                }
             }
             else if (block.Kind.Verb is Verb.Fails)
             {

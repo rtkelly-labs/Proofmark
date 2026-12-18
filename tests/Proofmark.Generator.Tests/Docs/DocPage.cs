@@ -6,7 +6,8 @@ namespace Proofmark.Generator.Tests.Docs;
 /// A page's fenced blocks, each with the info string that says what it must do:
 /// <list type="bullet">
 /// <item><c>claims</c>: a <c>.claims</c> file whose every claim passes; <c>claims refuses PM0527</c>: it gives exactly that
-/// code, at each line under a <c># PM0527</c> comment or else at its only claim; <c>claims fails</c>: each claim fails
+/// code, at each line under a <c># PM0527</c> comment or else at its only claim (<c>refuses PM0520 PM0533</c>: those codes,
+/// each at its marked lines); <c>claims fails</c>: each claim fails
 /// (PM0501, or PM0502 for a stand-in a note says was not called), with the message a <c># gives ...</c>
 /// comment below it shows.</item>
 /// <item><c>csharp</c>: the page's library, compiled with its doc claims run; its <c>[assembly: ...]</c> lines are the
@@ -65,14 +66,12 @@ internal sealed partial record DocPage(string Path, IReadOnlyList<DocBlock> Bloc
 
     private static BlockKind? Parse(string info) => info.Split(' ', StringSplitOptions.RemoveEmptyEntries) switch
     {
-        ["claims"] => new BlockKind("claims", Verb.Passes, null, null),
-        ["claims", "fails"] => new BlockKind("claims", Verb.Fails, null, null),
-        ["claims", "refuses", var code] when Code().IsMatch(code) => new BlockKind("claims", Verb.Refuses, code, null),
-        ["csharp"] => new BlockKind("csharp", Verb.Passes, null, null),
-        ["csharp", "fails"] => new BlockKind("csharp", Verb.Fails, null, null),
-        ["csharp", "refuses", var code] when Code().IsMatch(code) => new BlockKind("csharp", Verb.Refuses, code, null),
-        ["text"] => new BlockKind("text", Verb.Shows, null, null),
-        [var language, "from", var file] when Excerpted.Contains(language, StringComparer.Ordinal) => new BlockKind(language, Verb.Excerpt, null, file),
+        ["claims" or "csharp", "refuses", .. var codes] when codes.Length > 0 && codes.All(static c => Code().IsMatch(c)) =>
+            new BlockKind(info.Split(' ')[0], Verb.Refuses, codes, null),
+        ["claims" or "csharp"] => new BlockKind(info, Verb.Passes, [], null),
+        ["claims" or "csharp", "fails"] => new BlockKind(info.Split(' ')[0], Verb.Fails, [], null),
+        ["text"] => new BlockKind("text", Verb.Shows, [], null),
+        [var language, "from", var file] when Excerpted.Contains(language, StringComparer.Ordinal) => new BlockKind(language, Verb.Excerpt, [], file),
         _ => null,
     };
 
@@ -91,7 +90,7 @@ internal enum Verb
 }
 
 /// <summary>A block's info string, read: its language, its verb, the code it refuses with, the file it is an excerpt of.</summary>
-internal sealed record BlockKind(string Language, Verb Verb, string? Code, string? From);
+internal sealed record BlockKind(string Language, Verb Verb, IReadOnlyList<string> Codes, string? From);
 
 /// <summary>
 /// One fenced block: <see cref="Line"/> is its opening fence's page line, so its content's line <c>i</c> (from 0) is page
