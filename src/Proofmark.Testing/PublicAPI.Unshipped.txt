@@ -55,6 +55,9 @@ Proofmark.Testing.ClaimEquality
 Proofmark.Testing.ProofmarkFunctionsAttribute
 Proofmark.Testing.ProofmarkFunctionsAttribute.ProofmarkFunctionsAttribute(params System.Type![]! types) -> void
 Proofmark.Testing.ProofmarkFunctionsAttribute.Types.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+Proofmark.Testing.ProofmarkNamespaceAttribute
+Proofmark.Testing.ProofmarkNamespaceAttribute.Namespaces.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Proofmark.Testing.ProofmarkNamespaceAttribute.ProofmarkNamespaceAttribute(params string![]! namespaces) -> void
 static Proofmark.Testing.Cel.And(System.Func<bool>! left, System.Func<bool>! right) -> bool
 static Proofmark.Testing.Cel.Compare(string! left, string! right) -> int
 static Proofmark.Testing.Cel.Concat(string! left, string! right) -> string!

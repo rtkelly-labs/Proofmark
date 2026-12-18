@@ -9,7 +9,8 @@ namespace Proofmark.Generator.DocClaims;
 /// Reads a standalone <c>.claims</c> file, which <c>&lt;ProofmarkClaimsFile&gt;</c> forwards as an AdditionalFile:
 /// claims about members of a library the test project references but does not own (a NuGet package, the BCL). A line
 /// at the margin is a member's documentation ID (<c>M:</c> or <c>P:</c>); the indented lines under it are its claims,
-/// one block; a blank line or a <c>#</c> comment is skipped. A claims file has no prose: an indented line that is
+/// one block; a blank line or a <c>#</c> comment is skipped. A <c>using NodaTime.Text</c> line above the first member
+/// imports that namespace for the file's claims. A claims file has no prose: an indented line that is
 /// neither a claim nor a definition is PM0530. Each member binds as a doc claim does, by
 /// its ID, and every position is the file's own, so a diagnostic or a failure points at the <c>.claims</c> line.
 /// <code>
@@ -33,6 +34,8 @@ internal static class ClaimsFile
     {
         var members = new List<DocMember>();
         var problems = new List<ClaimsFileProblem>();
+        var imports = new List<ClaimsImport>();
+        var imported = EquatableArray<string>.Empty;
         (string DocId, SourceSpot Spot, List<DocLine> Lines)? member = null;
         var headed = false;
         void Flush()
@@ -40,7 +43,7 @@ internal static class ClaimsFile
             if (member is { } done)
             {
                 var (kind, name) = KindAndName(done.DocId);
-                members.Add(new DocMember(done.DocId, kind, name, done.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(done.Lines)))));
+                members.Add(new DocMember(done.DocId, kind, name, done.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(done.Lines)))) { Imports = imported });
             }
 
             member = null;
@@ -88,8 +91,25 @@ internal static class ClaimsFile
                 continue;
             }
 
+            if (trimmed.StartsWith("using ", StringComparison.Ordinal))
+            {
+                var import = trimmed.Substring("using ".Length).Trim();
+                var at = new SourceSpot(path, number, 1);
+                if (headed)
+                {
+                    problems.Add(new ClaimsFileProblem(ClaimsFileProblemKind.NoMember, $"'{trimmed}' comes after the first member; put each using line above it", at));
+                }
+                else
+                {
+                    imports.Add(new ClaimsImport(import, at));
+                }
+
+                continue;
+            }
+
             Flush();
             headed = true;
+            imported = EquatableArray.From(imports.Select(import => import.Namespace).ToList());
             if (Refusal(trimmed) is { } refusal)
             {
                 problems.Add(new ClaimsFileProblem(ClaimsFileProblemKind.NoMember, refusal, new SourceSpot(path, number, 1)));
@@ -100,7 +120,7 @@ internal static class ClaimsFile
         }
 
         Flush();
-        return new ClaimsFileRead(EquatableArray.From(members), EquatableArray.From(problems));
+        return new ClaimsFileRead(EquatableArray.From(members), EquatableArray.From(problems)) { Imports = EquatableArray.From(imports) };
     }
 
     /// <summary>Why a header names no member a claim can call, or null for a method or property ID.</summary>
@@ -134,9 +154,17 @@ internal static class ClaimsFile
 /// <param name="Problems">Each line that names no member (PM0529) or is no claim (PM0530).</param>
 internal sealed record ClaimsFileRead(EquatableArray<DocMember> Members, EquatableArray<ClaimsFileProblem> Problems)
 {
+    /// <summary>Each namespace a <c>using</c> line above the first member imports, where it is: the binder checks it names one.</summary>
+    public EquatableArray<ClaimsImport> Imports { get; init; } = EquatableArray<ClaimsImport>.Empty;
+
     /// <summary>A file with no text: nothing read.</summary>
     public static ClaimsFileRead Empty { get; } = new(EquatableArray<DocMember>.Empty, EquatableArray<ClaimsFileProblem>.Empty);
 }
+
+/// <summary>A namespace a <c>.claims</c> file imports with a <c>using</c> line, and where the line is.</summary>
+/// <param name="Namespace">The namespace as written, such as <c>NodaTime.Text</c>.</param>
+/// <param name="Spot">The line.</param>
+internal sealed record ClaimsImport(string Namespace, SourceSpot Spot);
 
 /// <summary>A <c>.claims</c> file line the binder can't read: what is wrong, its whole message, and where it is.</summary>
 /// <param name="Kind">What is wrong, which the generator reports as its code.</param>

@@ -17,6 +17,9 @@ internal sealed class ClaimScope
     /// <summary>The registration attribute's metadata name.</summary>
     public const string Attribute = "Proofmark.Testing.ProofmarkFunctionsAttribute";
 
+    /// <summary>The namespace import attribute's metadata name.</summary>
+    public const string NamespaceAttribute = "Proofmark.Testing.ProofmarkNamespaceAttribute";
+
     /// <summary>The projection attribute's metadata name.</summary>
     public const string ProjectionAttribute = "Proofmark.Testing.ProofmarkProjectionAttribute";
 
@@ -25,15 +28,17 @@ internal sealed class ClaimScope
     private readonly Compilation _compilation;
     private readonly HashSet<INamedTypeSymbol> _registered;
     private readonly Dictionary<(string Name, string Assembly), IReadOnlyList<string>> _defining = new();
+    private readonly Dictionary<string, IReadOnlyList<string>> _imported = new(StringComparer.Ordinal);
 
     private ClaimScope(
         Compilation compilation,
         HashSet<INamedTypeSymbol> registered,
         Dictionary<string, List<Registered>> names,
         Dictionary<string, List<ISymbol>> symbols,
-        List<Projection> projections,
-        List<GenericProjection> generics,
-        List<ClaimDiagnostic> problems)
+        IReadOnlyList<Projection> projections,
+        IReadOnlyList<GenericProjection> generics,
+        IReadOnlyList<ClaimDiagnostic> problems,
+        IReadOnlyList<string> namespaces)
     {
         _compilation = compilation;
         _registered = registered;
@@ -42,6 +47,30 @@ internal sealed class ClaimScope
         Projections = projections;
         Generics = generics;
         Problems = problems;
+        Namespaces = namespaces;
+    }
+
+    /// <summary>The namespaces a claim's bare type names resolve in: the project's imports, and its file's.</summary>
+    public IReadOnlyList<string> Namespaces { get; }
+
+    /// <summary>This scope with a <c>.claims</c> file's imports added; this scope itself when there are none.</summary>
+    public ClaimScope Importing(IReadOnlyList<string> imports) =>
+        imports.Count == 0 ? this : new(_compilation, _registered, _names, _symbols, Projections, Generics, Problems, Namespaces.Concat(imports).ToList());
+
+    /// <summary>Whether <paramref name="name"/> (<c>NodaTime.Text</c>) names a namespace of the compilation or one it references.</summary>
+    public static bool IsNamespace(Compilation compilation, string name)
+    {
+        var space = compilation.GlobalNamespace;
+        foreach (var part in name.Split('.'))
+        {
+            space = Child(space, part);
+            if (space is null)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>The registered classes' <c>[ProofmarkProjection]</c> methods, each a static method of one closed parameter.</summary>
@@ -54,7 +83,7 @@ internal sealed class ClaimScope
     /// </summary>
     public IReadOnlyList<GenericProjection> Generics { get; }
 
-    /// <summary>A PM0526 for each projection method of another shape.</summary>
+    /// <summary>A PM0526 for each projection method of another shape, and a PM0520 for each import that names no namespace.</summary>
     public IReadOnlyList<ClaimDiagnostic> Problems { get; }
 
     /// <summary>The registrations of <paramref name="compilation"/>'s own assembly.</summary>
@@ -131,7 +160,26 @@ internal sealed class ClaimScope
             }
         }
 
-        return new ClaimScope(compilation, new HashSet<INamedTypeSymbol>(types, SymbolEqualityComparer.Default), names, symbols, projections, generics, problems);
+        var namespaces = new List<string>();
+        foreach (var attribute in compilation.Assembly.GetAttributes().Where(attribute => attribute.AttributeClass?.ToDisplayString() == NamespaceAttribute))
+        {
+            foreach (var name in attribute.ConstructorArguments.SelectMany(argument => argument.Values).Select(value => value.Value as string ?? ""))
+            {
+                if (IsNamespace(compilation, name))
+                {
+                    namespaces.Add(name);
+                    continue;
+                }
+
+                var at = attribute.ApplicationSyntaxReference!.GetSyntax().GetLocation().GetLineSpan();
+                problems.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.UnknownName,
+                    $"'{name}' in [assembly: ProofmarkNamespace] names no namespace of the project or the assemblies it references",
+                    new SourceSpot(at.Path, at.StartLinePosition.Line + 1, at.StartLinePosition.Character + 1)));
+            }
+        }
+
+        return new ClaimScope(compilation, new HashSet<INamedTypeSymbol>(types, SymbolEqualityComparer.Default), names, symbols, projections, generics, problems, namespaces);
     }
 
     /// <summary>The registered members called <paramref name="name"/>, one per class: none, one, or an ambiguity.</summary>
@@ -173,21 +221,38 @@ internal sealed class ClaimScope
     public string? TypeNamed(string name)
     {
         var named = _registered.Where(type => type.Name == name && type is { DeclaredAccessibility: Accessibility.Public, IsGenericType: false }).Take(2).ToList();
-        return named.Count == 1 ? Display(named[0]) : null;
+        var imported = Imported(name);
+        return named.Count == 1 ? Display(named[0]) : imported.Count == 1 ? $"global::{imported[0]}" : null;
+    }
+
+    /// <summary>
+    /// The public, non-generic types called <paramref name="name"/> in the imported namespaces, each qualified
+    /// (<c>NodaTime.Duration</c>): one binds, two or more are a name the claim must qualify.
+    /// </summary>
+    public IReadOnlyList<string> Imported(string name)
+    {
+        if (!_imported.TryGetValue(name, out var found))
+        {
+            _imported[name] = found = [.. Namespaces.Select(space => $"{space}.{name}")
+                .Where(qualified => Qualified(qualified.Split('.')) is { } type && type.Taken == qualified.Split('.').Length && type.Assemblies.Count == 1)
+                .Distinct(StringComparer.Ordinal)];
+        }
+
+        return found;
     }
 
     /// <summary>
     /// The public, non-generic types of <paramref name="assembly"/> called <paramref name="name"/> that no registration
-    /// names, as <c>typeof</c> names them: what a PM0520 on a type's name tells the user to register.
+    /// names, as <c>typeof</c> names them, with their namespaces: what a PM0520 on a type's name tells the user to import.
     /// </summary>
-    public IReadOnlyList<string> Unregistered(string name, string assembly) =>
+    public IReadOnlyList<(string Type, string Namespace)> Unregistered(string name, string assembly) =>
         [.. _compilation.SourceModule.ReferencedAssemblySymbols.Append(_compilation.Assembly)
             .Where(candidate => candidate.Name == assembly)
             .SelectMany(candidate => Types(candidate.GlobalNamespace))
             .Where(type => type.Name == name && type is { DeclaredAccessibility: Accessibility.Public, IsGenericType: false } && !_registered.Contains(type))
-            .Select(type => type.ToDisplayString())
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(type => type, StringComparer.Ordinal)];
+            .Select(type => (type.ToDisplayString(), type.ContainingNamespace.ToDisplayString()))
+            .Distinct()
+            .OrderBy(type => type.Item1, StringComparer.Ordinal)];
 
     /// <summary>
     /// The longest prefix of a dotted name's parts (<c>NodaTime.LocalDate.Add</c>) that names a public, non-generic type of

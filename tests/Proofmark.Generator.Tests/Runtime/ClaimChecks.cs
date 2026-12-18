@@ -169,6 +169,10 @@ public sealed class ClaimChecks
         Assert.Equal([typeof(Cel), typeof(ClaimCheck)], new ProofmarkFunctionsAttribute(typeof(Cel), typeof(ClaimCheck)).Types);
 
     [Fact]
+    public void An_import_names_its_namespaces() =>
+        Assert.Equal(["NodaTime", "NodaTime.Text"], new ProofmarkNamespaceAttribute("NodaTime", "NodaTime.Text").Namespaces);
+
+    [Fact]
     public void Cel_logic_decides_when_either_side_does_even_if_the_other_fails()
     {
         static bool Fails() => throw new DivideByZeroException();

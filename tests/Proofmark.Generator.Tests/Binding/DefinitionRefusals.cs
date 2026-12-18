@@ -35,7 +35,7 @@ public sealed class DefinitionRefusals
                 start -- Plus(period) --> start
             """);
 
-        const string Other = "'Other' is the type Lib.Other, which a claim names bare only when it is registered; write it qualified, Lib.Other, or register it with [assembly: ProofmarkFunctions(typeof(Lib.Other))]";
+        const string Other = "'Other' is the type Lib.Other, which a claim names bare only when its namespace is imported or it is registered; write it qualified, Lib.Other, or import its namespace with [assembly: ProofmarkNamespace(\"Lib\")]";
         Assert.Equal(
             [
                 $"PM0520 /tests/claims/lib.claims(2,14): {Other}",
