@@ -350,6 +350,7 @@ internal static class ClaimBinder
                 Projected = projected,
                 Asks = asks,
                 Pins = target.DocId,
+                Named = target.Name,
                 Exact = checks,
             };
             pending.Composed += setup is null ? 0 : 1;
@@ -647,7 +648,12 @@ internal static class ClaimBinder
             {
                 // A claim exercises its documented member somewhere in its call (Date.Min.PlusDays(1) reads Min); one that
                 // never does (Sum(a, b) under Add, Other.Add(a, b) under Day.Add) passes without it.
-                if (!body.DescendantNodesAndSelf().Any(node => model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition.GetDocumentationCommentId() == pins))
+                // The call itself is usually the member; otherwise only a name spelled as the member, a construction or an
+                // element access can bind it, so only those are bound.
+                var named = pending.Claims[test.Spot].Named;
+                if (called?.GetDocumentationCommentId() != pins && !body.DescendantNodesAndSelf()
+                    .Where(node => node is BaseObjectCreationExpressionSyntax or ElementAccessExpressionSyntax || (node is SimpleNameSyntax name && name.Identifier.ValueText == named))
+                    .Any(node => model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition.GetDocumentationCommentId() == pins))
                 {
                     failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
                         ?? (pending.Claims[test.Spot].Exact ? body.ToString() : ""));
@@ -913,6 +919,9 @@ internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyLi
 
     /// <summary>The doc ID of the claim's documented member, which its checked call must exercise.</summary>
     public string Pins { get; init; } = "";
+
+    /// <summary>The member's name in a claim, so the check binds only the names that could call it.</summary>
+    public string Named { get; init; } = "";
 
     /// <summary>
     /// Whether the checked call itself must bind the member (an overload, an extension, a generic member, a conversion or
