@@ -9,7 +9,7 @@ namespace Proofmark.Generator.Tests.Docs;
 /// <item><c>claims</c>: a <c>.claims</c> file whose every claim passes; <c>claims refuses PM0527</c>: it gives exactly that
 /// code, at each line under a <c># PM0527</c> comment or else at its only claim (<c>refuses PM0520 PM0533</c>: those codes,
 /// each at its marked lines); <c>claims fails</c>: each claim fails
-/// (PM0501, or PM0502 for a stand-in a note says was not called), with the message a <c># gives ...</c>
+/// (PM0501, PM0502 for a stand-in a note says was not called, or PM0801 for a fake asked what no given covers), with the message a <c># gives ...</c>
 /// comment below it shows.</item>
 /// <item><c>csharp</c>: the page's library, compiled with its doc claims run; its <c>[assembly: ...]</c> lines are the
 /// test project's registration too. <c>csharp fails</c> and <c>csharp refuses PM0520</c> are a library of their own,
