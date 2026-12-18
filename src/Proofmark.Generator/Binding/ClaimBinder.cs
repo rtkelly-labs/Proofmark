@@ -169,8 +169,10 @@ internal static class ClaimBinder
         CancellationToken cancellationToken)
     {
         var cases = new List<TestCase>();
+        var ordinal = 0;
         foreach (var block in member.Blocks)
         {
+            ordinal++;
             // A block that never closes runs to the comment's end, prose and all, so none of it is read as claims.
             if (block.Unclosed)
             {
@@ -221,11 +223,17 @@ internal static class ClaimBinder
                 }
             }
 
-            foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
+            // A claim's key is its source, its block's ordinal and its own, the same wherever the source is built:
+            // M:Lib.Calc.Add(System.Int32,System.Int32)#1.2, or claims/lib.claims#3.1, a file's header being its block.
+            var source = member.Source.Length > 0 ? member.Source : $"{target.DocId}#{ordinal}";
+            for (var index = 0; index < parsed.Claims.Count; index++)
             {
-                if (Case(claim, block, text, target, symbol, scope, defined, diagnostics, pending, cancellationToken) is { } test)
+                var claim = parsed.Claims[index];
+                if (!refused.Contains(claim.Location.Line)
+                    && Case(claim, block, text, target, symbol, scope, defined, diagnostics, pending, cancellationToken) is { } test)
                 {
-                    cases.Add(test);
+                    var key = $"{source}.{index + 1}";
+                    cases.Add(test with { Traits = EquatableArray.From([.. test.Traits, new TestTrait("Claim", key)]), Timed = key });
                 }
             }
         }

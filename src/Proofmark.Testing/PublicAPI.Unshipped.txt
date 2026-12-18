@@ -112,3 +112,8 @@ static Proofmark.Testing.ClaimPattern.Any.get -> Proofmark.Testing.ClaimPattern!
 static Proofmark.Testing.ClaimPattern.Tag(string! name, System.Func<object?, bool>? isResult, params object?[]! arguments) -> Proofmark.Testing.ClaimPattern!
 static Proofmark.Testing.ClaimCheck.Completes(string! claim, System.Action! actual) -> System.Threading.Tasks.Task!
 static Proofmark.Testing.ClaimCheck.Completes<T>(string! claim, System.Func<T>! actual) -> System.Threading.Tasks.Task!
+Proofmark.Testing.ClaimTiming
+Proofmark.Testing.ClaimTiming.Dispose() -> void
+const Proofmark.Testing.ClaimTiming.Variable = "PROOFMARK_TIMINGS" -> string!
+static Proofmark.Testing.ClaimTiming.Start(string! key, int line) -> Proofmark.Testing.ClaimTiming?
+static Proofmark.Testing.ClaimTiming.Start(string! key, int line, string? file) -> Proofmark.Testing.ClaimTiming?

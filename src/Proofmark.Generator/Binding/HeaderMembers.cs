@@ -142,7 +142,7 @@ internal static class HeaderMembers
             _ => (DocMemberKind.Method, member.Name),
         };
         // A member of a constructed type, IPattern<string>.Format through IShown, is its definition's: M:Lib.IPattern`1.Format(`0).
-        return new DocMember(member.OriginalDefinition.GetDocumentationCommentId()!, kind, name, header.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(lines)))) { Imports = header.Imports };
+        return new DocMember(member.OriginalDefinition.GetDocumentationCommentId()!, kind, name, header.Spot, EquatableArray.Of(new DocBlock(null, EquatableArray.From(lines)))) { Imports = header.Imports, Source = header.Source };
     }
 
     /// <summary>
