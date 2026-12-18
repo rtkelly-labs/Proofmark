@@ -56,6 +56,9 @@ Each test also carries a key for its claim, the member and the claim's place in 
 variable `PROOFMARK_TIMINGS` naming a file, each test appends one tab-separated line to it: the key, the call's
 microseconds, the check's, and the claim's line.
 
+Building with `-p:ProofmarkTimings=true` reports how long each claim took to bind, as PM0539 at its line
+([Errors](./12-errors.md#bind-timings-pm0539)).
+
 A claim's C# warning is PM0528 at its line ([Binding](./07-binding.md)), and a claim that doesn't hold is PM0501
 ([Outcomes](./06-outcomes.md)).
 
