@@ -1,6 +1,7 @@
 # Hosts
 
-A host reads claims out of another file format: it maps each piece of claim text back to its place in the document.
+A host reads claims out of another file format, through `Proofmark.Hosting`: it maps each piece of claim text back to
+its place in the document.
 
 ## A host
 
@@ -15,7 +16,7 @@ using Proofmark.Hosting;
 
 namespace Notes;
 
-/// <summary>Reads every line of a .lines file as a claim.</summary>
+/// <summary>Reads every line of a .lines file as a claim, but # lines.</summary>
 public sealed class LinesHost : IHost
 {
     public string Name => "lines";
@@ -25,7 +26,7 @@ public sealed class LinesHost : IHost
     public HostReading Read(HostDocument document, CancellationToken cancellationToken)
     {
         var writer = new FragmentWriter(document.Path, new Position(1, 1));
-        foreach (var (line, i) in document.Text.Split('\n').Select((line, i) => (line, i)))
+        foreach (var (line, i) in document.Text.Split('\n').Select((line, i) => (line, i)).Where(static l => !l.line.StartsWith('#')))
         {
             writer.Write(line, new Position(i + 1, 1)).NewLine();
         }
@@ -49,7 +50,7 @@ public static class Reading
     }
 
     /// <code>
-    /// "add.lines", "1 --> 1\n2 --> 2", 2 -- Locate() --> "add.lines:2:1"
+    /// "add.lines", "# prices\n1 --> 1", 1 -- Locate() --> "add.lines:2:1"
     /// </code>
     public static string Locate(string path, string text, int line) =>
         new HostCatalog([new LinesHost()]).Read(new HostDocument(path, text)).Fragments[0].Locate(line, 1).ToString();
@@ -58,8 +59,15 @@ public static class Reading
 
 ## A host that misbehaves
 
+| Code | Cause |
+|---|---|
+| PM0901 | no host reads the file |
+| PM0902 | two hosts read it |
+| PM0903 | the host throws |
+| PM0904 | the host maps text into another file |
+
 The catalog reports a second host for the same file, a host that throws, and text mapped into another file, each at the
-document's first line:
+document's first line ([Errors](./12-errors.md)):
 
 ```csharp
 using System.Threading;
