@@ -4,52 +4,52 @@
 # and compared by doc ID and text.
 
 claim lines                                192
-… refused                                   81
+… refused                                   51
 … parsed                                   192
-… bound                                    141
-… compiled                                 111
-… ran                                      111
-… passing                                  111
+… bound                                    174
+… compiled                                 141
+… ran                                      141
+… passing                                  141
 … failing with PM0501                        0
 … failing otherwise                          0
 … neither refused nor run                    0
-other lines refused                          6
+other lines refused                          3
 
 ## refused lines by code
-PM0520                                      26
-PM0524                                      13
+PM0520                                       2
+PM0524                                      16
 PM0527                                      17
-PM0533                                      25
+PM0533                                      16
 
 ## by file                         claims refused     ran passing  PM0501
 Batch                                 42      25      17      17       0
-CountBy                                5       5       0       0       0
-DistinctBy                             3       1       2       2       0
-ExceptBy                               4       1       3       3       0
+CountBy                                5       2       3       3       0
+DistinctBy                             3       0       3       3       0
+ExceptBy                               4       0       4       4       0
 Flatten                                4       4       0       0       0
 FullJoin                               0       0       0       0       0
-GroupAdjacent                          3       2       1       1       0
-Index                                  2       2       0       0       0
-IndexBy                                3       3       0       0       0
+GroupAdjacent                          3       1       2       2       0
+Index                                  2       0       2       2       0
+IndexBy                                3       1       2       2       0
 Interleave                             5       2       3       3       0
 Lag                                    3       0       3       3       0
 Lead                                   2       0       2       2       0
 LeftJoin                               0       0       0       0       0
 Maxima                                20       5      15      15       0
 Minima                                26       5      21      21       0
-OrderBy                                2       2       0       0       0
+OrderBy                                2       0       2       2       0
 Pairwise                               3       1       2       2       0
-PartialSort                            5       3       2       2       0
-Partition                             22       9      13      13       0
+PartialSort                            5       0       5       5       0
+Partition                             22       0      22      22       0
 Rank                                   7       0       7       7       0
-RunLengthEncode                        4       4       0       0       0
+RunLengthEncode                        4       1       3       3       0
 Scan                                   4       2       2       2       0
 SkipUntil                             12       1      11      11       0
 TakeUntil                              3       0       3       3       0
 Window                                 5       1       4       4       0
-ZipLongest                             3       3       0       0       0
+ZipLongest                             3       0       3       3       0
 
-## passing (111)
+## passing (141)
 M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)@Maxima:50  strings.Maxima(s => s.Length) -- Take(0) --> []
 M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)@Maxima:52  strings.Maxima(s => s.Length) -- Take(1) --> [\"hello\"]
 M:MoreLinq.IExtremaEnumerable`1.Take(System.Int32)@Maxima:54  strings.Maxima(s => s.Length) -- Take(2) --> [\"hello\", \"world\"]
@@ -89,16 +89,26 @@ M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},S
 M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@Batch:54  [1, 2, 3] -- Batch(3) --> [[1, 2, 3]]
 M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@Batch:56  [1, 2, 3] -- Batch(3) --> [[1, 2, 3]]
 M:MoreLinq.MoreEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Func{``0[],``1})@Batch:16  [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4, batch => batch.Sum()) --> [10, 26, 9]
+M:MoreLinq.MoreEnumerable.CountBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@CountBy:7  [1, 2, 3, 4, 5, 6, 1, 2, 3, 1, 1, 2] -- CountBy(c => c) --> [KeyValuePair.Create(1, 4), KeyValuePair.Create(2, 3), KeyValuePair.Create(3, 2), KeyValuePair.Create(4, 1), KeyValuePair.Create(5, 1), KeyValuePair.Create(6, 1)]
+M:MoreLinq.MoreEnumerable.CountBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@CountBy:9  sequence -- CountBy(c => c % 2) --> [KeyValuePair.Create(1, 50), KeyValuePair.Create(0, 50)]
+M:MoreLinq.MoreEnumerable.CountBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@CountBy:13  [\"a\", \"B\", \"c\", \"A\", \"b\", \"A\"] -- CountBy(c => c, StringComparer.OrdinalIgnoreCase) --> [KeyValuePair.Create(\"a\", 3), KeyValuePair.Create(\"B\", 2), KeyValuePair.Create(\"c\", 1)]
 M:MoreLinq.MoreEnumerable.DistinctBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@DistinctBy:6  [\"first\", \"second\", \"third\", \"fourth\", \"fifth\"] -- DistinctBy(word => word.Length) --> [\"first\", \"second\"]
+M:MoreLinq.MoreEnumerable.DistinctBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@DistinctBy:10  [\"first\", \"FIRST\", \"second\", \"second\", \"third\"] -- DistinctBy(word => word, StringComparer.OrdinalIgnoreCase) --> [\"first\", \"second\", \"third\"]
 M:MoreLinq.MoreEnumerable.DistinctBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@DistinctBy:12  [\"first\", \"second\", \"third\", \"fourth\", \"fifth\"] -- DistinctBy(word => word.Length, null) --> [\"first\", \"second\"]
 M:MoreLinq.MoreEnumerable.ExceptBy``2(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@ExceptBy:6  [\"aaa\", \"bb\", \"c\", \"dddd\"] -- ExceptBy([\"xx\", \"y\"], x => x.Length) --> [\"aaa\", \"dddd\"]
 M:MoreLinq.MoreEnumerable.ExceptBy``2(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@ExceptBy:8  [\"aaa\", \"bb\", \"c\", \"a\", \"b\", \"c\", \"dddd\"] -- ExceptBy([\"xx\"], x => x.Length) --> [\"aaa\", \"c\", \"dddd\"]
+M:MoreLinq.MoreEnumerable.ExceptBy``2(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@ExceptBy:12  [\"first\", \"second\", \"third\", \"fourth\"] -- ExceptBy([\"FIRST\", \"thiRD\", \"FIFTH\"], word => word, StringComparer.OrdinalIgnoreCase) --> [\"second\", \"fourth\"]
 M:MoreLinq.MoreEnumerable.ExceptBy``2(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@ExceptBy:14  [\"aaa\", \"bb\", \"c\", \"dddd\"] -- ExceptBy([\"xx\", \"y\"], x => x.Length, null) --> [\"aaa\", \"dddd\"]
 M:MoreLinq.MoreEnumerable.FirstOrDefault``1(MoreLinq.IExtremaEnumerable{``0})@Maxima:29  strings.Maxima(s => s.Length) -- FirstOrDefault() --> \"hello\"
 M:MoreLinq.MoreEnumerable.FirstOrDefault``1(MoreLinq.IExtremaEnumerable{``0})@Minima:29  strings.Minima(s => s.Length) -- FirstOrDefault() --> \"ax\"
 M:MoreLinq.MoreEnumerable.First``1(MoreLinq.IExtremaEnumerable{``0})@Maxima:22  strings.Maxima(s => s.Length) -- First() --> \"hello\"
 M:MoreLinq.MoreEnumerable.First``1(MoreLinq.IExtremaEnumerable{``0})@Minima:22  strings.Minima(s => s.Length) -- First() --> \"ax\"
 M:MoreLinq.MoreEnumerable.GroupAdjacent``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@GroupAdjacent:6  [\"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\", \"nine\", \"ten\"] -- GroupAdjacent(s => s.Length) --> [[\"one\", \"two\"], [\"three\"], [\"four\", \"five\"], [\"six\"], [\"seven\", \"eight\"], [\"nine\"], [\"ten\"]]
+M:MoreLinq.MoreEnumerable.GroupAdjacent``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@GroupAdjacent:10  [\"foo\", \"FOO\", \"Foo\", \"bar\", \"BAR\", \"Bar\"] -- GroupAdjacent(s => s, StringComparer.OrdinalIgnoreCase) --> [[\"foo\", \"FOO\", \"Foo\"], [\"bar\", \"BAR\", \"Bar\"]]
+M:MoreLinq.MoreEnumerable.IndexBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@IndexBy:6  [\"ana\", \"beatriz\", \"carla\", \"bob\", \"davi\", \"adriano\", \"angelo\", \"carlos\"] -- IndexBy(x => x.First()) --> [KeyValuePair.Create(0, \"ana\"), KeyValuePair.Create(0, \"beatriz\"), KeyValuePair.Create(0, \"carla\"), KeyValuePair.Create(1, \"bob\"), KeyValuePair.Create(0, \"davi\"), KeyValuePair.Create(1, \"adriano\"), KeyValuePair.Create(2, \"angelo\"), KeyValuePair.Create(1, \"carlos\")]
+M:MoreLinq.MoreEnumerable.IndexBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})@IndexBy:10  [\"a\", \"B\", \"c\", \"A\", \"b\", \"A\"] -- IndexBy(c => c, StringComparer.OrdinalIgnoreCase) --> [KeyValuePair.Create(0, \"a\"), KeyValuePair.Create(0, \"B\"), KeyValuePair.Create(0, \"c\"), KeyValuePair.Create(1, \"A\"), KeyValuePair.Create(1, \"b\"), KeyValuePair.Create(2, \"A\")]
+M:MoreLinq.MoreEnumerable.Index``1(System.Collections.Generic.IEnumerable{``0})@Index:6  [\"one\", \"two\", \"three\"] -- Index() --> [KeyValuePair.Create(0, \"one\"), KeyValuePair.Create(1, \"two\"), KeyValuePair.Create(2, \"three\")]
+M:MoreLinq.MoreEnumerable.Index``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@Index:10  [\"one\", \"two\", \"three\"] -- Index(10) --> [KeyValuePair.Create(10, \"one\"), KeyValuePair.Create(11, \"two\"), KeyValuePair.Create(12, \"three\")]
 M:MoreLinq.MoreEnumerable.Interleave``1(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0}[])@Interleave:10  [0, 0, 0, 0, 0, 0] -- Interleave([1, 1, 1, 1]) --> [0, 1, 0, 1, 0, 1, 0, 1, 0, 0]
 M:MoreLinq.MoreEnumerable.Interleave``1(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0}[])@Interleave:14  [1, 5, 8, 11, 14, 16] -- Interleave([2, 6, 9, 12], [], [3], [4, 7, 10, 13, 15, 17]) --> [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 M:MoreLinq.MoreEnumerable.Interleave``1(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0}[])@Interleave:6  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] -- Interleave([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) --> [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]
@@ -117,19 +127,33 @@ M:MoreLinq.MoreEnumerable.Maxima``2(System.Collections.Generic.IEnumerable{``0},
 M:MoreLinq.MoreEnumerable.Minima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@Minima:17  [\"ax\", \"hello\", \"world\", \"aa\", \"ab\", \"ay\", \"az\"] -- Minima(x => x[1]) --> [\"aa\"]
 M:MoreLinq.MoreEnumerable.Minima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})@Minima:6  [\"ax\", \"hello\", \"world\", \"aa\", \"ab\", \"ay\", \"az\"] -- Minima(x => x.Length) --> [\"ax\", \"aa\", \"ab\", \"ay\", \"az\"]
 M:MoreLinq.MoreEnumerable.Minima``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IComparer{``1})@Minima:11  strings -- Minima(x => x.Length, null) --> strings.Minima(x => x.Length)
+M:MoreLinq.MoreEnumerable.OrderBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},MoreLinq.OrderByDirection)@OrderBy:8  ascending -- OrderBy(x => x, OrderByDirection.Descending) --> descending
+M:MoreLinq.MoreEnumerable.OrderBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},MoreLinq.OrderByDirection)@OrderBy:9  descending -- OrderBy(x => x, OrderByDirection.Ascending) --> ascending
 M:MoreLinq.MoreEnumerable.Pairwise``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,``1})@Pairwise:10  [\"a\", \"b\", \"c\", \"d\"] -- Pairwise((x, y) => x + y) --> [\"ab\", \"bc\", \"cd\"]
 M:MoreLinq.MoreEnumerable.Pairwise``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,``1})@Pairwise:8  [0] -- Pairwise((x, y) => x + y) --> []
 M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@PartialSort:15  [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 3, 3, 3] -- PartialSort(5) --> [1, 2, 3, 3, 3]
 M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@PartialSort:6  [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] -- PartialSort(5) --> [0, 1, 2, 3, 4]
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32,MoreLinq.OrderByDirection)@PartialSort:10  [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] -- PartialSort(5, OrderByDirection.Ascending) --> [0, 1, 2, 3, 4]
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32,MoreLinq.OrderByDirection)@PartialSort:11  [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] -- PartialSort(5, OrderByDirection.Descending) --> [10, 9, 8, 7, 6]
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Collections.Generic.IComparer{``0})@PartialSort:19  [\"A\", \"b\", \"C\", \"d\", \"E\", \"f\", \"G\", \"h\", \"I\", \"j\", \"K\", \"l\", \"M\", \"n\", \"O\", \"p\", \"Q\", \"r\", \"S\", \"t\", \"U\", \"v\", \"W\", \"x\", \"Y\", \"z\"] -- PartialSort(5, StringComparer.Ordinal) --> [\"A\", \"C\", \"E\", \"G\", \"I\"]
 M:MoreLinq.MoreEnumerable.Partition``2(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{System.Boolean,``0}},System.Func{System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},``1})@Partition:14  evenOdd -- Partition((t, f) => t) --> [0, 2, 4, 6, 8]
 M:MoreLinq.MoreEnumerable.Partition``2(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{System.Boolean,``0}},System.Func{System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},``1})@Partition:15  evenOdd -- Partition((t, f) => f) --> [1, 3, 5, 7, 9]
 M:MoreLinq.MoreEnumerable.Partition``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Boolean},System.Func{System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},``1})@Partition:8  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- Partition(x => x % 2 == 0, (t, f) => t) --> [0, 2, 4, 6, 8]
 M:MoreLinq.MoreEnumerable.Partition``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Boolean},System.Func{System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``0},``1})@Partition:9  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- Partition(x => x % 2 == 0, (t, f) => f) --> [1, 3, 5, 7, 9]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:41  words -- Partition(\"foo\", StringComparer.OrdinalIgnoreCase, (foo, etc) => foo) --> [\"foo\", \"FOO\"]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:42  words -- Partition(\"foo\", StringComparer.OrdinalIgnoreCase, (foo, etc) => etc) --> [[\"bar\", \"Bar\"]]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:20  mod3 -- Partition(0, (m3, etc) => m3) --> [0, 3, 6, 9]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:21  mod3 -- Partition(0, (m3, etc) => etc) --> [[1, 4, 7], [2, 5, 8]]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:47  words -- Partition(\"foo\", \"bar\", StringComparer.OrdinalIgnoreCase, (foos, bar, etc) => foos) --> [\"foo\", \"FOO\"]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:48  words -- Partition(\"foo\", \"bar\", StringComparer.OrdinalIgnoreCase, (foos, bar, etc) => bar) --> [\"bar\", \"Bar\"]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:49  words -- Partition(\"foo\", \"bar\", StringComparer.OrdinalIgnoreCase, (foos, bar, etc) => etc) --> [[\"baz\", \"bAz\"], [\"QUx\", \"QuX\"]]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:26  mod3 -- Partition(0, 1, (ms, r1, etc) => ms) --> [0, 3, 6, 9]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:27  mod3 -- Partition(0, 1, (ms, r1, etc) => r1) --> [1, 4, 7]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:28  mod3 -- Partition(0, 1, (ms, r1, etc) => etc) --> [[2, 5, 8]]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:54  words -- Partition(\"foo\", \"bar\", \"baz\", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => foos) --> [\"foo\", \"FOO\"]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:55  words -- Partition(\"foo\", \"bar\", \"baz\", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => bar) --> [\"bar\", \"Bar\"]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:56  words -- Partition(\"foo\", \"bar\", \"baz\", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => baz) --> [\"baz\", \"bAz\"]
+M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Collections.Generic.IEqualityComparer{``0},System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:57  words -- Partition(\"foo\", \"bar\", \"baz\", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => etc) --> [[\"QUx\", \"QuX\"]]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:33  mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => ms) --> [0, 3, 6, 9]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:34  mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => r1) --> [1, 4, 7]
 M:MoreLinq.MoreEnumerable.Partition``3(System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``0,``0,``0,System.Func{System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{``1},System.Collections.Generic.IEnumerable{System.Linq.IGrouping{``0,``1}},``2})@Partition:35  mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => r2) --> [2, 5, 8]
@@ -141,6 +165,9 @@ M:MoreLinq.MoreEnumerable.Rank``1(System.Collections.Generic.IEnumerable{``0})@R
 M:MoreLinq.MoreEnumerable.Rank``1(System.Collections.Generic.IEnumerable{``0})@Rank:24  same -- Rank() --> allOnes
 M:MoreLinq.MoreEnumerable.Rank``1(System.Collections.Generic.IEnumerable{``0})@Rank:26  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- Rank() --> [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 M:MoreLinq.MoreEnumerable.Rank``1(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IComparer{``0})@Rank:6  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] -- Rank(null) --> [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+M:MoreLinq.MoreEnumerable.RunLengthEncode``1(System.Collections.Generic.IEnumerable{``0})@RunLengthEncode:14  [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6] -- RunLengthEncode() --> [KeyValuePair.Create(1, 1), KeyValuePair.Create(2, 2), KeyValuePair.Create(3, 3), KeyValuePair.Create(4, 4), KeyValuePair.Create(5, 5), KeyValuePair.Create(6, 6)]
+M:MoreLinq.MoreEnumerable.RunLengthEncode``1(System.Collections.Generic.IEnumerable{``0})@RunLengthEncode:16  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] -- RunLengthEncode() --> [KeyValuePair.Create(1, 1), KeyValuePair.Create(2, 1), KeyValuePair.Create(3, 1), KeyValuePair.Create(4, 1), KeyValuePair.Create(5, 1), KeyValuePair.Create(6, 1), KeyValuePair.Create(7, 1), KeyValuePair.Create(8, 1), KeyValuePair.Create(9, 1), KeyValuePair.Create(10, 1)]
+M:MoreLinq.MoreEnumerable.RunLengthEncode``1(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEqualityComparer{``0})@RunLengthEncode:10  [\"a\", \"A\", \"a\", \"b\", \"b\", \"B\", \"B\"] -- RunLengthEncode(StringComparer.InvariantCultureIgnoreCase) --> [KeyValuePair.Create(\"a\", 3), KeyValuePair.Create(\"b\", 4)]
 M:MoreLinq.MoreEnumerable.Scan``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,``0})@Scan:8  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] -- Scan((a, b) => a + b) --> [1, 3, 6, 10, 15, 21, 28, 36, 45, 55]
 M:MoreLinq.MoreEnumerable.Scan``2(System.Collections.Generic.IEnumerable{``0},``1,System.Func{``1,``0,``1})@Scan:14  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] -- Scan(0, (a, b) => a + b) --> [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55]
 M:MoreLinq.MoreEnumerable.SkipUntil``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Boolean})@SkipUntil:10  [0, 1, 2, 3, 4] -- SkipUntil(x => x == 2) --> [3, 4]
@@ -161,5 +188,8 @@ M:MoreLinq.MoreEnumerable.Window``1(System.Collections.Generic.IEnumerable{``0},
 M:MoreLinq.MoreEnumerable.Window``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@Window:13  sequence -- Window(101) --> []
 M:MoreLinq.MoreEnumerable.Window``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@Window:15  [1, 2, 3, 4, 5] -- Window(2) --> [[1, 2], [2, 3], [3, 4], [4, 5]]
 M:MoreLinq.MoreEnumerable.Window``1(System.Collections.Generic.IEnumerable{``0},System.Int32)@Window:7  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] -- Window(-5) --> throws ArgumentOutOfRangeException
+M:MoreLinq.MoreEnumerable.ZipLongest``3(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``1},System.Func{``0,``1,``2})@ZipLongest:10  [1, 2, 3] -- ZipLongest([\"foo\", \"bar\", \"baz\"], (a, b) => KeyValuePair.Create(a, b)) --> [KeyValuePair.Create(1, \"foo\"), KeyValuePair.Create(2, \"bar\"), KeyValuePair.Create(3, \"baz\")]
+M:MoreLinq.MoreEnumerable.ZipLongest``3(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``1},System.Func{``0,``1,``2})@ZipLongest:6  [1] -- ZipLongest([\"foo\", \"bar\", \"baz\"], (a, b) => KeyValuePair.Create(a, b)) --> [KeyValuePair.Create(1, \"foo\"), KeyValuePair.Create(0, \"bar\"), KeyValuePair.Create(0, \"baz\")]
+M:MoreLinq.MoreEnumerable.ZipLongest``3(System.Collections.Generic.IEnumerable{``0},System.Collections.Generic.IEnumerable{``1},System.Func{``0,``1,``2})@ZipLongest:8  [1, 2] -- ZipLongest([\"foo\", \"bar\", \"baz\"], (a, b) => KeyValuePair.Create(a, b)) --> [KeyValuePair.Create(1, \"foo\"), KeyValuePair.Create(2, \"bar\"), KeyValuePair.Create(0, \"baz\")]
 
 ## failing (0)
