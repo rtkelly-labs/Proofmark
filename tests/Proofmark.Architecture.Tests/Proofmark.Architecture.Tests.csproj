@@ -4,7 +4,7 @@
        state and the generator's cached models, read from the built src assemblies with ArchUnitNET (their IL) and
        reflection. It reaches no internals: what it inspects it reads, so it needs no InternalsVisibleTo grant. -->
   <ItemGroup>
-    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Claims/Proofmark.Claims.csproj" />
     <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
     <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />

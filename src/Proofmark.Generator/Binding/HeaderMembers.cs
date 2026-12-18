@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Model;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.Binding;
 

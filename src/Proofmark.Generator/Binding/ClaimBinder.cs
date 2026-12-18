@@ -2,12 +2,12 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.Binding;
 

@@ -29,7 +29,7 @@ the outcome, with spaces around them, since `1--2` is CEL; the Unicode `──` 
   without proto messages or cel-go's other extension libraries, proven against the vendored cel-conformance suite (each case it skips listed with a reason) and frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates
   with no side effects: a bounded run that gives a value or an error value. It reads no syntax beyond CEL, so
   `f(a: 1)` and `xs.Map(x => x + 1)` are refused with exact diagnostics. NativeAOT- and trim-safe.
-- **The spec surface** (`Proofmark.Scenarios`): one-line claims, `.claims` blocks and Gherkin scenarios, whose
+- **The spec surface** (`Proofmark.Claims`): one-line claims, `.claims` blocks and Gherkin scenarios, whose
   expressions are strict CEL plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`),
   read by `SpecParser` into the same tree.
 
@@ -45,7 +45,7 @@ its packed packages (`tests/Proofmark.DocTests`).
 | Package | What it is |
 |---|---|
 | `Proofmark.Cel` | strict CEL: tree, lexer, parser, checker and rules, values, bounded evaluator |
-| `Proofmark.Scenarios` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
+| `Proofmark.Claims` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
 | `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
 | `Proofmark.Testing` | the claim generator and its runtime: install it in a test project, add `<ProofmarkDocProject Include="..\Lib\Lib.csproj" />` beside the `ProjectReference`, and Lib's doc claims run as tests; claims about a package it doesn't own go in `.claims` files (`<ProofmarkClaimsFile>`, [docs/04-claims-files.md](docs/04-claims-files.md)) |
 

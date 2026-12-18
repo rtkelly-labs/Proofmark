@@ -9,14 +9,14 @@
     <Description>Generates xUnit v3 tests from Proofmark claims in XML doc comments.</Description>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
-    <!-- Not a package of its own: Proofmark.Testing packs this assembly, with Proofmark.Scenarios and Proofmark.Cel, in
+    <!-- Not a package of its own: Proofmark.Testing packs this assembly, with Proofmark.Claims and Proofmark.Cel, in
          analyzers/dotnet/cs. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <!-- Claims and Gherkin are read with slice 2's parsers, which bring the core. Private: the compiler loads them from
          the generator's own folder, so they never become a dependency of the consumer's project. -->
-    <ProjectReference Include="../Proofmark.Scenarios/Proofmark.Scenarios.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../Proofmark.Claims/Proofmark.Claims.csproj" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Generator.Tests" />

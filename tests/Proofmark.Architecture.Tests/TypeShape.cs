@@ -16,10 +16,10 @@ public sealed class TypeShape
     /// </summary>
     private static readonly Dictionary<string, string[]> Friends = new(StringComparer.Ordinal)
     {
-        // Scenarios reads the spec forms through the internal Parser.Parse(source, spec, definition); the two release together.
-        ["Proofmark.Cel"] = ["Proofmark.Cel.Tests", "Proofmark.Scenarios"],
-        // The generator reads the claim arrows; it ships the Scenarios build beside itself.
-        ["Proofmark.Scenarios"] = ["Proofmark.Generator", "Proofmark.Scenarios.Tests"],
+        // Claims reads the spec forms through the internal Parser.Parse(source, spec, definition); the two release together.
+        ["Proofmark.Cel"] = ["Proofmark.Cel.Tests", "Proofmark.Claims"],
+        // The generator reads the claim arrows; it ships the Claims build beside itself.
+        ["Proofmark.Claims"] = ["Proofmark.Claims.Tests", "Proofmark.Generator"],
         ["Proofmark.Hosting"] = ["Proofmark.Hosting.Tests"],
         ["Proofmark.Testing"] = [],
         // The regression suite drives the generator's doc-comment front end.

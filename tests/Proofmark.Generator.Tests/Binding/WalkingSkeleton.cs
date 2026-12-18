@@ -201,5 +201,5 @@ public sealed class WalkingSkeleton
 
     /// <summary>A claim line as the printer writes it, so these tests follow the canonical notation.</summary>
     internal static string Printed(string line) =>
-        Scenarios.ClaimPrinter.TryPrintLine((Scenarios.Claim)Scenarios.ClaimParser.ParseLine(line, new(1, 1)).Line!, out var printed) ? printed : line;
+        Claims.ClaimPrinter.TryPrintLine((Claims.Claim)Claims.ClaimParser.ParseLine(line, new(1, 1)).Line!, out var printed) ? printed : line;
 }

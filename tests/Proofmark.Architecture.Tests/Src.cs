@@ -15,7 +15,7 @@ internal static class Src
 {
     public static readonly Assembly Cel = typeof(Proofmark.Expressions.Parser).Assembly;
 
-    public static readonly Assembly Scenarios = typeof(Proofmark.Scenarios.ClaimParser).Assembly;
+    public static readonly Assembly Claims = typeof(Proofmark.Claims.ClaimParser).Assembly;
 
     public static readonly Assembly Hosting = typeof(Proofmark.Hosting.HostCatalog).Assembly;
 
@@ -23,7 +23,7 @@ internal static class Src
 
     public static readonly Assembly Generator = typeof(Proofmark.Generator.ClaimGenerator).Assembly;
 
-    public static readonly Assembly[] All = [Cel, Scenarios, Hosting, Testing, Generator];
+    public static readonly Assembly[] All = [Cel, Claims, Hosting, Testing, Generator];
 
     public static readonly LoadedArchitecture Loaded = new ArchLoader().LoadAssemblies(All).Build();
 

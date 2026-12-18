@@ -1,7 +1,7 @@
 using BenchmarkDotNet.Attributes;
+using Proofmark.Claims;
+using Proofmark.Claims.Gherkin;
 using Proofmark.Expressions;
-using Proofmark.Scenarios;
-using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Benchmarks;
 

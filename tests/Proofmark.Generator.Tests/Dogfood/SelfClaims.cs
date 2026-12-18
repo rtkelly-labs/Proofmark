@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Tests.Binding;
-using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Dogfood;

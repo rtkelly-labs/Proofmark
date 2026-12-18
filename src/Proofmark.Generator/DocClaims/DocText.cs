@@ -1,5 +1,5 @@
 using System.Text;
-using Proofmark.Scenarios;
+using Proofmark.Claims;
 
 namespace Proofmark.Generator.DocClaims;
 

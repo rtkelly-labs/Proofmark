@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
+using Proofmark.Claims.Tests.Model;
 using Proofmark.Expressions;
 using Proofmark.Generator;
 using Proofmark.Generator.DocClaims;
@@ -9,8 +11,6 @@ using Proofmark.Generator.Gherkin;
 using Proofmark.Generator.Tests;
 using Proofmark.Hosting;
 using Proofmark.Hosting.Tests.YamlHost;
-using Proofmark.Scenarios;
-using Proofmark.Scenarios.Tests.Model;
 
 namespace Proofmark.Regression.Tests.Traces;
 

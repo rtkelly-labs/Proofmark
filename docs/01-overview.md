@@ -34,7 +34,7 @@ example on these pages runs this way.
 |---|---|
 | `Proofmark.Testing` | runs claims as tests: install it in a test project; it carries the claim generator |
 | `Proofmark.Cel` | parses, type-checks and evaluates strict CEL, with a bounded evaluator |
-| `Proofmark.Scenarios` | reads claim lines, `.claims` blocks and Gherkin into claims |
+| `Proofmark.Claims` | reads claim lines, `.claims` blocks and Gherkin into claims |
 | `Proofmark.Hosting` | lets a host read claims from another file format, with locations mapped back |
 
 ## Who it is for
