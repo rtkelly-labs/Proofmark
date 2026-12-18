@@ -1,6 +1,6 @@
 # The proofmark command line
 
-`proofmark` checks a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
+`proofmark` checks and lays out a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
 
 ## check
 
@@ -71,4 +71,54 @@ Options:
   -p:Name=Value              An MSBuild property for the build, such as -p:ProofmarkPackageVersion=1.2.3.
 
 Exit code: 0 when no diagnostic is an error, 1 when one is, 2 for a usage error.
+```
+
+## format
+
+`format` lays out `.claims` files canonically and changes no claim. It needs no build. This file:
+
+```claims from tests/Proofmark.Tool.Tests/Docs/examples/layout/messy.claims
+using Lib.Text
+using Lib
+M:Lib.Calc.Add(System.Int32,System.Int32)
+  1,2 -- Add() --> 3
+   two, 2 ── Add() ──▶ 4      given two == 2
+  (two=2)
+# with a zero
+  0 , 0 --  Add()  --> 0
+P:Lib.Calc.Zero
+
+
+    Zero --> 0
+```
+
+becomes this:
+
+```claims from tests/Proofmark.Tool.Tests/Docs/examples/layout/tidy.claims
+using Lib
+using Lib.Text
+
+M:Lib.Calc.Add(System.Int32,System.Int32)
+    (two = 2)
+    1, 2 -- Add() --> 3
+    two, 2 -- Add() --> 4    given two == 2
+# with a zero
+    0, 0 -- Add() --> 0
+
+P:Lib.Calc.Zero
+    Zero --> 0
+```
+
+The using lines are sorted. Each claim gets one space around its arrows, four spaces before each note, and the ASCII
+arrows. A definition reads `(name = value)` and moves above the claims of its section; a comment at the margin starts a
+new section, so it stays where it is. Bodies are indented four spaces, and one blank line separates blocks. A line that
+doesn't parse keeps its text.
+
+`--check` changes nothing. It names each file that isn't laid out canonically, for CI:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/format.transcript
+$ proofmark format layout --check
+layout/messy.claims
+1 of 2 files not laid out canonically
+# exit 1
 ```
