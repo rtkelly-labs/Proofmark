@@ -13,6 +13,8 @@ Besides its lambda parameters and its block's definitions, a claim names these:
 This page's claims are about this library:
 
 ```csharp
+using System;
+
 namespace Lib
 {
     public sealed record Root(int N);
@@ -25,7 +27,7 @@ namespace Lib.Time
         public static Span Zero => new(0);
     }
 
-    public sealed class BadSpan : System.Exception { }
+    public sealed class BadSpan : Exception { }
 }
 
 namespace Lib.Time.Units

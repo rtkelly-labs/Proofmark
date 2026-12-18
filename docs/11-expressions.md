@@ -11,25 +11,29 @@ lambdas:
 | optionals (`.?`, `optional.of`) | not run yet | yes |
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Lib;
 
 public static class Calc
 {
     public static int Add(int a, int b) => a + b;
 
-    public static long Sum(int[] xs) => System.Linq.Enumerable.Sum(xs);
+    public static long Sum(int[] xs) => xs.Sum();
 
-    public static int[] Doubles(int[] xs) => System.Array.ConvertAll(xs, static x => x * 2);
+    public static int[] Doubles(int[] xs) => Array.ConvertAll(xs, static x => x * 2);
 
     public static string Join(string a, string b) => a + b;
 
-    public static bool Has(System.Collections.Generic.Dictionary<string, int> map, string key) => map.ContainsKey(key);
+    public static bool Has(Dictionary<string, int> map, string key) => map.ContainsKey(key);
 
-    public static int Apply(int value, System.Func<int, int> f) => f(value);
+    public static int Apply(int value, Func<int, int> f) => f(value);
 
-    public static int Fold(int[] xs, System.Func<int, int, int> f) => System.Linq.Enumerable.Aggregate(xs, f);
+    public static int Fold(int[] xs, Func<int, int, int> f) => xs.Aggregate(f);
 
-    public static string Pick(System.Func<string> f) => f();
+    public static string Pick(Func<string> f) => f();
 }
 ```
 

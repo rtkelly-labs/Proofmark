@@ -9,6 +9,7 @@ A host names the files it reads, and writes their claims into fragments with a `
 line's place; a `HostCatalog` picks the host for a document:
 
 ```csharp
+using System;
 using System.Linq;
 using System.Threading;
 using Proofmark.Expressions;
@@ -21,7 +22,7 @@ public sealed class LinesHost : IHost
 {
     public string Name => "lines";
 
-    public bool Reads(string path) => path.EndsWith(".lines", System.StringComparison.Ordinal);
+    public bool Reads(string path) => path.EndsWith(".lines", StringComparison.Ordinal);
 
     public HostReading Read(HostDocument document, CancellationToken cancellationToken)
     {
@@ -70,6 +71,7 @@ The catalog reports a second host for the same file, a host that throws, and tex
 document's first line ([Errors](./12-errors.md)):
 
 ```csharp
+using System;
 using System.Threading;
 using Proofmark.Expressions;
 using Proofmark.Hosting;
@@ -80,7 +82,7 @@ public sealed class MoreLines : IHost
 {
     public string Name => "more-lines";
 
-    public bool Reads(string path) => path.EndsWith(".lines", System.StringComparison.Ordinal);
+    public bool Reads(string path) => path.EndsWith(".lines", StringComparison.Ordinal);
 
     public HostReading Read(HostDocument document, CancellationToken cancellationToken) => new([], []);
 }
@@ -92,7 +94,7 @@ public sealed class Broken : IHost
     public bool Reads(string path) => true;
 
     public HostReading Read(HostDocument document, CancellationToken cancellationToken) =>
-        throw new System.InvalidOperationException("bug");
+        throw new InvalidOperationException("bug");
 }
 
 public sealed class Elsewhere : IHost

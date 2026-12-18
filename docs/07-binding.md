@@ -17,6 +17,11 @@ the rest, and C# binds what the claim lowers to, checked against that member.
 This page's claims are about this library:
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
 namespace Lib;
 
 public readonly record struct Money(decimal Amount)
@@ -36,19 +41,19 @@ public static class Seq
 {
     public static int Count(params int[] items) => items.Length;
 
-    public static bool Any<T>(System.Collections.Generic.IEnumerable<T> items) => System.Linq.Enumerable.Any(items);
+    public static bool Any<T>(IEnumerable<T> items) => items.Any();
 
-    public static int Apply(int x, System.Func<int, int> f) => f(x);
+    public static int Apply(int x, Func<int, int> f) => f(x);
 
-    public static async System.Threading.Tasks.Task<int> SumAsync(int a, System.Threading.Tasks.Task<int> b) => a + await b;
+    public static async Task<int> SumAsync(int a, Task<int> b) => a + await b;
 
-    public static async System.Threading.Tasks.ValueTask<int> HalfAsync(System.Threading.Tasks.ValueTask<int> n) => await n / 2;
+    public static async ValueTask<int> HalfAsync(ValueTask<int> n) => await n / 2;
 
     public static string Show(int n) => "int";
 
     public static string Show(long n) => "long";
 
-    public static async System.Threading.Tasks.Task<int> MapAsync(int x, System.Func<int, System.Threading.Tasks.Task<int>> f) => await f(x);
+    public static async Task<int> MapAsync(int x, Func<int, Task<int>> f) => await f(x);
 }
 ```
 
@@ -204,7 +209,7 @@ Lib.Seq.Apply
 
 ```text
 PM0520 'Nope' is not a definition, a lambda parameter, Seq.Apply(int, Func<int, int>) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
-PM0533 'a -- Apply(x => x) --> 4' uses a, whose definition at line 200 is refused, so the claim is not run; fix the definition
+PM0533 'a -- Apply(x => x) --> 4' uses a, whose definition at line 205 is refused, so the claim is not run; fix the definition
 ```
 
 ## Members a claim can't document
@@ -229,10 +234,12 @@ PM0532 'this[]' is an indexer, and a claim documents a method, constructor, oper
 A claim whose C# compiles with a warning is PM0528, a warning at the claim's line:
 
 ```csharp refuses PM0528
+using System;
+
 public static class Calc
 {
     /// <code>2, 3 -- Add() --> 5</code>
-    [System.Obsolete("use Sum")]
+    [Obsolete("use Sum")]
     public static int Add(int a, int b) => a + b;
 }
 ```
