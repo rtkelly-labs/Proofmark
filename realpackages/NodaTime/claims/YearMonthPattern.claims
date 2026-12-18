@@ -1,0 +1,287 @@
+# NodaTime's YearMonthPattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+M:NodaTime.Text.YearMonthPattern.CreateWithInvariantCulture(System.String)
+# test Text/YearMonthPatternTest.cs:17 InvalidPatternData[0]
+    YearMonthPattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/YearMonthPatternTest.cs:18 InvalidPatternData[1]
+    YearMonthPattern.CreateWithInvariantCulture("!") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"!\" is not valid for the NodaTime.YearMonth type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%!\"."
+# test Text/YearMonthPatternTest.cs:19 InvalidPatternData[2]
+    YearMonthPattern.CreateWithInvariantCulture("%") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"%\" is not valid for the NodaTime.YearMonth type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%%\"."
+# test Text/YearMonthPatternTest.cs:20 InvalidPatternData[3]
+    YearMonthPattern.CreateWithInvariantCulture("\\") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"\\\" is not valid for the NodaTime.YearMonth type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%\\\"."
+# test Text/YearMonthPatternTest.cs:21 InvalidPatternData[4]
+    YearMonthPattern.CreateWithInvariantCulture("%%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) is followed by another percent sign in the format string."
+# test Text/YearMonthPatternTest.cs:22 InvalidPatternData[5]
+    YearMonthPattern.CreateWithInvariantCulture("%\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/YearMonthPatternTest.cs:23 InvalidPatternData[6]
+    YearMonthPattern.CreateWithInvariantCulture("MMMMM") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"M\" than the maximum allowed (4) in the format string."
+# test Text/YearMonthPatternTest.cs:24 InvalidPatternData[7]
+    YearMonthPattern.CreateWithInvariantCulture("M%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) appears at the end of the format string."
+# test Text/YearMonthPatternTest.cs:25 InvalidPatternData[8]
+    YearMonthPattern.CreateWithInvariantCulture("yyyyy") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"y\" than the maximum allowed (4) in the format string."
+# test Text/YearMonthPatternTest.cs:26 InvalidPatternData[9]
+    YearMonthPattern.CreateWithInvariantCulture("uuuuu") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"u\" than the maximum allowed (4) in the format string."
+# test Text/YearMonthPatternTest.cs:27 InvalidPatternData[10]
+    YearMonthPattern.CreateWithInvariantCulture("ggg") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"g\" than the maximum allowed (2) in the format string."
+# test Text/YearMonthPatternTest.cs:28 InvalidPatternData[11]
+    YearMonthPattern.CreateWithInvariantCulture("'qwe") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/YearMonthPatternTest.cs:29 InvalidPatternData[12]
+    YearMonthPattern.CreateWithInvariantCulture("'qwe\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/YearMonthPatternTest.cs:30 InvalidPatternData[13]
+    YearMonthPattern.CreateWithInvariantCulture("'qwe\\'") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/YearMonthPatternTest.cs:32 InvalidPatternData[14]
+    YearMonthPattern.CreateWithInvariantCulture("MM uuuu gg") --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be used without the \"year of era\" specifier."
+# test Text/YearMonthPatternTest.cs:34 InvalidPatternData[15]
+    YearMonthPattern.CreateWithInvariantCulture("MM yyyy gg c") --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be specified in the same pattern as the calendar specifier."
+# test Text/YearMonthPatternTest.cs:38 InvalidPatternData[16]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu'") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/YearMonthPatternTest.cs:39 InvalidPatternData[17]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/YearMonthPatternTest.cs:42 InvalidPatternData[18]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu-mm") --> throws NodaTime.Text.InvalidPatternException    message: "The character m is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+# test Text/YearMonthPatternTest.cs:44 InvalidPatternData[19]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu-MMT00:00:00") --> throws NodaTime.Text.InvalidPatternException    message: "The character T is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+# test Text/YearMonthPatternTest.cs:47 InvalidPatternData[20]
+    YearMonthPattern.CreateWithInvariantCulture("y M") --> throws NodaTime.Text.InvalidPatternException    message: "The number of consecutive copies of the pattern character \"y\" in the format string (1) is invalid."
+# test Text/YearMonthPatternTest.cs:48 InvalidPatternData[21]
+    YearMonthPattern.CreateWithInvariantCulture("yyy M") --> throws NodaTime.Text.InvalidPatternException    message: "The number of consecutive copies of the pattern character \"y\" in the format string (3) is invalid."
+
+M:NodaTime.Text.YearMonthPattern.Parse(System.String)
+# test Text/YearMonthPatternTest.cs:52 ParseFailureData[0]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail    message: "The value string does not match the text-based field 'g'."
+# test Text/YearMonthPatternTest.cs:53 ParseFailureData[1]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy uuuu gg") -- Parse("0010 0009 B.C.") --> Fail    message: "The individual values for the fields 'g' and 'u' created an inconsistency in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:54 ParseFailureData[2]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM MMMM") -- Parse("2011 10 January") --> Fail    message: "The month values specified as text and numbers are inconsistent."
+# test Text/YearMonthPatternTest.cs:56 ParseFailureData[3]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMMM") -- Parse("2011 Oct") --> Fail    message: "The value string does not match the text-based field 'M'."
+# test Text/YearMonthPatternTest.cs:58 ParseFailureData[4]
+    YearMonthPattern.CreateWithInvariantCulture("MMM uuuu") -- Parse("October 2011") --> Fail    message: "The value string does not match a simple character in the format string \" \"."
+# test Text/YearMonthPatternTest.cs:61 ParseFailureData[5]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM") -- Parse("0000 01") --> Fail    message: "The value 0 is out of range for the field 'y' in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:62 ParseFailureData[6]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM") -- Parse("2011 15") --> Fail    message: "The month 15 is out of range in year 2011."
+# test Text/YearMonthPatternTest.cs:63 ParseFailureData[7]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM") -- Parse("2011 15") --> Fail    message: "The month 15 is out of range in year 2011."
+# test Text/YearMonthPatternTest.cs:65 ParseFailureData[8]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM") -- Parse("-15 01") --> Fail    message: "The value string includes a negative value where only a non-negative one is allowed."
+# test Text/YearMonthPatternTest.cs:68 ParseFailureData[9]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy uu") -- Parse("2011 10") --> Fail    message: "The individual values for the fields 'y' and 'u' created an inconsistency in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:71 ParseFailureData[10]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM") -- Parse("2015 01") --> Fail    message: "The specified calendar id is not recognized."
+# test Text/YearMonthPatternTest.cs:74 ParseFailureData[11]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu").WithTemplateValue(YearMonth(1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail    message: "The value 9999 is out of range for the field 'u' in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:75 ParseFailureData[12]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy").WithTemplateValue(YearMonth(1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail    message: "The year 9999 is out of range for the EH era in the Hijri calendar."
+# test Text/YearMonthPatternTest.cs:78 ParseFailureData[13]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu-MM") -- Parse("1984-00") --> Fail    message: "The value 0 is out of range for the field 'M' in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:79 ParseFailureData[14]
+    YearMonthPattern.CreateWithInvariantCulture("M/uuuu") -- Parse("00/1984") --> Fail    message: "The value 0 is out of range for the field 'M' in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:82 ParseFailureData[15]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Parse("2011 10 iso") --> Fail    message: "The specified calendar id is not recognized."
+# test Text/YearMonthPatternTest.cs:85 ParseFailureData[16]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu-MM") -- Parse("-9999-01") --> Fail    message: "The value -9999 is out of range for the field 'u' in the NodaTime.YearMonth type."
+# test Text/YearMonthPatternTest.cs:90 ParseOnlyData[0]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg") -- Parse("0001 10 BCE") --> Ok(YearMonth(0, 10))
+# test Text/YearMonthPatternTest.cs:93 ParseOnlyData[1]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMM") -- Parse("2011 OcT") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:94 ParseOnlyData[2]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMMM") -- Parse("2011 OcToBeR") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:114 FormatAndParseData[0]
+    YearMonthPattern.CreateWithInvariantCulture("g") -- Parse("2011-10") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:117 FormatAndParseData[1]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu/MM") -- Parse("2011/10") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:119 FormatAndParseData[3]
+    YearMonthPattern.CreateWithInvariantCulture("uuuuMM") -- Parse("201110") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:120 FormatAndParseData[4]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Parse("01 7") --> Ok(YearMonth(2001, 7))
+# test Text/YearMonthPatternTest.cs:121 FormatAndParseData[5]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Parse("11 7") --> Ok(YearMonth(2011, 7))
+# test Text/YearMonthPatternTest.cs:122 FormatAndParseData[6]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Parse("30 7") --> Ok(YearMonth(2030, 7))
+# test Text/YearMonthPatternTest.cs:124 FormatAndParseData[7]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Parse("31 7") --> Ok(YearMonth(1931, 7))
+# test Text/YearMonthPatternTest.cs:125 FormatAndParseData[8]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Parse("76 7") --> Ok(YearMonth(1976, 7))
+# test Text/YearMonthPatternTest.cs:128 FormatAndParseData[9]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").WithTemplateValue(YearMonth(50, 1)) -- Parse("25 7") --> Ok(YearMonth(25, 7))
+# test Text/YearMonthPatternTest.cs:129 FormatAndParseData[10]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").WithTemplateValue(YearMonth(50, 1)) -- Parse("35 7") --> Ok(YearMonth(35, 7))
+# test Text/YearMonthPatternTest.cs:131 FormatAndParseData[11]
+    YearMonthPattern.CreateWithInvariantCulture("MM") -- Parse("10") --> Ok(YearMonth(2000, 10))
+# test Text/YearMonthPatternTest.cs:132 FormatAndParseData[12]
+    YearMonthPattern.CreateWithInvariantCulture("MM").WithTemplateValue(YearMonth(1885, 10)) -- Parse("10") --> Ok(YearMonth(1885, 10))
+# test Text/YearMonthPatternTest.cs:141 FormatAndParseData[15]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg") -- Parse("2011 01 A.D.") --> Ok(YearMonth(2011, 1))
+# test Text/YearMonthPatternTest.cs:142 FormatAndParseData[16]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu yyyy MM gg") -- Parse("2011 2011 01 A.D.") --> Ok(YearMonth(2011, 1))
+# test Text/YearMonthPatternTest.cs:143 FormatAndParseData[17]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg") -- Parse("0002 01 B.C.") --> Ok(YearMonth(-1, 1))
+# test Text/YearMonthPatternTest.cs:146 FormatAndParseData[18]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMMM") -- Parse("2011 October") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:147 FormatAndParseData[19]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMM") -- Parse("2011 Oct") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:151 FormatAndParseData[20]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu yy MM") -- Parse("1825 25 10") --> Ok(YearMonth(1825, 10))
+# test Text/YearMonthPatternTest.cs:154 FormatAndParseData[21]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM") -- Parse("-0043 03") --> Ok(YearMonth(-43, 3))
+# test Text/YearMonthPatternTest.cs:157 FormatAndParseData[22]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM") -- Parse("ISO 2011 10") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:158 FormatAndParseData[23]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Parse("2011 10 ISO") --> Ok(YearMonth(2011, 10))
+# test Text/YearMonthPatternTest.cs:159 FormatAndParseData[24]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM") -- Parse("Coptic 2011 10") --> Ok(YearMonth(2011, 10, CalendarSystem.Coptic))
+# test Text/YearMonthPatternTest.cs:160 FormatAndParseData[25]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Parse("2011 10 Coptic") --> Ok(YearMonth(2011, 10, CalendarSystem.Coptic))
+# test Text/YearMonthPatternTest.cs:162 FormatAndParseData[26]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Parse("0180 15 Badi") --> Ok(YearMonth(180, 15, CalendarSystem.Badi))
+# test Text/YearMonthPatternTest.cs:165 FormatAndParseData[27]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("012 01") --> Ok(YearMonth(12, 1))
+# test Text/YearMonthPatternTest.cs:166 FormatAndParseData[28]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("-012 01") --> Ok(YearMonth(-12, 1))
+# test Text/YearMonthPatternTest.cs:167 FormatAndParseData[29]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("123 01") --> Ok(YearMonth(123, 1))
+# test Text/YearMonthPatternTest.cs:168 FormatAndParseData[30]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("-123 01") --> Ok(YearMonth(-123, 1))
+# test Text/YearMonthPatternTest.cs:169 FormatAndParseData[31]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("1234 01") --> Ok(YearMonth(1234, 1))
+# test Text/YearMonthPatternTest.cs:170 FormatAndParseData[32]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Parse("-1234 01") --> Ok(YearMonth(-1234, 1))
+
+M:NodaTime.Text.YearMonthPattern.Format(NodaTime.YearMonth)
+# test Text/YearMonthPatternTest.cs:105 FormatOnlyData[0]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(1811, 7)) --> "11 7"
+# test Text/YearMonthPatternTest.cs:108 FormatOnlyData[1]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(-94, 7)) --> "95 7"
+# test Text/YearMonthPatternTest.cs:109 FormatOnlyData[2]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(-93, 7)) --> "94 7"
+# test Text/YearMonthPatternTest.cs:114 FormatAndParseData[0]
+    YearMonthPattern.CreateWithInvariantCulture("g") -- Format(YearMonth(2011, 10)) --> "2011-10"
+# test Text/YearMonthPatternTest.cs:117 FormatAndParseData[1]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu/MM") -- Format(YearMonth(2011, 10)) --> "2011/10"
+# test Text/YearMonthPatternTest.cs:119 FormatAndParseData[3]
+    YearMonthPattern.CreateWithInvariantCulture("uuuuMM") -- Format(YearMonth(2011, 10)) --> "201110"
+# test Text/YearMonthPatternTest.cs:120 FormatAndParseData[4]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(2001, 7)) --> "01 7"
+# test Text/YearMonthPatternTest.cs:121 FormatAndParseData[5]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(2011, 7)) --> "11 7"
+# test Text/YearMonthPatternTest.cs:122 FormatAndParseData[6]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(2030, 7)) --> "30 7"
+# test Text/YearMonthPatternTest.cs:124 FormatAndParseData[7]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(1931, 7)) --> "31 7"
+# test Text/YearMonthPatternTest.cs:125 FormatAndParseData[8]
+    YearMonthPattern.CreateWithInvariantCulture("yy M") -- Format(YearMonth(1976, 7)) --> "76 7"
+# test Text/YearMonthPatternTest.cs:128 FormatAndParseData[9]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").WithTemplateValue(YearMonth(50, 1)) -- Format(YearMonth(25, 7)) --> "25 7"
+# test Text/YearMonthPatternTest.cs:129 FormatAndParseData[10]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").WithTemplateValue(YearMonth(50, 1)) -- Format(YearMonth(35, 7)) --> "35 7"
+# test Text/YearMonthPatternTest.cs:131 FormatAndParseData[11]
+    YearMonthPattern.CreateWithInvariantCulture("MM") -- Format(YearMonth(2000, 10)) --> "10"
+# test Text/YearMonthPatternTest.cs:132 FormatAndParseData[12]
+    YearMonthPattern.CreateWithInvariantCulture("MM").WithTemplateValue(YearMonth(1885, 10)) -- Format(YearMonth(1885, 10)) --> "10"
+# test Text/YearMonthPatternTest.cs:141 FormatAndParseData[15]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg") -- Format(YearMonth(2011, 1)) --> "2011 01 A.D."
+# test Text/YearMonthPatternTest.cs:142 FormatAndParseData[16]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu yyyy MM gg") -- Format(YearMonth(2011, 1)) --> "2011 2011 01 A.D."
+# test Text/YearMonthPatternTest.cs:143 FormatAndParseData[17]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg") -- Format(YearMonth(-1, 1)) --> "0002 01 B.C."
+# test Text/YearMonthPatternTest.cs:146 FormatAndParseData[18]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMMM") -- Format(YearMonth(2011, 10)) --> "2011 October"
+# test Text/YearMonthPatternTest.cs:147 FormatAndParseData[19]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMM") -- Format(YearMonth(2011, 10)) --> "2011 Oct"
+# test Text/YearMonthPatternTest.cs:151 FormatAndParseData[20]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu yy MM") -- Format(YearMonth(1825, 10)) --> "1825 25 10"
+# test Text/YearMonthPatternTest.cs:154 FormatAndParseData[21]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM") -- Format(YearMonth(-43, 3)) --> "-0043 03"
+# test Text/YearMonthPatternTest.cs:157 FormatAndParseData[22]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM") -- Format(YearMonth(2011, 10)) --> "ISO 2011 10"
+# test Text/YearMonthPatternTest.cs:158 FormatAndParseData[23]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Format(YearMonth(2011, 10)) --> "2011 10 ISO"
+# test Text/YearMonthPatternTest.cs:159 FormatAndParseData[24]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM") -- Format(YearMonth(2011, 10, CalendarSystem.Coptic)) --> "Coptic 2011 10"
+# test Text/YearMonthPatternTest.cs:160 FormatAndParseData[25]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Format(YearMonth(2011, 10, CalendarSystem.Coptic)) --> "2011 10 Coptic"
+# test Text/YearMonthPatternTest.cs:162 FormatAndParseData[26]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c") -- Format(YearMonth(180, 15, CalendarSystem.Badi)) --> "0180 15 Badi"
+# test Text/YearMonthPatternTest.cs:165 FormatAndParseData[27]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(12, 1)) --> "012 01"
+# test Text/YearMonthPatternTest.cs:166 FormatAndParseData[28]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(-12, 1)) --> "-012 01"
+# test Text/YearMonthPatternTest.cs:167 FormatAndParseData[29]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(123, 1)) --> "123 01"
+# test Text/YearMonthPatternTest.cs:168 FormatAndParseData[30]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(-123, 1)) --> "-123 01"
+# test Text/YearMonthPatternTest.cs:169 FormatAndParseData[31]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(1234, 1)) --> "1234 01"
+# test Text/YearMonthPatternTest.cs:170 FormatAndParseData[32]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM") -- Format(YearMonth(-1234, 1)) --> "-1234 01"
+
+M:NodaTime.Text.YearMonthPattern.AppendFormat(NodaTime.YearMonth,System.Text.StringBuilder)
+# test Text/YearMonthPatternTest.cs:105 FormatOnlyData[0]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(1811, 7), StringBuilder("x")).ToString() --> "x11 7"
+# test Text/YearMonthPatternTest.cs:108 FormatOnlyData[1]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(-94, 7), StringBuilder("x")).ToString() --> "x95 7"
+# test Text/YearMonthPatternTest.cs:109 FormatOnlyData[2]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(-93, 7), StringBuilder("x")).ToString() --> "x94 7"
+# test Text/YearMonthPatternTest.cs:114 FormatAndParseData[0]
+    YearMonthPattern.CreateWithInvariantCulture("g").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "x2011-10"
+# test Text/YearMonthPatternTest.cs:117 FormatAndParseData[1]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu/MM").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "x2011/10"
+# test Text/YearMonthPatternTest.cs:119 FormatAndParseData[3]
+    YearMonthPattern.CreateWithInvariantCulture("uuuuMM").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "x201110"
+# test Text/YearMonthPatternTest.cs:120 FormatAndParseData[4]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(2001, 7), StringBuilder("x")).ToString() --> "x01 7"
+# test Text/YearMonthPatternTest.cs:121 FormatAndParseData[5]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(2011, 7), StringBuilder("x")).ToString() --> "x11 7"
+# test Text/YearMonthPatternTest.cs:122 FormatAndParseData[6]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(2030, 7), StringBuilder("x")).ToString() --> "x30 7"
+# test Text/YearMonthPatternTest.cs:124 FormatAndParseData[7]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(1931, 7), StringBuilder("x")).ToString() --> "x31 7"
+# test Text/YearMonthPatternTest.cs:125 FormatAndParseData[8]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").AppendFormat(YearMonth(1976, 7), StringBuilder("x")).ToString() --> "x76 7"
+# test Text/YearMonthPatternTest.cs:128 FormatAndParseData[9]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").WithTemplateValue(YearMonth(50, 1)).AppendFormat(YearMonth(25, 7), StringBuilder("x")).ToString() --> "x25 7"
+# test Text/YearMonthPatternTest.cs:129 FormatAndParseData[10]
+    YearMonthPattern.CreateWithInvariantCulture("yy M").WithTemplateValue(YearMonth(50, 1)).AppendFormat(YearMonth(35, 7), StringBuilder("x")).ToString() --> "x35 7"
+# test Text/YearMonthPatternTest.cs:131 FormatAndParseData[11]
+    YearMonthPattern.CreateWithInvariantCulture("MM").AppendFormat(YearMonth(2000, 10), StringBuilder("x")).ToString() --> "x10"
+# test Text/YearMonthPatternTest.cs:132 FormatAndParseData[12]
+    YearMonthPattern.CreateWithInvariantCulture("MM").WithTemplateValue(YearMonth(1885, 10)).AppendFormat(YearMonth(1885, 10), StringBuilder("x")).ToString() --> "x10"
+# test Text/YearMonthPatternTest.cs:141 FormatAndParseData[15]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg").AppendFormat(YearMonth(2011, 1), StringBuilder("x")).ToString() --> "x2011 01 A.D."
+# test Text/YearMonthPatternTest.cs:142 FormatAndParseData[16]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu yyyy MM gg").AppendFormat(YearMonth(2011, 1), StringBuilder("x")).ToString() --> "x2011 2011 01 A.D."
+# test Text/YearMonthPatternTest.cs:143 FormatAndParseData[17]
+    YearMonthPattern.CreateWithInvariantCulture("yyyy MM gg").AppendFormat(YearMonth(-1, 1), StringBuilder("x")).ToString() --> "x0002 01 B.C."
+# test Text/YearMonthPatternTest.cs:146 FormatAndParseData[18]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMMM").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "x2011 October"
+# test Text/YearMonthPatternTest.cs:147 FormatAndParseData[19]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MMM").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "x2011 Oct"
+# test Text/YearMonthPatternTest.cs:151 FormatAndParseData[20]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu yy MM").AppendFormat(YearMonth(1825, 10), StringBuilder("x")).ToString() --> "x1825 25 10"
+# test Text/YearMonthPatternTest.cs:154 FormatAndParseData[21]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM").AppendFormat(YearMonth(-43, 3), StringBuilder("x")).ToString() --> "x-0043 03"
+# test Text/YearMonthPatternTest.cs:157 FormatAndParseData[22]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "xISO 2011 10"
+# test Text/YearMonthPatternTest.cs:158 FormatAndParseData[23]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c").AppendFormat(YearMonth(2011, 10), StringBuilder("x")).ToString() --> "x2011 10 ISO"
+# test Text/YearMonthPatternTest.cs:159 FormatAndParseData[24]
+    YearMonthPattern.CreateWithInvariantCulture("c uuuu MM").AppendFormat(YearMonth(2011, 10, CalendarSystem.Coptic), StringBuilder("x")).ToString() --> "xCoptic 2011 10"
+# test Text/YearMonthPatternTest.cs:160 FormatAndParseData[25]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c").AppendFormat(YearMonth(2011, 10, CalendarSystem.Coptic), StringBuilder("x")).ToString() --> "x2011 10 Coptic"
+# test Text/YearMonthPatternTest.cs:162 FormatAndParseData[26]
+    YearMonthPattern.CreateWithInvariantCulture("uuuu MM c").AppendFormat(YearMonth(180, 15, CalendarSystem.Badi), StringBuilder("x")).ToString() --> "x0180 15 Badi"
+# test Text/YearMonthPatternTest.cs:165 FormatAndParseData[27]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(12, 1), StringBuilder("x")).ToString() --> "x012 01"
+# test Text/YearMonthPatternTest.cs:166 FormatAndParseData[28]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(-12, 1), StringBuilder("x")).ToString() --> "x-012 01"
+# test Text/YearMonthPatternTest.cs:167 FormatAndParseData[29]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(123, 1), StringBuilder("x")).ToString() --> "x123 01"
+# test Text/YearMonthPatternTest.cs:168 FormatAndParseData[30]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(-123, 1), StringBuilder("x")).ToString() --> "x-123 01"
+# test Text/YearMonthPatternTest.cs:169 FormatAndParseData[31]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(1234, 1), StringBuilder("x")).ToString() --> "x1234 01"
+# test Text/YearMonthPatternTest.cs:170 FormatAndParseData[32]
+    YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(-1234, 1), StringBuilder("x")).ToString() --> "x-1234 01"

@@ -3,13 +3,13 @@
 
 M:NodaTime.Duration.op_Addition(NodaTime.Duration,NodaTime.Duration)
 # test DurationTest.Operators.cs:18 OperatorPlus_Zero_IsNeutralElement
-    (Duration.Zero + Duration.Zero).ToInt64Nanoseconds() --> 0
-    (Duration.Epsilon + Duration.Zero).ToInt64Nanoseconds() --> 1
-    (Duration.Zero + Duration.Epsilon).ToInt64Nanoseconds() --> 1
+    Duration.Zero + Duration.Zero --> Duration.FromNanoseconds(0)
+    Duration.Epsilon + Duration.Zero --> Duration.FromNanoseconds(1)
+    Duration.Zero + Duration.Epsilon --> Duration.FromNanoseconds(1)
 # test DurationTest.Operators.cs:26 OperatorPlus_NonZero
-    (Duration.FromNanoseconds(3000000) + Duration.Epsilon).ToInt64Nanoseconds() --> 3000001
-    (Duration.Epsilon + Duration.FromNanoseconds(-1)).ToInt64Nanoseconds() --> 0
-    (Duration.FromNanoseconds(-50000000) + Duration.Epsilon).ToInt64Nanoseconds() --> -49999999
+    Duration.FromNanoseconds(3000000) + Duration.Epsilon --> Duration.FromNanoseconds(3000001)
+    Duration.Epsilon + Duration.FromNanoseconds(-1) --> Duration.FromNanoseconds(0)
+    Duration.FromNanoseconds(-50000000) + Duration.Epsilon --> Duration.FromNanoseconds(-49999999)
 
 M:NodaTime.Duration.Add(NodaTime.Duration,NodaTime.Duration)
 # test DurationTest.Operators.cs:34 OperatorPlus_MethodEquivalents
@@ -21,13 +21,13 @@ M:NodaTime.Duration.Plus(NodaTime.Duration)
 
 M:NodaTime.Duration.op_Subtraction(NodaTime.Duration,NodaTime.Duration)
 # test DurationTest.Operators.cs:45 OperatorMinus_Zero_IsNeutralElement
-    (Duration.Zero - Duration.Zero).ToInt64Nanoseconds() --> 0
-    (Duration.Epsilon - Duration.Zero).ToInt64Nanoseconds() --> 1
-    (Duration.Zero - Duration.Epsilon).ToInt64Nanoseconds() --> -1
+    Duration.Zero - Duration.Zero --> Duration.FromNanoseconds(0)
+    Duration.Epsilon - Duration.Zero --> Duration.FromNanoseconds(1)
+    Duration.Zero - Duration.Epsilon --> Duration.FromNanoseconds(-1)
 # test DurationTest.Operators.cs:53 OperatorMinus_NonZero
-    (Duration.FromNanoseconds(3000000) - Duration.Epsilon).ToInt64Nanoseconds() --> 2999999
-    (Duration.Epsilon - Duration.FromNanoseconds(-1)).ToInt64Nanoseconds() --> 2
-    (Duration.FromNanoseconds(-50000000) - Duration.Epsilon).ToInt64Nanoseconds() --> -50000001
+    Duration.FromNanoseconds(3000000) - Duration.Epsilon --> Duration.FromNanoseconds(2999999)
+    Duration.Epsilon - Duration.FromNanoseconds(-1) --> Duration.FromNanoseconds(2)
+    Duration.FromNanoseconds(-50000000) - Duration.Epsilon --> Duration.FromNanoseconds(-50000001)
 
 M:NodaTime.Duration.Subtract(NodaTime.Duration,NodaTime.Duration)
 # test DurationTest.Operators.cs:62 OperatorMinus_MethodEquivalents
