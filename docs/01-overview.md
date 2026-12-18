@@ -180,5 +180,6 @@ PM0520 'Sum' is not a definition, a lambda parameter, Prices.Total(int[]) or a r
 | run CEL without claims | [Strict CEL](./10-cel.md) |
 | write CEL in a claim | [Expressions](./11-expressions.md) |
 | look up a code | [Errors](./12-errors.md) |
+| see the test a claim becomes | [Generator](./15-generator.md) |
 | read claims from another file format | [Hosts](./13-hosts.md) |
 | see what is defended | [Security](./16-security.md) |
