@@ -285,3 +285,40 @@ M:NodaTime.Text.YearMonthPattern.AppendFormat(NodaTime.YearMonth,System.Text.Str
     YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(1234, 1), StringBuilder("x")).ToString() --> "x1234 01"
 # test Text/YearMonthPatternTest.cs:170 FormatAndParseData[32]
     YearMonthPattern.CreateWithInvariantCulture("uuu MM").AppendFormat(YearMonth(-1234, 1), StringBuilder("x")).ToString() --> "x-1234 01"
+
+# The [Test] methods beside the data rows.
+
+M:NodaTime.Text.YearMonthPattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.YearMonth)
+# test Text/YearMonthPatternTest.cs:200 CreateWithTemplateValue
+    YearMonthPattern.Create("uuuu", CultureInfo.InvariantCulture, YearMonth(2000, 6)).TemplateValue --> YearMonth(2000, 6)
+    YearMonthPattern.Create("uuuu", CultureInfo.InvariantCulture, YearMonth(2000, 6)).Parse("1990").Success --> true
+    YearMonthPattern.Create("uuuu", CultureInfo.InvariantCulture, YearMonth(2000, 6)).Parse("1990").Value --> YearMonth(1990, 6)
+
+M:NodaTime.Text.YearMonthPattern.Parse(System.String)
+# test Text/YearMonthPatternTest.cs:212 ParseNull
+    YearMonthPattern.Iso.Parse(null).Success --> false
+    YearMonthPattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+M:NodaTime.Text.YearMonthPattern.WithTwoDigitYearMax(System.Int32)
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(0, "00-01", 2000)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(0).Parse("00-01").Value.Year --> 2000
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(0, "01-01", 1901)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(0).Parse("01-01").Value.Year --> 1901
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(50, "49-01", 2049)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(50).Parse("49-01").Value.Year --> 2049
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(50, "50-01", 2050)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(50).Parse("50-01").Value.Year --> 2050
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(50, "51-01", 1951)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(50).Parse("51-01").Value.Year --> 1951
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(99, "00-01", 2000)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(99).Parse("00-01").Value.Year --> 2000
+# test Text/YearMonthPatternTest.cs:222 WithTwoDigitYearMax(99, "99-01", 2099)
+    YearMonthPattern.CreateWithInvariantCulture("yy-MM").WithTwoDigitYearMax(99).Parse("99-01").Value.Year --> 2099
+# test Text/YearMonthPatternTest.cs:234 WithTwoDigitYearMax_Invalid(-1)
+    YearMonthPattern.Iso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/YearMonthPatternTest.cs:234 WithTwoDigitYearMax_Invalid(100)
+    YearMonthPattern.Iso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/YearMonthPatternTest.cs:234 WithTwoDigitYearMax_Invalid(int.MinValue)
+    YearMonthPattern.Iso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/YearMonthPatternTest.cs:234 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    YearMonthPattern.Iso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException
