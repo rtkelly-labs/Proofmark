@@ -1,0 +1,28 @@
+using Proofmark.Tool.Binding;
+using Proofmark.Tool.Processes;
+
+namespace Proofmark.Tool.Shell;
+
+/// <summary>What a command reads and writes besides its arguments: the output, the error stream, the directory paths
+/// are relative to, and where binding comes from.</summary>
+/// <param name="Out">Results: diagnostics, tables, JSON.</param>
+/// <param name="Error">Usage errors and progress.</param>
+/// <param name="Directory">The working directory; paths in arguments and in output are relative to it.</param>
+/// <param name="Binding">Where a project's bound diagnostics come from.</param>
+internal sealed record ToolContext(TextWriter Out, TextWriter Error, string Directory, IBindingSource Binding)
+{
+    /// <summary>The context of the running process: its streams and directory, and binding from <c>dotnet build</c>.</summary>
+    public static ToolContext ForProcess(TextWriter output, TextWriter error) =>
+        new(output, error, Environment.CurrentDirectory, new BuildBindingSource(new ProcessRunner(), DotNet.Host()));
+
+    /// <summary>A path as output shows it: relative to <see cref="Directory"/> when under it, with forward slashes.</summary>
+    public string Show(string path)
+    {
+        var relative = Path.GetRelativePath(Directory, path);
+        var shown = relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative) ? path : relative;
+        return shown.Replace('\\', '/');
+    }
+
+    /// <summary>A path from an argument, made absolute against <see cref="Directory"/>.</summary>
+    public string Full(string path) => Path.GetFullPath(path, Directory);
+}

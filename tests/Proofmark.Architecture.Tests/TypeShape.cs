@@ -22,6 +22,8 @@ public sealed class TypeShape
         ["Proofmark.Hosting"] = ["Proofmark.Hosting.Tests"],
         ["Proofmark.Testing"] = [],
         ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Regression.Tests"],
+        // The tool's suites run each command in-process; the tool has no public API.
+        ["Proofmark.Tool"] = ["Proofmark.Tool.Tests"],
     };
 
     [Fact]
