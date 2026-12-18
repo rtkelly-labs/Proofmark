@@ -1,0 +1,4 @@
+{
+  "packages": { "NodaTime": "3.3.7", "NodaTime.Testing": "3.3.7" },
+  "claims": "claims"
+}
