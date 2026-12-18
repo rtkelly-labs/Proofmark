@@ -1,7 +1,9 @@
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Proofmark.Generator.Tests.Binding;
+using Proofmark.Scenarios;
 using Proofmark.Testing;
+using Xunit;
 
 namespace Proofmark.Generator.Tests.Docs;
 
@@ -9,20 +11,27 @@ namespace Proofmark.Generator.Tests.Docs;
 /// Runs a page's blocks through the real generator and runtime, as <see cref="DocProject"/> runs any test project, and
 /// reports each block that doesn't do what its info string says, as <c>page:line: what happened</c>. The page's
 /// <c>csharp</c> blocks are its library; each <c>claims</c> block is a <c>.claims</c> file of the test project, at the
-/// page's own path and lines, so every diagnostic and failure already names the page line.
+/// page's own path and lines, so every diagnostic and failure already names the page line. Each <c>gherkin</c> block is
+/// read by <see cref="ScenarioParser"/>, at its page lines too; until a <c>.feature</c> file runs as tests, that is as far
+/// as the engine takes it.
 /// </summary>
 internal static partial class DocRunner
 {
-    /// <summary>Every problem with <paramref name="page"/>'s blocks; none when each does what it says.</summary>
-    public static async Task<IReadOnlyList<string>> Run(DocPage page, string root)
+    /// <summary>
+    /// Every problem with <paramref name="page"/>'s blocks, none when each does what it says, and the blocks the engine ran,
+    /// so a block the runner passes over is seen.
+    /// </summary>
+    public static async Task<(IReadOnlyList<string> Problems, IReadOnlyList<DocBlock> Ran)> Run(DocPage page, string root)
     {
         var problems = new List<string>(page.Problems);
+        var ran = new List<DocBlock>();
         var library = page.Blocks.Where(static b => b.Kind is { Language: "csharp", Verb: Verb.Passes }).ToList();
         var project = DocProject.Of([.. library.Select(b => (page.Path, b.AtPageLines))]);
         var registration = Registration(library);
         if (library.Count > 0)
         {
             await Check(page, library, project.Generate(registration), problems);
+            ran = [.. library];
         }
 
         foreach (var block in page.Blocks)
@@ -31,9 +40,15 @@ internal static partial class DocRunner
             {
                 case { Language: "claims", Verb: Verb.Passes or Verb.Fails or Verb.Refuses }:
                     await Check(page, [block], project.GenerateClaims(block.AtPageLines, page.Path, registration), problems);
+                    ran.Add(block);
                     break;
                 case { Language: "csharp", Verb: Verb.Fails or Verb.Refuses }:
                     await Check(page, [block], DocProject.Of([(page.Path, block.AtPageLines)]).Generate(Registration([block])), problems);
+                    ran.Add(block);
+                    break;
+                case { Language: "gherkin", Verb: Verb.Passes or Verb.Refuses }:
+                    Scenarios(page, block, problems);
+                    ran.Add(block);
                     break;
                 case { Verb: Verb.Excerpt, From: { } from }:
                     Excerpt(page, block, root, from, problems);
@@ -44,7 +59,43 @@ internal static partial class DocRunner
             }
         }
 
-        return problems;
+        return (problems, ran);
+    }
+
+    /// <summary>
+    /// Reads a <c>gherkin</c> block as a feature: it gives claims and no diagnostic, or, refused, exactly its codes at its
+    /// marked lines, and the text block below it shows their messages.
+    /// </summary>
+    private static void Scenarios(DocPage page, DocBlock block, List<string> problems)
+    {
+        var read = ScenarioParser.Parse(block.AtPageLines, TestContext.Current.CancellationToken);
+        var diagnostics = read.Diagnostics.OrderBy(static d => d.Position.Line).ToList();
+        var found = diagnostics.Select(static d => $"{d.Code} at line {d.Position.Line}").ToList();
+        if (block.Kind.Verb is Verb.Passes)
+        {
+            foreach (var d in diagnostics)
+            {
+                problems.Add($"{page.Path}:{d.Position.Line}: the engine refused it: {d.Code} {d.Message}");
+            }
+
+            if (diagnostics.Count == 0 && read.Claims.Count == 0)
+            {
+                problems.Add($"{page.Path}:{block.Line}: the feature has no scenario that reads as a claim");
+            }
+
+            return;
+        }
+
+        var expected = block.Kind.Codes.SelectMany(code => Marked(block, code).Select(line => $"{code} at line {line}")).ToList();
+        var same = expected.Count > 0
+            ? found.Order(StringComparer.Ordinal).SequenceEqual(expected.Order(StringComparer.Ordinal))
+            : block.Kind.Codes.Count == 1 && diagnostics.Count == 1 && diagnostics[0].Code == block.Kind.Codes[0];
+        if (!same)
+        {
+            problems.Add($"{page.Path}:{block.Line}: expected {(expected.Count > 0 ? string.Join(", ", expected) : string.Join(" ", block.Kind.Codes))}, but the engine gave {(found.Count == 0 ? "no diagnostic" : string.Join("; ", diagnostics.Select(static d => $"{d.Code} at line {d.Position.Line}: {d.Message}")))}");
+        }
+
+        ShowsMessages(page, block, [.. diagnostics.Select(static d => $"{d.Code} {d.Message}")], problems);
     }
 
     /// <summary>Checks one generator run over <paramref name="blocks"/> against what their info string says, and any text block after them.</summary>
@@ -125,6 +176,12 @@ internal static partial class DocRunner
             }
         }
 
+        ShowsMessages(page, block, messages, problems);
+    }
+
+    /// <summary>A text block directly below <paramref name="block"/> shows exactly <paramref name="messages"/>.</summary>
+    private static void ShowsMessages(DocPage page, DocBlock block, List<string> messages, List<string> problems)
+    {
         if (page.Blocks.FirstOrDefault(b => b.After == block && b.Kind.Verb is Verb.Shows) is { } text && !text.Lines.SequenceEqual(messages))
         {
             problems.Add($"{page.Path}:{text.Line}: the text block shows{Lines(text.Lines)}\nbut the engine gave{Lines(messages)}");
