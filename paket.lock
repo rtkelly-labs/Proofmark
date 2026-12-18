@@ -22,6 +22,7 @@ NUGET
       System.Reflection.Emit (>= 4.7) - restriction: == netstandard2.0
       System.Reflection.Emit.Lightweight (>= 4.7) - restriction: == netstandard2.0
     EmptyFiles (8.20.1) - restriction: || (== net10.0) (== net11.0)
+    GregsEx (0.7.2)
     JetBrains.Annotations (2026.2)
     Microsoft.ApplicationInsights (2.23) - restriction: || (== net10.0) (== net11.0)
       System.Diagnostics.DiagnosticSource (>= 5.0)
@@ -611,6 +612,8 @@ NUGET
       System.Text.Encoding (>= 4.3)
       System.Threading (>= 4.3)
       System.Xml.ReaderWriter (>= 4.3)
+    TextMateSharp (3.0.2)
+      GregsEx (>= 0.7.2)
     TngTech.ArchUnitNET (0.13.5)
       CycleDetection (>= 2.0)
       JetBrains.Annotations (>= 2026.2)

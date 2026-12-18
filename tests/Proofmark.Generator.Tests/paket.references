@@ -5,3 +5,4 @@ Microsoft.Testing.Extensions.TrxReport
 coverlet.MTP
 CsCheck
 OneOf
+TextMateSharp
