@@ -233,7 +233,6 @@ internal static class ClaimBinder
             var cast = new ClaimLowering(scope, target, definitions, typing)
             {
                 CastsBare = true,
-                Solves = scope.Generics.Count > 0,
                 Checked = standIns,
                 Outcome = claim.Then[0] is ThenValue value ? value.Text.Expression : null,
             };
@@ -245,9 +244,31 @@ internal static class ClaimBinder
                 ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
                 var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
             };
+            // A claim that never says one of a generic documented member's type parameters can't be pinned to it, and as
+            // written C# can bind another overload of the name: it is PM0527, in claim terms, and nothing is invented.
+            var unstated = typing.Open;
+            if (cast.Pinned && unstated.Count > 0)
+            {
+                var them = unstated.Count == 1 ? "it" : "them";
+                var nor = cast.OpenBare is { } bare ? $", nor does {bare}," : ",";
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.UnfixedType,
+                    $"'{printed}' never says what {string.Join(" or ", unstated)} is{nor} so {target.Display} has nothing to take {them} from; give an input, a lambda's result or the outcome a value of that type",
+                    spot));
+                return null;
+            }
+
+            // A claim on a generic, overloaded or conversion member whose typing names every type parameter (any it
+            // didn't is PM0527 above) is pinned to it: only the typed bodies, which write its type arguments, type its
+            // tags and cast its arguments, are tried, as the claim as written can bind another overload of the name.
+            if (cast.Pinned && !typing.Vague && (typing.Generic || typing.Overloaded || target.IsConversion))
+            {
+                bodies.Clear();
+            }
+
             // The cast lowering differs only in its bare inputs, so it lowers whenever the first did. A tag it leaves open
             // it can't type either, and the claim is PM0527 when its own bodies fail, so it adds no bodies to try.
-            if (castCode != code && cast.OpenBare is null)
+            if ((castCode != code || bodies.Count == 0) && cast.OpenBare is null)
             {
                 bodies.Add(Wrap(castCode!, setup, before, after));
                 if (castUntyped is not null)

@@ -234,22 +234,22 @@ public sealed class TypedTags
 
         Assert.Equal(
             [
-                $"PM0527 {DocProject.LibPath}(29,9): '{WalkingSkeleton.Printed("None -- IsNone --> true")}' never says what type None is, so Option<T>.IsNone has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
+                $"PM0527 {DocProject.LibPath}(29,9): '{WalkingSkeleton.Printed("None -- IsNone --> true")}' never says what T is, nor does None, so Option<T>.IsNone has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
+                $"PM0527 {DocProject.LibPath}(106,9): '{WalkingSkeleton.Printed("Fail([\"no\"]) -- Map(x => x + 1) --> Fail([\"no\"])")}' never says what T is, nor does Fail([\"no\"]), so Results.Map<T, U>(Result<T>, Func<T, U>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
+                $"PM0527 {DocProject.LibPath}(113,9): '{WalkingSkeleton.Printed("[1] -- Lowest() --> 1")}' never says what T is, so Results.Lowest<T>(IComparable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
+                $"PM0527 {DocProject.LibPath}(132,9): '{WalkingSkeleton.Printed("[Fail([\"no\"])] -- Gather() --> 1")}' never says what T is, nor does Fail([\"no\"]), so Results.Gather<T>(params Result<T>[]) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
+                $"PM0527 {DocProject.LibPath}(151,9): '{WalkingSkeleton.Printed("None -- Touch() --> 1")}' never says what T is, nor does None, so Results.Touch<T>(Option<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
                 $"PM0524 {DocProject.LibPath}(55,9): '{WalkingSkeleton.Printed("None, \"x\", \"y\" -- Or() --> \"x\"")}' does not compile against Options.Or<T>(Option<T>, T): No overload for method 'Or' takes 3 arguments",
                 $"PM0524 {DocProject.LibPath}(80,9): '{WalkingSkeleton.Printed("Fail() -- Value(e => 0) --> 0")}' does not compile against Results.Value<T>(Result<T>, Func<IEnumerable<string>, T>): The call is ambiguous between the following methods or properties: 'Tags.Fail<T>(params string[])' and 'Tags.Fail<TError>(params TError[])'",
-                $"PM0527 {DocProject.LibPath}(106,9): '{WalkingSkeleton.Printed("Fail([\"no\"]) -- Map(x => x + 1) --> Fail([\"no\"])")}' never says what type Fail([\"no\"]) is, so Results.Map<T, U>(Result<T>, Func<T, U>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
-                $"PM0524 {DocProject.LibPath}(113,9): '{WalkingSkeleton.Printed("[1] -- Lowest() --> 1")}' does not compile against Results.Lowest<T>(IComparable<T>): The type arguments for method 'Results.Lowest<T>(IComparable<T>)' cannot be inferred from the usage. Try specifying the type arguments explicitly.",
-                $"PM0527 {DocProject.LibPath}(132,9): '{WalkingSkeleton.Printed("[Fail([\"no\"])] -- Gather() --> 1")}' never says what type Fail([\"no\"]) is, so Results.Gather<T>(params Result<T>[]) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
                 $"PM0524 {DocProject.LibPath}(145,9): '{WalkingSkeleton.Printed("Ok(1) -- Each(x => x + 1) --> 1")}' does not compile against Results.Each<T>(Result<T>, Action<T>): Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement",
-                $"PM0527 {DocProject.LibPath}(151,9): '{WalkingSkeleton.Printed("None -- Touch() --> 1")}' never says what type None is, so Results.Touch<T>(Option<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
                 $"PM0524 {DocProject.LibPath}(167,9): '{WalkingSkeleton.Printed("Some(1) -- Keep(x => 1) --> 1")}' does not compile against Results.Keep<T>(Option<T>, T): Cannot convert lambda expression to type 'int' because it is not a delegate type",
                 $"PM0524 {DocProject.LibPath}(173,9): '{WalkingSkeleton.Printed("Some(1) -- Label(x => 1) --> \"x\"")}' does not compile against Results.Label<T>(Option<T>, string): Cannot convert lambda expression to type 'string' because it is not a delegate type",
             ],
             generated.Diagnostics);
         var sources = string.Concat(generated.Sources.Values);
-        Assert.Contains("global::Lib.Results.OrLater(global::System.Threading.Tasks.Task.FromResult(((global::Lib.Option<string>)(global::Tests.Tags.None))), \"x\")", sources, StringComparison.Ordinal);
-        Assert.Contains("global::Lib.Results.Value(global::Tests.Tags.Fail<int>(new[] { \"no\" }), e => 0)", sources, StringComparison.Ordinal);
-        Assert.Contains("new global::Lib.Result<int>[] { global::Tests.Tags.Ok(1), global::Tests.Tags.Fail<int>(new[] { \"no\" }) }", sources, StringComparison.Ordinal);
+        Assert.Contains("global::Lib.Results.OrLater<string>(global::System.Threading.Tasks.Task.FromResult(((global::Lib.Option<string>)(global::Tests.Tags.None))), \"x\")", sources, StringComparison.Ordinal);
+        Assert.Contains("global::Lib.Results.Value<int>(global::Tests.Tags.Fail<int>(new[] { \"no\" }), e => 0)", sources, StringComparison.Ordinal);
+        Assert.Contains("new global::Lib.Result<int>[] { global::Tests.Tags.Ok<int>(1), global::Tests.Tags.Fail<int>(new[] { \"no\" }) }", sources, StringComparison.Ordinal);
         Assert.Contains("async e => { await global::System.Threading.Tasks.Task.CompletedTask; return 0; }", sources, StringComparison.Ordinal);
         Assert.Contains("x => global::Tests.Tags.Fail<int>(new[] { \"no\" }), x => global::Tests.Tags.Ok<int>((x + 1))", sources, StringComparison.Ordinal);
         var outcomes = await generated.RunTests();

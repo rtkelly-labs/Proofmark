@@ -129,17 +129,24 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 | PM0524 | `2, "three" -- Add() --> 5` | `'2, "three" -- Add() --> 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |
 | PM0525 | `Some(5) -- Map(f) --> Some(f(5))` | `'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)` |
 | PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a generic projection takes a generic type over its own type parameters, each without constraints, such as CompareAs<T>(Result<T> result)` |
-| PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)` |
+| PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what T is, nor does [], so Sums.Any<T>(IEnumerable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type` |
 | PM0528 | `2, 3 -- Add() --> 5`, `Add` marked `[Obsolete("use Sum")]` (a warning) | `'2, 3 -- Add() --> 5' compiles with C#'s warning CS0618: 'Calc.Add(int, int)' is obsolete: 'use Sum'` |
 
-A tag has no type of its place's own: a registered value such as `None`, an empty list `[]`, or a registered method
-whose type parameters only its result names, such as `Fail<T>(params string[]) : Result<T>`, which C# binds to another
-overload. When a claim doesn't compile as written, the documented member's type parameters are solved from the claim's
-typed inputs (`Ok(1)`, `"x"`), its lambdas' constant results (`e => 0`) and its typed outcome, and each tag at a place
-they close is written as that type: `None` becomes `(Option<string>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`,
-`Fail(["no"])` becomes `Fail<int>(["no"])`, and a list of tags an array of the place's element type. A tag at a place
-that stays open is PM0527: the claim never says its type, and none is invented (`Fail(["no"]) -- Map(x => x + 1) -->
-Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+A claim runs the member it documents, never another overload of its name. The documented member's type parameters
+are solved from the claim's typed inputs (`Ok(1)`, `"x"`), its lambdas' constant results (`e => 0`) and its typed
+outcome; a registered call fixes what its overloads that give the place's own type agree on (`Ok(1)` at a
+`Result<T, TError>` says `T` is `int` through `Ok<T, TError>(T)`, and nothing of `TError`). A tag has no type of its
+place's own: a registered value such as `None`, an empty list `[]`, or a registered call C# may bind to another overload
+than the one its place takes, such as `Fail<T>(params string[]) : Result<T>`. Each tag is written as its place's
+solved type: `None` becomes `(Option<string>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`, `Fail(["no"])` becomes
+`Fail<int>(["no"])`, and a list of tags an array of the place's element type. A claim on a generic, overloaded or
+conversion member is then pinned to it: a generic method's call writes its type arguments (`Map<int, int>(…)`), an
+overloaded member's arguments are cast to their places' types (a list an array doesn't convert to is spread into a
+collection expression, and a value that doesn't convert implicitly is left to C#, whose error names it), and a
+conversion claim casts its operand to the operator's result (`(Money)(250)`). A type parameter nothing in the claim
+says is PM0527: none is invented, even where C# would bind another overload as written (`Fail(["no"]) -- Map(x => x +
+1) --> Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A place an
+expression C# types itself stands at (`1 + 1`, `x => x + 1`) is C#'s to infer, and such a claim is not pinned. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
 Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,
