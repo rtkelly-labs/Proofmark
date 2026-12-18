@@ -38,29 +38,29 @@ M:NodaTime.Text.OffsetDateTimePattern.Create(System.String,System.Globalization.
 
 M:NodaTime.Text.OffsetDateTimePattern.Parse(System.String)
 # test Text/OffsetDateTimePatternTest.cs:48 ParseFailureData[0]
-    OffsetDateTimePattern.Create("dd MM uuuu HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail    message: "The value string does not match the required number from the format string \"dd\"."
+    OffsetDateTimePattern.Create("dd MM uuuu HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
 # test Text/OffsetDateTimePatternTest.cs:49 ParseFailureData[1]
-    OffsetDateTimePattern.Create("(c)", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("(xxx)") --> Fail    message: "The specified calendar id is not recognized."
+    OffsetDateTimePattern.Create("(c)", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("(xxx)") --> Fail("The specified calendar id is not recognized.")
 # test Text/OffsetDateTimePatternTest.cs:51 ParseFailureData[2]
-    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00:05") --> Fail    message: "24 is only valid as an hour number when the units smaller than hours are all 0."
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00:05") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/OffsetDateTimePatternTest.cs:52 ParseFailureData[3]
-    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:01:00") --> Fail    message: "24 is only valid as an hour number when the units smaller than hours are all 0."
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:01:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/OffsetDateTimePatternTest.cs:53 ParseFailureData[4]
-    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:01") --> Fail    message: "24 is only valid as an hour number when the units smaller than hours are all 0."
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:01") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/OffsetDateTimePatternTest.cs:54 ParseFailureData[5]
-    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 0, 5).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00") --> Fail    message: "24 is only valid as an hour number when the units smaller than hours are all 0."
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 0, 5).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/OffsetDateTimePatternTest.cs:55 ParseFailureData[6]
-    OffsetDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 5, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24") --> Fail    message: "24 is only valid as an hour number when the units smaller than hours are all 0."
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 5, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/OffsetDateTimePatternTest.cs:57 ParseFailureData[7]
-    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss o<+HH>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 16:02 +15:00") --> Fail    message: "The value string does not match a time separator in the format string."
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss o<+HH>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 16:02 +15:00") --> Fail("The value string does not match a time separator in the format string.")
 # test Text/OffsetDateTimePatternTest.cs:60 ParseFailureData[8]
-    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("0000-01-01T00:00:00 +18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("0000-01-01T00:00:00 +18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
 # test Text/OffsetDateTimePatternTest.cs:61 ParseFailureData[9]
-    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("0000-01-01T00:00:00 -18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("0000-01-01T00:00:00 -18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
 # test Text/OffsetDateTimePatternTest.cs:62 ParseFailureData[10]
-    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("-9999-12-31T23:59:59 +00:00") --> Fail    message: "The value -9999 is out of range for the field 'u' in the NodaTime.OffsetDateTime type."
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("-9999-12-31T23:59:59 +00:00") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.OffsetDateTime type.")
 # test Text/OffsetDateTimePatternTest.cs:63 ParseFailureData[11]
-    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("9999-12-31T24:00:00 +00:00") --> Fail    message: "Value is out of the legal range for the NodaTime.LocalDateTime type."
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("9999-12-31T24:00:00 +00:00") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
 # test Text/OffsetDateTimePatternTest.cs:68 ParseOnlyData[0]
     OffsetDateTimePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 16, 5, 20).WithOffset(Offset.Zero)) -- Parse("19 10 2011") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).WithOffset(Offset.Zero))
 # test Text/OffsetDateTimePatternTest.cs:69 ParseOnlyData[1]
