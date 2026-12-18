@@ -50,9 +50,24 @@ namespace Proofmark.Architecture.Tests.Fixtures
         public static System.Net.Http.HttpClient? Hold(System.Net.Http.HttpClient? client) => client;
     }
 
+    public static class UsesOwnNamespace
+    {
+        public static Layering? Hold(Layering? layering) => layering;
+    }
 
     public static class UsesRoslyn
     {
         public static SyntaxNode? Hold(SyntaxNode? node) => node;
+    }
+
+    public static class SaysCodes
+    {
+        public const string Loop = "Proofmark has no loops";
+
+        public static string Code(bool syntax) => syntax ? "PM0103 expected a value" : "PM0201";
+    }
+
+    public static class ProofmarkNamed
+    {
     }
 }
