@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
@@ -277,9 +278,18 @@ internal static class ClaimBinder
                 }
             }
 
+            // A pinned claim on an overloaded member, or on a conversion a cast may not apply, is checked for the member
+            // its call binds once it compiles (PM0531).
+            var checks = cast.Pinned && !typing.Vague && (typing.Overloaded || target.IsConversion);
             code = bodies[0];
             var (projected, asks) = scope.Generics.Count == 0 ? ([], false) : Projected(typing, cast.Outcome, scope.Generics);
-            pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString()) { Projected = projected, Asks = asks };
+            pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString())
+            {
+                Projected = projected,
+                Asks = asks,
+                Pins = checks ? target.DocId : null,
+            };
+            pending.Pins |= checks;
             pending.Composed += setup is null ? 0 : 1;
         }
 
@@ -417,6 +427,17 @@ internal static class ClaimBinder
                 // A tag or [] whose place stays open after the claim's typed inputs and outcome fix what they can can't
                 // be written as C#, whatever C# says first, so the claim is refused for that, in claim terms; any other
                 // claim's error is C#'s own.
+                if (failed[test].Id == ClaimDiagnostics.Unpinned)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(
+                        ClaimDiagnostics.Unpinned,
+                        failed[test].Message.Length == 0
+                            ? $"'{test.DisplayName}' applies no conversion, not {target.Display}: its value is already what the operator gives; give a value of the type the operator takes"
+                            : $"'{test.DisplayName}' calls {failed[test].Message}, not {target.Display}: C# picks that overload for these arguments whatever types the call writes; give arguments only {target.Display} takes",
+                        test.Spot));
+                    continue;
+                }
+
                 diagnostics.Add(pending.Claims[test.Spot].OpenBare is { } bare
                     ? new ClaimDiagnostic(
                         ClaimDiagnostics.UnfixedType,
@@ -512,6 +533,44 @@ internal static class ClaimBinder
                 {
                     Collect(argument, pending.Generics, pending.Projected);
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Each claim of the class pinned to an overloaded member that compiled but whose checked call C# binds to another
+    /// member, failed as PM0531 with that member: an overload whose parameters, its type arguments written, are no less
+    /// specific for the arguments, which no cast can make C# pass over.
+    /// </summary>
+    private static void Unpinned(SemanticModel model, TestClass testClass, Dictionary<TestCase, (string Id, string Message)> failed, Pending pending, CancellationToken cancellationToken)
+    {
+        var pinned = testClass.Cases.Where(test => !failed.ContainsKey(test) && pending.Claims[test.Spot].Pins is not null).ToList();
+        // A pinned claim's first check is its call's; its body is one expression, the call.
+        foreach (var call in model.SyntaxTree.GetRoot(cancellationToken).DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            var at = call.GetLocation().GetMappedLineSpan();
+            var test = pinned.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
+            if (test is null || call.Expression is not MemberAccessExpressionSyntax { Expression: var on } || $"{on}." != Check)
+            {
+                continue;
+            }
+
+            // The member the call binds, written as a call or a cast (a cast binds the conversion it applies, or none).
+            _ = pinned.Remove(test);
+            var body = call.ArgumentList.Arguments.Select(argument => argument.Expression).OfType<LambdaExpressionSyntax>().First().ExpressionBody!;
+            while (body is ParenthesizedExpressionSyntax parenthesized)
+            {
+                body = parenthesized.Expression;
+            }
+
+            var called = model.GetSymbolInfo(body, cancellationToken).Symbol?.OriginalDefinition;
+            if (called is null)
+            {
+                failed[test] = (ClaimDiagnostics.Unpinned, "");
+            }
+            else if (called.GetDocumentationCommentId() != pending.Claims[test.Spot].Pins)
+            {
+                failed[test] = (ClaimDiagnostics.Unpinned, called.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
             }
         }
     }
@@ -620,6 +679,11 @@ internal static class ClaimBinder
             if (pending.Generics.Count > 0)
             {
                 Closed(model, classes[i], failed, pending, cancellationToken);
+            }
+
+            if (pending.Pins)
+            {
+                Unpinned(model, classes[i], failed, pending, cancellationToken);
             }
 
             checks.Add(new ClassCheck(classes[i], texts[i], failed, warned));
@@ -737,6 +801,9 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
 
     /// <summary>How many claims composed a wiring so far, which numbers their fakes.</summary>
     public int Composed { get; set; }
+
+    /// <summary>Whether a claim is pinned to an overloaded member, so the compile check checks what its calls bind.</summary>
+    public bool Pins { get; set; }
 }
 
 /// <summary>
@@ -754,6 +821,9 @@ internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyLi
 
     /// <summary>Whether its typing leaves open a result that names a projected type, for the compile check to ask C#.</summary>
     public bool Asks { get; init; }
+
+    /// <summary>The doc ID of the overloaded member the claim is pinned to, whose bound call the compile check checks; null for none.</summary>
+    public string? Pins { get; init; }
 }
 
 /// <summary>

@@ -114,7 +114,7 @@ The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. 
 | PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
 | PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
-## Claims bound to their members (PM0520–PM0528)
+## Claims bound to their members (PM0520–PM0528, PM0531)
 
 Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
 the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
@@ -131,6 +131,7 @@ the tests, so no generated code reaches the compiler with an error (no `CSxxxx` 
 | PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a generic projection takes a generic type over its own type parameters, each without constraints, such as CompareAs<T>(Result<T> result)` |
 | PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what T is, nor does [], so Sums.Any<T>(IEnumerable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type` |
 | PM0528 | `2, 3 -- Add() --> 5`, `Add` marked `[Obsolete("use Sum")]` (a warning) | `'2, 3 -- Add() --> 5' compiles with C#'s warning CS0618: 'Calc.Add(int, int)' is obsolete: 'use Sum'` |
+| PM0531 | `Count("a", "b") --> 2`, documenting `Count<TError>(params TError[])` beside `Count<T>(params string[])` | `'Count("a", "b") --> 2' calls Errors.Count<T>(params string[]), not Errors.Count<TError>(params TError[]): C# picks that overload for these arguments whatever types the call writes; give arguments only Errors.Count<TError>(params TError[]) takes` |
 
 A claim runs the member it documents, never another overload of its name. The documented member's type parameters
 are solved from the claim's typed inputs (`Ok(1)`, `"x"`), its lambdas' constant results (`e => 0`) and its typed
@@ -146,7 +147,10 @@ collection expression, and a value that doesn't convert implicitly is left to C#
 conversion claim casts its operand to the operator's result (`(Money)(250)`). A type parameter nothing in the claim
 says is PM0527: none is invented, even where C# would bind another overload as written (`Fail(["no"]) -- Map(x => x +
 1) --> Fail(["no"])` on `Map<T, U>(Result<T>, Func<T, U>)` never says what `T` is; `Ok(1)` would). A place an
-expression C# types itself stands at (`1 + 1`, `x => x + 1`) is C#'s to infer, and such a claim is not pinned. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+expression C# types itself stands at (`1 + 1`, `x => x + 1`) is C#'s to infer, and such a claim is not pinned. A claim
+pinned to an overloaded member or a conversion is checked after it compiles: one whose call C# still binds to another
+overload, as it does `Count<string>("a")` to `Count<T>(params string[])` over `Count<TError>(params TError[])`, or whose
+cast applies no conversion, its value already the operator's result type, is PM0531. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
 refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
 does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
 Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,

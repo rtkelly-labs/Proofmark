@@ -53,11 +53,11 @@ public sealed class ParityCorpus
         }
 
         var legends = members.Where(m => m.Kind == DocMemberKind.Type).SelectMany(m => m.Blocks.SelectMany(b => b.Lines)).Select(l => l.Spot.Line).ToHashSet();
-        // CEL's own refusals (PM02xx, the Checker's) are found in binding, as PM052x are: the line parsed.
-        static bool Binding(string id) => id.StartsWith("PM052", StringComparison.Ordinal) || id.StartsWith("PM02", StringComparison.Ordinal);
+        // CEL's own refusals (PM02xx, the Checker's) are found in binding, as PM052x and PM053x are: the line parsed.
+        static bool Binding(string id) => id.StartsWith("PM052", StringComparison.Ordinal) || id.StartsWith("PM053", StringComparison.Ordinal) || id.StartsWith("PM02", StringComparison.Ordinal);
         var parseCodes = bound.Diagnostics.Where(d => !Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
-        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
-        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType).Select(d => d.Spot.Line).ToHashSet();
+        var unbound = bound.Diagnostics.Where(d => d.Id is not (ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned) && Binding(d.Id)).Select(d => d.Spot.Line).ToHashSet();
+        var uncompiled = bound.Diagnostics.Where(d => d.Id is ClaimDiagnostics.DoesNotBind or ClaimDiagnostics.UnfixedType or ClaimDiagnostics.Unpinned).Select(d => d.Spot.Line).ToHashSet();
         var passing = ran.Where(r => r.Value is null).Select(r => r.Key).ToHashSet();
         foreach (var (line, thrown) in ran.Where(r => r.Value is not null))
         {
@@ -89,11 +89,9 @@ public sealed class ParityCorpus
         ParityFiles.Pinned("resultful.corpus.txt", text.ToString());
 
         // A claim that compiles calls the member it documents, never another overload of the name, so a pass is the
-        // member's. The one exception C# itself forces: Fail<string>(…) binds Fail<T>(params string[]) over the
-        // documented Fail<TError>(params TError[]), and no syntax pins the call; the claim fails, as it should.
-        Assert.Equal(
-            ["514 calls M:Resultful.Result.Fail``1(System.String[]), not M:Resultful.Result.Fail``1(``0[])"],
-            Misbound(output));
+        // member's; one C# binds elsewhere whatever the call writes is PM0531 (Fail<string>(…) binds
+        // Fail<T>(params string[]) over the documented Fail<TError>(params TError[]), at line 514).
+        Assert.Empty(Misbound(output));
     }
 
     /// <summary>
