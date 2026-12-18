@@ -166,10 +166,6 @@ dotnet_diagnostic.CA1064.severity = none
 dotnet_diagnostic.CA1724.severity = none
 
 # Proofmark.Hosting. The same source builds for netstandard2.0, which lacks the span and char overloads these suggest.
-[tests/Proofmark.Generator.Tests/Model.cs]
-# CA1724: the suite is named Model for the generator's pipeline models; TextMateSharp.Model, from the docs highlighting test's package, is never used.
-dotnet_diagnostic.CA1724.severity = none
-
 [src/Proofmark.Hosting/**.cs]
 dotnet_diagnostic.CA1845.severity = none
 dotnet_diagnostic.CA1846.severity = none
