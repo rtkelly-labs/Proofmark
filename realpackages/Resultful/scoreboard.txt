@@ -19,9 +19,9 @@ other lines refused                          0
 PM0105                                      22
 PM0510                                      22
 PM0511                                      22
-PM0520                                      27
+PM0520                                      26
 PM0524                                      28
-PM0525                                     238
+PM0525                                     239
 PM0527                                     414
 PM0531                                       1
 
