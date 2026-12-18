@@ -804,6 +804,9 @@ internal sealed class ClaimLowering
     /// </summary>
     private string? TypeNamed(string name) => name == target.TypeName ? target.Type : scope.TypeNamed(name);
 
+    /// <summary>A type as a claim writes it qualified: <c>Lib.Time.Span</c> for <c>global::Lib.Time.Span</c>.</summary>
+    private static string Qualified(string type) => type.Substring("global::".Length);
+
     /// <summary>A registered member called <paramref name="name"/>: called with <paramref name="call"/>'s arguments, or as a value.</summary>
     private string? Registered(string name, Expr node, CallExpr? call)
     {
@@ -812,7 +815,7 @@ internal sealed class ClaimLowering
         {
             return Fail(
                 ClaimDiagnostics.Ambiguous,
-                $"'{name}' is registered by {string.Join(" and ", found.Select(r => Short(r.Type)))}; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                $"'{name}' is registered by {string.Join(" and ", found.Select(r => Short(r.Type)))}; write {string.Join(" or ", found.Select(r => $"{Qualified(r.Type)}.{name}"))}, or register only one of them",
                 node);
         }
 
@@ -847,13 +850,20 @@ internal sealed class ClaimLowering
             return Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node);
         }
 
-        // A type of the library nothing registers, and no class defines as a function, is named as the type it is.
+        // A type two imported namespaces both hold is written qualified, never picked.
+        var imported = scope.Imported(name);
+        if (imported.Count > 1)
+        {
+            return Fail(ClaimDiagnostics.Ambiguous, $"'{name}' is a type of more than one imported namespace; write {string.Join(" or ", imported)}", node);
+        }
+
+        // A type of the library nothing imports or registers, and no class defines as a function, is named as the type it is.
         var defining = scope.Defining(name, target.Assembly);
         var types = defining.Count == 0 ? scope.Unregistered(name, target.Assembly) : [];
         return Fail(
             ClaimDiagnostics.UnknownName,
             types.Count > 0
-                ? $"'{name}' is the type {types[0]}, which a claim names bare only when it is registered; write it qualified, {types[0]}, or register it with [assembly: ProofmarkFunctions(typeof({types[0]}))]"
+                ? $"'{name}' is the type {types[0].Type}, which a claim names bare only when its namespace is imported or it is registered; write it qualified, {types[0].Type}, or import its namespace with [assembly: ProofmarkNamespace(\"{types[0].Namespace}\")]"
                 : $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(defining)}",
             node);
     }

@@ -130,8 +130,8 @@ public sealed class TypeNames
                 "PM0520 /lib/Lib.cs(40,14): 'Nope' is not a definition, a lambda parameter, Span.Length or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
                 "PM0520 /lib/Lib.cs(51,9): 'Nope2' is not a definition, a lambda parameter, Span.Same<T>(T) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
                 "PM0520 /lib/Lib.cs(52,9): 'Nope3' is not a definition, a lambda parameter, Span.Same<T>(T) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
-                "PM0520 /lib/Lib.cs(53,14): 'Date' is the type Lib.Time.Date, which a claim names bare only when it is registered; write it qualified, Lib.Time.Date, or register it with [assembly: ProofmarkFunctions(typeof(Lib.Time.Date))]",
-                "PM0521 /lib/Lib.cs(60,9): 'Zero' is registered by Span and Clock; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                "PM0520 /lib/Lib.cs(53,14): 'Date' is the type Lib.Time.Date, which a claim names bare only when its namespace is imported or it is registered; write it qualified, Lib.Time.Date, or import its namespace with [assembly: ProofmarkNamespace(\"Lib.Time\")]",
+                "PM0521 /lib/Lib.cs(60,9): 'Zero' is registered by Span and Clock; write Lib.Time.Span.Zero or Lib.Time.Clock.Zero, or register only one of them",
                 $"PM0531 /lib/Lib.cs(41,9): '{WalkingSkeleton.Printed("Span(3) -- Days --> 3")}' reads Span.Days, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
                 $"PM0531 /lib/Lib.cs(42,9): '{WalkingSkeleton.Printed("3 --> 3")}' reads 3, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
                 // A claim exercises its documented member: a static of its type is another member.
@@ -157,7 +157,7 @@ public sealed class TypeNames
 
         Assert.Contains(
             generated.Diagnostics,
-            diagnostic => diagnostic.EndsWith(": 'Span' is the type Lib.Time.Span, which a claim names bare only when it is registered; write it qualified, Lib.Time.Span, or register it with [assembly: ProofmarkFunctions(typeof(Lib.Time.Span))]", StringComparison.Ordinal));
+            diagnostic => diagnostic.EndsWith(": 'Span' is the type Lib.Time.Span, which a claim names bare only when its namespace is imported or it is registered; write it qualified, Lib.Time.Span, or import its namespace with [assembly: ProofmarkNamespace(\"Lib.Time\")]", StringComparison.Ordinal));
 
     }
 }

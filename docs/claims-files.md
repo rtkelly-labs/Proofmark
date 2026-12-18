@@ -35,6 +35,12 @@ registration: the longest leading part that names a type is the type, the rest i
 `LocalDate.Add(a, b)` and `NodaTime.LocalDate.Add(a, b)` are the same documented call; a qualified call of another member
 is PM0531. `throws NodaTime.Text.InvalidPatternException` names its exception the same way.
 
+Import a namespace to name its types bare: `[assembly: ProofmarkNamespace("NodaTime")]` for every claim of the project,
+or a `using NodaTime.Text` line above a file's first member for that file alone. An import is C#'s `using`, not CEL's
+container: it holds that namespace's types only, never its parents' or children's, and the documented member's own
+namespace is never imported, though its declaring type is named bare. A name two imports hold is PM0521, which names each
+qualified form; an import that names no namespace is PM0520, and a `using` line below a member is PM0529.
+
 ## Format
 
 ```text

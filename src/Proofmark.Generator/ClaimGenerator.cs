@@ -55,7 +55,7 @@ public sealed class ClaimGenerator : IIncrementalGenerator
 
     /// <summary>
     /// Binds the own members and each <c>.claims</c> file's together, in one call, so the tests are compiled and named
-    /// once; a file's PM0529 and PM0530 come first, at its lines.
+    /// once; a file's PM0529, PM0530 and PM0520 for an import that names no namespace come first, at its lines.
     /// </summary>
     private static BindResult Bind(
         Compilation compilation,
@@ -71,6 +71,12 @@ public sealed class ClaimGenerator : IIncrementalGenerator
                 problem.Kind == ClaimsFileProblemKind.NotAClaim ? ClaimDiagnostics.NotAClaim : ClaimDiagnostics.NoHeader,
                 problem.Message,
                 problem.Spot))
+            .Concat(files.SelectMany(static file => file.Imports)
+                .Where(import => !ClaimScope.IsNamespace(compilation, import.Namespace))
+                .Select(static import => new ClaimDiagnostic(
+                    ClaimDiagnostics.UnknownName,
+                    $"'using {import.Namespace}' names no namespace of the project or the assemblies it references",
+                    import.Spot)))
             .ToList();
         return problems.Count == 0 ? result : result with { Diagnostics = EquatableArray.From([.. problems, .. result.Diagnostics]) };
     }

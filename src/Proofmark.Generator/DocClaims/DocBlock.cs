@@ -45,7 +45,11 @@ internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines)
 /// <param name="Name">The member's name in a claim: <c>Map</c>, <c>Option</c> for a type or constructor.</param>
 /// <param name="Spot">Where the member is declared.</param>
 /// <param name="Blocks">Its claim blocks, in order.</param>
-internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, SourceSpot Spot, EquatableArray<DocBlock> Blocks);
+internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, SourceSpot Spot, EquatableArray<DocBlock> Blocks)
+{
+    /// <summary>The namespaces its <c>.claims</c> file imports with <c>using</c> lines; none for a doc comment.</summary>
+    public EquatableArray<string> Imports { get; init; } = EquatableArray<string>.Empty;
+}
 
 /// <summary>
 /// A declaration that may carry claims, bound to its symbol: the pipeline's one step that holds syntax. The node

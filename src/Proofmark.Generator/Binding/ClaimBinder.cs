@@ -91,7 +91,7 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
-            var cases = Cases(member, target, symbol, scope, diagnostics, pending, cancellationToken);
+            var cases = Cases(member, target, symbol, scope.Importing(member.Imports), diagnostics, pending, cancellationToken);
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
