@@ -252,4 +252,35 @@ public sealed class DispatchedMembers
         Assert.Equal(3, outcomes.Count);
         Assert.All(outcomes.Values, Assert.Null);
     }
+
+    [Fact]
+    public async Task Only_the_claims_own_call_checks_its_receiver()
+    {
+        var generated = DocProject.Of("""
+            namespace Lib;
+
+            public abstract class Base
+            {
+                public abstract int F();
+            }
+
+            public sealed class Derived : Base
+            {
+                public override int F() => 2;
+            }
+
+            public sealed class Other : Base
+            {
+                /// <summary>F, five.</summary>
+                /// <code>
+                /// Other() -- F() --> Derived().F() + 3
+                /// </code>
+                public override int F() => 5;
+            }
+            """).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Derived))]");
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Null(Assert.Single(outcomes.Values));
+    }
 }
