@@ -154,7 +154,7 @@ conversion's operand cast to its result, and a number outcome written as that re
 expression C# types itself gives (`1 + 1`, a lambda's parameter) is C#'s to infer. Once it compiles, a claim C# could
 bind elsewhere (an overload, an extension method a member hides, an inferred generic, an operator, a conversion) is
 checked: one that runs another member, whose cast converts nothing, or on a property that never reads it, is PM0531. An operator's claims run it, so
-`==` on a documented `operator ==` is C#'s. A member no claim documents is PM0532; a type's block is a legend, not run.
+`==` on a documented `operator ==` is C#'s. A refused definition reports why at its own line, once, used or not. A member no claim documents is PM0532; a type's block is a legend, not run.
 A claim's pure CEL is typed with the Checker's rules: one CEL refuses keeps the Checker's PM02xx (`1, 2 -- Add() --> 1
 + 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked. Claims never say async: a plain input at a
 `Task<T>` or `ValueTask<T>` place is given completed, and a lambda for a delegate returning one is written async, each in a params array too.

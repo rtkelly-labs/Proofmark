@@ -82,8 +82,8 @@ public sealed class ParamsDelegates
             [
                 "PM0407 /lib/Lib.cs(16,25): a lambda can only be an argument to a call or the value of a definition",
                 "PM0511 /lib/Lib.cs(36,17): Proofmark has no async: tasks are awaited for you; write x => x",
-                $"PM0533 /lib/Lib.cs(38,9): '{WalkingSkeleton.Printed("2 -- Then(x => x + 1, late) --> 3")}' uses late, whose definition at line 36 is refused, so the claim is not run; fix the definition",
                 "PM0525 /lib/Lib.cs(37,21): 'nope' is a stand-in, which is not run as a test yet; define it in the block, such as (nope = x => x + 1)",
+                $"PM0533 /lib/Lib.cs(38,9): '{WalkingSkeleton.Printed("2 -- Then(x => x + 1, late) --> 3")}' uses late, whose definition at line 36 is refused, so the claim is not run; fix the definition",
                 $"PM0533 /lib/Lib.cs(39,9): '{WalkingSkeleton.Printed("2 -- Then(x => x + 1, odd) --> 3    (odd not called)")}' uses odd, whose definition at line 37 is refused, so the claim is not run; fix the definition",
                 $"PM0524 /lib/Lib.cs(54,9): '{WalkingSkeleton.Printed("Zero(1) --> 0")}' does not compile against Steps.Zero(): No overload for method 'Zero' takes 1 arguments",
             ],
