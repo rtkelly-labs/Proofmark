@@ -358,9 +358,10 @@ Task("Samples")
         Information($"Samples: the samples' {claims} claims pass against the packed Proofmark.Testing.");
     });
 
-// Real packages (realpackages/README.md): each member is a real library, fetched at its pinned commit into
-// artifacts/realpackages/ (never vendored), its claim lines rewritten by a scripted line map, and its claims run by the
-// freshly packed Proofmark.Testing through a consumer project, as a user runs theirs. Each member's scoreboard
+// Real packages (realpackages/README.md): each member is a real library whose claims the freshly packed Proofmark.Testing
+// runs through a consumer project, as a user runs theirs. A member's claims are its own doc claims, with the library
+// fetched at its pinned commit into artifacts/realpackages/ (never vendored) and rewritten by a scripted line map; or
+// .claims files in its folder about published packages its consumer pins exactly. Each member's scoreboard
 // (realpackages/<member>/scoreboard.txt) is compared with the run: a claim that passed and no longer does, a change
 // in the claim lines found, or a rung count that falls fails the target; anything else that moved is reported (and
 // fails too with --strict-pin=true, as on pull requests), and re-pinned deliberately with PROOFMARK_UPDATE_PARITY=1.
@@ -388,7 +389,6 @@ Task("RealPackages")
         RunDotNet($"pack src/Proofmark.Testing/Proofmark.Testing.csproj --configuration {configuration} -m:2{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
         CopyDirectory("realpackages", work);
         WritePackedNuGetConfig(System.IO.Path.Combine(work, "nuget.config"), sourceDir, ["Proofmark.Testing"]);
-        WriteClaimSeverity(System.IO.Path.Combine(work, "claims.globalconfig"));
 
         var regressions = new List<string>();
         var members = System.IO.Directory.GetFiles("realpackages", "member.json", System.IO.SearchOption.AllDirectories)
@@ -404,30 +404,53 @@ Task("RealPackages")
         foreach (var name in members)
         {
             var manifest = JsonNode.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine("realpackages", name, "member.json")))!;
-            var repository = (string)manifest["repository"]!;
-            var commit = (string)manifest["commit"]!;
-            if (!System.Text.RegularExpressions.Regex.IsMatch(commit, "^[0-9a-f]{40}$"))
-            {
-                throw new InvalidOperationException($"RealPackages: {name}'s commit must be a full 40-character SHA, not '{commit}'.");
-            }
-
-            var checkout = System.IO.Path.Combine(fetched, name);
-            FetchCommit(repository, commit, checkout);
-            var library = System.IO.Path.Combine(checkout, (string)manifest["project"]!);
-            var libraryDir = System.IO.Path.GetDirectoryName(library)!;
-            if (manifest["rewrite"] is JsonNode rewrite)
-            {
-                var changed = RewriteClaimLines(libraryDir, (string)rewrite["from"]!, (string)rewrite["to"]!);
-                var expected = (int)rewrite["lines"]!;
-                if (changed != expected)
-                {
-                    throw new InvalidOperationException($"RealPackages: {name}'s rewrite changed {changed} doc lines, not the {expected} in member.json.");
-                }
-            }
-
             var memberDir = System.IO.Path.Combine(work, name);
             var consumer = System.IO.Directory.GetFiles(memberDir, "*.csproj").Single();
-            var props = $"-p:ProofmarkPackageVersion={version} -p:RealPackageProject=\"{library}\" -p:RestorePackagesPath=\"{System.IO.Path.Combine(root, "packages")}\"";
+            var props = $"-p:ProofmarkPackageVersion={version} -p:RestorePackagesPath=\"{System.IO.Path.Combine(root, "packages")}\"";
+            string pin;
+            string claimsRoot;
+            if (manifest["packages"] is JsonObject packages)
+            {
+                // A member made of published packages and .claims files: the consumer pins each package exactly, as member.json says.
+                var project = System.IO.File.ReadAllText(consumer);
+                foreach (var (id, exact) in packages)
+                {
+                    if (!project.Contains($"Include=\"{id}\" Version=\"[{exact}]\"", StringComparison.Ordinal))
+                    {
+                        throw new InvalidOperationException($"RealPackages: {name}'s consumer must reference {id} at exactly [{exact}], as member.json pins it.");
+                    }
+                }
+
+                pin = string.Join(" and ", packages.Select(p => $"{p.Key} {p.Value}"));
+                claimsRoot = System.IO.Path.Combine(memberDir, (string)manifest["claims"]!);
+            }
+            else
+            {
+                var repository = (string)manifest["repository"]!;
+                var commit = (string)manifest["commit"]!;
+                if (!System.Text.RegularExpressions.Regex.IsMatch(commit, "^[0-9a-f]{40}$"))
+                {
+                    throw new InvalidOperationException($"RealPackages: {name}'s commit must be a full 40-character SHA, not '{commit}'.");
+                }
+
+                var checkout = System.IO.Path.Combine(fetched, name);
+                FetchCommit(repository, commit, checkout);
+                var library = System.IO.Path.Combine(checkout, (string)manifest["project"]!);
+                claimsRoot = System.IO.Path.GetDirectoryName(library)!;
+                if (manifest["rewrite"] is JsonNode rewrite)
+                {
+                    var changed = RewriteClaimLines(claimsRoot, (string)rewrite["from"]!, (string)rewrite["to"]!);
+                    var expected = (int)rewrite["lines"]!;
+                    if (changed != expected)
+                    {
+                        throw new InvalidOperationException($"RealPackages: {name}'s rewrite changed {changed} doc lines, not the {expected} in member.json.");
+                    }
+                }
+
+                pin = commit;
+                props += $" -p:RealPackageProject=\"{library}\"";
+            }
+
             RunDotNet($"restore \"{consumer}\" {props}");
             var clock = Stopwatch.StartNew();
             var (built, buildOutput) = Capture($"build \"{consumer}\" --configuration {configuration} -m:2 --no-restore -clp:NoSummary {props}");
@@ -445,7 +468,7 @@ Task("RealPackages")
                 throw new InvalidOperationException($"RealPackages: {name}'s tests wrote no report at {report}.");
             }
 
-            var board = Scoreboard.Measure(name, commit, libraryDir, buildOutput, report);
+            var board = Scoreboard.Measure(name, pin, claimsRoot, buildOutput, report);
             var pinnedPath = System.IO.Path.Combine("realpackages", name, "scoreboard.txt");
             var pinned = System.IO.File.Exists(pinnedPath) ? Scoreboard.Read(System.IO.File.ReadAllText(pinnedPath)) : null;
             var text = board.Render();
@@ -599,15 +622,6 @@ static int RewriteClaimLines(string libraryDir, string fromFile, string toFile)
     }
 
     return changed;
-}
-
-// Every code in docs/errors.md as a warning: a claim Proofmark refuses is reported and counted, and the claims that do
-// convert still compile and run. A user adopting Proofmark on docs it can't yet read writes the same lines.
-static void WriteClaimSeverity(string path)
-{
-    var codes = System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText("docs/errors.md"), @"\bPM\d{4}\b")
-        .Select(m => m.Value).Distinct().Order(StringComparer.Ordinal);
-    System.IO.File.WriteAllText(path, "is_global = true\n" + string.Concat(codes.Select(c => $"dotnet_diagnostic.{c}.severity = warning\n")));
 }
 
 (int Exit, string Output) Capture(string args)
@@ -1198,46 +1212,70 @@ static class ReleasePlanJson
 
 sealed class ReleaseException(string message) : Exception(message);
 
-// A real package's scoreboard, in the ParityLadder format: the rung counts, the claim lines refused by code, and each
-// claim that ran keyed by its member's doc ID and doc line. Parsed, bound and compiled are not reported by a packed
-// build, so each refused line counts against the earliest rung its codes belong to: PM0520–0523, PM0525 and PM0526
-// at binding, PM0524, PM0527 and PM0528 at compiling, every other code at parsing.
+// A real package's scoreboard, in the ParityLadder format: the rung counts, the claim lines refused by code, a count
+// table per .claims file, and each claim that ran keyed by its member's doc ID and line. Parsed, bound and compiled are
+// not reported by a packed build, so each refused claim line counts against the earliest rung its codes belong to:
+// PM0520–0523, PM0525 and PM0526 at binding, PM0524, PM0527 and PM0528 at compiling, every other code at parsing. A
+// claim is compared by its doc ID and text (and which repeat of that text it is), never by its line, so a line added
+// above it moves no claim.
 sealed class Scoreboard
 {
     private static readonly string[] BindCodes = ["PM0520", "PM0521", "PM0522", "PM0523", "PM0525", "PM0526"];
     private static readonly string[] CompileCodes = ["PM0524", "PM0527", "PM0528"];
-    internal static readonly string[] Rungs = ["claim lines", "… refused", "… parsed", "… bound", "… compiled", "… ran", "… passing", "… failing with PM0501", "… failing otherwise"];
+    internal static readonly string[] Rungs = ["claim lines", "… refused", "… parsed", "… bound", "… compiled", "… ran", "… passing", "… failing with PM0501", "… failing otherwise", "… neither refused nor run", "other lines refused"];
 
     private string _header = "";
     public List<(string Name, int Count)> Rows { get; } = [];
     public List<(string Code, int Lines)> Refused { get; } = [];
+    public List<string> Files { get; } = [];
     public SortedDictionary<string, string> Passing { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, string> Failing { get; } = new(StringComparer.Ordinal);
     public string Text { get; private set; } = "";
 
     public int this[string row] => Rows.FirstOrDefault(r => r.Name == row).Count;
 
-    public static Scoreboard Measure(string name, string commit, string libraryDir, string buildOutput, string report)
-    {
-        var board = new Scoreboard { _header = $"# {name} at {commit}, its claims run by the packed Proofmark.Testing (RealPackages; do not edit).\n" };
-        var root = System.IO.Path.GetFullPath(libraryDir).TrimEnd('/', '\\') + System.IO.Path.DirectorySeparatorChar;
-        var claimLines = System.IO.Directory.GetFiles(root, "*.cs", System.IO.SearchOption.AllDirectories)
-            .Sum(f => System.IO.File.ReadLines(f).Count(l => l.TrimStart().StartsWith("///", StringComparison.Ordinal) && (l.Contains(" --&gt; ", StringComparison.Ordinal) || l.Contains(" --> ", StringComparison.Ordinal))));
+    private static bool IsClaimLine(string path, string line) => path.EndsWith(".claims", StringComparison.Ordinal)
+        ? line.Length > 0 && char.IsWhiteSpace(line[0]) && line.Contains(" --> ", StringComparison.Ordinal)
+        : line.TrimStart().StartsWith("///", StringComparison.Ordinal) && (line.Contains(" --&gt; ", StringComparison.Ordinal) || line.Contains(" --> ", StringComparison.Ordinal));
 
-        // Each diagnostic once (MSBuild may print one twice), then each refused line with the codes on it.
-        var refused = System.Text.RegularExpressions.Regex.Matches(buildOutput, @"^\s*(?<file>[^\r\n]+?)\((?<line>\d+),\d+\): (?:warning|error) (?<code>PM\d{4}):", System.Text.RegularExpressions.RegexOptions.Multiline)
-            .Select(m => (File: System.IO.Path.GetFullPath(m.Groups["file"].Value), Line: m.Groups["line"].Value, Code: m.Groups["code"].Value))
-            .Where(d => d.File.StartsWith(root, StringComparison.Ordinal))
+    public static Scoreboard Measure(string name, string pin, string claimsRoot, string buildOutput, string report)
+    {
+        var board = new Scoreboard { _header = $"# {name} at {pin}, its claims run by the packed Proofmark.Testing (RealPackages; do not edit).\n" };
+        var root = System.IO.Path.GetFullPath(claimsRoot).TrimEnd('/', '\\') + System.IO.Path.DirectorySeparatorChar;
+        var sources = System.IO.Directory.GetFiles(root, "*.cs", System.IO.SearchOption.AllDirectories)
+            .Concat(System.IO.Directory.GetFiles(root, "*.claims", System.IO.SearchOption.AllDirectories))
+            .Order(StringComparer.Ordinal)
+            .ToDictionary(f => f, f => System.IO.File.ReadAllLines(f));
+        var claimLines = sources.Sum(s => s.Value.Count(l => IsClaimLine(s.Key, l)));
+
+        // Each diagnostic once (MSBuild may print one twice), on a line of the claims' own sources.
+        var diagnostics = System.Text.RegularExpressions.Regex.Matches(buildOutput, @"^\s*(?<file>[^\r\n]+?)\((?<line>\d+),\d+\): (?:warning|error) (?<code>PM\d{4}):", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Select(m => (File: System.IO.Path.GetFullPath(m.Groups["file"].Value), Line: int.Parse(m.Groups["line"].Value, CultureInfo.InvariantCulture), Code: m.Groups["code"].Value))
+            .Where(d => sources.ContainsKey(d.File))
             .Distinct()
-            .GroupBy(d => (d.File, d.Line), d => d.Code)
             .ToList();
+        bool OnClaim((string File, int Line, string Code) d) => d.Line <= sources[d.File].Length && IsClaimLine(d.File, sources[d.File][d.Line - 1]);
+        var refused = diagnostics.Where(OnClaim).GroupBy(d => (d.File, d.Line), d => d.Code).ToList();
+        var otherLines = diagnostics.Where(d => !OnClaim(d)).Select(d => (d.File, d.Line)).Distinct().Count();
         int Rung(IEnumerable<string> codes) => codes.Min(c => BindCodes.Contains(c) ? 1 : CompileCodes.Contains(c) ? 2 : 0);
         var parsed = claimLines - refused.Count(l => Rung(l) == 0);
         var bound = parsed - refused.Count(l => Rung(l) == 1);
 
+        // A .claims member's file, for the table: every header names the file it sits in.
+        var fileOf = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (path, lines) in sources.Where(s => s.Key.EndsWith(".claims", StringComparison.Ordinal)))
+        {
+            foreach (var header in lines.Where(l => l.StartsWith("M:", StringComparison.Ordinal) || l.StartsWith("P:", StringComparison.Ordinal)))
+            {
+                fileOf.TryAdd(header.Trim(), System.IO.Path.GetFileNameWithoutExtension(path));
+            }
+        }
+
         var tests = System.Xml.Linq.XDocument.Load(report).Descendants("test").ToList();
         var notRun = 0;
         var other = 0;
+        var perFile = new SortedDictionary<string, int[]>(StringComparer.Ordinal);
+        int[] Tally(string file) => perFile.TryGetValue(file, out var t) ? t : perFile[file] = new int[5];
         foreach (var test in tests)
         {
             var member = test.Descendants("trait").FirstOrDefault(t => (string?)t.Attribute("name") == "Member")?.Attribute("value")?.Value ?? (string?)test.Attribute("type");
@@ -1245,10 +1283,12 @@ sealed class Scoreboard
             var line = System.Text.RegularExpressions.Regex.Match(method, @"^Line_(\d+)") is { Success: true } m ? m.Groups[1].Value : method;
             var key = $"{member}:{line}";
             var claim = ((string?)test.Attribute("name") ?? "").ReplaceLineEndings(" ");
+            var tally = fileOf.TryGetValue(member ?? "", out var file) ? Tally(file) : null;
             switch ((string?)test.Attribute("result"))
             {
                 case "Pass":
                     board.Passing.Add(key, claim);
+                    if (tally is not null) { tally[2]++; tally[3]++; }
                     break;
                 case "Fail":
                     var message = test.Element("failure")?.Element("message")?.Value ?? "";
@@ -1256,11 +1296,19 @@ sealed class Scoreboard
                         : (string?)test.Element("failure")?.Attribute("exception-type") ?? "failed";
                     other += code == "PM0501" ? 0 : 1;
                     board.Failing.Add(key, $"{code}  {claim}");
+                    if (tally is not null) { tally[2]++; tally[4] += code == "PM0501" ? 1 : 0; }
                     break;
                 default:
                     notRun++;
                     break;
             }
+        }
+
+        foreach (var (path, lines) in sources.Where(s => s.Key.EndsWith(".claims", StringComparison.Ordinal)))
+        {
+            var tally = Tally(System.IO.Path.GetFileNameWithoutExtension(path));
+            tally[0] = lines.Count(l => IsClaimLine(path, l));
+            tally[1] = refused.Count(r => r.Key.File == path);
         }
 
         board.Rows.AddRange([
@@ -1273,8 +1321,11 @@ sealed class Scoreboard
             ("… passing", board.Passing.Count),
             ("… failing with PM0501", board.Failing.Count - other),
             ("… failing otherwise", other),
+            ("… neither refused nor run", claimLines - refused.Count - tests.Count),
+            ("other lines refused", otherLines),
         ]);
         board.Refused.AddRange(refused.SelectMany(l => l).GroupBy(c => c).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => (g.Key, g.Count())));
+        board.Files.AddRange(perFile.Select(f => $"{f.Key,-32}{f.Value[0],8}{f.Value[1],8}{f.Value[2],8}{f.Value[3],8}{f.Value[4],8}"));
         board.Text = board.Render();
         return board;
     }
@@ -1289,7 +1340,7 @@ sealed class Scoreboard
             {
                 section = line[3..].Split(' ')[0];
             }
-            else if (line.Length == 0 || line.StartsWith('#'))
+            else if (line.Length == 0 || line.StartsWith('#') || section == "by")
             {
                 continue;
             }
@@ -1312,30 +1363,55 @@ sealed class Scoreboard
     }
 
     public string Counts() => string.Concat(Rows.Select(r => Row(r.Name, r.Count)))
-        + (Refused.Count > 0 ? "\nrefused lines by code\n" + string.Concat(Refused.Select(r => Row(r.Code, r.Lines))) : "");
+        + (Refused.Count > 0 ? "\nrefused lines by code\n" + string.Concat(Refused.Select(r => Row(r.Code, r.Lines))) : "")
+        + (Files.Count > 0 ? "\n" + FilesHeader + string.Concat(Files.Select(f => f + "\n")) : "");
+
+    private const string FilesHeader = "## by file                         claims refused     ran passing  PM0501\n";
 
     public string Render()
     {
         var text = new StringBuilder(_header)
-            .Append("# A claim line is a doc line holding the outcome arrow. Parsed and bound count each refused line at the earliest\n")
-            .Append("# rung its codes belong to (realpackages/README.md); a claim is keyed by its member's doc ID and doc line.\n\n")
+            .Append("# A claim line holds the outcome arrow. Parsed and bound count each refused claim line at the earliest rung its codes\n")
+            .Append("# belong to (realpackages/README.md); a claim is keyed by its member's doc ID and line, and compared by doc ID and text.\n\n")
             .Append(string.Concat(Rows.Select(r => Row(r.Name, r.Count))))
             .Append("\n## refused lines by code\n")
-            .Append(string.Concat(Refused.Select(r => Row(r.Code, r.Lines))))
+            .Append(string.Concat(Refused.Select(r => Row(r.Code, r.Lines))));
+        if (Files.Count > 0)
+        {
+            text.Append('\n').Append(FilesHeader).Append(string.Concat(Files.Select(f => f + "\n")));
+        }
+
+        return text
             .Append(CultureInfo.InvariantCulture, $"\n## passing ({Passing.Count})\n")
             .Append(string.Concat(Passing.Select(p => $"{p.Key}  {p.Value}\n")))
             .Append(CultureInfo.InvariantCulture, $"\n## failing ({Failing.Count})\n")
-            .Append(string.Concat(Failing.Select(p => $"{p.Key}  {p.Value}\n")));
-        return text.ToString();
+            .Append(string.Concat(Failing.Select(p => $"{p.Key}  {p.Value}\n")))
+            .ToString();
     }
 
-    /// <summary>What fails the run: other claim lines than pinned, a rung that fell, or a claim that passed and no longer does.</summary>
+    /// <summary>Each claim's identity: its doc ID and text, and which repeat of that pair it is; mapped to its key.</summary>
+    private static Dictionary<string, string> Identities(SortedDictionary<string, string> claims, bool failing)
+    {
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        var identities = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (key, value) in claims)
+        {
+            var text = failing && value.IndexOf("  ", StringComparison.Ordinal) is var at and >= 0 ? value[(at + 2)..] : value;
+            var pair = $"{key[..Math.Max(0, key.LastIndexOf(':'))]}\u0001{text}";
+            var repeat = seen[pair] = seen.GetValueOrDefault(pair) + 1;
+            identities[$"{pair}\u0001{repeat}"] = key;
+        }
+
+        return identities;
+    }
+
+    /// <summary>What fails the run: other claim lines than pinned, a rung that fell, more claims neither refused nor run, or a claim that passed and no longer does.</summary>
     public List<string> RegressionsFrom(Scoreboard pinned)
     {
         var found = new List<string>();
         if (this["claim lines"] != pinned["claim lines"])
         {
-            found.Add($"found {this["claim lines"]} claim lines, not the pinned {pinned["claim lines"]}: the fetched source or the rewrite changed");
+            found.Add($"found {this["claim lines"]} claim lines, not the pinned {pinned["claim lines"]}: the claims, the fetched source or the rewrite changed");
         }
 
         foreach (var rung in new[] { "… parsed", "… bound", "… compiled", "… ran", "… passing" })
@@ -1346,8 +1422,16 @@ sealed class Scoreboard
             }
         }
 
-        var stopped = pinned.Passing.Keys.Where(k => !Passing.ContainsKey(k)).ToList();
-        found.AddRange(stopped.Take(50).Select(k => $"stopped passing: {k}  {pinned.Passing[k]}" + (Failing.TryGetValue(k, out var now) ? $" (now {now.Split("  ")[0]})" : " (no longer run)")));
+        if (this["… neither refused nor run"] > pinned["… neither refused nor run"])
+        {
+            found.Add($"claim lines neither refused nor run rose from {pinned["… neither refused nor run"]} to {this["… neither refused nor run"]}");
+        }
+
+        var now = Identities(Passing, failing: false);
+        var failingNow = Identities(Failing, failing: true);
+        var stopped = Identities(pinned.Passing, failing: false).Where(p => !now.ContainsKey(p.Key)).ToList();
+        found.AddRange(stopped.Take(50).Select(p => $"stopped passing: {p.Value}  {pinned.Passing[p.Value]}"
+            + (failingNow.TryGetValue(p.Key, out var key) ? $" (now {Failing[key].Split("  ")[0]})" : " (no longer run)")));
         if (stopped.Count > 50)
         {
             found.Add($"… and {stopped.Count - 50} more claims stopped passing");
@@ -1364,13 +1448,14 @@ sealed class Scoreboard
             .Select(c => (Code: c, Was: pinned.Refused.FirstOrDefault(r => r.Code == c).Lines, Now: Refused.FirstOrDefault(r => r.Code == c).Lines))
             .Where(c => c.Was != c.Now)
             .Select(c => $"{c.Code} {c.Was} → {c.Now}"));
-        var started = Passing.Keys.Count(k => !pinned.Passing.ContainsKey(k));
+        var was = Identities(pinned.Passing, failing: false);
+        var started = Identities(Passing, failing: false).Keys.Count(k => !was.ContainsKey(k));
         if (started > 0)
         {
             changes.Add($"{started} claims newly passing");
         }
 
-        return changes.Count > 0 ? changes : ["the claim lists changed"];
+        return changes.Count > 0 ? changes : ["the claim lists changed (their lines moved)"];
     }
 
     private static string Row(string name, int count) => $"{name,-40}{count,6}\n";
