@@ -36,7 +36,7 @@ public sealed class PipelineModels
     public void The_pipeline_s_models_are_read_from_the_generator()
     {
         Assert.Equal(
-            ["Proofmark.Generator.Binding.BindResult", "Proofmark.Generator.DocClaims.DocMember", "Proofmark.Generator.DocClaims.DocSite",
+            ["Proofmark.Generator.Binding.BindResult", "Proofmark.Generator.DocClaims.ClaimsFileRead", "Proofmark.Generator.DocClaims.DocMember", "Proofmark.Generator.DocClaims.DocSite",
              "Proofmark.Generator.DocClaims.LibraryMember", "Proofmark.Generator.Wiring.WiringModel"],
             FromPipeline());
         Assert.Empty(NextStages.Intersect(FromPipeline()));
