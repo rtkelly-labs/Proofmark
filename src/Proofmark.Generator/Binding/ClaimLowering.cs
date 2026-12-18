@@ -1417,15 +1417,19 @@ internal sealed class ClaimLowering
     /// </summary>
     private string Dispatches(string receiver, string name, Expr node)
     {
-        if (name != target.Name || target.Dispatched.Length == 0 || !ReferenceEquals(node, _operation))
+        if (name != target.Name || target.Dispatched.Length == 0)
         {
             return Receiver(receiver);
         }
 
-        var checkedReceiver = $"{Testing}ClaimCheck.Dispatches({receiver}, static r => r is {target.Type}, \"{target.Dispatched}\", \"{name}\")";
+        // Only the claim's own call is checked to run the documented member; a call of the name elsewhere is a value.
+        var checkedReceiver = ReferenceEquals(node, _operation)
+            ? $"{Testing}ClaimCheck.Dispatches({receiver}, static r => r is {target.Type}, \"{target.Dispatched}\", \"{name}\")"
+            : receiver;
 
-        // An explicit implementation is reached only through its interface: ((global::System.IComparable)receiver).CompareTo(…).
-        return target.Through.Length > 0 ? $"(({target.Through}){checkedReceiver})" : checkedReceiver;
+        // An explicit implementation is reached only through its interface, wherever it is called:
+        // ((global::System.IComparable)receiver).CompareTo(…), in the claim's own call or nested in an expression.
+        return target.Through.Length > 0 ? $"(({target.Through}){checkedReceiver})" : ReferenceEquals(node, _operation) ? checkedReceiver : Receiver(receiver);
     }
 
     /// <summary>A receiver as C# member access needs it: parenthesised unless it is a plain name or call.</summary>
