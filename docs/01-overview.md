@@ -10,7 +10,7 @@ Inputs, the call, and what it gives ([Claims](./03-claims.md)); in a `.claims` f
 ID, and in a doc comment the claim stands alone in `<code>`:
 
 ```claims
-M:Shop.Cart.Total(System.Int32[])
+Shop.Cart.Total
     [1, 2, 3] -- Total() --> 6
     Total([1, 2]) --> 3
 ```
@@ -18,7 +18,7 @@ M:Shop.Cart.Total(System.Int32[])
 A definition and a lambda ([Claims](./03-claims.md#definitions)):
 
 ```claims
-M:Shop.Cart.Apply(System.Int32,System.Func{System.Int32,System.Int32})
+Shop.Cart.Apply
     (two = 2)
     two -- Apply(x => x + 1) --> 3
 ```
@@ -26,25 +26,25 @@ M:Shop.Cart.Apply(System.Int32,System.Func{System.Int32,System.Int32})
 An exception ([Outcomes](./06-outcomes.md#throws)):
 
 ```claims
-M:Shop.Cart.Cheapest(System.Int32[])
+Shop.Cart.Cheapest
     [] -- Cheapest() --> throws EmptyCart
 ```
 
 Lists, maps and holes ([Outcomes](./06-outcomes.md#holes)):
 
 ```claims
-M:Shop.Cart.Split(System.String)
+Shop.Cart.Split
     "a,b" -- Split() --> ["a", "b"]
     "a,b" -- Split() --> [_, "b"]
 
-M:Shop.Cart.Tally(System.String)
+Shop.Cart.Tally
     "a b a" -- Tally() --> {"a": 2, "b": 1}
 ```
 
 Stand-ins checked for their calls ([Outcomes](./06-outcomes.md#stand-ins)):
 
 ```claims
-M:Shop.Cart.Each(System.Int32[],System.Action{System.Int32})
+Shop.Cart.Each
     [1] -- Each(f) --> f(1) runs
     [] -- Each(f) --> runs    (f not called)
 ```
@@ -52,17 +52,17 @@ M:Shop.Cart.Each(System.Int32[],System.Action{System.Int32})
 Methods and conversions of a value ([Binding](./07-binding.md)):
 
 ```claims
-M:Shop.Money.Twice
+Shop.Money.Twice
     Money(2.5) -- Twice() --> Money(5)
 
-M:Shop.Money.op_Implicit(System.Decimal)~Shop.Money
+Shop.Money.implicit operator Money
     2.5 --> Money(2.5)
 ```
 
 A claim that does not hold fails its test:
 
 ```claims fails
-M:Shop.Cart.Total(System.Int32[])
+Shop.Cart.Total
     [1, 2] -- Total() --> 4
 ```
 
@@ -73,7 +73,7 @@ PM0501 [1, 2] -- Total() --> 4 does not hold: it gave 3
 A claim that names nothing the library defines does not build ([Names](./05-names.md)):
 
 ```claims refuses PM0520
-M:Shop.Cart.Total(System.Int32[])
+Shop.Cart.Total
     [1, 2] -- Total() --> Sum(3)
 ```
 

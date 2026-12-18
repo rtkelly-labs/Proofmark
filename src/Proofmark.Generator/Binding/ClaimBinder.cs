@@ -48,6 +48,9 @@ internal static class ClaimBinder
 
         var scope = ClaimScope.Of(compilation);
         var diagnostics = new List<ClaimDiagnostic>();
+
+        // A .claims header that names a member gives one member per member its claims call, each with its own ID.
+        own = [.. own.SelectMany(member => ClaimsHeader.Names(member.DocId) ? HeaderMembers.Expand(member, compilation, diagnostics) : [member])];
         var bound = new List<(TestClass Class, DocTarget Target)>();
         var members = own.Select(member => (member, DocumentationCommentId.GetFirstSymbolForDeclarationId(member.DocId, compilation), (MemberKey?)null))
             .Concat(library.Select(lib => (lib.Member, Resolve(lib.Key, compilation), (MemberKey?)lib.Key)))

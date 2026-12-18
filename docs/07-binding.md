@@ -57,13 +57,13 @@ public static class Seq
 The input before `--` is the receiver of an instance member, or a static member's first arguments:
 
 ```claims
-M:Lib.Money.Twice
+Lib.Money.Twice
     Money(2) -- Twice() --> Money(4)
 
-M:Lib.Seq.Apply(System.Int32,System.Func{System.Int32,System.Int32})
+Lib.Seq.Apply
     3 -- Apply(x => x * 2) --> 6
 
-M:Lib.Seq.Count(System.Int32[])
+Lib.Seq.Count
     Count(1, 2, 3) --> 3
     Count() --> 0
 ```
@@ -71,7 +71,7 @@ M:Lib.Seq.Count(System.Int32[])
 An argument C# can't convert is PM0524:
 
 ```claims refuses PM0524
-M:Lib.Seq.Apply(System.Int32,System.Func{System.Int32,System.Int32})
+Lib.Seq.Apply
     "three" -- Apply(x => x) --> 3
 ```
 
@@ -81,13 +81,13 @@ PM0524 '"three" -- Apply(x => x) --> 3' does not compile against Seq.Apply(int, 
 
 ## Overloads
 
-A claim runs the overload it documents, with its arguments cast to that overload's types:
+A claim runs the overload it documents, with its arguments cast to that overload's types; a typed hole picks it:
 
 ```claims
-M:Lib.Seq.Show(System.Int32)
+Lib.Seq.Show(int)
     Show(1) --> "int"
 
-M:Lib.Seq.Show(System.Int64)
+Lib.Seq.Show(long)
     Show(1) --> "long"
 ```
 
@@ -112,23 +112,23 @@ PM0531 'Count("a", "b") --> 2' calls Errors.Count<T>(params string[]), not Error
 A property claim reads the property; an operator's claim runs the operator; a conversion's claim converts its input:
 
 ```claims
-P:Lib.Money.Cents
+Lib.Money.Cents
     Money(2) -- Cents --> 200
 
-M:Lib.Money.op_Addition(Lib.Money,Lib.Money)
+Lib.Money.operator +
     Money(1) + Money(2) --> Money(3)
 
-M:Lib.Money.op_Implicit(System.Decimal)~Lib.Money
+Lib.Money.implicit operator Money
     2.5 --> Money(2.5)
 
-M:Lib.Money.op_Explicit(Lib.Money)~System.Decimal
+Lib.Money.explicit operator decimal
     Money(2.5) --> 2.5
 ```
 
 A claim that never reads the property it documents is PM0531:
 
 ```claims refuses PM0531
-P:Lib.Money.Cents
+Lib.Money.Cents
     Money(2) --> Money(2)
 ```
 
@@ -141,14 +141,14 @@ PM0531 'Money(2) --> Money(2)' reads Money.Money(decimal), never Money.Cents: a 
 A type argument comes from the claim's typed inputs, its lambdas' results or its outcome:
 
 ```claims
-M:Lib.Seq.Any``1(System.Collections.Generic.IEnumerable{``0})
+Lib.Seq.Any
     [1, 2] -- Any() --> true
 ```
 
 One nothing states is PM0527, never invented:
 
 ```claims refuses PM0527
-M:Lib.Seq.Any``1(System.Collections.Generic.IEnumerable{``0})
+Lib.Seq.Any
     [] -- Any() --> false
 ```
 
@@ -162,13 +162,13 @@ A claim never says async: a plain input at a `Task<T>` or `ValueTask<T>` is give
 written as its result, and the outcome is the awaited value:
 
 ```claims
-M:Lib.Seq.SumAsync(System.Int32,System.Threading.Tasks.Task{System.Int32})
+Lib.Seq.SumAsync
     1, 2 -- SumAsync() --> 3
 
-M:Lib.Seq.MapAsync(System.Int32,System.Func{System.Int32,System.Threading.Tasks.Task{System.Int32}})
+Lib.Seq.MapAsync
     2 -- MapAsync(x => x + 1) --> 3
 
-M:Lib.Seq.HalfAsync(System.Threading.Tasks.ValueTask{System.Int32})
+Lib.Seq.HalfAsync
     4 -- HalfAsync() --> 2
 ```
 
@@ -178,7 +178,7 @@ A name the claim never defines, used in its outcome, is PM0525; define it in the
 `f(1) runs` checks is run ([06-outcomes.md](./06-outcomes.md#stand-ins)).
 
 ```claims refuses PM0525
-M:Lib.Seq.Apply(System.Int32,System.Func{System.Int32,System.Int32})
+Lib.Seq.Apply
     3 -- Apply(f) --> f(3)
 ```
 
@@ -187,7 +187,7 @@ PM0525 'f' is a stand-in, which is not run as a test yet; define it in the block
 ```
 
 ```claims
-M:Lib.Seq.Apply(System.Int32,System.Func{System.Int32,System.Int32})
+Lib.Seq.Apply
     (f = x => x * 2)
     3 -- Apply(f) --> 6
 ```
@@ -195,7 +195,7 @@ M:Lib.Seq.Apply(System.Int32,System.Func{System.Int32,System.Int32})
 A claim that uses a refused definition is PM0533, and the definition reports why at its own line:
 
 ```claims refuses PM0520 PM0533
-M:Lib.Seq.Apply(System.Int32,System.Func{System.Int32,System.Int32})
+Lib.Seq.Apply
     # PM0520
     (a = Nope + 1)
     # PM0533

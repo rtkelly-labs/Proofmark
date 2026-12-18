@@ -33,28 +33,41 @@ public readonly record struct Box(int Value)
 
 ## A member's claims
 
-A member's documentation ID at the margin, as the compiler writes it in a doc XML file; its claims indented under it:
+The member's name at the margin, its type then the member, and its claims indented under it; a `using` line imports
+the type's namespace:
 
 ```claims
-M:Lib.Calc.Add(System.Int32,System.Int32)
+using Lib
+
+Calc.Add
     2, 3 -- Add() --> 5
     -1, 1 -- Add() --> 0
 ```
 
 ## Constructors, properties and conversions
 
-`#ctor` names a constructor, `P:` a property, and `op_Implicit` a conversion, with `~` and its result type:
+A constructor is its type with parentheses, a property its name, and an operator or conversion as C# declares it:
 
 ```claims
-M:Lib.Box.#ctor(System.Int32)
+using Lib
+
+Box(_)
     Box(3) -- ToString() --> "Box { Value = 3 }"
 
-P:Lib.Box.Value
+Box.Value
     Box(3) -- Value --> 3
 
-M:Lib.Box.op_Implicit(System.Int32)~Lib.Box
+Box.implicit operator Box
     3 --> Box(3)
 ```
+
+## Overloads and holes
+
+Each claim calls the overload its arguments fit. When more than one fits, holes narrow the header: `Batch(_, _)`
+takes the two-parameter overloads, `Batch(_, int, _)` fixes a parameter's type, `Batch[_, _](_, _)` the type
+parameters, and `IPattern[_].Parse` a generic type. A qualified name, `Lib.Calc.Add`, picks between namespaces;
+`Instant.IComparable.CompareTo` names an explicit implementation. A documentation ID, `M:Lib.Calc.Add(System.Int32,System.Int32)`,
+still names its one member, as tooling writes it.
 
 ## Definitions and comments
 
@@ -62,7 +75,7 @@ A definition on its own line is in scope for the block's claims; a blank line or
 
 ```claims
 # Lib's arithmetic, claimed from outside.
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     (two = 2)
 
     # a note
@@ -74,7 +87,7 @@ M:Lib.Calc.Add(System.Int32,System.Int32)
 An indented line that is neither a claim nor a definition is PM0530, so no claim silently checks nothing:
 
 ```claims refuses PM0530
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     # PM0530
     adds two numbers
     # PM0530
@@ -111,9 +124,9 @@ F:Lib.Calc.Zero
 ```
 
 ```text
-PM0529 '2, 3 -- Add() --> 5' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)
-PM0529 'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)
-PM0529 'F:Lib.Calc.Zero' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)
+PM0529 '2, 3 -- Add() --> 5' is under no member; put the member's name above it at the margin, such as Calc.Add
+PM0529 'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add
+PM0529 'F:Lib.Calc.Zero' names a field or an event, which a claim can't call; name a method or a property, such as Calc.Add
 ```
 
 Every other code is the doc claims' own; see [12-errors.md](./12-errors.md).
