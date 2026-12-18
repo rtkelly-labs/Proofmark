@@ -60,6 +60,8 @@ public sealed class TypeNames
             /// Same(Span(1)) --> Span(1)
             /// Span.Same(Span(1)) --> Span(1)
             /// Span.FromDays(1) --> Span(1)
+            /// Nope2 --> Span(1)
+            /// Nope3.Same(Span(1)) --> Span(1)
             /// Same(Date(2024, 1, 1)) --> Date(2024, 1, 1)
             /// </code>
             public static T Same<T>(T value) => value;
@@ -108,6 +110,12 @@ public sealed class TypeNames
             /// london + Date.Min.Year --> "EU1"
             /// </code>
             public static Date Min => new(1, 1, 1);
+
+            /// <summary>The day before.</summary>
+            /// <code>
+            /// Date.Minus(1) --> Date(1, 1, 1)
+            /// </code>
+            public Date Minus(int days) => PlusDays(-days);
         }
         """;
 
@@ -120,10 +128,14 @@ public sealed class TypeNames
         Assert.Equal(
             [
                 "PM0520 /lib/Lib.cs(40,14): 'Nope' is not a definition, a lambda parameter, Span.Length or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
-                "PM0520 /lib/Lib.cs(51,14): 'Date' is the type Lib.Time.Date, which a claim names only when it is registered; register it with [assembly: ProofmarkFunctions(typeof(Lib.Time.Date))]",
-                "PM0521 /lib/Lib.cs(58,9): 'Zero' is registered by Span and Clock; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                "PM0520 /lib/Lib.cs(51,9): 'Nope2' is not a definition, a lambda parameter, Span.Same<T>(T) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
+                "PM0520 /lib/Lib.cs(52,9): 'Nope3' is not a definition, a lambda parameter, Span.Same<T>(T) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]",
+                "PM0520 /lib/Lib.cs(53,14): 'Date' is the type Lib.Time.Date, which a claim names only when it is registered; register it with [assembly: ProofmarkFunctions(typeof(Lib.Time.Date))]",
+                "PM0521 /lib/Lib.cs(60,9): 'Zero' is registered by Span and Clock; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
                 $"PM0531 /lib/Lib.cs(41,9): '{WalkingSkeleton.Printed("Span(3) -- Days --> 3")}' reads Span.Days, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
                 $"PM0531 /lib/Lib.cs(42,9): '{WalkingSkeleton.Printed("3 --> 3")}' reads 3, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
+                // An instance member called through its type is C#'s to refuse, never the documented call.
+                $"PM0524 /lib/Lib.cs(104,9): '{WalkingSkeleton.Printed("Date.Minus(1) --> Date(1, 1, 1)")}' does not compile against Date.Minus(int): An object reference is required for the non-static field, method, or property 'Date.Minus(int)'",
             ],
             generated.Diagnostics);
         var source = string.Concat(generated.Sources.Values);
