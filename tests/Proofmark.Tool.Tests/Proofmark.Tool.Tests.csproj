@@ -4,9 +4,6 @@
        paket.references; target frameworks from tests/Directory.Build.props. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Proofmark.Tool\Proofmark.Tool.csproj" />
-    <!-- The generator's header parser, which MemberHeader mirrors until it moves to Proofmark.Claims: Headers.cs holds the
-         two to the same answers. -->
-    <ProjectReference Include="..\..\src\Proofmark.Generator\Proofmark.Generator.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Real `dotnet build` output from the .NET 10 and 11 SDKs, read at run time by Binding/BuildOutput.cs. -->

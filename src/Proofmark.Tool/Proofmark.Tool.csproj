@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The `proofmark` command line: check, format and measure claims. A NativeAOT executable with no trim or AOT
-       warning: it reads claims with Proofmark.Scenarios and gets binding from `dotnet build`, never from an
+       warning: it reads claims with Proofmark.Claims and gets binding from `dotnet build`, never from an
        in-process Roslyn compilation (docs/17-cli.md). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -18,7 +18,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Proofmark.Scenarios\Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="..\Proofmark.Claims\Proofmark.Claims.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Tool.Tests" />
