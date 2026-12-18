@@ -1,17 +1,17 @@
 # Resultful's claim lines that never say a type (PM0527), rewritten with types in resultful.typed.claims and run
 # again (ParityTyped; do not edit). Resultful is unchanged; the typed tags are the consumer's registration.
 
-lines that never say a type                                                        398
+lines that never say a type                                                        414
 … rewritten with types                                                             226
-… passing                                                                          184
-… still refused                                                                    214
-… … needs a Resultful doc change: say the type (PM0527)                            185
+… passing                                                                          186
+… still refused                                                                    228
+… … needs a Resultful doc change: say the type (PM0527)                            201
 … … needs a Resultful doc change: values meeting the constraint (PM0524)             6
 … … needs a notation decision: name a type argument (PM0524)                         1
-… … needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)    17
+… … needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)    15
 … … needs an engine change: async lambdas at overloaded task delegates (PM0524)      5
 
-## still refused, needs a Resultful doc change: say the type (PM0527) (185)
+## still refused, needs a Resultful doc change: say the type (PM0527) (201)
 64: Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)
     (not rewritten)
     PM0527 'Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)' never says what TError is, nor does Ok(3), so LinqExtensions.SelectMany<TSource, TError, TResult>(Result<TSource, TError>, Func<TSource, Result<TResult, TError>>) has nothing to take it…
@@ -66,12 +66,36 @@ lines that never say a type                                                     
 400: Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)
     (not rewritten)
     PM0527 'Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)' never says what TError is, nor does Ok(2), so Result.Bind<TResult, T, TError>(Task<Result<T, TError>>, Func<T, Result<TResult, TError>>) has nothing to take it from; give an input, a lambda's…
+406: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Result<T>, params Func<T, Task<VoidResult>>[]) has nothi…
+413: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Task<Result<T>>, params Func<T, Task<VoidResult>>[]) has…
+420: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Result<T, TError>, params Func<T, Task<VoidResult<TErr…
+427: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<VoidResul…
+434: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Result<T>, params Func<T, VoidResult>[]) has nothing to take it fr…
+441: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    (not rewritten)
+    PM0527 'Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Task<Result<T>>, params Func<T, VoidResult>[]) has nothing to take…
 446: Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
     (not rewritten)
     PM0527 'Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' never says what TError is, nor does Ok(3), so Result.Check<T, TError>(Result<T, TError>, params Func<T, VoidResult<TError>>[]) has nothing to take it …
+448: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Result<T, TError>, params Func<T, VoidResult<TError>>[]) has not…
 453: Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
     (not rewritten)
     PM0527 'Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' never says what TError is, nor does Ok(3), so Result.Check<T, TError>(Task<Result<T, TError>>, params Func<T, VoidResult<TError>>[]) has nothing to ta…
+455: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
+    (not rewritten)
+    PM0527 'Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Task<Result<T, TError>>, params Func<T, VoidResult<TError>>[]) h…
 463: Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)
     (not rewritten)
     PM0527 'Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)' never says what TError is, nor does Ok(1), so Result.DiscardErrorAsync<T, TError>(Task<Result<T, TError>>, Func<TError, Task>) has nothing to take it from; give an inp…
@@ -342,30 +366,48 @@ lines that never say a type                                                     
 1142: Fail("sold out") -- Tee(log) --> Fail("sold out")    (log not called)
     (not rewritten)
     PM0527 'Fail("sold out") -- Tee(log) --> Fail("sold out")    (log not called)' never says what T is, nor does Fail("sold out"), so Result.Tee<T, TError>(Task<Result<T, TError>>, Action<T>) has nothing to take it from; give an input, a lambd…
+1174: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Result<T>, params Func<T, Task<Result<T>>>[]) has noth…
 1177: Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])
     (not rewritten)
     PM0527 'Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.ThenAsync<T>(VoidResult, Func<Task<Result<T>>>) has nothing to take it from; give an input, a lambda's re…
+1189: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Task<Result<T>>, params Func<T, Task<Result<T>>>[]) ha…
 1199: Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])
     (not rewritten)
     PM0527 'Ok -- ThenAsync(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.ThenAsync<T>(Task<VoidResult>, Func<Task<Result<T>>>) has nothing to take it from; give an input, a lambd…
+1204: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Result<T, TError>, params Func<T, Task<Result<T, TEr…
 1206: Ok -- ThenAsync(() => Ok(3)) --> Ok(3)
     (not rewritten)
     PM0527 'Ok -- ThenAsync(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.ThenAsync<T, TError>(VoidResult<TError>, Func<Task<Result<T, TError>>>) has nothing to take it from; give an input, a lambda's result or th…
 1207: Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")
     (not rewritten)
     PM0527 'Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.ThenAsync<T, TError>(VoidResult<TError>, Func<Task<Result<T, TError>>>) has nothing to take it from; give an in…
+1212: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<Result<…
 1214: Ok -- ThenAsync(() => Ok(3)) --> Ok(3)
     (not rewritten)
     PM0527 'Ok -- ThenAsync(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.ThenAsync<T, TError>(Task<VoidResult<TError>>, Func<Task<Result<T, TError>>>) has nothing to take it from; give an input, a lambda's result…
 1215: Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")
     (not rewritten)
     PM0527 'Ok -- ThenAsync(() => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.ThenAsync<T, TError>(Task<VoidResult<TError>>, Func<Task<Result<T, TError>>>) has nothing to take it from; give…
+1220: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.Then<T>(Result<T>, params Func<T, Result<T>>[]) has nothing to take its …
 1223: Ok -- Then(() => Fail(["declined"])) --> Fail(["declined"])
     (not rewritten)
     PM0527 'Ok -- Then(() => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.Then<T>(VoidResult, Func<Result<T>>) has nothing to take it from; give an input, a lambda's result or the outc…
 1226: Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok
     (not rewritten)
     PM0527 'Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok' never says what TError is, nor does Ok, so Result.Then<TError>(VoidResult<TError>, params Func<VoidResult<TError>>[]) has nothing to take it from; give an input, …
+1235: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    (not rewritten)
+    PM0527 'Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.Then<T>(Task<Result<T>>, params Func<T, Result<T>>[]) has nothing to tak…
 1237: Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok
     (not rewritten)
     PM0527 'Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok' never says what TError is, nor does Ok, so Result.Then<TError>(Task<VoidResult<TError>>, params Func<VoidResult<TError>>[]) has nothing to take it from; give an i…
@@ -375,6 +417,9 @@ lines that never say a type                                                     
 1248: Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
     (not rewritten)
     PM0527 'Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)' never says what TError is, nor does Ok(21), so Result.Then<T, TError>(Result<T, TError>, params Func<T, Result<T, TError>>[]) has nothing to take it from; give an input, a l…
+1250: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.Then<T, TError>(Result<T, TError>, params Func<T, Result<T, TError>>[]) has no…
 1252: Ok -- Then(() => Ok(3)) --> Ok(3)
     (not rewritten)
     PM0527 'Ok -- Then(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.Then<T, TError>(VoidResult<TError>, Func<Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome a valu…
@@ -384,6 +429,9 @@ lines that never say a type                                                     
 1256: Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
     (not rewritten)
     PM0527 'Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)' never says what TError is, nor does Ok(21), so Result.Then<T, TError>(Task<Result<T, TError>>, params Func<T, Result<T, TError>>[]) has nothing to take it from; give an inpu…
+1258: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    (not rewritten)
+    PM0527 'Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.Then<T, TError>(Task<Result<T, TError>>, params Func<T, Result<T, TError>>[]) …
 1260: Ok -- Then(() => Ok(3)) --> Ok(3)
     (not rewritten)
     PM0527 'Ok -- Then(() => Ok(3)) --> Ok(3)' never says what TError is, nor does Ok(3), so Result.Then<T, TError>(Task<VoidResult<TError>>, Func<Result<T, TError>>) has nothing to take it from; give an input, a lambda's result or the outcome …
@@ -593,7 +641,7 @@ lines that never say a type                                                     
     null -- ToOption() --> NoneInt
     PM0524 'null -- ToOption() --> NoneInt' does not compile against Option.ToOption<T>(Task<T>): The type arguments for method 'Task.FromResult<TResult>(TResult)' cannot be inferred from the usage. Try specifying the type arguments explicitly.
 
-## still refused, needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524) (17)
+## still refused, needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524) (15)
 239: null -- ToOption() --> None
     null -- ToOption() --> NoneInt
     PM0524 'null -- ToOption() --> NoneInt' does not compile against Option.ToOption<T>(T): Cannot convert null to 'int' because it is a non-nullable value type
@@ -621,12 +669,6 @@ lines that never say a type                                                     
 1191: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
     OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
     PM0524 'OkOf -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync<TError>(Task<VoidResult<TError>>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly convert type 'Resul…
-1202: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
-    Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
-    PM0524 'Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)' does not compile against Result.ThenAsync<T, TError>(Result<T, TError>, params Func<T, Task<Result<T, TError>>>[]): Cannot implicitly convert type 'Resultful.Resul…
-1210: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
-    Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
-    PM0524 'Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)' does not compile against Result.ThenAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<Result<T, TError>>>[]): Cannot implicitly convert type 'Resultful…
 1347: Fail(["sold out"]) -- UnwrapAsync() --> Fail(["sold out"])
     FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])
     PM0524 'FailInt(["sold out"]) -- UnwrapAsync() --> FailInt(["sold out"])' does not compile against Result.UnwrapAsync<T>(Result<Task<T>>): Argument 1: cannot convert from 'Resultful.Result<int>' to 'Resultful.Result<System.Threading.Tasks.T…
@@ -956,6 +998,10 @@ lines that never say a type                                                     
     NoResultsOfString -- ReduceUntil((a, b) => a + b) --> throws ArgumentException
 1003: [] -- Reduce((a, b) => a + b) --> throws ArgumentException
     NoResults -- Reduce((a, b) => a + b) --> throws ArgumentException
+1202: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+    Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
+1210: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+    Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> OkIntOf(21)
 1278: [] -- TryReduceAsync((a, b) => a + b) --> None
     NoResults -- TryReduceAsync((a, b) => a + b) --> None
 1290: [] -- TryReduceUntilAsync((a, b) => a + b) --> None
