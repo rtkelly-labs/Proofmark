@@ -163,6 +163,8 @@ public sealed class IdentifierExpr(string name, Span span = default) : Expr(span
 /// <param name="field">The field name.</param>
 /// <param name="isTest">Whether this is the presence test <c>has(a.b)</c>.</param>
 /// <param name="span">Where it is in the source.</param>
+/// <exception cref="ArgumentNullException"><paramref name="field"/> is null.</exception>
+/// <exception cref="ArgumentException"><paramref name="field"/> is empty or can't be written as a field name.</exception>
 public sealed class SelectExpr(Expr operand, string field, bool isTest = false, Span span = default) : Expr(span, Deepest(operand))
 {
     /// <inheritdoc/>
@@ -172,7 +174,7 @@ public sealed class SelectExpr(Expr operand, string field, bool isTest = false, 
     public Expr Operand { get; } = operand;
 
     /// <summary>The field name.</summary>
-    public string Field { get; } = field ?? string.Empty;
+    public string Field { get; } = ValidField(field);
 
     /// <summary>Whether this is the presence test <c>has(a.b)</c> rather than the selection <c>a.b</c>.</summary>
     public bool IsTest { get; } = isTest;
@@ -182,6 +184,26 @@ public sealed class SelectExpr(Expr operand, string field, bool isTest = false, 
 
     // Stryker disable once Bitwise : GetHashCode only promises equal trees equal hashes
     private protected override int Hash() => StringComparer.Ordinal.GetHashCode(Field) ^ Operand.GetHashCode();
+
+    private static string ValidField(string field)
+    {
+        ArgumentNullException.ThrowIfNull(field, nameof(field));
+
+        if (field.Length == 0)
+        {
+            throw new ArgumentException("A field name can't be empty; write a map key and index with it instead.", nameof(field));
+        }
+
+        foreach (var c in field)
+        {
+            if (!Lexer.IsQuotable(c))
+            {
+                throw new ArgumentException("A field name can't hold that character; write a key and index with it instead.", nameof(field));
+            }
+        }
+
+        return field;
+    }
 }
 
 /// <summary>
