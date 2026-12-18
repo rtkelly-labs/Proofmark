@@ -3,14 +3,13 @@
 
 lines that never say a type                                                        246
 … rewritten with types                                                             245
-… passing                                                                          134
-… still refused                                                                    112
+… passing                                                                          191
+… still refused                                                                     55
 … … needs a Resultful doc change: say the type (PM0527)                             10
 … … needs a Resultful doc change: values meeting the constraint (PM0524)             7
 … … needs a notation decision: name a type argument (PM0524)                        11
 … … needs an engine change or a finer rewrite: task values, untyped lambda bodies (PM0524)    22
 … … needs an engine change: async lambdas at overloaded task delegates (PM0524)      5
-… … needs an engine change: generic projections (PM0501)                            57
 
 ## still refused, needs a Resultful doc change: say the type (PM0527) (10)
 180: Some(5), Some(2) -- Plus() --> Some(5.Plus(2))
@@ -187,179 +186,6 @@ lines that never say a type                                                     
     NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None
     PM0524 'NoResultsOfString -- TryReduceAsync((a, b) => a + b) --> None' does not compile against Result.TryReduceAsync<T, TError>(IEnumerable<Result<T, TError>>, Func<T, T, Task<T>>): Cannot convert async lambda expression to delegate type '…
 
-## still refused, needs an engine change: generic projections (PM0501) (57)
-56: Ok(2) -- SelectMany(x => Fail(["declined"])) --> Fail(["declined"])
-    Ok(2) -- SelectMany(x => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok(2) -- SelectMany(x => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-57: Fail(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    FailInt(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 FailInt(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-65: Ok(2) -- SelectMany(x => Fail("declined")) --> Fail("declined")
-    OkIntOf(2) -- SelectMany(x => FailIntOf("declined")) --> Fail("declined")
-    PM0501 OkIntOf(2) -- SelectMany(x => FailIntOf("declined")) --> Fail("declined") does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-69: Ok(2) -- SelectMany(a => Fail(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called)
-    Ok(2) -- SelectMany(a => FailInt(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called)
-    PM0501 Ok(2) -- SelectMany(a => FailInt(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-70: Fail(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called)
-    FailInt(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 FailInt(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-82: Fail(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
-    FailInt(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 FailInt(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-85: Fail("sold out") -- Select(x => x * 10) --> Fail("sold out")    (mapFunc not called)
-    FailIntOf("sold out") -- Select(x => x * 10) --> Fail("sold out")    (mapFunc not called)
-    PM0501 FailIntOf("sold out") -- Select(x => x * 10) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-261: [] -- Unroll() --> Some([])
-    [] -- Unroll() --> Some(NoInts)
-    PM0501 [] -- Unroll() --> Some(NoInts) does not hold: it gave Resultful.Option`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-271: [] -- WhenAll() --> Some([])
-    [] -- WhenAll() --> Some(NoInts)
-    PM0501 [] -- WhenAll() --> Some(NoInts) does not hold: it gave Resultful.Option`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-369: Ok(1) -- BindAsync(x => Fail(["declined"])) --> Fail(["declined"])
-    Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-370: Fail(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-373: Ok(1) -- BindAsync(x => Fail("declined")) --> Fail("declined")
-    OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> Fail("declined")
-    PM0501 OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> Fail("declined") does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-377: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
-    Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-385: Ok -- BindValue(_ => Fail(["declined"])) --> Fail(["declined"])
-    Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-397: Ok(1) -- Bind(x => Fail(["declined"])) --> Fail(["declined"])
-    Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-398: Fail(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-401: Ok(1) -- Bind(x => Fail("declined")) --> Fail("declined")
-    OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> Fail("declined")
-    PM0501 OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> Fail("declined") does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-494: Fail("sold out") -- DiscardValue() --> Fail("sold out")
-    FailIntOf("sold out") -- DiscardValue() --> Fail("sold out")
-    PM0501 FailIntOf("sold out") -- DiscardValue() --> Fail("sold out") does not hold: it gave Resultful.VoidResult`1[System.String]
-542: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
-    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
-    PM0501 Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result) does not hold: it gave Resultful.VoidResult`1[System.String]
-554: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
-    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
-    PM0501 Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result) does not hold: it gave Resultful.VoidResult`1[System.String]
-568: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
-    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
-    PM0501 seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
-573: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
-    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
-    PM0501 seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
-610: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
-    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
-    PM0501 seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"]) does not hold: it gave Resultful.Result`1[System.Int32]
-615: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
-    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
-    PM0501 seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"]) does not hold: it gave Resultful.Result`1[System.Int32]
-623: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
-    seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
-    PM0501 seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-628: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
-    seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
-    PM0501 seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-638: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
-    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
-    PM0501 seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"]) does not hold: it gave Resultful.Result`1[System.Int32]
-646: seed: Ok(0), [] -- FoldUntil((a, b) => a + b) --> Ok(0)
-    seed: OkIntOf(0), NoResultsOfString -- FoldUntil((a, b) => a + b) --> Ok(0)
-    PM0501 seed: OkIntOf(0), NoResultsOfString -- FoldUntil((a, b) => a + b) --> Ok(0) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-656: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> Fail(["no address", "sold out"])
-    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> FailInt(["no address", "sold out"])
-    PM0501 seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> FailInt(["no address", "sold out"]) does not hold: it gave Resultful.Result`1[System.Int32]
-715: Fail(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-724: Fail("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    FailIntOf("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    PM0501 FailIntOf("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-769: Fail(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-778: Fail("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    FailIntOf("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    PM0501 FailIntOf("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-828: Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])
-    Ok(1), FailInt(["declined"]) -- Plus() --> Fail(["declined"])
-    PM0501 Ok(1), FailInt(["declined"]) -- Plus() --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`2[System.Int32,System.Int32]]
-829: Fail(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"])
-    FailInt(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"])
-    PM0501 FailInt(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`2[System.Int32,System.Int32]]
-848: Ok(1), Fail(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"])
-    Ok(1), FailInt(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"])
-    PM0501 Ok(1), FailInt(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`3[System.Int32,System.Int32,System.Int32]]
-886: Ok(1), Fail(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"])
-    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"])
-    PM0501 Ok(1), FailInt(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`4[System.Int32,System.Int32,System.Int32,System.Int32]]
-898: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"])
-    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"])
-    PM0501 Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`5[System.Int32,System.Int32,System.Int32,System.Int32,System.Int32]]
-910: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"])
-    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"])
-    PM0501 Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`6[System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32]]
-922: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"])
-    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"])
-    PM0501 Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`7[System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.In…
-934: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
-    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
-    PM0501 Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"]) does not hold: it gave Resultful.Result`1[System.ValueTuple`8[System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,Sy…
-1318: Fail(["sold out"]) -- Unfold() --> Some(Fail(["sold out"]))
-    Fail(["sold out"]) -- Unfold() --> Some(FailInt(["sold out"]))
-    PM0501 Fail(["sold out"]) -- Unfold() --> Some(FailInt(["sold out"])) does not hold: it gave Resultful.Option`1[Resultful.Result`1[System.Int32]]
-1326: [] -- UnrollUntil() --> Ok([])
-    [] -- UnrollUntil() --> Ok(NoInts)
-    PM0501 [] -- UnrollUntil() --> Ok(NoInts) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1334: [] -- Unroll() --> Ok([])
-    [] -- Unroll() --> Ok(NoInts)
-    PM0501 [] -- Unroll() --> Ok(NoInts) does not hold: it gave Resultful.Result`1[System.Collections.Generic.IEnumerable`1[System.Int32]]
-1356: Ok(1) -- BindAsync(x => Fail(["declined"])) --> Fail(["declined"])
-    Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-1357: Fail(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1360: Ok(1) -- Bind(x => Fail(["declined"])) --> Fail(["declined"])
-    Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-1361: Fail(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
-    PM0501 FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1393: Fail(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1402: Fail(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
-    PM0501 FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called) does not hold: it gave Resultful.Result`1[System.Int32]
-1450: Ok(1) -- BindAsync(x => Fail("declined")) --> Fail("declined")
-    OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> Fail("declined")
-    PM0501 OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> Fail("declined") does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-1454: Ok(1) -- Bind(x => Fail("declined")) --> Fail("declined")
-    OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> Fail("declined")
-    PM0501 OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> Fail("declined") does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-1473: Fail("sold out") -- DiscardValue() --> Fail("sold out")
-    FailIntOf("sold out") -- DiscardValue() --> Fail("sold out")
-    PM0501 FailIntOf("sold out") -- DiscardValue() --> Fail("sold out") does not hold: it gave Resultful.VoidResult`1[System.String]
-1490: Fail("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    FailIntOf("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    PM0501 FailIntOf("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-1505: Fail("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    FailIntOf("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
-    PM0501 FailIntOf("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called) does not hold: it gave Resultful.Result`2[System.Int32,System.String]
-1556: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
-    Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-1560: Ok -- BindValue(_ => Fail(["declined"])) --> Fail(["declined"])
-    Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
-    PM0501 Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"]) does not hold: it gave Resultful.Result`1[System.Int32]
-
 ## passing once typed
 4: seed: 10, [] -- FoldAsync((a, b) => a + b) --> 10
     seed: 10, NoInts -- FoldAsync((a, b) => a + b) --> 10
@@ -391,18 +217,32 @@ lines that never say a type                                                     
     Some(2) -- SelectMany(x => NoneInt) --> None
 53: None -- SelectMany(x => Some(x + 1)) --> None    (bindFunc not called)
     NoneInt -- SelectMany(x => Some(x + 1)) --> None    (bindFunc not called)
+56: Ok(2) -- SelectMany(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(2) -- SelectMany(x => FailInt(["declined"])) --> Fail(["declined"])
+57: Fail(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- SelectMany(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
 60: Some(2) -- SelectMany(a => None, (a, b) => a * b) --> None    (mapFunc not called)
     Some(2) -- SelectMany(a => NoneInt, (a, b) => a * b) --> None    (mapFunc not called)
 61: None -- SelectMany(a => Some(3), (a, b) => a * b) --> None    (bindFunc not called)
     NoneInt -- SelectMany(a => Some(3), (a, b) => a * b) --> None    (bindFunc not called)
+65: Ok(2) -- SelectMany(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(2) -- SelectMany(x => FailIntOf("declined")) --> FailIntOf("declined")
 66: Fail("sold out") -- SelectMany(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- SelectMany(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+69: Ok(2) -- SelectMany(a => Fail(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called)
+    Ok(2) -- SelectMany(a => FailInt(["declined"]), (a, b) => a * b) --> Fail(["declined"])    (mapFunc not called)
+70: Fail(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail(["sold out"])    (bindFunc not called)
 74: Ok(2) -- SelectMany(a => Fail("declined"), (a, b) => a * b) --> Fail("declined")    (mapFunc not called)
     OkIntOf(2) -- SelectMany(a => FailIntOf("declined"), (a, b) => a * b) --> FailIntOf("declined")    (mapFunc not called)
 75: Fail("sold out") -- SelectMany(a => Ok(3), (a, b) => a * b) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- SelectMany(a => OkIntOf(3), (a, b) => a * b) --> FailIntOf("sold out")    (bindFunc not called)
 79: None -- Select(x => x * 10) --> None    (mapFunc not called)
     NoneInt -- Select(x => x * 10) --> None    (mapFunc not called)
+82: Fail(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- Select(x => x * 10) --> Fail(["sold out"])    (mapFunc not called)
+85: Fail("sold out") -- Select(x => x * 10) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- Select(x => x * 10) --> FailIntOf("sold out")    (mapFunc not called)
 89: None -- BindAsync(lookup) --> None    (bindFunc not called)
     NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
 94: None -- Bind(lookup) --> None    (bindFunc not called)
@@ -477,8 +317,12 @@ lines that never say a type                                                     
     [] -- TryReduceUntil((a, b) => Some(a + b)) --> NoneInt
 257: [] -- TryReduce((a, b) => a + b) --> None
     [] -- TryReduce((a, b) => a + b) --> NoneInt
+261: [] -- Unroll() --> Some([])
+    [] -- Unroll() --> Some(NoInts)
 267: [None, None] -- Values() --> []
     [None, None] -- Values() --> NoInts
+271: [] -- WhenAll() --> Some([])
+    [] -- WhenAll() --> Some(NoInts)
 275: None -- BindAsync(lookup) --> None    (bindFunc not called)
     NoneInt -- BindAsync(lookup) --> None    (bindFunc not called)
 280: None -- Bind(lookup) --> None    (bindFunc not called)
@@ -503,8 +347,24 @@ lines that never say a type                                                     
     NoneInt -- Tee(log) --> None    (log not called)
 346: None -- TeeAsync(log) --> None    (log not called)
     NoneInt -- TeeAsync(log) --> None    (log not called)
+369: Ok(1) -- BindAsync(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"])
+370: Fail(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+373: Ok(1) -- BindAsync(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> FailIntOf("declined")
 374: Fail("sold out") -- BindAsync(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- BindAsync(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+377: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
+385: Ok -- BindValue(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
+397: Ok(1) -- Bind(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"])
+398: Fail(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+401: Ok(1) -- Bind(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> FailIntOf("declined")
 402: Fail("sold out") -- Bind(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- Bind(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
 467: Fail(["sold out"]) -- DiscardError() --> None
@@ -517,32 +377,50 @@ lines that never say a type                                                     
     FailInt(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
 491: Fail(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
     FailInt(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+494: Fail("sold out") -- DiscardValue() --> Fail("sold out")
+    FailIntOf("sold out") -- DiscardValue() --> FailIntOf("sold out")
 541: Ok -- Flatten() --> Ok
     OkOf -- Flatten() --> OkOf
+542: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
+    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
 553: Ok -- Flatten() --> Ok
     OkOf -- Flatten() --> OkOf
+554: Fail(Ok) -- Flatten() --> Ok    (the outer error is itself a result)
+    Fail(OkOf) -- Flatten() --> Ok    (the outer error is itself a result)
 559: Fail("sold out") -- Flatten() --> Fail("sold out")
     FailIntOf("sold out") -- Flatten() --> FailIntOf("sold out")
 563: Fail("sold out") -- Flatten() --> Fail("sold out")
     FailIntOf("sold out") -- Flatten() --> FailIntOf("sold out")
 567: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
     seed: Ok(0), NoResults -- FoldAsync((a, b) => a + b) --> Ok(0)
+568: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
+    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
 572: seed: Ok(0), [] -- FoldAsync((a, b) => a + b) --> Ok(0)
     seed: Ok(0), NoResults -- FoldAsync((a, b) => a + b) --> Ok(0)
+573: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> Fail(["no address", "sold out"])
+    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- FoldAsync((a, b) => a + b) --> FailInt(["no address", "sold out"])
 577: seed: 0, [] -- FoldAsync((a, b) => a + b) --> Ok(0)
     seed: 0, NoResults -- FoldAsync((a, b) => a + b) --> Ok(0)
 609: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
     seed: Ok(0), NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+610: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
+    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
 614: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
     seed: Ok(0), NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+615: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
+    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
 619: seed: 0, [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
     seed: 0, NoResults -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
 622: seed: Ok(0), [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> Fail("sold out")    stops at the first failure
     seed: Ok(0), [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> FailIntOf("sold out")    stops at the first failure
+623: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
 624: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
     seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
 627: seed: Ok(0), [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> Fail("sold out")    stops at the first failure
     seed: Ok(0), [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> FailIntOf("sold out")    stops at the first failure
+628: seed: Ok(0), [] -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> Ok(0)
 629: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
     seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail("no address")
 632: seed: 0, [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- FoldUntilAsync((a, b) => a + b) --> Fail("sold out")    stops at the first failure
@@ -551,10 +429,14 @@ lines that never say a type                                                     
     seed: 0, NoResultsOfString -- FoldUntilAsync((a, b) => a + b) --> OkIntOf(0)
 637: seed: Ok(0), [] -- FoldUntil((a, b) => a + b) --> Ok(0)
     seed: Ok(0), NoResults -- FoldUntil((a, b) => a + b) --> Ok(0)
+638: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
+    seed: FailInt(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
 642: seed: 0, [] -- FoldUntil((a, b) => a + b) --> Ok(0)
     seed: 0, NoResults -- FoldUntil((a, b) => a + b) --> Ok(0)
 645: seed: Ok(0), [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- FoldUntil((a, b) => a + b) --> Fail("sold out")    stops at the first failure
     seed: Ok(0), [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- FoldUntil((a, b) => a + b) --> FailIntOf("sold out")    stops at the first failure
+646: seed: Ok(0), [] -- FoldUntil((a, b) => a + b) --> Ok(0)
+    seed: OkIntOf(0), NoResultsOfString -- FoldUntil((a, b) => a + b) --> Ok(0)
 647: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")
     seed: FailIntOf("no address"), [OkIntOf(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")
 650: seed: 0, [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- FoldUntil((a, b) => a + b) --> Fail("sold out")    stops at the first failure
@@ -563,8 +445,34 @@ lines that never say a type                                                     
     seed: 0, NoResultsOfString -- FoldUntil((a, b) => a + b) --> OkIntOf(0)
 655: seed: Ok(0), [] -- Fold((a, b) => a + b) --> Ok(0)
     seed: Ok(0), NoResults -- Fold((a, b) => a + b) --> Ok(0)
+656: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> Fail(["no address", "sold out"])
+    seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> FailInt(["no address", "sold out"])
 660: seed: 0, [] -- Fold((a, b) => a + b) --> Ok(0)
     seed: 0, NoResults -- Fold((a, b) => a + b) --> Ok(0)
+715: Fail(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+724: Fail("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- MapAsync(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+769: Fail(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+778: Fail("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- Map(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+828: Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])
+    Ok(1), FailInt(["declined"]) -- Plus() --> Fail(["declined"])
+829: Fail(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"])
+    FailInt(["sold out"]), Ok(2) -- Plus() --> Fail(["sold out"])
+848: Ok(1), Fail(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3) -- Plus() --> Fail(["sold out"])
+886: Ok(1), Fail(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4) -- Plus() --> Fail(["sold out"])
+898: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5) -- Plus() --> Fail(["sold out"])
+910: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6) -- Plus() --> Fail(["sold out"])
+922: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7) -- Plus() --> Fail(["sold out"])
+934: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
+    Ok(1), FailInt(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
 951: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
     NoResults -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
 967: [] -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
@@ -607,10 +515,24 @@ lines that never say a type                                                     
     NoResults -- TryReduce((a, b) => a + b) --> None    where Reduce throws
 1317: Ok(None) -- Unfold() --> None
     Ok(NoneInt) -- Unfold() --> None
+1318: Fail(["sold out"]) -- Unfold() --> Some(Fail(["sold out"]))
+    Fail(["sold out"]) -- Unfold() --> Some(FailInt(["sold out"]))
 1321: Ok(None) -- Unfold() --> None
     Ok(NoneInt) -- Unfold() --> None
+1326: [] -- UnrollUntil() --> Ok([])
+    [] -- UnrollUntil() --> Ok(NoInts)
 1329: [Ok(1), Fail("sold out"), Ok(3), Fail("declined")] -- UnrollUntil() --> Fail("sold out")    stops at the first failure
     [Ok(1), FailIntOf("sold out"), Ok(3), Fail("declined")] -- UnrollUntil() --> Fail("sold out")    stops at the first failure
+1334: [] -- Unroll() --> Ok([])
+    [] -- Unroll() --> Ok(NoInts)
+1356: Ok(1) -- BindAsync(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- BindAsync(x => FailInt(["declined"])) --> Fail(["declined"])
+1357: Fail(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- BindAsync(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+1360: Ok(1) -- Bind(x => Fail(["declined"])) --> Fail(["declined"])
+    Ok(1) -- Bind(x => FailInt(["declined"])) --> Fail(["declined"])
+1361: Fail(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
+    FailInt(["sold out"]) -- Bind(x => Ok(x + 1)) --> Fail(["sold out"])    (bindFunc not called)
 1367: Fail(["sold out"]) -- DiscardError() --> None
     Fail(["sold out"]) -- DiscardError() --> NoneInt
 1376: Fail(["sold out"]) -- DiscardValue() --> Fail(["sold out"])
@@ -619,13 +541,31 @@ lines that never say a type                                                     
     FailInt(["sold out"]) -- DiscardValue(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
 1384: Fail(["sold out"]) -- DiscardValueAsync(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
     FailInt(["sold out"]) -- DiscardValueAsync(x => Ok) --> Fail(["sold out"])    (bindFunc not called)
+1393: Fail(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- MapAsync(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+1402: Fail(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+    FailInt(["sold out"]) -- Map(x => x + 1) --> Fail(["sold out"])    (mapFunc not called)
+1450: Ok(1) -- BindAsync(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- BindAsync(x => FailIntOf("declined")) --> FailIntOf("declined")
 1451: Fail("sold out") -- BindAsync(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- BindAsync(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
+1454: Ok(1) -- Bind(x => Fail("declined")) --> Fail("declined")
+    OkIntOf(1) -- Bind(x => FailIntOf("declined")) --> FailIntOf("declined")
 1455: Fail("sold out") -- Bind(x => Ok(x + 1)) --> Fail("sold out")    (bindFunc not called)
     FailIntOf("sold out") -- Bind(x => Ok(x + 1)) --> FailIntOf("sold out")    (bindFunc not called)
 1464: Fail("sold out") -- DiscardError() --> None
     FailIntOf("sold out") -- DiscardError() --> NoneInt
+1473: Fail("sold out") -- DiscardValue() --> Fail("sold out")
+    FailIntOf("sold out") -- DiscardValue() --> FailIntOf("sold out")
+1490: Fail("sold out") -- MapAsync(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- MapAsync(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
+1505: Fail("sold out") -- Map(x => x + 1) --> Fail("sold out")    (mapFunc not called)
+    FailIntOf("sold out") -- Map(x => x + 1) --> FailIntOf("sold out")    (mapFunc not called)
 1517: Fail("sold out") -- ReturnOrValue(e => 0) --> 0
     FailIntOf("sold out") -- ReturnOrValue(e => 0) --> 0
 1520: Fail("sold out") -- ReturnOrValueAsync(e => 0) --> 0
     FailIntOf("sold out") -- ReturnOrValueAsync(e => 0) --> 0
+1556: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValueAsync(_ => FailInt(["declined"])) --> Fail(["declined"])
+1560: Ok -- BindValue(_ => Fail(["declined"])) --> Fail(["declined"])
+    Ok -- BindValue(_ => FailInt(["declined"])) --> Fail(["declined"])
