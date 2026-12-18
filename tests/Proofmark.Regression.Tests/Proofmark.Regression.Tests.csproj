@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The regression suite: pipeline-trace snapshots across the slices' seams, the catalogue and public-API gates, and
+       the culture check. It reads the generator's doc-comment front end, so it sees the generator's internals. -->
+  <PropertyGroup>
+    <!-- Verify's maintenance fee: the estate's SmallRevenue exemption (DotNet Testing Estate Defaults), renewed by 2027-11. -->
+    <Verify_SponsorshipExemption>SmallRevenue</Verify_SponsorshipExemption>
+    <Verify_SponsorshipExemptionUntil>2027-11</Verify_SponsorshipExemptionUntil>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The toy YAML host, the generator driver and the claim-meaning printer, shared with their own suites rather than copied. -->
+    <Compile Include="../Proofmark.Hosting.Tests/YamlHost/YamlClaimsHost.cs" Link="Linked/YamlClaimsHost.cs" />
+    <Compile Include="../Proofmark.Generator.Tests/Driver.cs" Link="Linked/Driver.cs" />
+    <Compile Include="../Proofmark.Scenarios.Tests/Model/Meaning.cs" Link="Linked/Meaning.cs" />
+    <!-- One file per regression case, read at run time; each has a snapshot in Snapshots/. -->
+    <Compile Remove="Cases/**" />
+    <None Include="Cases/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

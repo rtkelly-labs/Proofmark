@@ -1,0 +1,7 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: gherkin under 'add' at scenario-in-block.claims.yaml:5:5
+  gherkin ✓ → scenario ✗ → expression ✓
+    error PM0601 at scenario-in-block.claims.yaml:8:7
+          When add(2, 1)
+          ^ a scenario has one call under test; move setup calls into Given
+  stopped at scenario

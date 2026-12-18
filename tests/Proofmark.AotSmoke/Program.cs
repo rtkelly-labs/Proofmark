@@ -1,10 +1,122 @@
-using Proofmark;
+using Proofmark.Evaluation;
+using Proofmark.Expressions;
+using Proofmark.Testing;
+using Proofmark.Values;
 
-// The exit code is the result: Console.WriteLine is a banned API, and success needs no output.
-if (!string.Equals(ProofmarkInfo.Name, "Proofmark", StringComparison.Ordinal))
+// Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL and the spec surface), check, the composed
+// rules, print, bounded evaluation, the value operations, and one rendered diagnostic. The exit code is the result; Console.WriteLine is a banned API.
+var failures = new List<string>();
+
+void Expect(bool holds, string what)
 {
-    Console.Error.WriteLine($"Unexpected product name: {ProofmarkInfo.Name}");
-    return 1;
+    if (!holds)
+    {
+        failures.Add(what);
+    }
 }
 
-return 0;
+var shape = Shape.Empty.WithVariable("items", ExprType.ListOf(ExprType.Int));
+var parsed = Parser.Parse("items.all(x, x > 0) && size(items) == 3 && 'tea'.contains('e')");
+Expect(parsed.Succeeded, "parse");
+Expect(Lexer.Tokenize(parsed.Source).Tokens.Count == 25, "tokens");
+Expect(Checker.Check(parsed, shape).Type.Equals(ExprType.Bool), "check");
+Expect(string.Equals(Parser.Parse(Printer.Print(parsed.Expression!)).Expression!.ToString(), parsed.Expression!.ToString(), StringComparison.Ordinal), "print");
+
+var bindings = new Dictionary<string, Value>(StringComparer.Ordinal) { ["items"] = Value.List(Value.Of(1L), Value.Of(2L), Value.Of(3L)) };
+Expect(Evaluator.Evaluate(parsed.Expression!, bindings).Equals(Value.True), "evaluate");
+Expect(ValueOperations.Equal(Value.Of(1L), Value.Of(1.0)).Equals(Value.True), "heterogeneous equality");
+Expect(ValueOperations.Add(Value.Of(long.MaxValue), Value.Of(1L)) is ErrorValue, "overflow is an error");
+Expect(ValueOperations.Matches(Value.Of("tea"), Value.Of("^t.a$")).Equals(Value.True), "matches");
+Expect(ValueOperations.Map(bindings["items"], static x => ValueOperations.Multiply(x, Value.Of(2L))).ToString() == "[2, 4, 6]", "map");
+
+// Proofmark.Cel: strict CEL refuses the spec forms, the composed rules give CEL's types, and evaluation is bounded.
+Expect(Parser.Parse("f(a: 1)").Diagnostics[0].ToString() == "PM0409 named arguments aren't CEL; pass 'a' by position", "strict named argument");
+Expect(Parser.Parse("f(() => 1)").Diagnostics[0].Code == "PM0410", "strict lambda");
+Expect(OperatorRules.Resolve(Operators.Add, null, [ExprType.Int, ExprType.Int])?.Equals(ExprType.Int) == true, "operator rules");
+Expect(MacroRules.Item(ExprType.ListOf(ExprType.String))?.Equals(ExprType.String) == true && TypeRules.Literal(Value.True).Equals(ExprType.Bool), "type and macro rules");
+Expect(
+    Evaluator.Evaluate(Parser.Parse("items.all(x, items.all(y, true))").Expression!, bindings, 10) is ErrorValue { Code: "PM0318" },
+    "step limit");
+
+// Proofmark.Scenarios: the spec surface reads what strict CEL refuses.
+Expect(Proofmark.Scenarios.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");
+Expect(Proofmark.Scenarios.SpecParser.ParseDefinitionValue(new Source("() => 1")).Succeeded, "spec definition lambda");
+
+var refused = Parser.Parse("1 +");
+var rendered = refused.Diagnostics[0].Render();
+Expect(rendered == "error PM0103 at 1:4\n1 +\n   ^ expected a value after '+', but the expression ended", "diagnostic");
+Console.Out.WriteLine(rendered);
+
+// Proofmark.Scenarios: a Gherkin text parses to its tree, and a bad one gives its exact error.
+var good = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("Feature: Pay\n  Scenario: ok\n    Given f(1) == 2\n");
+Expect(good.Document.Feature?.Children.Count == 1, "gherkin");
+var bad = Proofmark.Scenarios.Gherkin.GherkinParser.Parse("not gherkin");
+Expect(
+    bad.Diagnostics.Count == 1 && bad.Diagnostics[0].ToString() == "PM0610 'not gherkin' can't come here; expected the end of the " +
+    "text, a '# language:' line, tags, 'Feature:', a comment or a blank line",
+    "gherkin error");
+
+// Proofmark.Scenarios: a claim line and its scenario give the same claim, and each prints in the other layout.
+var line = Proofmark.Scenarios.ClaimParser.ParseLine("cart ── Place(cart) ──▶ Ok(1)    given f() == 1", new Position(1, 1));
+Expect(line.Line is Proofmark.Scenarios.Claim { Then.Count: 1 } && line.Diagnostics.Count == 0, "claim line");
+var block = Proofmark.Scenarios.ClaimParser.ParseBlock("(d = f() == 1)\ncart ── Place(cart) ──▶ Ok(1)    given d", new Position(1, 1));
+Expect(block.Claims.Count == 1 && block.Claims[0].Given[0] is Proofmark.Scenarios.GivenCondition { Name: "d" }, "claim block");
+var printed = Proofmark.Scenarios.ClaimPrinter.TryPrintFeature("Pay", [(Proofmark.Scenarios.Claim)line.Line!], out var feature);
+var scenarios = Proofmark.Scenarios.ScenarioParser.Parse(feature);
+Expect(printed && scenarios.Claims.Count == 1 && scenarios.Claims[0].When.Operation.Text == "Place(cart)", "scenario");
+Expect(
+    Proofmark.Scenarios.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
+    back == "cart ── Place(cart) ──▶ Ok(1)    given f() == 1",
+    "layout conversion");
+
+// Proofmark.Testing: a stand-in records a call, and a (f not called) note fails with its whole message.
+var log = new CallLog();
+_ = log.Record("f", [1, "a", new List<int> { 2, 3 }, (4, "b")]);
+try
+{
+    Verdict.NotCalled(log, "f");
+    failures.Add("not called: Verdict.NotCalled passed for a stand-in that was called");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0502 f was called once, with (1, \"a\", [2, 3], (4, \"b\")); the claim says it was not called", "not called");
+}
+
+// Proofmark.Testing.Gherkin: a failed Given setup and a failed Then predicate throw their whole messages.
+try
+{
+    Proofmark.Testing.Gherkin.ScenarioVerdict.SetupGave("createPet(NewPet(name: \"Rex\")) ──▶ Created", "Conflict");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0701 setup failed: Given createPet(NewPet(name: \"Rex\")) ──▶ Created gave \"Conflict\"", "setup failed");
+}
+
+try
+{
+    Proofmark.Testing.Gherkin.ScenarioVerdict.DoesNotHold("response.total > 0", ("total", -5));
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0702 Then response.total > 0 does not hold: total is -5", "predicate failed");
+}
+
+// Proofmark.Testing.Fakes: a fake shaped as the generator writes one answers, fails an uncovered call, and checks
+// not called.
+if (Proofmark.AotSmoke.FakesSmoke.Run() is { } fakeFailure)
+{
+    failures.Add(fakeFailure);
+}
+
+// Proofmark.Hosting: a host reads a document through the catalogue, and locations map back to it.
+if (HostingSmoke.Run() is { } hostingFailure)
+{
+    failures.Add(hostingFailure);
+}
+
+foreach (var failure in failures)
+{
+    Console.Error.WriteLine($"AOT smoke failed: {failure}");
+}
+
+return failures.Count == 0 ? 0 : 1;

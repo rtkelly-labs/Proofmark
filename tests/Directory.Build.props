@@ -12,23 +12,28 @@
     <TargetFramework></TargetFramework>
   </PropertyGroup>
 
+  <!-- Every suite runs in a seeded random order (its seed in the report) and checks the culture its rerun asked for. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <UsePackedPackage Condition="'$(UsePackedPackage)' == ''">false</UsePackedPackage>
   </PropertyGroup>
 
   <!--
-    TestPacked builds and runs the suites against the freshly packed Proofmark package instead of the project.
+    TestPacked builds and runs the suites against the freshly packed Proofmark.Cel package instead of the project.
     A unique package version is required so the run can't silently restore a cached or published package.
   -->
   <Target Name="_RequireProofmarkPackageVersionForPackedRun" BeforeTargets="CollectPackageReferences;Restore;Build" Condition="'$(UsePackedPackage)' == 'true' and '$(ProofmarkPackageVersion)' == ''">
-    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed Proofmark package." />
+    <Error Text="UsePackedPackage=true needs -p:ProofmarkPackageVersion=&lt;version&gt; matching the freshly packed packages." />
   </Target>
 
   <ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
-    <PackageReference Include="Proofmark" Version="$(ProofmarkPackageVersion)" />
+    <PackageReference Include="Proofmark.Cel" Version="$(ProofmarkPackageVersion)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UsePackedPackage)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Proofmark/Proofmark.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Proofmark.Cel/Proofmark.Cel.csproj" />
   </ItemGroup>
 </Project>

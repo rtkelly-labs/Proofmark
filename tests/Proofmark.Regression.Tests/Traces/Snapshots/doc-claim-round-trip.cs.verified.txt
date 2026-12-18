@@ -1,0 +1,11 @@
+doc ✓ the generator bound 1 member with claim blocks
+member Add (Method) at doc-claim-round-trip.cs:10:5
+  block 1: claims, 3 lines, at doc-claim-round-trip.cs:6:9
+    claim ✓ → expression ✓
+    claim at doc-claim-round-trip.cs:6:9: when 1, 2 ── Add(a, b)  then 3
+      round trip line ✓; scenario ✓
+    claim at doc-claim-round-trip.cs:7:9: when [] ── Sum()  then throws ArgumentException
+      round trip line ✓; scenario ✓
+    claim at doc-claim-round-trip.cs:8:9: when x ── Apply(f)  then f(x) runs  notes g not called
+      round trip line ✓; scenario ✓
+check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet

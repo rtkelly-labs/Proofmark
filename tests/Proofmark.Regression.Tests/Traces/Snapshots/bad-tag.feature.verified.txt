@@ -1,0 +1,6 @@
+host — none: the Gherkin parser reads a .feature file itself
+gherkin ✗ → scenario ✓ → expression ✓
+  error PM0613 at bad-tag.feature:4:3
+    @smoke test
+    ^ '@smoke test' is not a tag: a tag can't contain whitespace
+stopped at gherkin

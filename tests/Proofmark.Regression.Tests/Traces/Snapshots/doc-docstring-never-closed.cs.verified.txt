@@ -1,0 +1,9 @@
+doc ✓ the generator bound 1 member with claim blocks
+member Place (Method) at doc-docstring-never-closed.cs:11:5
+  block 1: gherkin, 4 lines, at doc-docstring-never-closed.cs:6:9
+    gherkin ✗ → scenario ✓ → expression ✓
+      error PM0611 at doc-docstring-never-closed.cs:9:25
+          ///     never closed
+                              ^ the doc string opened at 4:1 is never closed; close it with """ on its own line
+        ⚠ the message names 4:1, a position in the fragment; in doc-docstring-never-closed.cs that is 8:13
+    stopped at gherkin

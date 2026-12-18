@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- netstandard2.0 because a source generator (Matchmark's OpenAPI host, Proofmark's own) loads hosts. -->
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>Proofmark.Hosting</AssemblyName>
+    <RootNamespace>Proofmark.Hosting</RootNamespace>
+    <Description>The seam through which a package adds a Proofmark host: where claims and scenarios live in a document, and how their locations map back to it.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>Proofmark.Hosting</PackageId>
+    <PackageTags>proofmark;claims;scenarios;hosting;testing;dotnet</PackageTags>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- foundations' Common.props embeds the PDB; the package ships it in the .snupkg instead. -->
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <!-- netstandard2.0 has no AOT or trimming analysis; the net targets carry both. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Proofmark.Cel\Proofmark.Cel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Hosting.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

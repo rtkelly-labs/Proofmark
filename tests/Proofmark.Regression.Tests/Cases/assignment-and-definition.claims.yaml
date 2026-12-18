@@ -1,0 +1,7 @@
+# guards: a definition in one YAML item does not reach a claim in another; an assignment in a claim is the core's PM0110
+# expect: PM0110 at assignment-and-definition.claims.yaml:7:7
+limits:
+  - (big = Limit() == 100)
+  - 2 ── Map(f) ──▶ 3    given big
+add:
+  - a = 1 ── f(a) ──▶ 1

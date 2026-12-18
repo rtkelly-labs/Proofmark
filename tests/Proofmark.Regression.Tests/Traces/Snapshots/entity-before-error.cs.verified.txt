@@ -1,0 +1,8 @@
+doc ✓ the generator bound 1 member with claim blocks
+member Map (Method) at entity-before-error.cs:8:5
+  block 1: claims, 1 line, at entity-before-error.cs:6:9
+    claim ✓ → expression ✗
+      error PM0103 at entity-before-error.cs:6:29
+          /// 2 ── Map(x =&gt; x +) ──▶ 3
+                                  ^ expected a value after '+', but found ')'
+    stopped at expression

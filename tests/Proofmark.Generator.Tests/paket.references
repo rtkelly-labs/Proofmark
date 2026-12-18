@@ -1,0 +1,14 @@
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.CSharp
+xunit.v3.mtp-v2
+Microsoft.Testing.Extensions.TrxReport
+coverlet.MTP
+CsCheck
+
+group Net10
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.CSharp
+xunit.v3.mtp-v2
+Microsoft.Testing.Extensions.TrxReport
+coverlet.MTP
+CsCheck

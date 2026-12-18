@@ -1,0 +1,16 @@
+# Lines each rewrite rule changed (ParitySnapshot; do not edit).
+    5  (T)x → T(x)
+  245  Fail [..] → Fail([..])
+   25  Unit.Value → Unit
+  288  async lambda → lambda
+   20  await f(..) on a member that returns nothing → f(..) runs
+   38  await f(..) → f(..)
+   25  name with spaces: cap at 9 → capAt9
+  114  named slot: seed 10, → seed: 10,
+    2  new T(..) → T(..)
+    4  new[] { .. } / new List { .. } → [..]
+    4  null! → null
+  860  tag as a call: Ok 1 → Ok(1)
+   49  task of x → x
+  114  tuple input spread: (a, b) ── → a, b ──
+    8  x.Length → size(x)
