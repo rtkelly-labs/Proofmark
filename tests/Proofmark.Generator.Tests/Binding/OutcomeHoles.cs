@@ -182,7 +182,7 @@ public sealed class OutcomeHoles
         const string Misplaced = "'_' matches any value only in an outcome, as a list's item, a map's value or a call's argument, such as Fail(_)";
         Assert.Equal(
             [
-                "PM0522 /lib/More.cs(7,24): '--> _' says nothing about what the call gives; write --> runs to claim only that it completes",
+                "PM0522 /lib/More.cs(7,24): '--> _' says nothing about what the call gives; claim a value, or a pattern whose holes stand inside it, such as Ok(_) or [_, 2]",
                 $"PM0522 /lib/More.cs(8,15): {Misplaced}",
                 $"PM0522 /lib/More.cs(9,27): {Misplaced}",
                 "PM0522 /lib/More.cs(10,24): 'Pair(…)' with holes and values matches a value projected as (\"Pair\", …), and Two has no projection; write every argument as _, or project Two as a tagged tuple",
