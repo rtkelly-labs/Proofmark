@@ -51,61 +51,61 @@ M:NodaTime.Text.LocalDatePattern.CreateWithInvariantCulture(System.String)
 
 M:NodaTime.Text.LocalDatePattern.Parse(System.String)
 # test Text/LocalDatePatternTest.cs:56 ParseFailureData[0]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail("The value string does not match the text-based field 'g'.")
 # test Text/LocalDatePatternTest.cs:57 ParseFailureData[1]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy uuuu gg") -- Parse("0010 0009 B.C.") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy uuuu gg") -- Parse("0010 0009 B.C.") --> Fail("The individual values for the fields 'g' and 'u' created an inconsistency in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:58 ParseFailureData[2]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 Saturday") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 Saturday") --> Fail("The specified day of the week does not matched the computed value.")
 # test Text/LocalDatePatternTest.cs:59 ParseFailureData[3]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 Sat") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 Sat") --> Fail("The specified day of the week does not matched the computed value.")
 # test Text/LocalDatePatternTest.cs:60 ParseFailureData[4]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd MMMM") -- Parse("2011 10 09 January") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd MMMM") -- Parse("2011 10 09 January") --> Fail("The month values specified as text and numbers are inconsistent.")
 # test Text/LocalDatePatternTest.cs:61 ParseFailureData[5]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 FooBar") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd ddd") -- Parse("2011 10 09 FooBar") --> Fail("The value string does not match the text-based field 'd'.")
 # test Text/LocalDatePatternTest.cs:62 ParseFailureData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 FooBar") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd dddd") -- Parse("2011 10 09 FooBar") --> Fail("The value string does not match the text-based field 'd'.")
 # test Text/LocalDatePatternTest.cs:63 ParseFailureData[7]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd") -- Parse("2011/02-29") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd") -- Parse("2011/02-29") --> Fail("The value string does not match a date separator in the format string.")
 # test Text/LocalDatePatternTest.cs:65 ParseFailureData[8]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd") -- Parse("2011 Oct 09") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd") -- Parse("2011 Oct 09") --> Fail("The value string does not match the text-based field 'M'.")
 # test Text/LocalDatePatternTest.cs:67 ParseFailureData[9]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 October 09") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MMM dd") -- Parse("2011 October 09") --> Fail("The value string does not match a simple character in the format string \" \".")
 # test Text/LocalDatePatternTest.cs:73 ParseFailureData[11]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("0000 01 01") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("0000 01 01") --> Fail("The value 0 is out of range for the field 'y' in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:74 ParseFailureData[12]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("2011 15 29") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("2011 15 29") --> Fail("The month 15 is out of range in year 2011.")
 # test Text/LocalDatePatternTest.cs:75 ParseFailureData[13]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("2011 02 35") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("2011 02 35") --> Fail("The day 35 is out of range in month 2 of year 2011.")
 # test Text/LocalDatePatternTest.cs:77 ParseFailureData[14]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("-15 01 01") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd") -- Parse("-15 01 01") --> Fail("The value string includes a negative value where only a non-negative one is allowed.")
 # test Text/LocalDatePatternTest.cs:80 ParseFailureData[15]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("2011 02 29") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("2011 02 29") --> Fail("The day 29 is out of range in month 2 of year 2011.")
 # test Text/LocalDatePatternTest.cs:81 ParseFailureData[16]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("1900 02 29") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd") -- Parse("1900 02 29") --> Fail("The day 29 is out of range in month 2 of year 1900.")
 # test Text/LocalDatePatternTest.cs:84 ParseFailureData[17]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy uu") -- Parse("2011 10") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy uu") -- Parse("2011 10") --> Fail("The individual values for the fields 'y' and 'u' created an inconsistency in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:87 ParseFailureData[18]
-    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd") -- Parse("2015 01 01") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("c uuuu MM dd") -- Parse("2015 01 01") --> Fail("The specified calendar id is not recognized.")
 # test Text/LocalDatePatternTest.cs:90 ParseFailureData[19]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail("The value 9999 is out of range for the field 'u' in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:91 ParseFailureData[20]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy").WithTemplateValue(LocalDate(1, 1, 1, CalendarSystem.IslamicBcl)) -- Parse("9999") --> Fail("The year 9999 is out of range for the EH era in the Hijri calendar.")
 # test Text/LocalDatePatternTest.cs:92 ParseFailureData[21]
-    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("-9999-01-01") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("-9999-01-01") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:93 ParseFailureData[22]
-    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("-9999-12-31") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("R") -- Parse("-9999-12-31") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:96 ParseFailureData[23]
-    LocalDatePattern.CreateWithInvariantCulture("yyyy-MM-dd") -- Parse("1984-00-15") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("yyyy-MM-dd") -- Parse("1984-00-15") --> Fail("The value 0 is out of range for the field 'M' in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:97 ParseFailureData[24]
-    LocalDatePattern.CreateWithInvariantCulture("M/d/yyyy") -- Parse("00/15/1984") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("M/d/yyyy") -- Parse("00/15/1984") --> Fail("The value 0 is out of range for the field 'M' in the NodaTime.LocalDate type.")
 # test Text/LocalDatePatternTest.cs:100 ParseFailureData[25]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c") -- Parse("2011 10 09 iso") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu MM dd c") -- Parse("2011 10 09 iso") --> Fail("The specified calendar id is not recognized.")
 # test Text/LocalDatePatternTest.cs:103 ParseFailureData[26]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'dd' ('c')'").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)) -- Parse("0100-01 (ISO)") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'dd' ('c')'").WithTemplateValue(LocalDate(100, 15, 1, CalendarSystem.Badi)) -- Parse("0100-01 (ISO)") --> Fail("The month 15 is out of range in year 100.")
 # test Text/LocalDatePatternTest.cs:104 ParseFailureData[27]
-    LocalDatePattern.CreateWithInvariantCulture("MM'-'dd' ('c')'") -- Parse("05-06 (Um Al Qura)") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("MM'-'dd' ('c')'") -- Parse("05-06 (Um Al Qura)") --> Fail("The year 2000 from the template value is out of range for the Um Al Qura calendar.")
 # test Text/LocalDatePatternTest.cs:105 ParseFailureData[28]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'MM").WithTemplateValue(LocalDate(2000, 1, 31)) -- Parse("2005-02") --> Fail
+    LocalDatePattern.CreateWithInvariantCulture("uuuu'-'MM").WithTemplateValue(LocalDate(2000, 1, 31)) -- Parse("2005-02") --> Fail("The day 31 is out of range in month 2 of year 2005.")
 # test Text/LocalDatePatternTest.cs:110 ParseOnlyData[0]
     LocalDatePattern.CreateWithInvariantCulture("yyyy MM dd gg") -- Parse("0001 10 03 BCE") --> Ok(LocalDate(0, 10, 3))
 # test Text/LocalDatePatternTest.cs:113 ParseOnlyData[1]
