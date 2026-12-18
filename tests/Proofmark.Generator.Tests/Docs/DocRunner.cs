@@ -101,7 +101,7 @@ internal static partial class DocRunner
             }
             else if (block.Kind.Verb is Verb.Fails)
             {
-                if (failure is not ClaimFailedException { Message: var message } || !message.StartsWith("PM0501 ", StringComparison.Ordinal))
+                if (failure is not ClaimFailedException { Message: var message } || message[..7] is not ("PM0501 " or "PM0502 "))
                 {
                     problems.Add($"{page.Path}:{line}: the block says this claim fails, but it {(failure is null ? "passed" : $"threw {failure.GetType().Name}: {failure.Message}")}");
                 }
@@ -126,9 +126,17 @@ internal static partial class DocRunner
         }
     }
 
-    /// <summary>The <c>[assembly: ...]</c> lines of <paramref name="blocks"/>: the test project's registration.</summary>
-    private static string Registration(List<DocBlock> blocks) =>
-        string.Join("\n", blocks.SelectMany(static b => b.Lines).Where(static l => l.StartsWith("[assembly:", StringComparison.Ordinal)));
+    /// <summary>
+    /// The <c>[assembly: ...]</c> lines of <paramref name="blocks"/>: the test project's registration, each at its page line,
+    /// so a diagnostic on a registration names the page's line.
+    /// </summary>
+    private static string Registration(List<DocBlock> blocks)
+    {
+        var registered = blocks.SelectMany(static b => b.Lines.Select((text, i) => (Line: b.PageLine(i), Text: text)))
+            .Where(static l => l.Text.StartsWith("[assembly:", StringComparison.Ordinal))
+            .ToDictionary(static l => l.Line, static l => l.Text);
+        return string.Join("\n", Enumerable.Range(1, registered.Keys.DefaultIfEmpty(0).Max()).Select(line => registered.GetValueOrDefault(line, "")));
+    }
 
     /// <summary>The page lines of a block's claims: its indented lines with arrows (a <c>.claims</c> block) or its doc comment lines with arrows (C#).</summary>
     private static IEnumerable<int> ClaimLines(DocBlock block) =>
@@ -138,9 +146,9 @@ internal static partial class DocRunner
                 : l.text.Length > 0 && char.IsWhiteSpace(l.text[0]) && l.text.TrimStart() is not ['#', ..] && Arrow().IsMatch(l.text))
             .Select(l => block.PageLine(l.i));
 
-    /// <summary>The page lines under a <c># PMxxxx</c> comment.</summary>
+    /// <summary>The page lines under a <c># PMxxxx</c> comment, or a <c>// PMxxxx</c> comment in C#.</summary>
     private static List<int> Marked(DocBlock block, string code) =>
-        [.. block.Lines.Select((text, i) => (text, i)).Where(l => l.i > 0 && block.Lines[l.i - 1].Trim() == $"# {code}").Select(l => block.PageLine(l.i))];
+        [.. block.Lines.Select((text, i) => (text, i)).Where(l => l.i > 0 && block.Lines[l.i - 1].Trim() == (block.Kind.Language == "csharp" ? $"// {code}" : $"# {code}")).Select(l => block.PageLine(l.i))];
 
     /// <summary>What the <c># gives ...</c> comment below the claim at <paramref name="line"/> shows, if there is one.</summary>
     private static string? Gives(DocBlock block, int line)
