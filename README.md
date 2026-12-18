@@ -38,8 +38,9 @@ come from the shared [foundations](https://github.com/rtkelly-labs/foundations) 
 
 ## Build
 
-The .NET 11 SDK and [Paket](https://fsprojects.github.io/Paket/) are required; Paket restores the
-shared build files before anything else can evaluate a project.
+The .NET 11 SDK, the .NET 10 runtime and [Paket](https://fsprojects.github.io/Paket/) are required;
+Paket restores the shared build files before anything else can evaluate a project. `eng/build.cs`
+and the net10.0 test target run on the .NET 10 runtime.
 
 ```bash
 dotnet tool restore && dotnet paket restore

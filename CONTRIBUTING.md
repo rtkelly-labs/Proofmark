@@ -40,6 +40,7 @@ We follow a strict, modern GitHub workflow across our repositories:
      dotnet run eng/build.cs -- --target=AotSmoke
      dotnet run eng/build.cs -- --target=TestPacked
      ```
+   - The `eng/build.cs` targets run on net10.0, so they need the .NET 10 runtime next to the .NET 11 SDK.
    - Coverage must stay at 100% line and branch; [AGENTS.md](AGENTS.md) has the command CI runs.
 
 4. **Pull Requests**:
