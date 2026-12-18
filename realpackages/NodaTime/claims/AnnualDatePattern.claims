@@ -103,3 +103,23 @@ M:NodaTime.Text.AnnualDatePattern.AppendFormat(NodaTime.AnnualDate,System.Text.S
     AnnualDatePattern.CreateWithInvariantCulture("MMMM dd MM").AppendFormat(AnnualDate(10, 9), StringBuilder("x")).ToString() --> "xOctober 09 10"
 # test Text/AnnualDatePatternTest.cs:90 FormatAndParseData[12]
     AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM").AppendFormat(AnnualDate(10, 9), StringBuilder("x")).ToString() --> "xOct 09 10"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.AnnualDatePattern.Create(System.String,System.Globalization.CultureInfo)
+# test Text/AnnualDatePatternTest.cs:114 CreateWithCulture("fr-FR", "08/23")
+    AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-FR")).Format(AnnualDate(8, 23)) --> "08/23"
+# test Text/AnnualDatePatternTest.cs:114 CreateWithCulture("fr-CA", "08-23")
+    AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-CA")).Format(AnnualDate(8, 23)) --> "08-23"
+
+M:NodaTime.Text.AnnualDatePattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.AnnualDate)
+# test Text/AnnualDatePatternTest.cs:124 CreateWithCultureAndTemplateValue("fr-FR", "08/23")
+    AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-FR"), AnnualDate(5, 3)).Format(AnnualDate(8, 23)) --> "08/23"
+    AnnualDatePattern.Create("MM", CultureInfo.GetCultureInfo("fr-FR"), AnnualDate(5, 3)).Parse("08").Value --> AnnualDate(8, 3)
+# test Text/AnnualDatePatternTest.cs:124 CreateWithCultureAndTemplateValue("fr-CA", "08-23")
+    AnnualDatePattern.Create("MM/dd", CultureInfo.GetCultureInfo("fr-CA"), AnnualDate(5, 3)).Format(AnnualDate(8, 23)) --> "08-23"
+    AnnualDatePattern.Create("MM", CultureInfo.GetCultureInfo("fr-CA"), AnnualDate(5, 3)).Parse("08").Value --> AnnualDate(8, 3)
+
+M:NodaTime.Text.AnnualDatePattern.Parse(System.String)
+# test Text/AnnualDatePatternTest.cs:139 ParseNull
+    AnnualDatePattern.Iso.Parse(null).Success --> false
+    AnnualDatePattern.Iso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

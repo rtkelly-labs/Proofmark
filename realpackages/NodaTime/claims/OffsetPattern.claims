@@ -463,3 +463,9 @@ M:NodaTime.Text.OffsetPattern.CreateWithInvariantCulture(System.String)
     OffsetPattern.CreateWithInvariantCulture("'qwe\\'") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
 # test Text/OffsetPatternTest.cs:92 InvalidPatternData[22]
     OffsetPattern.CreateWithInvariantCulture("sss") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"s\" than the maximum allowed (2) in the format string."
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.OffsetPattern.Parse(System.String)
+# test Text/OffsetPatternTest.cs:215 ParseNull
+    OffsetPattern.GeneralInvariant.Parse(null).Success --> false
+    OffsetPattern.GeneralInvariant.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
