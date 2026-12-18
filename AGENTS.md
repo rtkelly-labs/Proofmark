@@ -40,7 +40,7 @@ value or an error.
   Gherkin parser (Cucumber-proven), `ClaimParser`, `ScenarioParser` (scenarios as claims) and `ClaimPrinter`; its
   codes (PM0510–0511, PM06xx) in `docs/12-errors.md`.
 - `src/Proofmark.Generator/` — doc and `.claims` file claims to xUnit v3 tests (PM052x–PM053x), packed in
-  `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/`, `tests/Proofmark.DocTests/` (dogfood), `samples/` and `realpackages/` (real libraries) prove it.
+  `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/`, `tests/Proofmark.DocTests/` (dogfood), `samples/` and `realpackages/` prove it.
 - `src/Proofmark.Hosting/` — the host seam, needing no engine (`IHost`, `HostCatalog`, PM09xx; source maps to the
   host's file).
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
