@@ -1,6 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" role="img" aria-label="Proofmark placeholder logo">
-  <rect width="480" height="120" rx="18" fill="#101827"/>
-  <circle cx="64" cy="60" r="34" fill="none" stroke="#4ade80" stroke-width="6"/>
-  <path d="M46 61l12 12 24-27" fill="none" stroke="#4ade80" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="118" y="73" font-family="ui-sans-serif, system-ui, sans-serif" font-size="42" font-weight="700" fill="#f8fafc">Proofmark</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" aria-label="Proofmark" role="img" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="hex-fill" x1="200" x2="824" y1="140" y2="884" gradientUnits="userSpaceOnUse">
+<stop stop-color="#162132" offset="0" />
+<stop stop-color="#0f1724" offset="1" />
+</linearGradient>
+<linearGradient id="hex-rim" x1="168" x2="856" y1="512" y2="512" gradientUnits="userSpaceOnUse">
+<stop stop-color="#22d3ee" offset="0" />
+<stop stop-color="#38bdf8" offset=".52" />
+<stop stop-color="#f59e0b" offset="1" />
+</linearGradient>
+<linearGradient id="cyan" x1="246" x2="550" y1="512" y2="512" gradientUnits="userSpaceOnUse">
+<stop stop-color="#22d3ee" offset="0" />
+<stop stop-color="#00f0ff" offset="1" />
+</linearGradient>
+<linearGradient id="amber" x1="580" x2="786" y1="612" y2="416" gradientUnits="userSpaceOnUse">
+<stop stop-color="#f59e0b" offset="0" />
+<stop stop-color="#fbbf24" offset="1" />
+</linearGradient>
+<filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+<feGaussianBlur result="b" stdDeviation="12" />
+<feMerge>
+<feMergeNode in="b" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+<filter id="rim-glow" x="-15%" y="-15%" width="130%" height="130%">
+<feGaussianBlur result="b" stdDeviation="7" />
+<feMerge>
+<feMergeNode in="b" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+</defs>
+<rect width="1024" height="1024" fill="#0b1119" />
+<polygon points="512 116 854.9 314 854.9 710 512 908 169.1 710 169.1 314" fill="url(#hex-fill)" filter="url(#rim-glow)" stroke="url(#hex-rim)" stroke-linejoin="round" stroke-width="10" />
+<polygon points="512 156 820.3 334 820.3 690 512 868 203.7 690 203.7 334" fill="none" opacity=".24" stroke="url(#hex-rim)" stroke-linejoin="round" stroke-width="2" />
+<g fill="none" opacity=".8" stroke="#080d14" stroke-linecap="round" stroke-linejoin="round" stroke-width="38">
+<path d="m 246 512 h 180" />
+<path d="m 426 420 l 124 92 l -124 92 z" />
+<path d="m 580 546 l 60 66 l 146 -196" />
+</g>
+<g fill="none" filter="url(#glow)" stroke-linecap="round" stroke-linejoin="round" stroke-width="20">
+<path d="m 246 512 h 180" stroke="url(#cyan)" />
+<path d="m 426 420 l 124 92 l -124 92 z" stroke="url(#cyan)" />
+<path d="m 580 546 l 60 66 l 146 -196" stroke="url(#amber)" />
+</g>
+<g fill="none" opacity=".9" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+<path d="m 246 512 h 180" stroke="#cffafe" />
+<path d="m 426 420 l 124 92 l -124 92 z" stroke="#cffafe" />
+<path d="m 580 546 l 60 66 l 146 -196" stroke="#fef3c7" />
+</g>
 </svg>

@@ -14,7 +14,12 @@
   <PropertyGroup>
     <Authors>Ryan Kelly</Authors>
     <PackageProjectUrl>https://github.com/rtkelly-labs/Proofmark</PackageProjectUrl>
+    <PackageIcon>proofmark-128.png</PackageIcon>
   </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and '$(RepoRoot)' != ''">
+    <None Include="$(RepoRoot)assets/proofmark-128.png" Pack="true" PackagePath="\" Condition="Exists('$(RepoRoot)assets/proofmark-128.png')" />
+  </ItemGroup>
 
   <PropertyGroup>
     <!--
