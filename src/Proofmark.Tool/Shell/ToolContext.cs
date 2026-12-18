@@ -1,4 +1,5 @@
 using Proofmark.Tool.Binding;
+using Proofmark.Tool.Optimising;
 using Proofmark.Tool.Processes;
 
 namespace Proofmark.Tool.Shell;
@@ -11,6 +12,9 @@ namespace Proofmark.Tool.Shell;
 /// <param name="Binding">Where a project's bound diagnostics come from.</param>
 internal sealed record ToolContext(TextWriter Out, TextWriter Error, string Directory, IBindingSource Binding)
 {
+    /// <summary>Where what each claim line binds comes from (optimise): trial builds of real processes unless set.</summary>
+    public IBindingFacts Facts { get; init; } = new BuildBindingFacts(new ProcessRunner(), DotNet.Host());
+
     /// <summary>The context of the running process: its streams and directory, and binding from <c>dotnet build</c>.</summary>
     public static ToolContext ForProcess(TextWriter output, TextWriter error) =>
         new(output, error, Environment.CurrentDirectory, new BuildBindingSource(new ProcessRunner(), DotNet.Host()));
