@@ -33,9 +33,11 @@ Whole files were taken in file order and every test was attempted.
   claim form. Rows on `Cultures.EnUs` whose pattern reads none of its four pinned date and time patterns use the real
   `en-US`, and rows that name no zone use `DateTimeZoneProviders.Tzdb` in place of the fake provider; both are marked
   `~` in untranslated.txt.
-- **A parse claims its outcome:** `pattern -- Parse("…") --> Ok(value)` or `--> Fail`. `Registration.cs` projects
-  `ParseResult<T>` onto those two tags. A row's expected exception message is a trailing `message: "…"` note, which the
-  claim does not check yet.
+- **A parse claims its outcome:** `pattern -- Parse("…") --> Ok(value)` or `--> Fail("reason")`. `Registration.cs`
+  projects `ParseResult<T>` onto those two tags. The reason is NodaTime's message without the "Value being parsed: …" it
+  appends, as the NUnit tests check that the message starts with it. All 203 failed parses claim their reason, the 29
+  on the en-US or Tzdb stand-in included, and all pass. An invalid pattern's expected message is still a trailing
+  `message: "…"` note, which `throws` does not check yet.
 - **`throws X` is looser than the NUnit original.** It matches `X` or a subclass, while `Assert.Throws<X>` is exact.
 
 The quoted NUnit tests are NodaTime's, under the Apache License 2.0: see [LICENSE.txt](LICENSE.txt) and
@@ -56,7 +58,7 @@ refused. Two kinds of claim wait on engine work:
 - **One value shared across a claim.** A definition is built again at each use today, and a pattern row's zone is
   written out twice. A `DateTimeZone` compares by reference, so two builds of one zone aren't equal. Three claims fail
   on this (PM0501); they are listed in untranslated.txt.
-- **Exception messages,** which are notes today.
+- **Exception messages for `throws`,** which are notes today.
 
 Blocks repeat their definitions and patterns, which shared file-level definitions would remove. ZonedDateTime.claims
 writes 13 definitions 71 times: its sample zone is defined 17 times in one form and 16 in another. In the pattern
@@ -271,7 +273,7 @@ M:NodaTime.Text.LocalDatePattern.Parse(System.String)
 | Claim | From |
 |---|---|
 | `LocalDatePattern.CreateWithInvariantCulture("yy M d") -- Format(LocalDate(1811, 7, 3)) --> "11 7 3"` | `Text/LocalDatePatternTest.cs:132` |
-| `LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail` | `Text/LocalDatePatternTest.cs:56` |
+| `LocalDatePattern.CreateWithInvariantCulture("yyyy gg") -- Parse("2011 NodaEra") --> Fail("The value string does not match the text-based field 'g'.")` | `Text/LocalDatePatternTest.cs:56` |
 | `LocalDatePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException` | `Text/LocalDatePatternTest.cs:20` |
 | `LocalDatePattern.Iso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException` | `Text/LocalDatePatternTest.cs:304` |
 
@@ -320,7 +322,7 @@ M:NodaTime.Text.LocalTimePattern.AppendFormat(NodaTime.LocalTime,System.Text.Str
     LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "x."
 ```
 
-A `ParseFailureData` row is a `Fail` claim, with the message the row expects as a note:
+A `ParseFailureData` row is a `Fail` claim with the reason the row expects:
 
 ```csharp
 new Data(Offset.Zero) { Culture = Cultures.EnUs, Text = "1", Pattern = "HH", Message = TextErrorMessages.MismatchedNumber, Parameters = {"HH"} },
@@ -328,5 +330,5 @@ new Data(Offset.Zero) { Culture = Cultures.EnUs, Text = "1", Pattern = "HH", Mes
 
 ```text
 M:NodaTime.Text.OffsetPattern.Parse(System.String)
-    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail    message: "The value string does not match the required number from the format string \"HH\"."
+    OffsetPattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Fail("The value string does not match the required number from the format string \"HH\".")
 ```

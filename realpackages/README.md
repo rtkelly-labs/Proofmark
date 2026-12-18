@@ -33,7 +33,7 @@ external code, so it does not run on every pull request.
 |---|---|---|---|---|---|---|
 | [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 774 | 395 | 389 | 6 |
 | [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 2,314 | 0 | 2,314 | 2,311 | 3 |
-| [MoreLINQ](MoreLINQ/README.md) | the `morelinq` 4.4.0 package; claims from MoreLinq.Test at `v4.4.0` (`6d97c3b`) | 192 | 51 | 141 | 141 | 0 |
+| [MoreLINQ](MoreLINQ/README.md) | the `morelinq` 4.4.0 package; claims from MoreLinq.Test at `v4.4.0` (`6d97c3b`) | 192 | 33 | 159 | 159 | 0 |
 
 ## The scoreboard
 
