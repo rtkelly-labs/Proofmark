@@ -1,94 +1,158 @@
 # Overview
 
-Proofmark turns one-line claims about a .NET library into tests: each claim below runs as an xUnit test against the
-[library](#the-library) at the end of the page.
+Proofmark is an executable specification engine for .NET: one-line claims about your code's behaviour, written beside
+it, run as tests when you build.
 
+```csharp
+using System.Linq;
+
+namespace Shop;
+
+public static partial class Cart
+{
+    /// <code>[1, 2, 3] -- Total() --> 6</code>
+    public static int Total(int[] prices) => prices.Sum();
+}
+```
+
+Documentation drifts from code, and tests hide what code does inside setup. A claim states one behaviour in one line,
+next to the code it describes, and the build checks it: a claim that stops holding fails a test, and one that names
+something the code doesn't have fails the build. So the docs, the tests and the examples are the same text. Every
+example on these pages runs this way.
+
+## Layers
+
+| Layer | What it is | Example |
+|---|---|---|
+| expressions | [CEL](https://cel.dev), a small, typed, bounded expression language | `size(items) <= 10 && items.all(i, i > 0)` |
+| extensions | what claims add to CEL: lambdas, named arguments, tags, arrows | `Map(x => x + 1)`, `Ok(2)` |
+| claims | inputs, the call, and what it gives | `[1, 2] -- Total() --> 3` |
+
+## Packages
+
+| Package | What it does |
+|---|---|
+| `Proofmark.Testing` | runs claims as tests: install it in a test project; it carries the claim generator |
+| `Proofmark.Cel` | parses, type-checks and evaluates strict CEL, with a bounded evaluator |
+| `Proofmark.Scenarios` | reads claim lines, `.claims` blocks and Gherkin into claims |
+| `Proofmark.Hosting` | lets a host read claims from another file format, with locations mapped back |
+
+## Who it is for
+
+Library authors who want their documented behaviour checked by the build ([Getting started](./02-getting-started.md)),
+and hosts that evaluate rules others write with a bounded CEL evaluator ([Strict CEL](./10-cel.md)).
 
 ## At a glance
 
-Inputs, the call, and what it gives ([Claims](./03-claims.md)); in a `.claims` file each block starts with its member's
-ID, and in a doc comment the claim stands alone in `<code>`:
+Each claim below is a doc comment on the `Shop` library, and runs.
 
-```claims
-Shop.Cart.Total
-    [1, 2, 3] -- Total() --> 6
-    Total([1, 2]) --> 3
+A claim whose call takes every argument needs no inputs, and a block may define a name ([Claims](./03-claims.md)):
+
+```csharp
+using System.Linq;
+
+namespace Shop;
+
+public static partial class Cart
+{
+    /// <code>
+    /// Apply(2, x => x + 1) --> 3
+    /// (two = 2)
+    /// two -- Apply(x => x + 1) --> 3
+    /// </code>
+    public static int Apply(int value, System.Func<int, int> f) => f(value);
+}
 ```
 
-A definition and a lambda ([Claims](./03-claims.md#definitions)):
+An exception, lists, maps and holes ([Outcomes](./06-outcomes.md)):
 
-```claims
-Shop.Cart.Apply
-    (two = 2)
-    two -- Apply(x => x + 1) --> 3
-```
+```csharp
+using System.Linq;
 
-An exception ([Outcomes](./06-outcomes.md#throws)):
+namespace Shop;
 
-```claims
-Shop.Cart.Cheapest
-    [] -- Cheapest() --> throws EmptyCart
-```
+public sealed class EmptyCart() : System.Exception("the cart is empty");
 
-Lists, maps and holes ([Outcomes](./06-outcomes.md#holes)):
+public static partial class Cart
+{
+    /// <code>[] -- Cheapest() --> throws EmptyCart</code>
+    public static int Cheapest(int[] prices) => prices.Length == 0 ? throw new EmptyCart() : prices.Min();
 
-```claims
-Shop.Cart.Split
-    "a,b" -- Split() --> ["a", "b"]
-    "a,b" -- Split() --> [_, "b"]
+    /// <code>
+    /// "a,b" -- Split() --> ["a", "b"]
+    /// "a,b" -- Split() --> [_, "b"]
+    /// </code>
+    public static string[] Split(string text) => text.Split(',');
 
-Shop.Cart.Tally
-    "a b a" -- Tally() --> {"a": 2, "b": 1}
+    /// <code>"a b a" -- Tally() --> {"a": 2, "b": 1}</code>
+    public static System.Collections.Generic.Dictionary<string, int> Tally(string text) =>
+        text.Split(' ').GroupBy(static w => w).ToDictionary(static g => g.Key, static g => g.Count());
+}
 ```
 
 Stand-ins checked for their calls ([Outcomes](./06-outcomes.md#stand-ins)):
 
-```claims
-Shop.Cart.Each
-    [1] -- Each(f) --> f(1) runs
-    [] -- Each(f) --> runs    (f not called)
+```csharp
+using System.Linq;
+
+namespace Shop;
+
+public static partial class Cart
+{
+    /// <code>
+    /// [1] -- Each(f) --> f(1) runs
+    /// [] -- Each(f) --> runs    (f not called)
+    /// </code>
+    public static void Each(int[] items, System.Action<int> f) => System.Array.ForEach(items, f);
+}
 ```
 
-Methods and conversions of a value ([Binding](./07-binding.md)):
+A method and a conversion of a value ([Binding](./07-binding.md)):
 
-```claims
-Shop.Money.Twice
-    Money(2.5) -- Twice() --> Money(5)
+```csharp
+namespace Shop;
 
-Shop.Money.implicit operator Money
-    2.5 --> Money(2.5)
+public sealed record Money(decimal Amount)
+{
+    /// <code>Money(2.5) -- Twice() --> Money(5)</code>
+    public Money Twice() => new(Amount * 2);
+
+    /// <code>2.5 --> Money(2.5)</code>
+    public static implicit operator Money(decimal amount) => new(amount);
+}
 ```
 
 A claim that does not hold fails its test:
 
-```claims fails
-Shop.Cart.Total
-    [1, 2] -- Total() --> 4
+```csharp fails
+namespace Shop;
+
+public static class Prices
+{
+    /// <code>[1, 2] -- Total() --> 4</code>
+    public static int Total(int[] prices) => System.Linq.Enumerable.Sum(prices);
+}
 ```
 
 ```text
 PM0501 [1, 2] -- Total() --> 4 does not hold: it gave 3
 ```
 
-A claim that names nothing the library defines does not build ([Names](./05-names.md)):
+A claim that names nothing the code defines does not build ([Names](./05-names.md)):
 
-```claims refuses PM0520
-Shop.Cart.Total
-    [1, 2] -- Total() --> Sum(3)
+```csharp refuses PM0520
+namespace Shop;
+
+public static class Prices
+{
+    /// <code>[1, 2] -- Total() --> Sum(3)</code>
+    public static int Total(int[] prices) => System.Linq.Enumerable.Sum(prices);
+}
 ```
 
 ```text
-PM0520 'Sum' is not a definition, a lambda parameter, Cart.Total(int[]) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
+PM0520 'Sum' is not a definition, a lambda parameter, Prices.Total(int[]) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
 ```
-
-## Packages
-
-| Package | Install it to |
-|---|---|
-| `Proofmark.Testing` | run claims as tests, in a test project ([Getting started](./02-getting-started.md)) |
-| `Proofmark.Cel` | parse, check and evaluate strict CEL |
-| `Proofmark.Scenarios` | read claim lines and Gherkin into claims |
-| `Proofmark.Hosting` | read claims from another file format |
 
 ## Pages
 
@@ -103,38 +167,6 @@ PM0520 'Sum' is not a definition, a lambda parameter, Cart.Total(int[]) or a reg
 | claim on a service and its collaborators | [Wiring](./08-wiring.md) |
 | run CEL without claims | [Strict CEL](./10-cel.md) |
 | write CEL in a claim | [Expressions](./11-expressions.md) |
+| read claims from another file format | [Hosts](./13-hosts.md) |
 | look up a code | [Errors](./12-errors.md) |
 | see what is defended | [Security](./16-security.md) |
-
-## The library
-
-```csharp
-using System.Linq;
-
-namespace Shop;
-
-public sealed record Money(decimal Amount)
-{
-    public Money Twice() => new(Amount * 2);
-
-    public static implicit operator Money(decimal amount) => new(amount);
-}
-
-public sealed class EmptyCart() : System.Exception("the cart is empty");
-
-public static class Cart
-{
-    public static int Total(int[] prices) => prices.Sum();
-
-    public static int Cheapest(int[] prices) => prices.Length == 0 ? throw new EmptyCart() : prices.Min();
-
-    public static string[] Split(string text) => text.Split(',');
-
-    public static System.Collections.Generic.Dictionary<string, int> Tally(string text) =>
-        text.Split(' ').GroupBy(static w => w).ToDictionary(static g => g.Key, static g => g.Count());
-
-    public static int Apply(int value, System.Func<int, int> f) => f(value);
-
-    public static void Each(int[] items, System.Action<int> f) => System.Array.ForEach(items, f);
-}
-```
