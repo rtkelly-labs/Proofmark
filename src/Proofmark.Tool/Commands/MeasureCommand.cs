@@ -79,7 +79,7 @@ internal static partial class MeasureCommand
 
     /// <summary>The namespaces a project imports for its claims: each <c>[assembly: ProofmarkNamespace("...")]</c> line of
     /// its C# files.</summary>
-    private static async Task<IReadOnlyList<string>> Registered(string project, CancellationToken cancellationToken)
+    internal static async Task<IReadOnlyList<string>> Registered(string project, CancellationToken cancellationToken)
     {
         var names = new List<string>();
         foreach (var file in Inputs.Walk(Path.GetDirectoryName(project)!).Where(static file => file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))

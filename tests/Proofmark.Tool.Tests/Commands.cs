@@ -25,6 +25,8 @@ public sealed class Commands
     [InlineData("format", "--help", "proofmark format <paths> [--check]", "No build")]
     [InlineData("help", "measure", "proofmark measure <paths> [options]", "No build")]
     [InlineData("measure", "--help", "proofmark measure <paths> [options]", "No build")]
+    [InlineData("help", "optimise", "proofmark optimise <paths> [options]", "Needs a build")]
+    [InlineData("optimise", "--help", "proofmark optimise <paths> [options]", "Needs a build")]
     public async Task A_command_s_help_says_whether_it_needs_a_build(string first, string second, string usage, string build)
     {
         using var tool = new ToolHarness();
