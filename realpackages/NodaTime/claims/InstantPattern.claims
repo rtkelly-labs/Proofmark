@@ -22,15 +22,15 @@ M:NodaTime.Text.InstantPattern.CreateWithInvariantCulture(System.String)
 
 M:NodaTime.Text.InstantPattern.Parse(System.String)
 # test Text/InstantPatternTest.cs:29 ParseFailureData[0]
-    InstantPattern.CreateWithInvariantCulture("uuuuMMdd'T'HH:mm:ss") -- Parse("rubbish") --> Fail    message: "The value string does not match the required number from the format string \"uuuu\"."
+    InstantPattern.CreateWithInvariantCulture("uuuuMMdd'T'HH:mm:ss") -- Parse("rubbish") --> Fail("The value string does not match the required number from the format string \"uuuu\".")
 # test Text/InstantPatternTest.cs:30 ParseFailureData[1]
-    InstantPattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail    message: "The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalDateTime type."
+    InstantPattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail("The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalDateTime type.")
 # test Text/InstantPatternTest.cs:31 ParseFailureData[2]
-    InstantPattern.CreateWithInvariantCulture("HH tt") -- Parse("17 AM") --> Fail    message: "The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.LocalDateTime type."
+    InstantPattern.CreateWithInvariantCulture("HH tt") -- Parse("17 AM") --> Fail("The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.LocalDateTime type.")
 # test Text/InstantPatternTest.cs:32 ParseFailureData[3]
-    InstantPattern.CreateWithInvariantCulture("g") -- Parse("-9999-12-31T23:59:59Z") --> Fail    message: "The value -9999 is out of range for the field 'u' in the NodaTime.LocalDateTime type."
+    InstantPattern.CreateWithInvariantCulture("g") -- Parse("-9999-12-31T23:59:59Z") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.LocalDateTime type.")
 # test Text/InstantPatternTest.cs:33 ParseFailureData[4]
-    InstantPattern.CreateWithInvariantCulture("g") -- Parse("9999-12-31T24:00:00Z") --> Fail    message: "Value is out of the legal range for the NodaTime.LocalDateTime type."
+    InstantPattern.CreateWithInvariantCulture("g") -- Parse("9999-12-31T24:00:00Z") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
 # test Text/InstantPatternTest.cs:102 FormatAndParseData[0]
     InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss") -- Parse("2012-01-31T17:36:45") --> Ok(Instant.FromUtc(2012, 1, 31, 17, 36, 45))
 # test Text/InstantPatternTest.cs:104 FormatAndParseData[1]
