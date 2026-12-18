@@ -21,6 +21,10 @@
     <ProjectReference Include="..\Proofmark.Claims\Proofmark.Claims.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The error catalogue explain serves: the docs page itself, read as its tables (Explaining/Catalogue.cs). -->
+    <EmbeddedResource Include="..\..\docs\12-errors.md" LogicalName="errors.md" Link="Explaining\errors.md" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Tool.Tests" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />

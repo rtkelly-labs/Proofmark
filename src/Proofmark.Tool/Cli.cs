@@ -15,6 +15,7 @@ internal static class Cli
           format <paths>    Lay out .claims files canonically; --check only names those that aren't.
           measure <paths>   Measure each claim line's complexity and type noise, per line or per file.
           optimise <paths>  Drop what a claim or header need not write, where it then binds the same.
+          explain <what>    A code's catalogue entry (PMxxxx), or what a claims line is and binds (file:line).
           help <command>    A command's options.
 
         Run `proofmark help <command>` for its options.
@@ -39,6 +40,8 @@ internal static class Cli
                 return rest.Contains("--help") ? Show(context, MeasureCommand.Help) : await MeasureCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "optimise":
                 return rest.Contains("--help") ? Show(context, OptimiseCommand.Help) : await OptimiseCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "explain":
+                return rest.Contains("--help") ? Show(context, ExplainCommand.Help) : await ExplainCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "help" or "--help" or "-h":
                 return Show(context, rest.FirstOrDefault() switch
                 {
@@ -46,6 +49,7 @@ internal static class Cli
                     "format" => FormatCommand.Help,
                     "measure" => MeasureCommand.Help,
                     "optimise" => OptimiseCommand.Help,
+                    "explain" => ExplainCommand.Help,
                     _ => Help,
                 });
             default:
