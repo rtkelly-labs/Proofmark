@@ -67,9 +67,8 @@ public sealed partial class DocExamples
         "PM0601", "PM0602", "PM0603", "PM0604", "PM0605", "PM0606", "PM0607", "PM0608", "PM0609", "PM0610", "PM0611",
         "PM0612", "PM0613", "PM0614", "PM0621", "PM0622", "PM0623", "PM0624", "PM0625", "PM0626", "PM0627",
         "PM0630", "PM0631", "PM0701", "PM0702", "PM0703", "PM0704",
-        // 08-wiring: wiring and fakes.
-        "PM0801", "PM0805", "PM0806", "PM0807", "PM0808", "PM0809", "PM0810", "PM0811", "PM0812", "PM0813", "PM0814",
-        "PM0815", "PM0816", "PM0817",
+        // 08-wiring: a fake for an interface with an event or indexer, and a wiring class from another assembly.
+        "PM0814", "PM0817",
     ];
 
     /// <summary>Every claim, scenario and wiring code the catalogue lists has a verified example on some page, a refusal or a shown failure, or is pending.</summary>
