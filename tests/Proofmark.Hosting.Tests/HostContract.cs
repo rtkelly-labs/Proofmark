@@ -114,6 +114,8 @@ public sealed class HostContract
         { "returns no reading", Reading("yaml-claims", static _ => null) },
         { "builds a reading without fragments", Reading("yaml-claims", static _ => new HostReading(null!, [])) },
         { "builds a reading without diagnostics", Reading("yaml-claims", static _ => new HostReading([], null!)) },
+        { "returns a null fragment", Reading("yaml-claims", static _ => new HostReading([null!], [])) },
+        { "returns a fragment without a map", Reading("yaml-claims", static _ => new HostReading([new HostedFragment(FragmentKind.Claims, null, string.Empty, null!)], [])) },
         { "throws choosing documents", new StubHost("yaml-claims", static _ => throw new FormatException("boom")) },
     };
 

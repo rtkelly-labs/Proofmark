@@ -66,25 +66,33 @@ public sealed class HostCatalog(IEnumerable<IHost> hosts)
         }
 
         var reader = readers[0];
-        HostReading? reading;
         try
         {
-            reading = reader.Read(document, cancellationToken);
+            var reading = reader.Read(document, cancellationToken);
+            if (reading is null)
+            {
+                return Fault(document, Diagnostics.HostFailed(reader.Name, document.Path));
+            }
+
+            foreach (var fragment in reading.Fragments)
+            {
+                if (fragment?.Map is null)
+                {
+                    return Fault(document, Diagnostics.HostFailed(reader.Name, document.Path));
+                }
+
+                if (!string.Equals(fragment.Map.Path, document.Path, StringComparison.Ordinal))
+                {
+                    return Fault(document, Diagnostics.StrayFragment(reader.Name, fragment.Map.Path, document.Path));
+                }
+            }
+
+            return reading;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             return Fault(document, Diagnostics.HostFailed(reader.Name, document.Path));
         }
-
-        if (reading is null)
-        {
-            return Fault(document, Diagnostics.HostFailed(reader.Name, document.Path));
-        }
-
-        var stray = reading.Fragments.FirstOrDefault(f => !string.Equals(f.Map.Path, document.Path, StringComparison.Ordinal));
-        return stray is null
-            ? reading
-            : Fault(document, Diagnostics.StrayFragment(reader.Name, stray.Map.Path, document.Path));
 
         static HostReading Fault(HostDocument document, (string Code, string Message) diagnostic) =>
             new([], [new HostDiagnostic(diagnostic.Code, diagnostic.Message, new SourceLocation(document.Path, Start.Line, Start.Column))]);
