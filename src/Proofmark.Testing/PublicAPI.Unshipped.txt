@@ -107,3 +107,6 @@ static Proofmark.Testing.Cel.Negate(double operand) -> double
 static Proofmark.Testing.ClaimCheck.Runs(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Action! actual) -> System.Threading.Tasks.Task!
 static Proofmark.Testing.ClaimCheck.Runs<T>(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Func<T>! actual) -> System.Threading.Tasks.Task!
 static Proofmark.Testing.ClaimCheck.Dispatches<T>(T receiver, System.Func<object?, bool>! runs, string! type, string! member) -> T
+Proofmark.Testing.ClaimPattern
+static Proofmark.Testing.ClaimPattern.Any.get -> Proofmark.Testing.ClaimPattern!
+static Proofmark.Testing.ClaimPattern.Tag(string! name, System.Func<object?, bool>? isResult, params object?[]! arguments) -> Proofmark.Testing.ClaimPattern!
