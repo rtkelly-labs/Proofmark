@@ -1094,26 +1094,6 @@ sealed class Scoreboard
         var parsed = claimLines - refused.Count(l => Rung(l) == 0);
         var bound = parsed - refused.Count(l => Rung(l) == 1);
 
-        // A .claims claim's file, by its line and text: a member can be claimed in more than one file (MoreLINQ's
-        // First under both Maxima and Minima), so the file is part of its key and picks its row in the table. A header
-        // may name its member by doc ID or by name, so the header is only a tie-break, when it is the doc ID.
-        var fileOf = new Dictionary<int, List<(string File, string Text, string Header)>>();
-        foreach (var (path, lines) in sources.Where(s => s.Key.EndsWith(".claims", StringComparison.Ordinal)))
-        {
-            var header = "";
-            for (var i = 0; i < lines.Length; i++)
-            {
-                if (lines[i].Length > 0 && !char.IsWhiteSpace(lines[i][0]) && lines[i][0] != '#')
-                {
-                    header = lines[i].Trim();
-                }
-                else if (IsClaimLine(path, lines[i]))
-                {
-                    (fileOf.TryGetValue(i + 1, out var found) ? found : fileOf[i + 1] = []).Add((System.IO.Path.GetFileNameWithoutExtension(path), lines[i].Trim(), header));
-                }
-            }
-        }
-
         var tests = System.Xml.Linq.XDocument.Load(report).Descendants("test").ToList();
         var notRun = 0;
         var other = 0;
@@ -1125,15 +1105,11 @@ sealed class Scoreboard
             var method = (string?)test.Attribute("method") ?? "";
             var line = System.Text.RegularExpressions.Regex.Match(method, @"^Line_(\d+)") is { Success: true } m ? m.Groups[1].Value : method;
             var claim = ((string?)test.Attribute("name") ?? "").ReplaceLineEndings(" ");
-            // The test's name is its claim with C#'s escapes; the same member and line in two files are told apart by it.
-            var text = claim.Replace("\\\"", "\"", StringComparison.Ordinal);
-            // Its text exactly, then its header when that is the doc ID, then the claim the test's name shares most with.
-            var file = int.TryParse(line, CultureInfo.InvariantCulture, out var number) && fileOf.TryGetValue(number, out var candidates)
-                ? (candidates.Where(c => c.Text == text).ToList() is { Count: > 0 } same ? same : candidates)
-                    .OrderByDescending(c => c.Header == member)
-                    .ThenByDescending(c => c.Text.Zip(text).TakeWhile(static p => p.First == p.Second).Count())
-                    .First().File
-                : null;
+            // A .claims claim's Claim trait names its file (claims/Maxima.claims#4.2); one member can be claimed in more
+            // than one file (MoreLINQ's First under both Maxima and Minima), so the file is part of its key.
+            var source = test.Descendants("trait").FirstOrDefault(t => (string?)t.Attribute("name") == "Claim")?.Attribute("value")?.Value ?? "";
+            var hash = source.IndexOf(".claims#", StringComparison.Ordinal);
+            var file = hash < 0 ? null : System.IO.Path.GetFileNameWithoutExtension(source[..(hash + ".claims".Length)]);
             var key = file is null ? $"{member}:{line}" : $"{member}@{file}:{line}";
             var tally = file is null ? null : Tally(file);
             switch ((string?)test.Attribute("result"))
