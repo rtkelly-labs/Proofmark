@@ -138,6 +138,7 @@ internal static class ClaimBinder
             && method.TypeParameters.Length == key.Arity
             && method.Parameters.Length == key.Parameters.Count
             && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters)
+            && (key.Returns.Length == 0 || MemberKey.Normalize(method.ReturnType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)) == key.Returns)
         : key.Kind == DocMemberKind.Property && member is IPropertySymbol;
 
     private static List<TestCase> Cases(

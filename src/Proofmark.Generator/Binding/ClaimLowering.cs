@@ -119,7 +119,13 @@ internal sealed class ClaimLowering
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
     {
-        return Untyped(text.Expression!, text.Span.Start);
+        // A conversion's number outcome is written as the operator's numeric result, so it compares as one: 3.75 at a
+        // decimal operator is (decimal)(3.75), not a double C# can't give the operator's type.
+        var value = Untyped(text.Expression!, text.Span.Start);
+        return target.IsConversion && text.Expression is ConstantExpr constant && constant.Value is IntValue or UintValue or DoubleValue
+            && _typing?.Result is { SpecialType: >= Microsoft.CodeAnalysis.SpecialType.System_SByte and <= Microsoft.CodeAnalysis.SpecialType.System_Double } result
+            ? $"(({ClaimScope.Display(result)})({value}))"
+            : value;
     }
 
     /// <summary>

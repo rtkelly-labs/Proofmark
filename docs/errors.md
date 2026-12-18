@@ -147,7 +147,7 @@ constant results and its typed outcome; a definition is solved as its expression
 overloads that give the place's type agree on (`Ok(1)` at a `Result<T, TError>` states `T`, not `TError`). A tag
 (`None`, `[]`, `Fail(["no"])`) is written as its place's solved type. A claim on a generic, overloaded or conversion
 member is pinned to it: type arguments written (`Map<int, int>(…)`), arguments cast to their places' types, a
-conversion's operand cast to its result. A type parameter nothing states is PM0527, never invented; one only an
+conversion's operand cast to its result, and a number outcome written as that result (`3.75` at `decimal`). A type parameter nothing states is PM0527, never invented; one only an
 expression C# types itself gives (`1 + 1`, a lambda's parameter) is C#'s to infer. Once it compiles, a claim C# could
 bind elsewhere (an overload, an extension method a member hides, an inferred generic, an operator, a conversion) is
 checked: one that runs another member, or whose cast converts nothing, is PM0531. An operator's claims run it, so
