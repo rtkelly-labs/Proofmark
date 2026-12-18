@@ -91,12 +91,15 @@ public sealed class WalkingSkeleton
         var generated = DocProject.Of(Meters).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Units))]");
 
         Assert.Equal(
-            [$"PM0531 {DocProject.LibPath}(8,9): '{Printed("3 ── CompareTo(3) ──▶ 0")}' runs int.CompareTo(int), not Meters.implicit operator Meters(int): a claim on an operator runs it; write it as the operator applied to operands of the types it takes"],
+            [
+                $"PM0531 {DocProject.LibPath}(8,9): '{Printed("3 ── CompareTo(3) ──▶ 0")}' runs int.CompareTo(int), not Meters.implicit operator Meters(int): a claim on an operator runs it; write it as the operator applied to operands of the types it takes",
+                $"PM0531 {DocProject.LibPath}(14,9): '{Printed("3 ──▶ M(3)")}' never calls Meters.Same(): a claim exercises its documented member; write it as a call of Same",
+            ],
             generated.Diagnostics);
         var outcomes = await generated.RunTests();
         Assert.Null(outcomes["Meters_op_Implicit_Claims.Line_7"]);
         Assert.False(outcomes.ContainsKey("Meters_op_Implicit_Claims.Line_8"));
-        Assert.Equal($"PM0501 {Printed("3 ──▶ M(3)")} does not hold: it gave 3", outcomes["Meters_Same_Claims.Line_14"]!.Message);
+        Assert.False(outcomes.ContainsKey("Meters_Same_Claims.Line_14"));
     }
 
     [Fact]

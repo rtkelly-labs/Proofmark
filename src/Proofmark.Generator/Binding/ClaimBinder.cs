@@ -349,9 +349,9 @@ internal static class ClaimBinder
             {
                 Projected = projected,
                 Asks = asks,
-                Pins = checks ? target.DocId : null,
+                Pins = target.DocId,
+                Exact = checks,
             };
-            pending.Pins |= checks;
             pending.Composed += setup is null ? 0 : 1;
         }
 
@@ -502,7 +502,9 @@ internal static class ClaimBinder
                 {
                     diagnostics.Add(new ClaimDiagnostic(
                         ClaimDiagnostics.Unpinned,
-                        failed[test].Message.Length == 0
+                        !pending.Claims[test.Spot].Exact
+                            ? $"'{test.DisplayName}' {(failed[test].Message.Length == 0 ? "never calls" : $"calls {failed[test].Message}, never")} {target.Display}: a claim exercises its documented member; write it as a call of {target.Name}"
+                            : failed[test].Message.Length == 0
                             ? $"'{test.DisplayName}' applies no conversion, not {target.Display}: its value is already what the operator gives; give a value of the type the operator takes"
                             : target.Kind == DocMemberKind.Property
                             ? $"'{test.DisplayName}' reads {failed[test].Message}, never {target.Display}: a claim on a property reads it; write it as the property of a value, such as x -- {target.Name}"
@@ -613,13 +615,14 @@ internal static class ClaimBinder
     }
 
     /// <summary>
-    /// Each claim of the class pinned to an overloaded member that compiled but whose checked call C# binds to another
-    /// member, failed as PM0531 with that member: an overload whose parameters, its type arguments written, are no less
-    /// specific for the arguments, which no cast can make C# pass over.
+    /// Each claim of the class that compiled but never exercises its documented member, failed as PM0531 with what it
+    /// calls instead: one that calls another member (Sum under Add), or, where C# can bind another member as written, one
+    /// whose checked call binds another overload, whose parameters, its type arguments written, are no less specific
+    /// for the arguments, which no cast can make C# pass over.
     /// </summary>
     private static void Unpinned(SemanticModel model, TestClass testClass, Dictionary<TestCase, (string Id, string Message)> failed, Pending pending, CancellationToken cancellationToken)
     {
-        var pinned = testClass.Cases.Where(test => !failed.ContainsKey(test) && pending.Claims[test.Spot].Pins is not null).ToList();
+        var pinned = testClass.Cases.Where(test => !failed.ContainsKey(test)).ToList();
         // A pinned claim's first check is its call's; its body is one expression, the call.
         foreach (var call in model.SyntaxTree.GetRoot(cancellationToken).DescendantNodes().OfType<InvocationExpressionSyntax>())
         {
@@ -639,14 +642,15 @@ internal static class ClaimBinder
             }
 
             var called = model.GetSymbolInfo(body, cancellationToken).Symbol?.OriginalDefinition;
-            var pins = pending.Claims[test.Spot].Pins!;
-            if (pins.StartsWith("P:", StringComparison.Ordinal))
+            var pins = pending.Claims[test.Spot].Pins;
+            if (pins.StartsWith("P:", StringComparison.Ordinal) || !pending.Claims[test.Spot].Exact)
             {
-                // A claim on a property reads it somewhere in its call (Date.Min.PlusDays(1) reads Min); one that never
-                // does passes without it.
+                // A claim exercises its documented member somewhere in its call (Date.Min.PlusDays(1) reads Min); one that
+                // never does (Sum(a, b) under Add, Other.Add(a, b) under Day.Add) passes without it.
                 if (!body.DescendantNodesAndSelf().Any(node => model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition.GetDocumentationCommentId() == pins))
                 {
-                    failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat) ?? body.ToString());
+                    failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
+                        ?? (pending.Claims[test.Spot].Exact ? body.ToString() : ""));
                 }
             }
             else if (called is null)
@@ -766,10 +770,7 @@ internal static class ClaimBinder
                 Closed(model, classes[i], failed, pending, cancellationToken);
             }
 
-            if (pending.Pins)
-            {
-                Unpinned(model, classes[i], failed, pending, cancellationToken);
-            }
+            Unpinned(model, classes[i], failed, pending, cancellationToken);
 
             checks.Add(new ClassCheck(classes[i], texts[i], failed, warned));
         }
@@ -886,9 +887,6 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
 
     /// <summary>How many claims composed a wiring so far, which numbers their fakes.</summary>
     public int Composed { get; set; }
-
-    /// <summary>Whether a claim is pinned to an overloaded member, so the compile check checks what its calls bind.</summary>
-    public bool Pins { get; set; }
 }
 
 /// <summary>A block's definitions: those that parsed, the names of those that did not, and each name's doc line.</summary>
@@ -913,8 +911,14 @@ internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyLi
     /// <summary>Whether its typing leaves open a result that names a projected type, for the compile check to ask C#.</summary>
     public bool Asks { get; init; }
 
-    /// <summary>The doc ID of the overloaded member the claim is pinned to, whose bound call the compile check checks; null for none.</summary>
-    public string? Pins { get; init; }
+    /// <summary>The doc ID of the claim's documented member, which its checked call must exercise.</summary>
+    public string Pins { get; init; } = "";
+
+    /// <summary>
+    /// Whether the checked call itself must bind the member (an overload, an extension, a generic member, a conversion or
+    /// an operator, which C# can bind to another member as written), rather than only use it somewhere.
+    /// </summary>
+    public bool Exact { get; init; }
 }
 
 /// <summary>
