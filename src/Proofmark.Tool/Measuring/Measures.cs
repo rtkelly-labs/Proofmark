@@ -288,8 +288,8 @@ internal static partial class Measures
 
     /// <summary>
     /// The documented overloads a name header names (its type, written as far as it is qualified, and the member, a
-    /// constructor, or an operator), and those its parameter and type-argument counts narrow it to. Types are not
-    /// compared: the build does that.
+    /// constructor, or an operator), and those its parameters and type-argument count narrow it to: their count, and each
+    /// type it writes by name (<see cref="Accepts"/>).
     /// </summary>
     internal static (List<DocumentationId> Overloads, List<DocumentationId> Narrowed) Resolve(ClaimsHeader header, Documentation documentation)
     {
@@ -303,10 +303,45 @@ internal static partial class Measures
             .SelectMany(static group => group.Value)
             .ToList();
         var narrowed = overloads
-            .Where(overload => (header.Parameters is null || overload.Parameters.Count == header.Parameters.Count)
+            .Where(overload => (header.Parameters is null || (overload.Parameters.Count == header.Parameters.Count && header.Parameters.Zip(overload.Parameters).All(static pair => Accepts(pair.First, pair.Second))))
                 && (member.Arguments is null || overload.Arity == member.Arguments.Count))
             .ToList();
         return (overloads, narrowed);
+    }
+
+    // The C# keywords a header may write for the types a documentation ID names in full.
+    private static readonly Dictionary<string, string> Keywords = new(StringComparer.Ordinal)
+    {
+        ["bool"] = "System.Boolean",
+        ["byte"] = "System.Byte",
+        ["sbyte"] = "System.SByte",
+        ["char"] = "System.Char",
+        ["decimal"] = "System.Decimal",
+        ["double"] = "System.Double",
+        ["float"] = "System.Single",
+        ["int"] = "System.Int32",
+        ["uint"] = "System.UInt32",
+        ["long"] = "System.Int64",
+        ["ulong"] = "System.UInt64",
+        ["short"] = "System.Int16",
+        ["ushort"] = "System.UInt16",
+        ["object"] = "System.Object",
+        ["string"] = "System.String",
+        ["nint"] = "System.IntPtr",
+        ["nuint"] = "System.UIntPtr",
+    };
+
+    /// <summary>
+    /// Whether a parameter type a header writes may be the one a documentation ID names: a hole is any type, a keyword its
+    /// type, a name the type it ends; a generic, array or nullable type on either side is let through, the build
+    /// telling those apart.
+    /// </summary>
+    private static bool Accepts(ClaimTypeName written, string documented)
+    {
+        var text = written.ToString();
+        var name = Keywords.GetValueOrDefault(text, text);
+        return text == "_" || text.IndexOfAny(['[', '?']) >= 0 || documented.IndexOfAny(['{', '`', '[']) >= 0
+            || documented == name || documented.EndsWith($".{name}", StringComparison.Ordinal);
     }
 
     /// <summary>Whether a documented type (<c>NodaTime.Text.IPattern`1</c>) is the one a header writes, qualified as far as
