@@ -51,7 +51,7 @@ public readonly record struct Money(long Minor, string Currency)
     public static implicit operator Money(int pence) => Pence(pence);
 
     /// <summary>The amount in major units, for display; the currency is dropped.</summary>
-    /// <code lang="pending">
+    /// <code>
     /// Gbp(3, 75) --> 3.75
     /// </code>
     public static explicit operator double(Money money) => money.Minor / 100.0;

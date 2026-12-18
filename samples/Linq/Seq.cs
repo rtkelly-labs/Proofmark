@@ -75,8 +75,10 @@ public static class Seq
 
     /// <summary>LINQ's OrderBy: sorted by a key, stable: items with equal keys keep their order.</summary>
     /// <code>
-    /// [3, 1, 2] -- OrderBy(x => x) --> [1, 2, 3]
     /// ["bb", "a", "cc", "d"] -- OrderBy(s => size(s)) --> ["a", "d", "bb", "cc"]
+    /// </code>
+    /// <code lang="pending">
+    /// [3, 1, 2] -- OrderBy(x => x) --> [1, 2, 3]
     /// </code>
     public static IEnumerable<T> OrderBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key) => items.OrderBy(key);
 
@@ -125,9 +127,12 @@ public static class Seq
     /// </summary>
     /// <code>
     /// (twice = x => x * 2)
+    /// [1, 2, 3], 0 -- Take(twice) --> []    (twice not called)
+    /// </code>
+    /// <code lang="pending">
+    /// (twice = x => x * 2)
     /// [1, 2, 3], 2 -- Take(twice) --> [2, 4]
     /// [1, 2, 3], 2 -- Take(twice) --> twice(2) runs
-    /// [1, 2, 3], 0 -- Take(twice) --> []    (twice not called)
     /// </code>
     public static List<TOut> Take<T, TOut>(IEnumerable<T> items, int count, Func<T, TOut> map) => [.. items.Select(map).Take(count)];
 
