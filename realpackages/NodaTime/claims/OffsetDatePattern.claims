@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.OffsetDatePattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.OffsetDate)
+NodaTime.Text.OffsetDatePattern.Create
 # test Text/OffsetDatePatternTest.cs:25 InvalidPatternData[0]
     OffsetDatePattern.Create("", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/OffsetDatePatternTest.cs:27 InvalidPatternData[1]
@@ -20,7 +20,7 @@ M:NodaTime.Text.OffsetDatePattern.Create(System.String,System.Globalization.Cult
 # test Text/OffsetDatePatternTest.cs:35 InvalidPatternData[7]
     OffsetDatePattern.Create("l<\\", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
 
-M:NodaTime.Text.OffsetDatePattern.Parse(System.String)
+NodaTime.Text.OffsetDatePattern.Parse
 # test Text/OffsetDatePatternTest.cs:39 ParseFailureData[0]
     OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
 # test Text/OffsetDatePatternTest.cs:40 ParseFailureData[1]
@@ -48,7 +48,7 @@ M:NodaTime.Text.OffsetDatePattern.Parse(System.String)
 # test Text/OffsetDatePatternTest.cs:81 FormatAndParseData[10]
     OffsetDatePattern.Create("d MMMM yyyy (g) o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("15 June 2009 (A.D.) +01") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)))
 
-M:NodaTime.Text.OffsetDatePattern.Format(NodaTime.OffsetDate)
+NodaTime.Text.OffsetDatePattern.Format
 # test Text/OffsetDatePatternTest.cs:53 FormatOnlyData[0]
     OffsetDatePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDate(2011, 10, 19).WithOffset(Offset.Zero)) --> "Wed 2011"
 # test Text/OffsetDatePatternTest.cs:57 FormatOnlyData[1]
@@ -68,7 +68,7 @@ M:NodaTime.Text.OffsetDatePattern.Format(NodaTime.OffsetDate)
 # test Text/OffsetDatePatternTest.cs:81 FormatAndParseData[10]
     OffsetDatePattern.Create("d MMMM yyyy (g) o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1))) --> "15 June 2009 (A.D.) +01"
 
-M:NodaTime.Text.OffsetDatePattern.AppendFormat(NodaTime.OffsetDate,System.Text.StringBuilder)
+NodaTime.Text.OffsetDatePattern.AppendFormat
 # test Text/OffsetDatePatternTest.cs:53 FormatOnlyData[0]
     OffsetDatePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDate(2011, 10, 19).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "xWed 2011"
 # test Text/OffsetDatePatternTest.cs:57 FormatOnlyData[1]
@@ -89,29 +89,29 @@ M:NodaTime.Text.OffsetDatePattern.AppendFormat(NodaTime.OffsetDate,System.Text.S
     OffsetDatePattern.Create("d MMMM yyyy (g) o<g>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x15 June 2009 (A.D.) +01"
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.OffsetDatePattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.OffsetDatePattern.CreateWithInvariantCulture
 # test Text/OffsetDatePatternTest.cs:88 CreateWithInvariantCulture
     OffsetDatePattern.CreateWithInvariantCulture("uuuu-MM-ddo<g>").Format(LocalDate(2017, 8, 23).WithOffset(Offset.FromHours(2))) --> "2017-08-23+02"
 
-M:NodaTime.Text.OffsetDatePattern.WithPatternText(System.String)
+NodaTime.Text.OffsetDatePattern.WithPatternText
 # test Text/OffsetDatePatternTest.cs:121 WithPatternText
     OffsetDatePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithPatternText("dd MM uuuu o<g>").Format(LocalDate(1970, 1, 1).WithOffset(Offset.FromHours(2))) --> "01 01 1970 +02"
 
-M:NodaTime.Text.OffsetDatePattern.WithTemplateValue(NodaTime.OffsetDate)
+NodaTime.Text.OffsetDatePattern.WithTemplateValue
 # test Text/OffsetDatePatternTest.cs:130 WithTemplateValue
     OffsetDatePattern.CreateWithInvariantCulture("MM-dd").WithTemplateValue(LocalDate(1970, 1, 1).WithOffset(Offset.FromHours(2))).Parse("08-23").Value.Date --> LocalDate(1970, 8, 23)
     OffsetDatePattern.CreateWithInvariantCulture("MM-dd").WithTemplateValue(LocalDate(1970, 1, 1).WithOffset(Offset.FromHours(2))).Parse("08-23").Value.Offset --> Offset.FromHours(2)
 
-M:NodaTime.Text.OffsetDatePattern.WithCalendar(NodaTime.CalendarSystem)
+NodaTime.Text.OffsetDatePattern.WithCalendar
 # test Text/OffsetDatePatternTest.cs:140 WithCalendar
     OffsetDatePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29").Value.Date --> LocalDate(284, 8, 29, CalendarSystem.Coptic)
 
-M:NodaTime.Text.OffsetDatePattern.Parse(System.String)
+NodaTime.Text.OffsetDatePattern.Parse
 # test Text/OffsetDatePatternTest.cs:149 ParseNull
     OffsetDatePattern.GeneralIso.Parse(null).Success --> false
     OffsetDatePattern.GeneralIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
 
-M:NodaTime.Text.OffsetDatePattern.WithTwoDigitYearMax(System.Int32)
+NodaTime.Text.OffsetDatePattern.WithTwoDigitYearMax
 # test Text/OffsetDatePatternTest.cs:159 WithTwoDigitYearMax(0, "00-01-01 +01", 2000)
     OffsetDatePattern.CreateWithInvariantCulture("yy-MM-dd o<g>").WithTwoDigitYearMax(0).Parse("00-01-01 +01").Value.Year --> 2000
 # test Text/OffsetDatePatternTest.cs:159 WithTwoDigitYearMax(0, "01-01-01 +01", 1901)

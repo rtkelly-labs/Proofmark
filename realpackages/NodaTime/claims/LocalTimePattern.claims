@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture
 # test Text/LocalTimePatternTest.cs:28 InvalidPatternData[0]
     LocalTimePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/LocalTimePatternTest.cs:29 InvalidPatternData[1]
@@ -38,7 +38,7 @@ M:NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture(System.String)
 # test Text/LocalTimePatternTest.cs:45 InvalidPatternData[16]
     LocalTimePattern.CreateWithInvariantCulture("1970-01-01THH:mm:ss") --> throws NodaTime.Text.InvalidPatternException    message: "The character T is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
 
-M:NodaTime.Text.LocalTimePattern.Parse(System.String)
+NodaTime.Text.LocalTimePattern.Parse
 # test Text/LocalTimePatternTest.cs:49 ParseFailureData[0]
     LocalTimePattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail("The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalTime type.")
 # test Text/LocalTimePatternTest.cs:50 ParseFailureData[1]
@@ -317,7 +317,7 @@ M:NodaTime.Text.LocalTimePattern.Parse(System.String)
 # test Text/LocalTimePatternTest.cs:300 FormatAndParseData[116]
     LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss'x'FFF") -- Parse("16:05:20x352") --> Ok(LocalTime(16, 5, 20, 352))
 
-M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
+NodaTime.Text.LocalTimePattern.Format
 # test Text/LocalTimePatternTest.cs:111 FormatOnlyData[0]
     LocalTimePattern.CreateWithInvariantCulture("%F") -- Format(LocalTime(5, 6, 7, 8)) --> ""
 # test Text/LocalTimePatternTest.cs:112 FormatOnlyData[1]
@@ -570,7 +570,7 @@ M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
 # test Text/LocalTimePatternTest.cs:300 FormatAndParseData[116]
     LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss'x'FFF") -- Format(LocalTime(16, 5, 20, 352)) --> "16:05:20x352"
 
-M:NodaTime.Text.LocalTimePattern.AppendFormat(NodaTime.LocalTime,System.Text.StringBuilder)
+NodaTime.Text.LocalTimePattern.AppendFormat
 # test Text/LocalTimePatternTest.cs:111 FormatOnlyData[0]
     LocalTimePattern.CreateWithInvariantCulture("%F").AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x"
 # test Text/LocalTimePatternTest.cs:112 FormatOnlyData[1]
@@ -819,23 +819,23 @@ M:NodaTime.Text.LocalTimePattern.AppendFormat(NodaTime.LocalTime,System.Text.Str
     LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss'x'FFF").AppendFormat(LocalTime(16, 5, 20, 352), StringBuilder("x")).ToString() --> "x16:05:20x352"
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture
 # test Text/LocalTimePatternTest.cs:350 CreateWithInvariantCulture_NullPatternText
     LocalTimePattern.CreateWithInvariantCulture(null) --> throws ArgumentNullException
 
-M:NodaTime.Text.LocalTimePattern.Create(System.String,System.Globalization.CultureInfo)
+NodaTime.Text.LocalTimePattern.Create(_, _)
 # test Text/LocalTimePatternTest.cs:356 Create_NullFormatInfo
     LocalTimePattern.Create("HH", null) --> throws ArgumentNullException
 
-P:NodaTime.Text.LocalTimePattern.TemplateValue
+NodaTime.Text.LocalTimePattern.TemplateValue
 # test Text/LocalTimePatternTest.cs:362 TemplateValue_DefaultsToMidnight
     LocalTimePattern.CreateWithInvariantCulture("HH").TemplateValue --> LocalTime.Midnight
 
-M:NodaTime.Text.LocalTimePattern.WithTemplateValue(NodaTime.LocalTime)
+NodaTime.Text.LocalTimePattern.WithTemplateValue
 # test Text/LocalTimePatternTest.cs:380 WithTemplateValue_PropertyFetch
     LocalTimePattern.CreateWithInvariantCulture("HH").WithTemplateValue(LocalTime(1, 23, 45)).TemplateValue --> LocalTime(1, 23, 45)
 
-M:NodaTime.Text.LocalTimePattern.Parse(System.String)
+NodaTime.Text.LocalTimePattern.Parse
 # test Text/LocalTimePatternTest.cs:315 ParseNull
     LocalTimePattern.ExtendedIso.Parse(null).Success --> false
     LocalTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
@@ -872,7 +872,7 @@ M:NodaTime.Text.LocalTimePattern.Parse(System.String)
 # test Text/LocalTimePatternTest.cs:436 HourMinuteIso_Invalid("10:70")
     LocalTimePattern.HourMinuteIso -- Parse("10:70") --> Fail(_)
 
-M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
+NodaTime.Text.LocalTimePattern.Format
 # test Text/LocalTimePatternTest.cs:391 HourIso_Roundtrip("00")
     LocalTimePattern.HourIso -- Format(LocalTime(0, 0)) --> "00"
 # test Text/LocalTimePatternTest.cs:391 HourIso_Roundtrip("23")
@@ -884,7 +884,7 @@ M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
 # test Text/LocalTimePatternTest.cs:418 HourMinuteIso_Roundtrip("23:10")
     LocalTimePattern.HourMinuteIso -- Format(LocalTime(23, 10)) --> "23:10"
 
-M:NodaTime.Text.IPattern`1.Parse(System.String)
+NodaTime.Text.IPattern[_].Parse
 # test Text/LocalTimePatternTest.cs:449 VariablePrecision_Valid("03", "03:00", "03:00:00")
     LocalTimePattern.VariablePrecisionIso -- Parse("03") --> Ok(LocalTime(3, 0))
     LocalTimePattern.VariablePrecisionIso -- Parse("03:00") --> Ok(LocalTime(3, 0))
@@ -923,7 +923,7 @@ M:NodaTime.Text.IPattern`1.Parse(System.String)
 # test Text/LocalTimePatternTest.cs:470 VariablePrecision_Invalid("05:00:63")
     LocalTimePattern.VariablePrecisionIso -- Parse("05:00:63") --> Fail(_)
 
-M:NodaTime.Text.IPattern`1.Format(`0)
+NodaTime.Text.IPattern[_].Format
 # test Text/LocalTimePatternTest.cs:449 VariablePrecision_Valid("03", "03:00", "03:00:00")
     LocalTimePattern.VariablePrecisionIso -- Format(LocalTime(3, 0)) --> "03"
 # test Text/LocalTimePatternTest.cs:449 VariablePrecision_Valid("12", "12:00", "12:00:00", "12:00:00.000000", "12:00:00.000000000")
