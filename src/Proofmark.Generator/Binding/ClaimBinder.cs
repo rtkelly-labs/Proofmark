@@ -14,7 +14,7 @@ namespace Proofmark.Generator.Binding;
 /// <summary>
 /// Binds doc claims to the members they document and writes each as an xUnit v3 test: one class per member, one test
 /// per claim line. A claim that does not parse keeps its parser's code; a name nothing defines, or a form not run yet,
-/// is a PM052x; and the tests are compiled once against the real compilation, so a claim C# can't compile (a type it
+/// is a PM052x or PM053x; and the tests are compiled once against the real compilation, so a claim C# can't compile (a type it
 /// can't infer, an argument that doesn't fit) is PM0524 at the claim's line and is left out. The compiler never sees a
 /// generated line that fails, so no <c>CSxxxx</c> reaches the user.
 /// <code>
@@ -67,6 +67,16 @@ internal static class ClaimBinder
                 continue;
             }
 
+            // A member no claim form documents would get tests that never touch it, so its claims are reported, not run.
+            if (Unclaimed(member.Kind) is { } noun)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.Unclaimed,
+                    $"'{member.Name}' is {noun}, and a claim documents a method, constructor, operator or property, so its claims are not run; move them to one",
+                    member.Spot));
+                continue;
+            }
+
             // A library member, or a .claims file's header (no key: an own member was read from this compilation), can be
             // missing; a header names the package's member by hand, so the remedy is to check both.
             if (symbol is null)
@@ -106,6 +116,15 @@ internal static class ClaimBinder
             : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(projections))]) };
     }
 
+    private static string? Unclaimed(DocMemberKind kind) => kind switch
+    {
+        DocMemberKind.Indexer => "an indexer",
+        DocMemberKind.Event => "an event",
+        DocMemberKind.Field => "a field",
+        DocMemberKind.Finalizer => "a finalizer",
+        _ => null,
+    };
+
     /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
     internal static ISymbol? Resolve(MemberKey key, Compilation compilation)
     {
@@ -131,8 +150,27 @@ internal static class ClaimBinder
         CancellationToken cancellationToken)
     {
         var cases = new List<TestCase>();
-        foreach (var block in member.Blocks.Where(block => block.Lang != DocText.Gherkin))
+        foreach (var block in member.Blocks)
         {
+            // A block that never closes runs to the comment's end, prose and all, so none of it is read as claims.
+            if (block.Unclosed)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.UnclosedBlock,
+                    "this <code> block has claims but never closes, so they are not run; end it with </code>",
+                    block.Lines[0].Spot));
+                continue;
+            }
+
+            if (block.Lang == DocText.Gherkin)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.NotRunYet,
+                    "a Gherkin block in a doc comment is not run as a test yet; write its scenarios as claims to run them",
+                    block.Lines[0].Spot));
+                continue;
+            }
+
             var text = string.Join("\n", block.Lines.Select(line => line.Text));
             var parsed = ClaimParser.ParseBlock(text, new Position(1, 1), cancellationToken);
             var refused = new HashSet<int>();
@@ -142,13 +180,18 @@ internal static class ClaimBinder
                 diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, diagnostic.Message, Spot(block, diagnostic.Position)));
             }
 
-            var definitions = parsed.Lines.OfType<ClaimDefinition>()
+            var all = parsed.Lines.OfType<ClaimDefinition>().ToList();
+            var definitions = all
                 .Where(definition => definition.Value.Expression is not null)
                 .GroupBy(definition => definition.Name.Text, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
+            var defined = new BlockDefinitions(
+                definitions,
+                [.. all.Where(definition => definition.Value.Expression is null).Select(definition => definition.Name.Text)],
+                all.GroupBy(definition => definition.Name.Text, StringComparer.Ordinal).ToDictionary(group => group.Key, group => Spot(block, group.First().Name.Position).Line, StringComparer.Ordinal));
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
-                if (Case(claim, block, text, target, symbol, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
+                if (Case(claim, block, text, target, symbol, scope, defined, diagnostics, pending, cancellationToken) is { } test)
                 {
                     cases.Add(test);
                 }
@@ -165,7 +208,7 @@ internal static class ClaimBinder
         DocTarget target,
         ISymbol symbol,
         ClaimScope scope,
-        IReadOnlyDictionary<string, ClaimText> definitions,
+        BlockDefinitions defined,
         List<ClaimDiagnostic> diagnostics,
         Pending pending,
         CancellationToken cancellationToken)
@@ -182,7 +225,8 @@ internal static class ClaimBinder
         // Given sets up a stand-in, which nothing generates yet: run without it, the claim would test something else.
         var names = ClaimWiring.Names(claim);
         var wired = names.Count > 0 && pending.Wirings.Count == 1;
-        var lowering = new ClaimLowering(scope, target, definitions);
+        var definitions = defined.Definitions;
+        var lowering = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused };
         var setup = wired
             ? ClaimWiring.Compose(claim, names, pending.Wirings[0], pending.Compilation, lowering, spot, pending.Composed, diagnostics, cancellationToken)
             : null;
@@ -283,8 +327,9 @@ internal static class ClaimBinder
 
             // A claim C# can bind to another member is checked for the member its call binds once it compiles (PM0531):
             // one on an overloaded member, an extension method a receiver's own member of the name hides, a generic
-            // member whose type arguments C# infers, or a conversion a cast may not apply.
-            var checks = cast.Pinned && (typing.Overloaded || target.IsExtension || typing.Vague || target.IsConversion);
+            // member whose type arguments C# infers, or a conversion a cast may not apply, and any claim on an operator,
+            // whose operands pick it.
+            var checks = (cast.Pinned && (typing.Overloaded || target.IsExtension || typing.Vague || target.IsConversion)) || target.Kind == DocMemberKind.Operator;
             code = bodies[0];
             var (projected, asks) = scope.Generics.Count == 0 ? ([], false) : Projected(typing, cast.Outcome, scope.Generics);
             pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString())
@@ -299,7 +344,23 @@ internal static class ClaimBinder
 
         if (code is null)
         {
-            if (lowering.Failure is { } failure)
+            // A claim a definition's refusal failed says so, naming it; the definition's own diagnostic is reported once,
+            // where it is defined, however many claims use it.
+            if (lowering.RefusedDefinition is { } name)
+            {
+                var inner = lowering.Failure!.Value;
+                var at = new ClaimDiagnostic(inner.Id, inner.Message, Spot(block, text, inner.Offset));
+                if (inner.Id != ClaimDiagnostics.RefusedDefinition && !diagnostics.Contains(at))
+                {
+                    diagnostics.Add(at);
+                }
+
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.RefusedDefinition,
+                    $"'{printed}' uses {name}, whose definition at line {defined.Lines[name]} is refused, so the claim is not run; fix the definition",
+                    spot));
+            }
+            else if (lowering.Failure is { } failure)
             {
                 diagnostics.Add(new ClaimDiagnostic(failure.Id, failure.Message, Spot(block, text, failure.Offset)));
             }
@@ -437,6 +498,8 @@ internal static class ClaimBinder
                         ClaimDiagnostics.Unpinned,
                         failed[test].Message.Length == 0
                             ? $"'{test.DisplayName}' applies no conversion, not {target.Display}: its value is already what the operator gives; give a value of the type the operator takes"
+                            : target.Kind == DocMemberKind.Operator
+                            ? $"'{test.DisplayName}' runs {failed[test].Message}, not {target.Display}: a claim on an operator runs it; write it as the operator applied to operands of the types it takes"
                             : $"'{test.DisplayName}' calls {failed[test].Message}, not {target.Display}: C# picks that overload for these arguments whatever types the call writes; give arguments only {target.Display} takes",
                         test.Spot));
                     continue;
@@ -809,6 +872,12 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
     /// <summary>Whether a claim is pinned to an overloaded member, so the compile check checks what its calls bind.</summary>
     public bool Pins { get; set; }
 }
+
+/// <summary>A block's definitions: those that parsed, the names of those that did not, and each name's doc line.</summary>
+/// <param name="Definitions">The definitions that parsed, by name; the first of a name.</param>
+/// <param name="Refused">The names of the definitions that did not parse.</param>
+/// <param name="Lines">The doc line of each name's first definition.</param>
+internal sealed record BlockDefinitions(IReadOnlyDictionary<string, ClaimText> Definitions, IReadOnlyCollection<string> Refused, IReadOnlyDictionary<string, int> Lines);
 
 /// <summary>
 /// What the compile check can try for one claim: the bodies its test can take, in the order they are tried (as the

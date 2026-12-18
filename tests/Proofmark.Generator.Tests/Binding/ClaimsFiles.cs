@@ -258,7 +258,8 @@ public sealed class ClaimsFiles
             + "M:Lib.Calc.Fold``2(System.Collections.Generic.IEnumerable{``1},``0)\n"
             + "P:Lib.Box`1.Count\n"
             + "M:Lib.Calc.#cctor\n"
-            + "M:Top\n";
+            + "M:Top\n"
+            + "P:Lib.Box`1.Item(System.Int32)\n";
 
         var read = ClaimsFile.Read(Path, SourceText.From(File), Token);
 
@@ -272,6 +273,7 @@ public sealed class ClaimsFiles
                 "Property Count P:Lib.Box`1.Count (10,1): []",
                 "Constructor Calc M:Lib.Calc.#cctor (11,1): []",
                 "Method Top M:Top (12,1): []",
+                "Indexer this[] P:Lib.Box`1.Item(System.Int32) (13,1): []",
             ],
             read.Members.Select(static m => $"{m.Kind} {m.Name} {m.DocId} ({m.Spot.Line},{m.Spot.Column}): [{string.Join(" | ", m.Blocks.Single().Lines.Select(static l => $"({l.Spot.Line},{l.Spot.Column}) {l.Text}"))}]"));
         Assert.All(read.Members, static member => Assert.Equal(Path, member.Spot.Path));

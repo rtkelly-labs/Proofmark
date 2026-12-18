@@ -65,7 +65,7 @@ diagnostic (`claims/lib.claims(3,23): error PM0520`) point at the `.claims` line
 | PM0529 | a type, field or event header (`T:Lib.Calc`), a margin line that is no documentation ID, or a claim under no header | `'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)` |
 | PM0530 | an indented line under a header that is neither a claim nor a definition: `adds two numbers` | `'adds two numbers' is not a claim, and a claims file has no prose; write a claim with its arrows, such as 2, 3 -- Add() --> 5, a definition such as (two = 2), or a # comment` |
 
-Every other code (PM0501, PM052x, a claim's parse and type codes) is the doc claims' own; see
+Every other code (PM0501, PM052x, PM053x, a claim's parse and type codes) is the doc claims' own; see
 [errors.md](errors.md). Claims under a header that names no member are not read.
 
 ## Caching

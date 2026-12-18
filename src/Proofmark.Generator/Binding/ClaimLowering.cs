@@ -57,6 +57,12 @@ internal sealed class ClaimLowering
     /// </summary>
     public IReadOnlyCollection<string> Checked { get; set; } = [];
 
+    /// <summary>The names of the block's definitions that did not parse, which a claim can't use.</summary>
+    public IReadOnlyCollection<string> Refused { get; init; } = [];
+
+    /// <summary>The definition whose refusal failed the claim, the innermost when one uses another; null for none.</summary>
+    public string? RefusedDefinition { get; private set; }
+
     /// <summary>
     /// The name a stand-in the claim names records its calls under (a parameter of the documented member, or a name
     /// the claim passes for one); null when nothing records under it, so no check on it could fail.
@@ -542,8 +548,15 @@ internal sealed class ClaimLowering
                 return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is defined in terms of itself", identifier);
             }
 
+            // Lowering stops at its first failure, so a definition that gives nothing failed itself, or through one it uses,
+            // which is named first.
             var lowered = Lower(definition.Expression!);
             _ = _expanding.Remove(name);
+            if (lowered is null)
+            {
+                RefusedDefinition ??= name;
+            }
+
             return lowered is null ? null
                 : lowered.Length > MaxDefinitionLength ? Fail(
                     ClaimDiagnostics.NotRunYet,
@@ -602,6 +615,9 @@ internal sealed class ClaimLowering
             Operators.Or => Logic("Cel.Or", call),
             Operators.Negate => Lower(call.Arguments[0]) is { } negated ? $"(-{negated})" : null,
             Operators.Not => Lower(call.Arguments[0]) is { } not ? $"(!{not})" : null,
+            // A claim on a type's == or != runs that operator; any other compares as CEL does, structurally.
+            Operators.Equal when target.Name == "op_Equality" => Binary(call, "=="),
+            Operators.NotEqual when target.Name == "op_Inequality" => Binary(call, "!="),
             Operators.Equal => Helper("ClaimEquality.Equal", call),
             Operators.NotEqual => Helper("ClaimEquality.Equal", call) is { } equal ? $"(!{equal})" : null,
             Operators.In => Helper("Cel.In", call),
@@ -673,15 +689,23 @@ internal sealed class ClaimLowering
 
     /// <summary>
     /// A name nothing in scope defines: a stand-in, or PM0520, whose hint names the types of the documented member's
-    /// assembly that define it, when some do, as the type to register.
+    /// assembly that define it, when some do, as the type to register; a definition the block refuses is PM0533's.
     /// </summary>
-    private string? Unknown(string name, Expr node) =>
-        char.IsLower(name[0])
+    private string? Unknown(string name, Expr node)
+    {
+        if (Refused.Contains(name))
+        {
+            RefusedDefinition = name;
+            return Fail(ClaimDiagnostics.RefusedDefinition, name, node);
+        }
+
+        return char.IsLower(name[0])
             ? Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node)
             : Fail(
                 ClaimDiagnostics.UnknownName,
                 $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(scope.Defining(name, target.Assembly))}",
                 node);
+    }
 
     /// <summary>What a PM0520 says to register: the type that defines the name, or the ones that do, when there are any.</summary>
     private static string ToRegister(IReadOnlyList<string> defining) => defining.Count switch
