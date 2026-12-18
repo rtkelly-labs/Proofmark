@@ -130,6 +130,17 @@ void RunToolSmoke(string tfm, string outputDir, string ciProp)
     {
         throw new InvalidOperationException($"Tool smoke: a header naming a type is no PM0529.\n{broken}");
     }
+
+    // format: --check names a messy file and changes nothing; format lays it out; --check then passes.
+    var messy = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(fixture)!, "messy.claims");
+    System.IO.File.WriteAllText(messy, "M:Lib.Calc.Add(System.Int32,System.Int32)\n  1 ,2  --  Add()  -->  3\n");
+    _ = Run(1, "format", messy, "--check");
+    _ = Run(0, "format", messy);
+    _ = Run(0, "format", messy, "--check");
+    if (System.IO.File.ReadAllText(messy) != "M:Lib.Calc.Add(System.Int32,System.Int32)\n    1, 2 -- Add() --> 3\n")
+    {
+        throw new InvalidOperationException($"Tool smoke: format laid out {messy} as\n{System.IO.File.ReadAllText(messy)}");
+    }
 }
 
 // Directory.Build.props imports files Paket restores, so Paket runs before MSBuild evaluates any project.
