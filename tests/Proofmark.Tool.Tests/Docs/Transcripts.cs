@@ -13,6 +13,7 @@ namespace Proofmark.Tool.Tests.Docs;
 /// print that real recorded output (Binding/testdata), so a build example reads real MSBuild lines without building.
 /// <c># the builds bind each line the same</c> stands in for optimise's two trial builds: each claim line of the
 /// project's files binds one thing, rewritten or not, as the IL of a rewrite that changes nothing shows.
+/// <c># the build binds &lt;fact&gt; | &lt;fact&gt;</c> stands in for explain's build: each claim line binds those facts.
 /// </summary>
 public sealed class Transcripts
 {
@@ -26,7 +27,7 @@ public sealed class Transcripts
     {
         var examples = Path.Combine(Docs, "examples");
         string? build = null;
-        var same = false;
+        IReadOnlyList<string>? same = null;
         foreach (var (command, expected, exit) in Read(await File.ReadAllLinesAsync(Path.Combine(Docs, transcript), TestContext.Current.CancellationToken)))
         {
             if (command.StartsWith("# the build prints ", StringComparison.Ordinal))
@@ -35,38 +36,40 @@ public sealed class Transcripts
                 continue;
             }
 
-            if (command == SameBuilds)
+            if (command == SameBuilds || command.StartsWith(Binds, StringComparison.Ordinal))
             {
-                same = true;
+                same = command == SameBuilds ? ["the same"] : command[Binds.Length..].Split(" | ");
                 continue;
             }
 
             var output = new StringWriter();
             var recorded = build is null ? "" : (await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, build), TestContext.Current.CancellationToken)).Replace("{root}", examples.Replace('\\', '/'), StringComparison.Ordinal);
             var binding = new BuildBindingSource(new FakeRunner(new ProcessResult(0, recorded), new ProcessResult(0, recorded)), "dotnet");
-            var context = new ToolContext(output, TextWriter.Null, examples, binding) { Facts = new FakeFacts { Answer = same ? Same : static _ => throw new InvalidOperationException("no build stands in") } };
+            var context = new ToolContext(output, TextWriter.Null, examples, binding) { Facts = new FakeFacts { Answer = same is { } facts ? request => Bound(request, facts) : static _ => throw new InvalidOperationException("no build stands in") } };
 
             var code = await Cli.Run(command.Split(" ", StringSplitOptions.RemoveEmptyEntries)[2..], context, TestContext.Current.CancellationToken);
 
             Assert.Equal((expected, exit), (output.ToString().Replace("\r\n", "\n", StringComparison.Ordinal), code));
-            (build, same) = (null, false);
+            (build, same) = (null, null);
         }
     }
 
     private const string SameBuilds = "# the builds bind each line the same";
 
-    private static FactsResult Same(FactsRequest request) => new(true, [], Directory
+    private const string Binds = "# the build binds ";
+
+    private static FactsResult Bound(FactsRequest request, IReadOnlyList<string> facts) => new(true, [], Directory
         .EnumerateFiles(Path.GetDirectoryName(request.Project)!, "*.claims", SearchOption.AllDirectories)
         .SelectMany(static file => File.ReadAllLines(file).Select((line, index) => (File: file, Line: index + 1, Text: line)))
         .Where(static found => found.Text.StartsWith("    ", StringComparison.Ordinal))
-        .ToDictionary(static found => (found.File, found.Line), static _ => (IReadOnlyList<string>)["the same"]));
+        .ToDictionary(static found => (found.File, found.Line), _ => facts));
 
     /// <summary>Each command (or build line) of a transcript, with the output and exit code it shows.</summary>
     private static IEnumerable<(string Command, string Output, int Exit)> Read(string[] lines)
     {
         for (var i = 0; i < lines.Length; i++)
         {
-            if (lines[i].StartsWith("# the build prints ", StringComparison.Ordinal) || lines[i] == SameBuilds)
+            if (lines[i].StartsWith("# the build prints ", StringComparison.Ordinal) || lines[i] == SameBuilds || lines[i].StartsWith(Binds, StringComparison.Ordinal))
             {
                 yield return (lines[i], "", 0);
             }

@@ -1,6 +1,6 @@
 # The proofmark command line
 
-`proofmark` checks, lays out, measures and shortens a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
+`proofmark` checks, lays out, measures, shortens and explains a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
 
 ## check
 
@@ -203,3 +203,37 @@ Options:
 
 Exit code: 0, 1 when a project does not build, 2 for a usage error.
 ```
+
+## explain
+
+`explain` gives a code's entry in the [error catalogue](./12-errors.md): its section, each example with its message, and
+the pages that explain it:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/explain.transcript
+$ proofmark explain PM0529
+PM0529: Claims bound to their members (PM0520–PM0534)
+  Build errors at a claim's line (Proofmark.Testing); a refused claim is left out of the tests, so no CSxxxx reaches the user. Examples document static int Add(int a, int b) in Calc.
+  example    a .claims file header T:Lib.Calc
+  message    'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add
+  see        Claims files (docs/04-claims-files.md), Names (docs/05-names.md), Outcomes (docs/06-outcomes.md), Binding (docs/07-binding.md)
+# exit 0
+```
+
+Given `file:line`, it says what a line of a `.claims` file is. For a claim it names the parts, the header's documented
+overloads (with `--docs`) and every PMxxxx at the line. It also shows what the claim's compiled test calls: the header's
+member, the type arguments C# inferred for it, and every other member and type the test names. `--no-build` parses the
+line only:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/explain.transcript
+$ proofmark explain Lib.Tests/claims/first.claims:3
+Lib.Tests/claims/first.claims:3: a claim on Lib.Seq.First
+  inputs     [1, 2]
+  call       First()
+  outcome    1
+  binds      Lib.Seq::First`1(System.Collections.Generic.IEnumerable`1<!!0>):!!0<System.Int32>
+  inferred   !!0 = System.Int32
+  also       System.Int32
+# exit 0
+```
+
+`!!0` is the method's first type parameter, as IL names it.

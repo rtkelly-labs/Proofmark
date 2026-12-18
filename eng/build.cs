@@ -154,6 +154,13 @@ void RunToolSmoke(string tfm, string outputDir, string ciProp)
     {
         throw new InvalidOperationException($"Tool smoke: optimise found no rewrite in realpackages.\n{optimised}");
     }
+
+    // explain: the error catalogue is an embedded resource, so read one entry and one claim line, parsed only.
+    var explained = Run(0, "explain", "PM0521") + Run(0, "explain", "realpackages/NodaTime/claims/Period.claims:6", "--no-build");
+    if (!explained.Contains("see        Claims files", StringComparison.Ordinal) || !explained.Contains("a claim on NodaTime.Period.Between", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException($"Tool smoke: explain did not read the catalogue or the claim.\n{explained}");
+    }
 }
 
 // Directory.Build.props imports files Paket restores, so Paket runs before MSBuild evaluates any project.

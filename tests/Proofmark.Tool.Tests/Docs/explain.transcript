@@ -1,0 +1,30 @@
+# proofmark explain, run by Transcripts.cs in Docs/examples; docs/17-cli.md shows excerpts.
+
+# A code: its section, each example with its message, and the pages that explain it.
+$ proofmark explain PM0529
+PM0529: Claims bound to their members (PM0520–PM0534)
+  Build errors at a claim's line (Proofmark.Testing); a refused claim is left out of the tests, so no CSxxxx reaches the user. Examples document static int Add(int a, int b) in Calc.
+  example    a .claims file header T:Lib.Calc
+  message    'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add
+  see        Claims files (docs/04-claims-files.md), Names (docs/05-names.md), Outcomes (docs/06-outcomes.md), Binding (docs/07-binding.md)
+# exit 0
+
+# A claim, parsed only.
+$ proofmark explain Lib.Tests/claims/parse.claims:5 --no-build
+Lib.Tests/claims/parse.claims:5: a claim on Lib.Calc.Parse(string)
+  call       Calc.Parse("x")
+  outcome    throws Lib.Text.BadInput
+  binds      not known: --no-build
+# exit 0
+
+# A claim of a generic member, with the build standing in: what the call binds, and the type C# inferred.
+# the build binds Lib.Seq::First`1(System.Collections.Generic.IEnumerable`1<!!0>):!!0<System.Int32> | System.Int32
+$ proofmark explain Lib.Tests/claims/first.claims:3
+Lib.Tests/claims/first.claims:3: a claim on Lib.Seq.First
+  inputs     [1, 2]
+  call       First()
+  outcome    1
+  binds      Lib.Seq::First`1(System.Collections.Generic.IEnumerable`1<!!0>):!!0<System.Int32>
+  inferred   !!0 = System.Int32
+  also       System.Int32
+# exit 0
