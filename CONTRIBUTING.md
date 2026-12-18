@@ -67,9 +67,11 @@ We follow a strict, modern GitHub workflow across our repositories:
      member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
      `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
      the user unchanged.
-   - `tests/Proofmark.Architecture.Tests` holds the layering, InternalsVisibleTo, sealed-class, static-state and
-     cached-model rules. A new grant, layer edge or changing static field is a decision: add it to the rule's list
-     with its reason in the same commit.
+   - `tests/Proofmark.Architecture.Tests` holds the layering, CEL-engine isolation, InternalsVisibleTo, sealed-class,
+     static-state and cached-model rules. The layers are declared once, in `LayerMap.cs` (each assembly's level,
+     namespaces, references, foreign assemblies and seam into the engine), and the layering rules are generated from
+     it. A new grant, layer edge, seam entry or changing static field is a decision: add it to the map or the rule's
+     list with its reason in the same commit.
    - Allocation budgets (`AllocationBudgets.cs` in each suite, `LinearMacros`), the generator's caching tests (with
      binding on: `BoundCaching`) and retention gates are part of the suites. A change meant to cost more raises its
      budget in the same commit and says why. Timings come from `benchmarks.yml` (label a pull request `benchmarks` for
