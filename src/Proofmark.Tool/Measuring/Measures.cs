@@ -203,8 +203,18 @@ internal static partial class Measures
         var openLiterals = OpenLiterals(tokens);
         var lineNoise = redundant + selfQualified + helpers + typeArguments;
         var inference = typeParameters + lambdas + Math.Max(lambdaDepth - 1, 0) + openLiterals + Math.Max(sameCount - 1, 0) + free.Count;
-        var score = (tokens.Count / 10.0) + (2 * Math.Max(depth - 2, 0)) + (3 * lambdas) + (3 * Math.Max(lambdaDepth - 1, 0)) + typeMentions
-            + (2 * definitionsUsed) + (4 * free.Count) + (2 * Math.Log2(Math.Max(sameCount, 1))) + (2 * typeParameters) + (2 * openLiterals) + (3 * lineNoise);
+        var score =
+            (tokens.Count / 10.0)
+            + (2 * Math.Max(depth - 2, 0))
+            + (3 * lambdas)
+            + (3 * Math.Max(lambdaDepth - 1, 0))
+            + typeMentions
+            + (2 * definitionsUsed)
+            + (4 * free.Count)
+            + (2 * Math.Log2(Math.Max(sameCount, 1)))
+            + (2 * typeParameters)
+            + (2 * openLiterals)
+            + (3 * lineNoise);
         var outcomeKind = outcome.Count > 0 && outcome[0].Is("throws") ? "throws" : outcome.Any(static token => token.Is("_")) ? "hole" : "value";
         return new ClaimMeasure(
             claim.Line, block.Header, claim.Body, tokens.Count, claim.Body.Length, depth, lambdas, lambdaDepth, typeMentions, qualified, redundant, selfQualified, helpers,

@@ -120,23 +120,32 @@ layout/messy.claims
 
 ## measure
 
-`measure` scores each claim line and file for how much a reader must hold, and counts the types it writes that the
-binder could find alone (noise), without a build:
+`measure` scores each claim line and file for how much a reader must hold, without a build. Noise counts the types a
+claim writes that the binder could find alone:
 
 ```bash from tests/Proofmark.Tool.Tests/Docs/measure.transcript
 $ proofmark measure layout/tidy.claims
 file                claims  tokens  mean score  line noise  header noise  noise/claim
 layout/tidy.claims       4      30         1.2           0             4         1.00
-1 file, 4 claims, line noise 0, header noise 4
+1 file, 4 claims, line noise 0, header noise 4 (no --docs: no overloads or package types known)
 # exit 0
 ```
 
-`--lines` gives a row per claim line, and its score weighs what the line makes a reader hold:
+`--lines` gives a row per claim line. A line's score adds these terms:
 
 ```csharp from src/Proofmark.Tool/Measuring/Measures.cs
-var score = (tokens.Count / 10.0) + (2 * Math.Max(depth - 2, 0)) + (3 * lambdas) + (3 * Math.Max(lambdaDepth - 1, 0)) + typeMentions
-+ (2 * definitionsUsed) + (4 * free.Count) + (2 * Math.Log2(Math.Max(sameCount, 1))) + (2 * typeParameters) + (2 * openLiterals) + (3 * lineNoise);
+(tokens.Count / 10.0)
++ (2 * Math.Max(depth - 2, 0))
++ (3 * lambdas)
++ (3 * Math.Max(lambdaDepth - 1, 0))
++ typeMentions
++ (2 * definitionsUsed)
++ (4 * free.Count)
++ (2 * Math.Log2(Math.Max(sameCount, 1)))
++ (2 * typeParameters)
++ (2 * openLiterals)
++ (3 * lineNoise);
 ```
 
-`--docs <file.xml>` reads a package's XML documentation for its type names and overloads, `--import` adds a namespace
-the claims import, and `--format json` gives every measure as data.
+`--docs <file.xml>` reads a package's XML documentation for its type names and overloads; without it, a run says so.
+`--import` adds a namespace the claims import, and `--format json` gives every measure as data.

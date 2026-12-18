@@ -108,7 +108,7 @@ public sealed class Measure
             Tests/claims/a.claims       2      21         6.0           2             3         2.50
             Tests/claims/b.claims       1       5         0.5           0             1         1.00
             loose.claims                1       3         2.3           0             0         0.00
-            3 files, 4 claims, line noise 2, header noise 4
+            3 files, 4 claims, line noise 2, header noise 4 (no --docs: no overloads or package types known)
 
             """,
             tool.Out);
@@ -129,7 +129,7 @@ public sealed class Measure
             a.claims:2    0.9       9      1        0      0     0     0          0        0     0          0      0
             a.claims:3    4.6      16      1        1      0     0     0          0        0     0          1      0
             b.claims:2    3.7       7      0        0      0     0     0          0        0     0          0      1
-            3 claims in 2 files
+            3 claims in 2 files (no --docs: no overloads or package types known)
 
             """,
             tool.Out);
@@ -142,9 +142,12 @@ public sealed class Measure
         _ = tool.Write("b.claims", "P:Calc.Zero\n    Calc.Zero --> 0\n");
 
         Assert.Equal(0, await tool.Run("measure", "b.claims"));
-        Assert.EndsWith("1 file, 1 claim, line noise 0, header noise 0\n", tool.Out, StringComparison.Ordinal);
+        Assert.EndsWith("1 file, 1 claim, line noise 0, header noise 0 (no --docs: no overloads or package types known)\n", tool.Out, StringComparison.Ordinal);
         Assert.Equal(0, await tool.Run("measure", "b.claims", "--lines"));
-        Assert.EndsWith("1 claim in 1 file\n", tool.Out, StringComparison.Ordinal);
+        Assert.EndsWith("1 claim in 1 file (no --docs: no overloads or package types known)\n", tool.Out, StringComparison.Ordinal);
+        _ = tool.Write("Lib.xml", "<doc><members><member name=\"T:Calc\" /></members></doc>");
+        Assert.Equal(0, await tool.Run("measure", "b.claims", "--docs", "Lib.xml"));
+        Assert.EndsWith("1 file, 1 claim, line noise 0, header noise 0\n", tool.Out, StringComparison.Ordinal);
     }
 
     [Theory]
