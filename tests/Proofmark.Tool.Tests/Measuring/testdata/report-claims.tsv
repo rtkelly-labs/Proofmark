@@ -1,0 +1,1649 @@
+member	file	line	tokens	chars	depth	lambdas	lambda_depth	type_mentions	qualified	redundant_qual	self_qual	type_helpers	typeargs	defs_ref	free_names	free	overloads	overloads_same_count	tparams	open_literals	inference	outcome	recv_repeat	line_noise	header_noise_share	score
+NodaTime	CalendarSystem.claims	6	19	110	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	1.0	4.9
+NodaTime	CalendarSystem.claims	7	19	111	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	1.0	4.9
+NodaTime	Duration.claims	6	14	61	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.4
+NodaTime	Duration.claims	7	14	64	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.4
+NodaTime	Duration.claims	8	14	64	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.4
+NodaTime	Duration.claims	10	17	90	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.7
+NodaTime	Duration.claims	11	18	79	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.8
+NodaTime	Duration.claims	12	19	94	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.9
+NodaTime	Duration.claims	16	32	140	2	0	0	5	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	3.0	11.2
+NodaTime	Duration.claims	20	30	134	2	0	0	4	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	2.0	7.0
+NodaTime	Duration.claims	24	14	61	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.4
+NodaTime	Duration.claims	25	14	64	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.4
+NodaTime	Duration.claims	26	15	65	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.5
+NodaTime	Duration.claims	28	17	90	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.7
+NodaTime	Duration.claims	29	18	79	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.8
+NodaTime	Duration.claims	30	19	94	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.5	4.9
+NodaTime	Duration.claims	34	32	145	2	0	0	5	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	3.0	11.2
+NodaTime	Duration.claims	38	30	135	2	0	0	4	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	2.0	7.0
+NodaTime	Duration.claims	42	19	90	1	0	0	3	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.5	8.1
+NodaTime	Duration.claims	43	15	75	1	0	0	2	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.5	6.7
+NodaTime	Duration.claims	44	15	75	1	0	0	2	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.5	6.7
+NodaTime	Duration.claims	45	28	134	1	0	0	4	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.5	10.0
+NodaTime	Duration.claims	49	31	116	2	0	0	4	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.667	10.3
+NodaTime	Duration.claims	50	30	119	2	0	0	4	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.667	10.2
+NodaTime	Duration.claims	51	19	92	1	0	0	3	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.667	8.1
+NodaTime	Duration.claims	55	15	51	1	0	0	2	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.667	6.7
+NodaTime	Duration.claims	56	19	92	1	0	0	3	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.667	8.1
+NodaTime	Duration.claims	57	19	59	1	0	0	2	0	0	0	0	0	0	0		3	3	0	0	2	value	0	0	0.667	7.1
+NodaTime	Duration.claims	61	11	72	1	0	0	2	0	0	0	0	0	0	0		3	3	0	0	2	throws	0	0	2.0	6.3
+NodaTime	Duration.claims	65	11	70	1	0	0	2	0	0	0	0	0	0	0		3	3	0	0	2	throws	0	0	2.0	6.3
+NodaTime	Duration.claims	69	13	82	1	0	0	3	0	0	0	0	0	0	0		3	3	0	0	2	throws	0	0	2.0	7.5
+NodaTime	Duration.claims	73	22	107	2	0	0	3	0	0	1	0	0	0	0		3	3	0	0	2	value	0	1	2.0	11.4
+NodaTime	Duration.claims	77	22	111	2	0	0	3	0	0	1	0	0	0	0		3	3	0	0	2	value	0	1	2.0	11.4
+NodaTime	Duration.claims	81	34	163	2	0	0	5	0	0	1	0	0	0	0		3	3	0	0	2	value	0	1	2.0	14.6
+NodaTime	Duration.claims	85	15	75	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.5
+NodaTime	Duration.claims	86	17	79	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.7
+NodaTime	Duration.claims	87	17	79	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.7
+NodaTime	Duration.claims	88	17	77	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.7
+NodaTime	Duration.claims	89	12	49	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.2
+NodaTime	Duration.claims	90	12	49	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.2
+NodaTime	Duration.claims	91	12	55	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.2
+NodaTime	Duration.claims	92	13	57	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.3
+NodaTime	Duration.claims	93	21	74	2	0	0	3	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	9.1
+NodaTime	Duration.claims	94	12	50	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.2
+NodaTime	Duration.claims	95	13	51	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.3
+NodaTime	Duration.claims	96	15	75	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.5
+NodaTime	Duration.claims	97	12	49	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.2
+NodaTime	Duration.claims	98	17	77	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	7.7
+NodaTime	Duration.claims	99	33	130	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.3
+NodaTime	Duration.claims	100	33	131	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.3
+NodaTime	Duration.claims	101	33	133	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.3
+NodaTime	Duration.claims	102	33	134	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.3
+NodaTime	Duration.claims	103	34	131	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	104	34	132	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	105	34	134	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	106	34	135	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	107	31	128	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.1
+NodaTime	Duration.claims	108	31	129	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.1
+NodaTime	Duration.claims	109	31	131	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.1
+NodaTime	Duration.claims	110	31	132	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.1
+NodaTime	Duration.claims	111	34	131	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	112	34	132	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	113	34	134	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	114	34	135	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.067	11.4
+NodaTime	Duration.claims	118	19	92	1	0	0	3	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.667	8.9
+NodaTime	Duration.claims	119	37	155	2	0	0	5	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.667	12.7
+NodaTime	Duration.claims	120	30	119	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.667	11.0
+NodaTime	Duration.claims	124	19	92	1	0	0	3	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.667	8.9
+NodaTime	Duration.claims	125	37	155	2	0	0	5	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.667	12.7
+NodaTime	Duration.claims	126	30	119	2	0	0	4	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	0.667	11.0
+NodaTime	Duration.claims	130	17	79	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	2.0	7.7
+NodaTime	Duration.claims	134	17	83	1	0	0	2	0	0	0	0	0	0	0		4	4	0	0	3	value	0	0	2.0	7.7
+NodaTime	Duration.claims	138	24	101	2	0	0	3	0	0	1	0	0	0	0		4	4	0	0	3	value	0	1	2.0	12.4
+NodaTime	Duration.claims	142	24	101	2	0	0	3	0	0	1	0	0	0	0		4	4	0	0	3	value	0	1	2.0	12.4
+NodaTime	Duration.claims	146	24	105	2	0	0	3	0	0	1	0	0	0	0		4	4	0	0	3	value	0	1	2.0	12.4
+NodaTime	Duration.claims	150	24	105	2	0	0	3	0	0	1	0	0	0	0		4	4	0	0	3	value	0	1	2.0	12.4
+NodaTime	Duration.claims	154	15	67	1	0	0	2	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	2.0	3.5
+NodaTime	Duration.claims	158	19	83	2	0	0	3	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	2.0	7.9
+NodaTime	LocalTime.claims	6	10	55	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.75	3.0
+NodaTime	LocalTime.claims	7	9	55	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.75	2.9
+NodaTime	LocalTime.claims	8	10	55	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.75	3.0
+NodaTime	LocalTime.claims	9	9	55	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.75	2.9
+NodaTime	LocalTime.claims	13	12	58	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.667	3.2
+NodaTime	LocalTime.claims	14	11	58	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.667	3.1
+NodaTime	LocalTime.claims	15	12	58	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.667	3.2
+NodaTime	LocalTime.claims	16	11	58	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.667	3.1
+NodaTime	LocalTime.claims	17	11	58	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.667	3.1
+NodaTime	LocalTime.claims	18	12	58	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.667	3.2
+NodaTime	LocalTime.claims	22	14	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.4
+NodaTime	LocalTime.claims	23	13	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.3
+NodaTime	LocalTime.claims	24	14	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.4
+NodaTime	LocalTime.claims	25	13	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.3
+NodaTime	LocalTime.claims	26	13	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.3
+NodaTime	LocalTime.claims	27	14	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.4
+NodaTime	LocalTime.claims	28	14	61	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.4
+NodaTime	LocalTime.claims	29	13	63	1	0	0	2	0	0	0	0	0	0	0		3	1	0	0	0	throws	0	0	0.625	3.3
+NodaTime	LocalTime.claims	33	18	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.8
+NodaTime	LocalTime.claims	34	17	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.7
+NodaTime	LocalTime.claims	35	18	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.8
+NodaTime	LocalTime.claims	36	17	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.7
+NodaTime	LocalTime.claims	37	17	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.7
+NodaTime	LocalTime.claims	38	18	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.8
+NodaTime	LocalTime.claims	39	18	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.8
+NodaTime	LocalTime.claims	40	17	102	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.7
+NodaTime	LocalTime.claims	41	18	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.8
+NodaTime	LocalTime.claims	42	17	103	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.6	6.7
+NodaTime	LocalTime.claims	46	16	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.6
+NodaTime	LocalTime.claims	47	15	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.5
+NodaTime	LocalTime.claims	48	16	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.6
+NodaTime	LocalTime.claims	49	15	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.5
+NodaTime	LocalTime.claims	50	15	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.5
+NodaTime	LocalTime.claims	51	16	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.6
+NodaTime	LocalTime.claims	52	16	86	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.6
+NodaTime	LocalTime.claims	53	15	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.417	6.5
+NodaTime	LocalTime.claims	55	16	63	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.417	5.6
+NodaTime	LocalTime.claims	56	16	65	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.417	5.6
+NodaTime	LocalTime.claims	57	16	65	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.417	5.6
+NodaTime	LocalTime.claims	58	16	77	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.417	5.6
+NodaTime	LocalTime.claims	62	16	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.6
+NodaTime	LocalTime.claims	63	15	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.5
+NodaTime	LocalTime.claims	64	16	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.6
+NodaTime	LocalTime.claims	65	15	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.5
+NodaTime	LocalTime.claims	66	15	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.5
+NodaTime	LocalTime.claims	67	16	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.6
+NodaTime	LocalTime.claims	68	16	92	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.6
+NodaTime	LocalTime.claims	69	15	100	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.625	6.5
+NodaTime	LocalTime.claims	73	10	64	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.0
+NodaTime	LocalTime.claims	74	16	97	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.6
+NodaTime	LocalTime.claims	76	10	81	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	LocalTime.claims	77	9	93	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	LocalTime.claims	81	10	58	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.0
+NodaTime	LocalTime.claims	82	17	91	1	0	0	3	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	7.7
+NodaTime	LocalTime.claims	84	10	75	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	LocalTime.claims	85	9	85	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	LocalTime.claims	89	10	65	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.0
+NodaTime	LocalTime.claims	90	17	101	1	0	0	3	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	7.7
+NodaTime	LocalTime.claims	92	10	82	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	LocalTime.claims	93	9	88	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	LocalTime.claims	97	10	60	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.0
+NodaTime	LocalTime.claims	98	17	88	1	0	0	3	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	7.7
+NodaTime	LocalTime.claims	100	10	77	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	LocalTime.claims	101	9	80	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	LocalTime.claims	105	10	60	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.0
+NodaTime	LocalTime.claims	106	17	87	1	0	0	3	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	7.7
+NodaTime	LocalTime.claims	108	10	77	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	LocalTime.claims	109	9	79	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	LocalTime.claims	113	10	58	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	6.0
+NodaTime	LocalTime.claims	114	17	81	1	0	0	3	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	7.7
+NodaTime	LocalTime.claims	116	10	75	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	LocalTime.claims	117	9	75	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	Offset.claims	6	7	33	0	0	0	1	0	0	0	0	0	0	0		1	1	0	0	0	value	1	0	1.0	1.7
+NodaTime	Offset.claims	10	10	43	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.667	5.0
+NodaTime	Offset.claims	12	9	64	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.667	5.9
+NodaTime	Offset.claims	13	10	65	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.667	6.0
+NodaTime	Offset.claims	17	12	49	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	5.2
+NodaTime	Offset.claims	18	12	57	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	5.2
+NodaTime	Offset.claims	20	9	72	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	Offset.claims	21	10	73	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	Offset.claims	25	12	46	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	5.2
+NodaTime	Offset.claims	26	12	51	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	5.2
+NodaTime	Offset.claims	28	9	69	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	Offset.claims	29	10	70	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	Offset.claims	33	12	54	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	5.2
+NodaTime	Offset.claims	34	12	67	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.5	5.2
+NodaTime	Offset.claims	36	9	77	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	5.9
+NodaTime	Offset.claims	37	10	78	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.5	6.0
+NodaTime	Offset.claims	41	12	40	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	0.667	5.2
+NodaTime	Offset.claims	43	9	59	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.667	5.9
+NodaTime	Offset.claims	44	10	60	1	0	0	2	0	0	1	0	0	0	0		1	1	0	0	0	throws	0	1	0.667	6.0
+NodaTime	Offset.claims	48	12	51	1	0	0	1	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	3.0	5.2
+NodaTime	ZonedDateTime.claims	7	12	40	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	4.2
+NodaTime	ZonedDateTime.claims	12	16	84	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	4.6
+NodaTime	ZonedDateTime.claims	17	7	27	0	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	4.7
+NodaTime	ZonedDateTime.claims	22	5	22	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	27	5	27	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	32	5	20	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	37	5	19	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	42	7	42	0	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	3.7
+NodaTime	ZonedDateTime.claims	47	5	25	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	52	5	33	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	57	5	19	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	62	5	21	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	67	5	22	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	72	5	28	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	77	5	33	0	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	2.5
+NodaTime	ZonedDateTime.claims	82	23	134	0	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	7.3
+NodaTime	ZonedDateTime.claims	87	23	160	0	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	value	17	0	1.0	7.3
+NodaTime	ZonedDateTime.claims	92	56	178	3	0	0	5	0	0	0	0	0	0	0		1	1	0	0	0	value	0	0	0.333	12.6
+NodaTime	ZonedDateTime.claims	94	47	160	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.333	8.7
+NodaTime	ZonedDateTime.claims	96	18	65	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	3	0	0.333	4.8
+NodaTime	ZonedDateTime.claims	101	49	154	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.5	8.9
+NodaTime	ZonedDateTime.claims	103	9	41	1	0	0	3	0	0	0	0	0	0	0		1	1	0	0	0	value	3	0	0.5	3.9
+NodaTime	ZonedDateTime.claims	107	9	44	1	0	0	2	0	0	0	0	0	0	0		1	1	0	0	0	value	3	0	1.0	2.9
+NodaTime	ZonedDateTime.claims	113	39	146	2	0	0	3	0	0	1	0	0	2	0		1	1	0	0	0	value	0	1	1.5	13.9
+NodaTime	ZonedDateTime.claims	115	32	121	2	0	0	3	0	0	1	0	0	1	0		1	1	0	0	0	value	0	1	1.5	11.2
+NodaTime	ZonedDateTime.claims	121	26	90	2	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	3.0	8.6
+NodaTime	ZonedDateTime.claims	127	30	107	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	2.0	7.0
+NodaTime	ZonedDateTime.claims	133	25	94	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.5
+NodaTime	ZonedDateTime.claims	134	27	96	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.7
+NodaTime	ZonedDateTime.claims	140	25	100	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.5
+NodaTime	ZonedDateTime.claims	141	27	102	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.7
+NodaTime	ZonedDateTime.claims	147	25	102	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.5
+NodaTime	ZonedDateTime.claims	148	27	104	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.7
+NodaTime	ZonedDateTime.claims	154	25	116	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.5
+NodaTime	ZonedDateTime.claims	155	27	118	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.7
+NodaTime	ZonedDateTime.claims	161	25	112	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.5
+NodaTime	ZonedDateTime.claims	162	27	114	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.7
+NodaTime	ZonedDateTime.claims	168	25	114	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.5
+NodaTime	ZonedDateTime.claims	169	27	116	2	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	1.0	5.7
+NodaTime	ZonedDateTime.claims	175	39	150	2	0	0	3	0	0	1	0	0	2	0		2	2	0	0	1	value	0	1	1.0	15.9
+NodaTime	ZonedDateTime.claims	177	32	124	2	0	0	3	0	0	1	0	0	1	0		2	2	0	0	1	value	0	1	1.0	13.2
+NodaTime	ZonedDateTime.claims	183	26	89	2	0	0	2	0	0	0	0	0	2	0		2	2	0	0	1	value	0	0	2.0	10.6
+NodaTime	ZonedDateTime.claims	189	30	106	2	0	0	2	0	0	0	0	0	1	0		2	2	0	0	1	value	0	0	1.0	9.0
+NodaTime	ZonedDateTime.claims	195	17	63	1	0	0	2	0	0	0	0	0	2	0		2	2	0	0	1	value	0	0	2.0	9.7
+NodaTime	ZonedDateTime.claims	201	20	71	1	0	0	2	0	0	0	0	0	2	0		2	2	0	0	1	value	1	0	1.0	10.0
+NodaTime	ZonedDateTime.claims	207	22	86	1	0	0	3	0	0	1	0	0	2	0		2	2	0	0	1	value	0	1	2.0	14.2
+NodaTime	ZonedDateTime.claims	213	23	77	1	0	0	1	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	1.0	7.3
+NodaTime	ZonedDateTime.claims	214	25	75	1	0	0	1	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	1.0	7.5
+NodaTime	ZonedDateTime.claims	220	7	42	1	0	0	0	0	0	0	0	0	1	0		1	1	0	0	0	value	1	0	0.5	2.7
+NodaTime	ZonedDateTime.claims	221	25	84	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	value	1	0	0.5	5.5
+NodaTime	ZonedDateTime.claims	225	56	187	3	0	0	6	0	0	1	0	0	0	0		1	1	0	0	0	value	0	1	2.0	16.6
+NodaTime	ZonedDateTime.claims	233	45	142	2	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	value	3	0	0.053	9.5
+NodaTime	ZonedDateTime.claims	235	55	186	2	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	2	0	0.053	12.5
+NodaTime	ZonedDateTime.claims	237	53	197	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.3
+NodaTime	ZonedDateTime.claims	238	51	188	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.1
+NodaTime	ZonedDateTime.claims	239	56	200	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.6
+NodaTime	ZonedDateTime.claims	240	56	193	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.6
+NodaTime	ZonedDateTime.claims	241	53	197	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.3
+NodaTime	ZonedDateTime.claims	242	51	188	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.1
+NodaTime	ZonedDateTime.claims	243	56	200	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.6
+NodaTime	ZonedDateTime.claims	244	56	193	4	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	16.6
+NodaTime	ZonedDateTime.claims	246	24	124	3	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	throws	1	0	0.053	9.4
+NodaTime	ZonedDateTime.claims	247	23	123	3	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	throws	1	0	0.053	9.3
+NodaTime	ZonedDateTime.claims	249	28	112	3	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	8.8
+NodaTime	ZonedDateTime.claims	250	26	110	3	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.053	8.6
+NodaTime	ZonedDateTime.claims	252	8	72	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	throws	3	0	0.053	3.8
+NodaTime	ZonedDateTime.claims	254	73	282	3	0	0	7	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.053	16.3
+NodaTime	ZonedDateTime.claims	255	73	284	3	0	0	7	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.053	16.3
+NodaTime	ZonedDateTime.claims	256	73	284	3	0	0	7	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.053	16.3
+NodaTime	ZonedDateTime.claims	258	8	67	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	throws	1	0	0.053	3.8
+NodaTime	ZonedDateTime.claims	264	8	69	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	throws	3	0	0.143	3.8
+NodaTime	ZonedDateTime.claims	266	70	268	3	0	0	7	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.143	16.0
+NodaTime	ZonedDateTime.claims	267	70	270	3	0	0	7	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.143	16.0
+NodaTime	ZonedDateTime.claims	268	70	270	3	0	0	7	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.143	16.0
+NodaTime	ZonedDateTime.claims	270	42	129	2	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	value	3	0	0.143	9.2
+NodaTime	ZonedDateTime.claims	271	29	99	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.143	6.9
+NodaTime	ZonedDateTime.claims	273	51	162	3	0	0	5	0	0	0	0	0	0	0		1	1	0	0	0	value	2	0	0.143	12.1
+NodaTime	ZonedDateTime.claims	279	8	77	1	0	0	1	0	0	0	0	0	1	0		1	1	0	0	0	throws	3	0	0.167	3.8
+NodaTime	ZonedDateTime.claims	281	35	157	3	0	0	4	0	0	0	0	0	0	0		1	1	0	0	0	throws	2	0	0.167	9.5
+NodaTime	ZonedDateTime.claims	283	42	144	2	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	value	3	0	0.167	9.2
+NodaTime	ZonedDateTime.claims	284	29	115	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.167	6.9
+NodaTime	ZonedDateTime.claims	286	52	188	2	0	0	5	0	0	0	0	0	1	0		1	1	0	0	0	value	2	0	0.167	12.2
+NodaTime	ZonedDateTime.claims	287	33	138	2	0	0	3	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	0.167	8.3
+NodaTime	ZonedDateTime.claims	293	14	81	1	0	0	0	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.5	5.4
+NodaTime	ZonedDateTime.claims	294	18	99	1	0	0	0	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.5	5.8
+NodaTime	ZonedDateTime.claims	299	45	130	2	0	0	2	0	0	0	0	0	1	0		2	2	0	0	1	value	1	0	1.0	10.5
+NodaTime	ZonedDateTime.claims	304	42	122	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	3.0	8.2
+NodaTime	ZonedDateTime.claims	309	42	121	2	0	0	2	0	0	0	0	0	1	0		1	1	0	0	0	value	0	0	3.0	8.2
+NodaTime	ZonedDateTime.claims	313	14	85	2	0	0	3	0	0	0	0	0	0	0		3	1	0	1	1	throws	0	0	3.0	6.4
+NodaTime	ZonedDateTime.claims	317	18	105	2	0	0	4	0	0	0	0	0	0	0		3	2	0	1	2	throws	0	0	1.5	9.8
+NodaTime	ZonedDateTime.claims	318	36	158	3	0	0	5	0	0	0	0	0	0	0		3	2	0	1	2	throws	0	0	1.5	14.6
+NodaTime	ZonedDateTime.claims	323	53	208	2	0	0	3	0	0	0	0	0	1	0		3	2	0	0	1	value	0	0	0.75	12.3
+NodaTime	ZonedDateTime.claims	325	62	284	2	0	0	6	0	0	0	0	0	1	0		3	2	0	0	1	value	0	0	0.75	16.2
+NodaTime	ZonedDateTime.claims	327	62	281	2	0	0	6	0	0	0	0	0	1	0		3	2	0	0	1	value	0	0	0.75	16.2
+NodaTime	ZonedDateTime.claims	329	28	130	2	0	0	3	0	0	0	0	0	1	0		3	2	0	0	1	throws	0	0	0.75	9.8
+NodaTime	ZonedDateTime.claims	333	45	178	3	0	0	3	0	0	0	0	0	0	0		2	1	0	0	0	value	2	0	1.0	9.5
+NodaTime	ZonedDateTime.claims	337	50	225	3	0	0	4	0	0	0	0	0	0	0		2	1	0	0	0	value	2	0	3.0	11.0
+NodaTime	ZonedDateTime.claims	347	14	80	1	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	7.4
+NodaTime	ZonedDateTime.claims	348	16	85	1	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	7.6
+NodaTime	ZonedDateTime.claims	349	16	85	1	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	7.6
+NodaTime	ZonedDateTime.claims	350	15	95	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	throws	0	0	0.0	8.5
+NodaTime	ZonedDateTime.claims	351	14	75	1	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	7.4
+NodaTime	ZonedDateTime.claims	352	23	123	1	0	0	4	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	10.3
+NodaTime	ZonedDateTime.claims	353	14	77	1	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	7.4
+NodaTime	ZonedDateTime.claims	354	23	125	1	0	0	4	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	10.3
+NodaTime	ZonedDateTime.claims	355	14	82	1	0	0	2	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	7.4
+NodaTime	ZonedDateTime.claims	356	21	123	1	0	0	4	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	10.1
+NodaTime	ZonedDateTime.claims	366	14	80	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.4
+NodaTime	ZonedDateTime.claims	367	16	87	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.6
+NodaTime	ZonedDateTime.claims	368	16	87	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.6
+NodaTime	ZonedDateTime.claims	369	14	74	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.4
+NodaTime	ZonedDateTime.claims	370	14	76	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.4
+NodaTime	ZonedDateTime.claims	371	21	119	1	0	0	6	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	12.1
+NodaTime	ZonedDateTime.claims	372	14	82	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.4
+NodaTime	ZonedDateTime.claims	373	21	125	1	0	0	6	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	12.1
+NodaTime	ZonedDateTime.claims	374	14	83	1	0	0	3	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	8.4
+NodaTime	ZonedDateTime.claims	375	23	133	1	0	0	6	0	0	0	0	0	2	0		1	1	0	0	0	value	0	0	0.0	12.3
+MoreLINQ	Batch.claims	6	10	53	1	0	0	1	0	0	0	0	0	0	0		2	1	1	1	2	throws	14	0	1.25	6.0
+MoreLINQ	Batch.claims	8	11	54	1	0	0	1	0	0	0	0	0	0	0		2	1	1	1	2	throws	14	0	1.25	6.1
+MoreLINQ	Batch.claims	10	50	77	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	8	0	1.25	7.0
+MoreLINQ	Batch.claims	12	50	77	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	8	0	1.25	7.0
+MoreLINQ	Batch.claims	16	40	77	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	8	0	8.0	11.0
+MoreLINQ	Batch.claims	20	50	77	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	8	0	0.263	7.0
+MoreLINQ	Batch.claims	22	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	24	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	26	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	28	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	30	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	32	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	34	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	36	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	38	30	49	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	40	30	50	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	17	0	0.263	5.0
+MoreLINQ	Batch.claims	42	10	23	1	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	14	0	0.263	7.0
+MoreLINQ	Batch.claims	44	10	23	1	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	14	0	0.263	7.0
+MoreLINQ	Batch.claims	46	10	23	1	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	14	0	0.263	7.0
+MoreLINQ	Batch.claims	48	10	23	1	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	14	0	0.263	7.0
+MoreLINQ	Batch.claims	50	10	23	1	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	14	0	0.263	7.0
+MoreLINQ	Batch.claims	52	22	37	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	3	0	0.263	4.2
+MoreLINQ	Batch.claims	54	22	37	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	3	0	0.263	4.2
+MoreLINQ	Batch.claims	56	22	37	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	3	0	0.263	4.2
+MoreLINQ	Batch.claims	60	22	97	2	2	1	1	0	0	0	1	0	0	0		2	1	3	1	6	throws	14	1	7.5	20.2
+MoreLINQ	Batch.claims	62	23	98	2	2	1	1	0	0	0	1	0	0	0		2	1	3	1	6	throws	14	1	7.5	20.3
+MoreLINQ	Batch.claims	67	60	113	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	8	0	0.714	15.0
+MoreLINQ	Batch.claims	69	60	113	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	8	0	0.714	15.0
+MoreLINQ	Batch.claims	71	40	85	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	73	40	85	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	75	40	85	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	77	40	85	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	79	40	85	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	81	40	85	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	83	40	86	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	17	0	0.714	13.0
+MoreLINQ	Batch.claims	85	20	59	2	1	1	0	0	0	0	0	0	1	0		2	1	2	2	5	value	14	0	0.714	15.0
+MoreLINQ	Batch.claims	87	20	59	2	1	1	0	0	0	0	0	0	1	0		2	1	2	2	5	value	14	0	0.714	15.0
+MoreLINQ	Batch.claims	89	20	59	2	1	1	0	0	0	0	0	0	1	0		2	1	2	2	5	value	14	0	0.714	15.0
+MoreLINQ	Batch.claims	91	20	59	2	1	1	0	0	0	0	0	0	1	0		2	1	2	2	5	value	14	0	0.714	15.0
+MoreLINQ	Batch.claims	93	20	59	2	1	1	0	0	0	0	0	0	1	0		2	1	2	2	5	value	14	0	0.714	15.0
+MoreLINQ	Batch.claims	99	74	156	2	4	2	0	0	0	0	0	0	2	0		2	1	3	0	8	value	8	0	15.0	32.4
+MoreLINQ	Batch.claims	104	42	87	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	8	0	10.0	13.2
+MoreLINQ	CountBy.claims	7	88	222	2	1	1	6	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	3.5	21.8
+MoreLINQ	CountBy.claims	9	30	92	2	1	1	2	0	0	0	0	0	1	0		2	1	2	0	3	value	1	0	3.5	14.0
+MoreLINQ	CountBy.claims	13	53	175	2	1	1	4	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	9.0	16.3
+MoreLINQ	CountBy.claims	17	66	213	2	1	1	4	0	0	0	0	0	0	0		2	1	2	5	8	value	1	0	7.0	27.6
+MoreLINQ	CountBy.claims	21	66	217	2	1	1	5	0	0	0	0	0	0	0		2	1	2	3	6	value	1	0	9.0	24.6
+MoreLINQ	DistinctBy.claims	6	26	106	1	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	7.0	9.6
+MoreLINQ	DistinctBy.claims	10	30	142	1	1	1	1	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	4.5	11.0
+MoreLINQ	DistinctBy.claims	12	28	112	1	1	1	0	0	0	0	0	0	0	0		2	1	2	1	4	value	2	0	4.5	11.8
+MoreLINQ	ExceptBy.claims	6	30	86	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	4.5	10.0
+MoreLINQ	ExceptBy.claims	8	36	101	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	4.5	10.6
+MoreLINQ	ExceptBy.claims	12	34	152	2	1	1	1	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	5.5	11.4
+MoreLINQ	ExceptBy.claims	14	32	92	2	1	1	0	0	0	0	0	0	0	0		2	1	2	1	4	value	2	0	5.5	12.2
+MoreLINQ	Flatten.claims	6	65	126	3	0	0	0	0	0	0	0	0	0	0		3	1	0	0	0	value	1	0	1.0	8.5
+MoreLINQ	Flatten.claims	8	93	166	4	0	0	0	0	0	0	0	0	0	0		3	1	0	0	0	value	1	0	1.0	13.3
+MoreLINQ	Flatten.claims	12	42	96	2	1	1	0	0	0	0	0	0	0	0		3	2	0	0	2	value	1	0	2.0	9.2
+MoreLINQ	Flatten.claims	16	37	74	3	0	0	0	0	0	0	0	0	0	0		3	1	0	0	0	value	1	0	2.0	5.7
+MoreLINQ	GroupAdjacent.claims	6	66	209	2	1	1	0	0	0	0	0	0	0	0		6	1	2	0	3	value	1	0	7.0	13.6
+MoreLINQ	GroupAdjacent.claims	10	42	152	2	1	1	1	0	0	0	0	0	0	0		6	3	2	0	5	value	1	0	9.0	15.4
+MoreLINQ	GroupAdjacent.claims	14	110	200	2	1	1	0	0	0	0	0	0	0	0		6	1	2	10	13	value	1	0	7.0	38.0
+MoreLINQ	Index.claims	6	40	134	2	0	0	3	0	0	0	0	0	0	0		2	1	1	0	1	value	2	0	4.0	9.0
+MoreLINQ	Index.claims	10	41	139	2	0	0	3	0	0	0	0	0	0	0		2	1	1	0	1	value	2	0	5.0	9.1
+MoreLINQ	IndexBy.claims	6	102	370	2	1	1	8	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	7.0	25.2
+MoreLINQ	IndexBy.claims	10	80	262	2	1	1	7	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	9.0	22.0
+MoreLINQ	IndexBy.claims	14	120	396	2	1	1	10	0	0	0	0	0	0	0		2	1	2	8	11	value	1	0	7.0	45.0
+MoreLINQ	Interleave.claims	6	88	145	2	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	1	0	1.2	10.8
+MoreLINQ	Interleave.claims	8	11	27	2	0	0	0	0	0	0	0	0	0	0		1	1	1	3	4	value	2	0	1.2	9.1
+MoreLINQ	Interleave.claims	10	48	81	2	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	1	0	1.2	6.8
+MoreLINQ	Interleave.claims	12	20	39	2	0	0	0	0	0	0	0	0	0	0		1	1	1	6	7	value	2	0	1.2	16.0
+MoreLINQ	Interleave.claims	14	83	147	2	0	0	0	0	0	0	0	0	0	0		1	1	1	1	2	value	1	0	1.2	12.3
+MoreLINQ	Lag.claims	7	38	98	2	1	1	1	0	0	0	0	0	0	0		2	1	2	0	3	throws	1	0	3.0	11.8
+MoreLINQ	Lag.claims	9	39	111	2	1	1	1	0	0	0	0	0	0	0		2	1	2	0	3	throws	1	0	3.0	11.9
+MoreLINQ	Lag.claims	11	16	46	2	1	1	0	0	0	0	0	0	1	0		2	1	2	0	3	value	1	0	3.0	10.6
+MoreLINQ	Lead.claims	7	20	92	2	1	1	1	0	0	0	0	0	1	0		2	1	2	0	3	throws	2	0	4.5	12.0
+MoreLINQ	Lead.claims	9	19	91	2	1	1	1	0	0	0	0	0	1	0		2	1	2	0	3	throws	2	0	4.5	11.9
+MoreLINQ	Maxima.claims	6	30	96	1	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	7.0	10.0
+MoreLINQ	Maxima.claims	11	23	72	1	2	1	0	0	0	0	0	0	1	0		2	1	2	1	5	value	1	0	9.0	16.3
+MoreLINQ	Maxima.claims	15	14	34	1	1	1	0	0	0	0	0	0	0	0		2	1	2	2	5	value	1	0	3.5	12.4
+MoreLINQ	Maxima.claims	17	29	80	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	3.5	9.9
+MoreLINQ	Maxima.claims	22	16	52	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	2.0	8.6
+MoreLINQ	Maxima.claims	24	18	72	1	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	4	0	2.0	9.8
+MoreLINQ	Maxima.claims	29	16	61	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	2.0	8.6
+MoreLINQ	Maxima.claims	31	17	53	1	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	4	0	2.0	10.7
+MoreLINQ	Maxima.claims	36	16	51	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	2.0	8.6
+MoreLINQ	Maxima.claims	38	18	71	1	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	4	0	2.0	9.8
+MoreLINQ	Maxima.claims	43	16	60	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	2.0	8.6
+MoreLINQ	Maxima.claims	45	17	52	1	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	4	0	2.0	10.7
+MoreLINQ	Maxima.claims	50	18	47	1	1	1	0	0	0	0	0	0	1	0		1	1	1	1	3	value	12	0	0.5	10.8
+MoreLINQ	Maxima.claims	52	19	54	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	0.5	8.9
+MoreLINQ	Maxima.claims	54	21	63	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	0.5	9.1
+MoreLINQ	Maxima.claims	56	21	63	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	0.5	9.1
+MoreLINQ	Maxima.claims	61	18	51	1	1	1	0	0	0	0	0	0	1	0		1	1	1	1	3	value	12	0	0.5	10.8
+MoreLINQ	Maxima.claims	63	19	58	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	0.5	8.9
+MoreLINQ	Maxima.claims	65	21	67	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	0.5	9.1
+MoreLINQ	Maxima.claims	67	21	67	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	12	0	0.5	9.1
+MoreLINQ	Minima.claims	6	36	108	1	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	7.0	10.6
+MoreLINQ	Minima.claims	11	23	72	1	2	1	0	0	0	0	0	0	1	0		2	1	2	1	5	value	1	0	9.0	16.3
+MoreLINQ	Minima.claims	15	14	34	1	1	1	0	0	0	0	0	0	0	0		2	1	2	2	5	value	1	0	3.5	12.4
+MoreLINQ	Minima.claims	17	29	80	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	3.5	9.9
+MoreLINQ	Minima.claims	22	16	49	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	2.0	8.6
+MoreLINQ	Minima.claims	24	18	72	1	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	4	0	2.0	9.8
+MoreLINQ	Minima.claims	29	16	58	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	2.0	8.6
+MoreLINQ	Minima.claims	31	17	53	1	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	4	0	2.0	10.7
+MoreLINQ	Minima.claims	36	16	48	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	2.0	8.6
+MoreLINQ	Minima.claims	38	18	71	1	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	4	0	2.0	9.8
+MoreLINQ	Minima.claims	43	16	57	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	2.0	8.6
+MoreLINQ	Minima.claims	45	17	52	1	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	4	0	2.0	10.7
+MoreLINQ	Minima.claims	50	18	47	1	1	1	0	0	0	0	0	0	1	0		1	1	1	1	3	value	18	0	0.286	10.8
+MoreLINQ	Minima.claims	52	19	51	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	8.9
+MoreLINQ	Minima.claims	54	21	57	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.1
+MoreLINQ	Minima.claims	56	23	63	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.3
+MoreLINQ	Minima.claims	58	25	69	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.5
+MoreLINQ	Minima.claims	60	27	75	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.7
+MoreLINQ	Minima.claims	62	27	75	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.7
+MoreLINQ	Minima.claims	67	18	51	1	1	1	0	0	0	0	0	0	1	0		1	1	1	1	3	value	18	0	0.286	10.8
+MoreLINQ	Minima.claims	69	19	55	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	8.9
+MoreLINQ	Minima.claims	71	21	61	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.1
+MoreLINQ	Minima.claims	73	23	67	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.3
+MoreLINQ	Minima.claims	75	25	73	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.5
+MoreLINQ	Minima.claims	77	27	79	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.7
+MoreLINQ	Minima.claims	79	27	79	1	1	1	0	0	0	0	0	0	1	0		1	1	1	0	2	value	18	0	0.286	9.7
+MoreLINQ	OrderBy.claims	8	14	72	1	1	1	1	0	0	0	0	0	2	0		2	1	2	0	3	value	1	0	4.0	13.4
+MoreLINQ	OrderBy.claims	9	14	71	1	1	1	1	0	0	0	0	0	2	0		2	1	2	0	3	value	1	0	4.0	13.4
+MoreLINQ	Pairwise.claims	6	18	38	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	1	0	2.667	12.8
+MoreLINQ	Pairwise.claims	8	19	39	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	1	0	2.667	10.9
+MoreLINQ	Pairwise.claims	10	30	72	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	1	0	2.667	10.0
+MoreLINQ	PartialSort.claims	6	40	72	1	0	0	0	0	0	0	0	0	0	0		4	1	1	0	1	value	3	0	5.0	6.0
+MoreLINQ	PartialSort.claims	10	44	100	1	0	0	1	0	0	0	0	0	0	0		4	2	1	0	2	value	3	0	2.5	9.4
+MoreLINQ	PartialSort.claims	11	44	102	1	0	0	1	0	0	0	0	0	0	0		4	2	1	0	2	value	3	0	2.5	9.4
+MoreLINQ	PartialSort.claims	15	44	78	1	0	0	0	0	0	0	0	0	0	0		4	1	1	0	1	value	1	0	5.0	6.4
+MoreLINQ	PartialSort.claims	19	74	202	1	0	0	1	0	0	0	0	0	0	0		4	2	1	0	2	value	1	0	5.0	12.4
+MoreLINQ	Partition.claims	8	52	93	2	2	1	0	0	0	0	0	0	0	0		10	2	2	0	5	value	2	0	6.5	17.2
+MoreLINQ	Partition.claims	9	52	93	2	2	1	0	0	0	0	0	0	0	0		10	2	2	0	5	value	2	0	6.5	17.2
+MoreLINQ	Partition.claims	14	24	53	2	1	1	0	0	0	0	0	0	1	0		10	3	2	0	5	value	2	0	4.0	14.6
+MoreLINQ	Partition.claims	15	24	53	2	1	1	0	0	0	0	0	0	1	0		10	3	2	0	5	value	2	0	4.0	14.6
+MoreLINQ	Partition.claims	20	24	54	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	7.5	15.4
+MoreLINQ	Partition.claims	21	32	65	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	7.5	16.2
+MoreLINQ	Partition.claims	26	28	61	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	5.667	15.8
+MoreLINQ	Partition.claims	27	26	58	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	5.667	15.6
+MoreLINQ	Partition.claims	28	28	61	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	5.667	15.8
+MoreLINQ	Partition.claims	33	32	68	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	5.0	16.2
+MoreLINQ	Partition.claims	34	30	65	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	5.0	16.0
+MoreLINQ	Partition.claims	35	30	65	2	1	1	0	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	5.0	16.0
+MoreLINQ	Partition.claims	36	25	59	2	1	1	0	0	0	0	0	0	1	0		10	2	3	1	6	value	9	0	5.0	17.5
+MoreLINQ	Partition.claims	41	24	97	2	1	1	1	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	7.5	16.4
+MoreLINQ	Partition.claims	42	26	99	2	1	1	1	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	7.5	16.6
+MoreLINQ	Partition.claims	47	28	111	2	1	1	1	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	6.0	16.8
+MoreLINQ	Partition.claims	48	28	110	2	1	1	1	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	6.0	16.8
+MoreLINQ	Partition.claims	49	36	128	2	1	1	1	0	0	0	0	0	1	0		10	2	3	0	5	value	9	0	6.0	17.6
+MoreLINQ	Partition.claims	54	32	123	2	1	1	1	0	0	0	0	0	1	0		10	1	3	0	4	value	9	0	5.75	15.2
+MoreLINQ	Partition.claims	55	32	122	2	1	1	1	0	0	0	0	0	1	0		10	1	3	0	4	value	9	0	5.75	15.2
+MoreLINQ	Partition.claims	56	32	122	2	1	1	1	0	0	0	0	0	1	0		10	1	3	0	4	value	9	0	5.75	15.2
+MoreLINQ	Partition.claims	57	34	124	2	1	1	1	0	0	0	0	0	1	0		10	1	3	0	4	value	9	0	5.75	15.4
+MoreLINQ	Rank.claims	6	48	79	1	0	0	0	0	0	0	0	0	0	0		2	1	1	1	2	value	2	0	6.0	8.8
+MoreLINQ	Rank.claims	10	52	89	1	1	1	0	0	0	0	0	0	0	0		2	1	2	1	4	value	2	0	9.0	14.2
+MoreLINQ	Rank.claims	16	7	30	1	0	0	0	0	0	0	0	0	2	0		2	1	1	0	1	value	1	0	1.0	6.7
+MoreLINQ	Rank.claims	20	7	37	1	0	0	0	0	0	0	0	0	2	0		2	1	1	0	1	value	1	0	1.0	6.7
+MoreLINQ	Rank.claims	24	7	26	1	0	0	0	0	0	0	0	0	2	0		2	1	1	0	1	value	1	0	1.0	6.7
+MoreLINQ	Rank.claims	26	127	198	1	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	1	0	1.0	14.7
+MoreLINQ	Rank.claims	30	42	79	1	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	1	0	7.0	11.2
+MoreLINQ	RunLengthEncode.claims	6	9	30	1	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	1	0	4.0	6.9
+MoreLINQ	RunLengthEncode.claims	10	42	160	2	0	0	3	0	0	0	0	0	0	0		2	1	1	0	1	value	1	0	6.0	9.2
+MoreLINQ	RunLengthEncode.claims	14	103	251	2	0	0	6	0	0	0	0	0	0	0		2	1	1	0	1	value	1	0	2.0	18.3
+MoreLINQ	RunLengthEncode.claims	16	117	328	2	0	0	10	0	0	0	0	0	0	0		2	1	1	0	1	value	1	0	2.0	23.7
+MoreLINQ	Scan.claims	6	18	34	2	1	1	0	0	0	0	0	0	0	0		2	1	1	2	4	value	2	0	4.0	10.8
+MoreLINQ	Scan.claims	8	56	98	2	1	1	0	0	0	0	0	0	0	0		2	1	1	0	2	value	2	0	4.0	10.6
+MoreLINQ	Scan.claims	12	23	40	2	1	1	0	0	0	0	0	0	0	0		2	1	2	1	4	value	2	0	4.5	11.3
+MoreLINQ	Scan.claims	14	60	104	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	2	0	4.5	13.0
+MoreLINQ	SkipUntil.claims	6	30	60	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	3	0	0.583	8.0
+MoreLINQ	SkipUntil.claims	8	23	50	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	3	0	0.583	9.3
+MoreLINQ	SkipUntil.claims	10	26	52	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	3	0	0.583	7.6
+MoreLINQ	SkipUntil.claims	12	33	62	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	1	0	0.583	8.3
+MoreLINQ	SkipUntil.claims	14	14	35	1	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	1	0	0.583	10.4
+MoreLINQ	SkipUntil.claims	16	15	36	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	2	0	0.583	8.5
+MoreLINQ	SkipUntil.claims	18	15	36	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	2	0	0.583	8.5
+MoreLINQ	SkipUntil.claims	20	22	46	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	5	0	0.583	7.2
+MoreLINQ	SkipUntil.claims	22	22	46	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	5	0	0.583	7.2
+MoreLINQ	SkipUntil.claims	24	20	43	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	5	0	0.583	7.0
+MoreLINQ	SkipUntil.claims	26	19	42	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	5	0	0.583	8.9
+MoreLINQ	SkipUntil.claims	28	19	42	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	5	0	0.583	8.9
+MoreLINQ	TakeUntil.claims	6	24	51	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	3	0	2.333	7.4
+MoreLINQ	TakeUntil.claims	8	32	63	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	3	0	2.333	8.2
+MoreLINQ	TakeUntil.claims	10	28	55	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	3	0	2.333	7.8
+MoreLINQ	Window.claims	7	30	83	1	0	0	1	0	0	0	0	0	0	0		1	1	1	0	1	throws	1	0	1.0	6.0
+MoreLINQ	Window.claims	9	10	22	1	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	1	0	1.0	7.0
+MoreLINQ	Window.claims	11	408	618	2	0	0	0	0	0	0	0	0	1	0		1	1	1	0	1	value	2	0	1.0	44.8
+MoreLINQ	Window.claims	13	9	30	1	0	0	0	0	0	0	0	0	1	0		1	1	1	1	2	value	2	0	1.0	6.9
+MoreLINQ	Window.claims	15	42	65	2	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	1	0	1.0	6.2
+MoreLINQ	ZipLongest.claims	6	58	175	2	1	1	4	0	0	0	0	0	0	0		3	1	3	0	4	value	1	0	3.333	18.8
+MoreLINQ	ZipLongest.claims	8	60	178	2	1	1	4	0	0	0	0	0	0	0		3	1	3	0	4	value	1	0	3.333	19.0
+MoreLINQ	ZipLongest.claims	10	62	181	2	1	1	4	0	0	0	0	0	0	0		3	1	3	0	4	value	1	0	3.333	19.2
+Resultful	resultful.claims	3	26	56	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	2	0	0.0	9.6
+Resultful	resultful.claims	4	21	49	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	2	0	0.0	11.1
+Resultful	resultful.claims	6	18	50	1	0	0	0	0	0	0	0	0	1	0		2	2	2	0	3	value	3	0	0.0	9.8
+Resultful	resultful.claims	7	13	43	1	0	0	0	0	0	0	0	0	1	0		2	2	2	1	4	value	13	0	0.0	11.3
+Resultful	resultful.claims	10	18	50	1	0	0	0	0	0	0	0	0	1	0		2	2	2	0	3	value	3	0	0.0	9.8
+Resultful	resultful.claims	11	13	43	1	0	0	0	0	0	0	0	0	1	0		2	2	2	1	4	value	13	0	0.0	11.3
+Resultful	resultful.claims	14	18	45	1	0	0	0	0	0	0	0	0	1	0		1	1	2	0	2	value	3	0	0.0	7.8
+Resultful	resultful.claims	15	13	38	1	0	0	0	0	0	0	0	0	1	0		1	1	2	1	3	value	13	0	0.0	9.3
+Resultful	resultful.claims	18	26	51	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	2	0	0.0	9.6
+Resultful	resultful.claims	19	21	44	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	2	0	0.0	11.1
+Resultful	resultful.claims	21	22	48	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	8	0	0.0	7.2
+Resultful	resultful.claims	22	18	63	2	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	52	0	0.0	9.8
+Resultful	resultful.claims	24	14	43	1	0	0	0	0	0	0	0	0	1	0		1	1	1	0	1	value	8	0	0.0	5.4
+Resultful	resultful.claims	25	10	59	1	0	0	1	0	0	0	0	0	1	0		1	1	1	1	2	throws	52	0	0.0	8.0
+Resultful	resultful.claims	28	14	38	1	0	0	0	0	0	0	0	0	1	0		1	1	1	0	1	value	8	0	0.0	5.4
+Resultful	resultful.claims	29	10	54	1	0	0	1	0	0	0	0	0	1	0		1	1	1	1	2	throws	52	0	0.0	8.0
+Resultful	resultful.claims	32	22	43	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	8	0	0.0	7.2
+Resultful	resultful.claims	33	18	58	2	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	52	0	0.0	9.8
+Resultful	resultful.claims	35	25	57	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	8	0	0.0	7.5
+Resultful	resultful.claims	36	17	46	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	52	0	0.0	10.7
+Resultful	resultful.claims	38	17	52	1	0	0	0	0	0	0	0	0	1	0		1	1	1	0	1	value	8	0	0.0	5.7
+Resultful	resultful.claims	39	9	42	1	0	0	0	0	0	0	0	0	1	0		1	1	1	2	3	value	52	0	0.0	8.9
+Resultful	resultful.claims	42	17	47	1	0	0	0	0	0	0	0	0	1	0		1	1	1	0	1	value	8	0	0.0	5.7
+Resultful	resultful.claims	43	9	37	1	0	0	0	0	0	0	0	0	1	0		1	1	1	2	3	value	52	0	0.0	8.9
+Resultful	resultful.claims	46	25	52	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	8	0	0.0	7.5
+Resultful	resultful.claims	47	17	41	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	52	0	0.0	10.7
+Resultful	resultful.claims	49	17	39	2	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	1	0	0.0	5.7
+Resultful	resultful.claims	51	21	51	2	1	1	0	0	0	0	0	0	0	0		6	3	2	0	5	value	5	0	0.0	12.3
+Resultful	resultful.claims	52	13	41	1	1	1	0	0	0	0	0	0	0	0		6	3	2	2	7	value	5	0	0.0	15.5
+Resultful	resultful.claims	53	15	45	2	1	1	0	0	0	0	0	0	0	0		6	3	2	2	7	value	53	0	0.0	15.7
+Resultful	resultful.claims	55	21	45	2	1	1	0	0	0	0	0	0	0	0		6	3	2	0	5	value	26	0	0.0	12.3
+Resultful	resultful.claims	56	23	67	3	1	1	0	0	0	0	0	0	0	0		6	3	2	0	5	value	26	0	0.0	14.5
+Resultful	resultful.claims	57	25	71	2	1	1	0	0	0	0	0	0	0	0		6	3	2	0	5	value	121	0	0.0	12.7
+Resultful	resultful.claims	59	29	64	2	2	1	0	0	0	0	0	0	0	0		6	3	3	0	7	value	5	0	0.0	18.1
+Resultful	resultful.claims	60	23	58	2	2	1	0	0	0	0	0	0	0	0		6	3	3	2	9	value	5	0	0.0	21.5
+Resultful	resultful.claims	61	23	58	2	2	1	0	0	0	0	0	0	0	0		6	3	3	2	9	value	53	0	0.0	21.5
+Resultful	resultful.claims	64	21	45	2	1	1	0	0	0	0	0	0	0	0		6	3	3	0	6	value	26	0	0.0	14.3
+Resultful	resultful.claims	65	19	63	2	1	1	0	0	0	0	0	0	0	0		6	3	3	0	6	value	26	0	0.0	14.1
+Resultful	resultful.claims	66	21	67	2	1	1	0	0	0	0	0	0	0	0		6	3	3	0	6	value	126	0	0.0	14.3
+Resultful	resultful.claims	68	29	58	2	2	1	0	0	0	0	0	0	0	0		6	3	3	0	7	value	26	0	0.0	18.1
+Resultful	resultful.claims	69	33	84	3	2	1	0	0	0	0	0	0	0	0		6	3	3	0	7	value	26	0	0.0	20.5
+Resultful	resultful.claims	70	33	84	2	2	1	0	0	0	0	0	0	0	0		6	3	3	0	7	value	121	0	0.0	18.5
+Resultful	resultful.claims	73	29	58	2	2	1	0	0	0	0	0	0	0	0		6	3	4	0	8	value	26	0	0.0	20.1
+Resultful	resultful.claims	74	29	80	2	2	1	0	0	0	0	0	0	0	0		6	3	4	0	8	value	26	0	0.0	20.1
+Resultful	resultful.claims	75	29	80	2	2	1	0	0	0	0	0	0	0	0		6	3	4	0	8	value	126	0	0.0	20.1
+Resultful	resultful.claims	78	18	43	1	1	1	0	0	0	0	0	0	0	0		3	3	2	0	5	value	5	0	0.0	12.0
+Resultful	resultful.claims	79	12	36	1	1	1	0	0	0	0	0	0	0	0		3	3	2	2	7	value	53	0	0.0	15.4
+Resultful	resultful.claims	81	18	39	1	1	1	0	0	0	0	0	0	0	0		3	3	2	0	5	value	26	0	0.0	12.0
+Resultful	resultful.claims	82	22	64	2	1	1	0	0	0	0	0	0	0	0		3	3	2	0	5	value	121	0	0.0	12.4
+Resultful	resultful.claims	84	18	39	1	1	1	0	0	0	0	0	0	0	0		3	3	3	0	6	value	26	0	0.0	14.0
+Resultful	resultful.claims	85	18	60	1	1	1	0	0	0	0	0	0	0	0		3	3	3	0	6	value	126	0	0.0	14.0
+Resultful	resultful.claims	87	14	48	1	0	0	0	0	0	0	0	0	1	0		1	1	2	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	88	11	42	1	0	0	0	0	0	0	0	0	1	0		1	1	2	1	3	value	4	0	0.0	9.1
+Resultful	resultful.claims	89	8	34	1	0	0	0	0	0	0	0	0	1	0		1	1	2	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	92	14	43	1	0	0	0	0	0	0	0	0	1	0		1	1	2	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	93	11	37	1	0	0	0	0	0	0	0	0	1	0		1	1	2	1	3	value	4	0	0.0	9.1
+Resultful	resultful.claims	94	8	29	1	0	0	0	0	0	0	0	0	1	0		1	1	2	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	97	16	52	2	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	2	0	0.0	5.6
+Resultful	resultful.claims	98	10	32	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	2	0	0.0	9.0
+Resultful	resultful.claims	99	7	26	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	53	0	0.0	8.7
+Resultful	resultful.claims	101	16	52	2	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	2	0	0.0	5.6
+Resultful	resultful.claims	102	10	32	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	2	0	0.0	9.0
+Resultful	resultful.claims	103	7	26	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	53	0	0.0	8.7
+Resultful	resultful.claims	105	41	86	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	2	0	0.0	13.1
+Resultful	resultful.claims	106	35	79	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	2	0	0.0	16.5
+Resultful	resultful.claims	107	30	69	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	2	0	0.0	16.0
+Resultful	resultful.claims	108	27	61	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	2	0	0.0	13.7
+Resultful	resultful.claims	110	21	52	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	11.1
+Resultful	resultful.claims	111	18	49	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	53	0	0.0	12.8
+Resultful	resultful.claims	113	44	96	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	4	0	0.0	13.4
+Resultful	resultful.claims	114	33	80	2	0	0	0	0	0	0	0	0	1	0		2	2	2	0	3	value	4	0	0.0	11.3
+Resultful	resultful.claims	115	38	89	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	2	0	0.0	16.8
+Resultful	resultful.claims	118	27	69	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	11.7
+Resultful	resultful.claims	119	19	56	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	12	0	0.0	14.9
+Resultful	resultful.claims	120	24	66	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	53	0	0.0	13.4
+Resultful	resultful.claims	122	44	91	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	4	0	0.0	13.4
+Resultful	resultful.claims	123	33	75	2	0	0	0	0	0	0	0	0	1	0		2	2	2	0	3	value	4	0	0.0	11.3
+Resultful	resultful.claims	124	38	84	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	2	0	0.0	16.8
+Resultful	resultful.claims	127	27	64	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	11.7
+Resultful	resultful.claims	128	19	51	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	12	0	0.0	14.9
+Resultful	resultful.claims	129	24	61	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	53	0	0.0	13.4
+Resultful	resultful.claims	131	41	81	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	2	0	0.0	13.1
+Resultful	resultful.claims	132	35	74	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	2	0	0.0	16.5
+Resultful	resultful.claims	133	30	64	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	2	0	0.0	16.0
+Resultful	resultful.claims	134	27	56	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	2	0	0.0	13.7
+Resultful	resultful.claims	136	21	47	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	11.1
+Resultful	resultful.claims	137	18	44	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	53	0	0.0	12.8
+Resultful	resultful.claims	139	19	58	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	40	0	0.0	8.9
+Resultful	resultful.claims	140	13	45	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	53	0	0.0	12.3
+Resultful	resultful.claims	142	19	53	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	40	0	0.0	8.9
+Resultful	resultful.claims	143	13	40	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	53	0	0.0	12.3
+Resultful	resultful.claims	145	16	71	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	2	0	4	value	40	0	0.0	13.6
+Resultful	resultful.claims	146	13	57	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	2	2	6	value	53	0	0.0	17.3
+Resultful	resultful.claims	148	16	66	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	2	0	4	value	40	0	0.0	13.6
+Resultful	resultful.claims	149	13	52	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	2	2	6	value	53	0	0.0	17.3
+Resultful	resultful.claims	151	20	67	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	11.0
+Resultful	resultful.claims	152	17	58	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.7
+Resultful	resultful.claims	154	14	55	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	10.4
+Resultful	resultful.claims	155	11	46	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.1
+Resultful	resultful.claims	157	17	61	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.7
+Resultful	resultful.claims	158	14	52	2	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	9.4
+Resultful	resultful.claims	160	11	49	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.1
+Resultful	resultful.claims	161	8	40	1	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	8.8
+Resultful	resultful.claims	163	17	56	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.7
+Resultful	resultful.claims	164	14	47	2	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	9.4
+Resultful	resultful.claims	166	20	62	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	11.0
+Resultful	resultful.claims	167	17	53	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.7
+Resultful	resultful.claims	169	14	50	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	10.4
+Resultful	resultful.claims	170	11	41	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.1
+Resultful	resultful.claims	172	11	44	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.1
+Resultful	resultful.claims	173	8	35	1	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	8.8
+Resultful	resultful.claims	175	22	43	2	0	0	0	0	0	0	0	0	0	0		3	2	2	0	3	value	3	0	0.0	8.2
+Resultful	resultful.claims	176	12	32	1	0	0	0	0	0	0	0	0	0	0		3	2	2	2	5	value	3	0	0.0	11.2
+Resultful	resultful.claims	177	12	32	1	0	0	0	0	0	0	0	0	0	0		3	2	2	2	5	value	3	0	0.0	11.2
+Resultful	resultful.claims	178	9	29	1	0	0	0	0	0	0	0	0	0	0		3	2	2	3	6	value	3	0	0.0	12.9
+Resultful	resultful.claims	180	23	46	2	0	0	0	0	0	0	0	0	0	0		3	2	3	0	4	value	3	0	0.0	10.3
+Resultful	resultful.claims	181	12	32	1	0	0	0	0	0	0	0	0	0	0		3	2	3	2	6	value	3	0	0.0	13.2
+Resultful	resultful.claims	182	12	32	1	0	0	0	0	0	0	0	0	0	0		3	2	3	2	6	value	3	0	0.0	13.2
+Resultful	resultful.claims	183	9	29	1	0	0	0	0	0	0	0	0	0	0		3	2	3	3	7	value	3	0	0.0	14.9
+Resultful	resultful.claims	185	27	53	2	1	1	0	0	0	0	0	0	0	0		3	1	3	0	4	value	3	0	0.0	11.7
+Resultful	resultful.claims	186	21	47	2	1	1	0	0	0	0	0	0	0	0		3	1	3	2	6	value	3	0	0.0	15.1
+Resultful	resultful.claims	187	21	47	2	1	1	0	0	0	0	0	0	0	0		3	1	3	2	6	value	3	0	0.0	15.1
+Resultful	resultful.claims	188	18	44	2	1	1	0	0	0	0	0	0	0	0		3	1	3	3	7	value	3	0	0.0	16.8
+Resultful	resultful.claims	191	34	72	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.4
+Resultful	resultful.claims	192	28	65	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	11.8
+Resultful	resultful.claims	193	18	63	2	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	52	0	0.0	9.8
+Resultful	resultful.claims	195	37	83	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.7
+Resultful	resultful.claims	196	31	76	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	12.1
+Resultful	resultful.claims	197	29	72	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	14	0	0.0	11.9
+Resultful	resultful.claims	198	21	74	2	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	52	0	0.0	10.1
+Resultful	resultful.claims	200	37	78	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.7
+Resultful	resultful.claims	201	31	71	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	12.1
+Resultful	resultful.claims	202	26	62	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	1	0	0.0	11.6
+Resultful	resultful.claims	203	29	67	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	14	0	0.0	11.9
+Resultful	resultful.claims	204	21	69	2	1	1	1	0	0	0	0	0	0	0		1	1	1	1	3	throws	52	0	0.0	10.1
+Resultful	resultful.claims	206	35	67	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	14	0	0.0	5.5
+Resultful	resultful.claims	207	19	45	2	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	12	0	0.0	7.9
+Resultful	resultful.claims	208	9	43	1	0	0	1	0	0	0	0	0	0	0		2	1	1	1	2	throws	52	0	0.0	5.9
+Resultful	resultful.claims	210	34	67	2	1	1	0	0	0	0	0	0	0	0		2	1	1	0	2	value	14	0	0.0	8.4
+Resultful	resultful.claims	211	28	60	2	1	1	0	0	0	0	0	0	0	0		2	1	1	2	4	value	12	0	0.0	11.8
+Resultful	resultful.claims	212	18	58	2	1	1	1	0	0	0	0	0	0	0		2	1	1	1	3	throws	52	0	0.0	9.8
+Resultful	resultful.claims	214	10	37	1	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	4	0	0.0	5.0
+Resultful	resultful.claims	215	10	29	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	7	0	0.0	9.0
+Resultful	resultful.claims	217	10	37	1	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	4	0	0.0	5.0
+Resultful	resultful.claims	218	10	29	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	7	0	0.0	9.0
+Resultful	resultful.claims	220	17	77	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	1	0	3	value	40	0	0.0	11.7
+Resultful	resultful.claims	221	14	63	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	1	2	5	value	53	0	0.0	15.4
+Resultful	resultful.claims	223	17	72	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	1	0	3	value	40	0	0.0	11.7
+Resultful	resultful.claims	224	14	58	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	1	2	5	value	53	0	0.0	15.4
+Resultful	resultful.claims	226	14	50	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	227	8	30	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	229	14	45	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	230	8	25	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	232	13	44	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	40	0	0.0	3.3
+Resultful	resultful.claims	233	10	30	1	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	53	0	0.0	7.0
+Resultful	resultful.claims	235	10	41	1	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	4	0	0.0	5.0
+Resultful	resultful.claims	236	7	27	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	7	0	0.0	8.7
+Resultful	resultful.claims	238	10	41	1	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	4	0	0.0	5.0
+Resultful	resultful.claims	239	7	27	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	7	0	0.0	8.7
+Resultful	resultful.claims	241	34	75	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.4
+Resultful	resultful.claims	242	28	68	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	11.8
+Resultful	resultful.claims	243	17	46	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	52	0	0.0	10.7
+Resultful	resultful.claims	245	37	86	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.7
+Resultful	resultful.claims	246	31	79	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	12.1
+Resultful	resultful.claims	247	29	75	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	14	0	0.0	11.9
+Resultful	resultful.claims	248	20	57	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	52	0	0.0	11.0
+Resultful	resultful.claims	250	37	81	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.7
+Resultful	resultful.claims	251	31	74	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	12.1
+Resultful	resultful.claims	252	29	70	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	14	0	0.0	11.9
+Resultful	resultful.claims	253	20	52	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	52	0	0.0	11.0
+Resultful	resultful.claims	255	34	70	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	14	0	0.0	8.4
+Resultful	resultful.claims	256	28	63	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	12	0	0.0	11.8
+Resultful	resultful.claims	257	17	41	2	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	52	0	0.0	10.7
+Resultful	resultful.claims	259	31	59	2	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	14	0	0.0	5.1
+Resultful	resultful.claims	260	19	45	2	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	12	0	0.0	7.9
+Resultful	resultful.claims	261	12	27	2	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	52	0	0.0	7.2
+Resultful	resultful.claims	263	13	50	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	40	0	0.0	3.3
+Resultful	resultful.claims	264	7	30	1	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	53	0	0.0	6.7
+Resultful	resultful.claims	266	23	47	2	0	0	0	0	0	0	0	0	0	0		1	1	1	1	2	value	12	0	0.0	6.3
+Resultful	resultful.claims	267	12	31	1	0	0	0	0	0	0	0	0	0	0		1	1	1	3	4	value	1	0	0.0	9.2
+Resultful	resultful.claims	269	24	48	2	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	1	0	0.0	4.4
+Resultful	resultful.claims	270	19	46	2	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	12	0	0.0	7.9
+Resultful	resultful.claims	271	12	28	2	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	52	0	0.0	7.2
+Resultful	resultful.claims	273	14	48	1	0	0	0	0	0	0	0	0	1	0		1	1	2	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	274	11	42	1	0	0	0	0	0	0	0	0	1	0		1	1	2	1	3	value	4	0	0.0	9.1
+Resultful	resultful.claims	275	8	34	1	0	0	0	0	0	0	0	0	1	0		1	1	2	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	278	14	43	1	0	0	0	0	0	0	0	0	1	0		1	1	2	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	279	11	37	1	0	0	0	0	0	0	0	0	1	0		1	1	2	1	3	value	4	0	0.0	9.1
+Resultful	resultful.claims	280	8	29	1	0	0	0	0	0	0	0	0	1	0		1	1	2	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	283	16	50	2	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	40	0	0.0	5.6
+Resultful	resultful.claims	284	7	23	1	0	0	0	0	0	0	0	0	0	0		1	1	2	2	4	value	53	0	0.0	8.7
+Resultful	resultful.claims	286	21	52	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	12	0	0.0	9.1
+Resultful	resultful.claims	287	18	49	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	289	27	69	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	12	0	0.0	9.7
+Resultful	resultful.claims	290	19	56	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	12	0	0.0	12.9
+Resultful	resultful.claims	291	24	66	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	53	0	0.0	11.4
+Resultful	resultful.claims	293	27	64	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	12	0	0.0	9.7
+Resultful	resultful.claims	294	19	51	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	12	0	0.0	12.9
+Resultful	resultful.claims	295	24	61	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	53	0	0.0	11.4
+Resultful	resultful.claims	297	21	47	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	12	0	0.0	9.1
+Resultful	resultful.claims	298	18	44	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	300	19	58	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	40	0	0.0	8.9
+Resultful	resultful.claims	301	13	45	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	53	0	0.0	12.3
+Resultful	resultful.claims	303	19	53	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	40	0	0.0	8.9
+Resultful	resultful.claims	304	13	40	2	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	53	0	0.0	12.3
+Resultful	resultful.claims	306	16	71	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	2	0	4	value	40	0	0.0	13.6
+Resultful	resultful.claims	307	13	57	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	2	2	6	value	53	0	0.0	17.3
+Resultful	resultful.claims	309	16	78	1	0	0	0	0	0	0	0	0	0	2	noneFunc,successfulFunc	1	1	2	0	4	value	40	0	0.0	13.6
+Resultful	resultful.claims	310	13	58	1	0	0	0	0	0	0	0	0	0	2	noneFunc,successfulFunc	1	1	2	2	6	value	53	0	0.0	17.3
+Resultful	resultful.claims	312	17	56	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.7
+Resultful	resultful.claims	313	14	47	2	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	9.4
+Resultful	resultful.claims	315	20	62	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	11.0
+Resultful	resultful.claims	316	17	53	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.7
+Resultful	resultful.claims	318	14	50	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	10.4
+Resultful	resultful.claims	319	11	41	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.1
+Resultful	resultful.claims	321	11	44	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.1
+Resultful	resultful.claims	322	8	35	1	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	8.8
+Resultful	resultful.claims	324	20	67	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	11.0
+Resultful	resultful.claims	325	17	58	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.7
+Resultful	resultful.claims	327	14	55	2	1	1	0	0	0	0	0	0	0	0		4	4	1	0	5	value	40	0	0.0	10.4
+Resultful	resultful.claims	328	11	46	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	53	0	0.0	12.1
+Resultful	resultful.claims	330	17	61	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.7
+Resultful	resultful.claims	331	14	52	2	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	9.4
+Resultful	resultful.claims	333	11	49	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	40	0	0.0	7.1
+Resultful	resultful.claims	334	8	40	1	0	0	0	0	0	0	0	0	0	0		4	4	1	1	5	value	53	0	0.0	8.8
+Resultful	resultful.claims	336	17	84	1	0	0	0	0	0	0	0	0	0	2	noneFunc,successfulFunc	1	1	1	0	3	value	40	0	0.0	11.7
+Resultful	resultful.claims	337	14	64	1	0	0	0	0	0	0	0	0	0	2	noneFunc,successfulFunc	1	1	1	2	5	value	53	0	0.0	15.4
+Resultful	resultful.claims	339	17	77	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	1	0	3	value	40	0	0.0	11.7
+Resultful	resultful.claims	340	14	63	1	0	0	0	0	0	0	0	0	0	2	noneFunc,someFunc	1	1	1	2	5	value	53	0	0.0	15.4
+Resultful	resultful.claims	342	14	45	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	343	8	25	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	345	14	50	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	40	0	0.0	7.4
+Resultful	resultful.claims	346	8	30	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	53	0	0.0	10.8
+Resultful	resultful.claims	348	13	44	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	40	0	0.0	3.3
+Resultful	resultful.claims	349	10	30	1	0	0	0	0	0	0	0	0	0	0		1	1	1	2	3	value	53	0	0.0	7.0
+Resultful	resultful.claims	351	3	13	0	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	0	0	0.0	8.3
+Resultful	resultful.claims	353	6	27	1	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	0	0	0.0	4.6
+Resultful	resultful.claims	354	6	19	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	0	0	0.0	8.6
+Resultful	resultful.claims	356	10	26	1	1	1	0	0	0	0	0	0	0	0		4	4	0	3	7	value	141	0	0.0	14.0
+Resultful	resultful.claims	357	20	58	3	1	1	0	0	0	0	0	0	0	0		4	4	0	1	5	value	141	0	0.0	13.0
+Resultful	resultful.claims	358	20	58	2	1	1	0	0	0	0	0	0	0	0		4	4	0	1	5	value	121	0	0.0	11.0
+Resultful	resultful.claims	360	10	31	1	1	1	0	0	0	0	0	0	0	0		4	4	0	3	7	value	141	0	0.0	14.0
+Resultful	resultful.claims	361	20	63	3	1	1	0	0	0	0	0	0	0	0		4	4	0	1	5	value	141	0	0.0	13.0
+Resultful	resultful.claims	362	20	63	2	1	1	0	0	0	0	0	0	0	0		4	4	0	1	5	value	121	0	0.0	11.0
+Resultful	resultful.claims	364	10	31	1	1	1	0	0	0	0	0	0	0	0		4	4	1	3	8	value	141	0	0.0	16.0
+Resultful	resultful.claims	365	16	59	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	141	0	0.0	12.6
+Resultful	resultful.claims	366	16	59	1	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	126	0	0.0	12.6
+Resultful	resultful.claims	368	21	44	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	130	0	0.0	13.1
+Resultful	resultful.claims	369	23	66	3	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	130	0	0.0	15.3
+Resultful	resultful.claims	370	25	70	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	121	0	0.0	13.5
+Resultful	resultful.claims	372	21	44	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	130	0	0.0	15.1
+Resultful	resultful.claims	373	19	62	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	130	0	0.0	14.9
+Resultful	resultful.claims	374	21	66	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	126	0	0.0	15.1
+Resultful	resultful.claims	376	16	42	2	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	141	0	0.0	10.6
+Resultful	resultful.claims	377	20	68	3	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	141	0	0.0	13.0
+Resultful	resultful.claims	378	23	71	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	121	0	0.0	9.3
+Resultful	resultful.claims	380	16	42	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	141	0	0.0	12.6
+Resultful	resultful.claims	381	16	64	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	141	0	0.0	12.6
+Resultful	resultful.claims	382	19	67	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	10.9
+Resultful	resultful.claims	384	16	37	2	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	141	0	0.0	10.6
+Resultful	resultful.claims	385	20	63	3	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	141	0	0.0	13.0
+Resultful	resultful.claims	386	23	66	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	121	0	0.0	9.3
+Resultful	resultful.claims	388	16	37	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	141	0	0.0	12.6
+Resultful	resultful.claims	389	16	59	2	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	141	0	0.0	12.6
+Resultful	resultful.claims	390	19	62	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	10.9
+Resultful	resultful.claims	392	10	26	1	1	1	0	0	0	0	0	0	0	0		4	4	1	3	8	value	141	0	0.0	16.0
+Resultful	resultful.claims	393	16	54	2	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	141	0	0.0	12.6
+Resultful	resultful.claims	394	16	54	1	1	1	0	0	0	0	0	0	0	0		4	4	1	1	6	value	126	0	0.0	12.6
+Resultful	resultful.claims	396	21	39	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	130	0	0.0	13.1
+Resultful	resultful.claims	397	23	61	3	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	130	0	0.0	15.3
+Resultful	resultful.claims	398	25	65	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	121	0	0.0	13.5
+Resultful	resultful.claims	400	21	39	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	130	0	0.0	15.1
+Resultful	resultful.claims	401	19	57	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	130	0	0.0	14.9
+Resultful	resultful.claims	402	21	61	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	126	0	0.0	15.1
+Resultful	resultful.claims	404	16	50	1	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.6
+Resultful	resultful.claims	405	18	63	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.8
+Resultful	resultful.claims	406	20	76	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	4	0	0.0	12.0
+Resultful	resultful.claims	411	16	50	1	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.6
+Resultful	resultful.claims	412	18	63	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.8
+Resultful	resultful.claims	413	20	76	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	4	0	0.0	12.0
+Resultful	resultful.claims	418	16	50	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	419	16	61	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	420	16	72	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	4	0	0.0	13.6
+Resultful	resultful.claims	425	16	50	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	426	16	61	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	427	16	72	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	4	0	0.0	13.6
+Resultful	resultful.claims	432	16	45	1	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.6
+Resultful	resultful.claims	433	18	58	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.8
+Resultful	resultful.claims	434	20	71	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	4	0	0.0	12.0
+Resultful	resultful.claims	439	16	45	1	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.6
+Resultful	resultful.claims	440	18	58	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	16	0	0.0	11.8
+Resultful	resultful.claims	441	20	71	2	0	0	0	0	0	0	0	0	2	0		4	4	1	0	4	value	4	0	0.0	12.0
+Resultful	resultful.claims	446	16	45	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	447	16	56	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	448	16	67	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	4	0	0.0	13.6
+Resultful	resultful.claims	453	16	45	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	454	16	56	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	16	0	0.0	13.6
+Resultful	resultful.claims	455	16	67	1	0	0	0	0	0	0	0	0	2	0		4	4	2	0	5	value	4	0	0.0	13.6
+Resultful	resultful.claims	460	14	43	1	0	0	0	0	0	0	0	0	0	1	log	2	2	1	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	461	13	53	2	0	0	0	0	0	0	0	0	0	1	log	2	2	1	1	4	value	121	0	0.0	11.3
+Resultful	resultful.claims	463	14	43	1	0	0	0	0	0	0	0	0	0	1	log	2	2	2	0	4	value	130	0	0.0	11.4
+Resultful	resultful.claims	464	11	51	1	0	0	0	0	0	0	0	0	0	1	log	2	2	2	1	5	value	126	0	0.0	13.1
+Resultful	resultful.claims	466	13	35	1	0	0	0	0	0	0	0	0	0	0		4	2	1	0	2	value	130	0	0.0	5.3
+Resultful	resultful.claims	467	12	45	2	0	0	0	0	0	0	0	0	0	0		4	2	1	1	3	value	121	0	0.0	7.2
+Resultful	resultful.claims	469	14	38	1	0	0	0	0	0	0	0	0	0	1	log	4	2	1	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	470	13	48	2	0	0	0	0	0	0	0	0	0	1	log	4	2	1	1	4	value	121	0	0.0	11.3
+Resultful	resultful.claims	472	13	35	1	0	0	0	0	0	0	0	0	0	0		4	2	2	0	3	value	130	0	0.0	7.3
+Resultful	resultful.claims	473	10	43	1	0	0	0	0	0	0	0	0	0	0		4	2	2	1	4	value	126	0	0.0	9.0
+Resultful	resultful.claims	475	14	38	1	0	0	0	0	0	0	0	0	0	1	log	4	2	2	0	4	value	130	0	0.0	11.4
+Resultful	resultful.claims	476	11	46	1	0	0	0	0	0	0	0	0	0	1	log	4	2	2	1	5	value	126	0	0.0	13.1
+Resultful	resultful.claims	478	13	42	1	1	1	0	0	0	0	0	0	0	0		2	2	1	2	5	value	130	0	0.0	12.3
+Resultful	resultful.claims	479	23	74	3	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	130	0	0.0	11.3
+Resultful	resultful.claims	480	20	71	2	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	121	0	0.0	11.0
+Resultful	resultful.claims	482	13	42	1	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	130	0	0.0	14.3
+Resultful	resultful.claims	483	19	70	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	130	0	0.0	10.9
+Resultful	resultful.claims	484	16	67	1	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	126	0	0.0	12.6
+Resultful	resultful.claims	486	10	30	1	0	0	0	0	0	0	0	0	0	0		4	2	1	1	3	value	130	0	0.0	7.0
+Resultful	resultful.claims	487	17	59	2	0	0	0	0	0	0	0	0	0	0		4	2	1	0	2	value	121	0	0.0	5.7
+Resultful	resultful.claims	489	13	37	1	1	1	0	0	0	0	0	0	0	0		4	2	1	2	5	value	130	0	0.0	12.3
+Resultful	resultful.claims	490	23	69	3	1	1	0	0	0	0	0	0	0	0		4	2	1	0	3	value	130	0	0.0	11.3
+Resultful	resultful.claims	491	20	66	2	1	1	0	0	0	0	0	0	0	0		4	2	1	1	4	value	121	0	0.0	11.0
+Resultful	resultful.claims	493	10	30	1	0	0	0	0	0	0	0	0	0	0		4	2	2	1	4	value	130	0	0.0	9.0
+Resultful	resultful.claims	494	13	55	1	0	0	0	0	0	0	0	0	0	0		4	2	2	0	3	value	126	0	0.0	7.3
+Resultful	resultful.claims	496	13	37	1	1	1	0	0	0	0	0	0	0	0		4	2	2	2	6	value	130	0	0.0	14.3
+Resultful	resultful.claims	497	19	65	2	1	1	0	0	0	0	0	0	0	0		4	2	2	0	4	value	130	0	0.0	10.9
+Resultful	resultful.claims	498	16	62	1	1	1	0	0	0	0	0	0	0	0		4	2	2	1	5	value	126	0	0.0	12.6
+Resultful	resultful.claims	500	18	69	2	0	0	0	0	0	0	0	0	0	0		9	9	0	0	8	value	3	0	0.0	8.1
+Resultful	resultful.claims	501	8	47	1	0	0	1	0	0	0	0	0	0	0		9	9	0	1	9	throws	7	0	0.0	10.1
+Resultful	resultful.claims	503	15	63	2	0	0	0	0	0	0	0	0	0	0		9	9	0	0	8	value	0	0	0.0	7.8
+Resultful	resultful.claims	504	7	43	1	0	0	1	0	0	0	0	0	0	0		9	9	0	1	9	throws	0	0	0.0	10.0
+Resultful	resultful.claims	506	18	69	2	0	0	0	0	0	0	0	0	0	0		9	9	1	0	9	value	3	0	0.0	10.1
+Resultful	resultful.claims	507	8	47	1	0	0	1	0	0	0	0	0	0	0		9	9	1	1	10	throws	7	0	0.0	12.1
+Resultful	resultful.claims	509	15	63	2	0	0	0	0	0	0	0	0	0	0		9	9	1	0	9	value	0	0	0.0	9.8
+Resultful	resultful.claims	510	7	43	1	0	0	1	0	0	0	0	0	0	0		9	9	1	1	10	throws	0	0	0.0	12.0
+Resultful	resultful.claims	512	10	41	1	0	0	0	0	0	0	0	0	0	0		9	9	1	0	9	value	2	0	0.0	9.3
+Resultful	resultful.claims	514	15	63	2	0	0	0	0	0	0	0	0	0	0		9	9	1	0	9	value	0	0	0.0	9.8
+Resultful	resultful.claims	515	7	43	1	0	0	1	0	0	0	0	0	0	0		9	9	1	1	10	throws	0	0	0.0	12.0
+Resultful	resultful.claims	517	18	69	2	0	0	0	0	0	0	0	0	0	0		9	9	2	0	10	value	3	0	0.0	12.1
+Resultful	resultful.claims	518	8	47	1	0	0	1	0	0	0	0	0	0	0		9	9	2	1	11	throws	7	0	0.0	14.1
+Resultful	resultful.claims	520	10	41	1	0	0	0	0	0	0	0	0	0	0		9	9	2	0	10	value	2	0	0.0	11.3
+Resultful	resultful.claims	522	15	63	2	0	0	0	0	0	0	0	0	0	0		9	9	2	0	10	value	0	0	0.0	11.8
+Resultful	resultful.claims	523	7	43	1	0	0	1	0	0	0	0	0	0	0		9	9	2	1	11	throws	0	0	0.0	14.0
+Resultful	resultful.claims	525	10	26	1	0	0	0	0	0	0	0	0	0	0		10	10	0	2	11	value	4	0	0.0	11.6
+Resultful	resultful.claims	526	20	58	3	0	0	0	0	0	0	0	0	0	0		10	10	0	0	9	value	4	0	0.0	10.6
+Resultful	resultful.claims	527	17	54	2	0	0	0	0	0	0	0	0	0	0		10	10	0	0	9	value	121	0	0.0	8.3
+Resultful	resultful.claims	529	10	26	1	0	0	0	0	0	0	0	0	0	0		10	10	0	2	11	value	4	0	0.0	11.6
+Resultful	resultful.claims	530	20	58	3	0	0	0	0	0	0	0	0	0	0		10	10	0	0	9	value	4	0	0.0	10.6
+Resultful	resultful.claims	531	17	54	2	0	0	0	0	0	0	0	0	0	0		10	10	0	0	9	value	121	0	0.0	8.3
+Resultful	resultful.claims	533	16	32	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	4	0	0.0	10.2
+Resultful	resultful.claims	534	20	58	3	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	4	0	0.0	12.6
+Resultful	resultful.claims	535	17	54	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	121	0	0.0	10.3
+Resultful	resultful.claims	537	10	26	1	0	0	0	0	0	0	0	0	0	0		10	10	1	2	12	value	4	0	0.0	13.6
+Resultful	resultful.claims	538	16	54	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	4	0	0.0	10.2
+Resultful	resultful.claims	539	13	50	1	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	126	0	0.0	9.9
+Resultful	resultful.claims	541	7	22	1	0	0	0	0	0	0	0	0	0	0		10	10	1	2	12	value	141	0	0.0	13.3
+Resultful	resultful.claims	542	10	28	1	0	0	0	0	0	0	0	0	0	0		10	10	1	2	12	value	2	0	0.0	13.6
+Resultful	resultful.claims	543	16	56	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	2	0	0.0	10.2
+Resultful	resultful.claims	545	16	32	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	4	0	0.0	10.2
+Resultful	resultful.claims	546	20	58	3	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	4	0	0.0	12.6
+Resultful	resultful.claims	547	17	54	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	121	0	0.0	10.3
+Resultful	resultful.claims	549	10	26	1	0	0	0	0	0	0	0	0	0	0		10	10	1	2	12	value	4	0	0.0	13.6
+Resultful	resultful.claims	550	16	54	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	4	0	0.0	10.2
+Resultful	resultful.claims	551	13	50	1	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	126	0	0.0	9.9
+Resultful	resultful.claims	553	7	22	1	0	0	0	0	0	0	0	0	0	0		10	10	1	2	12	value	141	0	0.0	13.3
+Resultful	resultful.claims	554	10	28	1	0	0	0	0	0	0	0	0	0	0		10	10	1	2	12	value	2	0	0.0	13.6
+Resultful	resultful.claims	555	16	56	2	0	0	0	0	0	0	0	0	0	0		10	10	1	0	10	value	2	0	0.0	10.2
+Resultful	resultful.claims	557	16	32	2	0	0	0	0	0	0	0	0	0	0		10	10	2	0	11	value	4	0	0.0	12.2
+Resultful	resultful.claims	558	16	54	2	0	0	0	0	0	0	0	0	0	0		10	10	2	0	11	value	4	0	0.0	12.2
+Resultful	resultful.claims	559	13	50	1	0	0	0	0	0	0	0	0	0	0		10	10	2	0	11	value	126	0	0.0	11.9
+Resultful	resultful.claims	561	16	32	2	0	0	0	0	0	0	0	0	0	0		10	10	2	0	11	value	4	0	0.0	12.2
+Resultful	resultful.claims	562	16	54	2	0	0	0	0	0	0	0	0	0	0		10	10	2	0	11	value	4	0	0.0	12.2
+Resultful	resultful.claims	563	13	50	1	0	0	0	0	0	0	0	0	0	0		10	10	2	0	11	value	126	0	0.0	11.9
+Resultful	resultful.claims	565	41	74	2	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	15	0	0.0	16.3
+Resultful	resultful.claims	566	54	132	3	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	6	0	0.0	19.6
+Resultful	resultful.claims	567	27	55	2	1	1	0	0	0	0	0	0	0	0		9	6	2	1	9	value	15	0	0.0	16.9
+Resultful	resultful.claims	568	44	122	3	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	3	0	0.0	18.6
+Resultful	resultful.claims	570	41	74	2	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	15	0	0.0	16.3
+Resultful	resultful.claims	571	54	132	3	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	6	0	0.0	19.6
+Resultful	resultful.claims	572	27	55	2	1	1	0	0	0	0	0	0	0	0		9	6	2	1	9	value	15	0	0.0	16.9
+Resultful	resultful.claims	573	44	122	3	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	3	0	0.0	18.6
+Resultful	resultful.claims	575	38	70	2	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	10	0	0.0	16.0
+Resultful	resultful.claims	576	51	128	3	1	1	0	0	0	0	0	0	0	0		9	6	2	0	8	value	4	0	0.0	19.3
+Resultful	resultful.claims	577	24	51	2	1	1	0	0	0	0	0	0	0	0		9	6	2	1	9	value	13	0	0.0	16.6
+Resultful	resultful.claims	579	41	74	2	1	1	0	0	0	0	0	0	0	0		9	6	3	0	9	value	15	0	0.0	18.3
+Resultful	resultful.claims	580	51	99	2	1	1	0	0	0	0	0	0	0	2	e1,e2	9	6	3	0	11	value	3	0	0.0	27.3
+Resultful	resultful.claims	581	27	55	2	1	1	0	0	0	0	0	0	0	0		9	6	3	1	10	value	15	0	0.0	18.9
+Resultful	resultful.claims	582	41	85	2	1	1	0	0	0	0	0	0	0	2	e0,e1	9	6	3	0	11	value	3	0	0.0	26.3
+Resultful	resultful.claims	584	43	81	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	15	0	0.0	20.5
+Resultful	resultful.claims	585	53	140	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	6	0	0.0	21.5
+Resultful	resultful.claims	586	29	62	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	1	8	value	15	0	0.0	21.1
+Resultful	resultful.claims	587	43	130	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	3	0	0.0	20.5
+Resultful	resultful.claims	589	41	74	2	1	1	0	0	0	0	0	0	0	0		9	6	3	0	9	value	15	0	0.0	18.3
+Resultful	resultful.claims	590	51	99	2	1	1	0	0	0	0	0	0	0	2	e1,e2	9	6	3	0	11	value	3	0	0.0	27.3
+Resultful	resultful.claims	591	27	55	2	1	1	0	0	0	0	0	0	0	0		9	6	3	1	10	value	15	0	0.0	18.9
+Resultful	resultful.claims	592	41	85	2	1	1	0	0	0	0	0	0	0	2	e0,e1	9	6	3	0	11	value	3	0	0.0	26.3
+Resultful	resultful.claims	594	43	81	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	15	0	0.0	20.5
+Resultful	resultful.claims	595	53	140	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	6	0	0.0	21.5
+Resultful	resultful.claims	596	29	62	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	1	8	value	15	0	0.0	21.1
+Resultful	resultful.claims	597	43	130	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	3	0	0.0	20.5
+Resultful	resultful.claims	599	38	70	2	1	1	0	0	0	0	0	0	0	0		9	6	3	0	9	value	10	0	0.0	18.0
+Resultful	resultful.claims	600	48	95	2	1	1	0	0	0	0	0	0	0	2	e1,e2	9	6	3	0	11	value	2	0	0.0	27.0
+Resultful	resultful.claims	601	24	51	2	1	1	0	0	0	0	0	0	0	0		9	6	3	1	10	value	13	0	0.0	18.6
+Resultful	resultful.claims	603	40	77	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	10	0	0.0	20.2
+Resultful	resultful.claims	604	50	136	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	0	7	value	4	0	0.0	21.2
+Resultful	resultful.claims	605	26	58	2	1	1	0	0	0	0	0	0	0	1	merge	9	3	3	1	8	value	13	0	0.0	20.8
+Resultful	resultful.claims	607	41	79	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	15	0	0.0	16.3
+Resultful	resultful.claims	608	52	125	3	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	6	0	0.0	19.4
+Resultful	resultful.claims	609	27	60	2	1	1	0	0	0	0	0	0	0	0		6	6	2	1	9	value	15	0	0.0	16.9
+Resultful	resultful.claims	610	40	102	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	3	0	0.0	16.2
+Resultful	resultful.claims	612	41	79	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	15	0	0.0	16.3
+Resultful	resultful.claims	613	52	125	3	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	6	0	0.0	19.4
+Resultful	resultful.claims	614	27	60	2	1	1	0	0	0	0	0	0	0	0		6	6	2	1	9	value	15	0	0.0	16.9
+Resultful	resultful.claims	615	40	102	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	3	0	0.0	16.2
+Resultful	resultful.claims	617	38	75	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	10	0	0.0	16.0
+Resultful	resultful.claims	618	49	121	3	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	4	0	0.0	19.1
+Resultful	resultful.claims	619	24	56	2	1	1	0	0	0	0	0	0	0	0		6	6	2	1	9	value	13	0	0.0	16.6
+Resultful	resultful.claims	621	41	79	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	15	0	0.0	18.3
+Resultful	resultful.claims	622	46	119	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	6	0	0.0	18.8
+Resultful	resultful.claims	623	27	60	2	1	1	0	0	0	0	0	0	0	0		6	6	3	1	10	value	15	0	0.0	18.9
+Resultful	resultful.claims	624	36	98	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	3	0	0.0	17.8
+Resultful	resultful.claims	626	41	79	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	15	0	0.0	18.3
+Resultful	resultful.claims	627	46	119	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	6	0	0.0	18.8
+Resultful	resultful.claims	628	27	60	2	1	1	0	0	0	0	0	0	0	0		6	6	3	1	10	value	15	0	0.0	18.9
+Resultful	resultful.claims	629	36	98	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	3	0	0.0	17.8
+Resultful	resultful.claims	631	38	75	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	10	0	0.0	18.0
+Resultful	resultful.claims	632	43	115	2	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	4	0	0.0	18.5
+Resultful	resultful.claims	633	24	56	2	1	1	0	0	0	0	0	0	0	0		6	6	3	1	10	value	13	0	0.0	18.6
+Resultful	resultful.claims	635	41	74	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	15	0	0.0	15.1
+Resultful	resultful.claims	636	52	120	3	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	6	0	0.0	18.2
+Resultful	resultful.claims	637	27	55	2	1	1	0	0	0	0	0	0	0	0		4	4	2	1	7	value	15	0	0.0	15.7
+Resultful	resultful.claims	638	40	97	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	3	0	0.0	15.0
+Resultful	resultful.claims	640	38	70	2	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	10	0	0.0	14.8
+Resultful	resultful.claims	641	49	116	3	1	1	0	0	0	0	0	0	0	0		4	4	2	0	6	value	4	0	0.0	17.9
+Resultful	resultful.claims	642	24	51	2	1	1	0	0	0	0	0	0	0	0		4	4	2	1	7	value	13	0	0.0	15.4
+Resultful	resultful.claims	644	41	74	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	15	0	0.0	17.1
+Resultful	resultful.claims	645	46	114	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	6	0	0.0	17.6
+Resultful	resultful.claims	646	27	55	2	1	1	0	0	0	0	0	0	0	0		4	4	3	1	8	value	15	0	0.0	17.7
+Resultful	resultful.claims	647	36	93	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	3	0	0.0	16.6
+Resultful	resultful.claims	649	38	70	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	10	0	0.0	16.8
+Resultful	resultful.claims	650	43	110	2	1	1	0	0	0	0	0	0	0	0		4	4	3	0	7	value	4	0	0.0	17.3
+Resultful	resultful.claims	651	24	51	2	1	1	0	0	0	0	0	0	0	0		4	4	3	1	8	value	13	0	0.0	17.4
+Resultful	resultful.claims	653	41	69	2	1	1	0	0	0	0	0	0	0	0		6	4	2	0	6	value	15	0	0.0	15.1
+Resultful	resultful.claims	654	54	127	3	1	1	0	0	0	0	0	0	0	0		6	4	2	0	6	value	6	0	0.0	18.4
+Resultful	resultful.claims	655	27	50	2	1	1	0	0	0	0	0	0	0	0		6	4	2	1	7	value	15	0	0.0	15.7
+Resultful	resultful.claims	656	44	117	3	1	1	0	0	0	0	0	0	0	0		6	4	2	0	6	value	3	0	0.0	17.4
+Resultful	resultful.claims	658	38	65	2	1	1	0	0	0	0	0	0	0	0		6	4	2	0	6	value	10	0	0.0	14.8
+Resultful	resultful.claims	659	51	123	3	1	1	0	0	0	0	0	0	0	0		6	4	2	0	6	value	4	0	0.0	18.1
+Resultful	resultful.claims	660	24	46	2	1	1	0	0	0	0	0	0	0	0		6	4	2	1	7	value	13	0	0.0	15.4
+Resultful	resultful.claims	662	41	69	2	1	1	0	0	0	0	0	0	0	0		6	4	3	0	7	value	15	0	0.0	17.1
+Resultful	resultful.claims	663	51	94	2	1	1	0	0	0	0	0	0	0	2	e1,e2	6	4	3	0	9	value	3	0	0.0	26.1
+Resultful	resultful.claims	664	27	50	2	1	1	0	0	0	0	0	0	0	0		6	4	3	1	8	value	15	0	0.0	17.7
+Resultful	resultful.claims	665	41	80	2	1	1	0	0	0	0	0	0	0	2	e0,e1	6	4	3	0	9	value	3	0	0.0	25.1
+Resultful	resultful.claims	667	43	76	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	0	6	value	15	0	0.0	19.3
+Resultful	resultful.claims	668	53	135	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	0	6	value	6	0	0.0	20.3
+Resultful	resultful.claims	669	29	57	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	1	7	value	15	0	0.0	19.9
+Resultful	resultful.claims	670	43	125	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	0	6	value	3	0	0.0	19.3
+Resultful	resultful.claims	672	38	65	2	1	1	0	0	0	0	0	0	0	0		6	4	3	0	7	value	10	0	0.0	16.8
+Resultful	resultful.claims	673	48	90	2	1	1	0	0	0	0	0	0	0	2	e1,e2	6	4	3	0	9	value	2	0	0.0	25.8
+Resultful	resultful.claims	674	24	46	2	1	1	0	0	0	0	0	0	0	0		6	4	3	1	8	value	13	0	0.0	17.4
+Resultful	resultful.claims	676	40	72	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	0	6	value	10	0	0.0	19.0
+Resultful	resultful.claims	677	50	131	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	0	6	value	4	0	0.0	20.0
+Resultful	resultful.claims	678	26	53	2	1	1	0	0	0	0	0	0	0	1	merge	6	2	3	1	7	value	13	0	0.0	19.6
+Resultful	resultful.claims	680	7	20	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	4	0	0.0	2.7
+Resultful	resultful.claims	682	7	15	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	4	0	0.0	2.7
+Resultful	resultful.claims	684	15	36	1	1	1	0	0	0	0	0	0	0	1	f	4	4	2	1	8	value	141	0	0.0	18.5
+Resultful	resultful.claims	685	25	68	3	1	1	0	0	0	0	0	0	0	1	f	4	4	2	0	7	value	121	0	0.0	19.5
+Resultful	resultful.claims	687	20	43	1	1	1	0	0	0	0	0	0	0	1	f	4	4	3	0	8	value	130	0	0.0	19.0
+Resultful	resultful.claims	688	27	72	3	1	1	0	0	0	0	0	0	0	1	f	4	4	3	0	8	value	121	0	0.0	21.7
+Resultful	resultful.claims	690	15	36	1	1	1	0	0	0	0	0	0	0	1	f	4	4	3	1	9	value	141	0	0.0	20.5
+Resultful	resultful.claims	691	21	64	2	1	1	0	0	0	0	0	0	0	1	f	4	4	3	0	8	value	126	0	0.0	19.1
+Resultful	resultful.claims	693	20	43	1	1	1	0	0	0	0	0	0	0	1	f	4	4	4	0	9	value	130	0	0.0	21.0
+Resultful	resultful.claims	694	23	68	2	1	1	0	0	0	0	0	0	0	1	f	4	4	4	0	9	value	126	0	0.0	21.3
+Resultful	resultful.claims	696	15	31	1	1	1	0	0	0	0	0	0	0	1	f	4	4	2	1	8	value	141	0	0.0	18.5
+Resultful	resultful.claims	697	25	63	3	1	1	0	0	0	0	0	0	0	1	f	4	4	2	0	7	value	121	0	0.0	19.5
+Resultful	resultful.claims	699	20	38	1	1	1	0	0	0	0	0	0	0	1	f	4	4	3	0	8	value	130	0	0.0	19.0
+Resultful	resultful.claims	700	27	67	3	1	1	0	0	0	0	0	0	0	1	f	4	4	3	0	8	value	121	0	0.0	21.7
+Resultful	resultful.claims	702	15	31	1	1	1	0	0	0	0	0	0	0	1	f	4	4	3	1	9	value	141	0	0.0	20.5
+Resultful	resultful.claims	703	21	59	2	1	1	0	0	0	0	0	0	0	1	f	4	4	3	0	8	value	126	0	0.0	19.1
+Resultful	resultful.claims	705	20	38	1	1	1	0	0	0	0	0	0	0	1	f	4	4	4	0	9	value	130	0	0.0	21.0
+Resultful	resultful.claims	706	23	63	2	1	1	0	0	0	0	0	0	0	1	f	4	4	4	0	9	value	126	0	0.0	21.3
+Resultful	resultful.claims	708	13	32	1	1	1	0	0	0	0	0	0	0	0		6	6	1	1	8	value	141	0	0.0	13.5
+Resultful	resultful.claims	709	20	61	2	1	1	0	0	0	0	0	0	0	0		6	6	1	0	7	value	121	0	0.0	12.2
+Resultful	resultful.claims	711	11	27	1	0	0	0	0	0	0	0	0	0	0		6	6	1	1	7	value	141	0	0.0	10.3
+Resultful	resultful.claims	712	18	56	2	0	0	0	0	0	0	0	0	0	0		6	6	1	0	6	value	121	0	0.0	9.0
+Resultful	resultful.claims	714	18	39	1	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	130	0	0.0	14.0
+Resultful	resultful.claims	715	22	65	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	121	0	0.0	14.4
+Resultful	resultful.claims	717	13	32	1	1	1	0	0	0	0	0	0	0	0		6	6	2	1	9	value	141	0	0.0	15.5
+Resultful	resultful.claims	718	16	57	1	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	126	0	0.0	13.8
+Resultful	resultful.claims	720	11	27	1	0	0	0	0	0	0	0	0	0	0		6	6	2	1	8	value	141	0	0.0	12.3
+Resultful	resultful.claims	721	14	52	1	0	0	0	0	0	0	0	0	0	0		6	6	2	0	7	value	126	0	0.0	10.6
+Resultful	resultful.claims	723	18	39	1	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	130	0	0.0	16.0
+Resultful	resultful.claims	724	18	61	1	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	126	0	0.0	16.0
+Resultful	resultful.claims	726	8	24	1	0	0	0	0	0	0	0	0	0	1	f	6	6	0	2	8	value	141	0	0.0	14.0
+Resultful	resultful.claims	727	21	59	3	0	0	0	0	0	0	0	0	0	1	f	6	6	0	0	6	value	121	0	0.0	13.3
+Resultful	resultful.claims	729	8	29	1	0	0	0	0	0	0	0	0	0	1	f	6	6	0	2	8	value	141	0	0.0	14.0
+Resultful	resultful.claims	730	21	64	3	0	0	0	0	0	0	0	0	0	1	f	6	6	0	0	6	value	121	0	0.0	13.3
+Resultful	resultful.claims	732	8	29	1	0	0	0	0	0	0	0	0	0	1	f	6	6	1	2	9	value	141	0	0.0	16.0
+Resultful	resultful.claims	733	21	64	3	0	0	0	0	0	0	0	0	0	1	f	6	6	1	0	7	value	121	0	0.0	15.3
+Resultful	resultful.claims	735	20	63	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	130	0	0.0	14.2
+Resultful	resultful.claims	736	24	99	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	126	0	0.0	14.6
+Resultful	resultful.claims	738	14	35	1	0	0	0	0	0	0	0	0	0	1	f	6	6	2	0	8	value	130	0	0.0	14.6
+Resultful	resultful.claims	739	21	64	3	0	0	0	0	0	0	0	0	0	1	f	6	6	2	0	8	value	121	0	0.0	17.3
+Resultful	resultful.claims	741	8	29	1	0	0	0	0	0	0	0	0	0	1	f	6	6	2	2	10	value	141	0	0.0	18.0
+Resultful	resultful.claims	742	17	60	2	0	0	0	0	0	0	0	0	0	1	f	6	6	2	0	8	value	126	0	0.0	14.9
+Resultful	resultful.claims	744	14	35	1	0	0	0	0	0	0	0	0	0	1	f	6	6	3	0	9	value	130	0	0.0	16.6
+Resultful	resultful.claims	745	17	60	2	0	0	0	0	0	0	0	0	0	1	f	6	6	3	0	9	value	126	0	0.0	16.9
+Resultful	resultful.claims	747	8	24	1	0	0	0	0	0	0	0	0	0	1	f	6	6	1	2	9	value	141	0	0.0	16.0
+Resultful	resultful.claims	748	21	59	3	0	0	0	0	0	0	0	0	0	1	f	6	6	1	0	7	value	121	0	0.0	15.3
+Resultful	resultful.claims	750	20	58	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	130	0	0.0	14.2
+Resultful	resultful.claims	751	24	94	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	126	0	0.0	14.6
+Resultful	resultful.claims	753	14	30	1	0	0	0	0	0	0	0	0	0	1	f	6	6	2	0	8	value	130	0	0.0	14.6
+Resultful	resultful.claims	754	21	59	3	0	0	0	0	0	0	0	0	0	1	f	6	6	2	0	8	value	121	0	0.0	17.3
+Resultful	resultful.claims	756	8	24	1	0	0	0	0	0	0	0	0	0	1	f	6	6	2	2	10	value	141	0	0.0	18.0
+Resultful	resultful.claims	757	17	55	2	0	0	0	0	0	0	0	0	0	1	f	6	6	2	0	8	value	126	0	0.0	14.9
+Resultful	resultful.claims	759	14	30	1	0	0	0	0	0	0	0	0	0	1	f	6	6	3	0	9	value	130	0	0.0	16.6
+Resultful	resultful.claims	760	17	55	2	0	0	0	0	0	0	0	0	0	1	f	6	6	3	0	9	value	126	0	0.0	16.9
+Resultful	resultful.claims	762	13	27	1	1	1	0	0	0	0	0	0	0	0		6	6	1	1	8	value	141	0	0.0	13.5
+Resultful	resultful.claims	763	20	56	2	1	1	0	0	0	0	0	0	0	0		6	6	1	0	7	value	121	0	0.0	12.2
+Resultful	resultful.claims	765	11	22	1	0	0	0	0	0	0	0	0	0	0		6	6	1	1	7	value	141	0	0.0	10.3
+Resultful	resultful.claims	766	18	51	2	0	0	0	0	0	0	0	0	0	0		6	6	1	0	6	value	121	0	0.0	9.0
+Resultful	resultful.claims	768	18	34	1	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	130	0	0.0	14.0
+Resultful	resultful.claims	769	22	60	2	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	121	0	0.0	14.4
+Resultful	resultful.claims	771	13	27	1	1	1	0	0	0	0	0	0	0	0		6	6	2	1	9	value	141	0	0.0	15.5
+Resultful	resultful.claims	772	16	52	1	1	1	0	0	0	0	0	0	0	0		6	6	2	0	8	value	126	0	0.0	13.8
+Resultful	resultful.claims	774	11	22	1	0	0	0	0	0	0	0	0	0	0		6	6	2	1	8	value	141	0	0.0	12.3
+Resultful	resultful.claims	775	14	47	1	0	0	0	0	0	0	0	0	0	0		6	6	2	0	7	value	126	0	0.0	10.6
+Resultful	resultful.claims	777	18	34	1	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	130	0	0.0	16.0
+Resultful	resultful.claims	778	18	56	1	1	1	0	0	0	0	0	0	0	0		6	6	3	0	9	value	126	0	0.0	16.0
+Resultful	resultful.claims	780	13	62	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	1	7	value	141	0	0.0	18.3
+Resultful	resultful.claims	781	20	84	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	121	0	0.0	16.0
+Resultful	resultful.claims	783	16	62	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	130	0	0.0	17.6
+Resultful	resultful.claims	784	20	84	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	121	0	0.0	18.0
+Resultful	resultful.claims	786	13	62	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	1	8	value	141	0	0.0	20.3
+Resultful	resultful.claims	787	16	80	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	126	0	0.0	17.6
+Resultful	resultful.claims	789	16	62	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	3	0	8	value	130	0	0.0	19.6
+Resultful	resultful.claims	790	16	80	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	3	0	8	value	126	0	0.0	19.6
+Resultful	resultful.claims	792	13	57	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	1	7	value	141	0	0.0	18.3
+Resultful	resultful.claims	793	20	79	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	121	0	0.0	16.0
+Resultful	resultful.claims	795	16	57	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	130	0	0.0	17.6
+Resultful	resultful.claims	796	20	79	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	121	0	0.0	18.0
+Resultful	resultful.claims	798	13	57	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	1	8	value	141	0	0.0	20.3
+Resultful	resultful.claims	799	16	75	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	126	0	0.0	17.6
+Resultful	resultful.claims	801	16	57	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	3	0	8	value	130	0	0.0	19.6
+Resultful	resultful.claims	802	16	75	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	3	0	8	value	126	0	0.0	19.6
+Resultful	resultful.claims	804	5	11	1	0	0	0	0	0	0	0	0	0	0		4	2	0	1	2	value	0	0	0.0	4.5
+Resultful	resultful.claims	806	5	11	1	0	0	0	0	0	0	0	0	0	0		4	2	1	1	3	value	0	0	0.0	6.5
+Resultful	resultful.claims	808	10	19	1	0	0	0	0	0	0	0	0	0	0		4	2	1	0	2	value	4	0	0.0	5.0
+Resultful	resultful.claims	810	10	19	1	0	0	0	0	0	0	0	0	0	0		4	2	2	0	3	value	4	0	0.0	7.0
+Resultful	resultful.claims	812	9	23	1	0	0	0	0	0	0	0	0	0	0		30	6	0	3	8	value	3	0	0.0	12.1
+Resultful	resultful.claims	813	19	55	2	0	0	0	0	0	0	0	0	0	0		30	6	0	1	6	value	1	0	0.0	9.1
+Resultful	resultful.claims	814	19	55	2	0	0	0	0	0	0	0	0	0	0		30	6	0	1	6	value	1	0	0.0	9.1
+Resultful	resultful.claims	815	26	83	2	0	0	0	0	0	0	0	0	0	0		30	6	0	0	5	value	4	0	0.0	7.8
+Resultful	resultful.claims	817	9	23	1	0	0	0	0	0	0	0	0	0	0		30	6	1	3	9	value	3	0	0.0	14.1
+Resultful	resultful.claims	818	15	35	1	0	0	0	0	0	0	0	0	0	1	e2	30	6	1	1	8	value	1	0	0.0	14.7
+Resultful	resultful.claims	819	15	35	1	0	0	0	0	0	0	0	0	0	1	e1	30	6	1	1	8	value	1	0	0.0	14.7
+Resultful	resultful.claims	820	23	50	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	6	1	0	8	value	4	0	0.0	17.5
+Resultful	resultful.claims	822	10	28	1	0	0	0	0	0	0	0	0	0	1	merge	30	7	1	3	11	value	3	0	0.0	18.6
+Resultful	resultful.claims	823	16	56	1	0	0	0	0	0	0	0	0	0	1	merge	30	7	1	1	9	value	1	0	0.0	15.2
+Resultful	resultful.claims	824	16	56	1	0	0	0	0	0	0	0	0	0	1	merge	30	7	1	1	9	value	1	0	0.0	15.2
+Resultful	resultful.claims	825	24	89	2	0	0	0	0	0	0	0	0	0	1	merge	30	7	1	0	8	value	4	0	0.0	14.0
+Resultful	resultful.claims	827	22	37	2	0	0	0	0	0	0	0	0	0	0		30	6	2	0	7	value	3	0	0.0	11.4
+Resultful	resultful.claims	828	22	58	2	0	0	0	0	0	0	0	0	0	0		30	6	2	0	7	value	1	0	0.0	11.4
+Resultful	resultful.claims	829	22	58	2	0	0	0	0	0	0	0	0	0	0		30	6	2	0	7	value	1	0	0.0	11.4
+Resultful	resultful.claims	830	26	83	2	0	0	0	0	0	0	0	0	0	0		30	6	2	0	7	value	4	0	0.0	11.8
+Resultful	resultful.claims	832	22	37	2	0	0	0	0	0	0	0	0	0	0		30	6	3	0	8	value	3	0	0.0	13.4
+Resultful	resultful.claims	833	18	38	1	0	0	0	0	0	0	0	0	0	1	e2	30	6	3	0	9	value	1	0	0.0	17.0
+Resultful	resultful.claims	834	18	38	1	0	0	0	0	0	0	0	0	0	1	e1	30	6	3	0	9	value	1	0	0.0	17.0
+Resultful	resultful.claims	835	23	50	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	6	3	0	10	value	4	0	0.0	21.5
+Resultful	resultful.claims	837	23	42	2	0	0	0	0	0	0	0	0	0	1	merge	30	7	3	0	10	value	3	0	0.0	17.9
+Resultful	resultful.claims	838	19	59	1	0	0	0	0	0	0	0	0	0	1	merge	30	7	3	0	10	value	1	0	0.0	17.5
+Resultful	resultful.claims	839	19	59	1	0	0	0	0	0	0	0	0	0	1	merge	30	7	3	0	10	value	1	0	0.0	17.5
+Resultful	resultful.claims	840	24	89	2	0	0	0	0	0	0	0	0	0	1	merge	30	7	3	0	10	value	4	0	0.0	18.0
+Resultful	resultful.claims	842	23	40	2	0	0	0	0	0	0	0	0	0	2	a,b	30	6	3	0	10	value	6	0	0.0	21.5
+Resultful	resultful.claims	843	22	58	2	0	0	0	0	0	0	0	0	0	1	a	30	6	3	0	9	value	2	0	0.0	17.4
+Resultful	resultful.claims	844	22	58	2	0	0	0	0	0	0	0	0	0	1	b	30	6	3	0	9	value	2	0	0.0	17.4
+Resultful	resultful.claims	845	26	83	2	0	0	0	0	0	0	0	0	0	0		30	6	3	0	8	value	4	0	0.0	13.8
+Resultful	resultful.claims	847	29	47	2	0	0	0	0	0	0	0	0	0	0		30	7	3	0	9	value	3	0	0.0	14.5
+Resultful	resultful.claims	848	27	65	2	0	0	0	0	0	0	0	0	0	0		30	7	3	0	9	value	1	0	0.0	14.3
+Resultful	resultful.claims	849	31	90	2	0	0	0	0	0	0	0	0	0	0		30	7	3	0	9	value	1	0	0.0	14.7
+Resultful	resultful.claims	851	24	53	2	0	0	0	0	0	0	0	0	0	3	a,b,plusFunc	30	7	3	0	12	value	6	0	0.0	26.0
+Resultful	resultful.claims	852	23	66	2	0	0	0	0	0	0	0	0	0	2	a,plusFunc	30	7	3	0	11	value	2	0	0.0	21.9
+Resultful	resultful.claims	853	23	66	2	0	0	0	0	0	0	0	0	0	2	b,plusFunc	30	7	3	0	11	value	2	0	0.0	21.9
+Resultful	resultful.claims	854	27	91	2	0	0	0	0	0	0	0	0	0	1	plusFunc	30	7	3	0	10	value	4	0	0.0	18.3
+Resultful	resultful.claims	856	23	40	2	0	0	0	0	0	0	0	0	0	2	a,b	30	6	4	0	11	value	6	0	0.0	23.5
+Resultful	resultful.claims	857	18	38	1	0	0	0	0	0	0	0	0	0	2	a,e2	30	6	4	0	11	value	2	0	0.0	23.0
+Resultful	resultful.claims	858	18	38	1	0	0	0	0	0	0	0	0	0	2	b,e1	30	6	4	0	11	value	2	0	0.0	23.0
+Resultful	resultful.claims	859	23	50	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	6	4	0	11	value	4	0	0.0	23.5
+Resultful	resultful.claims	861	29	47	2	0	0	0	0	0	0	0	0	0	0		30	7	4	0	10	value	3	0	0.0	16.5
+Resultful	resultful.claims	862	23	45	1	0	0	0	0	0	0	0	0	0	1	e1	30	7	4	0	11	value	1	0	0.0	19.9
+Resultful	resultful.claims	863	28	57	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	7	4	0	12	value	1	0	0.0	24.4
+Resultful	resultful.claims	865	30	52	2	0	0	0	0	0	0	0	0	0	1	merge	30	4	4	0	8	value	3	0	0.0	19.0
+Resultful	resultful.claims	866	24	66	1	0	0	0	0	0	0	0	0	0	1	merge	30	4	4	0	8	value	1	0	0.0	18.4
+Resultful	resultful.claims	867	29	96	2	0	0	0	0	0	0	0	0	0	1	merge	30	4	4	0	8	value	1	0	0.0	18.9
+Resultful	resultful.claims	869	24	53	2	0	0	0	0	0	0	0	0	0	3	a,b,plusFunc	30	7	4	0	13	value	6	0	0.0	28.0
+Resultful	resultful.claims	870	19	46	1	0	0	0	0	0	0	0	0	0	3	a,e2,plusFunc	30	7	4	0	13	value	2	0	0.0	27.5
+Resultful	resultful.claims	871	19	46	1	0	0	0	0	0	0	0	0	0	3	b,e1,plusFunc	30	7	4	0	13	value	2	0	0.0	27.5
+Resultful	resultful.claims	872	24	58	2	0	0	0	0	0	0	0	0	0	3	e1,e2,plusFunc	30	7	4	0	13	value	4	0	0.0	28.0
+Resultful	resultful.claims	874	24	45	2	0	0	0	0	0	0	0	0	0	3	a,b,merge	30	7	4	0	13	value	6	0	0.0	28.0
+Resultful	resultful.claims	875	19	59	1	0	0	0	0	0	0	0	0	0	2	a,merge	30	7	4	0	12	value	2	0	0.0	23.5
+Resultful	resultful.claims	876	19	59	1	0	0	0	0	0	0	0	0	0	2	b,merge	30	7	4	0	12	value	2	0	0.0	23.5
+Resultful	resultful.claims	877	24	89	2	0	0	0	0	0	0	0	0	0	1	merge	30	7	4	0	11	value	4	0	0.0	20.0
+Resultful	resultful.claims	879	26	60	2	0	0	0	0	0	0	0	0	0	4	a,b,merge,plusFunc	30	4	4	0	11	value	6	0	0.0	30.6
+Resultful	resultful.claims	880	21	69	1	0	0	0	0	0	0	0	0	0	3	a,merge,plusFunc	30	4	4	0	10	value	2	0	0.0	26.1
+Resultful	resultful.claims	881	21	69	1	0	0	0	0	0	0	0	0	0	3	b,merge,plusFunc	30	4	4	0	10	value	2	0	0.0	26.1
+Resultful	resultful.claims	882	26	99	2	0	0	0	0	0	0	0	0	0	2	merge,plusFunc	30	4	4	0	9	value	4	0	0.0	22.6
+Resultful	resultful.claims	885	36	57	2	0	0	0	0	0	0	0	0	0	0		30	4	4	0	7	value	3	0	0.0	15.6
+Resultful	resultful.claims	886	32	72	2	0	0	0	0	0	0	0	0	0	0		30	4	4	0	7	value	1	0	0.0	15.2
+Resultful	resultful.claims	887	36	97	2	0	0	0	0	0	0	0	0	0	0		30	4	4	0	7	value	1	0	0.0	15.6
+Resultful	resultful.claims	889	36	57	2	0	0	0	0	0	0	0	0	0	0		30	4	5	0	8	value	3	0	0.0	17.6
+Resultful	resultful.claims	890	28	52	1	0	0	0	0	0	0	0	0	0	1	e1	30	4	5	0	9	value	1	0	0.0	20.8
+Resultful	resultful.claims	891	33	64	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	4	5	0	10	value	1	0	0.0	25.3
+Resultful	resultful.claims	893	37	62	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	5	0	8	value	3	0	0.0	20.9
+Resultful	resultful.claims	894	29	73	1	0	0	0	0	0	0	0	0	0	1	merge	30	3	5	0	8	value	1	0	0.0	20.1
+Resultful	resultful.claims	895	34	103	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	5	0	8	value	1	0	0.0	20.6
+Resultful	resultful.claims	897	43	67	2	0	0	0	0	0	0	0	0	0	0		30	3	5	0	7	value	3	0	0.0	17.5
+Resultful	resultful.claims	898	37	79	2	0	0	0	0	0	0	0	0	0	0		30	3	5	0	7	value	1	0	0.0	16.9
+Resultful	resultful.claims	899	41	104	2	0	0	0	0	0	0	0	0	0	0		30	3	5	0	7	value	1	0	0.0	17.3
+Resultful	resultful.claims	901	43	67	2	0	0	0	0	0	0	0	0	0	0		30	3	6	0	8	value	3	0	0.0	19.5
+Resultful	resultful.claims	902	33	59	1	0	0	0	0	0	0	0	0	0	1	e1	30	3	6	0	9	value	1	0	0.0	22.5
+Resultful	resultful.claims	903	38	71	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	3	6	0	10	value	1	0	0.0	27.0
+Resultful	resultful.claims	905	44	72	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	6	0	9	value	3	0	0.0	23.6
+Resultful	resultful.claims	906	34	80	1	0	0	0	0	0	0	0	0	0	1	merge	30	3	6	0	9	value	1	0	0.0	22.6
+Resultful	resultful.claims	907	39	110	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	6	0	9	value	1	0	0.0	23.1
+Resultful	resultful.claims	909	50	77	2	0	0	0	0	0	0	0	0	0	0		30	3	6	0	8	value	3	0	0.0	20.2
+Resultful	resultful.claims	910	42	86	2	0	0	0	0	0	0	0	0	0	0		30	3	6	0	8	value	1	0	0.0	19.4
+Resultful	resultful.claims	911	46	111	2	0	0	0	0	0	0	0	0	0	0		30	3	6	0	8	value	1	0	0.0	19.8
+Resultful	resultful.claims	913	50	77	2	0	0	0	0	0	0	0	0	0	0		30	3	7	0	9	value	3	0	0.0	22.2
+Resultful	resultful.claims	914	38	66	1	0	0	0	0	0	0	0	0	0	1	e1	30	3	7	0	10	value	1	0	0.0	25.0
+Resultful	resultful.claims	915	43	78	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	3	7	0	11	value	1	0	0.0	29.5
+Resultful	resultful.claims	917	51	82	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	7	0	10	value	3	0	0.0	26.3
+Resultful	resultful.claims	918	39	87	1	0	0	0	0	0	0	0	0	0	1	merge	30	3	7	0	10	value	1	0	0.0	25.1
+Resultful	resultful.claims	919	44	117	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	7	0	10	value	1	0	0.0	25.6
+Resultful	resultful.claims	921	57	87	2	0	0	0	0	0	0	0	0	0	0		30	3	7	0	9	value	3	0	0.0	22.9
+Resultful	resultful.claims	922	47	93	2	0	0	0	0	0	0	0	0	0	0		30	3	7	0	9	value	1	0	0.0	21.9
+Resultful	resultful.claims	923	51	118	2	0	0	0	0	0	0	0	0	0	0		30	3	7	0	9	value	1	0	0.0	22.3
+Resultful	resultful.claims	925	57	87	2	0	0	0	0	0	0	0	0	0	0		30	3	8	0	10	value	3	0	0.0	24.9
+Resultful	resultful.claims	926	43	73	1	0	0	0	0	0	0	0	0	0	1	e1	30	3	8	0	11	value	1	0	0.0	27.5
+Resultful	resultful.claims	927	48	85	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	3	8	0	12	value	1	0	0.0	32.0
+Resultful	resultful.claims	929	58	92	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	8	0	11	value	3	0	0.0	29.0
+Resultful	resultful.claims	930	44	94	1	0	0	0	0	0	0	0	0	0	1	merge	30	3	8	0	11	value	1	0	0.0	27.6
+Resultful	resultful.claims	931	49	124	2	0	0	0	0	0	0	0	0	0	1	merge	30	3	8	0	11	value	1	0	0.0	28.1
+Resultful	resultful.claims	933	64	97	2	0	0	0	0	0	0	0	0	0	0		30	3	8	0	10	value	3	0	0.0	25.6
+Resultful	resultful.claims	934	52	100	2	0	0	0	0	0	0	0	0	0	0		30	3	8	0	10	value	1	0	0.0	24.4
+Resultful	resultful.claims	935	56	125	2	0	0	0	0	0	0	0	0	0	0		30	3	8	0	10	value	1	0	0.0	24.8
+Resultful	resultful.claims	937	64	97	2	0	0	0	0	0	0	0	0	0	0		30	3	9	0	11	value	3	0	0.0	27.6
+Resultful	resultful.claims	938	48	80	1	0	0	0	0	0	0	0	0	0	1	e1	30	3	9	0	12	value	1	0	0.0	30.0
+Resultful	resultful.claims	939	53	92	2	0	0	0	0	0	0	0	0	0	2	e1,e2	30	3	9	0	13	value	1	0	0.0	34.5
+Resultful	resultful.claims	941	65	102	2	0	0	0	0	0	0	0	0	0	1	merge	30	1	9	0	10	value	3	0	0.0	28.5
+Resultful	resultful.claims	942	49	101	1	0	0	0	0	0	0	0	0	0	1	merge	30	1	9	0	10	value	1	0	0.0	26.9
+Resultful	resultful.claims	943	54	131	2	0	0	0	0	0	0	0	0	0	1	merge	30	1	9	0	10	value	1	0	0.0	27.4
+Resultful	resultful.claims	945	13	31	1	0	0	0	0	0	0	0	0	0	0		10	5	0	4	8	value	5	0	0.0	13.9
+Resultful	resultful.claims	946	32	95	3	0	0	0	0	0	0	0	0	0	0		10	5	0	2	6	value	2	0	0.0	13.8
+Resultful	resultful.claims	947	8	21	1	0	0	0	0	0	0	0	0	0	0		10	5	0	2	6	value	52	0	0.0	9.4
+Resultful	resultful.claims	949	34	63	2	1	1	0	0	0	0	0	0	0	0		3	2	1	0	3	value	28	0	0.0	10.4
+Resultful	resultful.claims	950	47	121	3	1	1	0	0	0	0	0	0	0	0		3	2	1	0	3	value	11	0	0.0	13.7
+Resultful	resultful.claims	951	18	63	2	1	1	1	0	0	0	0	0	0	0		3	2	1	1	4	throws	52	0	0.0	11.8
+Resultful	resultful.claims	953	34	63	2	1	1	0	0	0	0	0	0	0	0		3	2	2	0	4	value	28	0	0.0	12.4
+Resultful	resultful.claims	954	44	88	2	1	1	0	0	0	0	0	0	0	2	e1,e2	3	2	2	0	6	value	5	0	0.0	21.4
+Resultful	resultful.claims	955	18	63	2	1	1	1	0	0	0	0	0	0	0		3	2	2	1	5	throws	52	0	0.0	13.8
+Resultful	resultful.claims	957	36	70	2	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	0	4	value	28	0	0.0	14.6
+Resultful	resultful.claims	958	46	129	2	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	0	4	value	12	0	0.0	15.6
+Resultful	resultful.claims	959	20	70	2	1	1	1	0	0	0	0	0	0	1	merge	3	1	2	1	5	throws	52	0	0.0	16.0
+Resultful	resultful.claims	961	13	36	1	0	0	0	0	0	0	0	0	0	0		6	4	0	4	7	value	5	0	0.0	13.3
+Resultful	resultful.claims	962	30	88	3	0	0	0	0	0	0	0	0	0	0		6	4	0	2	5	value	2	0	0.0	13.0
+Resultful	resultful.claims	963	8	26	1	0	0	0	0	0	0	0	0	0	0		6	4	0	2	5	value	52	0	0.0	8.8
+Resultful	resultful.claims	965	34	68	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	28	0	0.0	10.4
+Resultful	resultful.claims	966	45	114	3	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	11	0	0.0	13.5
+Resultful	resultful.claims	967	18	68	2	1	1	1	0	0	0	0	0	0	0		2	2	1	1	4	throws	52	0	0.0	11.8
+Resultful	resultful.claims	969	34	68	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	28	0	0.0	12.4
+Resultful	resultful.claims	970	39	108	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	12.9
+Resultful	resultful.claims	971	18	68	2	1	1	1	0	0	0	0	0	0	0		2	2	2	1	5	throws	52	0	0.0	13.8
+Resultful	resultful.claims	973	10	30	1	0	0	0	0	0	0	0	0	0	0		6	4	1	4	8	value	0	0	0.0	15.0
+Resultful	resultful.claims	974	21	76	2	0	0	0	0	0	0	0	0	0	0		6	4	1	2	6	value	0	0	0.0	12.1
+Resultful	resultful.claims	975	5	20	1	0	0	0	0	0	0	0	0	0	0		6	4	1	1	5	value	0	0	0.0	8.5
+Resultful	resultful.claims	977	34	63	2	1	1	0	0	0	0	0	0	0	0		6	2	1	0	3	value	28	0	0.0	10.4
+Resultful	resultful.claims	978	45	109	3	1	1	0	0	0	0	0	0	0	0		6	2	1	0	3	value	11	0	0.0	13.5
+Resultful	resultful.claims	979	18	63	2	1	1	1	0	0	0	0	0	0	0		6	2	1	1	4	throws	52	0	0.0	11.8
+Resultful	resultful.claims	981	13	36	1	0	0	0	0	0	0	0	0	0	0		6	4	1	4	8	value	5	0	0.0	15.3
+Resultful	resultful.claims	982	24	82	2	0	0	0	0	0	0	0	0	0	0		6	4	1	2	6	value	2	0	0.0	12.4
+Resultful	resultful.claims	983	8	26	1	0	0	0	0	0	0	0	0	0	0		6	4	1	2	6	value	52	0	0.0	10.8
+Resultful	resultful.claims	985	35	64	2	0	0	0	0	0	0	0	0	0	0		6	4	2	0	5	value	28	0	0.0	11.5
+Resultful	resultful.claims	986	30	88	2	0	0	0	0	0	0	0	0	0	0		6	4	2	0	5	value	12	0	0.0	11.0
+Resultful	resultful.claims	987	9	48	1	0	0	1	0	0	0	0	0	0	0		6	4	2	1	6	throws	52	0	0.0	11.9
+Resultful	resultful.claims	989	34	63	2	1	1	0	0	0	0	0	0	0	0		6	2	2	0	4	value	28	0	0.0	12.4
+Resultful	resultful.claims	990	39	103	2	1	1	0	0	0	0	0	0	0	0		6	2	2	0	4	value	12	0	0.0	12.9
+Resultful	resultful.claims	991	18	63	2	1	1	1	0	0	0	0	0	0	0		6	2	2	1	5	throws	52	0	0.0	13.8
+Resultful	resultful.claims	993	10	25	1	0	0	0	0	0	0	0	0	0	0		10	5	1	4	9	value	0	0	0.0	15.6
+Resultful	resultful.claims	994	26	56	2	0	0	0	0	0	0	0	0	0	2	e1,e2	10	5	1	2	9	value	0	0	0.0	21.2
+Resultful	resultful.claims	995	5	15	1	0	0	0	0	0	0	0	0	0	0		10	5	1	1	6	value	0	0	0.0	9.1
+Resultful	resultful.claims	997	35	59	2	0	0	0	0	0	0	0	0	0	0		10	5	1	0	5	value	28	0	0.0	10.1
+Resultful	resultful.claims	998	38	101	3	0	0	0	0	0	0	0	0	0	0		10	5	1	0	5	value	11	0	0.0	12.4
+Resultful	resultful.claims	999	9	43	1	0	0	1	0	0	0	0	0	0	0		10	5	1	1	6	throws	52	0	0.0	10.5
+Resultful	resultful.claims	1001	34	58	2	1	1	0	0	0	0	0	0	0	0		10	4	1	0	5	value	28	0	0.0	12.4
+Resultful	resultful.claims	1002	47	116	3	1	1	0	0	0	0	0	0	0	0		10	4	1	0	5	value	11	0	0.0	15.7
+Resultful	resultful.claims	1003	18	58	2	1	1	1	0	0	0	0	0	0	0		10	4	1	1	6	throws	52	0	0.0	13.8
+Resultful	resultful.claims	1005	13	31	1	0	0	0	0	0	0	0	0	0	0		10	5	1	4	9	value	5	0	0.0	15.9
+Resultful	resultful.claims	1006	29	62	2	0	0	0	0	0	0	0	0	0	2	e1,e2	10	5	1	2	9	value	1	0	0.0	21.5
+Resultful	resultful.claims	1007	8	21	1	0	0	0	0	0	0	0	0	0	0		10	5	1	2	7	value	52	0	0.0	11.4
+Resultful	resultful.claims	1009	14	36	1	0	0	0	0	0	0	0	0	0	1	merge	10	4	1	4	9	value	5	0	0.0	19.4
+Resultful	resultful.claims	1010	30	101	2	0	0	0	0	0	0	0	0	0	1	merge	10	4	1	2	7	value	2	0	0.0	17.0
+Resultful	resultful.claims	1011	9	26	1	0	0	0	0	0	0	0	0	0	1	merge	10	4	1	2	7	value	52	0	0.0	14.9
+Resultful	resultful.claims	1014	35	59	2	0	0	0	0	0	0	0	0	0	0		10	5	2	0	6	value	28	0	0.0	12.1
+Resultful	resultful.claims	1015	35	68	2	0	0	0	0	0	0	0	0	0	2	e1,e2	10	5	2	0	8	value	5	0	0.0	20.1
+Resultful	resultful.claims	1016	9	43	1	0	0	1	0	0	0	0	0	0	0		10	5	2	1	7	throws	52	0	0.0	12.5
+Resultful	resultful.claims	1018	34	58	2	1	1	0	0	0	0	0	0	0	0		10	4	2	0	6	value	28	0	0.0	14.4
+Resultful	resultful.claims	1019	44	83	2	1	1	0	0	0	0	0	0	0	2	e1,e2	10	4	2	0	8	value	5	0	0.0	23.4
+Resultful	resultful.claims	1020	18	58	2	1	1	1	0	0	0	0	0	0	0		10	4	2	1	7	throws	52	0	0.0	15.8
+Resultful	resultful.claims	1022	36	64	2	0	0	0	0	0	0	0	0	0	1	merge	10	4	2	0	6	value	28	0	0.0	15.6
+Resultful	resultful.claims	1023	36	107	2	0	0	0	0	0	0	0	0	0	1	merge	10	4	2	0	6	value	12	0	0.0	15.6
+Resultful	resultful.claims	1024	10	48	1	0	0	1	0	0	0	0	0	0	1	merge	10	4	2	1	7	throws	52	0	0.0	16.0
+Resultful	resultful.claims	1026	36	65	2	1	1	0	0	0	0	0	0	0	1	merge	10	1	2	0	4	value	28	0	0.0	14.6
+Resultful	resultful.claims	1027	46	124	2	1	1	0	0	0	0	0	0	0	1	merge	10	1	2	0	4	value	12	0	0.0	15.6
+Resultful	resultful.claims	1028	20	65	2	1	1	1	0	0	0	0	0	0	1	merge	10	1	2	1	5	throws	52	0	0.0	16.0
+Resultful	resultful.claims	1030	11	33	1	0	0	0	0	0	0	0	0	0	1	func	2	2	2	0	4	value	130	0	0.0	11.1
+Resultful	resultful.claims	1031	19	70	2	0	0	0	0	0	0	0	0	0	1	func	2	2	2	0	4	throws	121	0	0.0	11.9
+Resultful	resultful.claims	1033	11	33	1	0	0	0	0	0	0	0	0	0	1	func	2	2	3	0	5	value	130	0	0.0	13.1
+Resultful	resultful.claims	1034	15	66	1	0	0	0	0	0	0	0	0	0	1	func	2	2	3	0	5	throws	126	0	0.0	13.5
+Resultful	resultful.claims	1036	13	46	1	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	130	0	0.0	8.3
+Resultful	resultful.claims	1037	15	59	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	121	0	0.0	8.5
+Resultful	resultful.claims	1039	13	41	1	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	130	0	0.0	10.3
+Resultful	resultful.claims	1040	13	52	1	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	10.3
+Resultful	resultful.claims	1042	13	41	1	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	130	0	0.0	8.3
+Resultful	resultful.claims	1043	15	54	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	121	0	0.0	8.5
+Resultful	resultful.claims	1045	13	36	1	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	130	0	0.0	10.3
+Resultful	resultful.claims	1046	13	47	1	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	10.3
+Resultful	resultful.claims	1048	10	38	1	0	0	0	0	0	0	0	0	3	0		2	2	0	1	2	value	0	0	0.0	11.0
+Resultful	resultful.claims	1049	15	55	2	0	0	0	0	0	0	0	0	2	1	decline	2	2	0	0	2	value	0	0	0.0	11.5
+Resultful	resultful.claims	1054	10	43	1	0	0	0	0	0	0	0	0	3	0		2	2	0	1	2	value	0	0	0.0	11.0
+Resultful	resultful.claims	1055	15	60	2	0	0	0	0	0	0	0	0	2	1	decline	2	2	0	0	2	value	0	0	0.0	11.5
+Resultful	resultful.claims	1060	10	43	1	0	0	0	0	0	0	0	0	3	0		2	2	1	1	3	value	0	0	0.0	13.0
+Resultful	resultful.claims	1061	13	58	1	0	0	0	0	0	0	0	0	2	1	decline	2	2	1	0	3	value	0	0	0.0	13.3
+Resultful	resultful.claims	1066	10	38	1	0	0	0	0	0	0	0	0	3	0		2	2	1	1	3	value	0	0	0.0	13.0
+Resultful	resultful.claims	1067	13	53	1	0	0	0	0	0	0	0	0	2	1	decline	2	2	1	0	3	value	0	0	0.0	13.3
+Resultful	resultful.claims	1072	14	63	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	0	1	6	value	141	0	0.0	16.4
+Resultful	resultful.claims	1073	21	85	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	0	0	5	value	121	0	0.0	14.1
+Resultful	resultful.claims	1075	14	68	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	0	1	6	value	141	0	0.0	16.4
+Resultful	resultful.claims	1076	21	90	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	0	0	5	value	121	0	0.0	14.1
+Resultful	resultful.claims	1078	17	68	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	130	0	0.0	15.7
+Resultful	resultful.claims	1079	21	90	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	121	0	0.0	16.1
+Resultful	resultful.claims	1081	14	68	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	1	7	value	141	0	0.0	18.4
+Resultful	resultful.claims	1082	17	86	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	126	0	0.0	15.7
+Resultful	resultful.claims	1084	17	68	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	130	0	0.0	17.7
+Resultful	resultful.claims	1085	17	86	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	126	0	0.0	17.7
+Resultful	resultful.claims	1087	17	63	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	130	0	0.0	15.7
+Resultful	resultful.claims	1088	21	85	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	121	0	0.0	16.1
+Resultful	resultful.claims	1090	14	63	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	1	7	value	141	0	0.0	18.4
+Resultful	resultful.claims	1091	17	81	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	1	0	6	value	126	0	0.0	15.7
+Resultful	resultful.claims	1093	17	63	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	130	0	0.0	17.7
+Resultful	resultful.claims	1094	17	81	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successFunc	4	4	2	0	7	value	126	0	0.0	17.7
+Resultful	resultful.claims	1096	8	21	1	0	0	0	0	0	0	0	0	0	1	log	4	4	0	2	6	value	141	0	0.0	12.8
+Resultful	resultful.claims	1097	18	53	2	0	0	0	0	0	0	0	0	0	1	log	4	4	0	0	4	value	121	0	0.0	9.8
+Resultful	resultful.claims	1099	8	26	1	0	0	0	0	0	0	0	0	0	1	log	4	4	0	2	6	value	141	0	0.0	12.8
+Resultful	resultful.claims	1100	18	58	2	0	0	0	0	0	0	0	0	0	1	log	4	4	0	0	4	value	121	0	0.0	9.8
+Resultful	resultful.claims	1102	14	32	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	130	0	0.0	11.4
+Resultful	resultful.claims	1103	18	58	2	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	121	0	0.0	11.8
+Resultful	resultful.claims	1105	8	26	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	2	7	value	141	0	0.0	14.8
+Resultful	resultful.claims	1106	14	54	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	126	0	0.0	11.4
+Resultful	resultful.claims	1108	14	32	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	130	0	0.0	13.4
+Resultful	resultful.claims	1109	14	54	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	126	0	0.0	13.4
+Resultful	resultful.claims	1111	8	26	1	0	0	0	0	0	0	0	0	0	1	log	4	4	0	2	6	value	141	0	0.0	12.8
+Resultful	resultful.claims	1112	18	58	2	0	0	0	0	0	0	0	0	0	1	log	4	4	0	0	4	value	121	0	0.0	9.8
+Resultful	resultful.claims	1114	8	31	1	0	0	0	0	0	0	0	0	0	1	log	4	4	0	2	6	value	141	0	0.0	12.8
+Resultful	resultful.claims	1115	18	63	2	0	0	0	0	0	0	0	0	0	1	log	4	4	0	0	4	value	121	0	0.0	9.8
+Resultful	resultful.claims	1117	14	37	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	130	0	0.0	11.4
+Resultful	resultful.claims	1118	18	63	2	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	121	0	0.0	11.8
+Resultful	resultful.claims	1120	8	31	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	2	7	value	141	0	0.0	14.8
+Resultful	resultful.claims	1121	14	59	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	126	0	0.0	11.4
+Resultful	resultful.claims	1123	14	37	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	130	0	0.0	13.4
+Resultful	resultful.claims	1124	14	59	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	126	0	0.0	13.4
+Resultful	resultful.claims	1126	14	32	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	130	0	0.0	11.4
+Resultful	resultful.claims	1127	18	58	2	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	121	0	0.0	11.8
+Resultful	resultful.claims	1129	8	26	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	2	7	value	141	0	0.0	14.8
+Resultful	resultful.claims	1130	14	54	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	126	0	0.0	11.4
+Resultful	resultful.claims	1132	14	32	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	130	0	0.0	13.4
+Resultful	resultful.claims	1133	14	54	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	126	0	0.0	13.4
+Resultful	resultful.claims	1135	14	27	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	130	0	0.0	11.4
+Resultful	resultful.claims	1136	18	53	2	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	121	0	0.0	11.8
+Resultful	resultful.claims	1138	8	21	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	2	7	value	141	0	0.0	14.8
+Resultful	resultful.claims	1139	14	49	1	0	0	0	0	0	0	0	0	0	1	log	4	4	1	0	5	value	126	0	0.0	11.4
+Resultful	resultful.claims	1141	14	27	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	130	0	0.0	13.4
+Resultful	resultful.claims	1142	14	49	1	0	0	0	0	0	0	0	0	0	1	log	4	4	2	0	6	value	126	0	0.0	13.4
+Resultful	resultful.claims	1144	12	40	1	0	0	0	0	0	0	0	0	3	0		12	12	0	2	13	value	141	0	0.0	18.4
+Resultful	resultful.claims	1145	17	57	2	0	0	0	0	0	0	0	0	2	1	decline	12	12	0	1	13	value	141	0	0.0	18.9
+Resultful	resultful.claims	1146	22	72	2	0	0	0	0	0	0	0	0	3	0		12	12	0	0	11	value	121	0	0.0	15.4
+Resultful	resultful.claims	1151	12	40	1	0	0	0	0	0	0	0	0	3	0		12	12	0	2	13	value	141	0	0.0	18.4
+Resultful	resultful.claims	1152	17	57	2	0	0	0	0	0	0	0	0	2	1	decline	12	12	0	1	13	value	141	0	0.0	18.9
+Resultful	resultful.claims	1153	22	72	2	0	0	0	0	0	0	0	0	3	0		12	12	0	0	11	value	121	0	0.0	15.4
+Resultful	resultful.claims	1158	12	45	1	0	0	0	0	0	0	0	0	3	0		12	12	0	2	13	value	141	0	0.0	18.4
+Resultful	resultful.claims	1159	17	62	2	0	0	0	0	0	0	0	0	2	1	decline	12	12	0	1	13	value	141	0	0.0	18.9
+Resultful	resultful.claims	1160	22	77	2	0	0	0	0	0	0	0	0	3	0		12	12	0	0	11	value	121	0	0.0	15.4
+Resultful	resultful.claims	1165	12	45	1	0	0	0	0	0	0	0	0	3	0		12	12	0	2	13	value	141	0	0.0	18.4
+Resultful	resultful.claims	1166	17	62	2	0	0	0	0	0	0	0	0	2	1	decline	12	12	0	1	13	value	141	0	0.0	18.9
+Resultful	resultful.claims	1167	22	77	2	0	0	0	0	0	0	0	0	3	0		12	12	0	0	11	value	121	0	0.0	15.4
+Resultful	resultful.claims	1172	30	62	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	18.2
+Resultful	resultful.claims	1173	32	82	3	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	20.4
+Resultful	resultful.claims	1174	34	87	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	121	0	0.0	18.6
+Resultful	resultful.claims	1176	17	38	2	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	15.9
+Resultful	resultful.claims	1177	21	64	3	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	18.3
+Resultful	resultful.claims	1178	24	67	2	1	1	0	0	0	0	0	0	0	0		12	12	1	0	13	value	121	0	0.0	14.6
+Resultful	resultful.claims	1180	12	45	1	0	0	0	0	0	0	0	0	3	0		12	12	1	2	14	value	141	0	0.0	20.4
+Resultful	resultful.claims	1181	15	60	1	0	0	0	0	0	0	0	0	2	1	decline	12	12	1	1	14	value	141	0	0.0	20.7
+Resultful	resultful.claims	1182	18	73	1	0	0	0	0	0	0	0	0	3	0		12	12	1	0	12	value	126	0	0.0	17.0
+Resultful	resultful.claims	1187	30	62	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	18.2
+Resultful	resultful.claims	1188	32	82	3	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	20.4
+Resultful	resultful.claims	1189	34	87	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	121	0	0.0	18.6
+Resultful	resultful.claims	1191	12	45	1	0	0	0	0	0	0	0	0	3	0		12	12	1	2	14	value	141	0	0.0	20.4
+Resultful	resultful.claims	1192	15	60	1	0	0	0	0	0	0	0	0	2	1	decline	12	12	1	1	14	value	141	0	0.0	20.7
+Resultful	resultful.claims	1193	18	73	1	0	0	0	0	0	0	0	0	3	0		12	12	1	0	12	value	126	0	0.0	17.0
+Resultful	resultful.claims	1198	17	38	2	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	15.9
+Resultful	resultful.claims	1199	21	64	3	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	18.3
+Resultful	resultful.claims	1200	24	67	2	1	1	0	0	0	0	0	0	0	0		12	12	1	0	13	value	121	0	0.0	14.6
+Resultful	resultful.claims	1202	30	62	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.2
+Resultful	resultful.claims	1203	28	78	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.0
+Resultful	resultful.claims	1204	30	83	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	126	0	0.0	20.2
+Resultful	resultful.claims	1206	17	38	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1207	17	60	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1208	20	63	2	1	1	0	0	0	0	0	0	0	0		12	12	2	0	14	value	126	0	0.0	16.2
+Resultful	resultful.claims	1210	30	62	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.2
+Resultful	resultful.claims	1211	28	78	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.0
+Resultful	resultful.claims	1212	30	83	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	126	0	0.0	20.2
+Resultful	resultful.claims	1214	17	38	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1215	17	60	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1216	20	63	2	1	1	0	0	0	0	0	0	0	0		12	12	2	0	14	value	126	0	0.0	16.2
+Resultful	resultful.claims	1218	30	57	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	18.2
+Resultful	resultful.claims	1219	32	77	3	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	20.4
+Resultful	resultful.claims	1220	34	82	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	121	0	0.0	18.6
+Resultful	resultful.claims	1222	17	33	2	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	15.9
+Resultful	resultful.claims	1223	21	59	3	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	18.3
+Resultful	resultful.claims	1224	24	62	2	1	1	0	0	0	0	0	0	0	0		12	12	1	0	13	value	121	0	0.0	14.6
+Resultful	resultful.claims	1226	12	40	1	0	0	0	0	0	0	0	0	3	0		12	12	1	2	14	value	141	0	0.0	20.4
+Resultful	resultful.claims	1227	15	55	1	0	0	0	0	0	0	0	0	2	1	decline	12	12	1	1	14	value	141	0	0.0	20.7
+Resultful	resultful.claims	1228	18	68	1	0	0	0	0	0	0	0	0	3	0		12	12	1	0	12	value	126	0	0.0	17.0
+Resultful	resultful.claims	1233	30	57	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	18.2
+Resultful	resultful.claims	1234	32	77	3	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	26	0	0.0	20.4
+Resultful	resultful.claims	1235	34	82	2	2	1	0	0	0	0	0	0	0	0		12	12	1	0	14	value	121	0	0.0	18.6
+Resultful	resultful.claims	1237	12	40	1	0	0	0	0	0	0	0	0	3	0		12	12	1	2	14	value	141	0	0.0	20.4
+Resultful	resultful.claims	1238	15	55	1	0	0	0	0	0	0	0	0	2	1	decline	12	12	1	1	14	value	141	0	0.0	20.7
+Resultful	resultful.claims	1239	18	68	1	0	0	0	0	0	0	0	0	3	0		12	12	1	0	12	value	126	0	0.0	17.0
+Resultful	resultful.claims	1244	17	33	2	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	15.9
+Resultful	resultful.claims	1245	21	59	3	1	1	0	0	0	0	0	0	0	0		12	12	1	1	14	value	141	0	0.0	18.3
+Resultful	resultful.claims	1246	24	62	2	1	1	0	0	0	0	0	0	0	0		12	12	1	0	13	value	121	0	0.0	14.6
+Resultful	resultful.claims	1248	30	57	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.2
+Resultful	resultful.claims	1249	28	73	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.0
+Resultful	resultful.claims	1250	30	78	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	126	0	0.0	20.2
+Resultful	resultful.claims	1252	17	33	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1253	17	55	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1254	20	58	2	1	1	0	0	0	0	0	0	0	0		12	12	2	0	14	value	126	0	0.0	16.2
+Resultful	resultful.claims	1256	30	57	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.2
+Resultful	resultful.claims	1257	28	73	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	26	0	0.0	20.0
+Resultful	resultful.claims	1258	30	78	2	2	1	0	0	0	0	0	0	0	0		12	12	2	0	15	value	126	0	0.0	20.2
+Resultful	resultful.claims	1260	17	33	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1261	17	55	2	1	1	0	0	0	0	0	0	0	0		12	12	2	1	15	value	141	0	0.0	17.9
+Resultful	resultful.claims	1262	20	58	2	1	1	0	0	0	0	0	0	0	0		12	12	2	0	14	value	126	0	0.0	16.2
+Resultful	resultful.claims	1264	10	28	1	0	0	1	0	0	0	0	0	0	0		4	4	0	1	4	value	141	0	0.0	8.0
+Resultful	resultful.claims	1265	17	52	2	0	0	0	0	0	0	0	0	0	0		4	4	0	0	3	value	121	0	0.0	5.7
+Resultful	resultful.claims	1267	13	28	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	130	0	0.0	7.3
+Resultful	resultful.claims	1268	17	52	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	121	0	0.0	7.7
+Resultful	resultful.claims	1270	10	28	1	0	0	1	0	0	0	0	0	0	0		4	4	1	1	5	value	141	0	0.0	10.0
+Resultful	resultful.claims	1271	13	48	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	126	0	0.0	7.3
+Resultful	resultful.claims	1273	13	28	1	0	0	0	0	0	0	0	0	0	0		4	4	2	0	5	value	130	0	0.0	9.3
+Resultful	resultful.claims	1274	13	48	1	0	0	0	0	0	0	0	0	0	0		4	4	2	0	5	value	126	0	0.0	9.3
+Resultful	resultful.claims	1276	37	72	2	1	1	0	0	0	0	0	0	0	0		3	2	1	0	3	value	28	0	0.0	10.7
+Resultful	resultful.claims	1277	50	130	3	1	1	0	0	0	0	0	0	0	0		3	2	1	0	3	value	11	0	0.0	14.0
+Resultful	resultful.claims	1278	17	46	2	1	1	0	0	0	0	0	0	0	0		3	2	1	2	5	value	52	0	0.0	12.7
+Resultful	resultful.claims	1280	37	72	2	1	1	0	0	0	0	0	0	0	0		3	2	2	0	4	value	28	0	0.0	12.7
+Resultful	resultful.claims	1281	47	97	3	1	1	0	0	0	0	0	0	0	2	e1,e2	3	2	2	0	6	value	5	0	0.0	23.7
+Resultful	resultful.claims	1282	17	46	2	1	1	0	0	0	0	0	0	0	0		3	2	2	2	6	value	52	0	0.0	14.7
+Resultful	resultful.claims	1284	39	79	2	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	0	4	value	28	0	0.0	14.9
+Resultful	resultful.claims	1285	49	138	3	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	0	4	value	12	0	0.0	17.9
+Resultful	resultful.claims	1286	19	53	2	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	2	6	value	52	0	0.0	16.9
+Resultful	resultful.claims	1288	37	77	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	28	0	0.0	10.7
+Resultful	resultful.claims	1289	48	123	3	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	11	0	0.0	13.8
+Resultful	resultful.claims	1290	17	51	2	1	1	0	0	0	0	0	0	0	0		2	2	1	2	5	value	52	0	0.0	12.7
+Resultful	resultful.claims	1292	37	77	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	28	0	0.0	12.7
+Resultful	resultful.claims	1293	42	117	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	13.2
+Resultful	resultful.claims	1294	17	51	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	52	0	0.0	14.7
+Resultful	resultful.claims	1296	37	72	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	28	0	0.0	10.7
+Resultful	resultful.claims	1297	48	118	3	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	11	0	0.0	13.8
+Resultful	resultful.claims	1298	17	46	2	1	1	0	0	0	0	0	0	0	0		2	2	1	2	5	value	52	0	0.0	12.7
+Resultful	resultful.claims	1300	37	72	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	28	0	0.0	12.7
+Resultful	resultful.claims	1301	42	112	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	12	0	0.0	13.2
+Resultful	resultful.claims	1302	17	46	2	1	1	0	0	0	0	0	0	0	0		2	2	2	2	6	value	52	0	0.0	14.7
+Resultful	resultful.claims	1304	37	67	2	1	1	0	0	0	0	0	0	0	0		3	2	1	0	3	value	28	0	0.0	10.7
+Resultful	resultful.claims	1305	50	125	3	1	1	0	0	0	0	0	0	0	0		3	2	1	0	3	value	11	0	0.0	14.0
+Resultful	resultful.claims	1306	17	41	2	1	1	0	0	0	0	0	0	0	0		3	2	1	2	5	value	52	0	0.0	12.7
+Resultful	resultful.claims	1308	37	67	2	1	1	0	0	0	0	0	0	0	0		3	2	2	0	4	value	28	0	0.0	12.7
+Resultful	resultful.claims	1309	47	92	3	1	1	0	0	0	0	0	0	0	2	e1,e2	3	2	2	0	6	value	5	0	0.0	23.7
+Resultful	resultful.claims	1310	17	41	2	1	1	0	0	0	0	0	0	0	0		3	2	2	2	6	value	52	0	0.0	14.7
+Resultful	resultful.claims	1312	39	74	2	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	0	4	value	28	0	0.0	14.9
+Resultful	resultful.claims	1313	49	133	3	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	0	4	value	12	0	0.0	17.9
+Resultful	resultful.claims	1314	19	48	2	1	1	0	0	0	0	0	0	0	1	merge	3	1	2	2	6	value	52	0	0.0	16.9
+Resultful	resultful.claims	1316	19	39	2	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	2	0	0.0	5.9
+Resultful	resultful.claims	1317	10	29	1	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	2	0	0.0	9.0
+Resultful	resultful.claims	1318	20	59	3	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	121	0	0.0	8.0
+Resultful	resultful.claims	1320	19	39	2	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	2	0	0.0	7.9
+Resultful	resultful.claims	1321	10	29	1	0	0	0	0	0	0	0	0	0	0		2	2	2	2	5	value	2	0	0.0	11.0
+Resultful	resultful.claims	1322	16	55	2	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	126	0	0.0	7.6
+Resultful	resultful.claims	1324	31	56	2	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	28	0	0.0	7.1
+Resultful	resultful.claims	1325	36	94	3	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	11	0	0.0	9.6
+Resultful	resultful.claims	1326	12	30	2	0	0	0	0	0	0	0	0	0	0		2	2	1	2	4	value	52	0	0.0	9.2
+Resultful	resultful.claims	1328	31	56	2	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	28	0	0.0	9.1
+Resultful	resultful.claims	1329	30	88	2	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	12	0	0.0	9.0
+Resultful	resultful.claims	1330	12	30	2	0	0	0	0	0	0	0	0	0	0		2	2	2	2	5	value	52	0	0.0	11.2
+Resultful	resultful.claims	1332	31	51	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	28	0	0.0	5.1
+Resultful	resultful.claims	1333	38	101	3	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	11	0	0.0	7.8
+Resultful	resultful.claims	1334	12	25	2	0	0	0	0	0	0	0	0	0	0		2	1	1	2	3	value	52	0	0.0	7.2
+Resultful	resultful.claims	1336	32	56	2	0	0	0	0	0	0	0	0	0	1	merge	2	1	2	0	3	value	28	0	0.0	11.2
+Resultful	resultful.claims	1337	36	107	2	0	0	0	0	0	0	0	0	0	1	merge	2	1	2	0	3	value	12	0	0.0	11.6
+Resultful	resultful.claims	1338	13	30	2	0	0	0	0	0	0	0	0	0	1	merge	2	1	2	2	5	value	52	0	0.0	13.3
+Resultful	resultful.claims	1340	10	32	1	0	0	0	0	0	0	0	0	0	1	task	5	5	0	1	6	value	2	0	0.0	11.6
+Resultful	resultful.claims	1341	17	58	2	0	0	0	0	0	0	0	0	0	0		5	5	0	0	4	value	121	0	0.0	6.3
+Resultful	resultful.claims	1343	10	32	1	0	0	0	0	0	0	0	0	0	1	task	5	5	1	1	7	value	2	0	0.0	13.6
+Resultful	resultful.claims	1344	13	54	1	0	0	0	0	0	0	0	0	0	0		5	5	1	0	5	value	126	0	0.0	7.9
+Resultful	resultful.claims	1346	13	32	1	0	0	0	0	0	0	0	0	0	0		5	5	1	0	5	value	130	0	0.0	7.9
+Resultful	resultful.claims	1347	17	58	2	0	0	0	0	0	0	0	0	0	0		5	5	1	0	5	value	121	0	0.0	8.3
+Resultful	resultful.claims	1349	13	32	1	0	0	0	0	0	0	0	0	0	0		5	5	2	0	6	value	130	0	0.0	9.9
+Resultful	resultful.claims	1350	13	54	1	0	0	0	0	0	0	0	0	0	0		5	5	2	0	6	value	126	0	0.0	9.9
+Resultful	resultful.claims	1352	13	32	1	0	0	0	0	0	0	0	0	0	0		5	5	2	0	6	value	130	0	0.0	9.9
+Resultful	resultful.claims	1353	13	54	1	0	0	0	0	0	0	0	0	0	0		5	5	2	0	6	value	126	0	0.0	9.9
+Resultful	resultful.claims	1355	21	44	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	9.1
+Resultful	resultful.claims	1356	23	66	3	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	11.3
+Resultful	resultful.claims	1357	25	70	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	121	0	0.0	9.5
+Resultful	resultful.claims	1359	21	39	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	9.1
+Resultful	resultful.claims	1360	23	61	3	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	11.3
+Resultful	resultful.claims	1361	25	65	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	121	0	0.0	9.5
+Resultful	resultful.claims	1363	16	32	2	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	130	0	0.0	5.6
+Resultful	resultful.claims	1364	17	51	2	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	121	0	0.0	5.7
+Resultful	resultful.claims	1366	13	35	1	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	130	0	0.0	3.3
+Resultful	resultful.claims	1367	12	45	2	0	0	0	0	0	0	0	0	0	0		2	1	1	1	2	value	121	0	0.0	5.2
+Resultful	resultful.claims	1369	14	38	1	0	0	0	0	0	0	0	0	0	1	log	2	1	1	0	2	value	130	0	0.0	7.4
+Resultful	resultful.claims	1370	13	48	2	0	0	0	0	0	0	0	0	0	1	log	2	1	1	1	3	value	121	0	0.0	9.3
+Resultful	resultful.claims	1372	14	43	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	130	0	0.0	7.4
+Resultful	resultful.claims	1373	13	53	2	0	0	0	0	0	0	0	0	0	1	log	1	1	1	1	3	value	121	0	0.0	9.3
+Resultful	resultful.claims	1375	10	30	1	0	0	0	0	0	0	0	0	0	0		2	1	1	1	2	value	130	0	0.0	5.0
+Resultful	resultful.claims	1376	17	59	2	0	0	0	0	0	0	0	0	0	0		2	1	1	0	1	value	121	0	0.0	3.7
+Resultful	resultful.claims	1378	13	37	1	1	1	0	0	0	0	0	0	0	0		2	1	1	2	4	value	130	0	0.0	10.3
+Resultful	resultful.claims	1379	23	69	3	1	1	0	0	0	0	0	0	0	0		2	1	1	0	2	value	130	0	0.0	9.3
+Resultful	resultful.claims	1380	20	66	2	1	1	0	0	0	0	0	0	0	0		2	1	1	1	3	value	121	0	0.0	9.0
+Resultful	resultful.claims	1382	13	42	1	1	1	0	0	0	0	0	0	0	0		1	1	1	2	4	value	130	0	0.0	10.3
+Resultful	resultful.claims	1383	23	74	3	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	130	0	0.0	9.3
+Resultful	resultful.claims	1384	20	71	2	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	121	0	0.0	9.0
+Resultful	resultful.claims	1386	20	43	1	1	1	0	0	0	0	0	0	0	1	f	1	1	3	0	5	value	130	0	0.0	15.0
+Resultful	resultful.claims	1387	27	72	3	1	1	0	0	0	0	0	0	0	1	f	1	1	3	0	5	value	121	0	0.0	17.7
+Resultful	resultful.claims	1389	20	38	1	1	1	0	0	0	0	0	0	0	1	f	1	1	3	0	5	value	130	0	0.0	15.0
+Resultful	resultful.claims	1390	27	67	3	1	1	0	0	0	0	0	0	0	1	f	1	1	3	0	5	value	121	0	0.0	17.7
+Resultful	resultful.claims	1392	18	39	1	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	8.8
+Resultful	resultful.claims	1393	22	65	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	121	0	0.0	9.2
+Resultful	resultful.claims	1395	14	35	1	0	0	0	0	0	0	0	0	0	1	f	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1396	21	64	3	0	0	0	0	0	0	0	0	0	1	f	1	1	2	0	3	value	121	0	0.0	12.1
+Resultful	resultful.claims	1398	14	30	1	0	0	0	0	0	0	0	0	0	1	f	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1399	21	59	3	0	0	0	0	0	0	0	0	0	1	f	1	1	2	0	3	value	121	0	0.0	12.1
+Resultful	resultful.claims	1401	18	34	1	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	8.8
+Resultful	resultful.claims	1402	22	60	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	121	0	0.0	9.2
+Resultful	resultful.claims	1404	16	68	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	130	0	0.0	13.6
+Resultful	resultful.claims	1405	20	87	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	121	0	0.0	14.0
+Resultful	resultful.claims	1407	16	63	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	130	0	0.0	13.6
+Resultful	resultful.claims	1408	20	82	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	121	0	0.0	14.0
+Resultful	resultful.claims	1410	11	30	1	0	0	0	0	0	0	0	0	0	1	f	1	1	2	0	3	value	130	0	0.0	9.1
+Resultful	resultful.claims	1411	19	64	2	0	0	0	0	0	0	0	0	0	1	f	1	1	2	0	3	throws	121	0	0.0	9.9
+Resultful	resultful.claims	1413	13	41	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	130	0	0.0	6.3
+Resultful	resultful.claims	1414	15	54	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	121	0	0.0	6.5
+Resultful	resultful.claims	1416	13	46	1	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	130	0	0.0	6.3
+Resultful	resultful.claims	1417	15	59	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	121	0	0.0	6.5
+Resultful	resultful.claims	1419	17	69	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	130	0	0.0	11.7
+Resultful	resultful.claims	1420	21	88	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	121	0	0.0	12.1
+Resultful	resultful.claims	1422	17	74	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	130	0	0.0	11.7
+Resultful	resultful.claims	1423	21	93	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	121	0	0.0	12.1
+Resultful	resultful.claims	1425	14	27	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	130	0	0.0	7.4
+Resultful	resultful.claims	1426	18	53	2	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	121	0	0.0	7.8
+Resultful	resultful.claims	1428	14	32	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	130	0	0.0	7.4
+Resultful	resultful.claims	1429	18	58	2	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	121	0	0.0	7.8
+Resultful	resultful.claims	1431	14	32	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	130	0	0.0	7.4
+Resultful	resultful.claims	1432	18	58	2	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	121	0	0.0	7.8
+Resultful	resultful.claims	1434	14	37	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	130	0	0.0	7.4
+Resultful	resultful.claims	1435	18	63	2	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	121	0	0.0	7.8
+Resultful	resultful.claims	1437	13	28	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	130	0	0.0	3.3
+Resultful	resultful.claims	1438	17	52	2	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	121	0	0.0	3.7
+Resultful	resultful.claims	1440	9	15	1	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	0	0	0.0	6.9
+Resultful	resultful.claims	1441	17	65	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	0	0	0.0	7.7
+Resultful	resultful.claims	1443	14	59	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	0	0	0.0	7.4
+Resultful	resultful.claims	1445	8	33	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	0	0	0.0	6.8
+Resultful	resultful.claims	1447	14	59	2	0	0	0	0	0	0	0	0	0	0		4	4	1	0	4	value	0	0	0.0	7.4
+Resultful	resultful.claims	1449	21	44	2	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	130	0	0.0	11.1
+Resultful	resultful.claims	1450	19	62	2	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	130	0	0.0	10.9
+Resultful	resultful.claims	1451	21	66	2	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	126	0	0.0	11.1
+Resultful	resultful.claims	1453	21	39	2	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	130	0	0.0	11.1
+Resultful	resultful.claims	1454	19	57	2	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	130	0	0.0	10.9
+Resultful	resultful.claims	1455	21	61	2	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	126	0	0.0	11.1
+Resultful	resultful.claims	1457	13	30	1	0	0	0	0	0	0	0	0	0	0		1	1	3	0	3	value	130	0	0.0	7.3
+Resultful	resultful.claims	1458	16	59	2	0	0	0	0	0	0	0	0	0	0		1	1	3	0	3	value	126	0	0.0	7.6
+Resultful	resultful.claims	1460	16	32	2	0	0	0	0	0	0	0	0	0	0		1	1	3	0	3	value	130	0	0.0	7.6
+Resultful	resultful.claims	1461	13	47	1	0	0	0	0	0	0	0	0	0	0		1	1	3	0	3	value	126	0	0.0	7.3
+Resultful	resultful.claims	1463	13	35	1	0	0	0	0	0	0	0	0	0	0		2	1	2	0	2	value	130	0	0.0	5.3
+Resultful	resultful.claims	1464	10	43	1	0	0	0	0	0	0	0	0	0	0		2	1	2	1	3	value	126	0	0.0	7.0
+Resultful	resultful.claims	1466	14	38	1	0	0	0	0	0	0	0	0	0	1	log	2	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1467	11	46	1	0	0	0	0	0	0	0	0	0	1	log	2	1	2	1	4	value	126	0	0.0	11.1
+Resultful	resultful.claims	1469	14	43	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1470	11	51	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	1	4	value	126	0	0.0	11.1
+Resultful	resultful.claims	1472	10	30	1	0	0	0	0	0	0	0	0	0	0		2	1	2	1	3	value	130	0	0.0	7.0
+Resultful	resultful.claims	1473	13	55	1	0	0	0	0	0	0	0	0	0	0		2	1	2	0	2	value	126	0	0.0	5.3
+Resultful	resultful.claims	1475	13	37	1	1	1	0	0	0	0	0	0	0	0		2	1	2	2	5	value	130	0	0.0	12.3
+Resultful	resultful.claims	1476	19	65	2	1	1	0	0	0	0	0	0	0	0		2	1	2	0	3	value	130	0	0.0	8.9
+Resultful	resultful.claims	1477	16	62	1	1	1	0	0	0	0	0	0	0	0		2	1	2	1	4	value	126	0	0.0	10.6
+Resultful	resultful.claims	1479	13	42	1	1	1	0	0	0	0	0	0	0	0		1	1	2	2	5	value	130	0	0.0	12.3
+Resultful	resultful.claims	1480	19	70	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	8.9
+Resultful	resultful.claims	1481	16	67	1	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	126	0	0.0	10.6
+Resultful	resultful.claims	1483	20	43	1	1	1	0	0	0	0	0	0	0	1	f	1	1	4	0	6	value	130	0	0.0	17.0
+Resultful	resultful.claims	1484	23	68	2	1	1	0	0	0	0	0	0	0	1	f	1	1	4	0	6	value	126	0	0.0	17.3
+Resultful	resultful.claims	1486	20	38	1	1	1	0	0	0	0	0	0	0	1	f	1	1	4	0	6	value	130	0	0.0	17.0
+Resultful	resultful.claims	1487	23	63	2	1	1	0	0	0	0	0	0	0	1	f	1	1	4	0	6	value	126	0	0.0	17.3
+Resultful	resultful.claims	1489	18	39	1	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	130	0	0.0	10.8
+Resultful	resultful.claims	1490	18	61	1	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	126	0	0.0	10.8
+Resultful	resultful.claims	1492	20	58	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	130	0	0.0	11.0
+Resultful	resultful.claims	1493	24	94	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	11.4
+Resultful	resultful.claims	1495	20	63	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	130	0	0.0	11.0
+Resultful	resultful.claims	1496	24	99	2	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	11.4
+Resultful	resultful.claims	1498	14	35	1	0	0	0	0	0	0	0	0	0	1	f	2	2	3	0	5	value	130	0	0.0	13.4
+Resultful	resultful.claims	1499	17	60	2	0	0	0	0	0	0	0	0	0	1	f	2	2	3	0	5	value	126	0	0.0	13.7
+Resultful	resultful.claims	1501	14	30	1	0	0	0	0	0	0	0	0	0	1	f	2	2	3	0	5	value	130	0	0.0	13.4
+Resultful	resultful.claims	1502	17	55	2	0	0	0	0	0	0	0	0	0	1	f	2	2	3	0	5	value	126	0	0.0	13.7
+Resultful	resultful.claims	1504	18	34	1	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	130	0	0.0	10.8
+Resultful	resultful.claims	1505	18	56	1	1	1	0	0	0	0	0	0	0	0		1	1	3	0	4	value	126	0	0.0	10.8
+Resultful	resultful.claims	1507	16	68	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	3	0	5	value	130	0	0.0	15.6
+Resultful	resultful.claims	1508	16	83	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	3	0	5	value	126	0	0.0	15.6
+Resultful	resultful.claims	1510	16	63	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	3	0	5	value	130	0	0.0	15.6
+Resultful	resultful.claims	1511	16	78	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	3	0	5	value	126	0	0.0	15.6
+Resultful	resultful.claims	1513	11	30	1	0	0	0	0	0	0	0	0	0	1	f	1	1	3	0	4	value	130	0	0.0	11.1
+Resultful	resultful.claims	1514	15	60	1	0	0	0	0	0	0	0	0	0	1	f	1	1	3	0	4	throws	126	0	0.0	11.5
+Resultful	resultful.claims	1516	13	36	1	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	8.3
+Resultful	resultful.claims	1517	13	47	1	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	126	0	0.0	8.3
+Resultful	resultful.claims	1519	13	41	1	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	130	0	0.0	8.3
+Resultful	resultful.claims	1520	13	52	1	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	126	0	0.0	8.3
+Resultful	resultful.claims	1522	17	69	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	130	0	0.0	13.7
+Resultful	resultful.claims	1523	17	84	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	126	0	0.0	13.7
+Resultful	resultful.claims	1525	17	74	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	130	0	0.0	13.7
+Resultful	resultful.claims	1526	17	89	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	126	0	0.0	13.7
+Resultful	resultful.claims	1528	14	27	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1529	14	49	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	126	0	0.0	9.4
+Resultful	resultful.claims	1531	14	32	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1532	14	54	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	126	0	0.0	9.4
+Resultful	resultful.claims	1534	14	32	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1535	14	54	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	126	0	0.0	9.4
+Resultful	resultful.claims	1537	14	37	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	130	0	0.0	9.4
+Resultful	resultful.claims	1538	14	59	1	0	0	0	0	0	0	0	0	0	1	log	1	1	2	0	3	value	126	0	0.0	9.4
+Resultful	resultful.claims	1540	13	28	1	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	130	0	0.0	5.3
+Resultful	resultful.claims	1541	13	48	1	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	126	0	0.0	5.3
+Resultful	resultful.claims	1543	6	11	1	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	0	0	0.0	6.6
+Resultful	resultful.claims	1545	6	31	1	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	0	0	0.0	6.6
+Resultful	resultful.claims	1547	10	26	1	1	1	0	0	0	0	0	0	0	0		1	1	0	3	4	value	141	0	0.0	10.0
+Resultful	resultful.claims	1548	20	58	3	1	1	0	0	0	0	0	0	0	0		1	1	0	1	2	value	141	0	0.0	9.0
+Resultful	resultful.claims	1549	20	58	2	1	1	0	0	0	0	0	0	0	0		1	1	0	1	2	value	121	0	0.0	7.0
+Resultful	resultful.claims	1551	10	31	1	1	1	0	0	0	0	0	0	0	0		1	1	0	3	4	value	141	0	0.0	10.0
+Resultful	resultful.claims	1552	20	63	3	1	1	0	0	0	0	0	0	0	0		1	1	0	1	2	value	141	0	0.0	9.0
+Resultful	resultful.claims	1553	20	63	2	1	1	0	0	0	0	0	0	0	0		1	1	0	1	2	value	121	0	0.0	7.0
+Resultful	resultful.claims	1555	16	42	2	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	141	0	0.0	8.6
+Resultful	resultful.claims	1556	20	68	3	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	141	0	0.0	11.0
+Resultful	resultful.claims	1557	23	71	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	121	0	0.0	7.3
+Resultful	resultful.claims	1559	16	37	2	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	141	0	0.0	8.6
+Resultful	resultful.claims	1560	20	63	3	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	141	0	0.0	11.0
+Resultful	resultful.claims	1561	23	66	2	1	1	0	0	0	0	0	0	0	0		1	1	1	0	2	value	121	0	0.0	7.3
+Resultful	resultful.claims	1563	15	36	1	1	1	0	0	0	0	0	0	0	1	f	1	1	2	1	5	value	141	0	0.0	14.5
+Resultful	resultful.claims	1564	25	68	3	1	1	0	0	0	0	0	0	0	1	f	1	1	2	0	4	value	121	0	0.0	15.5
+Resultful	resultful.claims	1566	15	31	1	1	1	0	0	0	0	0	0	0	1	f	1	1	2	1	5	value	141	0	0.0	14.5
+Resultful	resultful.claims	1567	25	63	3	1	1	0	0	0	0	0	0	0	1	f	1	1	2	0	4	value	121	0	0.0	15.5
+Resultful	resultful.claims	1569	13	32	1	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	141	0	0.0	10.3
+Resultful	resultful.claims	1570	20	61	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	121	0	0.0	9.0
+Resultful	resultful.claims	1572	11	27	1	0	0	0	0	0	0	0	0	0	0		2	2	1	1	3	value	141	0	0.0	7.1
+Resultful	resultful.claims	1573	18	56	2	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	121	0	0.0	5.8
+Resultful	resultful.claims	1575	8	24	1	0	0	0	0	0	0	0	0	0	1	f	2	2	0	2	4	value	141	0	0.0	10.8
+Resultful	resultful.claims	1576	21	59	3	0	0	0	0	0	0	0	0	0	1	f	2	2	0	0	2	value	121	0	0.0	10.1
+Resultful	resultful.claims	1578	8	29	1	0	0	0	0	0	0	0	0	0	1	f	2	2	0	2	4	value	141	0	0.0	10.8
+Resultful	resultful.claims	1579	21	64	3	0	0	0	0	0	0	0	0	0	1	f	2	2	0	0	2	value	121	0	0.0	10.1
+Resultful	resultful.claims	1581	8	29	1	0	0	0	0	0	0	0	0	0	1	f	2	2	1	2	5	value	141	0	0.0	12.8
+Resultful	resultful.claims	1582	21	64	3	0	0	0	0	0	0	0	0	0	1	f	2	2	1	0	3	value	121	0	0.0	12.1
+Resultful	resultful.claims	1584	8	24	1	0	0	0	0	0	0	0	0	0	1	f	2	2	1	2	5	value	141	0	0.0	12.8
+Resultful	resultful.claims	1585	21	59	3	0	0	0	0	0	0	0	0	0	1	f	2	2	1	0	3	value	121	0	0.0	12.1
+Resultful	resultful.claims	1587	13	27	1	1	1	0	0	0	0	0	0	0	0		2	2	1	1	4	value	141	0	0.0	10.3
+Resultful	resultful.claims	1588	20	56	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	121	0	0.0	9.0
+Resultful	resultful.claims	1590	11	22	1	0	0	0	0	0	0	0	0	0	0		2	2	1	1	3	value	141	0	0.0	7.1
+Resultful	resultful.claims	1591	18	51	2	0	0	0	0	0	0	0	0	0	0		2	2	1	0	2	value	121	0	0.0	5.8
+Resultful	resultful.claims	1593	13	68	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	1	4	value	141	0	0.0	14.3
+Resultful	resultful.claims	1594	20	87	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	121	0	0.0	12.0
+Resultful	resultful.claims	1596	13	63	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	1	4	value	141	0	0.0	14.3
+Resultful	resultful.claims	1597	20	82	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	121	0	0.0	12.0
+Resultful	resultful.claims	1599	14	69	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	0	1	3	value	141	0	0.0	12.4
+Resultful	resultful.claims	1600	21	88	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	0	0	2	value	121	0	0.0	10.1
+Resultful	resultful.claims	1602	14	74	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	0	1	3	value	141	0	0.0	12.4
+Resultful	resultful.claims	1603	21	93	2	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	0	0	2	value	121	0	0.0	10.1
+Resultful	resultful.claims	1605	8	21	1	0	0	0	0	0	0	0	0	0	1	log	1	1	0	2	3	value	141	0	0.0	8.8
+Resultful	resultful.claims	1606	18	53	2	0	0	0	0	0	0	0	0	0	1	log	1	1	0	0	1	value	121	0	0.0	5.8
+Resultful	resultful.claims	1608	8	26	1	0	0	0	0	0	0	0	0	0	1	log	1	1	0	2	3	value	141	0	0.0	8.8
+Resultful	resultful.claims	1609	18	58	2	0	0	0	0	0	0	0	0	0	1	log	1	1	0	0	1	value	121	0	0.0	5.8
+Resultful	resultful.claims	1611	8	26	1	0	0	0	0	0	0	0	0	0	1	log	1	1	0	2	3	value	141	0	0.0	8.8
+Resultful	resultful.claims	1612	18	58	2	0	0	0	0	0	0	0	0	0	1	log	1	1	0	0	1	value	121	0	0.0	5.8
+Resultful	resultful.claims	1614	8	31	1	0	0	0	0	0	0	0	0	0	1	log	1	1	0	2	3	value	141	0	0.0	8.8
+Resultful	resultful.claims	1615	18	63	2	0	0	0	0	0	0	0	0	0	1	log	1	1	0	0	1	value	121	0	0.0	5.8
+Resultful	resultful.claims	1617	10	28	1	0	0	1	0	0	0	0	0	0	0		1	1	0	1	1	value	141	0	0.0	4.0
+Resultful	resultful.claims	1618	17	52	2	0	0	0	0	0	0	0	0	0	0		1	1	0	0	0	value	121	0	0.0	1.7
+Resultful	resultful.claims	1620	6	15	1	0	0	1	0	0	0	0	0	0	0		7	7	0	1	7	value	0	0	0.0	9.2
+Resultful	resultful.claims	1621	13	41	2	0	0	0	0	0	0	0	0	0	0		7	7	0	0	6	value	0	0	0.0	6.9
+Resultful	resultful.claims	1623	6	15	1	0	0	1	0	0	0	0	0	0	0		7	7	0	1	7	value	0	0	0.0	9.2
+Resultful	resultful.claims	1624	13	41	2	0	0	0	0	0	0	0	0	0	0		7	7	0	0	6	value	0	0	0.0	6.9
+Resultful	resultful.claims	1626	3	11	0	0	0	1	0	0	0	0	0	0	0		7	7	0	1	7	value	0	0	0.0	8.9
+Resultful	resultful.claims	1627	3	11	0	0	0	0	0	0	0	0	0	0	0		7	7	0	2	8	value	0	0	0.0	9.9
+Resultful	resultful.claims	1629	3	9	0	0	0	0	0	0	0	0	0	0	0		7	7	0	2	8	value	0	0	0.0	9.9
+Resultful	resultful.claims	1630	13	41	2	0	0	0	0	0	0	0	0	0	0		7	7	0	0	6	value	0	0	0.0	6.9
+Resultful	resultful.claims	1632	14	59	2	0	0	0	0	0	0	0	0	0	0		7	7	0	0	6	value	0	0	0.0	7.0
+Resultful	resultful.claims	1633	4	37	0	0	0	1	0	0	0	0	0	0	0		7	7	0	1	7	throws	0	0	0.0	9.0
+Resultful	resultful.claims	1635	8	33	2	0	0	0	0	0	0	0	0	0	0		7	7	0	0	6	value	0	0	0.0	6.4
+Resultful	resultful.claims	1637	14	59	2	0	0	0	0	0	0	0	0	0	0		7	7	0	0	6	value	0	0	0.0	7.0
+Resultful	resultful.claims	1638	4	37	0	0	0	1	0	0	0	0	0	0	0		7	7	0	1	7	throws	0	0	0.0	9.0
+Resultful	resultful.claims	1640	10	26	1	1	1	0	0	0	0	0	0	0	0		1	1	1	3	5	value	141	0	0.0	12.0
+Resultful	resultful.claims	1641	16	54	2	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	141	0	0.0	8.6
+Resultful	resultful.claims	1642	16	54	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	126	0	0.0	8.6
+Resultful	resultful.claims	1644	10	31	1	1	1	0	0	0	0	0	0	0	0		1	1	1	3	5	value	141	0	0.0	12.0
+Resultful	resultful.claims	1645	16	59	2	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	141	0	0.0	8.6
+Resultful	resultful.claims	1646	16	59	1	1	1	0	0	0	0	0	0	0	0		1	1	1	1	3	value	126	0	0.0	8.6
+Resultful	resultful.claims	1648	16	42	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	141	0	0.0	10.6
+Resultful	resultful.claims	1649	16	64	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	141	0	0.0	10.6
+Resultful	resultful.claims	1650	19	67	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	126	0	0.0	8.9
+Resultful	resultful.claims	1652	16	37	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	141	0	0.0	10.6
+Resultful	resultful.claims	1653	16	59	2	1	1	0	0	0	0	0	0	0	0		1	1	2	1	4	value	141	0	0.0	10.6
+Resultful	resultful.claims	1654	19	62	2	1	1	0	0	0	0	0	0	0	0		1	1	2	0	3	value	126	0	0.0	8.9
+Resultful	resultful.claims	1656	7	24	1	0	0	0	0	0	0	0	0	0	0		1	1	2	2	4	value	141	0	0.0	8.7
+Resultful	resultful.claims	1657	16	59	2	0	0	0	0	0	0	0	0	0	0		1	1	2	0	2	value	126	0	0.0	5.6
+Resultful	resultful.claims	1659	15	36	1	1	1	0	0	0	0	0	0	0	1	f	1	1	3	1	6	value	141	0	0.0	16.5
+Resultful	resultful.claims	1660	21	64	2	1	1	0	0	0	0	0	0	0	1	f	1	1	3	0	5	value	126	0	0.0	15.1
+Resultful	resultful.claims	1662	15	31	1	1	1	0	0	0	0	0	0	0	1	f	1	1	3	1	6	value	141	0	0.0	16.5
+Resultful	resultful.claims	1663	21	59	2	1	1	0	0	0	0	0	0	0	1	f	1	1	3	0	5	value	126	0	0.0	15.1
+Resultful	resultful.claims	1665	13	32	1	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	141	0	0.0	12.3
+Resultful	resultful.claims	1666	16	57	1	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	10.6
+Resultful	resultful.claims	1668	11	27	1	0	0	0	0	0	0	0	0	0	0		2	2	2	1	4	value	141	0	0.0	9.1
+Resultful	resultful.claims	1669	14	52	1	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	126	0	0.0	7.4
+Resultful	resultful.claims	1671	14	52	2	1	1	0	0	0	0	0	0	0	0		2	2	1	2	5	value	141	0	0.0	12.4
+Resultful	resultful.claims	1672	24	94	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	126	0	0.0	9.4
+Resultful	resultful.claims	1674	14	57	2	1	1	0	0	0	0	0	0	0	0		2	2	1	2	5	value	141	0	0.0	12.4
+Resultful	resultful.claims	1675	24	99	2	1	1	0	0	0	0	0	0	0	0		2	2	1	0	3	value	126	0	0.0	9.4
+Resultful	resultful.claims	1677	8	29	1	0	0	0	0	0	0	0	0	0	1	f	2	2	2	2	6	value	141	0	0.0	14.8
+Resultful	resultful.claims	1678	17	60	2	0	0	0	0	0	0	0	0	0	1	f	2	2	2	0	4	value	126	0	0.0	11.7
+Resultful	resultful.claims	1680	8	24	1	0	0	0	0	0	0	0	0	0	1	f	2	2	2	2	6	value	141	0	0.0	14.8
+Resultful	resultful.claims	1681	17	55	2	0	0	0	0	0	0	0	0	0	1	f	2	2	2	0	4	value	126	0	0.0	11.7
+Resultful	resultful.claims	1683	13	27	1	1	1	0	0	0	0	0	0	0	0		2	2	2	1	5	value	141	0	0.0	12.3
+Resultful	resultful.claims	1684	16	52	1	1	1	0	0	0	0	0	0	0	0		2	2	2	0	4	value	126	0	0.0	10.6
+Resultful	resultful.claims	1686	11	22	1	0	0	0	0	0	0	0	0	0	0		2	2	2	1	4	value	141	0	0.0	9.1
+Resultful	resultful.claims	1687	14	47	1	0	0	0	0	0	0	0	0	0	0		2	2	2	0	3	value	126	0	0.0	7.4
+Resultful	resultful.claims	1689	13	68	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	1	5	value	141	0	0.0	16.3
+Resultful	resultful.claims	1690	16	83	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	126	0	0.0	13.6
+Resultful	resultful.claims	1692	13	63	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	1	5	value	141	0	0.0	16.3
+Resultful	resultful.claims	1693	16	78	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	2	0	4	value	126	0	0.0	13.6
+Resultful	resultful.claims	1695	14	69	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	1	4	value	141	0	0.0	14.4
+Resultful	resultful.claims	1696	17	84	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	126	0	0.0	11.7
+Resultful	resultful.claims	1698	14	74	1	0	0	1	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	1	4	value	141	0	0.0	14.4
+Resultful	resultful.claims	1699	17	89	1	0	0	0	0	0	0	0	0	0	2	errorFunc,successfulFunc	1	1	1	0	3	value	126	0	0.0	11.7
+Resultful	resultful.claims	1701	8	21	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	141	0	0.0	10.8
+Resultful	resultful.claims	1702	14	49	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	126	0	0.0	7.4
+Resultful	resultful.claims	1704	8	26	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	141	0	0.0	10.8
+Resultful	resultful.claims	1705	14	54	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	126	0	0.0	7.4
+Resultful	resultful.claims	1707	8	26	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	141	0	0.0	10.8
+Resultful	resultful.claims	1708	14	54	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	126	0	0.0	7.4
+Resultful	resultful.claims	1710	8	31	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	2	4	value	141	0	0.0	10.8
+Resultful	resultful.claims	1711	14	59	1	0	0	0	0	0	0	0	0	0	1	log	1	1	1	0	2	value	126	0	0.0	7.4
+Resultful	resultful.claims	1713	10	28	1	0	0	1	0	0	0	0	0	0	0		1	1	1	1	2	value	141	0	0.0	6.0
+Resultful	resultful.claims	1714	13	48	1	0	0	0	0	0	0	0	0	0	0		1	1	1	0	1	value	126	0	0.0	3.3
+Resultful	resultful.claims	1716	6	15	1	0	0	1	0	0	0	0	0	0	0		3	3	1	1	4	value	0	0	0.0	8.8
+Resultful	resultful.claims	1717	9	37	1	0	0	0	0	0	0	0	0	0	0		3	3	1	0	3	value	0	0	0.0	6.1
+Resultful	resultful.claims	1719	3	11	0	0	0	1	0	0	0	0	0	0	0		3	3	1	1	4	value	0	0	0.0	8.5
+Resultful	resultful.claims	1720	3	11	0	0	0	0	0	0	0	0	0	0	0		3	3	1	2	5	value	0	0	0.0	9.5
+Resultful	resultful.claims	1722	6	31	1	0	0	0	0	0	0	0	0	0	0		3	3	1	0	3	value	0	0	0.0	5.8
+Resultful	resultful.claims	1724	8	28	0	0	0	1	0	0	0	0	1	0	0		1	1	1	1	2	value	0	1	0.0	8.8

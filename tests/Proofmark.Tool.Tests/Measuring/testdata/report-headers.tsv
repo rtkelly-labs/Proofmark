@@ -1,0 +1,173 @@
+member	file	line	claims	written	needed	noise	type_noise	ns_noise	unruled	gdepth	overloads	same_count	form
+NodaTime	CalendarSystem.claims	4	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	Duration.claims	4	6	2	0	3	2	1	1	0	1	1	name
+NodaTime	Duration.claims	14	1	2	0	3	2	1	0	0	1	1	name
+NodaTime	Duration.claims	18	1	1	0	2	1	1	0	0	1	1	name
+NodaTime	Duration.claims	22	6	2	0	3	2	1	1	0	1	1	name
+NodaTime	Duration.claims	32	1	2	0	3	2	1	0	0	1	1	name
+NodaTime	Duration.claims	36	1	1	0	2	1	1	0	0	1	1	name
+NodaTime	Duration.claims	40	4	2	1	2	1	1	1	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	47	3	2	1	2	1	1	1	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	53	3	2	1	2	1	1	1	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	59	1	2	1	2	1	1	1	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	63	1	2	1	2	1	1	1	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	67	1	2	1	2	1	1	1	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	71	1	2	1	2	1	1	0	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	75	1	2	1	2	1	1	0	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	79	1	2	1	2	1	1	0	0	3	3	typed holes, 1 of 2 params
+NodaTime	Duration.claims	83	30	2	1	2	1	1	1	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	116	3	2	1	2	1	1	1	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	122	3	2	1	2	1	1	1	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	128	1	2	1	2	1	1	1	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	132	1	2	1	2	1	1	1	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	136	1	2	1	2	1	1	0	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	140	1	2	1	2	1	1	0	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	144	1	2	1	2	1	1	0	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	148	1	2	1	2	1	1	0	0	4	4	typed holes, 1 of 2 params
+NodaTime	Duration.claims	152	1	1	0	2	1	1	1	0	1	1	name
+NodaTime	Duration.claims	156	1	1	0	2	1	1	0	0	1	1	name
+NodaTime	LocalTime.claims	4	4	2	0	3	2	1	1	0	3	1	holes (_, ...)
+NodaTime	LocalTime.claims	11	6	3	0	4	3	1	1	0	3	1	holes (_, ...)
+NodaTime	LocalTime.claims	20	8	4	0	5	4	1	1	0	3	1	holes (_, ...)
+NodaTime	LocalTime.claims	31	10	5	0	6	5	1	0	0	1	1	name
+NodaTime	LocalTime.claims	44	12	4	0	5	4	1	0	0	1	1	name
+NodaTime	LocalTime.claims	60	8	4	0	5	4	1	0	0	1	1	name
+NodaTime	LocalTime.claims	71	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	LocalTime.claims	79	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	LocalTime.claims	87	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	LocalTime.claims	95	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	LocalTime.claims	103	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	LocalTime.claims	111	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	Offset.claims	4	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	Offset.claims	8	3	1	0	2	1	1	0	0	1	1	name
+NodaTime	Offset.claims	15	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	Offset.claims	23	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	Offset.claims	31	4	1	0	2	1	1	0	0	1	1	name
+NodaTime	Offset.claims	39	3	1	0	2	1	1	0	0	1	1	name
+NodaTime	Offset.claims	46	1	2	0	3	2	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	4	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	9	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	14	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	19	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	24	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	29	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	34	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	39	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	44	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	49	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	54	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	59	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	64	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	69	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	74	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	79	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	84	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	89	3	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	98	2	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	105	1	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	109	2	2	0	3	2	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	117	1	2	0	3	2	1	1	0	1	1	name
+NodaTime	ZonedDateTime.claims	123	1	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	129	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	136	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	143	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	150	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	157	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	164	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	171	2	2	1	2	1	1	0	0	2	2	typed holes, 1 of 2 params
+NodaTime	ZonedDateTime.claims	179	1	2	1	2	1	1	1	0	2	2	typed holes, 1 of 2 params
+NodaTime	ZonedDateTime.claims	185	1	1	1	1	0	1	0	0	2	2	typed holes, 1 of 1 params
+NodaTime	ZonedDateTime.claims	191	1	2	1	2	1	1	1	0	2	2	typed holes, 1 of 2 params
+NodaTime	ZonedDateTime.claims	197	1	1	1	1	0	1	0	0	2	2	typed holes, 1 of 1 params
+NodaTime	ZonedDateTime.claims	203	1	2	1	2	1	1	0	0	2	2	typed holes, 1 of 2 params
+NodaTime	ZonedDateTime.claims	209	2	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	216	2	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	223	1	1	0	2	1	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	227	19	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	260	7	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	275	6	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	289	2	0	0	1	0	1	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	296	1	1	1	1	0	1	0	0	2	2	typed holes, 1 of 1 params
+NodaTime	ZonedDateTime.claims	301	1	2	0	3	2	1	1	0	1	1	name
+NodaTime	ZonedDateTime.claims	306	1	2	0	3	2	1	1	0	1	1	name
+NodaTime	ZonedDateTime.claims	311	1	2	0	3	2	1	1	0	3	1	holes (_, ...)
+NodaTime	ZonedDateTime.claims	315	2	3	1	3	2	1	1	0	3	2	typed holes, 1 of 3 params
+NodaTime	ZonedDateTime.claims	320	4	3	1	3	2	1	1	0	3	2	typed holes, 1 of 3 params
+NodaTime	ZonedDateTime.claims	331	1	0	0	1	0	1	0	0	2	1	holes (_, ...)
+NodaTime	ZonedDateTime.claims	335	1	2	0	3	2	1	0	0	2	1	holes (_, ...)
+NodaTime	ZonedDateTime.claims	339	10	0	0	0	0	0	0	0	1	1	name
+NodaTime	ZonedDateTime.claims	358	10	0	0	0	0	0	0	0	1	1	name
+MoreLINQ	Batch.claims	4	4	4	0	5	4	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Batch.claims	14	1	7	0	8	7	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Batch.claims	18	19	4	0	5	4	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Batch.claims	58	2	15	0	15	15	0	0	2	2	1	holes (_, ...)
+MoreLINQ	Batch.claims	64	14	10	0	10	10	0	0	2	2	1	holes (_, ...)
+MoreLINQ	Batch.claims	95	1	15	0	15	15	0	0	2	2	1	holes (_, ...)
+MoreLINQ	Batch.claims	101	1	10	0	10	10	0	0	2	2	1	holes (_, ...)
+MoreLINQ	CountBy.claims	4	2	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	CountBy.claims	11	1	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	CountBy.claims	15	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	CountBy.claims	19	1	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	DistinctBy.claims	4	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	DistinctBy.claims	8	2	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	ExceptBy.claims	4	2	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	ExceptBy.claims	10	2	10	0	11	10	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Flatten.claims	4	2	1	0	2	1	1	0	0	3	1	holes (_, ...)
+MoreLINQ	Flatten.claims	10	1	4	3	2	1	1	0	1	3	2	typed holes, 1 of 2 params
+MoreLINQ	Flatten.claims	14	1	1	0	2	1	1	0	0	3	1	holes (_, ...)
+MoreLINQ	GroupAdjacent.claims	4	1	6	0	7	6	1	0	1	6	1	holes (_, ...)
+MoreLINQ	GroupAdjacent.claims	8	1	8	0	9	8	1	0	1	6	3	generic arity [_](...)
+MoreLINQ	GroupAdjacent.claims	12	1	6	0	7	6	1	0	1	6	1	holes (_, ...)
+MoreLINQ	Index.claims	4	1	3	0	4	3	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Index.claims	8	1	4	0	5	4	1	0	1	2	1	holes (_, ...)
+MoreLINQ	IndexBy.claims	4	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	IndexBy.claims	8	1	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	IndexBy.claims	12	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Interleave.claims	4	5	5	0	6	5	1	0	1	1	1	name
+MoreLINQ	Lag.claims	4	3	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Lead.claims	4	2	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Maxima.claims	4	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Maxima.claims	8	1	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Maxima.claims	13	2	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Maxima.claims	19	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Maxima.claims	26	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Maxima.claims	33	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Maxima.claims	40	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Maxima.claims	47	4	1	0	2	1	1	0	0	1	1	name
+MoreLINQ	Maxima.claims	58	4	1	0	2	1	1	0	0	1	1	name
+MoreLINQ	Minima.claims	4	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Minima.claims	8	1	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Minima.claims	13	2	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Minima.claims	19	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Minima.claims	26	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Minima.claims	33	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Minima.claims	40	2	3	0	4	3	1	0	1	1	1	name
+MoreLINQ	Minima.claims	47	7	1	0	2	1	1	0	0	1	1	name
+MoreLINQ	Minima.claims	64	7	1	0	2	1	1	0	0	1	1	name
+MoreLINQ	OrderBy.claims	4	2	7	0	8	7	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Pairwise.claims	4	3	7	0	8	7	1	0	1	1	1	name
+MoreLINQ	PartialSort.claims	4	1	4	0	5	4	1	0	1	4	1	holes (_, ...)
+MoreLINQ	PartialSort.claims	8	2	5	1	5	4	1	0	1	4	2	typed holes, 1 of 3 params
+MoreLINQ	PartialSort.claims	13	1	4	0	5	4	1	0	1	4	1	holes (_, ...)
+MoreLINQ	PartialSort.claims	17	1	6	2	5	4	1	0	1	4	2	typed holes, 1 of 3 params
+MoreLINQ	Partition.claims	6	2	12	0	13	12	1	0	2	10	2	generic arity [_](...)
+MoreLINQ	Partition.claims	11	2	11	4	8	7	1	0	2	10	3	typed holes, 1 of 2 params
+MoreLINQ	Partition.claims	17	2	14	0	15	14	1	0	3	10	2	generic arity [_](...)
+MoreLINQ	Partition.claims	23	3	17	1	17	16	1	0	3	10	2	typed holes, 1 of 4 params
+MoreLINQ	Partition.claims	30	4	20	1	20	19	1	0	3	10	2	typed holes, 1 of 5 params
+MoreLINQ	Partition.claims	38	2	16	2	15	14	1	0	3	10	2	typed holes, 1 of 4 params
+MoreLINQ	Partition.claims	44	3	19	2	18	17	1	0	3	10	2	typed holes, 1 of 5 params
+MoreLINQ	Partition.claims	51	4	22	0	23	22	1	0	3	10	1	holes (_, ...)
+MoreLINQ	Rank.claims	4	1	5	0	6	5	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Rank.claims	8	1	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Rank.claims	12	4	3	0	4	3	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Rank.claims	28	1	6	0	7	6	1	0	1	2	1	holes (_, ...)
+MoreLINQ	RunLengthEncode.claims	4	1	3	0	4	3	1	0	1	2	1	holes (_, ...)
+MoreLINQ	RunLengthEncode.claims	8	1	5	0	6	5	1	0	1	2	1	holes (_, ...)
+MoreLINQ	RunLengthEncode.claims	12	2	3	0	4	3	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Scan.claims	4	2	7	0	8	7	1	0	1	2	1	holes (_, ...)
+MoreLINQ	Scan.claims	10	2	8	0	9	8	1	0	1	2	1	holes (_, ...)
+MoreLINQ	SkipUntil.claims	4	12	6	0	7	6	1	0	1	1	1	name
+MoreLINQ	TakeUntil.claims	4	3	6	0	7	6	1	0	1	1	1	name
+MoreLINQ	Window.claims	4	5	4	0	5	4	1	0	1	1	1	name
+MoreLINQ	ZipLongest.claims	4	3	9	0	10	9	1	0	1	3	1	holes (_, ...)

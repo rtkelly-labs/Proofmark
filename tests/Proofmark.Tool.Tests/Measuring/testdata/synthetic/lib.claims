@@ -1,0 +1,35 @@
+# A made-up package Lib, for measure's edge cases; Python's metrics.py gives the expected numbers.
+using Lib
+    1 --> 1
+M:Lib.Money.op_Explicit(Lib.Money)~System.Int32
+    Money.op_Explicit(Lib.Money.Zero) --> 0
+M:Lib.Money.Add(Lib.Money,System.Int32)
+    (ten = Money(10))
+    ten -- Add(1) --> Money.Add(ten, 1)
+    ten -- Add(2) --> _    returns a sum
+    [] -- Add(3) --> throws ArgumentException
+M:Lib.Money.Of``1(``0)
+    Money.Of(null) --> None
+    Box<Money>.Of({}) --> Ok
+M:Lib.Money.Make(System.Int32)
+    1 -- Make() --> Money.Make(1)
+    System.Globalization.CultureInfo.InvariantCulture -- Make() --> Fail
+P:Lib.Money.Zero
+    the zero, as prose
+    Money.Zero --> Money(0)
+M:Lib.Box`1.Get``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+    seed: 1, [1, 2] -- Get(x => [x].Select(y => (a, b) => y + a + b), SharedPool.Rent()) --> free + other
+    "a\"b" -- Get(f(g(h(1)))) --> 1    note
+M:Lib.Money.#ctor(System.Int32)
+    Lib.Money(1) --> Money(1)
+T:Lib.Money
+    1 --> 1
+M:Lib.Money.Mix(Lib.Money,System.Int32,System.String)
+    Money.Mix(Money.Zero, 1, "a") --> x => f(a, b) -- G() --> 1
+    ") => 1 -- Mix() --> {1: 2}
+    1 => 2 -- Mix() --> a --> b
+    1 --> 2 -- c
+    1 -- Mix() -->
+M:Lib.Money.Empty()
+    Money.Empty() --> Money.Zero
+    Money.Empty() --> y => y
