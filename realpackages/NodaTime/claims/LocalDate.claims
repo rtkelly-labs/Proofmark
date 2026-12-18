@@ -239,3 +239,15 @@ M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.In
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 3, IsoDayOfWeek.Thursday) --> LocalDate(2014, 8, 21)
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 5, IsoDayOfWeek.Sunday) --> LocalDate(2014, 8, 31)
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 5, IsoDayOfWeek.Monday) --> LocalDate(2014, 8, 25)
+
+M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)
+# test LocalDateTest.Comparison.cs:119 CompareTo_DifferentCalendars_Throws
+    LocalDate(2011, 1, 2) -- CompareTo(LocalDate(1500, 1, 1, CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Astronomical))) --> throws ArgumentException
+# test LocalDateTest.Comparison.cs:133 IComparableCompareTo_SameCalendar
+    LocalDate(2012, 3, 5).CompareTo(LocalDate(2012, 6, 4)) < 0 --> true
+    LocalDate(2012, 3, 5).CompareTo(LocalDate(2012, 1, 4)) > 0 --> true
+    LocalDate(2012, 3, 5) -- CompareTo(LocalDate(2012, 3, 5)) --> 0
+# test LocalDateTest.Comparison.cs:151 IComparableCompareTo_Null_Positive
+    LocalDate(2012, 3, 5).CompareTo(null) > 0 --> true
+# test LocalDateTest.Comparison.cs:164 IComparableCompareTo_WrongType_ArgumentException
+    LocalDate(2012, 3, 5) -- CompareTo(LocalDateTime(2012, 3, 6, 15, 42)) --> throws ArgumentException

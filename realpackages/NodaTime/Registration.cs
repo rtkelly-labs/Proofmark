@@ -3,6 +3,7 @@
 // NodaTime.Testing's fixed test zone and clock. The BCL types the claims call (CultureInfo.InvariantCulture,
 // DateTimeKind.Utc, StringBuilder) are registered one by one, as are the Ok and Fail tags a parse's outcome is claimed with.
 using System.Globalization;
+using NodaTime.Testing.TimeZones;
 using NodaTime.Text;
 using Proofmark.Testing;
 
@@ -14,7 +15,7 @@ using Proofmark.Testing;
 [assembly: ProofmarkNamespace("NodaTime.Testing.TimeZones")]
 [assembly: ProofmarkFunctions(
     typeof(CultureInfo), typeof(JulianCalendar), typeof(TimeSpan), typeof(DateTime), typeof(DateTimeKind), typeof(DateTimeOffset),
-    typeof(System.Text.StringBuilder), typeof(NodaTime.Claims.ParseResultTags))]
+    typeof(System.Text.StringBuilder), typeof(NodaTime.Claims.ParseResultTags), typeof(NodaTime.Claims.TestZones))]
 
 namespace NodaTime.Claims
 {
@@ -34,6 +35,29 @@ namespace NodaTime.Claims
         [ProofmarkProjection]
         public static object CompareAs<T>(ParseResult<T> result) =>
             result.Success ? ("Ok", result.Value) : new ParseFailure(ParseFailure.Reason(result.Exception.Message));
+    }
+
+    /// <summary>
+    /// ZonedDateTimePatternTest's three test zones and the fake provider built from them, as setup: shared instances, so a
+    /// zone a claim parses is the zone its expected value names (a zone compares by reference).
+    /// </summary>
+    public static class TestZones
+    {
+        /// <summary>Transition at 1am local time, forward an hour; ID "ab".</summary>
+        public static SingleTransitionDateTimeZone Zone1 { get; } =
+            new(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(1), Offset.FromHours(2), "ab");
+
+        /// <summary>Transition at 2am local time, back an hour; ID "abc".</summary>
+        public static SingleTransitionDateTimeZone Zone2 { get; } =
+            new(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(2), Offset.FromHours(1), "abc");
+
+        /// <summary>As <see cref="Zone1"/>, with ID "abcd".</summary>
+        public static SingleTransitionDateTimeZone Zone3 { get; } =
+            new(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(1), Offset.FromHours(2), "abcd");
+
+        /// <summary>The test's TestProvider: the three zones, and no other.</summary>
+        public static IDateTimeZoneProvider Provider { get; } =
+            new FakeDateTimeZoneSource.Builder { Zone1, Zone2, Zone3 }.Build().ToProvider();
     }
 
     /// <summary>

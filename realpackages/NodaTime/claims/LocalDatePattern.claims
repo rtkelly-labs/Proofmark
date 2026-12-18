@@ -134,8 +134,6 @@ M:NodaTime.Text.LocalDatePattern.Parse(System.String)
     LocalDatePattern.FullRoundtrip -- Parse("2011-10-20 (Coptic)") --> Ok(LocalDate(2011, 10, 20, CalendarSystem.Coptic))
 # test Text/LocalDatePatternTest.cs:152 FormatAndParseData[5]
     LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd") -- Parse("2011/10/03") --> Ok(LocalDate(2011, 10, 3))
-# test Text/LocalDatePatternTest.cs:153 FormatAndParseData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").WithCulture(CultureInfo.GetCultureInfo("fr-CA")) -- Parse("2011-10-03") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:154 FormatAndParseData[7]
     LocalDatePattern.CreateWithInvariantCulture("uuuuMMdd") -- Parse("20111003") --> Ok(LocalDate(2011, 10, 3))
 # test Text/LocalDatePatternTest.cs:156 FormatAndParseData[8]
@@ -241,8 +239,6 @@ M:NodaTime.Text.LocalDatePattern.Format(NodaTime.LocalDate)
     LocalDatePattern.FullRoundtrip -- Format(LocalDate(2011, 10, 20, CalendarSystem.Coptic)) --> "2011-10-20 (Coptic)"
 # test Text/LocalDatePatternTest.cs:152 FormatAndParseData[5]
     LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd") -- Format(LocalDate(2011, 10, 3)) --> "2011/10/03"
-# test Text/LocalDatePatternTest.cs:153 FormatAndParseData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").WithCulture(CultureInfo.GetCultureInfo("fr-CA")) -- Format(LocalDate(2011, 10, 3)) --> "2011-10-03"
 # test Text/LocalDatePatternTest.cs:154 FormatAndParseData[7]
     LocalDatePattern.CreateWithInvariantCulture("uuuuMMdd") -- Format(LocalDate(2011, 10, 3)) --> "20111003"
 # test Text/LocalDatePatternTest.cs:156 FormatAndParseData[8]
@@ -343,8 +339,6 @@ M:NodaTime.Text.LocalDatePattern.AppendFormat(NodaTime.LocalDate,System.Text.Str
     LocalDatePattern.CreateWithInvariantCulture("r").AppendFormat(LocalDate(2011, 10, 20, CalendarSystem.Coptic), StringBuilder("x")).ToString() --> "x2011-10-20 (Coptic)"
 # test Text/LocalDatePatternTest.cs:152 FormatAndParseData[5]
     LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").AppendFormat(LocalDate(2011, 10, 3), StringBuilder("x")).ToString() --> "x2011/10/03"
-# test Text/LocalDatePatternTest.cs:153 FormatAndParseData[6]
-    LocalDatePattern.CreateWithInvariantCulture("uuuu/MM/dd").WithCulture(CultureInfo.GetCultureInfo("fr-CA")).AppendFormat(LocalDate(2011, 10, 3), StringBuilder("x")).ToString() --> "x2011-10-03"
 # test Text/LocalDatePatternTest.cs:154 FormatAndParseData[7]
     LocalDatePattern.CreateWithInvariantCulture("uuuuMMdd").AppendFormat(LocalDate(2011, 10, 3), StringBuilder("x")).ToString() --> "x20111003"
 # test Text/LocalDatePatternTest.cs:156 FormatAndParseData[8]

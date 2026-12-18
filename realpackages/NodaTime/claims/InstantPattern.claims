@@ -83,3 +83,35 @@ M:NodaTime.Text.InstantPattern.AppendFormat(NodaTime.Instant,System.Text.StringB
     InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss'Z'").AppendFormat(Instant.FromUtc(2012, 1, 31, 17, 36, 45), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45Z"
 # test Text/InstantPatternTest.cs:114 FormatAndParseData[7]
     InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)).AppendFormat(Instant.FromUtc(1950, 6, 19, 12, 0, 0), StringBuilder("x")).ToString() --> "x06-19 12:00"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.InstantPattern.Parse(System.String)
+# test Text/InstantPatternTest.cs:45 IsoHandlesCommas
+    InstantPattern.ExtendedIso -- Parse("2012-01-01T00:00:00,000000001Z") --> Ok(Instant.FromUtc(2012, 1, 1, 0, 0) + Duration.Epsilon)
+# test Text/InstantPatternTest.cs:72 ParseNull
+    InstantPattern.General.Parse(null).Success --> false
+    InstantPattern.General.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+M:NodaTime.Text.InstantPattern.WithTwoDigitYearMax(System.Int32)
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(0, "00-01-01T00:00:00", 2000)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00").Value.InUtc().Year --> 2000
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(0, "01-01-01T00:00:00", 1901)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00").Value.InUtc().Year --> 1901
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(50, "49-01-01T00:00:00", 2049)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00").Value.InUtc().Year --> 2049
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(50, "50-01-01T00:00:00", 2050)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00").Value.InUtc().Year --> 2050
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(50, "51-01-01T00:00:00", 1951)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00").Value.InUtc().Year --> 1951
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(99, "00-01-01T00:00:00", 2000)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00").Value.InUtc().Year --> 2000
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(99, "99-01-01T00:00:00", 2099)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00").Value.InUtc().Year --> 2099
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(-1)
+    InstantPattern.General -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(100)
+    InstantPattern.General -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(int.MinValue)
+    InstantPattern.General -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    InstantPattern.General -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException

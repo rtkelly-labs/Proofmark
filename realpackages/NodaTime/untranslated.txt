@@ -1,10 +1,6 @@
 # NodaTime.Test tests with no claim (!) or only some asserts as claims (~): test | category | reason.
 
 ## 11-localdate-compare
-~ LocalDateTest.Comparison.cs:119 CompareTo_DifferentCalendars_Throws | SYNTAX | second assert calls the explicit IComparable.CompareTo through a cast `((IComparable) date1)`
-! LocalDateTest.Comparison.cs:133 IComparableCompareTo_SameCalendar | SYNTAX | every assert calls the explicit-interface IComparable.CompareTo(object) via cast `(IComparable)instance`; no cast in claims
-! LocalDateTest.Comparison.cs:151 IComparableCompareTo_Null_Positive | SYNTAX | needs cast `(IComparable)` to reach the explicit IComparable.CompareTo(null)
-! LocalDateTest.Comparison.cs:164 IComparableCompareTo_WrongType_ArgumentException | SYNTAX | needs cast `(IComparable)` to pass a LocalDateTime to the explicit IComparable.CompareTo
 
 ## 12-localdate-construct
 ! LocalDateTest.Construction.cs:18 Constructor_WithDays | INTERNAL | LocalDate(int daysSinceEpoch) and DaysSinceEpoch are internal; also a 366-iteration loop per row (LOOP)
@@ -25,12 +21,17 @@
 ~ PeriodTest.cs:1099 BetweenYearMonth_InvalidUnits | SYNTAX | asserts 2, 5, 6, 7 need a cast (PeriodUnits)(-1) and bitwise-ors of Years with Days, Weeks and Hours
 ~ PeriodTest.cs:1145 BetweenYearMonth_BothUnits | SYNTAX | the two asserts per row that pass units explicitly as the bitwise-or of PeriodUnits.Years and PeriodUnits.Months; the no-units overload asserts are covered (that overload passes the same units)
 
+! PeriodTest.cs:534 UnaryAddition | SYNTAX | unary + (CEL has no unary plus operator; +period cannot be written)
+~ PeriodTest.cs:558 Equality_WhenUnequal | SYNTAX | asserts 4 and 6 need `new object()` and the cast `(object?) null` to reach Equals(object)
+~ PeriodTest.cs:569 EqualityOperators | SYNTAX | `val4 == null`, `null == val4`, `val4 != null`, `null != val4` compare a Period-typed null with null; a claim has no typed null variable, and `null == null` would not call Period's operator
+~ PeriodTest.cs:1024 Period_MaxAndMinValues_AllMembers | SETUP | the test reflects over Period's public instance properties; unrolled into one claim per int/long property in declaration order (the loop returns at HasTimeComponent), so a property added later is not covered
+
 ## 21-duration-ops
 ! DurationTest.Operators.cs:218 UnaryAddition | SYNTAX | unary + (CEL has no unary plus operator; +duration cannot be written)
 
 ## 22-instant-ops
 ~ InstantTest.Operators.cs:13 Equality | SYNTAX | object.Equals with a boxed equal/unequal Instant (needs a cast to object to pick this overload) and Equals(new object()) (needs new)
-~ InstantTest.Operators.cs:27 Comparison | SYNTAX | TestNonGenericCompareTo goes through the explicit IComparable.CompareTo(object) (needs a cast to IComparable): CompareTo(null) > 0, the same ordering, and CompareTo(new object()) throws ArgumentException (also needs new)
+~ InstantTest.Operators.cs:27 Comparison | SYNTAX | the last assert of TestNonGenericCompareTo passes `new object()`, which a claim cannot build
 ! InstantTest.Operators.cs:79 OperatorPlusOffset_Zero_IsNeutralElement | INTERNAL | Instant.Plus(Offset) is internal and returns the internal LocalInstant (built with new LocalInstant(...))
 
 ## 30-zoned
@@ -109,7 +110,7 @@
 ! Text/LocalDatePatternTest.cs:125 ParseOnlyData[8] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
 ! Text/LocalDatePatternTest.cs:126 ParseOnlyData[9] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
 ! Text/LocalDatePatternTest.cs:127 ParseOnlyData[10] | CULTURE | Culture = Cultures.GenitiveNameTestCultureWithLeadingNames is built in the test project
-~ Text/LocalDatePatternTest.cs:153 FormatAndParseData[6] | CULTURE | Cultures.FrCa (test-pinned fr-CA clone) replaced by the host ICU CultureInfo.GetCultureInfo("fr-CA"); passes only if its DateSeparator is "-"
+! Text/LocalDatePatternTest.cs:153 FormatAndParseData[6] | CULTURE | its asserts on the test-built Cultures.FrCa (fr-CA with its date pattern and separators pinned) have no claim
 ! Text/LocalDatePatternTest.cs:173 FormatAndParseData[17] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
 ! Text/LocalDatePatternTest.cs:174 FormatAndParseData[18] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
 ! Text/LocalDatePatternTest.cs:175 FormatAndParseData[19] | CULTURE | Culture = Cultures.GenitiveNameTestCulture is built in the test project
@@ -245,6 +246,11 @@
 ! Text/LocalTimePatternTest.cs:289 FormatAndParseData[109] | CULTURE | test-built culture CreateCustomAmPmCulture
 ! Text/LocalTimePatternTest.cs:290 FormatAndParseData[110] | CULTURE | test-built culture CreateCustomAmPmCulture
 ! Text/LocalTimePatternTest.cs:291 FormatAndParseData[111] | CULTURE | test-built culture CreateCustomAmPmCulture
+! Text/LocalTimePatternTest.cs:319 BclLongTimePatternIsValidNodaPattern | LOOP | [TestCaseSource] over Cultures.AllCultures (every specific culture on the host, CULTURE too), asserting each culture's LongTimePattern is a valid Noda pattern, walking it with the internal PatternCursor (INTERNAL too)
+! Text/LocalTimePatternTest.cs:330 BclShortTimePatternIsValidNodaPattern | LOOP | [TestCaseSource] over Cultures.AllCultures (every specific culture on the host, CULTURE too), asserting each culture's ShortTimePattern is a valid Noda pattern, walking it with the internal PatternCursor (INTERNAL too)
+! Text/LocalTimePatternTest.cs:337 BclLongTimePatternGivesSameResultsInNoda | LOOP | [TestCaseSource] over Cultures.AllCultures (every specific culture on the host, CULTURE too), asserting each culture's LongTimePattern formats as DateTime.ToString does, with an early return
+! Text/LocalTimePatternTest.cs:344 BclShortTimePatternGivesSameResultsInNoda | LOOP | [TestCaseSource] over Cultures.AllCultures (every specific culture on the host, CULTURE too), asserting each culture's ShortTimePattern formats as DateTime.ToString does, with an early return
+! Text/LocalTimePatternTest.cs:369 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator "."); CreateWithCurrentCulture reads CurrentCulture
 
 ## 41-offset-pattern
 ~ Text/OffsetPatternTest.cs:24 FormatOnlyData[0] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
@@ -360,97 +366,24 @@
 ~ Text/OffsetPatternTest.cs:194 FormatAndParseData[59] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
 ~ Text/OffsetPatternTest.cs:195 FormatAndParseData[60] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
 ~ Text/OffsetPatternTest.cs:196 FormatAndParseData[61] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
+! Text/OffsetPatternTest.cs:209 ParsePartial | INTERNAL | [TestCaseSource] over ParseData calling the internal IPartialPattern.ParsePartial with the internal ValueCursor
+! Text/OffsetPatternTest.cs:218 NumberFormatIgnored | CULTURE | clones Cultures.EnUs and sets its NumberFormat.PositiveSign/NegativeSign to "P"/"N" in test code; no claim form builds that culture
+! Text/OffsetPatternTest.cs:230 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator "."); CreateWithCurrentCulture reads CurrentCulture
 
 ## 42-zoneddatetime-pattern
-~ Text/ZonedDateTimePatternTest.cs:45 InvalidPatternData[0] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:46 InvalidPatternData[1] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:48 InvalidPatternData[2] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:50 InvalidPatternData[3] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:51 InvalidPatternData[4] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:53 InvalidPatternData[5] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:54 InvalidPatternData[6] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:55 InvalidPatternData[7] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:56 InvalidPatternData[8] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:57 InvalidPatternData[9] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:58 InvalidPatternData[10] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:59 InvalidPatternData[11] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:60 InvalidPatternData[12] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:61 InvalidPatternData[13] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:62 InvalidPatternData[14] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:67 ParseFailureData[0] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:69 ParseFailureData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:72 ParseFailureData[2] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:74 ParseFailureData[3] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:76 ParseFailureData[4] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:79 ParseFailureData[5] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:80 ParseFailureData[6] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:82 ParseFailureData[7] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:83 ParseFailureData[8] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:84 ParseFailureData[9] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:85 ParseFailureData[10] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:86 ParseFailureData[11] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:89 ParseFailureData[12] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:92 ParseFailureData[13] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:98 ParseFailureData[15] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:101 ParseFailureData[16] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:102 ParseFailureData[17] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:107 ParseOnlyData[0] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:110 ParseOnlyData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:113 ParseOnlyData[2] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:116 ParseOnlyData[3] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:117 ParseOnlyData[4] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:120 ParseOnlyData[5] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:121 ParseOnlyData[6] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:124 ParseOnlyData[7] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:125 ParseOnlyData[8] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:126 ParseOnlyData[9] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:127 ParseOnlyData[10] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:130 ParseOnlyData[11] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:131 ParseOnlyData[12] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:135 FormatOnlyData[0] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:138 FormatOnlyData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:141 FormatOnlyData[2] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:144 FormatOnlyData[3] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:146 FormatOnlyData[4] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
 ! Text/ZonedDateTimePatternTest.cs:151 FormatOnlyData[6] | CULTURE | test-built culture Cultures.FrFr
 ! Text/ZonedDateTimePatternTest.cs:152 FormatOnlyData[7] | CULTURE | test-built culture Cultures.FrFr
 ! Text/ZonedDateTimePatternTest.cs:154 FormatOnlyData[8] | CULTURE | test-built culture Cultures.FrFr
 ! Text/ZonedDateTimePatternTest.cs:155 FormatOnlyData[9] | CULTURE | test-built culture Cultures.FrFr
-! Text/ZonedDateTimePatternTest.cs:161 FormatAndParseData[0] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:162 FormatAndParseData[1] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:163 FormatAndParseData[2] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:164 FormatAndParseData[3] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:165 FormatAndParseData[4] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:166 FormatAndParseData[5] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:169 FormatAndParseData[6] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:170 FormatAndParseData[7] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:171 FormatAndParseData[8] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:172 FormatAndParseData[9] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:173 FormatAndParseData[10] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:174 FormatAndParseData[11] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:177 FormatAndParseData[12] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:178 FormatAndParseData[13] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:181 FormatAndParseData[14] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:183 FormatAndParseData[15] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:186 FormatAndParseData[16] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:189 FormatAndParseData[17] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:192 FormatAndParseData[18] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:195 FormatAndParseData[19] | SETUP | the pattern reads a zone ID from the test's fake zone provider (TestProvider)
 ! Text/ZonedDateTimePatternTest.cs:202 FormatAndParseData[21] | CULTURE | test-built culture Cultures.FrFr
 ~ Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
-~ Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
 ! Text/ZonedDateTimePatternTest.cs:204 FormatAndParseData[23] | CULTURE | test-built culture Cultures.FrFr
 ~ Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
-~ Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:208 FormatAndParseData[25] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:209 FormatAndParseData[26] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:210 FormatAndParseData[27] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:211 FormatAndParseData[28] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-! Text/ZonedDateTimePatternTest.cs:214 FormatAndParseData[29] | SETUP | the test's fake zone provider (TestProvider)
-! Text/ZonedDateTimePatternTest.cs:215 FormatAndParseData[30] | SETUP | the test's fake zone provider (TestProvider)
-~ Text/ZonedDateTimePatternTest.cs:236 FormatAndParseData[43] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:239 FormatAndParseData[44] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
-~ Text/ZonedDateTimePatternTest.cs:245 FormatAndParseData[46] | SETUP | the test's fake zone provider (TestProvider) becomes DateTimeZoneProviders.Tzdb; the pattern names no zone, so it is never read
+! Text/ZonedDateTimePatternTest.cs:214 FormatAndParseData[29] | CULTURE | test-built culture Cultures.FrFr
+! Text/ZonedDateTimePatternTest.cs:215 FormatAndParseData[30] | CULTURE | test-built culture Cultures.FrFr
+! Text/ZonedDateTimePatternTest.cs:281 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator "."); CreateWithCurrentCulture reads CurrentCulture
+! Text/ZonedDateTimePatternTest.cs:292 WithCulture | CULTURE | its asserts on the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator ".") have no claim
+! Text/ZonedDateTimePatternTest.cs:301 FindLongestZoneId | SYNTAX | builds a FakeDateTimeZoneSource.Builder with a collection initializer and a local function, wraps it in DateTimeZoneCache, then asserts inside a foreach over provider.Ids
 
 ## 43-yearmonth-pattern
 ! Text/YearMonthPatternTest.cs:97 ParseOnlyData[3] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
@@ -460,6 +393,8 @@
 ! Text/YearMonthPatternTest.cs:118 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrCa
 ! Text/YearMonthPatternTest.cs:137 FormatAndParseData[13] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
 ! Text/YearMonthPatternTest.cs:138 FormatAndParseData[14] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+! Text/YearMonthPatternTest.cs:177 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.EnUs / Cultures.FrCa; CreateWithCurrentCulture reads CurrentCulture
+! Text/YearMonthPatternTest.cs:193 CreateWithSpecificCulture | CULTURE | its asserts on the test-built Cultures.FrCa (fr-CA with its date pattern and separators pinned) have no claim
 
 ## 44-localdatetime-pattern
 ! Text/LocalDateTimePatternTest.cs:82 ParseOnlyData[10] | SYNTAX | no claim form for DefaultLiteralExpression `default`
@@ -496,6 +431,9 @@
 ! Text/LocalDateTimePatternTest.cs:149 FormatAndParseData[34] | CULTURE | test-built culture Cultures.FrFr
 ! Text/LocalDateTimePatternTest.cs:150 FormatAndParseData[35] | CULTURE | test-built culture Cultures.FrFr
 ! Text/LocalDateTimePatternTest.cs:152 FormatAndParseData[36] | CULTURE | test-built culture Cultures.FrFr
+! Text/LocalDateTimePatternTest.cs:180 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.FrFr / Cultures.FrCa; CreateWithCurrentCulture reads CurrentCulture
+! Text/LocalDateTimePatternTest.cs:223 BclStandardPatternComparison | LOOP | [TestCaseSource] AllCulturesStandardPatterns over Cultures.AllCultures (every specific culture on the host, CULTURE too), comparing with DateTime.ToString and early returns
+! Text/LocalDateTimePatternTest.cs:230 ParseFormattedStandardPattern | LOOP | [TestCaseSource] AllCulturesStandardPatterns over Cultures.AllCultures, with early returns and an Is.EqualTo(a) | Is.EqualTo(b) constraint over truncations
 
 ## 45-offsetdatetime-pattern
 ! Text/OffsetDateTimePatternTest.cs:92 FormatAndParseData[0] | CULTURE | test-built culture Cultures.FrFr
@@ -506,6 +444,9 @@
 ! Text/OffsetDateTimePatternTest.cs:99 FormatAndParseData[5] | CULTURE | test-built culture Cultures.FrFr
 ! Text/OffsetDateTimePatternTest.cs:100 FormatAndParseData[6] | CULTURE | test-built culture Cultures.FrFr
 ! Text/OffsetDateTimePatternTest.cs:103 FormatAndParseData[7] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetDateTimePatternTest.cs:136 CreateWithInvariantCulture | INTERNAL | Assert.AreSame(NodaFormatInfo.InvariantInfo, pattern.FormatInfo): NodaFormatInfo and FormatInfo are internal
+! Text/OffsetDateTimePatternTest.cs:145 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.FrFr / Cultures.FrCa; CreateWithCurrentCulture reads CurrentCulture
+! Text/OffsetDateTimePatternTest.cs:161 WithCulture | CULTURE | its asserts on the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator ".") have no claim
 
 ## 46-duration-pattern
 ! Text/DurationPatternTest.cs:110 FormatAndParseData[20] | CULTURE | test-built culture Cultures.DotTimeSeparator
@@ -513,6 +454,8 @@
 ! Text/DurationPatternTest.cs:114 FormatAndParseData[22] | CULTURE | test-built culture Cultures.DotTimeSeparator
 ! Text/DurationPatternTest.cs:117 FormatAndParseData[23] | CULTURE | test-built culture Cultures.DotTimeSeparator
 ! Text/DurationPatternTest.cs:118 FormatAndParseData[24] | CULTURE | test-built culture Cultures.DotTimeSeparator
+! Text/DurationPatternTest.cs:138 WithCulture | CULTURE | its asserts on the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator ".") have no claim
+! Text/DurationPatternTest.cs:146 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator "."); CreateWithCurrentCulture reads CurrentCulture
 
 ## 47-annualdate-pattern
 ! Text/AnnualDatePatternTest.cs:55 ParseOnlyData[2] | CULTURE | test-built culture Cultures.GenitiveNameTestCultureWithLeadingNames
@@ -524,6 +467,7 @@
 ! Text/AnnualDatePatternTest.cs:82 FormatAndParseData[8] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
 ! Text/AnnualDatePatternTest.cs:84 FormatAndParseData[9] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
 ! Text/AnnualDatePatternTest.cs:86 FormatAndParseData[10] | CULTURE | test-built culture Cultures.GenitiveNameTestCulture
+! Text/AnnualDatePatternTest.cs:97 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.FrFr / Cultures.FrCa; CreateWithCurrentCulture reads CurrentCulture
 
 ## 48-offsetdate-pattern
 ! Text/OffsetDatePatternTest.cs:63 FormatAndParseData[0] | CULTURE | test-built culture Cultures.FrFr
@@ -532,15 +476,23 @@
 ~ Text/OffsetDatePatternTest.cs:66 FormatAndParseData[3] | CULTURE | Cultures.EnUs is the real en-US with its four standard date and time patterns pinned; this pattern reads none of them, so CultureInfo.GetCultureInfo("en-US") stands in
 ! Text/OffsetDatePatternTest.cs:69 FormatAndParseData[4] | CULTURE | test-built culture Cultures.FrFr
 ! Text/OffsetDatePatternTest.cs:70 FormatAndParseData[5] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetDatePatternTest.cs:88 CreateWithInvariantCulture | INTERNAL | Assert.AreSame(NodaFormatInfo.InvariantInfo, pattern.FormatInfo): NodaFormatInfo and FormatInfo are internal
+! Text/OffsetDatePatternTest.cs:97 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.FrFr / Cultures.FrCa; CreateWithCurrentCulture reads CurrentCulture
+! Text/OffsetDatePatternTest.cs:113 WithCulture | CULTURE | its asserts on the test-built Cultures.FrCa (fr-CA with its date pattern and separators pinned) have no claim
 
 ## 49-offsettime-pattern
 ! Text/OffsetTimePatternTest.cs:57 FormatOnlyData[1] | CULTURE | test-built culture Cultures.FrFr
 ! Text/OffsetTimePatternTest.cs:64 FormatAndParseData[0] | CULTURE | test-built culture Cultures.FrFr
 ! Text/OffsetTimePatternTest.cs:65 FormatAndParseData[1] | CULTURE | test-built culture Cultures.FrFr
 ! Text/OffsetTimePatternTest.cs:68 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrFr
+~ Text/OffsetTimePatternTest.cs:88 CreateWithInvariantCulture | INTERNAL | Assert.AreSame(NodaFormatInfo.InvariantInfo, pattern.FormatInfo): NodaFormatInfo and FormatInfo are internal
+! Text/OffsetTimePatternTest.cs:97 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.FrFr / Cultures.DotTimeSeparator; CreateWithCurrentCulture reads CurrentCulture
+! Text/OffsetTimePatternTest.cs:113 WithCulture | CULTURE | its asserts on the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator ".") have no claim
 
 ## 50-instant-pattern
 ! Text/InstantPatternTest.cs:105 FormatAndParseData[2] | CULTURE | test-built culture Cultures.FrFr
+! Text/InstantPatternTest.cs:53 CreateWithCurrentCulture | CULTURE | switches the thread culture (CultureSaver) to the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator "."); CreateWithCurrentCulture reads CurrentCulture
+! Text/InstantPatternTest.cs:64 Create | CULTURE | its asserts on the test-built Cultures.DotTimeSeparator (fi-FI with TimeSeparator ".") have no claim
 
 ## 51-period-pattern
 ! Text/PeriodPatternTest.Roundtrip.cs:19 InvalidPatternData[0] | OTHER | not a new Data row
@@ -555,7 +507,151 @@
 ! Text/PeriodPatternTest.NormalizingIso.cs:103 FormatOnlyData[3] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
 ! Text/PeriodPatternTest.NormalizingIso.cs:104 FormatOnlyData[4] | NOT RUN | the test's FormatData is FormatAndParseData alone, so FormatOnlyData never runs
 
-## claims that fail (PM0501) because a zone is built twice
+## claims that fail (PM0501) because a definition's zone is built twice
 ~ ZonedDateTimeTest.cs:62 Add_AroundTimeZoneTransition | ENGINE | sampleZone is built again at each use and a DateTimeZone compares by reference, so before + Duration.FromDays(1) is not equal to sampleZone.AtStrictly(...)
 ~ ZonedDateTimeTest.cs:109 Subtract_AroundTimeZoneTransition | ENGINE | as above, for after - Duration.FromDays(1)
-~ Text/ZonedDateTimePatternTest.cs:125 ParseOnlyData[8] | ENGINE | the test's TestZone1 is one static zone; the claim builds it twice (template and expected value), and a DateTimeZone compares by reference
+
+## files not attempted
+# Whole NodaTime.Test files the translation never took up. It took nine: LocalDateTest.Comparison, .Construction and
+# .PeriodArithmetic, LocalTimeTest.Construction, OffsetTest.Construction, DurationTest.Operators, InstantTest.Operators,
+# PeriodTest and ZonedDateTimeTest, plus the Text pattern tests. The count is [Test], [TestCase] and [TestCaseSource] attributes.
+! Annotations/MutabilityTest.cs | NOT ATTEMPTED | 1 tests; checks NodaTime's own attributes by reflection over the assembly
+! Annotations/PurityTest.cs | NOT ATTEMPTED | 1 tests; checks NodaTime's own attributes by reflection over the assembly
+! Annotations/ReflectionTest.cs | NOT ATTEMPTED | 1 tests; checks NodaTime's own attributes by reflection over the assembly
+! Annotations/SecurityTest.cs | NOT ATTEMPTED | 1 tests; checks NodaTime's own attributes by reflection over the assembly
+! Annotations/TrustedTest.cs | NOT ATTEMPTED | 1 tests; checks NodaTime's own attributes by reflection over the assembly
+! AnnualDateTest.cs | NOT ATTEMPTED | 10 tests; core type tests outside the files taken
+! CalendarSystemTest.Era.cs | NOT ATTEMPTED | 3 tests; calendar systems
+! CalendarSystemTest.Ids.cs | NOT ATTEMPTED | 8 tests; calendar systems
+! CalendarSystemTest.Validation.cs | NOT ATTEMPTED | 7 tests; calendar systems
+! CalendarSystemTest.cs | NOT ATTEMPTED | 4 tests; calendar systems
+! Calendars/BadiCalendarSystemTest.cs | NOT ATTEMPTED | 255 tests; calendar systems
+! Calendars/CopticCalendarSystemTest.cs | NOT ATTEMPTED | 4 tests; calendar systems
+! Calendars/EraTest.cs | NOT ATTEMPTED | 4 tests; calendar systems
+! Calendars/GregorianCalendarSystemTest.cs | NOT ATTEMPTED | 3 tests; calendar systems
+! Calendars/HebrewCalendarSystemTest.cs | NOT ATTEMPTED | 37 tests; calendar systems
+! Calendars/HebrewEcclesiasticalCalculatorTest.cs | NOT ATTEMPTED | 2 tests; calendar systems
+! Calendars/HebrewMonthConverterTest.cs | NOT ATTEMPTED | 27 tests; calendar systems
+! Calendars/IslamicCalendarSystemTest.cs | NOT ATTEMPTED | 21 tests; calendar systems
+! Calendars/IsoCalendarSystemTest.Era.cs | NOT ATTEMPTED | 3 tests; calendar systems
+! Calendars/IsoCalendarSystemTest.FieldValidation.cs | NOT ATTEMPTED | 5 tests; calendar systems
+! Calendars/IsoCalendarSystemTest.cs | NOT ATTEMPTED | 7 tests; calendar systems
+! Calendars/JulianCalendarSystemTest.Era.cs | NOT ATTEMPTED | 4 tests; calendar systems
+! Calendars/JulianCalendarSystemTest.cs | NOT ATTEMPTED | 2 tests; calendar systems
+! Calendars/PersianCalendarSystemTest.cs | NOT ATTEMPTED | 39 tests; calendar systems
+! Calendars/SimpleWeekYearRuleTest.cs | NOT ATTEMPTED | 75 tests; calendar systems
+! Calendars/UmAlQuraYearMonthDayCalculatorTest.cs | NOT ATTEMPTED | 6 tests; calendar systems
+! Calendars/WeekYearRulesTest.cs | NOT ATTEMPTED | 1 tests; calendar systems
+! Calendars/YearMonthDayCalculatorTest.cs | NOT ATTEMPTED | 4 tests; calendar systems
+! ConsistencyTest.cs | NOT ATTEMPTED | 2 tests; core type tests outside the files taken
+! DateAdjustersTest.cs | NOT ATTEMPTED | 30 tests; core type tests outside the files taken
+! DateIntervalTest.cs | NOT ATTEMPTED | 48 tests; core type tests outside the files taken
+! DateTimeZoneProvidersTest.cs | NOT ATTEMPTED | 4 tests; core type tests outside the files taken
+! DateTimeZoneTest.GetZoneIntervals.cs | NOT ATTEMPTED | 13 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! DateTimeZoneTest.Ids.cs | NOT ATTEMPTED | 1 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! DateTimeZoneTest.LocalConversions.cs | NOT ATTEMPTED | 26 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! DateTimeZoneTest.MapLocal.cs | NOT ATTEMPTED | 21 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! DateTimeZoneTest.cs | NOT ATTEMPTED | 4 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! DurationTest.Construction.cs | NOT ATTEMPTED | 42 tests; core type tests outside the files taken
+! DurationTest.cs | NOT ATTEMPTED | 98 tests; core type tests outside the files taken
+! ExceptionConstructorTests.cs | NOT ATTEMPTED | 1 tests; core type tests outside the files taken
+! Extensions/ClockExtensionsTest.cs | NOT ATTEMPTED | 5 tests; clock and BCL conversion extensions
+! Extensions/DateOnlyExtensionsTest.cs | NOT ATTEMPTED | 1 tests; clock and BCL conversion extensions
+! Extensions/DateTimeExtensionsTest.cs | NOT ATTEMPTED | 6 tests; clock and BCL conversion extensions
+! Extensions/DateTimeOffsetExtensionsTest.cs | NOT ATTEMPTED | 3 tests; clock and BCL conversion extensions
+! Extensions/DateTimeZoneProviderExtensionsTest.cs | NOT ATTEMPTED | 1 tests; clock and BCL conversion extensions
+! Extensions/StopwatchExtensionsTest.cs | NOT ATTEMPTED | 1 tests; clock and BCL conversion extensions
+! Extensions/TimeOnlyExtensionsTest.cs | NOT ATTEMPTED | 1 tests; clock and BCL conversion extensions
+! Extensions/TimeProviderExtensionsTest.cs | NOT ATTEMPTED | 5 tests; clock and BCL conversion extensions
+! Extensions/TimeSpanExtensionsTest.cs | NOT ATTEMPTED | 1 tests; clock and BCL conversion extensions
+! Fields/TimePeriodFieldTest.cs | NOT ATTEMPTED | 17 tests; core type tests outside the files taken
+! Globalization/NodaFormatInfoTest.cs | NOT ATTEMPTED | 24 tests; core type tests outside the files taken
+! HighPerformance/Duration64Test.Construction.cs | NOT ATTEMPTED | 15 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! HighPerformance/Duration64Test.Operators.cs | NOT ATTEMPTED | 8 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! HighPerformance/Duration64Test.cs | NOT ATTEMPTED | 37 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! HighPerformance/Instant64Test.Operators.cs | NOT ATTEMPTED | 14 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! HighPerformance/Instant64Test.cs | NOT ATTEMPTED | 78 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! InstantTest.cs | NOT ATTEMPTED | 105 tests; core type tests outside the files taken
+! IntervalTest.cs | NOT ATTEMPTED | 36 tests; core type tests outside the files taken
+! LocalDateTest.BasicProperties.cs | NOT ATTEMPTED | 3 tests; core type tests outside the files taken
+! LocalDateTest.Conversion.cs | NOT ATTEMPTED | 13 tests; core type tests outside the files taken
+! LocalDateTest.Pseudomutators.cs | NOT ATTEMPTED | 52 tests; core type tests outside the files taken
+! LocalDateTest.cs | NOT ATTEMPTED | 12 tests; core type tests outside the files taken
+! LocalDateTimeTest.Pseudomutators.cs | NOT ATTEMPTED | 58 tests; core type tests outside the files taken
+! LocalDateTimeTest.cs | NOT ATTEMPTED | 48 tests; core type tests outside the files taken
+! LocalInstantTest.cs | NOT ATTEMPTED | 25 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! LocalTimeTest.Conversion.cs | NOT ATTEMPTED | 3 tests; core type tests outside the files taken
+! LocalTimeTest.Operators.cs | NOT ATTEMPTED | 15 tests; core type tests outside the files taken
+! LocalTimeTest.Pseudomutators.cs | NOT ATTEMPTED | 10 tests; core type tests outside the files taken
+! LocalTimeTest.cs | NOT ATTEMPTED | 12 tests; core type tests outside the files taken
+! NodaConstantsTest.cs | NOT ATTEMPTED | 3 tests; core type tests outside the files taken
+! OffsetDateTest.cs | NOT ATTEMPTED | 22 tests; core type tests outside the files taken
+! OffsetDateTimeTest.cs | NOT ATTEMPTED | 52 tests; core type tests outside the files taken
+! OffsetTest.Operators.cs | NOT ATTEMPTED | 16 tests; core type tests outside the files taken
+! OffsetTest.cs | NOT ATTEMPTED | 12 tests; core type tests outside the files taken
+! OffsetTimeTest.cs | NOT ATTEMPTED | 16 tests; core type tests outside the files taken
+! PeriodBuilderTest.cs | NOT ATTEMPTED | 9 tests; core type tests outside the files taken
+! SystemClockTest.cs | NOT ATTEMPTED | 2 tests; clock and BCL conversion extensions
+! Testing/Extensions/DurationConstructionTest.cs | NOT ATTEMPTED | 7 tests; clock and BCL conversion extensions
+! Testing/Extensions/LocalDateConstructionTest.cs | NOT ATTEMPTED | 1 tests; clock and BCL conversion extensions
+! Testing/FakeClockTest.cs | NOT ATTEMPTED | 14 tests; clock and BCL conversion extensions
+! Testing/TimeZones/FakeDateTimeZoneSourceTest.cs | NOT ATTEMPTED | 10 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! Testing/TimeZones/MultiTransitionDateTimeZoneTest.cs | NOT ATTEMPTED | 5 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! Text/CompositePatternBuilderPatternTest.cs | NOT ATTEMPTED | 9 tests; core type tests outside the files taken
+! Text/FormatHelperTest.cs | NOT ATTEMPTED | 40 tests; internal text-parsing machinery
+! Text/ParseResultTest.cs | NOT ATTEMPTED | 13 tests; core type tests outside the files taken
+! Text/PatternNamingTest.cs | NOT ATTEMPTED | 1 tests; core type tests outside the files taken
+! Text/PatternTestBase.cs | NOT ATTEMPTED | 10 tests; the base whose data-row tests every <Type>Pattern.claims translates row by row
+! Text/Patterns/PatternCursorTest.cs | NOT ATTEMPTED | 31 tests; internal text-parsing machinery
+! Text/Patterns/PatternFieldsExtensionsTest.cs | NOT ATTEMPTED | 7 tests; internal text-parsing machinery
+! Text/Patterns/SteppedPatternBuilderTest.cs | NOT ATTEMPTED | 10 tests; internal text-parsing machinery
+! Text/TextCursorTestBase.cs | NOT ATTEMPTED | 4 tests; internal text-parsing machinery
+! Text/TypeConvertersTest.cs | NOT ATTEMPTED | 62 tests; core type tests outside the files taken
+! Text/ValueCursorTest.cs | NOT ATTEMPTED | 44 tests; internal text-parsing machinery
+! TimeAdjustersTest.cs | NOT ATTEMPTED | 3 tests; core type tests outside the files taken
+! TimeZones/AlgiersTest.cs | NOT ATTEMPTED | 2 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/BclDateTimeZoneSourceTest.cs | NOT ATTEMPTED | 7 tests; the host's BCL time zones, which differ by platform
+! TimeZones/BclDateTimeZoneTest.LinuxAdjustmentRules.cs | NOT ATTEMPTED | 2 tests; the host's BCL time zones, which differ by platform
+! TimeZones/BclDateTimeZoneTest.cs | NOT ATTEMPTED | 16 tests; the host's BCL time zones, which differ by platform
+! TimeZones/CachedDateTimeZoneTest.cs | NOT ATTEMPTED | 6 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/Cldr/MapZoneTest.cs | NOT ATTEMPTED | 3 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/Cldr/WindowsZonesTest.cs | NOT ATTEMPTED | 2 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/DateTimeZoneCacheTest.cs | NOT ATTEMPTED | 24 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/EtcTest.cs | NOT ATTEMPTED | 2 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/FixedDateTimeZoneTest.cs | NOT ATTEMPTED | 13 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/IO/DateTimeZoneReaderTest.cs | NOT ATTEMPTED | 7 tests; TZDB stream reading and writing, internal
+! TimeZones/IO/ReadWriteTest.cs | NOT ATTEMPTED | 9 tests; TZDB stream reading and writing, internal
+! TimeZones/IO/TzdbStreamDataTest.cs | NOT ATTEMPTED | 17 tests; TZDB stream reading and writing, internal
+! TimeZones/IO/TzdbStreamFieldTest.cs | NOT ATTEMPTED | 1 tests; TZDB stream reading and writing, internal
+! TimeZones/JordanTest.cs | NOT ATTEMPTED | 1 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/MiscellaneousBugReports.cs | NOT ATTEMPTED | 6 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/ParisTest.cs | NOT ATTEMPTED | 1 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/PartialZoneIntervalMapTest.cs | NOT ATTEMPTED | 19 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/PrecalculatedDateTimeZoneTest.cs | NOT ATTEMPTED | 25 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/ResolversTest.cs | NOT ATTEMPTED | 10 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/StandardDaylightAlternatingMapTest.cs | NOT ATTEMPTED | 24 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/TransitionTest.cs | NOT ATTEMPTED | 2 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/TzdbDateTimeZoneSourceTest.cs | NOT ATTEMPTED | 39 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/TzdbDateTimeZoneTest.cs | NOT ATTEMPTED | 2 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/TzdbZone1970LocationTest.cs | NOT ATTEMPTED | 9 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/TzdbZoneLocationTest.cs | NOT ATTEMPTED | 6 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/ZoneEqualityComparerTest.cs | NOT ATTEMPTED | 8 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/ZoneIntervalTest.cs | NOT ATTEMPTED | 12 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/ZoneRecurrenceTest.cs | NOT ATTEMPTED | 23 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TimeZones/ZoneYearOffsetTest.cs | NOT ATTEMPTED | 25 tests; time zones: DST gaps, ambiguity and zone intervals (the DST suites)
+! TypeInitializationTest.cs | NOT ATTEMPTED | 4 tests; core type tests outside the files taken
+! Utility/BclConversionsTest.cs | NOT ATTEMPTED | 11 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! Utility/CacheTest.cs | NOT ATTEMPTED | 4 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! Utility/HashCodeHelperTest.cs | NOT ATTEMPTED | 1 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! Utility/PreconditionsTest.cs | NOT ATTEMPTED | 6 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! Utility/ReferenceEqualityComparerTest.cs | NOT ATTEMPTED | 2 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! Utility/TickArithmeticTest.cs | NOT ATTEMPTED | 13 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! Xml/XmlSchemaTest.cs | NOT ATTEMPTED | 34 tests; XML serialization (SERIAL)
+! YearMonthDayCalendarTest.cs | NOT ATTEMPTED | 8 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! YearMonthDayTest.cs | NOT ATTEMPTED | 15 tests; mostly internal types (Duration64, Instant64, LocalInstant, YearMonthDay, utilities)
+! YearMonthTest.BasicProperties.cs | NOT ATTEMPTED | 2 tests; core type tests outside the files taken
+! YearMonthTest.Comparison.cs | NOT ATTEMPTED | 10 tests; core type tests outside the files taken
+! YearMonthTest.Construction.cs | NOT ATTEMPTED | 53 tests; core type tests outside the files taken
+! YearMonthTest.Misc.cs | NOT ATTEMPTED | 24 tests; core type tests outside the files taken
+! YearMonthTest.XmlSerialization.cs | NOT ATTEMPTED | 5 tests; XML serialization (SERIAL)
+! ZonedClockTest.cs | NOT ATTEMPTED | 2 tests; clock and BCL conversion extensions
