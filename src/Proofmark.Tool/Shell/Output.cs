@@ -12,6 +12,9 @@ internal static class Output
         return 2;
     }
 
+    /// <summary>A count and its noun, plural unless the count is one: <c>1 claim</c>, <c>3 claims</c>.</summary>
+    public static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+
     /// <summary>Writes <paramref name="text"/> and a line ending to the output.</summary>
     public static async Task Write(ToolContext context, string text, CancellationToken cancellationToken) =>
         await context.Out.WriteAsync((text + "\n").AsMemory(), cancellationToken).ConfigureAwait(false);

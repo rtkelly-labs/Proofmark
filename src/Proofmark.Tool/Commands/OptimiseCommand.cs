@@ -143,7 +143,7 @@ internal static class OptimiseCommand
 
         var same = verdicts.Count(static verdict => verdict.Value is null);
         var rest = verdicts.Count - same;
-        report.Add($"{Count(same, "line")} {(same == 1 ? "binds" : "bind")} the same when rewritten{(write ? ", written" : same > 0 ? " (--write applies them)" : "")}; {rest} not rewritten");
+        report.Add($"{Output.Count(same, "line")} {(same == 1 ? "binds" : "bind")} the same when rewritten{(write ? ", written" : same > 0 ? " (--write applies them)" : "")}; {rest} not rewritten");
         await Output.Write(context, string.Join("\n", report), cancellationToken).ConfigureAwait(false);
         return failed.Count > 0 ? 1 : 0;
     }
@@ -300,8 +300,6 @@ internal static class OptimiseCommand
 
         return string.Join('\n', all);
     }
-
-    private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
 
     /// <summary>A file's text and the lines optimise would rewrite.</summary>
     private sealed record Candidates(Input Input, bool Bom, string Text, IReadOnlyList<(int Line, IReadOnlyList<Rewrite> Rewrites)> Lines, IReadOnlyList<HeaderCandidate> Headers);

@@ -123,9 +123,7 @@ internal static class CheckCommand
     }
 
     private static string Summary(int errors, int warnings, int built, int parsed) =>
-        $"{Count(errors, "error")}, {Count(warnings, "warning")}; {Count(built, "project")} built, {Count(parsed, "file")} parsed, not bound";
-
-    private static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+        $"{Output.Count(errors, "error")}, {Output.Count(warnings, "warning")}; {Output.Count(built, "project")} built, {Output.Count(parsed, "file")} parsed, not bound";
 
     /// <summary>The diagnostics of a page's claims fences, parsed; a <c>claims refuses PMxxxx</c> fence's own code is what
     /// the page expects, so it is not reported.</summary>

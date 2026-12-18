@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Security;
 using System.Text;
 using System.Text.Json;
-using Proofmark.Tool.Shell;
 
 namespace Proofmark.Tool.Profiling;
 
@@ -31,10 +30,10 @@ internal sealed class Flame
     public IEnumerable<Flame> Children => _children.Values;
 
     /// <summary>Each claim's stack under one root: the stacks <see cref="Stacks"/> gives.</summary>
-    public static Flame Of(IReadOnlyList<ClaimProfile> claims, ToolContext context)
+    public static Flame Of(IReadOnlyList<ClaimProfile> claims, Func<string, string> show)
     {
         var root = new Flame("all");
-        foreach (var (stack, value) in Stacks(claims, context))
+        foreach (var (stack, value) in Stacks(claims, show))
         {
             root.Value += value;
             var frame = root;
@@ -53,14 +52,14 @@ internal sealed class Flame
         return root;
     }
 
-    /// <summary>Each claim's three stacks, ending parse, call and check, with their microseconds; a parse of 0 (a claim
-    /// whose line the tool can't read) is left out.</summary>
-    public static IEnumerable<(IReadOnlyList<string> Stack, double Value)> Stacks(IReadOnlyList<ClaimProfile> claims, ToolContext context) =>
+    /// <summary>Each claim's three stacks, ending parse, call and check, with their microseconds, each path as
+    /// <paramref name="show"/> gives it; a parse of 0 (a claim whose line the tool can't read) is left out.</summary>
+    public static IEnumerable<(IReadOnlyList<string> Stack, double Value)> Stacks(IReadOnlyList<ClaimProfile> claims, Func<string, string> show) =>
         claims.SelectMany(claim =>
         {
             // The project frame names the project, so a file's frame names it from there.
             var source = claim.File is { } file ? Path.GetRelativePath(Path.GetDirectoryName(claim.Project)!, file).Replace('\\', '/') : claim.DocumentationId;
-            string[] frames = [context.Show(claim.Project), source, .. claim.Header is { } header ? [header] : Array.Empty<string>(), $"line {claim.Line}"];
+            string[] frames = [show(claim.Project), source, .. claim.Header is { } header ? [header] : Array.Empty<string>(), $"line {claim.Line}"];
             return new (string Phase, double Value)[] { ("parse", claim.Parse), ("call", claim.Call), ("check", claim.Check) }
                 .Where(static phase => phase.Phase != "parse" || phase.Value > 0)
                 .Select(phase => ((IReadOnlyList<string>)[.. frames, phase.Phase], phase.Value));
@@ -100,9 +99,9 @@ internal sealed class Flame
 
     /// <summary>The frames as a speedscope profile (its file format's sampled kind), each stack one sample weighed in
     /// microseconds.</summary>
-    public static string Speedscope(IReadOnlyList<ClaimProfile> claims, ToolContext context, string title)
+    public static string Speedscope(IReadOnlyList<ClaimProfile> claims, Func<string, string> show, string title)
     {
-        var stacks = Stacks(claims, context).ToList();
+        var stacks = Stacks(claims, show).ToList();
         var frames = stacks.SelectMany(static stack => stack.Stack).Distinct(StringComparer.Ordinal).ToList();
         var index = frames.Select((name, at) => (name, at)).ToDictionary(static frame => frame.name, static frame => frame.at, StringComparer.Ordinal);
         using var stream = new MemoryStream();

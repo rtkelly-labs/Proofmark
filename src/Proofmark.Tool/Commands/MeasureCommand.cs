@@ -97,7 +97,7 @@ internal static partial class MeasureCommand
         {
             file.File, Number(file.Claims.Count), Number(file.Tokens), Decimal(file.MeanScore), Number(file.LineNoise), Number(file.HeaderNoise), Decimal(file.NoisePerClaim, "0.00"),
         })],
-        $"{Count(files.Count, "file")}, {Count(files.Sum(static file => file.Claims.Count), "claim")}, line noise {files.Sum(static file => file.LineNoise)}, header noise {files.Sum(static file => file.HeaderNoise)}");
+        $"{Output.Count(files.Count, "file")}, {Output.Count(files.Sum(static file => file.Claims.Count), "claim")}, line noise {files.Sum(static file => file.LineNoise)}, header noise {files.Sum(static file => file.HeaderNoise)}");
 
     private static string LineTable(List<FileMeasure> files) => Table(
         ["claim", "score", "tokens", "depth", "lambdas", "types", "defs", "free", "overloads", "tparams", "open", "inference", "noise"],
@@ -107,7 +107,7 @@ internal static partial class MeasureCommand
             Number(claim.DefinitionsUsed), Number(claim.FreeNames.Count), Number(claim.OverloadsSameCount), Number(claim.TypeParameters), Number(claim.OpenLiterals),
             Number(claim.Inference), Number(claim.LineNoise),
         }))],
-        $"{Count(files.Sum(static file => file.Claims.Count), "claim")} in {Count(files.Count, "file")}");
+        $"{Output.Count(files.Sum(static file => file.Claims.Count), "claim")} in {Output.Count(files.Count, "file")}");
 
     /// <summary>Rows under a header, the first column left-aligned and the rest right-aligned, then a summary line.</summary>
     internal static string Table(string[] header, List<string[]> rows, string summary)
@@ -116,8 +116,6 @@ internal static partial class MeasureCommand
         string Row(string[] cells) => string.Join("  ", cells.Select((cell, column) => column == 0 ? cell.PadRight(widths[0]) : cell.PadLeft(widths[column]))).TrimEnd();
         return string.Join("\n", [Row(header), .. rows.Select(Row), summary]);
     }
-
-    internal static string Count(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 

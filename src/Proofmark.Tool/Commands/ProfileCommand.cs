@@ -1,5 +1,4 @@
 using System.Globalization;
-using Proofmark.Tool.Profiling;
 using Proofmark.Tool.Shell;
 
 namespace Proofmark.Tool.Commands;
@@ -46,8 +45,8 @@ internal static class ProfileCommand
         var listed = claims.OrderByDescending(static claim => claim.Total).ThenBy(static claim => claim.Key, StringComparer.Ordinal).Take(top == 0 ? int.MaxValue : top).ToList();
         var table = MeasureCommand.Table(
             ["claim", "runs", "parse µs", "call µs", "check µs", "total µs"],
-            [.. listed.Select(claim => new[] { claim.Place(context), Number(claim.Runs), Micro(claim.Parse), Micro(claim.Call), Micro(claim.Check), Micro(claim.Total) })],
-            $"{(listed.Count < claims.Count ? $"the {listed.Count} slowest of " : "")}{MeasureCommand.Count(claims.Count, "claim")}; in all, call {Milli(claims.Sum(static claim => claim.Call))} ms, check {Milli(claims.Sum(static claim => claim.Check))} ms per run");
+            [.. listed.Select(claim => new[] { claim.Place(context.Show), Number(claim.Runs), Micro(claim.Parse), Micro(claim.Call), Micro(claim.Check), Micro(claim.Total) })],
+            $"{(listed.Count < claims.Count ? $"the {listed.Count} slowest of " : "")}{Output.Count(claims.Count, "claim")}; in all, call {Milli(claims.Sum(static claim => claim.Call))} ms, check {Milli(claims.Sum(static claim => claim.Check))} ms per run");
         await Output.Write(context, string.Join("\n", [table, .. notes]), cancellationToken).ConfigureAwait(false);
         return failed ? 1 : 0;
     }
