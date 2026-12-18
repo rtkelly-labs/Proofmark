@@ -1,4 +1,5 @@
 using System.Text;
+using Proofmark.Claims.Headers;
 using Proofmark.Tool.Claims;
 using Proofmark.Tool.Measuring;
 using Proofmark.Tool.Optimising;
@@ -20,7 +21,8 @@ internal static class OptimiseCommand
           R2  calls the documented member bare:      Period.Between(a, b)  ->  Between(a, b)   (under Period.Between's header)
           R3  writes a header with fewer types:      Duration.Divide(Duration, long)  ->  Duration.Divide(_, long)
         Needs a build: each project is built in a scratch folder, its .claims files as they are and as rewritten (the files
-        and the project's own output are untouched), and a rewrite is kept only where the claims' compiled tests bind the
+        and the project's build output are untouched; restore runs as dotnet build's would, so -p properties that change it
+        update obj's restore files), and a rewrite is kept only where the claims' compiled tests bind the
         same members, types and constants. R3 tries each header's spellings, least specific first, one build a round, and
         keeps the first under which its claims bind the same; without a build it lists one only where --docs narrow it to
         one overload. It prints each rewrite; --write applies those kept.
@@ -81,8 +83,8 @@ internal static class OptimiseCommand
             var settings = MeasureSettings.For(documentation, [.. arguments.Values("--import"), .. imports, .. registered], []);
             var measured = Measures.Of(input.Path, blocks, documentation, settings);
             var headers = blocks
-                .Where(static block => block.Claims.Count > 0 && MemberHeader.Names(block.Header))
-                .Select(block => (Block: block, Parsed: MemberHeader.Parse(block.Header, out _)))
+                .Where(static block => block.Claims.Count > 0 && ClaimsHeader.Names(block.Header))
+                .Select(block => (Block: block, Parsed: ClaimsHeader.Parse(block.Header, out _)))
                 .Where(static found => found.Parsed is not null)
                 .Select(found => new HeaderCandidate(found.Block.Line, found.Block.Header, Rungs(found.Parsed!, noBuild, documentation), [.. found.Block.Claims.Select(static claim => claim.Line)]))
                 .Where(static header => header.Rungs.Count > 0)
@@ -148,9 +150,9 @@ internal static class OptimiseCommand
 
     /// <summary>A header's R3 spellings to try: with a build, its whole ladder; without one, the first the docs narrow to
     /// one overload, so a listed spelling is one the build would likely keep.</summary>
-    private static IReadOnlyList<string> Rungs(MemberHeader header, bool noBuild, Documentation documentation) =>
+    private static IReadOnlyList<string> Rungs(ClaimsHeader header, bool noBuild, Documentation documentation) =>
         noBuild
-            ? [.. HeaderLadder.Of(header).Where(rung => Measures.Resolve(MemberHeader.Parse(rung, out _)!, documentation).Narrowed.Count == 1).Take(1)]
+            ? [.. HeaderLadder.Of(header).Where(rung => Measures.Resolve(ClaimsHeader.Parse(rung, out _)!, documentation).Narrowed.Count == 1).Take(1)]
             : HeaderLadder.Of(header);
 
     /// <summary>
