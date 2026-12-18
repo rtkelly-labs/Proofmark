@@ -128,7 +128,8 @@ reported and counted while the rest still compile and run. CS8785, a generator t
    - `NodaTime/NodaTime.Claims.csproj` takes `PackageReference`s and `<ProofmarkClaimsFile Include="claims/*.claims" />`.
 
    Then write the vocabulary its claims use in a `Registration.cs`, as a user would:
-   - `[assembly: ProofmarkFunctions(typeof(...))]` for the classes whose static members the claims call;
+   - `[assembly: ProofmarkNamespace("...")]` for each library namespace whose types the claims name bare;
+   - `[assembly: ProofmarkFunctions(typeof(...))]` for other classes whose static members the claims call;
    - a static class for any tag the library has no member for (Resultful's `None` and `Unit`);
    - a `[ProofmarkProjection]` for any type without value equality (Resultful's `VoidResult`).
 4. **Claims from someone else's tests.** Keep each test's name as a `# test` line above its claims. List the tests

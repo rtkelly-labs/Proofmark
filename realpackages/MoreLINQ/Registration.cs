@@ -1,11 +1,11 @@
 // The vocabulary MoreLINQ's claims use from outside a claim's own member: the comparers, the key-value pairs the
-// outcomes build and the sort direction (StringComparer.OrdinalIgnoreCase, KeyValuePair.Create, OrderByDirection.Descending),
-// and the shared array pools Batch's pooled overloads take, which are setup and so live here.
+// outcomes build and MoreLinq's own types such as the sort direction (StringComparer.OrdinalIgnoreCase, KeyValuePair.Create,
+// OrderByDirection.Descending), and the shared array pools Batch's pooled overloads take, which are setup and so live here.
 using System.Buffers;
 using Proofmark.Testing;
 
-[assembly: ProofmarkFunctions(typeof(StringComparer), typeof(KeyValuePair), typeof(MoreLinq.OrderByDirection),
-    typeof(MoreLinq.Claims.Pools))]
+[assembly: ProofmarkNamespace("MoreLinq")]
+[assembly: ProofmarkFunctions(typeof(StringComparer), typeof(KeyValuePair), typeof(MoreLinq.Claims.Pools))]
 
 namespace MoreLinq.Claims
 {
