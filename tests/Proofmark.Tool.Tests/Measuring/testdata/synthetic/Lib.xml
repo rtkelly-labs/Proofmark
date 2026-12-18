@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<doc>
+<members>
+<member name="T:Lib.Money" />
+<member name="T:Lib.Box`1" />
+<member name="M:Lib.Money.op_Explicit(Lib.Money)~System.Int32" />
+<member name="M:Lib.Money.op_Explicit(Lib.Money)~System.Int64" />
+<member name="M:Lib.Money.Add(Lib.Money,System.Int32)" />
+<member name="M:Lib.Money.Add(Lib.Money,System.Int64)" />
+<member name="M:Lib.Money.Add(System.Int32,System.Int64)" />
+<member name="M:Lib.Money.Of``1(``0)" />
+<member name="M:Lib.Money.Of(System.Int32)" />
+<member name="M:Lib.Money.Make(System.Int32)" />
+<member name="M:Lib.Money.Make(System.Int32,System.Int32)" />
+<member name="P:Lib.Money.Zero" />
+<member name="M:Lib.Box`1.Get``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})" />
+<member name="M:Lib.Money.#ctor(System.Int32)" />
+<member name="M:Lib.Money.Mix(Lib.Money,System.Int32,System.String)" />
+<member name="M:Lib.Money.Mix(Lib.Money,System.Int32,System.Int64)" />
+<member name="M:Lib.Money.Mix(System.Int64,System.Int32,System.String)" />
+<member name="M:Lib.Money.Empty()" />
+</members>
+</doc>

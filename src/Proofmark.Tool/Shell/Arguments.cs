@@ -9,7 +9,7 @@ internal sealed record OptionSpec(IReadOnlyCollection<string> Flags, IReadOnlyDi
 /// <summary>A command line, read without reflection: its paths, its options, and the MSBuild properties it passes through.</summary>
 internal sealed class Arguments
 {
-    private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<string>> _values = new(StringComparer.Ordinal);
     private readonly HashSet<string> _flags = new(StringComparer.Ordinal);
 
     private Arguments()
@@ -25,8 +25,11 @@ internal sealed class Arguments
     /// <summary>Whether the option was given.</summary>
     public bool Has(string flag) => _flags.Contains(flag);
 
-    /// <summary>The value of an option, by its long name, or null.</summary>
-    public string? Value(string name) => _values.GetValueOrDefault(name);
+    /// <summary>The value of an option, by its long name (the last, when it is given more than once), or null.</summary>
+    public string? Value(string name) => _values.GetValueOrDefault(name)?[^1];
+
+    /// <summary>Every value of an option given more than once, by its long name, in order.</summary>
+    public IReadOnlyList<string> Values(string name) => _values.GetValueOrDefault(name) ?? [];
 
     /// <summary>Reads <paramref name="args"/> by <paramref name="spec"/>; <paramref name="error"/> says what was wrong, or is null.</summary>
     public static Arguments Parse(IReadOnlyList<string> args, OptionSpec spec, out string? error)
@@ -62,7 +65,7 @@ internal sealed class Arguments
                 }
                 else
                 {
-                    read._values[option] = value;
+                    read._values[option] = [.. read.Values(option), value];
                 }
             }
             else if (arg.StartsWith('-') && arg.Length > 1)
