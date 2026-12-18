@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.DurationPattern.Format(NodaTime.Duration)
+NodaTime.Text.DurationPattern.Format
 # test Text/DurationPatternTest.cs:19 FormatOnlyData[0]
     DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture) -- Format(Duration.FromHours(-1) + Duration.FromMinutes(0)) --> "01:00"
 # test Text/DurationPatternTest.cs:22 FormatOnlyData[1]
@@ -66,7 +66,7 @@ M:NodaTime.Text.DurationPattern.Format(NodaTime.Duration)
 # test Text/DurationPatternTest.cs:128 FormatAndParseData[32]
     DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Format(Duration.MaxValue) --> "1449551462399.999999999"
 
-M:NodaTime.Text.DurationPattern.AppendFormat(NodaTime.Duration,System.Text.StringBuilder)
+NodaTime.Text.DurationPattern.AppendFormat
 # test Text/DurationPatternTest.cs:19 FormatOnlyData[0]
     DurationPattern.Create("HH:mm", CultureInfo.InvariantCulture).AppendFormat(Duration.FromHours(-1) + Duration.FromMinutes(0), StringBuilder("x")).ToString() --> "x01:00"
 # test Text/DurationPatternTest.cs:22 FormatOnlyData[1]
@@ -130,7 +130,7 @@ M:NodaTime.Text.DurationPattern.AppendFormat(NodaTime.Duration,System.Text.Strin
 # test Text/DurationPatternTest.cs:128 FormatAndParseData[32]
     DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture).AppendFormat(Duration.MaxValue, StringBuilder("x")).ToString() --> "x1449551462399.999999999"
 
-M:NodaTime.Text.DurationPattern.Create(System.String,System.Globalization.CultureInfo)
+NodaTime.Text.DurationPattern.Create
 # test Text/DurationPatternTest.cs:36 InvalidPatternData[0]
     DurationPattern.Create("", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/DurationPatternTest.cs:37 InvalidPatternData[1]
@@ -142,7 +142,7 @@ M:NodaTime.Text.DurationPattern.Create(System.String,System.Globalization.Cultur
 # test Text/DurationPatternTest.cs:40 InvalidPatternData[4]
     DurationPattern.Create("G", CultureInfo.InvariantCulture) --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"G\" is not valid for the NodaTime.Duration type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%G\"."
 
-M:NodaTime.Text.DurationPattern.Parse(System.String)
+NodaTime.Text.DurationPattern.Parse
 # test Text/DurationPatternTest.cs:47 ParseFailureData[0]
     DurationPattern.Create("H:mm", CultureInfo.InvariantCulture) -- Parse("1:60") --> Fail("The value 60 is out of range for the field 'm' in the NodaTime.Duration type.")
 # test Text/DurationPatternTest.cs:49 ParseFailureData[1]
@@ -229,7 +229,7 @@ M:NodaTime.Text.DurationPattern.Parse(System.String)
     DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462399.999999999") --> Ok(Duration.MaxValue)
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.DurationPattern.Parse(System.String)
+NodaTime.Text.DurationPattern.Parse
 # test Text/DurationPatternTest.cs:135 ParseNull
     DurationPattern.Roundtrip.Parse(null).Success --> false
     DurationPattern.Roundtrip.Parse(null).GetValueOrThrow() --> throws ArgumentNullException

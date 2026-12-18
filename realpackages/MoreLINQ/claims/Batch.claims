@@ -1,7 +1,7 @@
 # MoreLINQ's Batch, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+MoreLinq.MoreEnumerable.Batch
 # test BatchTest.cs:28 BatchBadSize(0)
     [] -- Batch(0) --> throws ArgumentOutOfRangeException
 # test BatchTest.cs:28 BatchBadSize(-1)
@@ -11,11 +11,11 @@ M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},S
 # test BatchTest.cs:47 BatchUnevenlyDivisibleSequence
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
 
-M:MoreLinq.MoreEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Func{``0[],``1})
+MoreLinq.MoreEnumerable.Batch
 # test BatchTest.cs:59 BatchSequenceTransformingResult
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4, batch => batch.Sum()) --> [10, 26, 9]
 
-M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+MoreLinq.MoreEnumerable.Batch
 # test BatchTest.cs:66 BatchSequencesAreIndependentInstances
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
 # test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingCollection, 0)
@@ -55,13 +55,13 @@ M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},S
 # test BatchTest.cs:129 BatchUsesCollectionCountAtIterationTime(BreakingCollection)
     [1, 2, 3] -- Batch(3) --> [[1, 2, 3]]
 
-M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})
+MoreLinq.Experimental.ExperimentalEnumerable.Batch
 # test BatchTest.cs:159 BatchPoolTest.BatchBadSize(0)
     [] -- Batch(0, SharedPool(), current => current, xs => xs) --> throws ArgumentOutOfRangeException
 # test BatchTest.cs:159 BatchPoolTest.BatchBadSize(-1)
     [] -- Batch(-1, SharedPool(), current => current, xs => xs) --> throws ArgumentOutOfRangeException
 
-M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})
+MoreLinq.Experimental.ExperimentalEnumerable.Batch
     (pool = SharedIntPool())
 # test BatchTest.cs:168 BatchPoolTest.BatchEvenlyDivisibleSequence
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.ToArray()) --> [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -92,13 +92,13 @@ M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Gener
 # test BatchTest.cs:244 BatchPoolTest.BatchEmptySource(BreakingCollection)
     [] -- Batch(100, pool, current => current.ToArray()) --> []
 
-M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})
+MoreLinq.Experimental.ExperimentalEnumerable.Batch
     (pool = SharedIntPool())
     (scale = 2)
 # test BatchTest.cs:256 BatchPoolTest.BatchFilterBucket
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Where(n => n % 2 == 0).Select(n => n * scale), xs => xs.ToArray()) --> [[4], [8, 12], [16]]
 
-M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})
+MoreLinq.Experimental.ExperimentalEnumerable.Batch
     (pool = SharedIntPool())
 # test BatchTest.cs:276 BatchPoolTest.BatchSumBucket
     [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Sum()) --> [6, 15, 24]
