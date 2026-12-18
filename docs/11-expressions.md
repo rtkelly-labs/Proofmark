@@ -21,6 +21,10 @@ public static class Calc
 {
     public static int Add(int a, int b) => a + b;
 
+    public static decimal Price(decimal a, decimal b) => a + b;
+
+    public static long Total(long[] xs) => xs.Sum();
+
     public static long Sum(int[] xs) => xs.Sum();
 
     public static int[] Doubles(int[] xs) => Array.ConvertAll(xs, static x => x * 2);
@@ -80,6 +84,23 @@ Lib.Calc.Add
 Lib.Calc.Sum
     [1, 2, 3].map(x, x * 10) -- Sum() --> 60
     [1, 2, 3].filter(x, x > 1) -- Sum() --> 5
+
+Lib.Calc.Price
+    0.1 + 0.2, 0 -- Price() --> 0.3
+
+Lib.Calc.Total
+    [1, 2] -- Total() --> 3
+```
+
+A constant that overflows its type is C#'s compile error:
+
+```claims refuses PM0524
+Lib.Calc.Add
+    2147483647 + 1, 0 -- Add() --> 0
+```
+
+```text
+PM0524 '2147483647 + 1, 0 -- Add() --> 0' does not compile against Calc.Add(int, int): The operation overflows at compile time in checked mode
 ```
 
 ## Named arguments and lambdas
