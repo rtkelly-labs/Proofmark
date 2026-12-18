@@ -1,0 +1,425 @@
+# Resultful at 6d710101961a5965778bce87db4d6e12532ab8ef, its claims run by the packed Proofmark.Testing (RealPackages; do not edit).
+# A claim line holds the outcome arrow. Parsed and bound count each refused claim line at the earliest rung its codes
+# belong to (realpackages/README.md); a claim is keyed by its member's doc ID (@ its .claims file) and line,
+# and compared by doc ID and text.
+
+claim lines                               1169
+… refused                                  774
+… parsed                                  1103
+… bound                                    838
+… compiled                                 395
+… ran                                      395
+… passing                                  389
+… failing with PM0501                        6
+… failing otherwise                          0
+… neither refused nor run                    0
+other lines refused                          0
+
+## refused lines by code
+PM0105                                      22
+PM0510                                      22
+PM0511                                      22
+PM0520                                      26
+PM0524                                      28
+PM0525                                     239
+PM0527                                     414
+PM0531                                       1
+
+## passing (389)
+M:Resultful.EnumerableExtensions.FoldAsync``2(System.Collections.Generic.IEnumerable{``1},``0,System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):104  seed: 10, [5, 2, 3] -- FoldAsync((a, b) => a + b) --> 20
+M:Resultful.EnumerableExtensions.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{``1},System.Threading.Tasks.Task{``0},System.Func{``0,``1,System.Threading.Tasks.Task{Resultful.Option{``0}}}):126  seed: 0, [5, 2, 3] -- FoldUntilAsync(capAt9) --> 7    stops when aggrFunc gives None (5 + 2 + 3 > 9)
+M:Resultful.EnumerableExtensions.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{``1},``0,System.Func{``0,``1,System.Threading.Tasks.Task{Resultful.Option{``0}}}):147  seed: 0, [5, 2, 3] -- FoldUntilAsync(capAt9) --> 7    stops when aggrFunc gives None (5 + 2 + 3 > 9)
+M:Resultful.EnumerableExtensions.FoldUntil``2(System.Collections.Generic.IEnumerable{``1},``0,System.Func{``0,``1,Resultful.Option{``0}}):84  seed: 0, [5, 2, 3] -- FoldUntil(capAt9) --> 7    stops when aggrFunc gives None (5 + 2 + 3 > 9)
+M:Resultful.EnumerableExtensions.Fold``2(System.Collections.Generic.IEnumerable{``1},``0,System.Func{``0,``1,``0}):62  seed: 10, [5, 2, 3] -- Fold((a, b) => a + b) --> 20
+M:Resultful.EnumerableExtensions.ReduceAsync``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):19  [5, 2, 3] -- ReduceAsync((a, b) => a + b) --> 10
+M:Resultful.EnumerableExtensions.ReduceUntilAsync``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):60  [5, 2, 3] -- ReduceUntilAsync(capAt9) --> 7    stops when aggrFunc gives None
+M:Resultful.EnumerableExtensions.ReduceUntil``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,Resultful.Option{``0}}):106  [5, 2, 3] -- ReduceUntil(capAt9) --> 7    stops when aggrFunc gives None
+M:Resultful.EnumerableExtensions.Reduce``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,``0}):20  [5, 2, 3] -- Reduce((a, b) => a + b) --> 10
+M:Resultful.EnumerableExtensions.TryReduceAsync``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):39  [5, 2, 3] -- TryReduceAsync((a, b) => a + b) --> Some(10)
+M:Resultful.EnumerableExtensions.TryReduceUntilAsync``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):81  [5, 2, 3] -- TryReduceUntilAsync(capAt9) --> Some(7)    stops when aggrFunc gives None
+M:Resultful.EnumerableExtensions.TryReduceUntil``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,Resultful.Option{``0}}):127  [5, 2, 3] -- TryReduceUntil(capAt9) --> Some(7)    stops when aggrFunc gives None
+M:Resultful.EnumerableExtensions.TryReduce``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``0,``0}):40  [5, 2, 3] -- TryReduce((a, b) => a + b) --> Some(10)
+M:Resultful.LINQ.LinqExtensions.SelectMany``2(Resultful.Option{``0},System.Func{``0,Resultful.Option{``1}}):32  Some(2) -- SelectMany(x => Some(x + 1)) --> Some(3)
+M:Resultful.LINQ.LinqExtensions.SelectMany``2(Resultful.Result{``0},System.Func{``0,Resultful.Result{``1}}):136  Ok(2) -- SelectMany(x => Ok(x + 1)) --> Ok(3)
+M:Resultful.LINQ.LinqExtensions.SelectMany``3(Resultful.Option{``0},System.Func{``0,Resultful.Option{``1}},System.Func{``0,``1,``2}):49  Some(2) -- SelectMany(a => Some(3), (a, b) => a * b) --> Some(6)
+M:Resultful.LINQ.LinqExtensions.SelectMany``3(Resultful.Result{``0},System.Func{``0,Resultful.Result{``1}},System.Func{``0,``1,``2}):153  Ok(2) -- SelectMany(a => Ok(3), (a, b) => a * b) --> Ok(6)
+M:Resultful.LINQ.LinqExtensions.Select``2(Resultful.Option{``0},System.Func{``0,``1}):18  Some(2) -- Select(x => x * 10) --> Some(20)
+M:Resultful.LINQ.LinqExtensions.Select``2(Resultful.Result{``0},System.Func{``0,``1}):122  Ok(2) -- Select(x => x * 10) --> Ok(20)
+M:Resultful.Option.BindAsync``2(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.Option{``1}}}):162  Some(\"SAVE10\") -- BindAsync(lookup) --> Some(10)
+M:Resultful.Option.BindAsync``2(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.Option{``1}}}):163  Some(\"OLD5\") -- BindAsync(lookup) --> None    (lookup found nothing)
+M:Resultful.Option.Bind``2(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,Resultful.Option{``1}}):146  Some(\"SAVE10\") -- Bind(lookup) --> Some(10)
+M:Resultful.Option.Bind``2(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,Resultful.Option{``1}}):147  Some(\"OLD5\") -- Bind(lookup) --> None    (lookup found nothing)
+M:Resultful.Option.Flatten``1(Resultful.Option{Resultful.Option{``0}}):86  Some(Some(\"SAVE10\")) -- Flatten() --> Some(\"SAVE10\")
+M:Resultful.Option.Flatten``1(System.Threading.Tasks.Task{Resultful.Option{Resultful.Option{``0}}}):404  Some(Some(\"SAVE10\")) -- Flatten() --> Some(\"SAVE10\")
+M:Resultful.Option.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):482  seed: Some(10), [Some(5), Some(2), Some(3)] -- FoldAsync((a, b) => a + b) --> Some(20)
+M:Resultful.Option.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):483  seed: Some(10), [Some(5), None, Some(3)] -- FoldAsync((a, b) => a + b) --> None    one None makes it None
+M:Resultful.Option.FoldAsync``2(System.Threading.Tasks.Task{Resultful.Option{``0}},``1,System.Func{``1,``0,System.Threading.Tasks.Task{``1}}):251  Some(5) -- FoldAsync(10, (acc, x) => acc + x) --> 15
+M:Resultful.Option.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,System.Threading.Tasks.Task{Resultful.Option{``0}}}):508  seed: Some(0), [Some(5), Some(2), Some(3)] -- FoldUntilAsync((a, b) => Some(a + b)) --> Some(10)
+M:Resultful.Option.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,System.Threading.Tasks.Task{Resultful.Option{``0}}}):509  seed: Some(0), [Some(5), Some(2), Some(3)] -- FoldUntilAsync(capAt9) --> Some(7)    stops when aggrFunc gives None (5 + 2 + 3 > 9)
+M:Resultful.Option.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,System.Threading.Tasks.Task{Resultful.Option{``0}}}):510  seed: Some(0), [Some(5), None, Some(3)] -- FoldUntilAsync((a, b) => Some(a + b)) --> None    one None makes it None
+M:Resultful.Option.FoldUntilAsync``2(System.Threading.Tasks.Task{Resultful.Option{``0}},``1,System.Func{``1,``0,System.Threading.Tasks.Task{Resultful.Option{``1}}}):283  Some(5) -- FoldUntilAsync(10, (acc, x) => Some(acc + x)) --> Some(15)
+M:Resultful.Option.FoldUntilAsync``2(System.Threading.Tasks.Task{Resultful.Option{``0}},``1,System.Func{``1,``0,System.Threading.Tasks.Task{Resultful.Option{``1}}}):284  Some(5) -- FoldUntilAsync(10, (acc, x) => None) --> None
+M:Resultful.Option.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,Resultful.Option{``0}}):238  seed: Some(0), [Some(5), Some(2), Some(3)] -- FoldUntil((a, b) => Some(a + b)) --> Some(10)
+M:Resultful.Option.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,Resultful.Option{``0}}):239  seed: Some(0), [Some(5), Some(2), Some(3)] -- FoldUntil(capAt9) --> Some(7)    stops when aggrFunc gives None (5 + 2 + 3 > 9)
+M:Resultful.Option.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,Resultful.Option{``0}}):240  seed: Some(0), [Some(5), None, Some(3)] -- FoldUntil((a, b) => Some(a + b)) --> None    one None makes it None
+M:Resultful.Option.FoldUntil``2(System.Threading.Tasks.Task{Resultful.Option{``0}},``1,System.Func{``1,``0,Resultful.Option{``1}}):267  Some(5) -- FoldUntil(10, (acc, x) => Some(acc + x)) --> Some(15)
+M:Resultful.Option.FoldUntil``2(System.Threading.Tasks.Task{Resultful.Option{``0}},``1,System.Func{``1,``0,Resultful.Option{``1}}):268  Some(5) -- FoldUntil(10, (acc, x) => None) --> None
+M:Resultful.Option.Fold``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,``0}):214  seed: Some(10), [Some(5), Some(2), Some(3)] -- Fold((a, b) => a + b) --> Some(20)
+M:Resultful.Option.Fold``2(System.Collections.Generic.IEnumerable{Resultful.Option{``1}},Resultful.Option{``0},System.Func{``0,``1,``0}):215  seed: Some(10), [Some(5), None, Some(3)] -- Fold((a, b) => a + b) --> None    one None makes it None
+M:Resultful.Option.Fold``2(System.Threading.Tasks.Task{Resultful.Option{``0}},``1,System.Func{``1,``0,``1}):236  Some(5) -- Fold(10, (acc, x) => acc + x) --> 15
+M:Resultful.Option.MapAsync``2(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,System.Threading.Tasks.Task{``1}}):193  Some(\"SAVE10\") -- MapAsync(code => size(code)) --> Some(6)
+M:Resultful.Option.Map``2(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,``1}):179  Some(\"SAVE10\") -- Map(code => size(code)) --> Some(6)
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{System.Threading.Tasks.Task{Resultful.Option{``0}}}):391  Some(\"SAVE10\") -- OrAsync(() => Some(\"WELCOME\")) --> Some(\"SAVE10\")    (otherFunc not called)
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{System.Threading.Tasks.Task{Resultful.Option{``0}}}):392  None -- OrAsync(() => Some(\"WELCOME\")) --> Some(\"WELCOME\")
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{System.Threading.Tasks.Task{``0}}):339  Some(\"SAVE10\") -- OrAsync(() => \"WELCOME\") --> \"SAVE10\"    (otherFunc not called)
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{System.Threading.Tasks.Task{``0}}):340  None -- OrAsync(() => \"WELCOME\") --> \"WELCOME\"
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Threading.Tasks.Task{Resultful.Option{``0}}):365  Some(\"SAVE10\") -- OrAsync(Some(\"WELCOME\")) --> Some(\"SAVE10\")    (task not awaited, but already running)
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Threading.Tasks.Task{Resultful.Option{``0}}):366  None -- OrAsync(Some(\"WELCOME\")) --> Some(\"WELCOME\")    (task awaited)
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Threading.Tasks.Task{``0}):313  Some(\"SAVE10\") -- OrAsync(\"WELCOME\") --> \"SAVE10\"    (task not awaited, but already running)
+M:Resultful.Option.OrAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Threading.Tasks.Task{``0}):314  None -- OrAsync(\"WELCOME\") --> \"WELCOME\"    (task awaited)
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},Resultful.Option{``0}):352  Some(\"SAVE10\") -- Or(Some(\"WELCOME\")) --> Some(\"SAVE10\")
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},Resultful.Option{``0}):353  None -- Or(Some(\"WELCOME\")) --> Some(\"WELCOME\")
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{Resultful.Option{``0}}):378  Some(\"SAVE10\") -- Or(() => Some(\"WELCOME\")) --> Some(\"SAVE10\")    (otherFunc not called)
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{Resultful.Option{``0}}):379  None -- Or(() => Some(\"WELCOME\")) --> Some(\"WELCOME\")
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0}):326  Some(\"SAVE10\") -- Or(() => \"WELCOME\") --> \"SAVE10\"    (otherFunc not called)
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0}):327  None -- Or(() => \"WELCOME\") --> \"WELCOME\"
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},``0):300  Some(\"SAVE10\") -- Or(\"WELCOME\") --> \"SAVE10\"
+M:Resultful.Option.Or``1(System.Threading.Tasks.Task{Resultful.Option{``0}},``0):301  None -- Or(\"WELCOME\") --> \"WELCOME\"
+M:Resultful.Option.Plus``3(Resultful.Option{``0},Resultful.Option{``1},System.Func{``0,``1,``2}):70  Some(5), Some(2) -- Plus((a, b) => a + b) --> Some(7)
+M:Resultful.Option.ReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):433  [Some(5), Some(2), Some(3)] -- ReduceAsync((a, b) => a + b) --> Some(10)
+M:Resultful.Option.ReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):434  [Some(5), None, Some(3)] -- ReduceAsync((a, b) => a + b) --> None    one None makes it None
+M:Resultful.Option.ReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):456  [Some(5), Some(2), Some(3)] -- ReduceUntilAsync((a, b) => Some(a + b)) --> Some(10)
+M:Resultful.Option.ReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):457  [Some(5), None, Some(3)] -- ReduceUntilAsync((a, b) => Some(a + b)) --> None    one None makes it None
+M:Resultful.Option.ReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):458  [Some(5), Some(2), Some(3)] -- ReduceUntilAsync((a, b) => None) --> None    aggrFunc gave None
+M:Resultful.Option.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):188  [Some(5), Some(2), Some(3)] -- ReduceUntil((a, b) => Some(a + b)) --> Some(10)
+M:Resultful.Option.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):189  [Some(5), None, Some(3)] -- ReduceUntil((a, b) => Some(a + b)) --> None    one None makes it None
+M:Resultful.Option.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):190  [None, Some(3)] -- ReduceUntil((a, b) => Some(a + b)) --> None
+M:Resultful.Option.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):191  [Some(5), Some(2), Some(3)] -- ReduceUntil((a, b) => None) --> None    aggrFunc gave None
+M:Resultful.Option.Reduce``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,``0}):153  [Some(5), Some(2), Some(3)] -- Reduce((a, b) => a + b) --> Some(10)
+M:Resultful.Option.Reduce``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,``0}):154  [Some(5), None, Some(3)] -- Reduce((a, b) => a + b) --> None    one None makes it None
+M:Resultful.Option.Some``1(System.Threading.Tasks.Task{``0}):33  \"SAVE10\" -- Some() --> Some(\"SAVE10\")
+M:Resultful.Option.Some``1(``0):21  \"SAVE10\" -- Some() --> Some(\"SAVE10\")
+M:Resultful.Option.SwitchAsync``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Func{``0,System.Threading.Tasks.Task},System.Func{OneOf.Types.None,System.Threading.Tasks.Task}):64  Some(\"SAVE10\") -- SwitchAsync(someFunc, noneFunc) --> someFunc(\"SAVE10\") runs    (noneFunc not called)
+M:Resultful.Option.Switch``1(System.Threading.Tasks.Task{Resultful.Option{``0}},System.Action{``0},System.Action{OneOf.Types.None}):48  Some(\"SAVE10\") -- Switch(someFunc, noneFunc) --> someFunc(\"SAVE10\") runs    (noneFunc not called)
+M:Resultful.Option.ToOption``1(System.Threading.Tasks.Task{``0}):418  \"SAVE10\" -- ToOption() --> Some(\"SAVE10\")
+M:Resultful.Option.ToOption``1(``0):138  \"SAVE10\" -- ToOption() --> Some(\"SAVE10\")
+M:Resultful.Option.TryReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):532  [Some(5), Some(2), Some(3)] -- TryReduceAsync((a, b) => a + b) --> Some(10)
+M:Resultful.Option.TryReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):533  [Some(5), None, Some(3)] -- TryReduceAsync((a, b) => a + b) --> None    one None makes it None
+M:Resultful.Option.TryReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):555  [Some(5), Some(2), Some(3)] -- TryReduceUntilAsync((a, b) => Some(a + b)) --> Some(10)
+M:Resultful.Option.TryReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):556  [Some(5), None, Some(3)] -- TryReduceUntilAsync((a, b) => Some(a + b)) --> None    one None makes it None
+M:Resultful.Option.TryReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):557  [Some(5), Some(2), Some(3)] -- TryReduceUntilAsync((a, b) => None) --> None    aggrFunc gave None
+M:Resultful.Option.TryReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):283  [Some(5), Some(2), Some(3)] -- TryReduceUntil((a, b) => Some(a + b)) --> Some(10)
+M:Resultful.Option.TryReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):284  [Some(5), None, Some(3)] -- TryReduceUntil((a, b) => Some(a + b)) --> None    one None makes it None
+M:Resultful.Option.TryReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,Resultful.Option{``0}}):285  [Some(5), Some(2), Some(3)] -- TryReduceUntil((a, b) => None) --> None    aggrFunc gave None
+M:Resultful.Option.TryReduce``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,``0}):261  [Some(5), Some(2), Some(3)] -- TryReduce((a, b) => a + b) --> Some(10)
+M:Resultful.Option.TryReduce``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}},System.Func{``0,``0,``0}):262  [Some(5), None, Some(3)] -- TryReduce((a, b) => a + b) --> None    one None makes it None
+M:Resultful.Option.Unroll``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}}):100  [Some(5), Some(2), Some(3)] -- Unroll() --> Some([5, 2, 3])
+M:Resultful.Option.Unroll``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}}):101  [Some(5), None, Some(3)] -- Unroll() --> None    one None, as one failure fails Unroll over results
+M:Resultful.Option.Values``1(System.Collections.Generic.IEnumerable{Resultful.Option{``0}}):125  [Some(5), None, Some(3)] -- Values() --> [5, 3]    None skipped
+M:Resultful.Option`1.BindAsync``1(System.Func{`0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):147  Some(\"SAVE10\") -- BindAsync(lookup) --> Some(10)
+M:Resultful.Option`1.BindAsync``1(System.Func{`0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):148  Some(\"OLD5\") -- BindAsync(lookup) --> None    (lookup found nothing)
+M:Resultful.Option`1.Bind``1(System.Func{`0,Resultful.Option{``0}}):133  Some(\"SAVE10\") -- Bind(lookup) --> Some(10)
+M:Resultful.Option`1.Bind``1(System.Func{`0,Resultful.Option{``0}}):134  Some(\"OLD5\") -- Bind(lookup) --> None    (lookup found nothing)
+M:Resultful.Option`1.FoldAsync``1(``0,System.Func{``0,`0,System.Threading.Tasks.Task{``0}}):233  Some(5) -- FoldAsync(10, (acc, x) => acc + x) --> 15
+M:Resultful.Option`1.FoldUntilAsync``1(``0,System.Func{``0,`0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):264  Some(5) -- FoldUntilAsync(10, (acc, x) => Some(acc + x)) --> Some(15)
+M:Resultful.Option`1.FoldUntilAsync``1(``0,System.Func{``0,`0,System.Threading.Tasks.Task{Resultful.Option{``0}}}):265  Some(5) -- FoldUntilAsync(10, (acc, x) => None) --> None
+M:Resultful.Option`1.FoldUntil``1(``0,System.Func{``0,`0,Resultful.Option{``0}}):248  Some(5) -- FoldUntil(10, (acc, x) => Some(acc + x)) --> Some(15)
+M:Resultful.Option`1.FoldUntil``1(``0,System.Func{``0,`0,Resultful.Option{``0}}):249  Some(5) -- FoldUntil(10, (acc, x) => None) --> None
+M:Resultful.Option`1.Fold``1(``0,System.Func{``0,`0,``0}):218  Some(5) -- Fold(10, (acc, x) => acc + x) --> 15
+M:Resultful.Option`1.MapAsync``1(System.Func{`0,System.Threading.Tasks.Task{``0}}):173  Some(\"SAVE10\") -- MapAsync(code => size(code)) --> Some(6)
+M:Resultful.Option`1.Map``1(System.Func{`0,``0}):161  Some(\"SAVE10\") -- Map(code => size(code)) --> Some(6)
+M:Resultful.Option`1.Or(Resultful.Option{`0}):301  Some(\"SAVE10\") -- Or(Some(\"WELCOME\")) --> Some(\"SAVE10\")
+M:Resultful.Option`1.Or(Resultful.Option{`0}):302  None -- Or(Some(\"WELCOME\")) --> Some(\"WELCOME\")
+M:Resultful.Option`1.Or(System.Func{Resultful.Option{`0}}):279  Some(\"SAVE10\") -- Or(() => Some(\"WELCOME\")) --> Some(\"SAVE10\")    (otherFunc not called)
+M:Resultful.Option`1.Or(System.Func{Resultful.Option{`0}}):280  None -- Or(() => Some(\"WELCOME\")) --> Some(\"WELCOME\")
+M:Resultful.Option`1.Or(System.Func{`0}):290  Some(\"SAVE10\") -- Or(() => \"WELCOME\") --> \"SAVE10\"    (otherFunc not called)
+M:Resultful.Option`1.Or(System.Func{`0}):291  None -- Or(() => \"WELCOME\") --> \"WELCOME\"
+M:Resultful.Option`1.Or(`0):312  Some(\"SAVE10\") -- Or(\"WELCOME\") --> \"SAVE10\"
+M:Resultful.Option`1.Or(`0):313  None -- Or(\"WELCOME\") --> \"WELCOME\"
+M:Resultful.Option`1.OrAsync(System.Func{System.Threading.Tasks.Task{Resultful.Option{`0}}}):323  Some(\"SAVE10\") -- OrAsync(() => Some(\"WELCOME\")) --> Some(\"SAVE10\")    (otherFunc not called)
+M:Resultful.Option`1.OrAsync(System.Func{System.Threading.Tasks.Task{Resultful.Option{`0}}}):324  None -- OrAsync(() => Some(\"WELCOME\")) --> Some(\"WELCOME\")
+M:Resultful.Option`1.OrAsync(System.Func{System.Threading.Tasks.Task{`0}}):336  Some(\"SAVE10\") -- OrAsync(() => \"WELCOME\") --> \"SAVE10\"    (other not called)
+M:Resultful.Option`1.OrAsync(System.Func{System.Threading.Tasks.Task{`0}}):337  None -- OrAsync(() => \"WELCOME\") --> \"WELCOME\"
+M:Resultful.Option`1.Switch(System.Action{`0},System.Action{OneOf.Types.None}):70  Some(\"SAVE10\") -- Switch(successfulFunc, noneFunc) --> successfulFunc(\"SAVE10\") runs    (noneFunc not called)
+M:Resultful.Option`1.SwitchAsync(System.Func{`0,System.Threading.Tasks.Task},System.Func{OneOf.Types.None,System.Threading.Tasks.Task}):95  Some(\"SAVE10\") -- SwitchAsync(someFunc, noneFunc) --> someFunc(\"SAVE10\") runs    (noneFunc not called)
+M:Resultful.Option`1.op_Implicit(`0)~Resultful.Option{`0}:37  \"SAVE10\" --> Some(\"SAVE10\")
+M:Resultful.Result.Bind(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,Resultful.VoidResult}):456  Ok -- Bind(_ => Ok) --> Ok
+M:Resultful.Result.Bind(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,Resultful.VoidResult}):457  Ok -- Bind(_ => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.Result.Bind(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,Resultful.VoidResult}):458  Fail([\"sold out\"]) -- Bind(_ => Ok) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.Result.BindAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult}}):469  Ok -- BindAsync(_ => Ok) --> Ok
+M:Resultful.Result.BindAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult}}):470  Ok -- BindAsync(_ => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.Result.BindAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult}}):471  Fail([\"sold out\"]) -- BindAsync(_ => Ok) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.Result.BindAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult{``0}}}):443  Ok -- BindAsync(_ => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.Result.BindAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult{``0}}}):444  Fail(\"sold out\") -- BindAsync(_ => Ok) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.Result.BindAsync``2(System.Threading.Tasks.Task{Resultful.Result{``1}},System.Func{``1,System.Threading.Tasks.Task{Resultful.Result{``0}}}):236  Ok(1) -- BindAsync(x => Ok(x + 1)) --> Ok(2)
+M:Resultful.Result.BindValueAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.Result{``0}}}):529  Ok -- BindValueAsync(_ => Ok(3)) --> Ok(3)
+M:Resultful.Result.BindValueAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.Result{``0}}}):531  Fail([\"sold out\"]) -- BindValueAsync(_ => Ok(3)) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.Result.BindValueAsync``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.Result{``0,``1}}}):502  Fail(\"sold out\") -- BindValueAsync(_ => Ok(3)) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.Result.BindValue``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,Resultful.Result{``0}}):515  Ok -- BindValue(_ => Ok(3)) --> Ok(3)
+M:Resultful.Result.BindValue``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,Resultful.Result{``0}}):517  Fail([\"sold out\"]) -- BindValue(_ => Ok(3)) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.Result.BindValue``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Func{Resultful.Unit,Resultful.Result{``0,``1}}):487  Fail(\"sold out\") -- BindValue(_ => Ok(3)) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.Result.Bind``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Func{Resultful.Unit,Resultful.VoidResult{``0}}):429  Ok -- Bind(_ => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.Result.Bind``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Func{Resultful.Unit,Resultful.VoidResult{``0}}):430  Fail(\"sold out\") -- Bind(_ => Ok) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.Result.Bind``2(System.Threading.Tasks.Task{Resultful.Result{``1}},System.Func{``1,Resultful.Result{``0}}):221  Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)
+M:Resultful.Result.CheckAsync``1(Resultful.Result{``0},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult}}[]):182  Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+M:Resultful.Result.CheckAsync``1(Resultful.Result{``0},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult}}[]):183  Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail([\"sold out\"])    (underLimit not called)
+M:Resultful.Result.CheckAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult}}[]):415  Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+M:Resultful.Result.CheckAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult}}[]):416  Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail([\"sold out\"])    (underLimit not called)
+M:Resultful.Result.Check``1(Resultful.Result{``0},System.Func{``0,Resultful.VoidResult}[]):181  Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+M:Resultful.Result.Check``1(Resultful.Result{``0},System.Func{``0,Resultful.VoidResult}[]):182  Ok(3) -- Check(soldOut, underLimit) --> Fail([\"sold out\"])    (underLimit not called)
+M:Resultful.Result.Check``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,Resultful.VoidResult}[]):397  Ok(3) -- Check(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
+M:Resultful.Result.Check``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,Resultful.VoidResult}[]):398  Ok(3) -- Check(soldOut, underLimit) --> Fail([\"sold out\"])    (underLimit not called)
+M:Resultful.Result.DiscardErrorAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):768  Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)
+M:Resultful.Result.DiscardError``1(System.Threading.Tasks.Task{Resultful.Result{``0}}):780  Ok(1) -- DiscardError() --> Some(1)
+M:Resultful.Result.DiscardError``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Action{System.Collections.Generic.IEnumerable{System.String}}):755  Ok(1) -- DiscardError(log) --> Some(1)    (log not called)
+M:Resultful.Result.DiscardValueAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult}}):864  Ok(1) -- DiscardValueAsync(x => Ok) --> Ok
+M:Resultful.Result.DiscardValueAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult}}):865  Ok(1) -- DiscardValueAsync(x => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.Result.DiscardValueAsync``2(System.Threading.Tasks.Task{Resultful.Result{``0,``1}},System.Func{``0,System.Threading.Tasks.Task{Resultful.VoidResult{``1}}}):824  Ok(1) -- DiscardValueAsync(x => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.Result.DiscardValue``1(System.Threading.Tasks.Task{Resultful.Result{``0}}):837  Ok(1) -- DiscardValue() --> Ok
+M:Resultful.Result.DiscardValue``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,Resultful.VoidResult}):850  Ok(1) -- DiscardValue(x => Ok) --> Ok
+M:Resultful.Result.DiscardValue``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,Resultful.VoidResult}):851  Ok(1) -- DiscardValue(x => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.Result.DiscardValue``2(System.Threading.Tasks.Task{Resultful.Result{``0,``1}},System.Func{``0,Resultful.VoidResult{``1}}):809  Ok(1) -- DiscardValue(x => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.Result.Fail(System.Collections.Generic.IEnumerable{System.String}):50  [\"sold out\", \"declined\"] -- Fail() --> Fail([\"sold out\", \"declined\"])
+M:Resultful.Result.Fail(System.Collections.Generic.IEnumerable{System.String}):51  null -- Fail() --> throws ArgumentNullException
+M:Resultful.Result.Fail(System.String[]):61  Fail(\"sold out\", \"declined\") --> Fail([\"sold out\", \"declined\"])
+M:Resultful.Result.Fail(System.String[]):62  Fail(null) --> throws ArgumentNullException
+M:Resultful.Result.Fail``1(``0):17  \"sold out\" -- Fail() --> Fail(\"sold out\")
+M:Resultful.Result.Flatten(Resultful.Result{Resultful.VoidResult}):873  Ok(Ok) -- Flatten() --> Ok
+M:Resultful.Result.Flatten(Resultful.Result{Resultful.VoidResult}):874  Ok(Fail([\"declined\"])) -- Flatten() --> Fail([\"declined\"])
+M:Resultful.Result.Flatten(Resultful.Result{Resultful.VoidResult}):875  Fail([\"sold out\"]) -- Flatten() --> Fail([\"sold out\"])
+M:Resultful.Result.Flatten(System.Threading.Tasks.Task{Resultful.Result{Resultful.VoidResult}}):618  Ok(Ok) -- Flatten() --> Ok
+M:Resultful.Result.Flatten(System.Threading.Tasks.Task{Resultful.Result{Resultful.VoidResult}}):619  Ok(Fail([\"declined\"])) -- Flatten() --> Fail([\"declined\"])
+M:Resultful.Result.Flatten(System.Threading.Tasks.Task{Resultful.Result{Resultful.VoidResult}}):620  Fail([\"sold out\"]) -- Flatten() --> Fail([\"sold out\"])
+M:Resultful.Result.Flatten``1(Resultful.Result{Resultful.Result{``0}}):861  Ok(Ok(1)) -- Flatten() --> Ok(1)
+M:Resultful.Result.Flatten``1(Resultful.Result{Resultful.VoidResult{``0},``0}):849  Fail(\"sold out\") -- Flatten() --> Fail(\"sold out\")
+M:Resultful.Result.Flatten``1(System.Threading.Tasks.Task{Resultful.Result{Resultful.Result{``0}}}):606  Ok(Ok(1)) -- Flatten() --> Ok(1)
+M:Resultful.Result.Flatten``1(System.Threading.Tasks.Task{Resultful.Result{Resultful.VoidResult{``0},``0}}):594  Fail(\"sold out\") -- Flatten() --> Fail(\"sold out\")
+M:Resultful.Result.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):990  seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):991  seed: Ok(0), [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldAsync((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):969  seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):970  seed: Ok(0), [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldAsync((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1010  seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1011  seed: 0, [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldAsync((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1045  seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1046  seed: Ok(0), [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldUntilAsync((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1065  seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1066  seed: Ok(0), [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldUntilAsync((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1028  seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldUntilAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1029  seed: 0, [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldUntilAsync((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.FoldUntilAsync``3(System.Collections.Generic.IEnumerable{Resultful.Result{``1,``2}},Resultful.Result{``0,``2},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1313  seed: Ok(0), [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- FoldUntilAsync((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.FoldUntilAsync``3(System.Collections.Generic.IEnumerable{Resultful.Result{``1,``2}},System.Threading.Tasks.Task{Resultful.Result{``0,``2}},System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1333  seed: Ok(0), [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- FoldUntilAsync((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.FoldUntilAsync``3(System.Collections.Generic.IEnumerable{Resultful.Result{``1,``2}},``0,System.Func{``0,``1,System.Threading.Tasks.Task{``0}}):1295  seed: 0, [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- FoldUntilAsync((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,``0}):734  seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- FoldUntil((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,``0}):735  seed: Ok(0), [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldUntil((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,``0}):753  seed: 0, [Ok(1), Ok(2), Ok(3)] -- FoldUntil((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.FoldUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,``0}):754  seed: 0, [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- FoldUntil((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.FoldUntil``3(System.Collections.Generic.IEnumerable{Resultful.Result{``1,``2}},Resultful.Result{``0,``2},System.Func{``0,``1,``0}):567  seed: Ok(0), [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- FoldUntil((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.FoldUntil``3(System.Collections.Generic.IEnumerable{Resultful.Result{``1,``2}},``0,System.Func{``0,``1,``0}):587  seed: 0, [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- FoldUntil((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.Fold``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,``0}):644  seed: Ok(0), [Ok(1), Ok(2), Ok(3)] -- Fold((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.Fold``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},Resultful.Result{``0},System.Func{``0,``1,``0}):645  seed: Ok(0), [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- Fold((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.Fold``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,``0}):667  seed: 0, [Ok(1), Ok(2), Ok(3)] -- Fold((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.Fold``2(System.Collections.Generic.IEnumerable{Resultful.Result{``1}},``0,System.Func{``0,``1,``0}):668  seed: 0, [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- Fold((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.IdAsync``1(``0):30  1 -- IdAsync() --> 1
+M:Resultful.Result.Id``1(``0):21  1 -- Id() --> 1
+M:Resultful.Result.MapAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{``0}}):319  Ok -- MapAsync(_ => 3) --> Ok(3)
+M:Resultful.Result.MapAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task{``0}}):320  Fail([\"sold out\"]) -- MapAsync(_ => 3) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.Result.MapAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Threading.Tasks.Task{``0}):293  Ok -- MapAsync(3) --> Ok(3)
+M:Resultful.Result.MapAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Threading.Tasks.Task{``0}):294  Fail([\"sold out\"]) -- MapAsync(3) --> Fail([\"sold out\"])    (the task isn't awaited)
+M:Resultful.Result.MapAsync``2(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{``1}}):348  Ok(1) -- MapAsync(x => x + 1) --> Ok(2)
+M:Resultful.Result.MapAsync``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Func{Resultful.Unit,System.Threading.Tasks.Task{``0}}):236  Fail(\"sold out\") -- MapAsync(_ => 3) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.Result.MapAsync``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Threading.Tasks.Task{``0}):208  Fail(\"sold out\") -- MapAsync(3) --> Fail(\"sold out\")    (the task isn't awaited)
+M:Resultful.Result.MapError(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IEnumerable{System.String}}):402  Ok -- MapError(f) --> Ok    (f not called)
+M:Resultful.Result.MapErrorAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task{System.Collections.Generic.IEnumerable{System.String}}}):414  Ok -- MapErrorAsync(f) --> Ok    (f not called)
+M:Resultful.Result.Map``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,``0}):265  Ok -- Map(_ => 3) --> Ok(3)
+M:Resultful.Result.Map``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,``0}):266  Fail([\"sold out\"]) -- Map(_ => 3) --> Fail([\"sold out\"])    (mapFunc not called)
+M:Resultful.Result.Map``1(System.Threading.Tasks.Task{Resultful.VoidResult},``0):306  Ok -- Map(3) --> Ok(3)
+M:Resultful.Result.Map``1(System.Threading.Tasks.Task{Resultful.VoidResult},``0):307  Fail([\"sold out\"]) -- Map(3) --> Fail([\"sold out\"])
+M:Resultful.Result.Map``2(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,``1}):318  Ok(1) -- Map(x => x + 1) --> Ok(2)
+M:Resultful.Result.Map``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Func{Resultful.Unit,``0}):178  Fail(\"sold out\") -- Map(_ => 3) --> Fail(\"sold out\")    (mapFunc not called)
+M:Resultful.Result.Map``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},``0):222  Fail(\"sold out\") -- Map(3) --> Fail(\"sold out\")
+M:Resultful.Result.Ok:71  Ok() --> Ok
+M:Resultful.Result.Ok``1(``0):117  1 -- Ok() --> Ok(1)
+M:Resultful.Result.Plus(Resultful.VoidResult,Resultful.VoidResult):123  Ok, Ok -- Plus() --> Ok
+M:Resultful.Result.Plus(Resultful.VoidResult,Resultful.VoidResult):124  Ok, Fail([\"declined\"]) -- Plus() --> Fail([\"declined\"])
+M:Resultful.Result.Plus(Resultful.VoidResult,Resultful.VoidResult):125  Fail([\"sold out\"]), Ok -- Plus() --> Fail([\"sold out\"])
+M:Resultful.Result.Plus(Resultful.VoidResult,Resultful.VoidResult):126  Fail([\"sold out\"]), Fail([\"declined\"]) -- Plus() --> Fail([\"sold out\", \"declined\"])
+M:Resultful.Result.Reduce(System.Collections.Generic.IEnumerable{Resultful.VoidResult}):210  [Ok, Ok, Ok] -- Reduce() --> Ok
+M:Resultful.Result.Reduce(System.Collections.Generic.IEnumerable{Resultful.VoidResult}):211  [Ok, Fail([\"sold out\"]), Ok, Fail([\"declined\"])] -- Reduce() --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.Reduce(System.Collections.Generic.IEnumerable{Resultful.VoidResult}):212  [] -- Reduce() --> Ok
+M:Resultful.Result.ReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1087  [Ok(1), Ok(2), Ok(3)] -- ReduceAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.ReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1088  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- ReduceAsync((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.ReduceUntil(System.Collections.Generic.IEnumerable{Resultful.VoidResult}):224  [Ok, Ok, Ok] -- ReduceUntil() --> Ok
+M:Resultful.Result.ReduceUntil(System.Collections.Generic.IEnumerable{Resultful.VoidResult}):225  [Ok, Fail([\"sold out\"]), Ok, Fail([\"declined\"])] -- ReduceUntil() --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.ReduceUntil(System.Collections.Generic.IEnumerable{Resultful.VoidResult}):226  [] -- ReduceUntil() --> Ok    nothing to check
+M:Resultful.Result.ReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1105  [Ok(1), Ok(2), Ok(3)] -- ReduceUntilAsync((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.ReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1106  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- ReduceUntilAsync((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.ReduceUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``0,``1}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1393  [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- ReduceUntilAsync((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.ReduceUntil``1(Resultful.VoidResult{``0}[]):198  ReduceUntil(Ok, Fail(\"sold out\"), Ok, Fail(\"declined\")) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):684  [Ok(1), Ok(2), Ok(3)] -- ReduceUntil((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):685  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- ReduceUntil((a, b) => a + b) --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.ReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.VoidResult{``0}}):184  [Ok, Fail(\"sold out\"), Ok, Fail(\"declined\")] -- ReduceUntil() --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.ReduceUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``0,``1}},System.Func{``0,``0,``0}):480  [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- ReduceUntil((a, b) => a + b) --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.Reduce``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):603  [Ok(1), Ok(2), Ok(3)] -- Reduce((a, b) => a + b) --> Ok(6)
+M:Resultful.Result.Reduce``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):604  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- Reduce((a, b) => a + b) --> Fail([\"sold out\", \"declined\"])    every failure kept
+M:Resultful.Result.ReturnOrValueAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task{``0}}):893  Ok(1) -- ReturnOrValueAsync(errors => 0) --> 1    (func not called)
+M:Resultful.Result.ReturnOrValueAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task{``0}}):894  Fail([\"sold out\"]) -- ReturnOrValueAsync(errors => 0) --> 0
+M:Resultful.Result.ReturnOrValueAsync``2(System.Threading.Tasks.Task{Resultful.Result{``0,``1}},System.Func{``1,System.Threading.Tasks.Task{``0}}):938  Fail(\"sold out\") -- ReturnOrValueAsync(e => 0) --> 0
+M:Resultful.Result.ReturnOrValue``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{System.Collections.Generic.IEnumerable{System.String},``0}):880  Ok(1) -- ReturnOrValue(errors => 0) --> 1    (func not called)
+M:Resultful.Result.ReturnOrValue``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{System.Collections.Generic.IEnumerable{System.String},``0}):881  Fail([\"sold out\"]) -- ReturnOrValue(errors => 0) --> 0
+M:Resultful.Result.ReturnOrValue``2(System.Threading.Tasks.Task{Resultful.Result{``0,``1}},System.Func{``1,``0}):924  Fail(\"sold out\") -- ReturnOrValue(e => 0) --> 0
+M:Resultful.Result.Sequence(System.Func{Resultful.VoidResult}[]):16  Sequence(reserve, charge, ship) --> Ok
+M:Resultful.Result.SequenceAsync(System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):17  SequenceAsync(reserve, charge, ship) --> Ok
+M:Resultful.Result.Switch(System.Threading.Tasks.Task{Resultful.VoidResult},System.Action{Resultful.Unit},System.Action{System.Collections.Generic.IEnumerable{System.String}}):44  Ok -- Switch(successFunc, errorFunc) --> successFunc(Unit) runs    (errorFunc not called)
+M:Resultful.Result.Switch(System.Threading.Tasks.Task{Resultful.VoidResult},System.Action{Resultful.Unit},System.Action{System.Collections.Generic.IEnumerable{System.String}}):45  Fail([\"sold out\"]) -- Switch(successFunc, errorFunc) --> errorFunc([\"sold out\"]) runs    (successFunc not called)
+M:Resultful.Result.SwitchAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):59  Ok -- SwitchAsync(successFunc, errorFunc) --> successFunc(Unit) runs    (errorFunc not called)
+M:Resultful.Result.SwitchAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):60  Fail([\"sold out\"]) -- SwitchAsync(successFunc, errorFunc) --> errorFunc([\"sold out\"]) runs    (successFunc not called)
+M:Resultful.Result.SwitchAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):64  Ok(1) -- SwitchAsync(successFunc, errorFunc) --> successFunc(1) runs    (errorFunc not called)
+M:Resultful.Result.SwitchAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Func{Resultful.Unit,System.Threading.Tasks.Task},System.Func{``0,System.Threading.Tasks.Task}):126  Fail(\"sold out\") -- SwitchAsync(successFunc, errorFunc) --> errorFunc(\"sold out\") runs    (successFunc not called)
+M:Resultful.Result.Switch``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Action{``0},System.Action{System.Collections.Generic.IEnumerable{System.String}}):48  Ok(1) -- Switch(successFunc, errorFunc) --> successFunc(1) runs    (errorFunc not called)
+M:Resultful.Result.Switch``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Action{Resultful.Unit},System.Action{``0}):110  Fail(\"sold out\") -- Switch(successFunc, errorFunc) --> errorFunc(\"sold out\") runs    (successFunc not called)
+M:Resultful.Result.Tee(System.Threading.Tasks.Task{Resultful.VoidResult},System.Action{Resultful.Unit}):571  Fail([\"sold out\"]) -- Tee(log) --> Fail([\"sold out\"])    (log not called)
+M:Resultful.Result.TeeAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Unit,System.Threading.Tasks.Task}):583  Fail([\"sold out\"]) -- TeeAsync(log) --> Fail([\"sold out\"])    (log not called)
+M:Resultful.Result.TeeAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Func{Resultful.Unit,System.Threading.Tasks.Task}):558  Fail(\"sold out\") -- TeeAsync(log) --> Fail(\"sold out\")    (log not called)
+M:Resultful.Result.TeeError(System.Threading.Tasks.Task{Resultful.VoidResult},System.Action{System.Collections.Generic.IEnumerable{System.String}}):622  Ok -- TeeError(log) --> Ok    (log not called)
+M:Resultful.Result.TeeErrorAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):634  Ok -- TeeErrorAsync(log) --> Ok    (log not called)
+M:Resultful.Result.TeeErrorAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):564  Ok(1) -- TeeErrorAsync(log) --> Ok(1)    (log not called)
+M:Resultful.Result.TeeError``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Action{System.Collections.Generic.IEnumerable{System.String}}):551  Ok(1) -- TeeError(log) --> Ok(1)    (log not called)
+M:Resultful.Result.Tee``1(System.Threading.Tasks.Task{Resultful.VoidResult{``0}},System.Action{Resultful.Unit}):545  Fail(\"sold out\") -- Tee(log) --> Fail(\"sold out\")    (log not called)
+M:Resultful.Result.Then(Resultful.VoidResult,System.Func{Resultful.VoidResult}[]):49  Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok
+M:Resultful.Result.Then(Resultful.VoidResult,System.Func{Resultful.VoidResult}[]):51  Fail([\"sold out\"]) -- Then(reserve, charge, ship) --> Fail([\"sold out\"])    (steps not called)
+M:Resultful.Result.Then(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.VoidResult}[]):232  Ok -- Then(reserve, charge, ship) --> Ok    when every step gives Ok
+M:Resultful.Result.Then(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.VoidResult}[]):234  Fail([\"sold out\"]) -- Then(reserve, charge, ship) --> Fail([\"sold out\"])    (steps not called)
+M:Resultful.Result.ThenAsync(Resultful.VoidResult,System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):50  Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+M:Resultful.Result.ThenAsync(Resultful.VoidResult,System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):52  Fail([\"sold out\"]) -- ThenAsync(reserve, charge, ship) --> Fail([\"sold out\"])    (steps not called)
+M:Resultful.Result.ThenAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):264  Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
+M:Resultful.Result.ThenAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):266  Fail([\"sold out\"]) -- ThenAsync(reserve, charge, ship) --> Fail([\"sold out\"])    (steps not called)
+M:Resultful.Result.ThenAsync``1(Resultful.Result{``0},System.Func{``0,System.Threading.Tasks.Task{Resultful.Result{``0}}}[]):137  Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+M:Resultful.Result.ThenAsync``1(Resultful.Result{``0},System.Func{``0,System.Threading.Tasks.Task{Resultful.Result{``0}}}[]):138  Ok(2) -- ThenAsync(x => Fail([\"declined\"]), x => Ok(x + 1)) --> Fail([\"declined\"])    (second step not called)
+M:Resultful.Result.ThenAsync``1(Resultful.VoidResult,System.Func{System.Threading.Tasks.Task{Resultful.Result{``0}}}):74  Ok -- ThenAsync(() => Ok(3)) --> Ok(3)
+M:Resultful.Result.ThenAsync``1(Resultful.VoidResult,System.Func{System.Threading.Tasks.Task{Resultful.Result{``0}}}):76  Fail([\"sold out\"]) -- ThenAsync(() => Ok(3)) --> Fail([\"sold out\"])    (next not called)
+M:Resultful.Result.ThenAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.Result{``0}}}[]):382  Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+M:Resultful.Result.ThenAsync``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,System.Threading.Tasks.Task{Resultful.Result{``0}}}[]):383  Ok(2) -- ThenAsync(x => Fail([\"declined\"]), x => Ok(x + 1)) --> Fail([\"declined\"])    (second step not called)
+M:Resultful.Result.ThenAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Threading.Tasks.Task{Resultful.Result{``0}}}):282  Ok -- ThenAsync(() => Ok(3)) --> Ok(3)
+M:Resultful.Result.ThenAsync``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Threading.Tasks.Task{Resultful.Result{``0}}}):284  Fail([\"sold out\"]) -- ThenAsync(() => Ok(3)) --> Fail([\"sold out\"])    (next not called)
+M:Resultful.Result.ThenAsync``2(Resultful.Result{``0,``1},System.Func{``0,System.Threading.Tasks.Task{Resultful.Result{``0,``1}}}[]):161  Ok(2) -- ThenAsync(x => Fail(\"declined\"), x => Ok(x + 1)) --> Fail(\"declined\")    (second step not called)
+M:Resultful.Result.ThenAsync``2(Resultful.VoidResult{``1},System.Func{System.Threading.Tasks.Task{Resultful.Result{``0,``1}}}):120  Fail(\"sold out\") -- ThenAsync(() => Ok(3)) --> Fail(\"sold out\")    (next not called)
+M:Resultful.Result.ThenAsync``2(System.Threading.Tasks.Task{Resultful.Result{``0,``1}},System.Func{``0,System.Threading.Tasks.Task{Resultful.Result{``0,``1}}}[]):452  Ok(2) -- ThenAsync(x => Fail(\"declined\"), x => Ok(x + 1)) --> Fail(\"declined\")    (second step not called)
+M:Resultful.Result.ThenAsync``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Func{System.Threading.Tasks.Task{Resultful.Result{``0,``1}}}):353  Fail(\"sold out\") -- ThenAsync(() => Ok(3)) --> Fail(\"sold out\")    (next not called)
+M:Resultful.Result.Then``1(Resultful.Result{``0},System.Func{``0,Resultful.Result{``0}}[]):136  Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+M:Resultful.Result.Then``1(Resultful.Result{``0},System.Func{``0,Resultful.Result{``0}}[]):137  Ok(2) -- Then(x => Fail([\"declined\"]), x => Ok(x + 1)) --> Fail([\"declined\"])    (second step not called)
+M:Resultful.Result.Then``1(Resultful.VoidResult,System.Func{Resultful.Result{``0}}):73  Ok -- Then(() => Ok(3)) --> Ok(3)
+M:Resultful.Result.Then``1(Resultful.VoidResult,System.Func{Resultful.Result{``0}}):75  Fail([\"sold out\"]) -- Then(() => Ok(3)) --> Fail([\"sold out\"])    (next not called)
+M:Resultful.Result.Then``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,Resultful.Result{``0}}[]):367  Ok(2) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
+M:Resultful.Result.Then``1(System.Threading.Tasks.Task{Resultful.Result{``0}},System.Func{``0,Resultful.Result{``0}}[]):368  Ok(2) -- Then(x => Fail([\"declined\"]), x => Ok(x + 1)) --> Fail([\"declined\"])    (second step not called)
+M:Resultful.Result.Then``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Result{``0}}):250  Ok -- Then(() => Ok(3)) --> Ok(3)
+M:Resultful.Result.Then``1(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.Result{``0}}):252  Fail([\"sold out\"]) -- Then(() => Ok(3)) --> Fail([\"sold out\"])    (next not called)
+M:Resultful.Result.Then``2(Resultful.Result{``0,``1},System.Func{``0,Resultful.Result{``0,``1}}[]):160  Ok(2) -- Then(x => Fail(\"declined\"), x => Ok(x + 1)) --> Fail(\"declined\")    (second step not called)
+M:Resultful.Result.Then``2(Resultful.VoidResult{``1},System.Func{Resultful.Result{``0,``1}}):119  Fail(\"sold out\") -- Then(() => Ok(3)) --> Fail(\"sold out\")    (next not called)
+M:Resultful.Result.Then``2(System.Threading.Tasks.Task{Resultful.Result{``0,``1}},System.Func{``0,Resultful.Result{``0,``1}}[]):436  Ok(2) -- Then(x => Fail(\"declined\"), x => Ok(x + 1)) --> Fail(\"declined\")    (second step not called)
+M:Resultful.Result.Then``2(System.Threading.Tasks.Task{Resultful.VoidResult{``1}},System.Func{Resultful.Result{``0,``1}}):319  Fail(\"sold out\") -- Then(() => Ok(3)) --> Fail(\"sold out\")    (next not called)
+M:Resultful.Result.TryReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1122  [Ok(1), Ok(2), Ok(3)] -- TryReduceAsync((a, b) => a + b) --> Some(Ok(6))
+M:Resultful.Result.TryReduceAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1123  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- TryReduceAsync((a, b) => a + b) --> Some(Fail([\"sold out\", \"declined\"]))    every failure kept
+M:Resultful.Result.TryReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1139  [Ok(1), Ok(2), Ok(3)] -- TryReduceUntilAsync((a, b) => a + b) --> Some(Ok(6))
+M:Resultful.Result.TryReduceUntilAsync``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1140  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- TryReduceUntilAsync((a, b) => a + b) --> Some(Fail([\"sold out\"]))    stops at the first failure
+M:Resultful.Result.TryReduceUntilAsync``2(System.Collections.Generic.IEnumerable{Resultful.Result{``0,``1}},System.Func{``0,``0,System.Threading.Tasks.Task{``0}}):1446  [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- TryReduceUntilAsync((a, b) => a + b) --> Some(Fail(\"sold out\"))    stops at the first failure
+M:Resultful.Result.TryReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):716  [Ok(1), Ok(2), Ok(3)] -- TryReduceUntil((a, b) => a + b) --> Some(Ok(6))
+M:Resultful.Result.TryReduceUntil``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):717  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- TryReduceUntil((a, b) => a + b) --> Some(Fail([\"sold out\"]))    stops at the first failure
+M:Resultful.Result.TryReduceUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``0,``1}},System.Func{``0,``0,``0}):547  [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- TryReduceUntil((a, b) => a + b) --> Some(Fail(\"sold out\"))    stops at the first failure
+M:Resultful.Result.TryReduce``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):700  [Ok(1), Ok(2), Ok(3)] -- TryReduce((a, b) => a + b) --> Some(Ok(6))
+M:Resultful.Result.TryReduce``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}},System.Func{``0,``0,``0}):701  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- TryReduce((a, b) => a + b) --> Some(Fail([\"sold out\", \"declined\"]))    every failure kept
+M:Resultful.Result.Unfold``1(Resultful.Result{Resultful.Option{``0}}):887  Ok(Some(1)) -- Unfold() --> Some(Ok(1))
+M:Resultful.Result.UnrollUntil``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}}):785  [Ok(1), Ok(2), Ok(3)] -- UnrollUntil() --> Ok([1, 2, 3])
+M:Resultful.Result.UnrollUntil``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}}):786  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- UnrollUntil() --> Fail([\"sold out\"])    stops at the first failure
+M:Resultful.Result.UnrollUntil``2(System.Collections.Generic.IEnumerable{Resultful.Result{``0,``1}}):819  [Ok(1), Fail(\"sold out\"), Ok(3), Fail(\"declined\")] -- UnrollUntil() --> Fail(\"sold out\")    stops at the first failure
+M:Resultful.Result.Unroll``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}}):770  [Ok(1), Ok(2), Ok(3)] -- Unroll() --> Ok([1, 2, 3])
+M:Resultful.Result.Unroll``1(System.Collections.Generic.IEnumerable{Resultful.Result{``0}}):771  [Ok(1), Fail([\"sold out\"]), Ok(3), Fail([\"declined\"])] -- Unroll() --> Fail([\"sold out\", \"declined\"])    one failure fails all
+M:Resultful.Result.UnwrapAsync(Resultful.Result{System.Threading.Tasks.Task}):695  Fail([\"sold out\"]) -- UnwrapAsync() --> Fail([\"sold out\"])
+M:Resultful.Result.UnwrapAsync``1(Resultful.Result{System.Threading.Tasks.Task,``0}):663  Fail(\"sold out\") -- UnwrapAsync() --> Fail(\"sold out\")
+M:Resultful.Result`1.BindAsync``1(System.Func{`0,System.Threading.Tasks.Task{Resultful.Result{``0}}}):166  Ok(1) -- BindAsync(x => Ok(x + 1)) --> Ok(2)
+M:Resultful.Result`1.Bind``1(System.Func{`0,Resultful.Result{``0}}):151  Ok(1) -- Bind(x => Ok(x + 1)) --> Ok(2)
+M:Resultful.Result`1.DiscardError(System.Action{System.Collections.Generic.IEnumerable{System.String}}):323  Ok(1) -- DiscardError(log) --> Some(1)    (log not called)
+M:Resultful.Result`1.DiscardError:354  Ok(1) -- DiscardError() --> Some(1)
+M:Resultful.Result`1.DiscardErrorAsync(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):338  Ok(1) -- DiscardErrorAsync(log) --> Some(1)    (log not called)
+M:Resultful.Result`1.DiscardValue(System.Func{`0,Resultful.VoidResult}):365  Ok(1) -- DiscardValue(x => Ok) --> Ok
+M:Resultful.Result`1.DiscardValue(System.Func{`0,Resultful.VoidResult}):366  Ok(1) -- DiscardValue(x => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.Result`1.DiscardValue:390  Ok(1) -- DiscardValue() --> Ok
+M:Resultful.Result`1.DiscardValueAsync(System.Func{`0,System.Threading.Tasks.Task{Resultful.VoidResult}}):377  Ok(1) -- DiscardValueAsync(x => Ok) --> Ok
+M:Resultful.Result`1.DiscardValueAsync(System.Func{`0,System.Threading.Tasks.Task{Resultful.VoidResult}}):378  Ok(1) -- DiscardValueAsync(x => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.Result`1.MapAsync``1(System.Func{`0,System.Threading.Tasks.Task{``0}}):193  Ok(1) -- MapAsync(x => x + 1) --> Ok(2)
+M:Resultful.Result`1.Map``1(System.Func{`0,``0}):181  Ok(1) -- Map(x => x + 1) --> Ok(2)
+M:Resultful.Result`1.ReturnOrValue(System.Func{System.Collections.Generic.IEnumerable{System.String},`0}):401  Ok(1) -- ReturnOrValue(errors => 0) --> 1    (func not called)
+M:Resultful.Result`1.ReturnOrValue(System.Func{System.Collections.Generic.IEnumerable{System.String},`0}):402  Fail([\"sold out\"]) -- ReturnOrValue(errors => 0) --> 0
+M:Resultful.Result`1.ReturnOrValueAsync(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task{`0}}):412  Ok(1) -- ReturnOrValueAsync(errors => 0) --> 1    (func not called)
+M:Resultful.Result`1.ReturnOrValueAsync(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task{`0}}):413  Fail([\"sold out\"]) -- ReturnOrValueAsync(errors => 0) --> 0
+M:Resultful.Result`1.Switch(System.Action{`0},System.Action{System.Collections.Generic.IEnumerable{System.String}}):84  Ok(1) -- Switch(successfulFunc, errorFunc) --> successfulFunc(1) runs    (errorFunc not called)
+M:Resultful.Result`1.SwitchAsync(System.Func{`0,System.Threading.Tasks.Task},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):113  Ok(1) -- SwitchAsync(successfulFunc, errorFunc) --> successfulFunc(1) runs
+M:Resultful.Result`1.TeeError(System.Action{System.Collections.Generic.IEnumerable{System.String}}):293  Ok(1) -- TeeError(log) --> Ok(1)    (log not called)
+M:Resultful.Result`1.TeeErrorAsync(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):308  Ok(1) -- TeeErrorAsync(log) --> Ok(1)    (log not called)
+M:Resultful.Result`1.op_Implicit(Resultful.Result{`0,System.Collections.Generic.IEnumerable{System.String}})~Resultful.Result{`0}:38  Ok(1) --> Ok(1)
+M:Resultful.Result`2.DiscardValue(System.Func{`0,Resultful.VoidResult{`1}}):360  Ok(1) -- DiscardValue(x => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.Result`2.DiscardValueAsync(System.Func{`0,System.Threading.Tasks.Task{Resultful.VoidResult{`1}}}):372  Ok(1) -- DiscardValueAsync(x => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.Result`2.ReturnOrValue(System.Func{`1,`0}):398  Fail(\"sold out\") -- ReturnOrValue(e => 0) --> 0
+M:Resultful.Result`2.ReturnOrValueAsync(System.Func{`1,System.Threading.Tasks.Task{`0}}):409  Fail(\"sold out\") -- ReturnOrValueAsync(e => 0) --> 0
+M:Resultful.VoidResult.Bind(System.Func{Resultful.Unit,Resultful.VoidResult}):318  Ok -- Bind(_ => Ok) --> Ok
+M:Resultful.VoidResult.Bind(System.Func{Resultful.Unit,Resultful.VoidResult}):319  Ok -- Bind(_ => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.VoidResult.Bind(System.Func{Resultful.Unit,Resultful.VoidResult}):320  Fail([\"sold out\"]) -- Bind(_ => Ok) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.VoidResult.BindAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult}}):330  Ok -- BindAsync(_ => Ok) --> Ok
+M:Resultful.VoidResult.BindAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult}}):331  Ok -- BindAsync(_ => Fail([\"declined\"])) --> Fail([\"declined\"])
+M:Resultful.VoidResult.BindAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult}}):332  Fail([\"sold out\"]) -- BindAsync(_ => Ok) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.VoidResult.BindValueAsync``1(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.Result{``0}}}):358  Ok -- BindValueAsync(_ => Ok(3)) --> Ok(3)
+M:Resultful.VoidResult.BindValueAsync``1(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.Result{``0}}}):360  Fail([\"sold out\"]) -- BindValueAsync(_ => Ok(3)) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.VoidResult.BindValue``1(System.Func{Resultful.Unit,Resultful.Result{``0}}):345  Ok -- BindValue(_ => Ok(3)) --> Ok(3)
+M:Resultful.VoidResult.BindValue``1(System.Func{Resultful.Unit,Resultful.Result{``0}}):347  Fail([\"sold out\"]) -- BindValue(_ => Ok(3)) --> Fail([\"sold out\"])    (bindFunc not called)
+M:Resultful.VoidResult.MapAsync``1(System.Func{Resultful.Unit,System.Threading.Tasks.Task{``0}}):199  Ok -- MapAsync(_ => 3) --> Ok(3)
+M:Resultful.VoidResult.MapAsync``1(System.Func{Resultful.Unit,System.Threading.Tasks.Task{``0}}):200  Fail([\"sold out\"]) -- MapAsync(_ => 3) --> Fail([\"sold out\"])    (mapFunc not called)
+M:Resultful.VoidResult.MapError(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IEnumerable{System.String}}):292  Ok -- MapError(f) --> Ok    (f not called)
+M:Resultful.VoidResult.MapErrorAsync(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task{System.Collections.Generic.IEnumerable{System.String}}}):303  Ok -- MapErrorAsync(f) --> Ok    (f not called)
+M:Resultful.VoidResult.Map``1(System.Func{Resultful.Unit,``0}):187  Ok -- Map(_ => 3) --> Ok(3)
+M:Resultful.VoidResult.Map``1(System.Func{Resultful.Unit,``0}):188  Fail([\"sold out\"]) -- Map(_ => 3) --> Fail([\"sold out\"])    (mapFunc not called)
+M:Resultful.VoidResult.Map``1(``0):211  Ok -- Map(3) --> Ok(3)
+M:Resultful.VoidResult.Map``1(``0):212  Fail([\"sold out\"]) -- Map(3) --> Fail([\"sold out\"])
+M:Resultful.VoidResult.Switch(System.Action{Resultful.Unit},System.Action{System.Collections.Generic.IEnumerable{System.String}}):135  Ok -- Switch(successfulFunc, errorFunc) --> successfulFunc(Unit) runs    (errorFunc not called)
+M:Resultful.VoidResult.Switch(System.Action{Resultful.Unit},System.Action{System.Collections.Generic.IEnumerable{System.String}}):136  Fail([\"sold out\"]) -- Switch(successfulFunc, errorFunc) --> errorFunc([\"sold out\"]) runs    (successfulFunc not called)
+M:Resultful.VoidResult.SwitchAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):149  Ok -- SwitchAsync(successfulFunc, errorFunc) --> successfulFunc(Unit) runs
+M:Resultful.VoidResult.SwitchAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task},System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):150  Fail([\"sold out\"]) -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc([\"sold out\"]) runs
+M:Resultful.VoidResult.Tee(System.Action{Resultful.Unit}):373  Fail([\"sold out\"]) -- Tee(log) --> Fail([\"sold out\"])    (log not called)
+M:Resultful.VoidResult.TeeAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task}):388  Fail([\"sold out\"]) -- TeeAsync(log) --> Fail([\"sold out\"])    (log not called)
+M:Resultful.VoidResult.TeeError(System.Action{System.Collections.Generic.IEnumerable{System.String}}):402  Ok -- TeeError(log) --> Ok    (log not called)
+M:Resultful.VoidResult.TeeErrorAsync(System.Func{System.Collections.Generic.IEnumerable{System.String},System.Threading.Tasks.Task}):417  Ok -- TeeErrorAsync(log) --> Ok    (log not called)
+M:Resultful.VoidResult.op_Implicit(Resultful.Result{Resultful.Unit,System.Collections.Generic.IEnumerable{System.String}})~Resultful.VoidResult:35  Ok(Unit) --> Ok
+M:Resultful.VoidResult.op_Implicit(Resultful.Result{Resultful.Unit,System.Collections.Generic.IEnumerable{System.String}})~Resultful.VoidResult:36  Fail([\"sold out\"]) --> Fail([\"sold out\"])
+M:Resultful.VoidResult.op_Implicit(Resultful.Result{Resultful.Unit})~Resultful.VoidResult:46  Ok(Unit) --> Ok
+M:Resultful.VoidResult.op_Implicit(Resultful.Result{Resultful.Unit})~Resultful.VoidResult:47  Fail([\"sold out\"]) --> Fail([\"sold out\"])
+M:Resultful.VoidResult.op_Implicit(Resultful.Unit)~Resultful.VoidResult:102  Unit --> Ok
+M:Resultful.VoidResult.op_Implicit(Resultful.Unit)~Resultful.VoidResult:103  null --> Ok
+M:Resultful.VoidResult.op_Implicit(Resultful.VoidResult{System.Collections.Generic.IEnumerable{System.String}})~Resultful.VoidResult:57  Ok --> Ok
+M:Resultful.VoidResult.op_Implicit(System.Collections.Generic.List{System.String})~Resultful.VoidResult:81  [\"sold out\", \"declined\"] --> Fail([\"sold out\", \"declined\"])    (copied)
+M:Resultful.VoidResult.op_Implicit(System.Collections.Generic.List{System.String})~Resultful.VoidResult:82  null --> throws ArgumentNullException
+M:Resultful.VoidResult.op_Implicit(System.String)~Resultful.VoidResult:92  \"sold out\" --> Fail([\"sold out\"])
+M:Resultful.VoidResult.op_Implicit(System.String[])~Resultful.VoidResult:69  [\"sold out\", \"declined\"] --> Fail([\"sold out\", \"declined\"])
+M:Resultful.VoidResult.op_Implicit(System.String[])~Resultful.VoidResult:70  null --> throws ArgumentNullException
+M:Resultful.VoidResult`1.Bind(System.Func{Resultful.Unit,Resultful.VoidResult{`0}}):275  Ok -- Bind(_ => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.VoidResult`1.Bind(System.Func{Resultful.Unit,Resultful.VoidResult{`0}}):276  Fail(\"sold out\") -- Bind(_ => Ok) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.VoidResult`1.BindAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult{`0}}}):289  Ok -- BindAsync(_ => Fail(\"declined\")) --> Fail(\"declined\")
+M:Resultful.VoidResult`1.BindAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.VoidResult{`0}}}):290  Fail(\"sold out\") -- BindAsync(_ => Ok) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.VoidResult`1.BindValueAsync``1(System.Func{Resultful.Unit,System.Threading.Tasks.Task{Resultful.Result{``0,`0}}}):320  Fail(\"sold out\") -- BindValueAsync(_ => Ok(3)) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.VoidResult`1.BindValue``1(System.Func{Resultful.Unit,Resultful.Result{``0,`0}}):305  Fail(\"sold out\") -- BindValue(_ => Ok(3)) --> Fail(\"sold out\")    (bindFunc not called)
+M:Resultful.VoidResult`1.MapAsync``1(System.Func{Resultful.Unit,System.Threading.Tasks.Task{``0}}):157  Fail(\"sold out\") -- MapAsync(_ => 3) --> Fail(\"sold out\")    (mapFunc not called)
+M:Resultful.VoidResult`1.MapError(System.Func{`0,System.Collections.Generic.IEnumerable{System.String}}):251  Fail(\"sold out\") -- MapError(e => [\"sold out\", \"declined\"]) --> Fail([\"sold out\", \"declined\"])
+M:Resultful.VoidResult`1.MapErrorAsync(System.Func{`0,System.Threading.Tasks.Task{System.Collections.Generic.IEnumerable{System.String}}}):262  Fail(\"sold out\") -- MapErrorAsync(e => [\"sold out\", \"declined\"]) --> Fail([\"sold out\", \"declined\"])
+M:Resultful.VoidResult`1.Map``1(System.Func{Resultful.Unit,``0}):145  Fail(\"sold out\") -- Map(_ => 3) --> Fail(\"sold out\")    (mapFunc not called)
+M:Resultful.VoidResult`1.Map``1(``0):169  Fail(\"sold out\") -- Map(3) --> Fail(\"sold out\")
+M:Resultful.VoidResult`1.Switch(System.Action{Resultful.Unit},System.Action{`0}):93  Fail(\"sold out\") -- Switch(successfulFunc, errorFunc) --> errorFunc(\"sold out\") runs    (successfulFunc not called)
+M:Resultful.VoidResult`1.SwitchAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task},System.Func{`0,System.Threading.Tasks.Task}):107  Fail(\"sold out\") -- SwitchAsync(successfulFunc, errorFunc) --> errorFunc(\"sold out\") runs
+M:Resultful.VoidResult`1.Tee(System.Action{Resultful.Unit}):333  Fail(\"sold out\") -- Tee(log) --> Fail(\"sold out\")    (log not called)
+M:Resultful.VoidResult`1.TeeAsync(System.Func{Resultful.Unit,System.Threading.Tasks.Task}):348  Fail(\"sold out\") -- TeeAsync(log) --> Fail(\"sold out\")    (log not called)
+M:Resultful.VoidResult`1.op_Implicit(Resultful.Result{Resultful.Unit,`0})~Resultful.VoidResult{`0}:37  Fail(\"sold out\") --> Fail(\"sold out\")
+M:Resultful.VoidResult`1.op_Implicit(`0)~Resultful.VoidResult{`0}:49  \"sold out\" --> Fail(\"sold out\")
+
+## failing (6)
+M:Resultful.Result.Sequence(System.Func{Resultful.VoidResult}[]):17  PM0501  Sequence(reserve, decline, ship) --> Fail([\"declined\"])    (ship not called)
+M:Resultful.Result.SequenceAsync(System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):18  PM0501  SequenceAsync(reserve, decline, ship) --> Fail([\"declined\"])    (ship not called)
+M:Resultful.Result.Then(Resultful.VoidResult,System.Func{Resultful.VoidResult}[]):50  PM0501  Ok -- Then(reserve, decline, ship) --> Fail([\"declined\"])    (ship not called)
+M:Resultful.Result.Then(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{Resultful.VoidResult}[]):233  PM0501  Ok -- Then(reserve, decline, ship) --> Fail([\"declined\"])    (ship not called)
+M:Resultful.Result.ThenAsync(Resultful.VoidResult,System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):51  PM0501  Ok -- ThenAsync(reserve, decline, ship) --> Fail([\"declined\"])    (ship not called)
+M:Resultful.Result.ThenAsync(System.Threading.Tasks.Task{Resultful.VoidResult},System.Func{System.Threading.Tasks.Task{Resultful.VoidResult}}[]):265  PM0501  Ok -- ThenAsync(reserve, decline, ship) --> Fail([\"declined\"])    (ship not called)

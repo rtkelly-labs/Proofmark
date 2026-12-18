@@ -67,6 +67,13 @@ library's tags and projections, and `ProofmarkClaimSeverity` for adopting gradua
 Build settings, analyzers and CI come from the shared [foundations](https://github.com/rtkelly-labs/foundations)
 baseline, pinned by commit.
 
+Real libraries are a regression suite beside the samples: [`realpackages/`](realpackages/README.md) runs each one's
+claims through the packed `Proofmark.Testing` against a per-package scoreboard: its doc claims at a pinned commit, or
+`.claims` files about a pinned package version.
+Resultful at `6d71010` runs 395 of its 1,169 claim lines as tests, 389 passing. NodaTime 3.3.7 is the second: 2,749
+claims from its own tests, in `.claims` files one per type or text pattern, 2,747 passing. MoreLINQ 4.4.0 is the third:
+192 claims from its tests of 26 operators, 159 passing.
+
 ## Build
 
 The .NET 11 SDK, the .NET 10 runtime and [Paket](https://fsprojects.github.io/Paket/) are required;

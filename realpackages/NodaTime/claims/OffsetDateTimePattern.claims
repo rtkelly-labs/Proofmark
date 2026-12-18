@@ -1,0 +1,240 @@
+# NodaTime's OffsetDateTimePattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+NodaTime.Text.OffsetDateTimePattern.Create
+# test Text/OffsetDateTimePatternTest.cs:25 InvalidPatternData[0]
+    OffsetDateTimePattern.Create("", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/OffsetDateTimePatternTest.cs:26 InvalidPatternData[1]
+    OffsetDateTimePattern.Create("dd MM uuuu HH:MM:SS", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"M\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:28 InvalidPatternData[2]
+    OffsetDateTimePattern.Create("dd MM uuuu HH:mm:ss gg", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be used without the \"year of era\" specifier."
+# test Text/OffsetDateTimePatternTest.cs:30 InvalidPatternData[3]
+    OffsetDateTimePattern.Create("dd MM yyyy HH:mm:ss gg c", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be specified in the same pattern as the calendar specifier."
+# test Text/OffsetDateTimePatternTest.cs:31 InvalidPatternData[4]
+    OffsetDateTimePattern.Create("g", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"g\" is not valid for the NodaTime.OffsetDateTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%g\"."
+# test Text/OffsetDateTimePatternTest.cs:33 InvalidPatternData[5]
+    OffsetDateTimePattern.Create("ld<d> uuuu", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
+# test Text/OffsetDateTimePatternTest.cs:34 InvalidPatternData[6]
+    OffsetDateTimePattern.Create("l<uuuu-MM-dd HH:mm:ss> dd", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
+# test Text/OffsetDateTimePatternTest.cs:35 InvalidPatternData[7]
+    OffsetDateTimePattern.Create("ld<d> ld<f>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:36 InvalidPatternData[8]
+    OffsetDateTimePattern.Create("lt<T> HH", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "Custom time specifiers cannot be specified in the same pattern as an embedded time specifier"
+# test Text/OffsetDateTimePatternTest.cs:37 InvalidPatternData[9]
+    OffsetDateTimePattern.Create("l<uuuu-MM-dd HH:mm:ss> HH", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "Custom time specifiers cannot be specified in the same pattern as an embedded time specifier"
+# test Text/OffsetDateTimePatternTest.cs:38 InvalidPatternData[10]
+    OffsetDateTimePattern.Create("lt<T> lt<t>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:39 InvalidPatternData[11]
+    OffsetDateTimePattern.Create("ld<d> l<F>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:40 InvalidPatternData[12]
+    OffsetDateTimePattern.Create("l<F> ld<d>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:41 InvalidPatternData[13]
+    OffsetDateTimePattern.Create("lt<T> l<F>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:42 InvalidPatternData[14]
+    OffsetDateTimePattern.Create("l<F> lt<T>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+# test Text/OffsetDateTimePatternTest.cs:43 InvalidPatternData[15]
+    OffsetDateTimePattern.Create("l<\\", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+
+NodaTime.Text.OffsetDateTimePattern.Parse
+# test Text/OffsetDateTimePatternTest.cs:48 ParseFailureData[0]
+    OffsetDateTimePattern.Create("dd MM uuuu HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
+# test Text/OffsetDateTimePatternTest.cs:49 ParseFailureData[1]
+    OffsetDateTimePattern.Create("(c)", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("(xxx)") --> Fail("The specified calendar id is not recognized.")
+# test Text/OffsetDateTimePatternTest.cs:51 ParseFailureData[2]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00:05") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/OffsetDateTimePatternTest.cs:52 ParseFailureData[3]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:01:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/OffsetDateTimePatternTest.cs:53 ParseFailureData[4]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:01") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/OffsetDateTimePatternTest.cs:54 ParseFailureData[5]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 0, 5).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/OffsetDateTimePatternTest.cs:55 ParseFailureData[6]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 5, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/OffsetDateTimePatternTest.cs:57 ParseFailureData[7]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss o<+HH>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 16:02 +15:00") --> Fail("The value string does not match a time separator in the format string.")
+# test Text/OffsetDateTimePatternTest.cs:60 ParseFailureData[8]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("0000-01-01T00:00:00 +18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
+# test Text/OffsetDateTimePatternTest.cs:61 ParseFailureData[9]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("0000-01-01T00:00:00 -18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
+# test Text/OffsetDateTimePatternTest.cs:62 ParseFailureData[10]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("-9999-12-31T23:59:59 +00:00") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.OffsetDateTime type.")
+# test Text/OffsetDateTimePatternTest.cs:63 ParseFailureData[11]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss o<+HH:mm>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("9999-12-31T24:00:00 +00:00") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
+# test Text/OffsetDateTimePatternTest.cs:68 ParseOnlyData[0]
+    OffsetDateTimePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 16, 5, 20).WithOffset(Offset.Zero)) -- Parse("19 10 2011") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:69 ParseOnlyData[1]
+    OffsetDateTimePattern.Create("HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2011, 10, 19, 0, 0, 0).WithOffset(Offset.Zero)) -- Parse("16:05:20") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:72 ParseOnlyData[2]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:73 ParseOnlyData[3]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:76 ParseOnlyData[4]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:77 ParseOnlyData[5]
+    OffsetDateTimePattern.Create("yyyy-MM-dd HH:mm:ss o<+HH>", CultureInfo.InvariantCulture, LocalDateTime(1970, 1, 1, 0, 5, 0).WithOffset(Offset.FromHours(-5))) -- Parse("2011-10-19 24:00:00 +01") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).WithOffset(Offset.FromHours(1)))
+# test Text/OffsetDateTimePatternTest.cs:78 ParseOnlyData[6]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:79 ParseOnlyData[7]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2011-10-19 24") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:93 FormatAndParseData[1]
+    OffsetDateTimePattern.Create("uuuu-MM-dd(c';'o<g>)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2009-06-15(ISO;+01)T13:45:30.09") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1)))
+# test Text/OffsetDateTimePatternTest.cs:95 FormatAndParseData[3]
+    OffsetDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF o<g>", CultureInfo.GetCultureInfo("en-US"), LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("1976-06-19CCopticT21:13:34.123456789 +00") --> Ok(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:106 FormatAndParseData[8]
+    OffsetDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<HH_mm_ss> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2015*10*24X11_55_30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:107 FormatAndParseData[9]
+    OffsetDateTimePattern.Create("lt<HH_mm_ss>'Y'ld<uuuu*MM*dd> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("11_55_30Y2015*10*24 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:108 FormatAndParseData[10]
+    OffsetDateTimePattern.Create("l<HH_mm_ss'Y'uuuu*MM*dd> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("11_55_30Y2015*10*24 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:109 FormatAndParseData[11]
+    OffsetDateTimePattern.Create("ld<d>'X'lt<HH_mm_ss> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("10/24/2015X11_55_30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:110 FormatAndParseData[12]
+    OffsetDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<T> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2015*10*24X11:55:30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:113 FormatAndParseData[13]
+    OffsetDateTimePattern.Create("ld<D> lt<r> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Saturday, 24 October 2015 11:55:30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:114 FormatAndParseData[14]
+    OffsetDateTimePattern.Create("l<f> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Saturday, 24 October 2015 11:55 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 0).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:115 FormatAndParseData[15]
+    OffsetDateTimePattern.Create("l<F> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Saturday, 24 October 2015 11:55:30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:116 FormatAndParseData[16]
+    OffsetDateTimePattern.Create("l<g> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("10/24/2015 11:55 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 0).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:117 FormatAndParseData[17]
+    OffsetDateTimePattern.Create("l<G> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("10/24/2015 11:55:30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:120 FormatAndParseData[18]
+    OffsetDateTimePattern.Create("l<ld<D> lt<r>> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("Saturday, 24 October 2015 11:55:30 +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:121 FormatAndParseData[19]
+    OffsetDateTimePattern.Create("l<'X'lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>'X'> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("X11_55_30Y2015*10*24X +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)))
+# test Text/OffsetDateTimePatternTest.cs:124 FormatAndParseData[20]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2012-01-31T17:36:45") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:126 FormatAndParseData[21]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss'x'FFF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("2012-01-31T17:36:45x123") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).WithOffset(Offset.Zero))
+# test Text/OffsetDateTimePatternTest.cs:129 FormatAndParseData[22]
+    OffsetDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Parse("15 June 2009 (A.D.) 1:45:30.09 PM +01") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1)))
+
+NodaTime.Text.OffsetDateTimePattern.Format
+# test Text/OffsetDateTimePatternTest.cs:83 FormatOnlyData[0]
+    OffsetDateTimePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20).WithOffset(Offset.Zero)) --> "Wed 2011"
+# test Text/OffsetDateTimePatternTest.cs:86 FormatOnlyData[1]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss.FF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1))) --> "2009-06-15 13:45:30.09"
+# test Text/OffsetDateTimePatternTest.cs:93 FormatAndParseData[1]
+    OffsetDateTimePattern.Create("uuuu-MM-dd(c';'o<g>)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1))) --> "2009-06-15(ISO;+01)T13:45:30.09"
+# test Text/OffsetDateTimePatternTest.cs:95 FormatAndParseData[3]
+    OffsetDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF o<g>", CultureInfo.GetCultureInfo("en-US"), LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).WithOffset(Offset.Zero)) --> "1976-06-19CCopticT21:13:34.123456789 +00"
+# test Text/OffsetDateTimePatternTest.cs:106 FormatAndParseData[8]
+    OffsetDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<HH_mm_ss> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "2015*10*24X11_55_30 +03"
+# test Text/OffsetDateTimePatternTest.cs:107 FormatAndParseData[9]
+    OffsetDateTimePattern.Create("lt<HH_mm_ss>'Y'ld<uuuu*MM*dd> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "11_55_30Y2015*10*24 +03"
+# test Text/OffsetDateTimePatternTest.cs:108 FormatAndParseData[10]
+    OffsetDateTimePattern.Create("l<HH_mm_ss'Y'uuuu*MM*dd> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "11_55_30Y2015*10*24 +03"
+# test Text/OffsetDateTimePatternTest.cs:109 FormatAndParseData[11]
+    OffsetDateTimePattern.Create("ld<d>'X'lt<HH_mm_ss> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "10/24/2015X11_55_30 +03"
+# test Text/OffsetDateTimePatternTest.cs:110 FormatAndParseData[12]
+    OffsetDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<T> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "2015*10*24X11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:113 FormatAndParseData[13]
+    OffsetDateTimePattern.Create("ld<D> lt<r> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "Saturday, 24 October 2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:114 FormatAndParseData[14]
+    OffsetDateTimePattern.Create("l<f> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 0).WithOffset(Offset.FromHours(3))) --> "Saturday, 24 October 2015 11:55 +03"
+# test Text/OffsetDateTimePatternTest.cs:115 FormatAndParseData[15]
+    OffsetDateTimePattern.Create("l<F> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "Saturday, 24 October 2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:116 FormatAndParseData[16]
+    OffsetDateTimePattern.Create("l<g> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 0).WithOffset(Offset.FromHours(3))) --> "10/24/2015 11:55 +03"
+# test Text/OffsetDateTimePatternTest.cs:117 FormatAndParseData[17]
+    OffsetDateTimePattern.Create("l<G> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "10/24/2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:120 FormatAndParseData[18]
+    OffsetDateTimePattern.Create("l<ld<D> lt<r>> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "Saturday, 24 October 2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:121 FormatAndParseData[19]
+    OffsetDateTimePattern.Create("l<'X'lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>'X'> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3))) --> "X11_55_30Y2015*10*24X +03"
+# test Text/OffsetDateTimePatternTest.cs:124 FormatAndParseData[20]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45).WithOffset(Offset.Zero)) --> "2012-01-31T17:36:45"
+# test Text/OffsetDateTimePatternTest.cs:126 FormatAndParseData[21]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss'x'FFF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).WithOffset(Offset.Zero)) --> "2012-01-31T17:36:45x123"
+# test Text/OffsetDateTimePatternTest.cs:129 FormatAndParseData[22]
+    OffsetDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1))) --> "15 June 2009 (A.D.) 1:45:30.09 PM +01"
+
+NodaTime.Text.OffsetDateTimePattern.AppendFormat
+# test Text/OffsetDateTimePatternTest.cs:83 FormatOnlyData[0]
+    OffsetDateTimePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "xWed 2011"
+# test Text/OffsetDateTimePatternTest.cs:86 FormatOnlyData[1]
+    OffsetDateTimePattern.Create("uuuu-MM-dd HH:mm:ss.FF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x2009-06-15 13:45:30.09"
+# test Text/OffsetDateTimePatternTest.cs:93 FormatAndParseData[1]
+    OffsetDateTimePattern.Create("uuuu-MM-dd(c';'o<g>)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x2009-06-15(ISO;+01)T13:45:30.09"
+# test Text/OffsetDateTimePatternTest.cs:95 FormatAndParseData[3]
+    OffsetDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF o<g>", CultureInfo.GetCultureInfo("en-US"), LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x1976-06-19CCopticT21:13:34.123456789 +00"
+# test Text/OffsetDateTimePatternTest.cs:106 FormatAndParseData[8]
+    OffsetDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<HH_mm_ss> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x2015*10*24X11_55_30 +03"
+# test Text/OffsetDateTimePatternTest.cs:107 FormatAndParseData[9]
+    OffsetDateTimePattern.Create("lt<HH_mm_ss>'Y'ld<uuuu*MM*dd> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x11_55_30Y2015*10*24 +03"
+# test Text/OffsetDateTimePatternTest.cs:108 FormatAndParseData[10]
+    OffsetDateTimePattern.Create("l<HH_mm_ss'Y'uuuu*MM*dd> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x11_55_30Y2015*10*24 +03"
+# test Text/OffsetDateTimePatternTest.cs:109 FormatAndParseData[11]
+    OffsetDateTimePattern.Create("ld<d>'X'lt<HH_mm_ss> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x10/24/2015X11_55_30 +03"
+# test Text/OffsetDateTimePatternTest.cs:110 FormatAndParseData[12]
+    OffsetDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<T> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x2015*10*24X11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:113 FormatAndParseData[13]
+    OffsetDateTimePattern.Create("ld<D> lt<r> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:114 FormatAndParseData[14]
+    OffsetDateTimePattern.Create("l<f> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 0).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 11:55 +03"
+# test Text/OffsetDateTimePatternTest.cs:115 FormatAndParseData[15]
+    OffsetDateTimePattern.Create("l<F> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:116 FormatAndParseData[16]
+    OffsetDateTimePattern.Create("l<g> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 0).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x10/24/2015 11:55 +03"
+# test Text/OffsetDateTimePatternTest.cs:117 FormatAndParseData[17]
+    OffsetDateTimePattern.Create("l<G> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "x10/24/2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:120 FormatAndParseData[18]
+    OffsetDateTimePattern.Create("l<ld<D> lt<r>> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 11:55:30 +03"
+# test Text/OffsetDateTimePatternTest.cs:121 FormatAndParseData[19]
+    OffsetDateTimePattern.Create("l<'X'lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>'X'> o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30).WithOffset(Offset.FromHours(3)), StringBuilder("x")).ToString() --> "xX11_55_30Y2015*10*24X +03"
+# test Text/OffsetDateTimePatternTest.cs:124 FormatAndParseData[20]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45"
+# test Text/OffsetDateTimePatternTest.cs:126 FormatAndParseData[21]
+    OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss'x'FFF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45x123"
+# test Text/OffsetDateTimePatternTest.cs:129 FormatAndParseData[22]
+    OffsetDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x15 June 2009 (A.D.) 1:45:30.09 PM +01"
+
+# The [Test] methods beside the data rows.
+NodaTime.Text.OffsetDateTimePattern.CreateWithInvariantCulture
+# test Text/OffsetDateTimePatternTest.cs:136 CreateWithInvariantCulture
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:sso<g>").Format(LocalDateTime(2017, 8, 23, 12, 34, 56).WithOffset(Offset.FromHours(2))) --> "2017-08-23T12:34:56+02"
+
+NodaTime.Text.OffsetDateTimePattern.WithPatternText
+# test Text/OffsetDateTimePatternTest.cs:169 WithPatternText
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithPatternText("HH:mm").Format(Instant.FromUtc(1970, 1, 1, 11, 30).WithOffset(Offset.FromHours(2))) --> "13:30"
+
+NodaTime.Text.OffsetDateTimePattern.WithTemplateValue
+# test Text/OffsetDateTimePatternTest.cs:178 WithTemplateValue
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).WithOffset(Offset.FromHours(2))).Parse("2017-08-23").Value.LocalDateTime --> LocalDateTime(2017, 8, 23, 13, 30, 0)
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).WithOffset(Offset.FromHours(2))).Parse("2017-08-23").Value.Offset --> Offset.FromHours(2)
+
+NodaTime.Text.OffsetDateTimePattern.WithCalendar
+# test Text/OffsetDateTimePatternTest.cs:189 WithCalendar
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29").Value.LocalDateTime --> LocalDateTime(284, 8, 29, 0, 0, CalendarSystem.Coptic)
+
+NodaTime.Text.OffsetDateTimePattern.Parse
+# test Text/OffsetDateTimePatternTest.cs:198 ParseNull
+    OffsetDateTimePattern.ExtendedIso.Parse(null).Success --> false
+    OffsetDateTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+NodaTime.Text.OffsetDateTimePattern.WithTwoDigitYearMax
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(0, "00-01-01T00:00:00 +01", 2000)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00 +01").Value.Year --> 2000
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(0, "01-01-01T00:00:00 +01", 1901)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00 +01").Value.Year --> 1901
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(50, "49-01-01T00:00:00 +01", 2049)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00 +01").Value.Year --> 2049
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(50, "50-01-01T00:00:00 +01", 2050)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00 +01").Value.Year --> 2050
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(50, "51-01-01T00:00:00 +01", 1951)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00 +01").Value.Year --> 1951
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(99, "00-01-01T00:00:00 +01", 2000)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00 +01").Value.Year --> 2000
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(99, "99-01-01T00:00:00 +01", 2099)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00 +01").Value.Year --> 2099
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(-1)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(100)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(int.MinValue)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException

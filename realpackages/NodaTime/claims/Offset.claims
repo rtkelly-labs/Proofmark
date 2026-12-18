@@ -1,0 +1,48 @@
+# NodaTime's Offset, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
+# (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+NodaTime.Offset.Milliseconds
+# test OffsetTest.Construction.cs:13 Zero
+    Offset.Zero -- Milliseconds --> 0
+
+NodaTime.Offset.FromSeconds
+# test OffsetTest.Construction.cs:20 FromSeconds_Valid
+    Offset.FromSeconds(12345).Seconds --> 12345
+# test OffsetTest.Construction.cs:27 FromSeconds_Invalid
+    Offset.FromSeconds(64801) --> throws ArgumentOutOfRangeException
+    Offset.FromSeconds(-64801) --> throws ArgumentOutOfRangeException
+
+NodaTime.Offset.FromMilliseconds
+# test OffsetTest.Construction.cs:35 FromMilliseconds_Valid
+    Offset.FromMilliseconds(-900000).Seconds --> -900
+    Offset.FromMilliseconds(-900000).Milliseconds --> -900000
+# test OffsetTest.Construction.cs:43 FromMilliseconds_Invalid
+    Offset.FromMilliseconds(64800001) --> throws ArgumentOutOfRangeException
+    Offset.FromMilliseconds(-64800001) --> throws ArgumentOutOfRangeException
+
+NodaTime.Offset.FromTicks
+# test OffsetTest.Construction.cs:51 FromTicks_Valid
+    Offset.FromTicks(-9000000000).Seconds --> -900
+    Offset.FromTicks(-9000000000).Ticks --> -9000000000
+# test OffsetTest.Construction.cs:59 FromTicks_Invalid
+    Offset.FromTicks(648000000001) --> throws ArgumentOutOfRangeException
+    Offset.FromTicks(-648000000001) --> throws ArgumentOutOfRangeException
+
+NodaTime.Offset.FromNanoseconds
+# test OffsetTest.Construction.cs:67 FromNanoseconds_Valid
+    Offset.FromNanoseconds(-900000000000).Seconds --> -900
+    Offset.FromNanoseconds(-900000000000).Nanoseconds --> -900000000000
+# test OffsetTest.Construction.cs:75 FromNanoseconds_Invalid
+    Offset.FromNanoseconds(64800000000001) --> throws ArgumentOutOfRangeException
+    Offset.FromNanoseconds(-64800000000001) --> throws ArgumentOutOfRangeException
+
+NodaTime.Offset.FromHours
+# test OffsetTest.Construction.cs:83 FromHours_Valid
+    Offset.FromHours(-15).Seconds --> -54000
+# test OffsetTest.Construction.cs:90 FromHours_Invalid
+    Offset.FromHours(19) --> throws ArgumentOutOfRangeException
+    Offset.FromHours(-19) --> throws ArgumentOutOfRangeException
+
+NodaTime.Offset.FromHoursAndMinutes
+# test OffsetTest.Construction.cs:97 FromHoursAndMinutes_Valid
+    Offset.FromHoursAndMinutes(5, 30).Seconds --> 19800

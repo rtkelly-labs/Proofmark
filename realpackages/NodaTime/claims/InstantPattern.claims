@@ -1,0 +1,117 @@
+# NodaTime's InstantPattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+NodaTime.Text.InstantPattern.CreateWithInvariantCulture
+# test Text/InstantPatternTest.cs:16 InvalidPatternData[0]
+    InstantPattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/InstantPatternTest.cs:17 InvalidPatternData[1]
+    InstantPattern.CreateWithInvariantCulture("!") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"!\" is not valid for the NodaTime.Instant type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%!\"."
+# test Text/InstantPatternTest.cs:18 InvalidPatternData[2]
+    InstantPattern.CreateWithInvariantCulture("%") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"%\" is not valid for the NodaTime.Instant type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%%\"."
+# test Text/InstantPatternTest.cs:19 InvalidPatternData[3]
+    InstantPattern.CreateWithInvariantCulture("\\") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"\\\" is not valid for the NodaTime.Instant type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%\\\"."
+# test Text/InstantPatternTest.cs:21 InvalidPatternData[4]
+    InstantPattern.CreateWithInvariantCulture("%%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) is followed by another percent sign in the format string."
+# test Text/InstantPatternTest.cs:22 InvalidPatternData[5]
+    InstantPattern.CreateWithInvariantCulture("%\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/InstantPatternTest.cs:23 InvalidPatternData[6]
+    InstantPattern.CreateWithInvariantCulture("ffffffffff") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"f\" than the maximum allowed (9) in the format string."
+# test Text/InstantPatternTest.cs:24 InvalidPatternData[7]
+    InstantPattern.CreateWithInvariantCulture("FFFFFFFFFF") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"F\" than the maximum allowed (9) in the format string."
+
+NodaTime.Text.InstantPattern.Parse
+# test Text/InstantPatternTest.cs:29 ParseFailureData[0]
+    InstantPattern.CreateWithInvariantCulture("uuuuMMdd'T'HH:mm:ss") -- Parse("rubbish") --> Fail("The value string does not match the required number from the format string \"uuuu\".")
+# test Text/InstantPatternTest.cs:30 ParseFailureData[1]
+    InstantPattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail("The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalDateTime type.")
+# test Text/InstantPatternTest.cs:31 ParseFailureData[2]
+    InstantPattern.CreateWithInvariantCulture("HH tt") -- Parse("17 AM") --> Fail("The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.LocalDateTime type.")
+# test Text/InstantPatternTest.cs:32 ParseFailureData[3]
+    InstantPattern.CreateWithInvariantCulture("g") -- Parse("-9999-12-31T23:59:59Z") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.LocalDateTime type.")
+# test Text/InstantPatternTest.cs:33 ParseFailureData[4]
+    InstantPattern.CreateWithInvariantCulture("g") -- Parse("9999-12-31T24:00:00Z") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
+# test Text/InstantPatternTest.cs:102 FormatAndParseData[0]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss") -- Parse("2012-01-31T17:36:45") --> Ok(Instant.FromUtc(2012, 1, 31, 17, 36, 45))
+# test Text/InstantPatternTest.cs:104 FormatAndParseData[1]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss") -- Parse("2012-01-31T17:36:45") --> Ok(Instant.FromUtc(2012, 1, 31, 17, 36, 45))
+# test Text/InstantPatternTest.cs:106 FormatAndParseData[3]
+    InstantPattern.CreateWithInvariantCulture(" uuuu ") -- Parse(" 1970 ") --> Ok(NodaConstants.UnixEpoch)
+# test Text/InstantPatternTest.cs:107 FormatAndParseData[4]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss.FFFFFFFFF'Z'") -- Parse("-9998-01-01T00:00:00Z") --> Ok(Instant.MinValue)
+# test Text/InstantPatternTest.cs:108 FormatAndParseData[5]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss.FFFFFFFFF'Z'") -- Parse("9999-12-31T23:59:59.999999999Z") --> Ok(Instant.MaxValue)
+# test Text/InstantPatternTest.cs:111 FormatAndParseData[6]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss'Z'") -- Parse("2012-01-31T17:36:45Z") --> Ok(Instant.FromUtc(2012, 1, 31, 17, 36, 45))
+    InstantPattern.General -- Parse("2012-01-31T17:36:45Z") --> Ok(Instant.FromUtc(2012, 1, 31, 17, 36, 45))
+# test Text/InstantPatternTest.cs:114 FormatAndParseData[7]
+    InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)) -- Parse("06-19 12:00") --> Ok(Instant.FromUtc(1950, 6, 19, 12, 0, 0))
+
+NodaTime.Text.InstantPattern.Format
+# test Text/InstantPatternTest.cs:41 FormatOnlyData[0]
+    InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)) -- Format(Instant.FromUtc(1970, 6, 19, 12, 0, 0)) --> "06-19 12:00"
+# test Text/InstantPatternTest.cs:102 FormatAndParseData[0]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss") -- Format(Instant.FromUtc(2012, 1, 31, 17, 36, 45)) --> "2012-01-31T17:36:45"
+# test Text/InstantPatternTest.cs:104 FormatAndParseData[1]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss") -- Format(Instant.FromUtc(2012, 1, 31, 17, 36, 45)) --> "2012-01-31T17:36:45"
+# test Text/InstantPatternTest.cs:106 FormatAndParseData[3]
+    InstantPattern.CreateWithInvariantCulture(" uuuu ") -- Format(NodaConstants.UnixEpoch) --> " 1970 "
+# test Text/InstantPatternTest.cs:107 FormatAndParseData[4]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss.FFFFFFFFF'Z'") -- Format(Instant.MinValue) --> "-9998-01-01T00:00:00Z"
+# test Text/InstantPatternTest.cs:108 FormatAndParseData[5]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss.FFFFFFFFF'Z'") -- Format(Instant.MaxValue) --> "9999-12-31T23:59:59.999999999Z"
+# test Text/InstantPatternTest.cs:111 FormatAndParseData[6]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss'Z'") -- Format(Instant.FromUtc(2012, 1, 31, 17, 36, 45)) --> "2012-01-31T17:36:45Z"
+    InstantPattern.General -- Format(Instant.FromUtc(2012, 1, 31, 17, 36, 45)) --> "2012-01-31T17:36:45Z"
+# test Text/InstantPatternTest.cs:114 FormatAndParseData[7]
+    InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)) -- Format(Instant.FromUtc(1950, 6, 19, 12, 0, 0)) --> "06-19 12:00"
+
+NodaTime.Text.InstantPattern.AppendFormat
+# test Text/InstantPatternTest.cs:41 FormatOnlyData[0]
+    InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)).AppendFormat(Instant.FromUtc(1970, 6, 19, 12, 0, 0), StringBuilder("x")).ToString() --> "x06-19 12:00"
+# test Text/InstantPatternTest.cs:102 FormatAndParseData[0]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss").AppendFormat(Instant.FromUtc(2012, 1, 31, 17, 36, 45), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45"
+# test Text/InstantPatternTest.cs:104 FormatAndParseData[1]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss").AppendFormat(Instant.FromUtc(2012, 1, 31, 17, 36, 45), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45"
+# test Text/InstantPatternTest.cs:106 FormatAndParseData[3]
+    InstantPattern.CreateWithInvariantCulture(" uuuu ").AppendFormat(NodaConstants.UnixEpoch, StringBuilder("x")).ToString() --> "x 1970 "
+# test Text/InstantPatternTest.cs:107 FormatAndParseData[4]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss.FFFFFFFFF'Z'").AppendFormat(Instant.MinValue, StringBuilder("x")).ToString() --> "x-9998-01-01T00:00:00Z"
+# test Text/InstantPatternTest.cs:108 FormatAndParseData[5]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:ss.FFFFFFFFF'Z'").AppendFormat(Instant.MaxValue, StringBuilder("x")).ToString() --> "x9999-12-31T23:59:59.999999999Z"
+# test Text/InstantPatternTest.cs:111 FormatAndParseData[6]
+    InstantPattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss'Z'").AppendFormat(Instant.FromUtc(2012, 1, 31, 17, 36, 45), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45Z"
+# test Text/InstantPatternTest.cs:114 FormatAndParseData[7]
+    InstantPattern.CreateWithInvariantCulture("MM-dd HH:mm").WithTemplateValue(Instant.FromUtc(1950, 1, 1, 0, 0)).AppendFormat(Instant.FromUtc(1950, 6, 19, 12, 0, 0), StringBuilder("x")).ToString() --> "x06-19 12:00"
+
+# The [Test] methods beside the data rows.
+NodaTime.Text.InstantPattern.Parse
+# test Text/InstantPatternTest.cs:45 IsoHandlesCommas
+    InstantPattern.ExtendedIso -- Parse("2012-01-01T00:00:00,000000001Z") --> Ok(Instant.FromUtc(2012, 1, 1, 0, 0) + Duration.Epsilon)
+# test Text/InstantPatternTest.cs:72 ParseNull
+    InstantPattern.General.Parse(null).Success --> false
+    InstantPattern.General.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+NodaTime.Text.InstantPattern.WithTwoDigitYearMax
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(0, "00-01-01T00:00:00", 2000)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00").Value.InUtc().Year --> 2000
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(0, "01-01-01T00:00:00", 1901)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00").Value.InUtc().Year --> 1901
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(50, "49-01-01T00:00:00", 2049)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00").Value.InUtc().Year --> 2049
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(50, "50-01-01T00:00:00", 2050)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00").Value.InUtc().Year --> 2050
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(50, "51-01-01T00:00:00", 1951)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00").Value.InUtc().Year --> 1951
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(99, "00-01-01T00:00:00", 2000)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00").Value.InUtc().Year --> 2000
+# test Text/InstantPatternTest.cs:82 WithTwoDigitYearMax(99, "99-01-01T00:00:00", 2099)
+    InstantPattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00").Value.InUtc().Year --> 2099
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(-1)
+    InstantPattern.General -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(100)
+    InstantPattern.General -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(int.MinValue)
+    InstantPattern.General -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/InstantPatternTest.cs:94 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    InstantPattern.General -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException

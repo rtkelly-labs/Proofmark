@@ -1,0 +1,14 @@
+# MoreLINQ's Interleave, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+MoreLinq.MoreEnumerable.Interleave
+# test InterleaveTest.cs:128 TestInterleaveTwoBalancedSequences
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] -- Interleave([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) --> [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]
+# test InterleaveTest.cs:142 TestInterleaveTwoEmptySequences
+    [] -- Interleave([]) --> []
+# test InterleaveTest.cs:156 TestInterleaveTwoImbalanceStrategySkip
+    [0, 0, 0, 0, 0, 0] -- Interleave([1, 1, 1, 1]) --> [0, 1, 0, 1, 0, 1, 0, 1, 0, 0]
+# test InterleaveTest.cs:171 TestInterleaveManyEmptySequences
+    [] -- Interleave([], [], [], []) --> []
+# test InterleaveTest.cs:188 TestInterleaveManyImbalanceStrategySkip
+    [1, 5, 8, 11, 14, 16] -- Interleave([2, 6, 9, 12], [], [3], [4, 7, 10, 13, 15, 17]) --> [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]

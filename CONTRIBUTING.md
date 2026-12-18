@@ -53,6 +53,13 @@ We follow a strict, modern GitHub workflow across our repositories:
    - `dotnet run eng/build.cs -- --target=Samples` runs `samples/` (sample libraries and their claims) against the
      packed Proofmark.Testing; `Generator.Tests`' `Samples/` counts every claim, pending ones included, and alters each
      passing one to prove it fails. `PROOFMARK_UPDATE_SAMPLES=1` rewrites `samples.ladder.txt`.
+   - `dotnet run eng/build.cs -- --target=RealPackages` runs each real library in `realpackages/` through the packed
+     Proofmark.Testing: its doc claims, fetched at a pinned commit into `artifacts/`, or `.claims` files about a package
+     version its consumer pins exactly. It compares each member's `scoreboard.txt`:
+     a claim that stops passing or a rung that falls fails it; an improvement fails a pull request until it is
+     re-pinned with `PROOFMARK_UPDATE_PARITY=1`, and only warns on the weekly run. CI runs it weekly, on
+     dispatch, and on pull requests labelled `real-packages` or changing `realpackages/` or the parity `.claims` files.
+     [realpackages/README.md](realpackages/README.md) says how to add a library.
    - Proofmark dogfoods its notation. Claims in a member's `<code>` block in `src/Proofmark.Cel` are tests:
      `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the
      target's pinned count), and `Generator.Tests`' `Dogfood/` runs them in process, requires each to fail with PM0501

@@ -1,0 +1,57 @@
+# MoreLINQ's Partition, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+# The tests deconstruct a tuple their result selector (ValueTuple.Create) builds; each claim's selector projects the part
+# one assert checks.
+
+MoreLinq.MoreEnumerable.Partition[_, _](_, _, _)
+# test PartitionTest.cs:50 PartitionWithResultSelector
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- Partition(x => x % 2 == 0, (t, f) => t) --> [0, 2, 4, 6, 8]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- Partition(x => x % 2 == 0, (t, f) => f) --> [1, 3, 5, 7, 9]
+
+MoreLinq.MoreEnumerable.Partition[_, _](IEnumerable[IGrouping[bool, _]], Func[IEnumerable[_], IEnumerable[_], _])
+# test PartitionTest.cs:61 PartitionBooleanGrouping
+    (evenOdd = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].GroupBy(x => x % 2 == 0))
+    evenOdd -- Partition((t, f) => t) --> [0, 2, 4, 6, 8]
+    evenOdd -- Partition((t, f) => f) --> [1, 3, 5, 7, 9]
+
+MoreLinq.MoreEnumerable.Partition[_, _, _](_, _, _)
+# test PartitionTest.cs:87 PartitionBooleanGroupingWithSingleKey
+    (mod3 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].GroupBy(x => x % 3))
+    mod3 -- Partition(0, (m3, etc) => m3) --> [0, 3, 6, 9]
+    mod3 -- Partition(0, (m3, etc) => etc) --> [[1, 4, 7], [2, 5, 8]]
+
+MoreLinq.MoreEnumerable.Partition[_, _, _](IEnumerable[IGrouping[_, _]], _, _, Func[IEnumerable[_], IEnumerable[_], IEnumerable[IGrouping[_, _]], _])
+# test PartitionTest.cs:109 PartitionBooleanGroupingWitTwoKeys
+    (mod3 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].GroupBy(x => x % 3))
+    mod3 -- Partition(0, 1, (ms, r1, etc) => ms) --> [0, 3, 6, 9]
+    mod3 -- Partition(0, 1, (ms, r1, etc) => r1) --> [1, 4, 7]
+    mod3 -- Partition(0, 1, (ms, r1, etc) => etc) --> [[2, 5, 8]]
+
+MoreLinq.MoreEnumerable.Partition[_, _, _](IEnumerable[IGrouping[_, _]], _, _, _, Func[IEnumerable[_], IEnumerable[_], IEnumerable[_], IEnumerable[IGrouping[_, _]], _])
+# test PartitionTest.cs:127 PartitionBooleanGroupingWitThreeKeys
+    (mod3 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].GroupBy(x => x % 3))
+    mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => ms) --> [0, 3, 6, 9]
+    mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => r1) --> [1, 4, 7]
+    mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => r2) --> [2, 5, 8]
+    mod3 -- Partition(0, 1, 2, (ms, r1, r2, etc) => etc) --> []
+
+MoreLinq.MoreEnumerable.Partition[_, _, _](IEnumerable[IGrouping[_, _]], _, IEqualityComparer[_], Func[IEnumerable[_], IEnumerable[IGrouping[_, _]], _])
+# test PartitionTest.cs:141 PartitionBooleanGroupingWithSingleKeyWithComparer
+    (words = ["foo", "bar", "FOO", "Bar"].GroupBy(s => s, StringComparer.OrdinalIgnoreCase))
+    words -- Partition("foo", StringComparer.OrdinalIgnoreCase, (foo, etc) => foo) --> ["foo", "FOO"]
+    words -- Partition("foo", StringComparer.OrdinalIgnoreCase, (foo, etc) => etc) --> [["bar", "Bar"]]
+
+MoreLinq.MoreEnumerable.Partition[_, _, _](IEnumerable[IGrouping[_, _]], _, _, IEqualityComparer[_], Func[IEnumerable[_], IEnumerable[_], IEnumerable[IGrouping[_, _]], _])
+# test PartitionTest.cs:159 PartitionBooleanGroupingWithTwoKeysWithComparer
+    (words = ["foo", "bar", "FOO", "Bar", "baz", "QUx", "bAz", "QuX"].GroupBy(s => s, StringComparer.OrdinalIgnoreCase))
+    words -- Partition("foo", "bar", StringComparer.OrdinalIgnoreCase, (foos, bar, etc) => foos) --> ["foo", "FOO"]
+    words -- Partition("foo", "bar", StringComparer.OrdinalIgnoreCase, (foos, bar, etc) => bar) --> ["bar", "Bar"]
+    words -- Partition("foo", "bar", StringComparer.OrdinalIgnoreCase, (foos, bar, etc) => etc) --> [["baz", "bAz"], ["QUx", "QuX"]]
+
+MoreLinq.MoreEnumerable.Partition
+# test PartitionTest.cs:184 PartitionBooleanGroupingWithThreeKeysWithComparer
+    (words = ["foo", "bar", "FOO", "Bar", "baz", "QUx", "bAz", "QuX"].GroupBy(s => s, StringComparer.OrdinalIgnoreCase))
+    words -- Partition("foo", "bar", "baz", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => foos) --> ["foo", "FOO"]
+    words -- Partition("foo", "bar", "baz", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => bar) --> ["bar", "Bar"]
+    words -- Partition("foo", "bar", "baz", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => baz) --> ["baz", "bAz"]
+    words -- Partition("foo", "bar", "baz", StringComparer.OrdinalIgnoreCase, (foos, bar, baz, etc) => etc) --> [["QUx", "QuX"]]

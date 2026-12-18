@@ -1,0 +1,14 @@
+# MoreLINQ's GroupAdjacent, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+MoreLinq.MoreEnumerable.GroupAdjacent
+# test GroupAdjacentTest.cs:45 GroupAdjacentSourceSequence
+    ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] -- GroupAdjacent(s => s.Length) --> [["one", "two"], ["three"], ["four", "five"], ["six"], ["seven", "eight"], ["nine"], ["ten"]]
+
+MoreLinq.MoreEnumerable.GroupAdjacent[_, _](_, _, _)
+# test GroupAdjacentTest.cs:74 GroupAdjacentSourceSequenceComparer
+    ["foo", "FOO", "Foo", "bar", "BAR", "Bar"] -- GroupAdjacent(s => s, StringComparer.OrdinalIgnoreCase) --> [["foo", "FOO", "Foo"], ["bar", "BAR", "Bar"]]
+
+MoreLinq.MoreEnumerable.GroupAdjacent
+# test GroupAdjacentTest.cs:203 GroupAdjacentSourceSequenceWithSomeNullKeys
+    [1, null, 2, 2, null, 3, 3, 3, null, 4, 4, 4, 4, null, 5, 5, 5, 5, 5, null] -- GroupAdjacent(x => x) --> [[1], [null], [2, 2], [null], [3, 3, 3], [null], [4, 4, 4, 4], [null], [5, 5, 5, 5, 5], [null]]
