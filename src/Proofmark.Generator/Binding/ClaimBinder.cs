@@ -281,9 +281,10 @@ internal static class ClaimBinder
                 }
             }
 
-            // A pinned claim on an overloaded member, or on a conversion a cast may not apply, is checked for the member
-            // its call binds once it compiles (PM0531).
-            var checks = cast.Pinned && !typing.Vague && (typing.Overloaded || target.IsConversion);
+            // A claim C# can bind to another member is checked for the member its call binds once it compiles (PM0531):
+            // one on an overloaded member, an extension method a receiver's own member of the name hides, a generic
+            // member whose type arguments C# infers, or a conversion a cast may not apply.
+            var checks = cast.Pinned && (typing.Overloaded || target.IsExtension || typing.Vague || target.IsConversion);
             code = bodies[0];
             var (projected, asks) = scope.Generics.Count == 0 ? ([], false) : Projected(typing, cast.Outcome, scope.Generics);
             pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString())
