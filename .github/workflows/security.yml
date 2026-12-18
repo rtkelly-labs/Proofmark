@@ -1,6 +1,6 @@
 name: security
 
-# Static analysis and supply-chain checks (docs/security.md): CodeQL over the C# and the workflows, zizmor with its
+# Static analysis and supply-chain checks (docs/16-security.md): CodeQL over the C# and the workflows, zizmor with its
 # online audits, known-vulnerable packages, and secrets in the history. On pull requests into main, on main, and weekly,
 # so an advisory published after a merge is still caught.
 on:

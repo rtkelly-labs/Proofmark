@@ -11,7 +11,7 @@ using Proofmark.Scenarios;
 namespace Proofmark.Fuzz;
 
 /// <summary>
-/// The claim generator over hostile claim text (docs/security.md, surface 1): the input is a doc-comment claim block,
+/// The claim generator over hostile claim text (docs/16-security.md, surface 1): the input is a doc-comment claim block,
 /// its lines claims and definitions, on a static and an instance library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
 /// The generator never throws; every file it adds parses cleanly; each test it writes is a public method whose body
 /// is <c>checked { await global::Proofmark.Testing.ClaimCheck.…(…); }</c> and nothing else; every name in it is one
