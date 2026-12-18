@@ -247,4 +247,66 @@ public sealed class PlacedInputs
             ],
             outcomes.OrderBy(outcome => outcome.Key, StringComparer.Ordinal).Select(outcome => (outcome.Key, outcome.Value?.Message)));
     }
+
+    /// <summary>
+    /// An instance member's own arguments are numbered as a static one's are, and division happens in the place's type:
+    /// 7 / 2 is 3.5 at a double or a decimal, as the host divides those, and 3 at an int.
+    /// </summary>
+    [Fact]
+    public async Task An_instance_members_arguments_and_division_are_in_the_places_type()
+    {
+        var generated = DocProject.Of("""
+            namespace Lib;
+
+            public sealed record Box(int Value)
+            {
+                /// <summary>Plus.</summary>
+                /// <code>
+                /// Box(1) -- Plus(1 + 1) --> 3
+                /// </code>
+                public int Plus(int x) => Value + x;
+
+                /// <summary>Many.</summary>
+                /// <code>
+                /// Box(1) -- Many([1, 2].map(x, x * 10)) --> 31
+                /// </code>
+                public int Many(int[] xs) => Value + System.Linq.Enumerable.Sum(xs);
+            }
+
+            public static class Calc
+            {
+                /// <summary>A double.</summary>
+                /// <code>
+                /// 7 / 2 -- Double() --> 3.5
+                /// 7 % 2 -- Double() --> 1
+                /// </code>
+                public static double Double(double x) => x;
+
+                /// <summary>A decimal.</summary>
+                /// <code>
+                /// 7 / 2 -- Decimal() --> 3.5
+                /// </code>
+                public static decimal Decimal(decimal x) => x;
+
+                /// <summary>An int.</summary>
+                /// <code>
+                /// 7 / 2 -- Int() --> 3
+                /// </code>
+                public static int Int(int x) => x;
+            }
+            """).Generate();
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(
+            [
+                ("Box_Many_Claims.Line_13", null),
+                ("Box_Plus_Claims.Line_7", null),
+                ("Calc_Decimal_Claims.Line_29", null),
+                ("Calc_Double_Claims.Line_22", null),
+                ("Calc_Double_Claims.Line_23", null),
+                ("Calc_Int_Claims.Line_35", null),
+            ],
+            outcomes.OrderBy(outcome => outcome.Key, StringComparer.Ordinal).Select(outcome => (outcome.Key, outcome.Value?.Message)));
+    }
 }

@@ -30,6 +30,9 @@ public sealed class ClaimKeys
     [InlineData("/repo/tests/", "/repo/tests/claims/lib.claims", "claims/lib.claims")]
     [InlineData("/repo/tests", "/elsewhere/lib.claims", null)]
     [InlineData("/repo/tests", "/repo/tests", null)]
+    [InlineData("/repo/tests", "/repo/tests2/lib.claims", null)]
+    [InlineData("/", "/lib.claims", null)]
+    [InlineData("C:\\repo\\tests", "C:\\repo\\tests\\lib.claims", "lib.claims")]
     [InlineData("", "/repo/tests/lib.claims", null)]
     [InlineData(null, "/repo/tests/lib.claims", null)]
     public void A_file_is_named_relative_to_the_project_it_is_in(string? project, string path, string? relative) =>
@@ -51,6 +54,29 @@ public sealed class ClaimKeys
         var text = string.Join("\n", generated.Sources.Values);
         Assert.Contains("""[global::Xunit.Trait("Claim", "/tests/claims/lib.claims#1.1")]""", text, StringComparison.Ordinal);
         Assert.Contains("""global::Proofmark.Testing.ClaimTiming.Start("/tests/claims/lib.claims#1.1", 2);""", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Claims_a_header_splits_between_overloads_keep_their_places_under_it()
+    {
+        var generated = DocProject.Of("""
+            namespace Lib;
+
+            public static class Calc
+            {
+                /// <summary>An int.</summary>
+                public static int Same(int x) => x;
+
+                /// <summary>A sum.</summary>
+                public static int Same(int x, int y) => x + y;
+            }
+            """).GenerateClaims("Lib.Calc.Same\n    (one = 1)\n    1 -- Same() --> 1\n    1, 2 -- Same() --> 3\n    2 -- Same() --> 2\n");
+
+        var text = string.Join("\n", generated.Sources.Values);
+        Assert.Empty(generated.Diagnostics);
+        Assert.Equal(
+            ["/tests/claims/lib.claims#1.1", "/tests/claims/lib.claims#1.2", "/tests/claims/lib.claims#1.3"],
+            System.Text.RegularExpressions.Regex.Matches(text, "Trait\\(\"Claim\", \"([^\"]+)\"\\)").Select(match => match.Groups[1].Value).Order(StringComparer.Ordinal));
     }
 
     private sealed class Project(string? directory) : AnalyzerConfigOptions

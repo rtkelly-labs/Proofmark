@@ -458,6 +458,7 @@ internal sealed class ClaimLowering
         if (name == target.Name)
         {
             Place(positional);
+            Number(positional.Concat(callPositional).ToList());
             Mark(positional.Skip(1).Concat(callPositional).ToList(), named.Concat(callNamed));
             Type(positional.Concat(callPositional).ToList());
         }
@@ -500,16 +501,12 @@ internal sealed class ClaimLowering
     /// </summary>
     private void Place(List<Expr> inputs)
     {
+        Number(inputs);
         for (var index = 0; index < inputs.Count && index < target.Places.Count; index++)
         {
             if (index < target.Lifts.Count && target.Lifts[index] is { } lift)
             {
                 _lifts[inputs[index]] = lift;
-            }
-
-            if (target.Places[index] is { } numbered && numbered.Number.Length > 0 && Computed(inputs[index], numbered.Many))
-            {
-                _numbers[inputs[index]] = numbered;
             }
 
             var bare = IsBare(inputs[index]);
@@ -681,6 +678,21 @@ internal sealed class ClaimLowering
         var own = _typing!.TypeOf(expression);
         var value = Lower(expression)!;
         return own is null || _typing.Fits(type, own) ? $"(({ClaimScope.Display(type)})({value}))" : value;
+    }
+
+    /// <summary>
+    /// Marks each argument of the documented member computed at a place of a number type (the receiver first for an
+    /// instance member), to be written in it: the claim's inputs and the call's own arguments alike.
+    /// </summary>
+    private void Number(List<Expr> arguments)
+    {
+        for (var index = 0; index < arguments.Count && index < target.Places.Count; index++)
+        {
+            if (target.Places[index] is { } numbered && numbered.Number.Length > 0 && Computed(arguments[index], numbered.Many))
+            {
+                _numbers[arguments[index]] = numbered;
+            }
+        }
     }
 
     /// <summary>

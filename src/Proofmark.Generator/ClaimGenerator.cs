@@ -100,9 +100,9 @@ public sealed class ClaimGenerator : IIncrementalGenerator
     /// null when the build names no project directory or the file is outside it.
     /// </summary>
     internal static string? Relative(string path, Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions options) =>
-        options.TryGetValue("build_property.MSBuildProjectDirectory", out var project) && project.Length > 0
-            && path.StartsWith(project, System.StringComparison.Ordinal) && path.Length > project.Length
-            ? path.Substring(project.Length).TrimStart('/', '\\')
+        options.TryGetValue("build_property.MSBuildProjectDirectory", out var project) && project.TrimEnd('/', '\\') is { Length: > 0 } root
+            && path.Length > root.Length + 1 && path.StartsWith(root, System.StringComparison.Ordinal) && path[root.Length] is '/' or '\\'
+            ? path.Substring(root.Length + 1)
             : null;
 
     /// <summary>Each <c>[ProofmarkWiring]</c> class, read into an equatable model that holds no symbol.</summary>
