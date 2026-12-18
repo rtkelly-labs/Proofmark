@@ -330,7 +330,8 @@ internal static class ClaimBinder
             // one on an overloaded member, an extension method a receiver's own member of the name hides, a generic
             // member whose type arguments C# infers, or a conversion a cast may not apply, and any claim on an operator,
             // whose operands pick it.
-            var checks = (cast.Pinned && (typing.Overloaded || target.IsExtension || typing.Vague || target.IsConversion)) || target.Kind == DocMemberKind.Operator;
+            var checks = (cast.Pinned && (typing.Overloaded || target.IsExtension || typing.Vague || target.IsConversion))
+                || target.Kind is DocMemberKind.Operator or DocMemberKind.Property;
             code = bodies[0];
             var (projected, asks) = scope.Generics.Count == 0 ? ([], false) : Projected(typing, cast.Outcome, scope.Generics);
             pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString())
@@ -499,6 +500,8 @@ internal static class ClaimBinder
                         ClaimDiagnostics.Unpinned,
                         failed[test].Message.Length == 0
                             ? $"'{test.DisplayName}' applies no conversion, not {target.Display}: its value is already what the operator gives; give a value of the type the operator takes"
+                            : target.Kind == DocMemberKind.Property
+                            ? $"'{test.DisplayName}' reads {failed[test].Message}, never {target.Display}: a claim on a property reads it; write it as the property of a value, such as x -- {target.Name}"
                             : target.Kind == DocMemberKind.Operator
                             ? $"'{test.DisplayName}' runs {failed[test].Message}, not {target.Display}: a claim on an operator runs it; write it as the operator applied to operands of the types it takes"
                             : $"'{test.DisplayName}' calls {failed[test].Message}, not {target.Display}: C# picks that overload for these arguments whatever types the call writes; give arguments only {target.Display} takes",
@@ -632,7 +635,17 @@ internal static class ClaimBinder
             }
 
             var called = model.GetSymbolInfo(body, cancellationToken).Symbol?.OriginalDefinition;
-            if (called is null)
+            var pins = pending.Claims[test.Spot].Pins!;
+            if (pins.StartsWith("P:", StringComparison.Ordinal))
+            {
+                // A claim on a property reads it somewhere in its call (Date.Min.PlusDays(1) reads Min); one that never
+                // does passes without it.
+                if (!body.DescendantNodesAndSelf().Any(node => model.GetSymbolInfo(node, cancellationToken).Symbol?.OriginalDefinition.GetDocumentationCommentId() == pins))
+                {
+                    failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat) ?? body.ToString());
+                }
+            }
+            else if (called is null)
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, "");
             }
