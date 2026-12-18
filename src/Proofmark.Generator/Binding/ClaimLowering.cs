@@ -55,6 +55,20 @@ internal sealed class ClaimLowering
     private readonly HashSet<Expr> _holes = new(ClaimTypes.ByReference.Instance);
     private readonly HashSet<Expr> _tags = new(ClaimTypes.ByReference.Instance);
 
+    /// <summary>The claim's prose notes, as written: a definition among them, <c>(two = 2)</c>, is named when its name is used.</summary>
+    public IReadOnlyList<string> Notes { get; init; } = [];
+
+    /// <summary>Whether <paramref name="note"/> is written as a definition of <paramref name="name"/>: <c>(two = 2)</c>.</summary>
+    private static bool Defines(string note, string name) =>
+        note.Length > name.Length + 2 && note[0] == '(' && note.Substring(1).TrimStart().StartsWith(name, StringComparison.Ordinal)
+        && note.Substring(1).TrimStart().Substring(name.Length).TrimStart().StartsWith("=", StringComparison.Ordinal);
+
+    /// <summary>
+    /// What the documented member gives, which a number outcome takes when no typing does: 2.5 at a decimal property
+    /// is 2.5m in every body, the first included, so it compares as a decimal.
+    /// </summary>
+    public Microsoft.CodeAnalysis.ITypeSymbol? Gives { get; init; }
+
     // The claim's own call, whose receiver alone is checked to run the documented member: a call of the name in an
     // input or the outcome is another value, whatever it runs.
     private Expr? _operation;
@@ -158,21 +172,24 @@ internal sealed class ClaimLowering
 
         _ = Holes(text.Expression!);
 
-        // A conversion's number outcome is written as the operator's numeric result, so it compares as one: 3.75 at a
-        // decimal operator is 3.75m, its own digits, never through a double; a whole number is cast, which is exact.
+        // A number outcome takes the type of what the member gives, so it compares as one: 2.5 at a decimal property or
+        // operator is 2.5m, its own digits, never through a double, and 2.5f at a float; a conversion's whole number is
+        // cast to its result, which is exact.
         _texts[text.Expression!] = text.Text;
         var value = Untyped(text.Expression!, text.Span.Start);
-        if (!target.IsConversion || text.Expression is not ConstantExpr { Value: IntValue or UintValue or DoubleValue } constant
-            || _typing?.Result is not { SpecialType: >= Microsoft.CodeAnalysis.SpecialType.System_SByte and <= Microsoft.CodeAnalysis.SpecialType.System_Double } result)
+        if (text.Expression is not ConstantExpr { Value: IntValue or UintValue or DoubleValue } constant
+            || (_typing?.Result ?? Gives) is not { SpecialType: >= Microsoft.CodeAnalysis.SpecialType.System_SByte and <= Microsoft.CodeAnalysis.SpecialType.System_Double } result)
         {
             return value;
         }
 
-        return constant.Value is DoubleValue && result.SpecialType is Microsoft.CodeAnalysis.SpecialType.System_Decimal
-            ? Suffixed(value!, "m")
-            : constant.Value is DoubleValue && result.SpecialType is Microsoft.CodeAnalysis.SpecialType.System_Single
-            ? Suffixed(value!, "f")
-            : $"(({ClaimScope.Display(result)})({value}))";
+        return (constant.Value, result.SpecialType) switch
+        {
+            (DoubleValue, Microsoft.CodeAnalysis.SpecialType.System_Decimal) => Suffixed(value!, "m"),
+            (DoubleValue, Microsoft.CodeAnalysis.SpecialType.System_Single) => Suffixed(value!, "f"),
+            _ when target.IsConversion => $"(({ClaimScope.Display(result)})({value}))",
+            _ => value,
+        };
     }
 
     /// <summary>
@@ -980,6 +997,12 @@ internal sealed class ClaimLowering
         {
             RefusedDefinition = name;
             return Fail(ClaimDiagnostics.RefusedDefinition, name, node);
+        }
+
+        // A definition written in the claim's tail is a note, which nothing reads: say so, never "a stand-in".
+        if (Notes.FirstOrDefault(note => Defines(note, name)) is { } noted)
+        {
+            return Fail(ClaimDiagnostics.StandIn, $"'{name}' is defined in a note, and a definition in a note isn't read: put {noted} on its own line above the claim", node);
         }
 
         if (char.IsLower(name[0]))

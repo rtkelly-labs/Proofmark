@@ -45,13 +45,16 @@ internal sealed class ClaimTyping
             ? [.. (invoked.IsStatic ? [] : new[] { (ITypeSymbol)invoked.ContainingType }).Concat(invoked.Parameters.Select(p => p.Type))]
             : [member.ContainingType];
         Expands = member is IMethodSymbol { Parameters.Length: > 0 } expanding && expanding.Parameters[expanding.Parameters.Length - 1].IsParams;
-        Result = member switch
-        {
-            IMethodSymbol { ReturnsVoid: false } returning => returning.ReturnType,
-            IPropertySymbol property => property.Type,
-            _ => null,
-        };
+        Result = ResultOf(member);
     }
+
+    /// <summary>What <paramref name="member"/> gives: a method's result or a property's type; null for one that gives nothing.</summary>
+    public static ITypeSymbol? ResultOf(ISymbol member) => member switch
+    {
+        IMethodSymbol { ReturnsVoid: false } returning => returning.ReturnType,
+        IPropertySymbol property => property.Type,
+        _ => null,
+    };
 
     /// <summary>The receiver of an instance member, then each parameter's type, as declared.</summary>
     public IReadOnlyList<ITypeSymbol> Places { get; }

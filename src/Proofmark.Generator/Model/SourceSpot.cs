@@ -15,4 +15,7 @@ internal sealed record SourceSpot(string Path, int Line, int Column)
 {
     /// <inheritdoc/>
     public override string ToString() => $"{Path}({Line},{Column})";
+
+    /// <summary>The line and column as a message names them: <c>68:6</c>.</summary>
+    public string Place => $"{Line}:{Column}";
 }

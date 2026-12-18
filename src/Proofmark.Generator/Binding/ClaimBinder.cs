@@ -195,7 +195,9 @@ internal static class ClaimBinder
             foreach (var diagnostic in parsed.Diagnostics)
             {
                 _ = refused.Add(diagnostic.Position.Line);
-                diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, diagnostic.Message, Spot(block, diagnostic.Position)));
+                // A position the message names, the first of two definitions, is the source's too, never the block's.
+                var message = diagnostic.MessageWith(place => Spot(block, place).Place);
+                diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, message, Spot(block, diagnostic.Position)));
             }
 
             var all = parsed.Lines.OfType<ClaimDefinition>().ToList();
@@ -255,7 +257,7 @@ internal static class ClaimBinder
         var names = ClaimWiring.Names(claim);
         var wired = names.Count > 0 && pending.Wirings.Count == 1;
         var definitions = defined.Definitions;
-        var lowering = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused };
+        var lowering = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused, Gives = ClaimTyping.ResultOf(symbol), Notes = Prose(claim) };
         var setup = wired
             ? ClaimWiring.Compose(claim, names, pending.Wirings[0], pending.Compilation, lowering, spot, pending.Composed, diagnostics, cancellationToken)
             : null;
@@ -310,6 +312,7 @@ internal static class ClaimBinder
             var typing = new ClaimTyping(pending.Compilation, scope, symbol);
             var cast = new ClaimLowering(scope, target, definitions, typing)
             {
+                Notes = Prose(claim),
                 CastsBare = true,
                 Checked = standIns,
                 Outcome = claim.Then[0] is ThenValue value ? value.Text.Expression : null,
@@ -993,6 +996,9 @@ internal static class ClaimBinder
     }
 
     /// <summary>Where a block position is in the source: its doc line, and the column the decoded text maps back to.</summary>
+    /// <summary>A claim's prose notes, as written.</summary>
+    private static IReadOnlyList<string> Prose(Claim claim) => [.. claim.Notes.OfType<ProseNote>().Select(note => note.Text.Text)];
+
     private static SourceSpot Spot(DocBlock block, Position position)
     {
         var line = block.Lines[Math.Min(position.Line, block.Lines.Count) - 1];
