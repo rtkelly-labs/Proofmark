@@ -1,0 +1,726 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Proofmark Claims",
+  "scopeName": "source.claims",
+  "fileTypes": [
+    "claims"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#file-directives"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#quoted-field"
+    },
+    {
+      "include": "#claim-frame"
+    },
+    {
+      "include": "#definitions"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#macros"
+    },
+    {
+      "include": "#named-arguments"
+    },
+    {
+      "include": "#lambdas"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#identifiers"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.mark.claims",
+          "match": "^\\s*(#)\\s*(PM\\d{4})(?:\\s+(.*))?$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.claims"
+            },
+            "2": {
+              "name": "constant.numeric.code.claims"
+            },
+            "3": {
+              "name": "comment.line.number-sign.claims"
+            }
+          }
+        },
+        {
+          "name": "comment.line.number-sign.mark.claims",
+          "match": "^\\s*(#)\\s*(gives)\\b(.*)$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.claims"
+            },
+            "2": {
+              "name": "keyword.other.mark.claims"
+            },
+            "3": {
+              "name": "comment.line.number-sign.claims"
+            }
+          }
+        },
+        {
+          "name": "comment.line.number-sign.claims",
+          "match": "^\\s*(#).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.claims"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.claims",
+          "match": "(//).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.claims"
+            }
+          }
+        }
+      ]
+    },
+    "file-directives": {
+      "patterns": [
+        {
+          "name": "meta.import.claims",
+          "match": "^(using)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\s*$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.claims"
+            },
+            "2": {
+              "name": "entity.name.namespace.claims"
+            }
+          }
+        },
+        {
+          "name": "meta.header.docid.claims",
+          "match": "^([MP]:)([^\\s]+)\\s*$",
+          "captures": {
+            "1": {
+              "name": "keyword.other.docid.claims"
+            },
+            "2": {
+              "name": "entity.name.function.header.claims"
+            }
+          }
+        },
+        {
+          "name": "meta.header.member.claims",
+          "match": "^([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)+)\\s*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.function.header.claims"
+            }
+          }
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.raw.bytes.claims",
+          "begin": "([rR][bB]|[bB][rR])(\"\"\")",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"\"\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.triple.raw.bytes.claims",
+          "begin": "([rR][bB]|[bB][rR])(''')",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'''",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.triple.raw.claims",
+          "begin": "([rR])(\"\"\")",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"\"\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.triple.raw.claims",
+          "begin": "([rR])(''')",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'''",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.triple.bytes.claims",
+          "begin": "([bB])(\"\"\")",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"\"\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bytes-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.bytes.claims",
+          "begin": "([bB])(''')",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'''",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bytes-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.claims",
+          "begin": "\"\"\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"\"\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.claims",
+          "begin": "'''",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'''",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.raw.bytes.claims",
+          "begin": "([rR][bB]|[bB][rR])(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.single.raw.bytes.claims",
+          "begin": "([rR][bB]|[bB][rR])(')",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.double.raw.claims",
+          "begin": "([rR])(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.single.raw.claims",
+          "begin": "([rR])(')",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.double.bytes.claims",
+          "begin": "([bB])(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bytes-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.bytes.claims",
+          "begin": "([bB])(')",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.claims"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bytes-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.claims",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.claims",
+          "begin": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.claims"
+            }
+          },
+          "end": "'|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.claims"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            }
+          ]
+        }
+      ]
+    },
+    "string-escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.claims",
+          "match": "\\\\([abfnrtv\\\\'\"`?]|[xX][0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|[0-3][0-7]{2})"
+        }
+      ]
+    },
+    "bytes-escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.claims",
+          "match": "\\\\([abfnrtv\\\\'\"`?]|[xX][0-9a-fA-F]{2}|[0-3][0-7]{2})"
+        }
+      ]
+    },
+    "quoted-field": {
+      "patterns": [
+        {
+          "name": "variable.other.property.quoted.claims",
+          "match": "(`[A-Za-z0-9_./ -]+`)"
+        }
+      ]
+    },
+    "claim-frame": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.outcome.claims",
+          "match": "(?:^|(?<=[\\s─▶]))-->(?=$|[\\s─▶])|──▶"
+        },
+        {
+          "name": "keyword.operator.arrow.call.claims",
+          "match": "(?:^|(?<=[\\s─▶]))--(?=$|[\\s─▶])|──"
+        },
+        {
+          "name": "meta.note.not-called.claims",
+          "match": "(\\()\\s*([A-Za-z_][A-Za-z0-9_.]*)\\s+(not\\s+called)\\s*(\\))",
+          "captures": {
+            "1": {
+              "name": "punctuation.section.parens.begin.claims"
+            },
+            "2": {
+              "name": "variable.other.claims"
+            },
+            "3": {
+              "name": "keyword.control.not-called.claims"
+            },
+            "4": {
+              "name": "punctuation.section.parens.end.claims"
+            }
+          }
+        },
+        {
+          "name": "keyword.control.throws.claims",
+          "match": "\\bthrows\\b"
+        },
+        {
+          "name": "keyword.control.runs.claims",
+          "match": "\\bruns\\b"
+        },
+        {
+          "name": "keyword.control.given.claims",
+          "match": "\\bgiven\\b"
+        }
+      ]
+    },
+    "definitions": {
+      "patterns": [
+        {
+          "name": "meta.definition.claims",
+          "match": "(\\()\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(=)(?!=|>)",
+          "captures": {
+            "1": {
+              "name": "punctuation.section.parens.begin.claims"
+            },
+            "2": {
+              "name": "variable.other.definition.claims"
+            },
+            "3": {
+              "name": "keyword.operator.assignment.claims"
+            }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.uint.claims",
+          "match": "\\b0[xX][0-9a-fA-F]+[uU]\\b"
+        },
+        {
+          "name": "constant.numeric.hex.claims",
+          "match": "\\b0[xX][0-9a-fA-F]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.claims",
+          "match": "(?:\\b[0-9]+\\.[0-9]+|(?<![A-Za-z0-9_])\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\b|\\b[0-9]+[eE][+-]?[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.uint.claims",
+          "match": "\\b[0-9]+[uU]\\b"
+        },
+        {
+          "name": "constant.numeric.integer.claims",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.claims",
+          "match": "\\b(?:true|false)\\b"
+        },
+        {
+          "name": "constant.language.null.claims",
+          "match": "\\bnull\\b"
+        },
+        {
+          "name": "keyword.operator.word.in.claims",
+          "match": "\\bin\\b"
+        },
+        {
+          "name": "invalid.illegal.reserved.claims",
+          "match": "(?<!\\.)\\b(?:as|break|const|continue|else|for|function|if|import|let|loop|namespace|package|return|var|void|while)\\b(?!\\s*:)"
+        }
+      ]
+    },
+    "macros": {
+      "patterns": [
+        {
+          "name": "support.function.macro.claims",
+          "match": "(?<=\\.)(?:all|exists|exists_one|existsOne|map|filter|transformList|transformMap|optMap|optFlatMap)(?=\\s*\\()"
+        },
+        {
+          "name": "support.function.macro.claims",
+          "match": "(?<!\\.)\\bhas(?=\\s*\\()"
+        }
+      ]
+    },
+    "named-arguments": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.named.claims"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.claims"
+            }
+          }
+        }
+      ]
+    },
+    "lambdas": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(=>)",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.lambda.claims"
+            },
+            "2": {
+              "name": "storage.type.function.arrow.claims"
+            }
+          }
+        },
+        {
+          "name": "storage.type.function.arrow.claims",
+          "match": "=>"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.optional.claims",
+          "match": "\\.\\?|\\[\\?"
+        },
+        {
+          "name": "keyword.operator.comparison.claims",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.claims",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.arithmetic.claims",
+          "match": "[+\\-*/%]"
+        },
+        {
+          "name": "keyword.operator.ternary.claims",
+          "match": "[?:]"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.language.wildcard.claims",
+          "match": "(?<![A-Za-z0-9_])_(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "variable.other.service.claims",
+          "match": "(?<![A-Za-z0-9_])_[A-Za-z][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "entity.name.function.claims",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+        },
+        {
+          "name": "entity.name.type.claims",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "variable.other.property.claims",
+          "match": "(?<=\\.)[A-Za-z_][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "variable.other.claims",
+          "match": "\\b[a-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.accessor.claims",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.separator.comma.claims",
+          "match": ","
+        },
+        {
+          "name": "punctuation.section.parens.begin.claims",
+          "match": "\\("
+        },
+        {
+          "name": "punctuation.section.parens.end.claims",
+          "match": "\\)"
+        },
+        {
+          "name": "punctuation.section.brackets.begin.claims",
+          "match": "\\["
+        },
+        {
+          "name": "punctuation.section.brackets.end.claims",
+          "match": "\\]"
+        },
+        {
+          "name": "punctuation.section.braces.begin.claims",
+          "match": "\\{"
+        },
+        {
+          "name": "punctuation.section.braces.end.claims",
+          "match": "\\}"
+        }
+      ]
+    }
+  }
+}
