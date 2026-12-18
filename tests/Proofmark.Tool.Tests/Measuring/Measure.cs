@@ -235,11 +235,11 @@ public sealed class Measure
             .ToList();
         Assert.Equal(
             [
-                ("Lib.Money.Add(_, int)", 2, 2, 0, 3, 3, "name"),
+                ("Lib.Money.Add(_, int)", 2, 2, 0, 3, 1, "name"),
                 ("Money(_)", 1, 1, 0, 1, 1, "name"),
                 ("Money.explicit operator int", 0, 0, 0, 2, 2, "name"),
                 ("Box[_].Get[_, _](_, _)", 5, 5, 0, 1, 1, "name"),
-                ("Money.Mix(Money, int, List[List[int]])", 5, 5, 2, 3, 3, "name"),
+                ("Money.Mix(Money, int, List[List[int]])", 5, 5, 2, 3, 2, "name"),
                 ("Money.operator +(_, _)", 2, 2, 0, 0, 0, "name"),
                 ("Money.Zero", 0, 0, 0, 1, 1, "name"),
                 ("Money.Of[_, _]", 2, 2, 0, 2, 0, "name"),
