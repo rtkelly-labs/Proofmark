@@ -34,13 +34,13 @@ The translated NUnit tests are MoreLINQ's, under the Apache License 2.0: see [LI
 `MoreLINQ.Claims.csproj` installs the packed `Proofmark.Testing` and references `morelinq` at exactly 4.4.0. It lists
 `claims/*.claims` as `<ProofmarkClaimsFile>` items and sets `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>`,
 so a claim the engine can't run yet is reported with its code and counted, and the rest still run.
-`Registration.cs` registers `StringComparer`, `KeyValuePair` and `OrderByDirection` for the claims that name them.
+`Registration.cs` registers `StringComparer`, `KeyValuePair` and `OrderByDirection` for the claims that name them, and
+the pool helpers.
 
-[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per operator: 141 pass and none fail. The rest
-wait on engine work or a registration:
+[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per operator: 159 pass and none fail. Batch's pooled
+overloads take the shared array pool through `SharedPool()` and `SharedIntPool()` in `Registration.cs`, as setup, until
+claims can name `ArrayPool[object].Shared` themselves. The rest wait on engine work:
 
-- `ArrayPool<object>.Shared`, which Batch's pooled overloads take: a claim has no type-argument syntax to name it
-  (PM0520, and PM0533 for the claims whose definitions use it);
 - an empty input with nothing else to type it, such as `[] -- Window(5) --> []` (PM0527);
 - lists that mix types, such as Flatten's `[1, [2, "foo"], true]` (PM0524).
 
