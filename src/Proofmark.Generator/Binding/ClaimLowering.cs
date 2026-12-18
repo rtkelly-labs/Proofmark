@@ -860,7 +860,12 @@ internal sealed class ClaimLowering
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
             SelectExpr select when !SyntaxFacts.IsValidIdentifier(select.Field) => Quoted(select),
             SelectExpr select => Lower(select.Operand) is { } operand ? $"{Dispatches(operand, select.Field, select)}.{Escape(select.Field)}" : null,
+            CallExpr { Function: Operators.OptionalSelect } select => Optional(select, "optional selection", "select the field plainly where it is always there"),
+            CallExpr { Function: Operators.OptionalIndex } index => Optional(index, "optional index", "index it plainly where the item is always there"),
+            CallExpr { Target: IdentifierExpr { Name: "optional" }, Function: "of" or "none" or "ofNonZeroValue" } call => Optional(call, "optional", "write the value itself"),
             CallExpr call => Call(call),
+            ListExpr list when Enumerable.Range(0, list.Elements.Count).Any(list.IsOptional) => Optional(list, "optional element", "write each element plainly"),
+            MapExpr map when map.Entries.Any(entry => entry.IsOptional) => Optional(map, "optional entry", "write each entry plainly"),
             ListExpr list => List(list),
             MapExpr map => Map(map),
             ComprehensionExpr comprehension => Macro(comprehension.Macro),
@@ -869,6 +874,13 @@ internal sealed class ClaimLowering
     }
 
     private string? Fail(string id, string message, Expr node) => Fail(id, message, node, node.Span.Start);
+
+    /// <summary>
+    /// CEL's optionals (<c>m.?a</c>, <c>m[?k]</c>, <c>optional.of(1)</c>, <c>[?x]</c>, <c>{?k: v}</c>), which have no .NET
+    /// value for a claim to give or compare, are PM0522 with the plain form to write instead.
+    /// </summary>
+    private string? Optional(Expr node, string form, string instead) =>
+        Fail(ClaimDiagnostics.NotRunYet, $"'{node}' is CEL's {form}, which is not run as a test yet; {instead}", node);
 
     /// <summary>
     /// A backtick-quoted field, <c>x.`a-b`</c>, names a map key, not a C# member: written as C# member access its text
