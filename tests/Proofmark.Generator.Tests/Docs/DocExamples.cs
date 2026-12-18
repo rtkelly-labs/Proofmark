@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Proofmark.Generator.Tests.Dogfood;
 using Xunit;
 
@@ -7,7 +8,7 @@ namespace Proofmark.Generator.Tests.Docs;
 /// Every fenced block of docs/*.md and README.md does what its info string says, run through the real generator and
 /// runtime (<see cref="DocRunner"/>): a doc example that stops doing what it says fails here, with its page and line.
 /// </summary>
-public sealed class DocExamples
+public sealed partial class DocExamples
 {
     /// <summary>README.md and every page under docs/, repository-relative.</summary>
     public static TheoryData<string> Pages =>
@@ -18,16 +19,75 @@ public sealed class DocExamples
             .Order(StringComparer.Ordinal),
     ];
 
+    /// <summary>The pages are found when the tests run, so a new page can't be left out; docs/ is flat, so none hides below it.</summary>
+    [Fact]
+    public void The_pages_are_every_markdown_file_of_docs_and_the_readme()
+    {
+        var pages = Pages.Select(static row => (string)row.Data).ToList();
+        var docs = System.IO.Path.Combine(OwnDocs.Root, "docs");
+
+        Assert.Contains("README.md", pages);
+        Assert.Contains(pages, static p => p.StartsWith("docs/", StringComparison.Ordinal));
+        Assert.Equal(Directory.GetFiles(docs, "*.md").Length, Directory.GetFiles(docs, "*.md", SearchOption.AllDirectories).Length);
+    }
+
+    /// <summary>Every fence of every page names a language and a verb the harness knows.</summary>
+    [Fact]
+    public void Every_fence_says_its_language_and_what_it_does()
+    {
+        var problems = Pages.Select(static row => (string)row.Data)
+            .SelectMany(static page => DocPage.Read(page, File.ReadAllText(System.IO.Path.Combine(OwnDocs.Root, page))).Problems)
+            .ToList();
+
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>Each block does what its info string says, and every block the engine should run, it ran: a block passed over fails here.</summary>
     [Theory]
     [MemberData(nameof(Pages))]
     public async Task Every_block_on_the_page_does_what_it_says(string page)
     {
         var read = DocPage.Read(page, await File.ReadAllTextAsync(System.IO.Path.Combine(OwnDocs.Root, page), TestContext.Current.CancellationToken));
 
-        var problems = await DocRunner.Run(read, OwnDocs.Root);
+        var (problems, ran) = await DocRunner.Run(read, OwnDocs.Root);
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
+        Assert.Equal(read.Blocks.Where(static b => DocPage.Runs(b.Kind)).Select(static b => b.Line), ran.Select(static b => b.Line).Order());
     }
+
+    /// <summary>
+    /// The claim, scenario and wiring codes with no verified example yet, by the page that will own them: a page that adds
+    /// one removes it here, and a new code needs an example or a place here.
+    /// </summary>
+    private static readonly string[] Pending =
+    [
+        // 03-claims: claim text.
+        "PM0510", "PM0511", "PM0534",
+        // 09-gherkin: scenarios and Gherkin run as tests, once .feature input lands.
+        "PM0601", "PM0602", "PM0603", "PM0604", "PM0605", "PM0606", "PM0607", "PM0608", "PM0609", "PM0610", "PM0611",
+        "PM0612", "PM0613", "PM0614", "PM0620", "PM0621", "PM0622", "PM0623", "PM0624", "PM0625", "PM0626", "PM0627",
+        "PM0628", "PM0630", "PM0631", "PM0701", "PM0702", "PM0703", "PM0704",
+        // 08-wiring: wiring and fakes.
+        "PM0801", "PM0805", "PM0806", "PM0807", "PM0808", "PM0809", "PM0810", "PM0811", "PM0812", "PM0813", "PM0814",
+        "PM0815", "PM0816", "PM0817",
+    ];
+
+    /// <summary>Every claim, scenario and wiring code the catalogue lists has a verified example on some page, a refusal or a shown failure, or is pending.</summary>
+    [Fact]
+    public async Task Every_catalogued_claim_code_has_a_verified_example()
+    {
+        var catalogue = await File.ReadAllTextAsync(System.IO.Path.Combine(OwnDocs.Root, "docs", "errors.md"), TestContext.Current.CancellationToken);
+        var codes = CatalogueRow().Matches(catalogue).Select(static m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToList();
+        var shown = Pages.Select(static row => (string)row.Data)
+            .SelectMany(static page => DocPage.Read(page, File.ReadAllText(System.IO.Path.Combine(OwnDocs.Root, page))).Blocks)
+            .SelectMany(static b => b.Kind.Verb is Verb.Shows ? b.Lines.Select(static l => l.Split(' ')[0]) : b.Kind.Codes)
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.Equal(Pending, codes.Where(code => !shown.Contains(code)));
+    }
+
+    [GeneratedRegex(@"^\| (PM0[5-8]\d\d) \|", RegexOptions.Multiline)]
+    private static partial Regex CatalogueRow();
 
     private const string Calc = """
         ```csharp
@@ -45,10 +105,16 @@ public sealed class DocExamples
     /// <summary>Each way a page can fail the harness, and the problem it reports.</summary>
     public static TheoryData<string, string[]> Broken => new()
     {
-        { "```\n2\n```\n", ["page.md:1: '' is no block kind; write claims, claims refuses PMxxxx, claims fails, csharp, text, or <language> from <path>"] },
-        { "```claims refuses 527\n```\n", ["page.md:1: 'claims refuses 527' is no block kind; write claims, claims refuses PMxxxx, claims fails, csharp, text, or <language> from <path>"] },
-        { "```mermaid\nflowchart LR\n```\n", ["page.md:1: 'mermaid' is no block kind; write claims, claims refuses PMxxxx, claims fails, csharp, text, or <language> from <path>"] },
-        { "```feature\nFeature: Pay\n```\n", ["page.md:1: 'feature' is no block kind; write claims, claims refuses PMxxxx, claims fails, csharp, text, or <language> from <path>"] },
+        { "```\n2\n```\n", ["page.md:1: '' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```claims refuses 527\n```\n", ["page.md:1: 'claims refuses 527' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```mermaid\nflowchart LR\n```\n", ["page.md:1: 'mermaid' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```feature\nFeature: Pay\n```\n", ["page.md:1: 'feature' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```gherkin fails\nFeature: Pay\n```\n", ["page.md:1: 'gherkin fails' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```text from README.md\nProofmark\n```\n", ["page.md:1: 'text from README.md' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```gherkin\nFeature: Pay\n  Scenario: twice\n    When f()\n    When g()\n    Then 1\n```\n", ["page.md:5: the engine refused it: PM0601 a scenario has one call under test; move setup calls into Given"] },
+        { "```gherkin\nFeature: Pay\n```\n", ["page.md:1: the feature has no scenario that reads as a claim"] },
+        { "```gherkin refuses PM0604\nFeature: Pay\n  Scenario: twice\n    When f()\n    # PM0601\n    When g()\n    Then 1\n```\n", ["page.md:1: expected PM0604, but the engine gave PM0601 at line 6: a scenario has one call under test; move setup calls into Given"] },
+        { "```gherkin refuses PM0601\nFeature: Pay\n  Scenario: twice\n    When f()\n    # PM0601\n    When g()\n    Then 1\n```\n\n```text\nPM0601 two calls\n```\n", ["page.md:10: the text block shows\n  PM0601 two calls\nbut the engine gave\n  PM0601 a scenario has one call under test; move setup calls into Given"] },
         { "```claims\n    2, 3 -- Add() --> 5\n", ["page.md:1: this block is never closed"] },
         { "Prose.\n\n```text\nPM0501\n```\n", ["page.md:3: a text block shows the messages of the claims fails or claims refuses block directly above it, and there is none"] },
         { Calc + "```claims\nM:Lib.Calc.Add(System.Int32,System.Int32)\n    2, 3 -- Add() --> 6\n```\n", ["page.md:12: the claim failed: PM0501 2, 3 -- Add() --> 6 does not hold: it gave 5"] },
@@ -68,7 +134,7 @@ public sealed class DocExamples
     [Theory]
     [MemberData(nameof(Broken))]
     public async Task A_block_that_does_not_do_what_it_says_is_reported_at_its_line(string page, string[] problems) =>
-        Assert.Equal(problems, await DocRunner.Run(DocPage.Read("page.md", page), OwnDocs.Root));
+        Assert.Equal(problems, (await DocRunner.Run(DocPage.Read("page.md", page), OwnDocs.Root)).Problems);
 
     /// <summary>Each verb, kept: a passing claim, a refusal at its marked line with its message shown, a failure with what it gave, doc claims that pass, fail and are refused, an excerpt.</summary>
     [Fact]
@@ -90,6 +156,22 @@ public sealed class DocExamples
             ```claims
             M:Lib.Calc.Add(System.Int32,System.Int32)
                 2, 3 -- Add() --> 5
+            ```
+
+            ```gherkin
+            Feature: Sum
+              Scenario: two numbers
+                When 2, 3 -- Add()
+                Then 5
+            ```
+
+            ```gherkin refuses PM0601
+            Feature: Sum
+              Scenario: twice
+                When Add(1, 2)
+                # PM0601
+                When Add(2, 3)
+                Then 5
             ```
 
             ```claims refuses PM0520
@@ -154,6 +236,12 @@ public sealed class DocExamples
             ```
             """;
 
-        Assert.Empty(await DocRunner.Run(DocPage.Read("page.md", page), OwnDocs.Root));
+        var read = DocPage.Read("page.md", page);
+
+        var (problems, ran) = await DocRunner.Run(read, OwnDocs.Root);
+
+        Assert.Empty(problems);
+        Assert.Equal(read.Blocks.Where(static b => DocPage.Runs(b.Kind)).Select(static b => b.Line), ran.Select(static b => b.Line).Order());
+        Assert.Equal(9, ran.Count);
     }
 }

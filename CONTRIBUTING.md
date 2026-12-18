@@ -56,11 +56,13 @@ We follow a strict, modern GitHub workflow across our repositories:
      when its value is altered, and holds `Dogfood/Self/*.claims` (pure CEL) to the Evaluator, the lowered C# and
      cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/errors.md` PM01–PM04
      row's Example must give its Message exactly (`Catalogue.cs`).
-   - Every fenced block in `docs/*.md` and `README.md` runs (`Generator.Tests`' `Docs/DocExamples`), and its info string
-     says what it must do: `claims` (each claim passes), `claims refuses PM0527` (that code, at the line under a
-     `# PM0527` comment or the only claim), `claims fails` (PM0501, with a `# gives ...` comment's value), `csharp` (the
+   - Every fenced block in `docs/*.md` and `README.md` runs (`Generator.Tests`' `Docs/DocExamples`). Its info string is
+     `<language> [fails | refuses PMxxxx... | from <path>]`, the language first for highlighters: `claims` (each claim
+     passes), `claims refuses PM0527` (that code, at the line under a `# PM0527` comment or the only claim), `claims fails`
+     (PM0501 or PM0502), `gherkin` (it reads as claims with no diagnostic; `gherkin refuses` as for claims), `csharp` (the
      page's library; its doc claims run, its `[assembly: ...]` lines register), `text` (the messages of the block above
-     it) or `<language> from <path>` (its lines are a file CI builds or runs, in order). Any other block fails.
+     it) or `<language> from <path>` (its lines are a file CI builds or runs, in order). Any other block fails, and so
+     does a page whose runnable blocks did not all run.
    - Hand-written source never uses `#pragma`. Generated output is the one exception: a claim whose C# uses an obsolete
      member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
      `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
