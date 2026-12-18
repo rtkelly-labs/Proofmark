@@ -63,6 +63,7 @@ internal static class WiringDiagnostics
     public const string CantFakeMember = "PM0814";
     public const string GivenOnNothing = "PM0815";
     public const string GivenTwice = "PM0816";
+    public const string Unresolved = "PM0817";
 
     private static readonly Dictionary<string, (string Title, DiagnosticSeverity Severity)> Catalogue = new(StringComparer.Ordinal)
     {
@@ -78,6 +79,7 @@ internal static class WiringDiagnostics
         [CantFakeMember] = ("A fake can't implement an interface member", DiagnosticSeverity.Error),
         [GivenOnNothing] = ("A Given gives a value to a member that returns nothing", DiagnosticSeverity.Error),
         [GivenTwice] = ("A Given covers the same call twice", DiagnosticSeverity.Error),
+        [Unresolved] = ("A collaborator's interface can't be found", DiagnosticSeverity.Error),
     };
 
     private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = Catalogue.ToDictionary(

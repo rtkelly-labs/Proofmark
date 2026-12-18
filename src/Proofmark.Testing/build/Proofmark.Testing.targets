@@ -1,0 +1,30 @@
+<Project>
+  <!--
+    Proofmark.Testing in a test project: doc claims become xUnit v3 tests. A library opts its doc claims in with
+
+      <ProofmarkDocProject Include="..\MyLib\MyLib.csproj" />
+
+    beside the ProjectReference to the library. It forwards the library's .cs files to the generator as AdditionalFiles
+    marked ProofmarkDocSource, so every diagnostic and failure points at the library's own doc line. Nothing is added to
+    the library. (The reference can't be implied: restore reads the project before this package's targets exist.)
+  -->
+  <ItemGroup>
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkDocSource" />
+  </ItemGroup>
+
+  <Target Name="ProofmarkDocSources"
+          BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun;GenerateMSBuildEditorConfigFileCore;CoreCompile"
+          Condition="'@(ProofmarkDocProject)' != ''">
+    <!-- The library's Compile items, read by importing ProofmarkDocProject.targets into its evaluation for this call only. -->
+    <MSBuild Projects="@(ProofmarkDocProject)"
+             Targets="ProofmarkCompileItems"
+             Properties="CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileDirectory)ProofmarkDocProject.targets;CustomAfterMicrosoftCommonCrossTargetingTargets=$(MSBuildThisFileDirectory)ProofmarkDocProject.targets"
+             RemoveProperties="TargetFramework;RuntimeIdentifier"
+             BuildInParallel="$(BuildInParallel)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ProofmarkDocSource" />
+    </MSBuild>
+    <ItemGroup>
+      <AdditionalFiles Include="@(_ProofmarkDocSource)" ProofmarkDocSource="true" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -39,7 +39,8 @@ value or an error value.
 - `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
   hand-written Gherkin parser (Cucumber-proven), the one-line claim parser
   (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
-- `src/Proofmark.Generator/` — source generator: doc claims to xUnit v3 tests; `src/Proofmark.Testing/` — its helpers.
+- `src/Proofmark.Generator/` — doc claims to xUnit v3 tests (PM052x), packed in
+  `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` proves it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
@@ -98,7 +99,7 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.
-- Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; never `#pragma`.
+- Suppress analyzer rules in `.editorconfig` or per project, one entry per rule with its reason; hand-written source never uses `#pragma`.
 
 ## Working rules
 
