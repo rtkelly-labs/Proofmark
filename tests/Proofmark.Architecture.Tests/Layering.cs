@@ -117,6 +117,21 @@ public sealed partial class Layering
             faults);
     }
 
+    /// <summary>A single BCL type a layer allows is admitted alone, not its namespace.</summary>
+    [Fact]
+    public void The_dependency_check_admits_a_single_allowed_BCL_type()
+    {
+        var layer = new Layer(Name(typeof(Layering).Assembly), 9, ["Proofmark.Architecture.Tests.**"])
+        {
+            MayReference = [LayerMap.Engine, "Proofmark.Claims"],
+            Foreign = ["Microsoft.CodeAnalysis"],
+            Bcl = ["System"],
+            BclTypes = ["System.Net.Http.HttpClient"],
+        };
+
+        Assert.DoesNotContain(DependencyFaults(layer, FixtureTypes.Loaded), static f => f.StartsWith(FixtureTypes.Prefix, StringComparison.Ordinal));
+    }
+
     /// <summary>A seam entry nothing uses is stale, so a seam only narrows.</summary>
     [Fact]
     public void Each_layer_uses_only_the_engine_s_seam()
@@ -218,7 +233,7 @@ public sealed partial class Layering
             .Where(d => d.Assembly != layer.Assembly)
             .Select(d => !Allowed(layer, RuntimeBcl, d.Assembly)
                     ? $"{d.Origin} depends on {d.Target.FullName}, in {d.Assembly}, which {layer.Assembly} may not reference"
-                : layer.Bcl is { } bcl && RuntimeBcl(d.Assembly) && !bcl.Contains(d.Target.Namespace.FullName)
+                : layer.Bcl is { } bcl && RuntimeBcl(d.Assembly) && !bcl.Contains(d.Target.Namespace.FullName) && !layer.BclTypes.Contains(d.Target.FullName)
                     ? $"{d.Origin} depends on {d.Target.FullName}, in {d.Target.Namespace.FullName}, which is not on {layer.Assembly}'s BCL allowlist"
                 : "")
             .Where(static f => f.Length > 0)
