@@ -102,11 +102,7 @@ public sealed partial class SampleLadder
     /// The passing claims whose alteration the engine refuses with a PM code (so it gives no test), by sample file and
     /// claim text, with the code. Each is an engine follow-up; a new one, or one whose code changes, fails the ladder.
     /// </summary>
-    private static readonly Dictionary<(string File, string Claim), string> RefusedMutants = new()
-    {
-        // Follow-up: the outcome literal [0] doesn't solve TOut on Seq.Take<T, TOut>, while the unaltered [] passes.
-        [("Linq/Seq.cs", "[1, 2, 3], 0 -- Take(twice) --> []    (twice not called)")] = "PM0527",
-    };
+    private static readonly Dictionary<(string File, string Claim), string> RefusedMutants = [];
 
     /// <summary>
     /// A passing claim altered, and what its test gave (<see langword="null"/> when it still passed), or the engine's
