@@ -1,4 +1,3 @@
-using Proofmark.Expressions;
 using Proofmark.Hosting;
 using Proofmark.Testing;
 using Proofmark.Testing.Fakes;
@@ -17,7 +16,7 @@ public sealed class HostingSurface
     [Fact]
     public void A_fragment_rebuilt_from_its_parts_equals_it_and_locates_through_its_map()
     {
-        var fragment = new FragmentWriter("pets.yaml", new Position(4, 7)).Write("f() ──▶ 1", new Position(4, 7)).ToFragment(FragmentKind.Claims, "adopt");
+        var fragment = new FragmentWriter("pets.yaml", new DocumentPosition(4, 7)).Write("f() ──▶ 1", new DocumentPosition(4, 7)).ToFragment(FragmentKind.Claims, "adopt");
         var copy = new HostedFragment(fragment.Kind, fragment.Subject, fragment.Text, fragment.Map);
 
         Assert.Equal(fragment, copy);

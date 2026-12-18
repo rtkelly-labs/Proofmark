@@ -1,5 +1,4 @@
 using System.Text;
-using Proofmark.Expressions;
 
 namespace Proofmark.Hosting;
 
@@ -17,7 +16,7 @@ namespace Proofmark.Hosting;
 /// </remarks>
 /// <param name="path">The path of the document the fragment comes from.</param>
 /// <param name="anchor">Where the fragment starts in the document; an empty fragment maps here.</param>
-public sealed class FragmentWriter(string path, Position anchor)
+public sealed class FragmentWriter(string path, DocumentPosition anchor)
 {
     private readonly StringBuilder _text = new();
     private readonly List<SourceMap.Segment> _segments = [];
@@ -31,7 +30,7 @@ public sealed class FragmentWriter(string path, Position anchor)
     /// <param name="at">The document position of the first character.</param>
     /// <returns>This writer.</returns>
     /// <exception cref="ArgumentException">The text holds a line break: a host bug, not a document error.</exception>
-    public FragmentWriter Write(string text, Position at)
+    public FragmentWriter Write(string text, DocumentPosition at)
     {
         ArgumentNullException.ThrowIfNull(text);
         if (text.IndexOf("\n", StringComparison.Ordinal) >= 0 || text.IndexOf("\r", StringComparison.Ordinal) >= 0)

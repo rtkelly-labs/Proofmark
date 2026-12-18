@@ -26,9 +26,6 @@
     <AdditionalFiles Include="../Proofmark.Cel/BannedSymbols.txt" Link="BannedSymbols.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Proofmark.Cel\Proofmark.Cel.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Hosting.Tests" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
