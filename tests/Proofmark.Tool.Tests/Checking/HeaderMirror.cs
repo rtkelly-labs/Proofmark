@@ -1,4 +1,5 @@
 using System.Reflection;
+using CsCheck;
 using Proofmark.Tool.Claims;
 using Xunit;
 
@@ -58,6 +59,87 @@ public sealed class HeaderMirror
         var mirror = MemberHeader.Parse(header, out var error);
 
         Assert.Equal((engine is null, (string?)arguments[1]), (mirror is null, error));
+    }
+
+    // Headers made of the pieces a header is written with, well formed or not: names, dots, holes, brackets, operators.
+    private static readonly Gen<string> Pieces = Gen.OneOf(
+        [.. new[]
+        {
+            "Calc", "Lib", "Add", "_", "int", "x1", ".", ".", ",", ", ", " ", "(", ")", "[", "]", "?", "[,]",
+            "operator ", "implicit ", "explicit ", "==", "+", ">>>", "true", "!", "1", "@", "(_, _)", "[_]",
+        }.Select(Gen.Const)]).Array[1, 12].Select(static pieces => string.Concat(pieces));
+
+    private static Gen<string> Pick(params string[] choices) => Gen.OneOf([.. choices.Select(Gen.Const)]);
+
+    // A type as a header writes it: a hole, or a dotted name with type arguments, then ? and ranks.
+    private static Gen<string> Type(int depth) => depth == 0
+        ? Pick("_", "int", "Lib.Money", "string")
+        : Gen.Select(
+            Gen.OneOf(Type(0), Gen.Select(Pick("List", "Lib.Box", "Func"), Type(depth - 1).Array[1, 3], static (name, arguments) => $"{name}[{string.Join(", ", arguments)}]")),
+            Pick("", "", "?", "[]", "[,]", "?[]"),
+            static (type, suffix) => type + suffix);
+
+    // A header as one is written: a dotted name, its type arguments and parameters, or an operator and its operands.
+    private static readonly Gen<string> WellFormed = Gen.Select(
+        Pick("Calc", "Lib.Calc", "Lib.Box[_]", "NodaTime.Text.InstantPattern"),
+        Gen.OneOf(
+            Gen.Select(Pick("Add", "Of", "Parse"), Gen.OneOf(Gen.Const(""), Type(1).Array[1, 2].Select(static types => $"[{string.Join(", ", types)}]")), static (name, arguments) => $".{name}{arguments}"),
+            Pick(".operator ==", ".operator +", ".operator true", ".implicit operator decimal", ".explicit operator int?", "")),
+        Gen.OneOf(Gen.Const(""), Gen.Const("()"), Type(2).Array[1, 3].Select(static types => $"({string.Join(", ", types)})")),
+        Pick("", "", "", " ", "x", ")", "(", ",", "[", "."),
+        static (type, member, parameters, noise) => type + member + parameters + noise);
+
+    [Fact]
+    public void Any_header_reads_as_the_generator_reads_it_its_shape_included() => Gen.OneOf(Pieces, WellFormed, WellFormed).Sample(static header =>
+    {
+        var arguments = new object?[] { header, null };
+        var engine = Engine.Invoke(null, arguments);
+        var mirror = MemberHeader.Parse(header, out var error);
+
+        Assert.Equal((string?)arguments[1], error);
+        Assert.Equal(Engined(engine), Mirrored(mirror));
+    });
+
+    // The engine's header, read as text by its records' properties: the segments, the operator's token, the parameters.
+    private static string? Engined(object? header) => header is null ? null : string.Join(" ",
+        Text(Property(header, "Segments"), static segment => $"{Property(segment, "Name")}{Arguments(Property(segment, "Arguments"))}", "."),
+        Property(header, "Operator") is { } op ? (string)Property(op, "Token")! : "-",
+        Arguments(Property(header, "Parameters")));
+
+    private static string Arguments(object? types) => types is null ? "-" : $"<{Text(types, EngineType)}>";
+
+    private static string EngineType(object? type) => type!.GetType().Name switch
+    {
+        "HoleName" => "_",
+        "Named" => $"{string.Join('.', (IEnumerable<string>)Property(type, "Parts")!)}{(Property(type, "Arguments") is System.Collections.ICollection { Count: > 0 } named ? $"<{Text(named, EngineType)}>" : "")}",
+        "ArrayName" => $"{EngineType(Property(type, "Element"))}[{new string(',', (int)Property(type, "Commas")!)}]",
+        _ => $"{EngineType(Property(type, "Inner"))}?",
+    };
+
+    private static string? Mirrored(MemberHeader? header) => header is null ? null : string.Join(" ",
+        string.Join(".", header.Segments.Select(static segment => $"{segment.Name}{MirrorArguments(segment.Arguments)}")),
+        header.Operator ?? "-",
+        MirrorArguments(header.Parameters));
+
+    private static string MirrorArguments(IReadOnlyList<HeaderType>? types) => types is null ? "-" : $"<{string.Join(", ", types.Select(MirrorType))}>";
+
+    private static string MirrorType(HeaderType type) =>
+        $"{string.Join('.', type.Parts)}{(type.Arguments.Count > 0 ? $"<{string.Join(", ", type.Arguments.Select(MirrorType))}>" : "")}{type.Suffix}";
+
+    private static string Text(object? items, Func<object?, string> each, string separator = ", ") =>
+        string.Join(separator, ((System.Collections.IEnumerable)items!).Cast<object?>().Select(each));
+
+    private static object? Property(object? of, string name) => of!.GetType().GetProperty(name)!.GetValue(of);
+
+    [Fact]
+    public void Every_operator_a_header_may_name_has_the_names_C_sharp_compiles_it_to()
+    {
+        string[] words = ["true", "false", "implicit", "explicit"];
+
+        Assert.All(
+            MemberHeader.Operators.Concat(words),
+            static op => Assert.True(Proofmark.Tool.Measuring.Measures.OperatorNames.ContainsKey(op), op));
+        Assert.Equal(MemberHeader.Operators.Length + words.Length, Proofmark.Tool.Measuring.Measures.OperatorNames.Count);
     }
 
     [Fact]

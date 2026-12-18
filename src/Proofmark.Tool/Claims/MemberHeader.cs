@@ -17,7 +17,7 @@ namespace Proofmark.Tool.Claims;
 internal sealed record MemberHeader(IReadOnlyList<HeaderSegment> Segments, string? Operator, IReadOnlyList<HeaderType>? Parameters)
 {
     // Longest first, so >>> is read before >> and > could be.
-    private static readonly string[] Operators =
+    internal static readonly string[] Operators =
         [">>>", "==", "!=", "<=", ">=", "++", "--", "<<", ">>", "+", "-", "*", "/", "%", "<", ">", "!", "~", "&", "|", "^"];
 
     /// <summary>Whether a header is a member's name rather than its documentation ID (<c>M:</c>, <c>P:</c>).</summary>

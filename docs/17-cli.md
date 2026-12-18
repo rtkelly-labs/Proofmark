@@ -152,10 +152,14 @@ layout/tidy.claims       4      30         1.2           0             0        
 
 ## optimise
 
-`optimise` drops the qualifiers a claim line need not write. R1 drops a namespace the claims import, and R2 calls the
-header's member bare:
+`optimise` drops the qualifiers a claim line need not write:
 
-```claims from tests/Proofmark.Tool.Tests/Docs/examples/qualified/parse.claims
+| Rule | Drops | Before | After |
+|---|---|---|---|
+| R1 | a namespace the claims import | `throws Lib.Text.BadInput` | `throws BadInput` |
+| R2 | the type before the header's member | `Calc.Parse("1")` | `Parse("1")` |
+
+```claims from tests/Proofmark.Tool.Tests/Docs/examples/Lib.Tests/claims/parse.claims
 using Lib.Text
 
 Lib.Calc.Parse
@@ -163,16 +167,37 @@ Lib.Calc.Parse
     Calc.Parse("x") --> throws Lib.Text.BadInput
 ```
 
-A rewrite is kept only where it changes nothing the claim binds. The project is built twice in a scratch folder, its
-`.claims` files as they are and as rewritten, and each line's compiled test must name the same members and types. The
-files and the project's own output stay untouched until `--write`. Without a build, each rewrite is listed unproven:
+A rewrite is kept only if its line binds the same members, and nothing is written until `--write`:
 
 ```bash from tests/Proofmark.Tool.Tests/Docs/optimise.transcript
-$ proofmark optimise qualified/parse.claims --no-build
-qualified/parse.claims:4: R2 drops 'Calc.': not proven (--no-build)
-qualified/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.': not proven (--no-build)
+$ proofmark optimise Lib.Tests/claims/parse.claims
+Lib.Tests/claims/parse.claims:4: R2 drops 'Calc.'
+Lib.Tests/claims/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.'
+2 lines bind the same when rewritten (--write applies them); 0 not rewritten
+# exit 0
+```
+
+Without a build, each rewrite is listed unproven:
+
+```bash from tests/Proofmark.Tool.Tests/Docs/optimise.transcript
+$ proofmark optimise Lib.Tests/claims/parse.claims --no-build
+Lib.Tests/claims/parse.claims:4: R2 drops 'Calc.': not proven (--no-build)
+Lib.Tests/claims/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.': not proven (--no-build)
 0 lines bind the same when rewritten; 2 not rewritten
 # exit 0
 ```
 
-It takes `check`'s build options, and `measure`'s `--docs` and `--import`.
+Its options:
+
+```bash from src/Proofmark.Tool/Commands/OptimiseCommand.cs
+Options:
+  --write                    Rewrite the files with the rewrites that bind the same.
+  --no-build                 List the rewrites unproven: no build, so no --write.
+  --docs <file.xml>          A package's XML documentation (repeatable), as for measure.
+  --import <namespace>       A namespace the claims import (repeatable), as for measure.
+  -c, --configuration <c>    The build configuration.
+  -f, --framework <tfm>      Build one target framework (default: the project's first).
+  -p:Name=Value              An MSBuild property for the build.
+
+Exit code: 0, 1 when a project does not build, 2 for a usage error.
+```

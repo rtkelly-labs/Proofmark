@@ -436,7 +436,7 @@ internal static partial class Measures
     private sealed record HeaderInfo(DocumentationId Id, int Overloads, int SameCount, HeaderMeasure Measure);
 
     // The names C# compiles an operator to: + and - are binary or unary, so either.
-    private static readonly Dictionary<string, string[]> OperatorNames = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string[]> OperatorNames = new(StringComparer.Ordinal)
     {
         ["=="] = ["op_Equality"],
         ["!="] = ["op_Inequality"],
