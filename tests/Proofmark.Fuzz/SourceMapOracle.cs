@@ -1,4 +1,3 @@
-using Proofmark.Expressions;
 using Proofmark.Hosting;
 
 namespace Proofmark.Fuzz;
@@ -11,7 +10,7 @@ namespace Proofmark.Fuzz;
 /// </summary>
 internal static class SourceMapOracle
 {
-    private static readonly Position Anchor = new(2, 3);
+    private static readonly DocumentPosition Anchor = new(2, 3);
 
     public static void Check(string text)
     {
@@ -53,7 +52,7 @@ internal static class SourceMapOracle
                 }
 
                 to = Math.Min(to + (to < line.Length && line[to] != '\r' ? 1 : 0), line.Length);
-                _ = writer.Write(line[from..to], new Position(index + 1, from + 1));
+                _ = writer.Write(line[from..to], new DocumentPosition(index + 1, from + 1));
                 for (var i = 0; i < to - from; i++)
                 {
                     written.Add((fragmentLine, column + i, index + 1, from + 1 + i));

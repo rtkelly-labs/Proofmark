@@ -8,10 +8,11 @@ PM0103                                   8
 PM0105                                1311
 PM0510                                  22
 PM0511                                 363
-PM0520                                  77
+PM0520                                  81
 PM0524                                   3
-PM0525                                  37
+PM0525                                  22
 PM0527                                  68
+PM0533                                  13
 PM0602                                 161
 
 ## own
@@ -21,32 +22,33 @@ PM0103                                   8
 PM0105                                1311
 PM0510                                  22
 PM0511                                 363
-PM0520                                  77
+PM0520                                  81
 PM0524                                   3
-PM0525                                  37
+PM0525                                  22
 PM0527                                  68
+PM0533                                  13
 PM0602                                 161
 
 ## rewritten, forwarded
-test classes                           250
-tests                                  366
+test classes                           259
+tests                                  395
 PM0105                                  22
 PM0510                                  22
 PM0511                                  22
-PM0520                                  27
-PM0524                                  31
-PM0525                                 276
-PM0527                                 402
+PM0520                                  26
+PM0524                                  28
+PM0525                                 239
+PM0527                                 414
 PM0531                                   1
 
 ## rewritten, own
-test classes                           250
-tests                                  366
+test classes                           259
+tests                                  395
 PM0105                                  22
 PM0510                                  22
 PM0511                                  22
-PM0520                                  27
-PM0524                                  31
-PM0525                                 276
-PM0527                                 402
+PM0520                                  26
+PM0524                                  28
+PM0525                                 239
+PM0527                                 414
 PM0531                                   1

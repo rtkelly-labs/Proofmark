@@ -171,9 +171,9 @@ public sealed class PipelineModels
                 faults.Add($"{path} is a Roslyn {type.Name}");
             }
         }
-        else if ((type.Assembly == Src.Scenarios || type.Assembly == Src.Cel) && Record(type))
+        else if ((type.Assembly == Src.Claims || type.Assembly == Src.Cel) && Record(type))
         {
-            // A claim's records hold their lists as EquatableList behind IReadOnlyList; Proofmark.Scenarios.Tests'
+            // A claim's records hold their lists as EquatableList behind IReadOnlyList; Proofmark.Claims.Tests'
             // ValueEquality pins that they compare by value, so they are values here.
         }
         else if (type.IsGenericType && type.GetGenericTypeDefinition().FullName == "Proofmark.Generator.Model.EquatableArray`1")

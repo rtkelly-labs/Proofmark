@@ -15,6 +15,12 @@ namespace Proofmark.Generator.DocClaims;
 internal sealed record DocLine(string Text, string Raw, SourceSpot Spot)
 {
     /// <summary>
+    /// A <c>.claims</c> claim's place among its header's claims, counted before the header splits between overloads, so
+    /// its key is the same whichever overload it binds; zero for a doc comment's line, numbered in its block.
+    /// </summary>
+    public int Ordinal { get; init; }
+
+    /// <summary>
     /// The source column of the character at <paramref name="index"/> in <see cref="Text"/>.
     /// <code>
     /// DocLine("x => 1", "x =&amp;gt; 1", col 5) ── SourceColumn(5) ──▶ 13    ('1' sits after the 4-character entity)
@@ -26,7 +32,11 @@ internal sealed record DocLine(string Text, string Raw, SourceSpot Spot)
 /// <summary>A <c>&lt;code&gt;</c> block: its non-blank lines in order, and its <c>lang</c> attribute if any.</summary>
 /// <param name="Lang">The <c>lang</c> attribute (<c>gherkin</c> blocks belong to the Gherkin front end), or null.</param>
 /// <param name="Lines">The non-blank lines, in order.</param>
-internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines);
+internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines)
+{
+    /// <summary>Whether the block never closes: its lines run to the comment's end, and its claims are not run.</summary>
+    public bool Unclosed { get; init; }
+}
 
 /// <summary>
 /// A documented member and the claim blocks of its doc comment, bound by the semantic model. It holds no symbols or
@@ -37,11 +47,21 @@ internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines);
 /// </code>
 /// </summary>
 /// <param name="DocId">The member's documentation ID, as the compiler writes it in the doc XML.</param>
-/// <param name="Kind">What the member is: a method, a constructor, a property, an operator or a type.</param>
+/// <param name="Kind">What the member is: a method, a constructor, a property, an operator or a type, or one no claim documents.</param>
 /// <param name="Name">The member's name in a claim: <c>Map</c>, <c>Option</c> for a type or constructor.</param>
 /// <param name="Spot">Where the member is declared.</param>
 /// <param name="Blocks">Its claim blocks, in order.</param>
-internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, SourceSpot Spot, EquatableArray<DocBlock> Blocks);
+internal sealed record DocMember(string DocId, DocMemberKind Kind, string Name, SourceSpot Spot, EquatableArray<DocBlock> Blocks)
+{
+    /// <summary>The namespaces its <c>.claims</c> file imports with <c>using</c> lines; none for a doc comment.</summary>
+    public EquatableArray<string> Imports { get; init; } = EquatableArray<string>.Empty;
+
+    /// <summary>
+    /// The <c>.claims</c> file, relative to its project, and its header's ordinal, which its claims' keys start with
+    /// (<c>claims/lib.claims#2</c>); empty for a doc comment, whose claims' keys start with its ID.
+    /// </summary>
+    public string Source { get; init; } = "";
+}
 
 /// <summary>
 /// A declaration that may carry claims, bound to its symbol: the pipeline's one step that holds syntax. The node
@@ -63,7 +83,7 @@ internal enum DocMemberKind
     /// <summary>A constructor.</summary>
     Constructor,
 
-    /// <summary>A property or indexer.</summary>
+    /// <summary>A property.</summary>
     Property,
 
     /// <summary>A user-defined operator or conversion.</summary>
@@ -71,4 +91,16 @@ internal enum DocMemberKind
 
     /// <summary>A type: its block is a legend, not a claim.</summary>
     Type,
+
+    /// <summary>An indexer, which no claim form documents: its claims are reported, not run.</summary>
+    Indexer,
+
+    /// <summary>An event, which no claim form documents: its claims are reported, not run.</summary>
+    Event,
+
+    /// <summary>A field or enum member, which no claim form documents: its claims are reported, not run.</summary>
+    Field,
+
+    /// <summary>A finalizer, which no claim form documents: its claims are reported, not run.</summary>
+    Finalizer,
 }

@@ -1,5 +1,5 @@
+using Proofmark.Claims.Gherkin;
 using Proofmark.Expressions;
-using Proofmark.Scenarios.Gherkin;
 using Xunit;
 
 namespace Proofmark.Regression.Tests.Surface;
@@ -133,5 +133,5 @@ public sealed class ExpressionSurface
             scenario.Steps.Select(static s => s.KeywordType));
     }
 
-    private static Expr Parse(string text) => Proofmark.Scenarios.SpecParser.Parse(new Source(text)).Expression!;
+    private static Expr Parse(string text) => Proofmark.Claims.SpecParser.Parse(new Source(text)).Expression!;
 }

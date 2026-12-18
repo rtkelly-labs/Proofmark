@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        assembly: [ Proofmark.Cel, Proofmark.Scenarios, Proofmark.Generator, Proofmark.Testing, Proofmark.Hosting ]
+        assembly: [ Proofmark.Cel, Proofmark.Claims, Proofmark.Generator, Proofmark.Testing, Proofmark.Hosting ]
     env:
       ASSEMBLY: ${{ matrix.assembly }}
     steps:

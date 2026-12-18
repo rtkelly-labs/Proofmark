@@ -4,17 +4,18 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Fuzz;
 
 /// <summary>
-/// The claim generator over hostile claim text (docs/security.md, surface 1): the input is a doc-comment claim block,
-/// its lines claims and definitions, on a library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
+/// The claim generator over hostile claim text (docs/16-security.md, surface 1): the input is a doc-comment claim block,
+/// its lines claims and definitions, on a static and an instance library member, read through <c>&lt;ProofmarkDocProject&gt;</c> as a pull request or a dependency would put it there.
 /// The generator never throws; every file it adds parses cleanly; each test it writes is a public method whose body
-/// is <c>checked { await global::Proofmark.Testing.ClaimCheck.…(…); }</c> and nothing else; every name in it is one
+/// is its timing, <c>using var proofmarkTiming = global::Proofmark.Testing.ClaimTiming.Start("key", line);</c>, then
+/// <c>checked { await global::Proofmark.Testing.ClaimCheck.…(…); }</c> and nothing else; every name in it is one
 /// the claim's parsed tree uses, the library declares, or Proofmark's helpers define, so no text of the claim becomes
 /// a name it never wrote; and no compile error comes from generated code, because a claim that doesn't compile is a
 /// PMxxxx, never a CSxxxx.
@@ -31,6 +32,7 @@ internal static class GeneratorOracle
         {
             public sealed class FactAttribute : System.Attribute { public string DisplayName { get; set; } }
             public sealed class TheoryAttribute : System.Attribute { public string DisplayName { get; set; } }
+            [System.AttributeUsage(System.AttributeTargets.All, AllowMultiple = true)]
             public sealed class TraitAttribute(string name, string value) : System.Attribute { }
             public sealed class MemberDataAttribute(string name) : System.Attribute { }
             public sealed class TheoryDataRow(params object[] values) { public string TestDisplayName { get; set; } }
@@ -69,6 +71,28 @@ internal static class GeneratorOracle
                 /// </code>
                 public static int Add(int a, int b) => a + b;
             }
+
+            // The same block on an instance member, so a claim written through its type reaches one: "Meter.Read(1) --> 1" seeds it.
+            public sealed class Meter
+            {
+                /// <summary>Reads.</summary>
+                /// <code>
+                /// {{line}}
+                /// </code>
+                public int Read(int n) => n;
+            }
+
+            // The same block on a constructor, whose claims name its type: "Gauge(2).N --> 2" seeds it.
+            public sealed class Gauge
+            {
+                /// <summary>Makes a gauge.</summary>
+                /// <code>
+                /// {{line}}
+                /// </code>
+                public Gauge(int n) => N = n;
+
+                public int N { get; }
+            }
             """;
         var compiled = CSharpCompilation.Create("Lib", [CSharpSyntaxTree.ParseText(library, Parse, LibPath)], Platform.Value, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         using var image = new MemoryStream();
@@ -95,7 +119,7 @@ internal static class GeneratorOracle
             var parsed = string.Join("\n", source.SyntaxTree.GetDiagnostics().Select(static d => d.ToString()));
             OracleException.Require(parsed.Length == 0, "every generated file parses cleanly", text, $"{parsed}\n{source.SourceText}");
             var stray = Stray(root).Concat(Unwritten(root, Names(line))).ToList();
-            OracleException.Require(stray.Count == 0, "a generated test is checked { await ClaimCheck…; } and nothing else", text, $"{string.Join("\n", stray)}\n{source.SourceText}");
+            OracleException.Require(stray.Count == 0, "a generated test is its timing, then checked { await ClaimCheck…; }, and nothing else", text, $"{string.Join("\n", stray)}\n{source.SourceText}");
         }
 
         var leaked = output.GetDiagnostics()
@@ -127,7 +151,8 @@ internal static class GeneratorOracle
 
                 foreach (var test in @class.Members)
                 {
-                    if (test is not MethodDeclarationSyntax { Body.Statements: [CheckedStatementSyntax { Block.Statements: [ExpressionStatementSyntax { Expression: AwaitExpressionSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax check } } }] }] }
+                    if (test is not MethodDeclarationSyntax { Body.Statements: [LocalDeclarationStatementSyntax timing, CheckedStatementSyntax { Block.Statements: [ExpressionStatementSyntax { Expression: AwaitExpressionSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax check } } }] }] }
+                        || !Timing(timing)
                         || !check.Expression.ToString().Equals("global::Proofmark.Testing.ClaimCheck", StringComparison.Ordinal)
                             && !check.Expression.ToString().StartsWith("global::Proofmark.Testing.ClaimCheck.Of(", StringComparison.Ordinal))
                     {
@@ -138,11 +163,19 @@ internal static class GeneratorOracle
         }
     }
 
+    /// <summary>
+    /// The test's timing, exactly <c>using var proofmarkTiming = global::Proofmark.Testing.ClaimTiming.Start("key", line);</c>:
+    /// a string literal and a number, so no claim text reaches it as code.
+    /// </summary>
+    private static bool Timing(LocalDeclarationStatementSyntax timing) =>
+        timing is { UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword, Declaration: { Type: IdentifierNameSyntax { IsVar: true }, Variables: [{ Identifier.ValueText: "proofmarkTiming", Initializer.Value: InvocationExpressionSyntax { Expression: var start, ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression } }, { Expression: LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NumericLiteralExpression } }] } }] } }
+            && start.ToString().Equals("global::Proofmark.Testing.ClaimTiming.Start", StringComparison.Ordinal);
+
     // The names the generated code may use that no claim writes: the qualifiers of Proofmark's helpers and of LINQ, and
     // the library's own types and members.
     private static readonly HashSet<string> Helpers = new(StringComparer.Ordinal)
     {
-        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc",
+        "global", "Proofmark", "Testing", "ClaimCheck", "ClaimTiming", "Start", "var", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc", "Meter", "Read", "Gauge", "N", "ClaimPattern", "Any", "Tag", "a",
     };
 
     /// <summary>

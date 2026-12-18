@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The architecture suite: layering, cycles, Roslyn's reach, InternalsVisibleTo edges, sealed public classes, static
-       state and the generator's cached models, read from the built src assemblies with ArchUnitNET (their IL) and
-       reflection. It reaches no internals: what it inspects it reads, so it needs no InternalsVisibleTo grant. -->
+  <!-- The architecture suite: the layer map (LayerMap.cs) and the rules it generates, the CEL engine's isolation,
+       InternalsVisibleTo edges, sealed public classes, static state and the generator's cached models, read from the
+       built src assemblies with ArchUnitNET and Cecil (their IL) and reflection. It reaches no internals: what it inspects it reads, so it needs no InternalsVisibleTo grant. -->
   <ItemGroup>
-    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Claims/Proofmark.Claims.csproj" />
     <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
     <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
+    <!-- The CLI, built on its own branch: the layer map checks it when it is present (LayerMap.cs, Optional). -->
+    <ProjectReference Include="../../src/Proofmark.Tool/Proofmark.Tool.csproj" Condition="Exists('../../src/Proofmark.Tool/Proofmark.Tool.csproj')" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

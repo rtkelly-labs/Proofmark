@@ -1,0 +1,288 @@
+# Outcomes
+
+What follows `-->` is the outcome:
+
+| Form | Checks | Section |
+|---|---|---|
+| a value | the call gives a value equal to it | [A value](#a-value), [A projection](#a-projection) |
+| `throws` and a type | the call throws that exception | [throws](#throws) |
+| `runs` | the call completes, whatever it gives | [runs](#runs) |
+| a pattern with `_` | the call gives a value of that shape | [Holes](#holes) |
+| `f(1) runs` | a stand-in was called with those arguments | [Stand-ins](#stand-ins) |
+| `(f not called)`, after four spaces | a stand-in was not called | [Stand-ins](#stand-ins) |
+
+This page's claims are about this library:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Lib;
+
+public sealed record Failure(string Message);
+
+public sealed class EmptyText() : Exception("no text");
+
+/// <summary>Ok or failed; its own Equals compares by reference.</summary>
+public sealed class Result(object? value, string message)
+{
+    public object? Value => value;
+
+    public string Message => message;
+}
+
+public static class Text
+{
+    public static Result Parse(string text) => int.TryParse(text, out var n) ? new(n, "") : new(null, "not a number");
+
+    public static List<int> Split(string text) =>
+        [.. text.Split(',').Select(int.Parse)];
+
+    public static Dictionary<string, int> Tally(string text) =>
+        text.Split(' ').GroupBy(w => w).ToDictionary(g => g.Key, g => g.Count());
+
+    public static int Length(string text) => text.Length == 0 ? throw new EmptyText() : text.Length;
+
+    public static int OrElse(int? value, Func<int> fallback) => value ?? fallback();
+
+    public static void Each(int[] items, Action<int> visit) => Array.ForEach(items, visit);
+
+    public static Boxed<T> Wrap<T>(T value) => new(value);
+}
+
+/// <summary>Its own Equals compares by reference.</summary>
+public sealed class Boxed<T>(T value)
+{
+    public T Value => value;
+}
+```
+
+```csharp
+[assembly: Proofmark.Testing.ProofmarkNamespace("Lib")]
+```
+
+## A value
+
+A list compares item by item, a map key by key:
+
+```claims
+Lib.Text.Split
+    "1,2,3" -- Split() --> [1, 2, 3]
+
+Lib.Text.Tally
+    "a b a" -- Tally() --> {"a": 2, "b": 1}
+```
+
+A failing claim shows what the call gave:
+
+```claims fails
+Lib.Text.Split
+    "1,2" -- Split() --> [1, 2, 3]
+```
+
+```text
+PM0501 "1,2" -- Split() --> [1, 2, 3] does not hold: it gave [1, 2]
+```
+
+## A projection
+
+A registered `[ProofmarkProjection]` method says how claims compare a type whose own `Equals` doesn't compare by value:
+
+```csharp
+[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Results))]
+
+namespace Lib;
+
+public static class Results
+{
+    public static Result Ok(object value) => new(value, "");
+
+    public static Failure Fail(string message) => new(message);
+
+    public static Boxed<T> Box<T>(T value) => new(value);
+
+    [Proofmark.Testing.ProofmarkProjection]
+    public static object CompareAs(Result result) => result.Value is { } value ? ("Ok", value) : new Failure(result.Message);
+
+    [Proofmark.Testing.ProofmarkProjection]
+    public static object CompareAs<T>(Boxed<T> boxed) => ("Box", boxed.Value);
+}
+```
+
+```claims
+Lib.Text.Parse
+    "1" -- Parse() --> Ok(1)
+```
+
+```claims fails
+Lib.Text.Parse
+    "1" -- Parse() --> Ok(2)
+```
+
+```text
+PM0501 "1" -- Parse() --> Ok(2) does not hold: it gave ("Ok", 1)
+```
+
+A projection over a generic type takes it over its own type parameters, and is registered for each closed type the
+claims compare:
+
+```claims
+Lib.Text.Wrap
+    1 -- Wrap() --> Box(1)
+    "a" -- Wrap() --> Box("a")
+```
+
+Any other generic shape is PM0526:
+
+```csharp refuses PM0526
+// PM0526
+[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Tags))]
+
+namespace Lib;
+
+public static class Tags
+{
+    [Proofmark.Testing.ProofmarkProjection]
+    public static object CompareAs<T>(T value) => value!;
+}
+```
+
+```text
+PM0526 Tags.CompareAs can't be a projection: a generic projection takes a generic type over its own type parameters, each without constraints, such as CompareAs<T>(Result<T> result)
+```
+
+## throws
+
+`throws` names the exception the call throws:
+
+```claims
+Lib.Text.Split
+    "1,x" -- Split() --> throws System.FormatException
+
+Lib.Text.Length
+    "" -- Length() --> throws EmptyText
+```
+
+```claims fails
+Lib.Text.Split
+    "1" -- Split() --> throws System.FormatException
+
+Lib.Text.Length
+    "" -- Length() --> throws System.ArgumentException
+```
+
+```text
+PM0501 "1" -- Split() --> throws System.FormatException does not hold: it threw nothing
+PM0501 "" -- Length() --> throws System.ArgumentException does not hold: it threw EmptyText: no text
+```
+
+## runs
+
+`--> runs` claims only that the call completes without throwing; it works on a member that returns nothing:
+
+```claims
+Lib.Text.Split
+    "1,2" -- Split() --> runs
+
+Lib.Text.Each
+    [1] -- Each(f) --> runs
+```
+
+```claims fails
+Lib.Text.Length
+    "" -- Length() --> runs
+```
+
+```text
+PM0501 "" -- Length() --> runs does not hold: it threw EmptyText: no text
+```
+
+## Holes
+
+`_` matches any value as a list's item, a map's value or a call's argument:
+
+```claims
+Lib.Text.Split
+    "1,2,3" -- Split() --> [_, 2, _]
+
+Lib.Text.Tally
+    "a b a" -- Tally() --> {"a": _, "b": 1}
+
+Lib.Text.Parse
+    "1" -- Parse() --> Ok(_)
+```
+
+A call with holes matches a value projected as its name and arguments, `("Ok", 1)` for `Ok(_)`:
+
+```claims fails
+Lib.Text.Parse
+    "x" -- Parse() --> Ok(_)
+    # gives Failure { Message = not a number }
+```
+
+With every argument a hole, a call also matches any projected value of its result type:
+
+```claims
+Lib.Text.Parse
+    "x" -- Parse() --> Fail(_)
+    "x" -- Parse() --> Failure(_)
+```
+
+A list with holes has a length, and a map with holes has exactly its keys:
+
+```claims fails
+Lib.Text.Split
+    "1,2" -- Split() --> [_, 2, _]
+
+Lib.Text.Tally
+    "a b" -- Tally() --> {"a": _}
+```
+
+```text
+PM0501 "1,2" -- Split() --> [_, 2, _] does not hold: it gave [1, 2]
+PM0501 "a b" -- Tally() --> {"a": _} does not hold: it gave {"a": 1, "b": 1}
+```
+
+`_` anywhere else is PM0522:
+
+```claims refuses PM0522
+Lib.Text.Split
+    # PM0522
+    "1" -- Split() --> _
+    # PM0522
+    "1" -- Split() --> [_ + 1]
+```
+
+```text
+PM0522 '--> _' says nothing about what the call gives; write --> runs to claim only that it completes
+PM0522 '_' matches any value only in an outcome, as a list's item, a map's value or a call's argument, such as Fail(_)
+```
+
+## Stand-ins
+
+A name the claim passes at a delegate parameter and never defines is a stand-in, which records its calls and returns
+a default; one used anywhere else is PM0525 ([07-binding.md](./07-binding.md#stand-ins-and-definitions)). A note after four spaces checks it was not called; `--> f(1) runs` that it was called with those arguments:
+
+```claims
+Lib.Text.OrElse
+    5 -- OrElse(f) --> 5    (f not called)
+    5 -- OrElse(() => 99) --> 5    (fallback not called)
+    null -- OrElse(f) --> 0
+
+Lib.Text.Each
+    [1, 2] -- Each(f) --> f(1) runs
+```
+
+```claims fails
+Lib.Text.OrElse
+    null -- OrElse(f) --> 0    (f not called)
+
+Lib.Text.Each
+    [2] -- Each(f) --> f(1) runs
+```
+
+```text
+PM0502 f was called once, with (); the claim says it was not called
+PM0501 [2] -- Each(f) --> f(1) runs does not hold: f was called once, with (2)
+```

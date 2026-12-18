@@ -1,11 +1,11 @@
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Fakes;
 using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.Binding;
 

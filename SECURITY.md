@@ -8,7 +8,7 @@
 
 ## Threat Model
 
-What Proofmark defends, against whom, and the findings of each security pass: [docs/security.md](docs/security.md).
+What Proofmark defends, against whom, and the findings of each security pass: [docs/16-security.md](docs/16-security.md).
 
 ## Reporting a Vulnerability
 

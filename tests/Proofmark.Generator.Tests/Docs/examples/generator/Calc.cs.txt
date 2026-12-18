@@ -1,0 +1,10 @@
+namespace Lib;
+
+public static class Calc
+{
+    /// <code>
+    /// 2, 3 -- Add() --> 5
+    /// -1, 1 -- Add() --> 0
+    /// </code>
+    public static int Add(int a, int b) => a + b;
+}

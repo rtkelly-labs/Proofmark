@@ -54,15 +54,24 @@ We follow a strict, modern GitHub workflow across our repositories:
      `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the
      target's pinned count), and `Generator.Tests`' `Dogfood/` runs them in process, requires each to fail with PM0501
      when its value is altered, and holds `Dogfood/Self/*.claims` (pure CEL) to the Evaluator, the lowered C# and
-     cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/errors.md` PM01–PM04
+     cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/12-errors.md` PM01–PM04
      row's Example must give its Message exactly (`Catalogue.cs`).
+   - Every fenced block in `docs/*.md` and `README.md` runs (`Generator.Tests`' `Docs/DocExamples`). Its info string is
+     `<language> [fails | refuses PMxxxx... | from <path>]`, the language first for highlighters: `claims` (each claim
+     passes), `claims refuses PM0527` (that code, at the line under a `# PM0527` comment or the only claim), `claims fails`
+     (PM0501 or PM0502), `gherkin` (it reads as claims with no diagnostic; `gherkin refuses` as for claims), `csharp` (the
+     page's library; its doc claims run, its `[assembly: ...]` lines register), `text` (the messages of the block above
+     it) or `<language> from <path>` (its lines are a file CI builds or runs, in order). Any other block fails, and so
+     does a page whose runnable blocks did not all run.
    - Hand-written source never uses `#pragma`. Generated output is the one exception: a claim whose C# uses an obsolete
      member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
      `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
      the user unchanged.
-   - `tests/Proofmark.Architecture.Tests` holds the layering, InternalsVisibleTo, sealed-class, static-state and
-     cached-model rules. A new grant, layer edge or changing static field is a decision: add it to the rule's list
-     with its reason in the same commit.
+   - `tests/Proofmark.Architecture.Tests` holds the layering, CEL-engine isolation, InternalsVisibleTo, sealed-class,
+     static-state and cached-model rules. The layers are declared once, in `LayerMap.cs` (each assembly's level,
+     namespaces, references, foreign assemblies and seam into the engine), and the layering rules are generated from
+     it. A new grant, layer edge, seam entry or changing static field is a decision: add it to the map or the rule's
+     list with its reason in the same commit.
    - Allocation budgets (`AllocationBudgets.cs` in each suite, `LinearMacros`), the generator's caching tests (with
      binding on: `BoundCaching`) and retention gates are part of the suites. A change meant to cost more raises its
      budget in the same commit and says why. Timings come from `benchmarks.yml` (label a pull request `benchmarks` for

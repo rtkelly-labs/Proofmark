@@ -35,6 +35,9 @@ nuget OneOf = 3.0.271
 // Architecture rules (tests/Proofmark.Architecture.Tests): layering, cycles and type shape, read from the compiled IL.
 // Its xUnit adapter is left out: it pulls System.Net.Http 4.3.4 and System.Text.RegularExpressions 4.3.1.
 nuget TngTech.ArchUnitNET = 0.13.5
+// Docs sample highlighting (tests/Proofmark.Generator.Tests/Docs): tokenizes every claims and gherkin block with
+// editors/textmate's grammars, so a sample the grammar can't scope fails.
+nuget TextMateSharp = 3.0.2
 
 // Proofmark also targets net10.0. The Main group's restriction is foundations' single net11.0, so a net10.0 build
 // would get no packages from it; this group gives net10.0 the same packages at the same versions. Keep the two in step.
@@ -56,6 +59,7 @@ group Net10
   nuget SharpFuzz = 2.3.0
   nuget OneOf = 3.0.271
   nuget TngTech.ArchUnitNET = 0.13.5
+  nuget TextMateSharp = 3.0.2
 
 // The core also targets netstandard2.0, so the source generator can load it. It takes the analyzers only: the core has
 // no runtime dependencies, because it loads inside the consumer's compiler.

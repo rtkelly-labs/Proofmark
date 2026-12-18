@@ -16,7 +16,7 @@
     (M:Lib.Calc.Add(System.Int32,System.Int32)), and every diagnostic and failure points at the .claims file's line.
   -->
   <!-- A generator that throws drops every generated test with only warning CS8785, so the run would pass with no claim
-       checked: make it fail the build instead (docs/security.md, GEN-4). -->
+       checked: make it fail the build instead (docs/16-security.md, GEN-4). -->
   <PropertyGroup>
     <WarningsAsErrors>$(WarningsAsErrors);CS8785</WarningsAsErrors>
   </PropertyGroup>
@@ -26,13 +26,13 @@
        rest: the codes a claim's own text can cause (ProofmarkClaims.warning.globalconfig) become warnings, kept warnings
        under TreatWarningsAsErrors. A projection's shape (PM0526), Gherkin scenarios run as tests (PM07xx), wiring (PM08xx),
        hosts (PM09xx) and CS8785 stay errors.
-       The two lists are one: tests/Proofmark.Regression.Tests/Gates/ClaimSeverity.cs checks them against docs/errors.md. -->
+       The two lists are one: tests/Proofmark.Regression.Tests/Gates/ClaimSeverity.cs checks them against docs/12-errors.md. -->
   <PropertyGroup>
     <_ProofmarkClaimCodes>
       PM0101;PM0102;PM0103;PM0104;PM0105;PM0106;PM0107;PM0108;PM0109;PM0110;PM0111;PM0112;PM0113;PM0114;PM0115;PM0116;
       PM0201;PM0202;PM0203;PM0204;PM0205;PM0206;PM0207;PM0208;PM0209;PM0210;PM0211;PM0212;PM0213;PM0214;PM0215;PM0216;
       PM0217;PM0401;PM0402;PM0403;PM0404;PM0407;PM0408;PM0409;PM0410;PM0411;PM0510;PM0511;PM0520;PM0521;PM0522;PM0523;
-      PM0524;PM0525;PM0527;PM0528;PM0529;PM0530;PM0601;PM0602;PM0603;PM0604;PM0605;PM0606;PM0607;PM0608;PM0609;PM0610;PM0611;PM0612;
+      PM0524;PM0525;PM0527;PM0528;PM0529;PM0530;PM0531;PM0532;PM0533;PM0534;PM0601;PM0602;PM0603;PM0604;PM0605;PM0606;PM0607;PM0608;PM0609;PM0610;PM0611;PM0612;
       PM0613;PM0614;PM0620;PM0621;PM0622;PM0623;PM0624;PM0625;PM0626;PM0627;PM0628;PM0630;PM0631
     </_ProofmarkClaimCodes>
     <WarningsNotAsErrors Condition="'$(ProofmarkClaimSeverity)' == 'warning'">$(WarningsNotAsErrors);$([System.Text.RegularExpressions.Regex]::Replace($(_ProofmarkClaimCodes), '\s', ''))</WarningsNotAsErrors>
@@ -41,6 +41,10 @@
   <ItemGroup>
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkDocSource" />
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ProofmarkClaimsFile" />
+    <!-- A claim's timing key names its .claims file relative to the project, the same wherever the project is built. -->
+    <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+    <!-- -p:ProofmarkTimings=true: each claim reports how long it took to bind, as info PM0539 at its line. -->
+    <CompilerVisibleProperty Include="ProofmarkTimings" />
     <!-- Full paths, so a diagnostic or a failure names the .claims file wherever the build runs from. -->
     <AdditionalFiles Include="@(ProofmarkClaimsFile->'%(FullPath)')" ProofmarkClaimsFile="true" />
     <!-- EditorConfigFiles, not GlobalAnalyzerConfigFiles: the SDK reads that item into this one before a package's targets

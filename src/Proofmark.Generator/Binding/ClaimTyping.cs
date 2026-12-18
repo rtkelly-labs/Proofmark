@@ -45,13 +45,16 @@ internal sealed class ClaimTyping
             ? [.. (invoked.IsStatic ? [] : new[] { (ITypeSymbol)invoked.ContainingType }).Concat(invoked.Parameters.Select(p => p.Type))]
             : [member.ContainingType];
         Expands = member is IMethodSymbol { Parameters.Length: > 0 } expanding && expanding.Parameters[expanding.Parameters.Length - 1].IsParams;
-        Result = member switch
-        {
-            IMethodSymbol { ReturnsVoid: false } returning => returning.ReturnType,
-            IPropertySymbol property => property.Type,
-            _ => null,
-        };
+        Result = ResultOf(member);
     }
+
+    /// <summary>What <paramref name="member"/> gives: a method's result or a property's type; null for one that gives nothing.</summary>
+    public static ITypeSymbol? ResultOf(ISymbol member) => member switch
+    {
+        IMethodSymbol { ReturnsVoid: false } returning => returning.ReturnType,
+        IPropertySymbol property => property.Type,
+        _ => null,
+    };
 
     /// <summary>The receiver of an instance member, then each parameter's type, as declared.</summary>
     public IReadOnlyList<ITypeSymbol> Places { get; }
@@ -88,7 +91,7 @@ internal sealed class ClaimTyping
         var at = Awaited(place) ?? place;
         switch (expression)
         {
-            case ListExpr list when Element(at) is { } element:
+            case ListExpr list when (Element(at) ?? Collected(at)) is { } element:
                 foreach (var item in list.Elements)
                 {
                     Solve(element, item);
@@ -96,7 +99,14 @@ internal sealed class ClaimTyping
 
                 break;
             case LambdaExpr lambda when Returned(at) is { } returned:
+                var added = lambda.Parameters.Where(_parameters.Add).ToList();
                 Solve(returned, lambda.Body);
+                _parameters.ExceptWith(added);
+                break;
+            case IdentifierExpr { Name: var name } when Definitions.TryGetValue(name, out var definition) && _expanding.Add(name):
+                // A definition is written in place, so its place is solved as its expression's.
+                Solve(at, definition.Expression!);
+                _ = _expanding.Remove(name);
                 break;
             default:
                 var learned = new Dictionary<ITypeParameterSymbol, ITypeSymbol>(_solved, Same);
@@ -109,13 +119,15 @@ internal sealed class ClaimTyping
                 {
                     Through(at, call.Function, call.Arguments);
                 }
-                else if (expression is IdentifierExpr identifier)
+                else if (expression is IdentifierExpr identifier && !_parameters.Contains(identifier.Name))
                 {
+                    // A registered name, or a stand-in, which says nothing of its place's type arguments.
                     Through(at, identifier.Name, []);
                 }
                 else if (type is null && expression is not ConstantExpr)
                 {
-                    // An operator or member expression C# types itself, and may fix the type arguments of its place.
+                    // An operator or member expression, or a lambda's parameter: C# types it itself, and may fix the type
+                    // arguments of its place.
                     _vague.UnionWith(Parameters(at));
                 }
 
@@ -231,6 +243,11 @@ internal sealed class ClaimTyping
     public bool Generic => _solvable.Count > 0;
 
     private readonly HashSet<ITypeParameterSymbol> _vague = new(SymbolEqualityComparer.Default);
+    private readonly HashSet<string> _parameters = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
+
+    /// <summary>The block's definitions, by name, each solved as its expression where the claim uses it.</summary>
+    public IReadOnlyDictionary<string, Proofmark.Claims.ClaimText> Definitions { get; set; } = new Dictionary<string, Proofmark.Claims.ClaimText>(StringComparer.Ordinal);
 
     /// <summary>
     /// Whether an expression C# types itself stands where a type parameter goes: C# infers the call then, and the claim
@@ -313,6 +330,18 @@ internal sealed class ClaimTyping
             => named.TypeArguments[0],
         _ => null,
     };
+
+    /// <summary>
+    /// The element type of a collection class a list builds at <paramref name="type"/>, the one sequence it implements:
+    /// <c>List&lt;TOut&gt;</c> ──▶ <c>TOut</c>; null for any other type.
+    /// </summary>
+    private static ITypeSymbol? Collected(ITypeSymbol type)
+    {
+        var sequences = type is INamedTypeSymbol { TypeKind: Microsoft.CodeAnalysis.TypeKind.Class } named
+            ? named.AllInterfaces.Where(face => face.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T).ToList()
+            : [];
+        return sequences.Count == 1 ? sequences[0].TypeArguments[0] : null;
+    }
 
     /// <summary>
     /// The C# type of an expression that has one of its own, wherever it stands: a literal, a list of one type, or a

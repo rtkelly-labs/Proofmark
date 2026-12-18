@@ -1,4 +1,3 @@
-using Proofmark.Expressions;
 using Proofmark.Hosting;
 
 namespace Proofmark.Hosting.Tests.YamlHost;
@@ -66,7 +65,7 @@ internal sealed class YamlClaimsHost : IHost
             }
 
             var value = trimmed.Length > 2 ? trimmed[2..] : "";
-            var at = new Position(number, indent + 3);
+            var at = new DocumentPosition(number, indent + 3);
             if (value == "|")
             {
                 i = Block(document, lines, i, indent, subject, fragments, diagnostics);
@@ -107,7 +106,7 @@ internal sealed class YamlClaimsHost : IHost
     /// <summary>Reads a <c>|</c> block from the lines after <paramref name="item"/>; gives the last line it took.</summary>
     private static int Block(HostDocument document, string[] lines, int item, int itemIndent, string subject, List<HostedFragment> fragments, List<HostDiagnostic> diagnostics)
     {
-        var anchor = new Position(item + 1, itemIndent + 3);
+        var anchor = new DocumentPosition(item + 1, itemIndent + 3);
         var writer = new FragmentWriter(document.Path, anchor);
         var blockIndent = -1;
         var pendingLines = 0;
@@ -144,7 +143,7 @@ internal sealed class YamlClaimsHost : IHost
                 _ = writer.NewLine();
             }
 
-            _ = writer.Write(line[blockIndent..], new Position(j + 1, blockIndent + 1));
+            _ = writer.Write(line[blockIndent..], new DocumentPosition(j + 1, blockIndent + 1));
             last = j;
         }
 
@@ -161,7 +160,7 @@ internal sealed class YamlClaimsHost : IHost
     }
 
     /// <summary>Reads a double-quoted item, writing each escape as one character at its backslash.</summary>
-    private static void Quoted(HostDocument document, string value, Position at, string subject, List<HostedFragment> fragments, List<HostDiagnostic> diagnostics)
+    private static void Quoted(HostDocument document, string value, DocumentPosition at, string subject, List<HostedFragment> fragments, List<HostDiagnostic> diagnostics)
     {
         var writer = new FragmentWriter(document.Path, at);
         var run = 1;

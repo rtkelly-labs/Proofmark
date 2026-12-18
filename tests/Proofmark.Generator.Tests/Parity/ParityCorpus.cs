@@ -41,7 +41,7 @@ public sealed class ParityCorpus
             [.. Platform(), resultful],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
-        var bound = ClaimBinder.Bind(compilation, members, [], [], Token);
+        var bound = ClaimBinder.Bind(compilation, members, [], [], false, Token);
         var output = compilation.AddSyntaxTrees(bound.Tests.Select(t => CSharpSyntaxTree.ParseText(t.Source, Parse, t.Hint, Encoding.UTF8, Token)));
         var ran = await Run(output, image);
 

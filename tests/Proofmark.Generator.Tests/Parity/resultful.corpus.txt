@@ -3,10 +3,10 @@
 claim lines                               1169
 … parsed                                  1103
 … on a type (a legend, not run)              0
-… bound                                    800
-… compiled                                 366
-… ran                                      366
-… passing                                  366
+… bound                                    838
+… compiled                                 395
+… ran                                      395
+… passing                                  389
 
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1) (72)
 684: Ok -- Map2Async(f, _ => 3) --> Ok(3)    (f not called)
@@ -348,72 +348,6 @@ claim lines                               1169
 1309: [Ok(1), Fail(e1), Ok(3), Fail(e2)] -- TryReduce((a, b) => a + b) --> Some(Fail(e1.Plus(e2)))    every failure kept
     PM0525 'e1' is a stand-in, which is not run as a test yet; define it in the block, such as (e1 = x => x + 1)
 
-## PM0525 '…' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet (32)
-405: Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail(["sold out"])    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-406: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-412: Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail(["sold out"])    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-413: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-419: Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-420: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-426: Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-427: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-433: Ok(3) -- Check(soldOut, underLimit) --> Fail(["sold out"])    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-434: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-440: Ok(3) -- Check(soldOut, underLimit) --> Fail(["sold out"])    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-441: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-447: Ok(3) -- Check(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-448: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-454: Ok(3) -- Check(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
-    PM0525 '(underLimit not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-455: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
-    PM0525 '(checks not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1146: Fail(["sold out"]) -- Then(reserve, charge, ship) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1153: Fail(["sold out"]) -- Then(reserve, charge, ship) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1160: Fail(["sold out"]) -- ThenAsync(reserve, charge, ship) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1167: Fail(["sold out"]) -- ThenAsync(reserve, charge, ship) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1174: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1182: Fail("sold out") -- ThenAsync(reserve, charge, ship) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1189: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1193: Fail("sold out") -- ThenAsync(reserve, charge, ship) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1204: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1212: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1220: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1228: Fail("sold out") -- Then(reserve, charge, ship) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1235: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1239: Fail("sold out") -- Then(reserve, charge, ship) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1250: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-1258: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
-    PM0525 '(steps not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet
-
 ## PM0105 expected '…', but found '…' (22)
 175: Some(5), Some(2) -- Plus() --> Some((5, 2))
     PM0105 expected ')', but found ','
@@ -606,32 +540,6 @@ claim lines                               1169
 1669: Fail("sold out") -- MapAsync(3) --> Fail("sold out")    (task not awaited)
     PM0524 'Fail("sold out") -- MapAsync(3) --> Fail("sold out")    (task not awaited)' does not compile against VoidResult<TError>.MapAsync<T>(Task<T>): Argument 1: cannot convert from 'int' to 'System.Func<Resultful.Unit, System.Threading.Tas…
 
-## PM0524 Cannot implicitly convert type '…' to '…' (12)
-269: [Some(5), Some(2)] -- WhenAll() --> Some([5, 2])    tasks awaited together
-    PM0524 '[Some(5), Some(2)] -- WhenAll() --> Some([5, 2])    tasks awaited together' does not compile against Option.WhenAll<T>(IEnumerable<Option<Task<T>>>): Cannot implicitly convert type 'Resultful.Option<int>' to 'Resultful.Option<System…
-404: Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
-    PM0524 'Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' does not compile against Result.CheckAsync<T>(Result<T>, params Func<T, Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.VoidResul…
-411: Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept
-    PM0524 'Ok(3) -- CheckAsync(inStock, underLimit) --> Ok(3)    both checks gave Ok; value kept' does not compile against Result.CheckAsync<T>(Task<Result<T>>, params Func<T, Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.Voi…
-1054: SequenceAsync(reserve, charge, ship) --> Ok
-    PM0524 'SequenceAsync(reserve, charge, ship) --> Ok' does not compile against Result.SequenceAsync(params Func<Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.VoidResult' to 'System.Threading.Tasks.Task<Resultful.VoidResult>…
-1158: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
-    PM0524 'Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync(VoidResult, params Func<Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.VoidResult' to 'System.Thre…
-1165: Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok
-    PM0524 'Ok -- ThenAsync(reserve, charge, ship) --> Ok    when every step gives Ok' does not compile against Result.ThenAsync(Task<VoidResult>, params Func<Task<VoidResult>>[]): Cannot implicitly convert type 'Resultful.VoidResult' to 'Syste…
-1172: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
-    PM0524 'Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)' does not compile against Result.ThenAsync<T>(Result<T>, params Func<T, Task<Result<T>>>[]): Cannot implicitly convert type 'Resultful.Result<int>' to 'System.Threading.…
-1173: Ok(2) -- ThenAsync(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called)
-    PM0524 'Ok(2) -- ThenAsync(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called)' does not compile against Result.ThenAsync<T>(Result<T>, params Func<T, Task<Result<T>>>[]): Cannot implicitly convert ty…
-1187: Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)
-    PM0524 'Ok(2) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Ok(21)' does not compile against Result.ThenAsync<T>(Task<Result<T>>, params Func<T, Task<Result<T>>>[]): Cannot implicitly convert type 'Resultful.Result<int>' to 'System.Thre…
-1188: Ok(2) -- ThenAsync(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called)
-    PM0524 'Ok(2) -- ThenAsync(x => Fail(["declined"]), x => Ok(x + 1)) --> Fail(["declined"])    (second step not called)' does not compile against Result.ThenAsync<T>(Task<Result<T>>, params Func<T, Task<Result<T>>>[]): Cannot implicitly conv…
-1203: Ok(2) -- ThenAsync(x => Fail("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
-    PM0524 'Ok(2) -- ThenAsync(x => Fail("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)' does not compile against Result.ThenAsync<T, TError>(Result<T, TError>, params Func<T, Task<Result<T, TError>>>[]): Cannot i…
-1211: Ok(2) -- ThenAsync(x => Fail("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)
-    PM0524 'Ok(2) -- ThenAsync(x => Fail("declined"), x => Ok(x + 1)) --> Fail("declined")    (second step not called)' does not compile against Result.ThenAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<Result<T, TError>>>[]): Ca…
-
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (a = x => x + 1) (12)
 842: Ok(a), Ok(b) -- Plus() --> Ok(a.Plus(b))
     PM0525 'a' is a stand-in, which is not run as a test yet; define it in the block, such as (a = x => x + 1)
@@ -658,31 +566,39 @@ claim lines                               1169
 880: Ok(a), Fail("declined") -- Plus(merge, plusFunc) --> Fail("declined")
     PM0525 'a' is a stand-in, which is not run as a test yet; define it in the block, such as (a = x => x + 1)
 
-## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x… (12)
+## PM0524 Cannot implicitly convert type '…' to '…' (9)
+269: [Some(5), Some(2)] -- WhenAll() --> Some([5, 2])    tasks awaited together
+    PM0524 '[Some(5), Some(2)] -- WhenAll() --> Some([5, 2])    tasks awaited together' does not compile against Option.WhenAll<T>(IEnumerable<Option<Task<T>>>): Cannot implicitly convert type 'Resultful.Option<int>' to 'Resultful.Option<System…
+419: Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
+    PM0524 'Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)' does not compile against Result.CheckAsync<T, TError>(Result<T, TError>, params Func<T, Task<VoidResult<TError>>>[]): Cannot implicitly conver…
+426: Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
+    PM0524 'Ok(3) -- CheckAsync(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)' does not compile against Result.CheckAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<VoidResult<TError>>>[]): Cannot implicitly …
+447: Ok(3) -- Check(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
+    PM0524 'Ok(3) -- Check(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)' does not compile against Result.Check<T, TError>(Result<T, TError>, params Func<T, VoidResult<TError>>[]): Cannot implicitly convert type 'Resultfu…
+454: Ok(3) -- Check(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)
+    PM0524 'Ok(3) -- Check(soldOut, underLimit) --> Fail("sold out")    (underLimit not called)' does not compile against Result.Check<T, TError>(Task<Result<T, TError>>, params Func<T, VoidResult<TError>>[]): Cannot implicitly convert type 'Re…
+1182: Fail("sold out") -- ThenAsync(reserve, charge, ship) --> Fail("sold out")    (steps not called)
+    PM0524 'Fail("sold out") -- ThenAsync(reserve, charge, ship) --> Fail("sold out")    (steps not called)' does not compile against Result.ThenAsync<TError>(VoidResult<TError>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly conve…
+1193: Fail("sold out") -- ThenAsync(reserve, charge, ship) --> Fail("sold out")    (steps not called)
+    PM0524 'Fail("sold out") -- ThenAsync(reserve, charge, ship) --> Fail("sold out")    (steps not called)' does not compile against Result.ThenAsync<TError>(Task<VoidResult<TError>>, params Func<Task<VoidResult<TError>>>[]): Cannot implicitly…
+1228: Fail("sold out") -- Then(reserve, charge, ship) --> Fail("sold out")    (steps not called)
+    PM0524 'Fail("sold out") -- Then(reserve, charge, ship) --> Fail("sold out")    (steps not called)' does not compile against Result.Then<TError>(VoidResult<TError>, params Func<VoidResult<TError>>[]): Cannot implicitly convert type 'Resultf…
+1239: Fail("sold out") -- Then(reserve, charge, ship) --> Fail("sold out")    (steps not called)
+    PM0524 'Fail("sold out") -- Then(reserve, charge, ship) --> Fail("sold out")    (steps not called)' does not compile against Result.Then<TError>(Task<VoidResult<TError>>, params Func<VoidResult<TError>>[]): Cannot implicitly convert type 'R…
+
+## PM0501 it gave a different value (6)
 1049: Sequence(reserve, decline, ship) --> Fail(["declined"])    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+    PM0501 Sequence(reserve, decline, ship) --> Fail(["declined"])    (ship not called) does not hold: it gave ("Ok", Resultful.Unit)
 1055: SequenceAsync(reserve, decline, ship) --> Fail(["declined"])    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
-1061: SequenceAsync(reserve, decline, ship) --> Fail("declined")    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
-1067: Sequence(reserve, decline, ship) --> Fail("declined")    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+    PM0501 SequenceAsync(reserve, decline, ship) --> Fail(["declined"])    (ship not called) does not hold: it gave ("Ok", Resultful.Unit)
 1145: Ok -- Then(reserve, decline, ship) --> Fail(["declined"])    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+    PM0501 Ok -- Then(reserve, decline, ship) --> Fail(["declined"])    (ship not called) does not hold: it gave ("Ok", Resultful.Unit)
 1152: Ok -- Then(reserve, decline, ship) --> Fail(["declined"])    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+    PM0501 Ok -- Then(reserve, decline, ship) --> Fail(["declined"])    (ship not called) does not hold: it gave ("Ok", Resultful.Unit)
 1159: Ok -- ThenAsync(reserve, decline, ship) --> Fail(["declined"])    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+    PM0501 Ok -- ThenAsync(reserve, decline, ship) --> Fail(["declined"])    (ship not called) does not hold: it gave ("Ok", Resultful.Unit)
 1166: Ok -- ThenAsync(reserve, decline, ship) --> Fail(["declined"])    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
-1181: Ok -- ThenAsync(reserve, decline, ship) --> Fail("declined")    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
-1192: Ok -- ThenAsync(reserve, decline, ship) --> Fail("declined")    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
-1227: Ok -- Then(reserve, decline, ship) --> Fail("declined")    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
-1238: Ok -- Then(reserve, decline, ship) --> Fail("declined")    (ship not called)
-    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+    PM0501 Ok -- ThenAsync(reserve, decline, ship) --> Fail(["declined"])    (ship not called) does not hold: it gave ("Ok", Resultful.Unit)
 
 ## PM0511 Proofmark has no async: tasks are awaited for you; write log("sold out") (6)
 464: Fail("sold out") -- DiscardErrorAsync(log) --> None    (await log("sold out"))
@@ -711,6 +627,20 @@ claim lines                               1169
     PM0511 Proofmark has no async: tasks are awaited for you; write log(["sold out"])
 1615: Fail(["sold out"]) -- TeeErrorAsync(log) --> Fail(["sold out"])    (await log(["sold out"]))
     PM0511 Proofmark has no async: tasks are awaited for you; write log(["sold out"])
+
+## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x… (6)
+1061: SequenceAsync(reserve, decline, ship) --> Fail("declined")    (ship not called)
+    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+1067: Sequence(reserve, decline, ship) --> Fail("declined")    (ship not called)
+    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+1181: Ok -- ThenAsync(reserve, decline, ship) --> Fail("declined")    (ship not called)
+    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+1192: Ok -- ThenAsync(reserve, decline, ship) --> Fail("declined")    (ship not called)
+    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+1227: Ok -- Then(reserve, decline, ship) --> Fail("declined")    (ship not called)
+    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
+1238: Ok -- Then(reserve, decline, ship) --> Fail("declined")    (ship not called)
+    PM0525 'decline' is a stand-in, which is not run as a test yet; define it in the block, such as (decline = x => x + 1)
 
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (someFunc = x => … (6)
 145: Some("SAVE10") -- MatchAsync(someFunc, noneFunc) --> someFunc("SAVE10")    (noneFunc not called)
@@ -1052,10 +982,6 @@ claim lines                               1169
 283: Some("SAVE10") -- Cast() --> Some(TCast("SAVE10"))    (throws if the value isn't a TCast)
     PM0520 'TCast' is not a definition, a lambda parameter, Option<T>.Cast<TCast>() or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
 
-## PM0520 '…' is not a definition, a lambda parameter, Option<T>.None or a registered function; register the c… (1)
-1724: Option<string>.None --> None
-    PM0520 'Option' is not a definition, a lambda parameter, Option<T>.None or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
-
 ## PM0520 '…' is not a definition, a lambda parameter, Result<T, TError>.Cast<TCast>() or a registered functio… (1)
 1460: Ok(1) -- Cast() --> Ok(TCast(1))    (throws if the value isn't a TCast)
     PM0520 'TCast' is not a definition, a lambda parameter, Result<T, TError>.Cast<TCast>() or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
@@ -1080,6 +1006,10 @@ claim lines                               1169
 854: Fail(["sold out"]), Fail(["declined"]) -- Plus(plusFunc) --> Fail(["sold out", "declined"])    (plusFunc not called)
     PM0525 'plusFunc' is a stand-in, which is not run as a test yet; define it in the block, such as (plusFunc = x => x + 1)
 
+## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (string = x => x … (1)
+1724: Option<string>.None --> None
+    PM0525 'string' is a stand-in, which is not run as a test yet; define it in the block, such as (string = x => x + 1)
+
 ## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.BindValue<T, TError>(Task<VoidResult<… (1)
 389: Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")
     PM0527 'Ok -- BindValue(_ => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.BindValue<T, TError>(Task<VoidResult<TError>>, Func<Unit, Result<T, TError>>) has nothing to take it from; give …
@@ -1087,6 +1017,22 @@ claim lines                               1169
 ## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.BindValueAsync<T, TError>(Task<VoidRe… (1)
 381: Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")
     PM0527 'Ok -- BindValueAsync(_ => Fail("declined")) --> Fail("declined")' never says what T is, nor does Fail("declined"), so Result.BindValueAsync<T, TError>(Task<VoidResult<TError>>, Func<Unit, Task<Result<T, TError>>>) has nothing to tak…
+
+## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Result<T, TError>, p… (1)
+448: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
+    PM0527 'Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Result<T, TError>, params Func<T, VoidResult<TError>>[]) has not…
+
+## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Task<Result<T, TErro… (1)
+455: Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)
+    PM0527 'Fail("declined") -- Check(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.Check<T, TError>(Task<Result<T, TError>>, params Func<T, VoidResult<TError>>[]) h…
+
+## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Result<T, TErro… (1)
+420: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
+    PM0527 'Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Result<T, TError>, params Func<T, Task<VoidResult<TErr…
+
+## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Task<Result<T, … (1)
+427: Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)
+    PM0527 'Fail("declined") -- CheckAsync(inStock, underLimit) --> Fail("declined")    (checks not called)' never says what T is, nor does Fail("declined"), so Result.CheckAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<VoidResul…
 
 ## PM0527 '…' never says what T is, nor does Fail("declined"), so Result.Flatten<T, TError>(Result<Result<T, T… (1)
 558: Ok(Fail("declined")) -- Flatten() --> Fail("declined")
@@ -1231,6 +1177,22 @@ claim lines                               1169
 ## PM0527 '…' never says what T is, nor does Fail(["declined"]), so Result.BindValueAsync<T>(Task<VoidResult>,… (1)
 377: Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])
     PM0527 'Ok -- BindValueAsync(_ => Fail(["declined"])) --> Fail(["declined"])' never says what T is, nor does Fail(["declined"]), so Result.BindValueAsync<T>(Task<VoidResult>, Func<Unit, Task<Result<T>>>) has nothing to take it from; give an…
+
+## PM0527 '…' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Result<T>, params Func<T, … (1)
+434: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    PM0527 'Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Result<T>, params Func<T, VoidResult>[]) has nothing to take it fr…
+
+## PM0527 '…' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Task<Result<T>>, params Fu… (1)
+441: Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    PM0527 'Fail(["declined"]) -- Check(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.Check<T>(Task<Result<T>>, params Func<T, VoidResult>[]) has nothing to take…
+
+## PM0527 '…' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Result<T>, params Fun… (1)
+406: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    PM0527 'Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Result<T>, params Func<T, Task<VoidResult>>[]) has nothi…
+
+## PM0527 '…' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Task<Result<T>>, para… (1)
+413: Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)
+    PM0527 'Fail(["declined"]) -- CheckAsync(inStock, underLimit) --> Fail(["declined"])    (checks not called)' never says what T is, nor does Fail(["declined"]), so Result.CheckAsync<T>(Task<Result<T>>, params Func<T, Task<VoidResult>>[]) has…
 
 ## PM0527 '…' never says what T is, nor does Fail(["declined"]), so Result.Flatten<T>(Result<Result<T>>) has n… (1)
 534: Ok(Fail(["declined"])) -- Flatten() --> Fail(["declined"])
@@ -1400,13 +1362,13 @@ claim lines                               1169
 1445: "sold out" --> Fail(["sold out"])
     PM0527 '"sold out" --> Fail(["sold out"])' never says what T is, nor does Fail(["sold out"]), so Result<T>.implicit operator Result<T>(string) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type
 
-## PM0527 '…' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, F… (1)
-43: [] -- TryReduceUntil(capAt9) --> None
-    PM0527 '[] -- TryReduceUntil(capAt9) --> None' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take it from; give an input, a lambda's result or the outcom…
+## PM0527 '…' never says what T is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<… (1)
+94: None -- Bind(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the …
 
-## PM0527 '…' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<… (1)
-39: [] -- TryReduceUntilAsync(capAt9) --> None
-    PM0527 '[] -- TryReduceUntilAsync(capAt9) --> None' never says what T is, nor does None, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take it from; give an input, a lambda's resu…
+## PM0527 '…' never says what T is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Ta… (1)
+89: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda'…
 
 ## PM0527 '…' never says what T is, nor does None, so Option.Fold<T, TResult>(Task<Option<T>>, TResult, Func<T… (1)
 137: None -- Fold(10, (acc, x) => acc + x) --> 10    (func not called)
@@ -1463,6 +1425,14 @@ claim lines                               1169
 ## PM0527 '…' never says what T is, nor does None, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has noth… (1)
 270: [Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None
     PM0527 '[Some(5), None, Some(3)] -- WhenAll() --> None    one None makes it None' never says what T is, nor does None, so Option.WhenAll<T>(IEnumerable<Option<Task<T>>>) has nothing to take it from; give an input, a lambda's result or the o…
+
+## PM0527 '…' never says what T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has no… (1)
+280: None -- Bind(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the outcome a value o…
+
+## PM0527 '…' never says what T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult… (1)
+275: None -- BindAsync(lookup) --> None    (bindFunc not called)
+    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda's result or the o…
 
 ## PM0527 '…' never says what T is, nor does None, so Option<T>.Fold<TResult>(TResult, Func<TResult, T, TResul… (1)
 298: None -- Fold(10, (acc, x) => acc + x) --> 10    (foldFunc not called)
@@ -1576,14 +1546,6 @@ claim lines                               1169
 15: seed: 0, [] -- FoldUntil(capAt9) --> 0
     PM0527 'seed: 0, [] -- FoldUntil(capAt9) --> 0' never says what T is, nor does [], so EnumerableExtensions.FoldUntil<TResult, T>(IEnumerable<T>, TResult, Func<TResult, T, Option<TResult>>) has nothing to take it from; give an input, a lambd…
 
-## PM0527 '…' never says what T is, nor does [], so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T… (1)
-29: [] -- ReduceUntil(capAt9) --> throws ArgumentException
-    PM0527 '[] -- ReduceUntil(capAt9) --> throws ArgumentException' never says what T is, nor does [], so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take it from; give an input, a lambda's result o…
-
-## PM0527 '…' never says what T is, nor does [], so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, F… (1)
-25: [] -- ReduceUntilAsync(capAt9) --> throws ArgumentException
-    PM0527 '[] -- ReduceUntilAsync(capAt9) --> throws ArgumentException' never says what T is, nor does [], so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take it from; give an input, a l…
-
 ## PM0527 '…' never says what T is, nor does [], so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TRe… (1)
 134: seed: Some(10), [] -- Fold((a, b) => a + b) --> Some(10)
     PM0527 'seed: Some(10), [] -- Fold((a, b) => a + b) --> Some(10)' never says what T is, nor does [], so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TResult>, Func<TResult, T, TResult>) has nothing to take it from; give an input, …
@@ -1663,14 +1625,6 @@ claim lines                               1169
 ## PM0527 '…' never says what T or TError is, so Result.Fail<T, TError>(params TError[]) has nothing to take t… (1)
 523: Fail(null) --> throws ArgumentNullException
     PM0527 'Fail(null) --> throws ArgumentNullException' never says what T or TError is, so Result.Fail<T, TError>(params TError[]) has nothing to take them from; give an input, a lambda's result or the outcome a value of that type
-
-## PM0527 '…' never says what T or TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func… (1)
-94: None -- Bind(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what T or TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take them from; give an input, a lambda's r…
-
-## PM0527 '…' never says what T or TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>,… (1)
-89: None -- BindAsync(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what T or TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take them from; give an inp…
 
 ## PM0527 '…' never says what T1 is, nor does Fail(["sold out"]), so Result.Plus<T0, T1, T2, T3, T4, T5, T6, T… (1)
 934: Ok(1), Fail(["sold out"]), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8) -- Plus() --> Fail(["sold out"])
@@ -2264,30 +2218,6 @@ claim lines                               1169
 52: Some(2) -- SelectMany(x => None) --> None
     PM0527 'Some(2) -- SelectMany(x => None) --> None' never says what TResult is, nor does None, so LinqExtensions.SelectMany<TSource, TResult>(Option<TSource>, Func<TSource, Option<TResult>>) has nothing to take it from; give an input, a lamb…
 
-## PM0527 '…' never says what TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, O… (1)
-93: Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option.Bind<T, TResult>(Task<Option<T>>, Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's…
-
-## PM0527 '…' never says what TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func… (1)
-88: Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option.BindAsync<T, TResult>(Task<Option<T>>, Func<T, Task<Option<TResult>>>) has nothing to take it from; give an i…
-
-## PM0527 '…' never says what TResult is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) … (1)
-279: Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- Bind(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take it from; give an input, a lambda's result or the ou…
-
-## PM0527 '…' never says what TResult is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<T… (1)
-274: Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)
-    PM0527 'Some("OLD5") -- BindAsync(lookup) --> None    (lookup found nothing)' never says what TResult is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take it from; give an input, a lambda's …
-
-## PM0527 '…' never says what TResult or T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResul… (1)
-280: None -- Bind(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- Bind(lookup) --> None    (bindFunc not called)' never says what TResult or T is, nor does None, so Option<T>.Bind<TResult>(Func<T, Option<TResult>>) has nothing to take them from; give an input, a lambda's result or the outc…
-
-## PM0527 '…' never says what TResult or T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Opt… (1)
-275: None -- BindAsync(lookup) --> None    (bindFunc not called)
-    PM0527 'None -- BindAsync(lookup) --> None    (bindFunc not called)' never says what TResult or T is, nor does None, so Option<T>.BindAsync<TResult>(Func<T, Task<Option<TResult>>>) has nothing to take them from; give an input, a lambda's re…
-
 ## PM0527 '…' never says what TRight is, nor does Fail(["declined"]), so Result.Plus<TLeft, TRight>(Result<TLe… (1)
 828: Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])
     PM0527 'Ok(1), Fail(["declined"]) -- Plus() --> Fail(["declined"])' never says what TRight is, nor does Fail(["declined"]), so Result.Plus<TLeft, TRight>(Result<TLeft>, Result<TRight>) has nothing to take it from; give an input, a lambda's …
@@ -2328,6 +2258,22 @@ claim lines                               1169
 647: seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")
     PM0527 'seed: Fail("no address"), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail("no address")' never says what type Fail("no address") is, so Result.FoldUntil<TResult, T, TError>(IEnumerable<Result<T, TError>>, Result<TResult, TErro…
 
+## PM0527 '…' never says what type Fail("sold out") is, so Result.Then<T, TError>(Result<T, TError>, params Fu… (1)
+1250: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    PM0527 'Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.Then<T, TError>(Result<T, TError>, params Func<T, Result<T, TError>>[]) has no…
+
+## PM0527 '…' never says what type Fail("sold out") is, so Result.Then<T, TError>(Task<Result<T, TError>>, par… (1)
+1258: Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    PM0527 'Fail("sold out") -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.Then<T, TError>(Task<Result<T, TError>>, params Func<T, Result<T, TError>>[]) …
+
+## PM0527 '…' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Result<T, TError>, para… (1)
+1204: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    PM0527 'Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Result<T, TError>, params Func<T, Task<Result<T, TEr…
+
+## PM0527 '…' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Task<Result<T, TError>>… (1)
+1212: Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)
+    PM0527 'Fail("sold out") -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail("sold out")    (steps not called)' never says what type Fail("sold out") is, so Result.ThenAsync<T, TError>(Task<Result<T, TError>>, params Func<T, Task<Result<…
+
 ## PM0527 '…' never says what type Fail(["no address", "sold out"]) is, so Result.Fold<TResult, T>(IEnumerable… (1)
 656: seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> Fail(["no address", "sold out"])
     PM0527 'seed: Fail(["no address"]), [Ok(1), Fail(["sold out"])] -- Fold((a, b) => a + b) --> Fail(["no address", "sold out"])' never says what type Fail(["no address", "sold out"]) is, so Result.Fold<TResult, T>(IEnumerable<Result<T>>, Resu…
@@ -2336,6 +2282,22 @@ claim lines                               1169
 638: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])
     PM0527 'seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntil((a, b) => a + b) --> Fail(["no address"])' never says what type Fail(["no address"]) is, so Result.FoldUntil<TResult, T>(IEnumerable<Result<T>>, Result<TResult>, Func<TResult, …
 
+## PM0527 '…' never says what type Fail(["sold out"]) is, so Result.Then<T>(Result<T>, params Func<T, Result<T… (1)
+1220: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    PM0527 'Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.Then<T>(Result<T>, params Func<T, Result<T>>[]) has nothing to take its …
+
+## PM0527 '…' never says what type Fail(["sold out"]) is, so Result.Then<T>(Task<Result<T>>, params Func<T, Re… (1)
+1235: Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    PM0527 'Fail(["sold out"]) -- Then(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.Then<T>(Task<Result<T>>, params Func<T, Result<T>>[]) has nothing to tak…
+
+## PM0527 '…' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Result<T>, params Func<T, Tas… (1)
+1174: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    PM0527 'Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Result<T>, params Func<T, Task<Result<T>>>[]) has noth…
+
+## PM0527 '…' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Task<Result<T>>, params Func<… (1)
+1189: Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)
+    PM0527 'Fail(["sold out"]) -- ThenAsync(x => Ok(x * 10), x => Ok(x + 1)) --> Fail(["sold out"])    (steps not called)' never says what type Fail(["sold out"]) is, so Result.ThenAsync<T>(Task<Result<T>>, params Func<T, Task<Result<T>>>[]) ha…
+
 ## PM0527 '…' never says what type None is, so EnumerableExtensions.TryReduce<T>(IEnumerable<T>, Func<T, T, T>… (1)
 47: [] -- TryReduce((a, b) => a + b) --> None
     PM0527 '[] -- TryReduce((a, b) => a + b) --> None' never says what type None is, so EnumerableExtensions.TryReduce<T>(IEnumerable<T>, Func<T, T, T>) has nothing to take its type arguments from; give the input a value of the type it means, s…
@@ -2343,6 +2305,14 @@ claim lines                               1169
 ## PM0527 '…' never says what type None is, so EnumerableExtensions.TryReduceAsync<T>(IEnumerable<T>, Func<T, … (1)
 36: [] -- TryReduceAsync((a, b) => a + b) --> None
     PM0527 '[] -- TryReduceAsync((a, b) => a + b) --> None' never says what type None is, so EnumerableExtensions.TryReduceAsync<T>(IEnumerable<T>, Func<T, T, Task<T>>) has nothing to take its type arguments from; give the input a value of the …
+
+## PM0527 '…' never says what type None is, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, Func<T, … (1)
+43: [] -- TryReduceUntil(capAt9) --> None
+    PM0527 '[] -- TryReduceUntil(capAt9) --> None' never says what type None is, so EnumerableExtensions.TryReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take its type arguments from; give the input a value of the type it…
+
+## PM0527 '…' never says what type None is, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<T>, Fun… (1)
+39: [] -- TryReduceUntilAsync(capAt9) --> None
+    PM0527 '[] -- TryReduceUntilAsync(capAt9) --> None' never says what type None is, so EnumerableExtensions.TryReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take its type arguments from; give the input a valu…
 
 ## PM0527 '…' never says what type None is, so Option.Fold<TResult, T>(IEnumerable<Option<T>>, Option<TResult>… (1)
 133: seed: None, [Some(5), Some(3)] -- Fold((a, b) => a + b) --> None
@@ -2395,6 +2365,14 @@ claim lines                               1169
 ## PM0527 '…' never says what type [] is, so EnumerableExtensions.ReduceAsync<T>(IEnumerable<T>, Func<T, T, Ta… (1)
 22: [] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException
     PM0527 '[] -- ReduceAsync((a, b) => a + b) --> throws ArgumentException' never says what type [] is, so EnumerableExtensions.ReduceAsync<T>(IEnumerable<T>, Func<T, T, Task<T>>) has nothing to take its type arguments from; give the input a v…
+
+## PM0527 '…' never says what type [] is, so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T, T, Op… (1)
+29: [] -- ReduceUntil(capAt9) --> throws ArgumentException
+    PM0527 '[] -- ReduceUntil(capAt9) --> throws ArgumentException' never says what type [] is, so EnumerableExtensions.ReduceUntil<T>(IEnumerable<T>, Func<T, T, Option<T>>) has nothing to take its type arguments from; give the input a value of…
+
+## PM0527 '…' never says what type [] is, so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, Func<T, … (1)
+25: [] -- ReduceUntilAsync(capAt9) --> throws ArgumentException
+    PM0527 '[] -- ReduceUntilAsync(capAt9) --> throws ArgumentException' never says what type [] is, so EnumerableExtensions.ReduceUntilAsync<T>(IEnumerable<T>, Func<T, T, Task<Option<T>>>) has nothing to take its type arguments from; give the …
 
 ## PM0527 '…' never says what type [] is, so Option.Reduce<T>(IEnumerable<Option<T>>, Func<T, T, T>) has nothi… (1)
 212: [] -- Reduce((a, b) => a + b) --> throws ArgumentException

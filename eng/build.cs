@@ -24,12 +24,12 @@ var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 
 const string Solution = "Proofmark.slnx";
 // The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
-// for its package. Proofmark.Scenarios reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together;
-// Proofmark.Hosting's suite runs on the Hosting and Cel packages.
+// for its package. Proofmark.Claims reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together;
+// Proofmark.Hosting's suite runs on the Hosting package, which references no other (and on Cel, which every suite takes).
 var packedSuites = new[]
 {
     "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
-    "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
+    "tests/Proofmark.Claims.Tests/Proofmark.Claims.Tests.csproj",
     "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
 };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
@@ -241,7 +241,7 @@ Task("Skeleton")
             "with ProofmarkClaimSeverity=warning the unbindable claim is warning PM0520 at Calc.cs(8,…) and the build succeeds", lenientOutput);
         Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line, a warning with ProofmarkClaimSeverity=warning.");
 
-        // Central package management (docs/getting-started.md): tests/SkeletonCpm laid over a fresh copy gives a
+        // Central package management (docs/02-getting-started.md): tests/SkeletonCpm laid over a fresh copy gives a
         // Directory.Packages.props and a test project whose PackageReferences carry no version, and the claim passes.
         var cpm = System.IO.Path.Combine(root, "cpm");
         CopyDirectory("tests/Skeleton", cpm);
@@ -351,7 +351,7 @@ Task("Cultures")
         var suites = new[]
         {
             "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
-            "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
+            "tests/Proofmark.Claims.Tests/Proofmark.Claims.Tests.csproj",
             "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
             "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
             "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj",
@@ -499,9 +499,9 @@ Task("CoverageFrameworks")
         var netStandard = assets == "netstandard2.0";
         // Proofmark.Testing has no netstandard2.0 build; the netstandard2.0 run leaves it out.
         var assemblies = netStandard
-            ? new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Hosting" }
-            : new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting" };
-        var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
+            ? new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Hosting" }
+            : new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting" };
+        var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
         var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
         CleanDirectory(results);
         // Real source paths, not CI's deterministic /_/ ones: coverlet maps /_/ back only for the source roots it saw
@@ -527,7 +527,7 @@ Task("CoverageFrameworks")
 
 // Mutation: Stryker.NET (MTP runner) over one src assembly, from the config beside the suite that owns it. Never with
 // --since: it misreads git worktrees. Run by .github/workflows/mutation.yml on a schedule or on demand, never on PRs.
-//   dotnet run eng/build.cs -- --target=Mutation --assembly=Proofmark.Scenarios
+//   dotnet run eng/build.cs -- --target=Mutation --assembly=Proofmark.Claims
 Task("Mutation")
     .IsDependentOn("Restore")
     .Does(() =>
@@ -536,7 +536,7 @@ Task("Mutation")
         var (suite, config) = assembly switch
         {
             "Proofmark.Cel" => ("Proofmark.Cel.Tests", "stryker-config.json"),
-            "Proofmark.Scenarios" => ("Proofmark.Scenarios.Tests", "stryker-config.json"),
+            "Proofmark.Claims" => ("Proofmark.Claims.Tests", "stryker-config.json"),
             "Proofmark.Hosting" => ("Proofmark.Hosting.Tests", "stryker-config.json"),
             "Proofmark.Generator" => ("Proofmark.Generator.Tests", "stryker-generator.json"),
             "Proofmark.Testing" => ("Proofmark.Generator.Tests", "stryker-testing.json"),

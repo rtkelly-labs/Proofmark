@@ -8,14 +8,16 @@ using LoadedArchitecture = ArchUnitNET.Domain.Architecture;
 namespace Proofmark.Architecture.Tests;
 
 /// <summary>
-/// The five src assemblies, as the suites run them: loaded once for ArchUnitNET (which reads their IL) and read with
-/// reflection. Under <c>--coverlet</c> they are instrumented, so the types coverlet and the compiler add are left out.
+/// The src assemblies the layer map names, as the suites run them: loaded once for ArchUnitNET (which reads their IL)
+/// and read with reflection, an optional one only when it is built. Under <c>--coverlet</c> they are instrumented, so
+/// the types coverlet and the compiler add are left out. <see cref="Builds"/> finds each one's build for every target
+/// framework, uninstrumented, for the rules that must hold on netstandard2.0 too.
 /// </summary>
 internal static class Src
 {
     public static readonly Assembly Cel = typeof(Proofmark.Expressions.Parser).Assembly;
 
-    public static readonly Assembly Scenarios = typeof(Proofmark.Scenarios.ClaimParser).Assembly;
+    public static readonly Assembly Claims = typeof(Proofmark.Claims.ClaimParser).Assembly;
 
     public static readonly Assembly Hosting = typeof(Proofmark.Hosting.HostCatalog).Assembly;
 
@@ -23,9 +25,37 @@ internal static class Src
 
     public static readonly Assembly Generator = typeof(Proofmark.Generator.ClaimGenerator).Assembly;
 
-    public static readonly Assembly[] All = [Cel, Scenarios, Hosting, Testing, Generator];
+    public static readonly Assembly[] All = [.. LayerMap.Layers.Select(Load).OfType<Assembly>()];
 
     public static readonly LoadedArchitecture Loaded = new ArchLoader().LoadAssemblies(All).Build();
+
+    /// <summary>The repository's root, found from the suite's output.</summary>
+    public static readonly string Root = FindRoot(AppContext.BaseDirectory);
+
+    /// <summary>
+    /// Each build of a src assembly in the suite's configuration: its target framework (as the assembly states it)
+    /// and its path, from <c>src/&lt;name&gt;/bin/&lt;configuration&gt;/&lt;tfm&gt;/</c>.
+    /// </summary>
+    public static IEnumerable<(string Framework, string Path)> Builds(Assembly assembly)
+    {
+        var name = assembly.GetName().Name!;
+        var configuration = assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
+        var bin = System.IO.Path.Combine(Root, "src", name, "bin", configuration);
+        return Directory.GetDirectories(bin)
+            .Select(dir => System.IO.Path.Combine(dir, name + ".dll"))
+            .Where(File.Exists)
+            .Order(StringComparer.Ordinal)
+            .Select(static path => (Framework(path), path));
+    }
+
+    /// <summary>The target framework an assembly file states, such as <c>.NETStandard,Version=v2.0</c>.</summary>
+    public static string Framework(string path)
+    {
+        using var module = Mono.Cecil.ModuleDefinition.ReadModule(path);
+        return (string)module.Assembly.CustomAttributes
+            .Single(static a => a.AttributeType.FullName == typeof(System.Runtime.Versioning.TargetFrameworkAttribute).FullName)
+            .ConstructorArguments[0].Value;
+    }
 
     /// <summary>Asserts a rule holds, naming each type that breaks it.</summary>
     public static void Check(IArchRule rule)
@@ -41,6 +71,21 @@ internal static class Src
     /// <summary>The types an assembly's source declares: not those the compiler writes (closures, lambda caches,
     /// <c>&lt;PrivateImplementationDetails&gt;</c>, embedded attributes) nor coverlet's hit trackers.</summary>
     public static IEnumerable<Type> Declared(Assembly assembly) => assembly.GetTypes().Where(static type => !Generated(type));
+
+    private static Assembly? Load(Layer layer)
+    {
+        try
+        {
+            return Assembly.Load(layer.Assembly);
+        }
+        catch (FileNotFoundException) when (layer.Optional)
+        {
+            return null;
+        }
+    }
+
+    private static string FindRoot(string dir) =>
+        File.Exists(System.IO.Path.Combine(dir, "Proofmark.slnx")) ? dir : FindRoot(Directory.GetParent(dir)!.FullName);
 
     private static bool Generated(Type type) =>
         type.Name[0] == '<'

@@ -135,12 +135,10 @@ public sealed class ClaimsFiles
     }
 
     [Theory]
-    [InlineData("T:Lib.Calc", "'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)")]
-    [InlineData("F:Lib.Calc.Zero", "'F:Lib.Calc.Zero' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)")]
-    [InlineData("E:Lib.Calc.Changed", "'E:Lib.Calc.Changed' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32)")]
-    [InlineData("Lib.Calc.Add", "'Lib.Calc.Add' is not a member's documentation ID; write one at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)")]
-    [InlineData("M:", "'M:' is not a member's documentation ID; write one at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)")]
-    [InlineData("x", "'x' is not a member's documentation ID; write one at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)")]
+    [InlineData("T:Lib.Calc", "'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add")]
+    [InlineData("F:Lib.Calc.Zero", "'F:Lib.Calc.Zero' names a field or an event, which a claim can't call; name a method or a property, such as Calc.Add")]
+    [InlineData("E:Lib.Calc.Changed", "'E:Lib.Calc.Changed' names a field or an event, which a claim can't call; name a method or a property, such as Calc.Add")]
+    [InlineData("M:", "'M:' is not a member's documentation ID; write the member's name at the margin, such as Calc.Add")]
     public async Task A_header_that_names_no_member_is_PM0529_and_its_claims_are_not_read_as_anothers(string header, string message)
     {
         var generated = Library.Value.GenerateClaims($"{header}\n    2, 3 -- Add() --> 6\nM:Lib.Calc.Add(System.Int32,System.Int32)\n    2, 3 -- Add() --> 5\n");
@@ -151,13 +149,10 @@ public sealed class ClaimsFiles
         Assert.Null(outcomes["Calc_Add_Claims.Line_4"]);
     }
 
-    /// <summary>Each catalogue row about a <c>.claims</c> file gives the whole message its example reports.</summary>
+    /// <summary>Each 12-errors.md row about a <c>.claims</c> file gives the whole message its example reports; claims-files.md's are its own blocks (Docs/DocExamples).</summary>
     [Theory]
-    [InlineData("errors.md", "PM0529", "T:Lib.Calc", "1,1")]
-    [InlineData("claims-files.md", "PM0529", "T:Lib.Calc", "1,1")]
-    [InlineData("claims-files.md", "PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32)", "1,1")]
-    [InlineData("errors.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
-    [InlineData("claims-files.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
+    [InlineData("12-errors.md", "PM0529", "T:Lib.Calc", "1,1")]
+    [InlineData("12-errors.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
     public void A_documented_message_is_the_one_its_example_reports(string doc, string code, string head, string at)
     {
         var row = File.ReadAllLines(System.IO.Path.Combine(Dogfood.OwnDocs.Root, "docs", doc)).Single(line => line.StartsWith($"| {code} |", StringComparison.Ordinal));
@@ -169,14 +164,35 @@ public sealed class ClaimsFiles
     }
 
     [Fact]
+    public void A_definition_in_a_claims_tail_is_a_note_that_says_where_it_belongs()
+    {
+        var generated = Library.Value.GenerateClaims("Lib.Calc.Add\n    1, two -- Add() --> 3    (two = 2)\n    1, twox -- Add() --> 3    (two = 2)\n");
+
+        Assert.Equal(
+            [
+                $"PM0525 {Path}(2,8): 'two' is defined in a note, and a definition in a note isn't read: put (two = 2) on its own line above the claim",
+                $"PM0525 {Path}(3,8): 'twox' is a stand-in, which is not run as a test yet; define it in the block, such as (twox = x => x + 1)",
+            ],
+            generated.Diagnostics);
+    }
+
+    [Fact]
+    public void A_second_definition_of_a_name_says_the_file_line_of_the_first()
+    {
+        var generated = Library.Value.GenerateClaims("# Lib.\n\nLib.Calc.Add\n    (two = 2)\n\n    (two = 3)\n    1, two -- Add() --> 3\n");
+
+        Assert.Equal([$"PM0628 {Path}(6,6): 'two' is already defined at 4:6; give each definition its own name"], generated.Diagnostics);
+    }
+
+    [Fact]
     public void A_claim_under_no_header_is_PM0529_at_its_line_and_column_before_the_binders_codes()
     {
         var generated = Library.Value.GenerateClaims("# Lib.\n\t2, 3 -- Add() --> 5\n  1, 1 -- Add() --> 2\nM:Lib.Calc.Ad(System.Int32,System.Int32)\n    2, 3 -- Ad() --> 5\n");
 
         Assert.Equal(
             [
-                $"PM0529 {Path}(2,2): '2, 3 -- Add() --> 5' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)",
-                $"PM0529 {Path}(3,3): '1, 1 -- Add() --> 2' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32)",
+                $"PM0529 {Path}(2,2): '2, 3 -- Add() --> 5' is under no member; put the member's name above it at the margin, such as Calc.Add",
+                $"PM0529 {Path}(3,3): '1, 1 -- Add() --> 2' is under no member; put the member's name above it at the margin, such as Calc.Add",
                 $"PM0523 {Path}(4,1): M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID",
             ],
             generated.Diagnostics);
@@ -258,7 +274,8 @@ public sealed class ClaimsFiles
             + "M:Lib.Calc.Fold``2(System.Collections.Generic.IEnumerable{``1},``0)\n"
             + "P:Lib.Box`1.Count\n"
             + "M:Lib.Calc.#cctor\n"
-            + "M:Top\n";
+            + "M:Top\n"
+            + "P:Lib.Box`1.Item(System.Int32)\n";
 
         var read = ClaimsFile.Read(Path, SourceText.From(File), Token);
 
@@ -272,6 +289,7 @@ public sealed class ClaimsFiles
                 "Property Count P:Lib.Box`1.Count (10,1): []",
                 "Constructor Calc M:Lib.Calc.#cctor (11,1): []",
                 "Method Top M:Top (12,1): []",
+                "Indexer this[] P:Lib.Box`1.Item(System.Int32) (13,1): []",
             ],
             read.Members.Select(static m => $"{m.Kind} {m.Name} {m.DocId} ({m.Spot.Line},{m.Spot.Column}): [{string.Join(" | ", m.Blocks.Single().Lines.Select(static l => $"({l.Spot.Line},{l.Spot.Column}) {l.Text}"))}]"));
         Assert.All(read.Members, static member => Assert.Equal(Path, member.Spot.Path));
@@ -325,7 +343,7 @@ public sealed class ClaimsFiles
         var line = new DocLine("2, 3 -- Ad() --> 5", "2, 3 -- Ad() --> 5", new SourceSpot(Path, 3, 5));
         var member = new DocMember("M:Lib.Calc.Ad(System.Int32,System.Int32)", DocMemberKind.Method, "Ad", header, EquatableArray.Of(new DocBlock(null, EquatableArray.Of(line))));
 
-        var result = ClaimBinder.Bind(compilation, [member], [], [], Token);
+        var result = ClaimBinder.Bind(compilation, [member], [], [], false, Token);
 
         Assert.Equal(
             [new ClaimDiagnostic("PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32) is not in the assemblies this project references; check the package reference and the documentation ID", header)],

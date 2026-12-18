@@ -4,15 +4,15 @@ using Xunit;
 namespace Proofmark.Cel.Tests;
 
 /// <summary>
-/// What the code that reads untrusted text may reach of its host (docs/security.md, trust tiers). Proofmark.Cel,
-/// Proofmark.Scenarios and Proofmark.Hosting share src/Proofmark.Cel/BannedSymbols.txt, so a file, network, process,
+/// What the code that reads untrusted text may reach of its host (docs/16-security.md, trust tiers). Proofmark.Cel,
+/// Proofmark.Claims and Proofmark.Hosting share src/Proofmark.Cel/BannedSymbols.txt, so a file, network, process,
 /// environment, reflection, clock or randomness API is a build error there (RS0030). Two host touches are allowed, each
 /// in one file: the time-zone database, for named zones, and a stopwatch, which meters a run's patterns and never
 /// reaches a value. This suite holds them to those files, so a new host dependence is a reviewed change to it.
 /// </summary>
 public sealed partial class HostCapabilities
 {
-    private static readonly string[] Projects = ["Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Hosting"];
+    private static readonly string[] Projects = ["Proofmark.Cel", "Proofmark.Claims", "Proofmark.Hosting"];
 
     [Fact]
     public void Only_the_named_files_touch_the_host_and_only_as_named()
