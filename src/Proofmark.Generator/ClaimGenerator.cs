@@ -21,9 +21,9 @@ public sealed class ClaimGenerator : IIncrementalGenerator
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // Claims are translated into test cases once the claim parser (slice 2) and the value operations (slice 1)
-        // land. Until then the bound members reach an output that writes nothing: Roslyn runs only the steps an
-        // output needs, and the suites pin what those steps produce.
+        // This PR is the generator scaffold: the bound claim members reach an output that writes nothing, and the
+        // suites pin what the pipeline steps produce. Roslyn runs only the steps an output needs; test emission and
+        // the binder land in the next generator PR.
         context.RegisterSourceOutput(DocMembers(context), static (_, _) => { });
     }
 
