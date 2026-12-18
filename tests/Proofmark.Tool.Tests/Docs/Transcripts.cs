@@ -6,7 +6,7 @@ using Xunit;
 namespace Proofmark.Tool.Tests.Docs;
 
 /// <summary>
-/// docs/cli.md's examples are excerpts of the transcripts here (<c>```bash from tests/Proofmark.Tool.Tests/Docs/*.transcript</c>),
+/// docs/17-cli.md's examples are excerpts of the transcripts here (<c>```bash from tests/Proofmark.Tool.Tests/Docs/*.transcript</c>),
 /// and each transcript runs: every <c>$ proofmark …</c> line runs in <c>Docs/examples</c>, and what follows it, up to
 /// <c># exit N</c>, is exactly what it printed. A <c># the build prints &lt;file&gt;</c> line makes the next command's build
 /// print that real recorded output (Binding/testdata), so a build example reads real MSBuild lines without building.
