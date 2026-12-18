@@ -60,8 +60,10 @@ baseline, pinned by commit. Consumers are Resultful (doc-comment claims), Matchm
 (YAML rules).
 
 Real libraries are a regression suite beside the samples: [`realpackages/`](realpackages/README.md) runs each one's
-doc claims through the packed `Proofmark.Testing`, fetched at a pinned commit, against a per-package scoreboard.
-Resultful at `6d71010` is the first member: 1,169 claim lines, 512 run as tests, 433 passing.
+claims through the packed `Proofmark.Testing` against a per-package scoreboard: its doc claims at a pinned commit, or
+`.claims` files about a pinned package version.
+Resultful at `6d71010` runs 370 of its 1,169 claim lines as tests, and all 370 pass. NodaTime 3.3.7 is the second: 843
+claims from its own tests, in `.claims` files one per type, 28 passing so far.
 
 ## Build
 
