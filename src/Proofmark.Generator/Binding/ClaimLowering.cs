@@ -129,11 +129,11 @@ internal sealed class ClaimLowering
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
     {
-        // A bare hole claims nothing of the value; a claim that the call only completes says runs.
+        // A bare hole claims nothing of the value, so it is refused: a hole stands inside a value.
         if (text.Expression is IdentifierExpr { Name: Hole } bare)
         {
             Root((bare, text.Span.Start));
-            return Fail(ClaimDiagnostics.NotRunYet, "'--> _' says nothing about what the call gives; write --> runs to claim only that it completes", bare);
+            return Fail(ClaimDiagnostics.NotRunYet, "'--> _' says nothing about what the call gives; claim a value, or a pattern whose holes stand inside it, such as Ok(_) or [_, 2]", bare);
         }
 
         _ = Holes(text.Expression!);
