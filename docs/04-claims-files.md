@@ -120,17 +120,7 @@ Every other code is the doc claims' own; see [errors.md](./errors.md).
 
 ## Names
 
-A claim names the documented member's own type bare (`Box(1)`, `Box.Empty`) and a registered class's types. Any other
-public type is written fully qualified, `NodaTime.LocalDate(2010, 6, 19)` or `NodaTime.Duration.Zero`, and needs no
-registration: the longest leading part that names a type is the type, the rest its members. `Add(a, b)`,
-`LocalDate.Add(a, b)` and `NodaTime.LocalDate.Add(a, b)` are the same documented call; a qualified call of another member
-is PM0531. `throws NodaTime.Text.InvalidPatternException` names its exception the same way.
-
-Import a namespace to name its types bare: `[assembly: ProofmarkNamespace("NodaTime")]` for every claim of the project,
-or a `using NodaTime.Text` line above a file's first member for that file alone. An import is C#'s `using`, not CEL's
-container: it holds that namespace's types only, never its parents' or children's, and the documented member's own
-namespace is never imported, though its declaring type is named bare. A name two imports hold is PM0521, which names each
-qualified form; an import that names no namespace is PM0520, and a `using` line below a member is PM0529.
+A claim's names, and a file's `using` lines, are in [05-names.md](./05-names.md).
 
 ## Caching
 
