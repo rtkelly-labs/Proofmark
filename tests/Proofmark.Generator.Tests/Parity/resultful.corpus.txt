@@ -4,8 +4,8 @@ claim lines                               1169
 … parsed                                  1103
 … on a type (a legend, not run)              0
 … bound                                    800
-… compiled                                 367
-… ran                                      367
+… compiled                                 366
+… ran                                      366
 … passing                                  366
 
 ## PM0525 '…' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1) (72)
@@ -1043,10 +1043,6 @@ claim lines                               1169
     PM0527 'seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])' never says what type Fail(["no address"]) is, so Result.FoldUntilAsync<TResult, T>(IEnumerable<Result<T>>, Result<TResult>, Func…
 615: seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])
     PM0527 'seed: Fail(["no address"]), [Ok(1), Ok(2)] -- FoldUntilAsync((a, b) => a + b) --> Fail(["no address"])' never says what type Fail(["no address"]) is, so Result.FoldUntilAsync<TResult, T>(IEnumerable<Result<T>>, Task<Result<TResult>>…
-
-## PM0501 it gave a different value (1)
-514: Fail("sold out", "declined") --> Fail(["sold out", "declined"])
-    PM0501 Fail("sold out", "declined") --> Fail(["sold out", "declined"]) does not hold: it gave Resultful.Result`1[System.String]
 
 ## PM0520 '…' is not a definition, a lambda parameter, IPlus<T, TResult>.Plus(T) or a registered function; reg… (1)
 49: Money(5) -- Plus(Money(2)) --> Money(7)
@@ -2431,3 +2427,7 @@ claim lines                               1169
 ## PM0527 '…' never says what type [] is, so Result.ReduceUntilAsync<T>(IEnumerable<Result<T>>, Func<T, T, Tas… (1)
 967: [] -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException
     PM0527 '[] -- ReduceUntilAsync((a, b) => a + b) --> throws ArgumentException' never says what type [] is, so Result.ReduceUntilAsync<T>(IEnumerable<Result<T>>, Func<T, T, Task<T>>) has nothing to take its type arguments from; give the input…
+
+## PM0531 '…' calls Result.Fail<T>(params string[]), not Result.Fail<TError>(params TError[]): C# picks that o… (1)
+514: Fail("sold out", "declined") --> Fail(["sold out", "declined"])
+    PM0531 'Fail("sold out", "declined") --> Fail(["sold out", "declined"])' calls Result.Fail<T>(params string[]), not Result.Fail<TError>(params TError[]): C# picks that overload for these arguments whatever types the call writes; give argume…
