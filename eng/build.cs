@@ -1213,11 +1213,11 @@ static class ReleasePlanJson
 sealed class ReleaseException(string message) : Exception(message);
 
 // A real package's scoreboard, in the ParityLadder format: the rung counts, the claim lines refused by code, a count
-// table per .claims file, and each claim that ran keyed by its member's doc ID and line. Parsed, bound and compiled are
-// not reported by a packed build, so each refused claim line counts against the earliest rung its codes belong to:
-// PM0520–0523, PM0525, PM0526, PM0529, PM0532 and PM0533 at binding, PM0524, PM0527, PM0528 and PM0531 at compiling,
-// every other code at parsing. A claim is compared by its doc ID and text (and which repeat of that text it is), never
-// by its line, so a line added above it moves no claim.
+// table per .claims file, and each claim that ran keyed by its member's doc ID, .claims file and line. Parsed, bound
+// and compiled are not reported by a packed build, so each refused claim line counts against the earliest rung its
+// codes belong to: PM0520–0523, PM0525, PM0526, PM0529, PM0532 and PM0533 at binding, PM0524, PM0527, PM0528 and
+// PM0531 at compiling, every other code at parsing. A claim is compared by its doc ID and text (and which repeat of that
+// text it is), never by its line, so a line added above it moves no claim.
 sealed class Scoreboard
 {
     private static readonly string[] BindCodes = ["PM0520", "PM0521", "PM0522", "PM0523", "PM0525", "PM0526", "PM0529", "PM0532", "PM0533"];
@@ -1261,13 +1261,23 @@ sealed class Scoreboard
         var parsed = claimLines - refused.Count(l => Rung(l) == 0);
         var bound = parsed - refused.Count(l => Rung(l) == 1);
 
-        // A .claims member's file, for the table: every header names the file it sits in.
-        var fileOf = new Dictionary<string, string>(StringComparer.Ordinal);
+        // A .claims claim's file, by its header and line: a member can be claimed in more than one file (MoreLINQ's
+        // First under both Maxima and Minima), so the file is part of its key and picks its row in the table.
+        var fileOf = new Dictionary<(string Member, int Line), List<(string File, string Text)>>();
         foreach (var (path, lines) in sources.Where(s => s.Key.EndsWith(".claims", StringComparison.Ordinal)))
         {
-            foreach (var header in lines.Where(l => l.StartsWith("M:", StringComparison.Ordinal) || l.StartsWith("P:", StringComparison.Ordinal)))
+            var header = "";
+            for (var i = 0; i < lines.Length; i++)
             {
-                fileOf.TryAdd(header.Trim(), System.IO.Path.GetFileNameWithoutExtension(path));
+                if (lines[i].StartsWith("M:", StringComparison.Ordinal) || lines[i].StartsWith("P:", StringComparison.Ordinal))
+                {
+                    header = lines[i].Trim();
+                }
+                else if (IsClaimLine(path, lines[i]))
+                {
+                    var at = (header, i + 1);
+                    (fileOf.TryGetValue(at, out var found) ? found : fileOf[at] = []).Add((System.IO.Path.GetFileNameWithoutExtension(path), lines[i].Trim()));
+                }
             }
         }
 
@@ -1281,9 +1291,13 @@ sealed class Scoreboard
             var member = test.Descendants("trait").FirstOrDefault(t => (string?)t.Attribute("name") == "Member")?.Attribute("value")?.Value ?? (string?)test.Attribute("type");
             var method = (string?)test.Attribute("method") ?? "";
             var line = System.Text.RegularExpressions.Regex.Match(method, @"^Line_(\d+)") is { Success: true } m ? m.Groups[1].Value : method;
-            var key = $"{member}:{line}";
             var claim = ((string?)test.Attribute("name") ?? "").ReplaceLineEndings(" ");
-            var tally = fileOf.TryGetValue(member ?? "", out var file) ? Tally(file) : null;
+            // The test's name is its claim with C#'s escapes; the same member and line in two files are told apart by it.
+            var file = int.TryParse(line, CultureInfo.InvariantCulture, out var number) && fileOf.TryGetValue((member ?? "", number), out var candidates)
+                ? (candidates.FirstOrDefault(c => c.Text == claim.Replace("\\\"", "\"", StringComparison.Ordinal)).File ?? candidates[0].File)
+                : null;
+            var key = file is null ? $"{member}:{line}" : $"{member}@{file}:{line}";
+            var tally = file is null ? null : Tally(file);
             switch ((string?)test.Attribute("result"))
             {
                 case "Pass":
@@ -1372,7 +1386,8 @@ sealed class Scoreboard
     {
         var text = new StringBuilder(_header)
             .Append("# A claim line holds the outcome arrow. Parsed and bound count each refused claim line at the earliest rung its codes\n")
-            .Append("# belong to (realpackages/README.md); a claim is keyed by its member's doc ID and line, and compared by doc ID and text.\n\n")
+            .Append("# belong to (realpackages/README.md); a claim is keyed by its member's doc ID (@ its .claims file) and line,\n")
+            .Append("# and compared by doc ID and text.\n\n")
             .Append(string.Concat(Rows.Select(r => Row(r.Name, r.Count))))
             .Append("\n## refused lines by code\n")
             .Append(string.Concat(Refused.Select(r => Row(r.Code, r.Lines))));

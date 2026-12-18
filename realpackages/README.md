@@ -33,6 +33,7 @@ external code, so it does not run on every pull request.
 |---|---|---|---|---|---|---|
 | [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 774 | 395 | 389 | 6 |
 | [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 843 | 815 | 28 | 28 | 0 |
+| [MoreLINQ](MoreLINQ/README.md) | the `morelinq` 4.4.0 package; claims from MoreLinq.Test at `v4.4.0` (`6d97c3b`) | 192 | 81 | 111 | 111 | 0 |
 
 ## The scoreboard
 
@@ -52,8 +53,9 @@ external code, so it does not run on every pull request.
     that uses a refused definition), this stays at 0
   - other lines refused: definitions and headers
 - **The claim lines refused by each code.**
-- **For a `.claims` member, a count table per file:** one file per type, for NodaTime.
-- **Every claim that ran,** keyed by its member's doc ID and line.
+- **For a `.claims` member, a count table per file:** one file per type for NodaTime, one per operator for MoreLINQ.
+- **Every claim that ran,** keyed by its member's doc ID and line; a `.claims` claim's key names its file too
+  (`doc ID@File:line`), since one member can be claimed in more than one file.
 
 A packed build does not report the parsed, bound and compiled rungs. So each refused claim line counts against the
 earliest rung its codes belong to:
@@ -135,5 +137,3 @@ reported and counted while the rest still compile and run. CS8785, a generator t
 5. **Scoreboard.** Run the target with `--member=<Member>` and `PROOFMARK_UPDATE_PARITY=1`, read the
    `scoreboard.txt` it writes, then add a row to the table above. A large PM0520 count usually means the registration
    is missing.
-
-MoreLINQ comes next, as a `.claims` member like NodaTime.
