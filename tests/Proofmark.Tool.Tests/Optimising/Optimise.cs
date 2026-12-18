@@ -4,6 +4,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.Json.Nodes;
+using CsCheck;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
@@ -65,30 +66,42 @@ public sealed class Optimise
         var facts = AssemblyFacts.Read(fixture.Assembly);
         IReadOnlyList<string> At(int line) => facts[(fixture.Claims, line)];
 
-        Assert.Equal(["Calc::Twice(System.Int32):System.Int32", "System.Func`1<System.Int32>::.ctor(System.Object, System.IntPtr):System.Void"], At(1));
-        Assert.Equal(["Calc::Twice(System.Int64):System.Int64"], At(2));
+        Assert.Equal(["ldc 1", "Calc::Twice(System.Int32):System.Int32", "System.Func`1<System.Int32>::.ctor(System.Object, System.IntPtr):System.Void"], At(1));
+        Assert.Equal(["ldc 1", "Calc::Twice(System.Int64):System.Int64"], At(2));
         Assert.Contains("System.Type::GetTypeFromHandle(System.RuntimeTypeHandle):System.Type", At(3));
         Assert.Contains("System.String", At(3));
         Assert.Contains("System.Environment+SpecialFolder", At(4));
         Assert.Contains("System.Collections.Generic.List`1<System.Int32>::.ctor():System.Void", At(5));
         Assert.Contains("System.Collections.Generic.List`1<System.Int32>::Add(!0):System.Void", At(5));
         Assert.Equal(["System.Array::Empty`1():!!0[]<System.Int32>"], At(6));
-        Assert.Equal(["System.Int32[,]::.ctor(System.Int32, System.Int32):System.Void"], At(7));
-        Assert.Equal(["System.Int32::TryParse(System.String, System.Int32&):System.Boolean"], At(8));
+        Assert.Equal(["ldc 2", "ldc 3", "System.Int32[,]::.ctor(System.Int32, System.Int32):System.Void"], At(7));
+        Assert.Equal(["ldstr \"1\"", "System.Int32::TryParse(System.String, System.Int32&):System.Boolean"], At(8));
         Assert.Equal(["System.String::Empty:System.String"], At(9));
-        Assert.Equal(["Calc::Counter:System.Int32", "Calc::Counter:System.Int32"], At(10));
+        Assert.Equal(["Calc::Counter:System.Int32", "ldc 1", "Calc::Counter:System.Int32"], At(10));
         Assert.Equal(["Calc+Inner::.ctor():System.Void"], At(11));
-        Assert.Equal(["Calc::Counter:System.Int32", "Calc::Counter:System.Int32", "Calc::Counter:System.Int32", "Calc::Counter:System.Int32"], At(13));
+        Assert.Equal(["ldc 1", "Calc::Counter:System.Int32", "ldc 2", "Calc::Counter:System.Int32", "ldc 3", "Calc::Counter:System.Int32", "ldc 4", "Calc::Counter:System.Int32"], At(13));
         Assert.Contains("System.Threading.Tasks.Task::Yield():System.Runtime.CompilerServices.YieldAwaitable", At(14));
         Assert.Contains("System.Collections.Generic.List`1<System.Int32>", At(16));
         Assert.Contains("Calc", At(16));
 
-        // The local function's instantiation and the primary constructor's captured field are compiler-made: nothing.
-        Assert.False(facts.ContainsKey((fixture.Claims, 12)));
+        // A const or an enum member compiles to its value, so the value is what the line binds, with what it loads.
+        Assert.Equal(["ldc 5"], At(17));
+        Assert.Contains("ldc 7", At(18));
+        Assert.Contains("ldc 1.5f", At(18));
+        Assert.Contains("ldc 2.5d", At(18));
+        Assert.Contains("ldc -100", At(18));
+        Assert.Contains("ldc 100000", At(18));
+        Assert.Contains("ldc -1", At(18));
+        Assert.Contains("ldstr \"a\"", At(18));
+        Assert.Contains("System.Environment+SpecialFolder", At(18));
+        Assert.Equal(["ldc 9000000000000L", "Calc::Twice(System.Int64):System.Int64", "ldnull"], At(19));
+
+        // The local function and the primary constructor's captured field are compiler-made: only the 3 passed is left.
+        Assert.Equal(["ldc 3"], At(12));
         Assert.False(facts.ContainsKey((fixture.Claims, 40)));
 
         // A hidden line credits nothing, and a line in another file is that file's.
-        Assert.Equal(["Calc::Counter:System.Int32"], facts[(fixture.Other, 15)]);
+        Assert.Equal(["ldc 10", "Calc::Counter:System.Int32"], facts[(fixture.Other, 15)]);
         Assert.DoesNotContain(facts.Values, static found => found.Any(static name => name.Contains('<', StringComparison.Ordinal) && !name.Contains('`', StringComparison.Ordinal)));
     }
 
@@ -267,6 +280,56 @@ public sealed class Optimise
         Assert.Equal(3, tool.Facts.Requests.Count);
         Assert.Equal(Rewritten.Replace("    Add(1, 2) --> 3\n    1 + 2", "    Lib.Calc.Add(1, 2) --> 3\n    1 + 2", StringComparison.Ordinal), await File.ReadAllTextAsync(claims, TestContext.Current.CancellationToken));
     }
+
+    [Fact]
+    public async Task A_string_of_the_line_s_own_text_is_not_what_it_binds_but_a_constant_it_rebinds_is()
+    {
+        using var tool = Project(out var claims);
+        var elsewhere = Path.Combine(tool.Root, "Lib.Tests", "Other.cs");
+        tool.Facts.Answer = request =>
+        {
+            var bound = Bound(request, claims, Same);
+            var lines = (request.Texts.GetValueOrDefault(claims) ?? File.ReadAllText(claims)).Split('\n');
+            var facts = bound.Facts.ToDictionary(
+                static pair => pair.Key,
+                pair => (IReadOnlyList<string>)[.. pair.Value, $"ldstr \"{lines[pair.Key.Line - 1].Trim()}\"", "ldstr \"\"", "ldstr \"2\"", $"ldstr \"Test {lines[pair.Key.Line - 1].Trim()} at 1\""]);
+
+            // Line 10's rewrite rebinds a const string: Lib.Text.BadInput's message, then another's.
+            facts[(claims, 10)] = [.. facts[(claims, 10)], lines[9].Contains("Lib.Text.", StringComparison.Ordinal) ? "ldstr \"bad input\"" : "ldstr \"other input\""];
+            facts[(elsewhere, 1)] = ["ldstr \"x\""];
+            facts[(claims, 99)] = ["ldstr \"y\""];
+            return bound with { Facts = facts };
+        };
+
+        Assert.Equal(0, await tool.Run("optimise", "Lib.Tests"));
+
+        Assert.Equal(Show(tool, claims, "", "", ": refused: binds differently", "2 lines bind the same when rewritten (--write applies them); 1 not rewritten"), tool.Out);
+    }
+
+    // Claim lines that write their member and types qualified as far as they like, under the headers they claim on.
+    private static readonly Gen<string> Qualified = Gen.Select(
+        Gen.OneOf([.. new[] { "Lib.Calc.Add", "Lib.Calc.Parse", "Calc.Add" }.Select(Gen.Const)]),
+        Gen.Select(
+            Gen.OneOf([.. new[] { "", "Calc.", "Lib.Calc." }.Select(Gen.Const)]),
+            Gen.OneOf([.. new[] { "Add(1, 2)", "Parse(\"x\")", "Twice(1)" }.Select(Gen.Const)]),
+            Gen.OneOf([.. new[] { "3", "throws Lib.Text.BadInput", "throws BadInput", "Lib.Text.Max" }.Select(Gen.Const)]),
+            static (qualifier, call, outcome) => $"    {qualifier}{call} --> {outcome}").Array[1, 4],
+        static (header, lines) => $"{header}\n{string.Join("\n", lines)}\n").Array[1, 3].Select(static blocks => $"using Lib.Text\n\n{string.Join("\n", blocks)}");
+
+    [Fact]
+    public void Optimising_what_optimise_wrote_finds_nothing_more_to_drop() => Qualified.Sample(static text =>
+    {
+        using var tool = Project(out var claims);
+        File.WriteAllText(claims, text);
+        tool.Facts.Answer = request => Bound(request, claims, static (_, _) => "the same");
+
+        Assert.Equal(0, tool.Run("optimise", "Lib.Tests", "--write").GetAwaiter().GetResult());
+        var written = File.ReadAllText(claims);
+        Assert.Equal(0, tool.Run("optimise", "Lib.Tests", "--no-build").GetAwaiter().GetResult());
+
+        Assert.EndsWith("0 lines bind the same when rewritten; 0 not rewritten\n", tool.Out, StringComparison.Ordinal);
+        Assert.Equal(written, File.ReadAllText(claims));
+    }, iter: 40);
 
     [Fact]
     public async Task A_line_whose_rewrite_gives_an_error_is_refused_with_it()
@@ -456,6 +519,7 @@ public sealed class Optimise
                 public class Calc
                 {
                     public static int Counter;
+                    public const int Max = 7;
                     public static int Twice(int x) => x * 2;
                     public static long Twice(long x) => x * 2;
                     public class Inner { }
@@ -507,6 +571,10 @@ public sealed class Optimise
                         var captured = 5;
                         int Captured() => captured;
                         var c = Captured();
+                #line 18 "{{fixture.Claims}}"
+                        object[] k = [Calc.Max, Environment.SpecialFolder.Desktop, 3000000000L, 1.5f, 2.5d, null, (sbyte)-100, 100000, -1, "a"];
+                #line 19 "{{fixture.Claims}}"
+                        var big = Calc.Twice(9000000000000L); string? none = null;
                 #line hidden
                         Calc.Counter = 9;
                 #line 15 "{{fixture.Other}}"

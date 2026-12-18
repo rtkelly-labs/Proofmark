@@ -149,7 +149,7 @@ void RunToolSmoke(string tfm, string outputDir, string ciProp)
         throw new InvalidOperationException($"Tool smoke: measure wrote no file's measures.\n{measured}");
     }
 
-    // optimise: realpackages' rewrites, listed unproven (proving them builds each project twice, which check's tests cover).
+    // optimise: realpackages' rewrites, listed unproven (proving them builds each project twice, which optimise's tests cover).
     var optimised = Run(0, "optimise", "realpackages", "--no-build");
     if (!optimised.Contains("R1 drops", StringComparison.Ordinal) || !optimised.Contains("R2 drops", StringComparison.Ordinal))
     {

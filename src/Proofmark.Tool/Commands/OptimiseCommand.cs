@@ -134,18 +134,21 @@ internal static class OptimiseCommand
             return ([.. before.Diagnostics.Where(static diagnostic => diagnostic.IsError)], []);
         }
 
+        var was = files.ToDictionary(static file => file.Input.Path, static file => file.Text.Split('\n'), StringComparer.Ordinal);
         var refused = new Dictionary<(string, int), string>();
         var kept = files.SelectMany(static file => file.Lines.Select(line => (File: file, Line: line))).ToList();
         while (kept.Count > 0)
         {
-            var after = await context.Facts.Bind(
-                Request(files.ToDictionary(static file => file.Input.Path, file => Apply(file.Text, [.. kept.Where(found => found.File == file).Select(static found => found.Line)]), StringComparer.Ordinal)),
-                cancellationToken).ConfigureAwait(false);
+            var texts = files.ToDictionary(static file => file.Input.Path, file => Apply(file.Text, [.. kept.Where(found => found.File == file).Select(static found => found.Line)]), StringComparer.Ordinal);
+            var after = await context.Facts.Bind(Request(texts), cancellationToken).ConfigureAwait(false);
+            var now = texts.ToDictionary(static pair => pair.Key, static pair => pair.Value.Split('\n'), StringComparer.Ordinal);
+            bool Same((string File, int Line) spot) => Binds(before, was, spot).SequenceEqual(Binds(after, now, spot), StringComparer.Ordinal)
+                && before.Facts.ContainsKey(spot) && after.Facts.ContainsKey(spot);
             var rewritten = kept.Select(static found => (found.File.Input.Path, found.Line.Line)).ToHashSet();
             var spots = before.Facts.Keys.Concat(after.Facts.Keys).Distinct().ToList();
-            var disturbed = spots.Where(spot => !rewritten.Contains(spot) && !Same(before, after, spot)).Select(static spot => spot.File).ToHashSet(StringComparer.Ordinal);
+            var disturbed = spots.Where(spot => !rewritten.Contains(spot) && !Same(spot)).Select(static spot => spot.File).ToHashSet(StringComparer.Ordinal);
             var newly = kept
-                .Select(found => (Spot: (found.File.Input.Path, found.Line.Line), Reason: Refusal(before, after, found.File.Input.Path, found.Line.Line, disturbed)))
+                .Select(found => (Spot: (found.File.Input.Path, found.Line.Line), Reason: Refusal(before, after, found.File.Input.Path, found.Line.Line, disturbed, Same)))
                 .Where(static found => found.Reason is not null)
                 .ToList();
             newly = newly.Count == 0 && !after.Succeeded ? [.. rewritten.Select(static spot => (spot, (string?)"the rewritten files do not build"))] : newly;
@@ -161,16 +164,26 @@ internal static class OptimiseCommand
         return ([], refused);
     }
 
-    private static string? Refusal(FactsResult before, FactsResult after, string file, int line, HashSet<string> disturbed) =>
+    private static string? Refusal(FactsResult before, FactsResult after, string file, int line, HashSet<string> disturbed, Func<(string, int), bool> same) =>
         after.Diagnostics.FirstOrDefault(diagnostic => diagnostic.IsError && diagnostic.File == file && diagnostic.Line == line) is { } error
             ? $"refused, {error.Code}: {error.Message}"
             : !before.Facts.ContainsKey((file, line)) ? "not proven: no test binds this line"
-            : !Same(before, after, (file, line)) ? "refused: binds differently"
+            : !same((file, line)) ? "refused: binds differently"
             : disturbed.Contains(file) ? "refused: the file's rewrites change what another line binds"
             : null;
 
-    private static bool Same(FactsResult before, FactsResult after, (string, int) spot) =>
-        before.Facts.TryGetValue(spot, out var was) && after.Facts.TryGetValue(spot, out var now) && was.SequenceEqual(now, StringComparer.Ordinal);
+    /// <summary>
+    /// What a line binds, less the strings that are its own text or part of it: a generated test carries its claim's text
+    /// (to name the test and its failures), which a rewrite changes by design. A string the claim writes is the same text
+    /// on both sides; a const string the rewrite rebound still shows, unless both values happen to be in the line.
+    /// </summary>
+    private static IEnumerable<string> Binds(FactsResult result, Dictionary<string, string[]> lines, (string File, int Line) spot)
+    {
+        var text = lines.TryGetValue(spot.File, out var all) && spot.Line <= all.Length ? all[spot.Line - 1].Trim() : null;
+        return (result.Facts.GetValueOrDefault(spot) ?? []).Where(fact =>
+            text is null || !fact.StartsWith("ldstr \"", StringComparison.Ordinal) || fact[7..^1] is not { Length: > 0 } value
+            || !(text.Contains(value, StringComparison.Ordinal) || value.Contains(text, StringComparison.Ordinal)));
+    }
 
     /// <summary><paramref name="text"/> with each line's rewrites made: each drops its text at its offset after the line's
     /// indentation, last first.</summary>
