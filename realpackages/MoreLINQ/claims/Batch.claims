@@ -1,0 +1,104 @@
+# MoreLINQ's Batch, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+# test BatchTest.cs:28 BatchBadSize(0)
+    [] -- Batch(0) --> throws ArgumentOutOfRangeException
+# test BatchTest.cs:28 BatchBadSize(-1)
+    [] -- Batch(-1) --> throws ArgumentOutOfRangeException
+# test BatchTest.cs:35 BatchEvenlyDivisibleSequence
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3) --> [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+# test BatchTest.cs:47 BatchUnevenlyDivisibleSequence
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
+
+M:MoreLinq.MoreEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Func{``0[],``1})
+# test BatchTest.cs:59 BatchSequenceTransformingResult
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4, batch => batch.Sum()) --> [10, 26, 9]
+
+M:MoreLinq.MoreEnumerable.Batch``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+# test BatchTest.cs:66 BatchSequencesAreIndependentInstances
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingCollection, 0)
+    [1, 2, 3, 4, 5] -- Batch(5) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingList, 0)
+    [1, 2, 3, 4, 5] -- Batch(5) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingReadOnlyList, 0)
+    [1, 2, 3, 4, 5] -- Batch(5) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingCollection, 1)
+    [1, 2, 3, 4, 5] -- Batch(6) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingList, 1)
+    [1, 2, 3, 4, 5] -- Batch(6) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingReadOnlyList, 1)
+    [1, 2, 3, 4, 5] -- Batch(6) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingCollection, 2)
+    [1, 2, 3, 4, 5] -- Batch(7) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingList, 2)
+    [1, 2, 3, 4, 5] -- Batch(7) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:96 BatchCollectionSmallerThanSize(BreakingReadOnlyList, 2)
+    [1, 2, 3, 4, 5] -- Batch(7) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:106 BatchReadOnlyCollectionSmallerThanSize
+    [1, 2, 3, 4, 5] -- Batch(10) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:120 BatchEmptySource(Sequence)
+    [] -- Batch(100) --> []
+# test BatchTest.cs:120 BatchEmptySource(BreakingList)
+    [] -- Batch(100) --> []
+# test BatchTest.cs:120 BatchEmptySource(BreakingReadOnlyList)
+    [] -- Batch(100) --> []
+# test BatchTest.cs:120 BatchEmptySource(BreakingReadOnlyCollection)
+    [] -- Batch(100) --> []
+# test BatchTest.cs:120 BatchEmptySource(BreakingCollection)
+    [] -- Batch(100) --> []
+# test BatchTest.cs:129 BatchUsesCollectionCountAtIterationTime(BreakingList)
+    [1, 2, 3] -- Batch(3) --> [[1, 2, 3]]
+# test BatchTest.cs:129 BatchUsesCollectionCountAtIterationTime(BreakingReadOnlyList)
+    [1, 2, 3] -- Batch(3) --> [[1, 2, 3]]
+# test BatchTest.cs:129 BatchUsesCollectionCountAtIterationTime(BreakingCollection)
+    [1, 2, 3] -- Batch(3) --> [[1, 2, 3]]
+
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})
+# test BatchTest.cs:159 BatchPoolTest.BatchBadSize(0)
+    [] -- Batch(0, ArrayPool<object>.Shared, current => current, xs => xs) --> throws ArgumentOutOfRangeException
+# test BatchTest.cs:159 BatchPoolTest.BatchBadSize(-1)
+    [] -- Batch(-1, ArrayPool<object>.Shared, current => current, xs => xs) --> throws ArgumentOutOfRangeException
+
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})
+    (pool = ArrayPool<int>.Shared)
+# test BatchTest.cs:168 BatchPoolTest.BatchEvenlyDivisibleSequence
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.ToArray()) --> [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+# test BatchTest.cs:183 BatchPoolTest.BatchUnevenlyDivisibleSequence
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(4, pool, current => current.ToArray()) --> [[1, 2, 3, 4], [5, 6, 7, 8], [9]]
+# test BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize(BreakingList, 0)
+    [1, 2, 3, 4, 5] -- Batch(5, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize(BreakingReadOnlyList, 0)
+    [1, 2, 3, 4, 5] -- Batch(5, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize(BreakingList, 1)
+    [1, 2, 3, 4, 5] -- Batch(6, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize(BreakingReadOnlyList, 1)
+    [1, 2, 3, 4, 5] -- Batch(6, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize(BreakingList, 2)
+    [1, 2, 3, 4, 5] -- Batch(7, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:212 BatchPoolTest.BatchCollectionSmallerThanSize(BreakingReadOnlyList, 2)
+    [1, 2, 3, 4, 5] -- Batch(7, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:226 BatchPoolTest.BatchReadOnlyCollectionSmallerThanSize
+    [1, 2, 3, 4, 5] -- Batch(10, pool, current => current.ToArray()) --> [[1, 2, 3, 4, 5]]
+# test BatchTest.cs:244 BatchPoolTest.BatchEmptySource(Sequence)
+    [] -- Batch(100, pool, current => current.ToArray()) --> []
+# test BatchTest.cs:244 BatchPoolTest.BatchEmptySource(BreakingList)
+    [] -- Batch(100, pool, current => current.ToArray()) --> []
+# test BatchTest.cs:244 BatchPoolTest.BatchEmptySource(BreakingReadOnlyList)
+    [] -- Batch(100, pool, current => current.ToArray()) --> []
+# test BatchTest.cs:244 BatchPoolTest.BatchEmptySource(BreakingReadOnlyCollection)
+    [] -- Batch(100, pool, current => current.ToArray()) --> []
+# test BatchTest.cs:244 BatchPoolTest.BatchEmptySource(BreakingCollection)
+    [] -- Batch(100, pool, current => current.ToArray()) --> []
+
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``3(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},System.Collections.Generic.IEnumerable{``1}},System.Func{System.Collections.Generic.IEnumerable{``1},``2})
+    (pool = ArrayPool<int>.Shared)
+    (scale = 2)
+# test BatchTest.cs:256 BatchPoolTest.BatchFilterBucket
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Where(n => n % 2 == 0).Select(n => n * scale), xs => xs.ToArray()) --> [[4], [8, 12], [16]]
+
+M:MoreLinq.Experimental.ExperimentalEnumerable.Batch``2(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Buffers.ArrayPool{``0},System.Func{MoreLinq.Experimental.ICurrentBuffer{``0},``1})
+    (pool = ArrayPool<int>.Shared)
+# test BatchTest.cs:276 BatchPoolTest.BatchSumBucket
+    [1, 2, 3, 4, 5, 6, 7, 8, 9] -- Batch(3, pool, current => current.Sum()) --> [6, 15, 24]
