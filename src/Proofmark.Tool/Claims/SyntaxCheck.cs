@@ -12,7 +12,7 @@ internal static class SyntaxCheck
 {
     private const string NoMember = "PM0529";
     private const string NotAClaim = "PM0530";
-    private const string Example = "such as M:Lib.Calc.Add(System.Int32,System.Int32)";
+    private const string Example = "such as Calc.Add";
 
     /// <summary>The diagnostics of <paramref name="text"/>, a <c>.claims</c> file at <paramref name="path"/>, whose first line
     /// is line <paramref name="firstLine"/> of that file; <paramref name="bound"/> marks them as a build would see them.</summary>
@@ -25,7 +25,7 @@ internal static class SyntaxCheck
 
         foreach (var line in file.Preamble.Where(static line => line.Kind == ClaimsLineKind.Body))
         {
-            Report(line, line.Column, NoMember, $"'{line.Text}' is under no member; put the member's documentation ID above it at the margin, {Example}");
+            Report(line, line.Column, NoMember, $"'{line.Text}' is under no member; put the member's name above it at the margin, {Example}");
         }
 
         foreach (var block in file.Blocks)
@@ -71,12 +71,15 @@ internal static class SyntaxCheck
         return found;
     }
 
-    /// <summary>Why a header names no member a claim can call, or null for a method or property ID: the generator's rule.</summary>
-    private static string? Refusal(string header) => (header.Length > 1 && header[1] == ':' ? header[0] : ' ', header.Length > 2) switch
-    {
-        ('M' or 'P', true) => null,
-        ('T', _) => $"'{header}' names a type; a claims file names a method (M:) or a property (P:), {Example}",
-        ('F' or 'E', _) => $"'{header}' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), {Example}",
-        _ => $"'{header}' is not a member's documentation ID; write one at the margin, {Example}",
-    };
+    /// <summary>Why a header names no member a claim can call, or null for a member's name or a method or property ID:
+    /// the generator's rule.</summary>
+    private static string? Refusal(string header) => MemberHeader.Names(header)
+        ? MemberHeader.Parse(header, out var error) is null ? $"'{header}' is not a member's name: {error}" : null
+        : (header[0], header.Length > 2) switch
+        {
+            ('M' or 'P', true) => null,
+            ('T', _) => $"'{header}' names a type; a claims file names a member, the type then its name, {Example}",
+            ('F' or 'E', _) => $"'{header}' names a field or an event, which a claim can't call; name a method or a property, {Example}",
+            _ => $"'{header}' is not a member's documentation ID; write the member's name at the margin, {Example}",
+        };
 }

@@ -137,7 +137,7 @@ public sealed class Check
         Assert.Empty(tool.Binding.Requests);
         Assert.Equal(
             """
-            Tests/claims/a.claims:1:1: error PM0529: 'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
+            Tests/claims/a.claims:1:1: error PM0529: 'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add (parsed, not bound)
             1 error, 0 warnings; 0 projects built, 1 file parsed, not bound
 
             """,
@@ -156,29 +156,29 @@ public sealed class Check
             F:Lib.Calc.Max
             E:Lib.Calc.Changed
             M:
-            Lib.Calc.Add
+            Lib.Calc.Add(_
             P:Lib.Calc.Value
                 (a = 1)
                 (a = 2)
             using Late
             M:Lib.Calc.Add(System.Int32,System.Int32)
                 2, 3 -- Add() --> 5
-            Z
+            Lib.Calc.Add x
             """);
 
         Assert.Equal(1, await tool.Run("check", "bad.claims", "--no-build"));
         Assert.Equal(
             """
-            bad.claims:1:5: error PM0529: '1 -- F() --> 2' is under no member; put the member's documentation ID above it at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
-            bad.claims:3:1: error PM0529: 'T:Lib.Calc' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
-            bad.claims:4:1: error PM0529: 'T:' names a type; a claims file names a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
-            bad.claims:5:1: error PM0529: 'F:Lib.Calc.Max' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
-            bad.claims:6:1: error PM0529: 'E:Lib.Calc.Changed' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
-            bad.claims:7:1: error PM0529: 'M:' is not a member's documentation ID; write one at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
-            bad.claims:8:1: error PM0529: 'Lib.Calc.Add' is not a member's documentation ID; write one at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
+            bad.claims:1:5: error PM0529: '1 -- F() --> 2' is under no member; put the member's name above it at the margin, such as Calc.Add (parsed, not bound)
+            bad.claims:3:1: error PM0529: 'T:Lib.Calc' names a type; a claims file names a member, the type then its name, such as Calc.Add (parsed, not bound)
+            bad.claims:4:1: error PM0529: 'T:' names a type; a claims file names a member, the type then its name, such as Calc.Add (parsed, not bound)
+            bad.claims:5:1: error PM0529: 'F:Lib.Calc.Max' names a field or an event, which a claim can't call; name a method or a property, such as Calc.Add (parsed, not bound)
+            bad.claims:6:1: error PM0529: 'E:Lib.Calc.Changed' names a field or an event, which a claim can't call; name a method or a property, such as Calc.Add (parsed, not bound)
+            bad.claims:7:1: error PM0529: 'M:' is not a member's documentation ID; write the member's name at the margin, such as Calc.Add (parsed, not bound)
+            bad.claims:8:1: error PM0529: 'Lib.Calc.Add(_' is not a member's name: ')' is missing at column 15 (parsed, not bound)
             bad.claims:11:6: error PM0628: 'a' is already defined at 10:6; give each definition its own name (parsed, not bound)
             bad.claims:12:1: error PM0529: 'using Late' comes after the first member; put each using line above it (parsed, not bound)
-            bad.claims:15:1: error PM0529: 'Z' is not a member's documentation ID; write one at the margin, such as M:Lib.Calc.Add(System.Int32,System.Int32) (parsed, not bound)
+            bad.claims:15:1: error PM0529: 'Lib.Calc.Add x' is not a member's name: 'x' follows the member; a header ends with its parameters, such as Calc.Add(_, _) (parsed, not bound)
             10 errors, 0 warnings; 0 projects built, 1 file parsed, not bound
 
             """,
