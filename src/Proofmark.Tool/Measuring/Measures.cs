@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Proofmark.Claims.Headers;
 using Proofmark.Tool.Claims;
 
 namespace Proofmark.Tool.Measuring;
@@ -271,17 +272,17 @@ internal static partial class Measures
     /// and the member, a constructor, or an operator), narrowed by the parameters and type arguments it writes. Its
     /// noise is what it writes in brackets and parentheses, holes and types alike: a name alone writes none.
     /// </summary>
-    private static HeaderInfo NameHeaderOf(MeasuredBlock block, MemberHeader header, Documentation documentation)
+    private static HeaderInfo NameHeaderOf(MeasuredBlock block, ClaimsHeader header, Documentation documentation)
     {
         var member = header.Segments[^1];
         var type = string.Join('.', header.Segments.SkipLast(1).Select(static segment => segment.Name));
         var (overloads, narrowed) = Resolve(header, documentation);
         var id = narrowed is [var only] ? only : new DocumentationId(block.Header, 'M', type, member.Name, member.Arguments?.Count ?? 0, [], null);
-        IReadOnlyList<HeaderType> written = [.. header.Segments.SelectMany(static segment => segment.Arguments ?? []), .. header.Parameters ?? []];
-        var atoms = written.Sum(static found => found.Atoms);
+        IReadOnlyList<ClaimTypeName> written = [.. header.Segments.SelectMany(static segment => segment.Arguments ?? []), .. header.Parameters ?? []];
+        var atoms = written.Sum(HeaderTypes.Atoms);
         var measure = new HeaderMeasure(
             block.Line, block.Header, block.Claims.Count, atoms, 0, atoms, atoms, 0, false,
-            written.Select(static found => found.Depth).DefaultIfEmpty(0).Max(), overloads.Count, narrowed.Count, "name");
+            written.Select(HeaderTypes.Depth).DefaultIfEmpty(0).Max(), overloads.Count, narrowed.Count, "name");
         return new HeaderInfo(id, overloads.Count, narrowed.Count, measure);
     }
 
@@ -290,11 +291,11 @@ internal static partial class Measures
     /// constructor, or an operator), and those its parameter and type-argument counts narrow it to. Types are not
     /// compared: the build does that.
     /// </summary>
-    internal static (List<DocumentationId> Overloads, List<DocumentationId> Narrowed) Resolve(MemberHeader header, Documentation documentation)
+    internal static (List<DocumentationId> Overloads, List<DocumentationId> Narrowed) Resolve(ClaimsHeader header, Documentation documentation)
     {
         var names = header.Segments.Select(static segment => segment.Name).ToList();
         var member = header.Segments[^1];
-        (string Type, string Name)[] keys = header.Operator is { } op
+        (string Type, string Name)[] keys = header.Operator?.Token is { } op
             ? [.. OperatorNames[op].Select(name => (string.Join('.', names), name))]
             : [(string.Join('.', names[..^1]), member.Name), (string.Join('.', names), "#ctor")];
         var overloads = documentation.Groups
@@ -480,9 +481,9 @@ internal static partial class Measures
     private static HeaderInfo? HeaderOf(MeasuredBlock block, Documentation documentation, MeasureSettings settings)
     {
         var header = block.Header;
-        if (MemberHeader.Names(header))
+        if (ClaimsHeader.Names(header))
         {
-            return MemberHeader.Parse(header, out _) is { } named ? NameHeaderOf(block, named, documentation) : null;
+            return ClaimsHeader.Parse(header, out _) is { } named ? NameHeaderOf(block, named, documentation) : null;
         }
 
         if (!header.StartsWith("M:", StringComparison.Ordinal) && !header.StartsWith("P:", StringComparison.Ordinal))

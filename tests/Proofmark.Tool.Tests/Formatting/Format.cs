@@ -1,7 +1,7 @@
 using System.Text;
 using CsCheck;
+using Proofmark.Claims;
 using Proofmark.Expressions;
-using Proofmark.Scenarios;
 using Proofmark.Tool.Claims;
 using Xunit;
 
