@@ -15,7 +15,7 @@ namespace Proofmark.Architecture.Tests;
 /// names, and beyond them only the BCL and its foreign assemblies (so Roslyn only in the generator), on every target
 /// framework it builds; each type depends only on what its layer may reference, and uses only the engine's seam; each
 /// type lives in its layer's namespaces; no namespace cycle; and Testing's package ships exactly the generator. The
-/// engine's own, stricter rules are <c>CelIsolation</c>'s.
+/// engine's own, stricter rules are <see cref="CelIsolation"/>'s.
 /// </summary>
 public sealed partial class Layering
 {
@@ -141,7 +141,7 @@ public sealed partial class Layering
         Assert.DoesNotContain(faults, static f => f.Contains("Expressions.Parser,", StringComparison.Ordinal) || f.Contains("lists Proofmark.Expressions.Parser", StringComparison.Ordinal));
     }
 
-    /// <summary>The engine's namespaces are <c>CelIsolation</c>'s rule, which holds the list of what is still moving.</summary>
+    /// <summary>The engine's namespaces are <see cref="CelIsolation"/>'s rule, which holds the list of what is still moving.</summary>
     [Fact]
     public void Each_type_lives_in_its_layer_s_namespaces()
     {
