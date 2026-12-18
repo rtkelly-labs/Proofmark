@@ -1094,22 +1094,22 @@ sealed class Scoreboard
         var parsed = claimLines - refused.Count(l => Rung(l) == 0);
         var bound = parsed - refused.Count(l => Rung(l) == 1);
 
-        // A .claims claim's file, by its header and line: a member can be claimed in more than one file (MoreLINQ's
-        // First under both Maxima and Minima), so the file is part of its key and picks its row in the table.
-        var fileOf = new Dictionary<(string Member, int Line), List<(string File, string Text)>>();
+        // A .claims claim's file, by its line and text: a member can be claimed in more than one file (MoreLINQ's
+        // First under both Maxima and Minima), so the file is part of its key and picks its row in the table. A header
+        // may name its member by doc ID or by name, so the header is only a tie-break, when it is the doc ID.
+        var fileOf = new Dictionary<int, List<(string File, string Text, string Header)>>();
         foreach (var (path, lines) in sources.Where(s => s.Key.EndsWith(".claims", StringComparison.Ordinal)))
         {
             var header = "";
             for (var i = 0; i < lines.Length; i++)
             {
-                if (lines[i].StartsWith("M:", StringComparison.Ordinal) || lines[i].StartsWith("P:", StringComparison.Ordinal))
+                if (lines[i].Length > 0 && !char.IsWhiteSpace(lines[i][0]) && lines[i][0] != '#')
                 {
                     header = lines[i].Trim();
                 }
                 else if (IsClaimLine(path, lines[i]))
                 {
-                    var at = (header, i + 1);
-                    (fileOf.TryGetValue(at, out var found) ? found : fileOf[at] = []).Add((System.IO.Path.GetFileNameWithoutExtension(path), lines[i].Trim()));
+                    (fileOf.TryGetValue(i + 1, out var found) ? found : fileOf[i + 1] = []).Add((System.IO.Path.GetFileNameWithoutExtension(path), lines[i].Trim(), header));
                 }
             }
         }
@@ -1126,8 +1126,13 @@ sealed class Scoreboard
             var line = System.Text.RegularExpressions.Regex.Match(method, @"^Line_(\d+)") is { Success: true } m ? m.Groups[1].Value : method;
             var claim = ((string?)test.Attribute("name") ?? "").ReplaceLineEndings(" ");
             // The test's name is its claim with C#'s escapes; the same member and line in two files are told apart by it.
-            var file = int.TryParse(line, CultureInfo.InvariantCulture, out var number) && fileOf.TryGetValue((member ?? "", number), out var candidates)
-                ? (candidates.FirstOrDefault(c => c.Text == claim.Replace("\\\"", "\"", StringComparison.Ordinal)).File ?? candidates[0].File)
+            var text = claim.Replace("\\\"", "\"", StringComparison.Ordinal);
+            // Its text exactly, then its header when that is the doc ID, then the claim the test's name shares most with.
+            var file = int.TryParse(line, CultureInfo.InvariantCulture, out var number) && fileOf.TryGetValue(number, out var candidates)
+                ? (candidates.Where(c => c.Text == text).ToList() is { Count: > 0 } same ? same : candidates)
+                    .OrderByDescending(c => c.Header == member)
+                    .ThenByDescending(c => c.Text.Zip(text).TakeWhile(static p => p.First == p.Second).Count())
+                    .First().File
                 : null;
             var key = file is null ? $"{member}:{line}" : $"{member}@{file}:{line}";
             var tally = file is null ? null : Tally(file);
