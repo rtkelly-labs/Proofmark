@@ -1,0 +1,19 @@
+# MoreLINQ's PartialSort, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+# test PartialSortTest.cs:28 PartialSort
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] -- PartialSort(5) --> [0, 1, 2, 3, 4]
+
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32,MoreLinq.OrderByDirection)
+# test PartialSortTest.cs:39 PartialSortWithOrder
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] -- PartialSort(5, OrderByDirection.Ascending) --> [0, 1, 2, 3, 4]
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] -- PartialSort(5, OrderByDirection.Descending) --> [10, 9, 8, 7, 6]
+
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+# test PartialSortTest.cs:55 PartialSortWithDuplicates
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 3, 3, 3] -- PartialSort(5) --> [1, 2, 3, 3, 3]
+
+M:MoreLinq.MoreEnumerable.PartialSort``1(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Collections.Generic.IComparer{``0})
+# test PartialSortTest.cs:66 PartialSortWithComparer
+    ["A", "b", "C", "d", "E", "f", "G", "h", "I", "j", "K", "l", "M", "n", "O", "p", "Q", "r", "S", "t", "U", "v", "W", "x", "Y", "z"] -- PartialSort(5, StringComparer.Ordinal) --> ["A", "C", "E", "G", "I"]

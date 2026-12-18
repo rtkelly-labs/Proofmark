@@ -1,0 +1,12 @@
+# MoreLINQ's DistinctBy, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:MoreLinq.MoreEnumerable.DistinctBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1})
+# test DistinctByTest.cs:28 DistinctBy
+    ["first", "second", "third", "fourth", "fifth"] -- DistinctBy(word => word.Length) --> ["first", "second"]
+
+M:MoreLinq.MoreEnumerable.DistinctBy``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1},System.Collections.Generic.IEqualityComparer{``1})
+# test DistinctByTest.cs:42 DistinctByWithComparer
+    ["first", "FIRST", "second", "second", "third"] -- DistinctBy(word => word, StringComparer.OrdinalIgnoreCase) --> ["first", "second", "third"]
+# test DistinctByTest.cs:50 DistinctByNullComparer
+    ["first", "second", "third", "fourth", "fifth"] -- DistinctBy(word => word.Length, null) --> ["first", "second"]
