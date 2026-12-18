@@ -104,7 +104,7 @@ public static class Limits
 A parse error, a type error and a runtime error each carry a code, listed in [Errors](./12-errors.md):
 
 ```claims
-M:Rules.Cel.Run(System.String)
+Rules.Cel.Run
     "1 +" -- Run() --> "PM0103 expected a value after '+', but the expression ended"
     "'a' + 1" -- Run() --> "PM0202 '+' can't add a string and an int; convert one with string() or int()"
     "1 / 0" -- Run() --> "PM0302"
@@ -113,7 +113,7 @@ M:Rules.Cel.Run(System.String)
 Strict CEL refuses the claim forms, named arguments and lambdas ([Expressions](./11-expressions.md)):
 
 ```claims
-M:Rules.Cel.Run(System.String)
+Rules.Cel.Run
     "f(x: 1)" -- Run() --> "PM0409 named arguments aren't CEL; pass 'x' by position"
     "f(() => 1)" -- Run() --> "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)"
 ```

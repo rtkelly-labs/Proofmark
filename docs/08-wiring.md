@@ -57,7 +57,7 @@ public partial class OrdersWiring
 A `given` after four spaces says what a fake returns for exactly those arguments; a note checks a fake was not called:
 
 ```claims
-M:Shop.IOrders.Place(System.String,System.String)
+Shop.IOrders.Place
     _orders.Place("tea", "card") --> "out of stock"    given _inventory.Stock("tea") == 0
     _orders -- Place("tea", "card") --> "placed"    given _inventory.Stock("tea") == 3    given _payments.Charge("card", 120) == "ok"
     _orders.Place("tea", "card") --> "out of stock"    given _inventory.Stock("tea") == 0    (_payments.Charge not called)
@@ -66,7 +66,7 @@ M:Shop.IOrders.Place(System.String,System.String)
 A wrong outcome, a call a note forbids, and a call no `given` covers each fail the test:
 
 ```claims fails
-M:Shop.IOrders.Place(System.String,System.String)
+Shop.IOrders.Place
     _orders.Place("tea", "card") --> "placed"    given _inventory.Stock("tea") == 0
     _orders.Place("tea", "card") --> "placed"    given _inventory.Stock("tea") == 3    given _payments.Charge("card", 120) == "ok"    (_payments.Charge not called)
     _orders.Place("mug", "card") --> "out of stock"    given _inventory.Stock("tea") == 0
@@ -83,7 +83,7 @@ PM0801 _inventory.Stock("mug") has no Given; the conditions cover Stock("tea")
 A name must be one the wiring knows:
 
 ```claims refuses PM0813
-M:Shop.IOrders.Place(System.String,System.String)
+Shop.IOrders.Place
     _shop.Place("tea", "card") --> "placed"
 ```
 
@@ -94,7 +94,7 @@ PM0813 _shop is not in OrdersWiring; its names are _orders, _payments and _inven
 A wired service is real, so it takes no `given`:
 
 ```claims refuses PM0812
-M:Shop.IOrders.Place(System.String,System.String)
+Shop.IOrders.Place
     _orders.Place("tea", "card") --> "placed"    given _orders.Place("tea", "card") == "x"
 ```
 
@@ -105,7 +105,7 @@ PM0812 _orders is wired by OrdersWiring.Orders, so a Given can't fake it; remove
 A `given` gives a value, so its call returns one:
 
 ```claims refuses PM0815
-M:Shop.IOrders.Place(System.String,System.String)
+Shop.IOrders.Place
     _orders.Place("tea", "card") --> "placed"    given _inventory.Ping() == 1
 ```
 
@@ -116,7 +116,7 @@ PM0815 _inventory.Ping() returns nothing, so a Given can't give it a value
 A call is given once:
 
 ```claims refuses PM0816
-M:Shop.IOrders.Place(System.String,System.String)
+Shop.IOrders.Place
     _orders.Place("tea", "card") --> "placed"    given _inventory.Stock("tea") == 0    given _inventory.Stock("tea") == 5
 ```
 

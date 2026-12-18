@@ -8,7 +8,8 @@ namespace Proofmark.Generator.DocClaims;
 /// <summary>
 /// Reads a standalone <c>.claims</c> file, which <c>&lt;ProofmarkClaimsFile&gt;</c> forwards as an AdditionalFile:
 /// claims about members of a library the test project references but does not own (a NuGet package, the BCL). A line
-/// at the margin is a member's documentation ID (<c>M:</c> or <c>P:</c>); the indented lines under it are its claims,
+/// at the margin names a member (<c>Calc.Add</c>, <see cref="ClaimsHeader"/>), or is its documentation ID (<c>M:</c>
+/// or <c>P:</c>), which tooling writes; the indented lines under it are its claims,
 /// one block; a blank line or a <c>#</c> comment is skipped. A <c>using NodaTime.Text</c> line above the first member
 /// imports that namespace for the file's claims. A claims file has no prose: an indented line that is
 /// neither a claim nor a definition is PM0530. Each member binds as a doc claim does, by
@@ -23,7 +24,7 @@ internal static class ClaimsFile
     /// <summary>The AdditionalFiles metadata the <c>.targets</c> set on a forwarded <c>.claims</c> file.</summary>
     public const string Metadata = "build_metadata.AdditionalFiles.ProofmarkClaimsFile";
 
-    private const string Example = "such as M:Lib.Calc.Add(System.Int32,System.Int32)";
+    private const string Example = "such as Calc.Add";
 
     /// <summary>
     /// The members of <paramref name="path"/> with their claims, in file order, and a PM0529 at each line that names no
@@ -84,7 +85,7 @@ internal static class ClaimsFile
                 {
                     problems.Add(new ClaimsFileProblem(
                         ClaimsFileProblemKind.NoMember,
-                        $"'{trimmed}' is under no member; put the member's documentation ID above it at the margin, {Example}",
+                        $"'{trimmed}' is under no member; put the member's name above it at the margin, {Example}",
                         spot));
                 }
 
@@ -123,18 +124,35 @@ internal static class ClaimsFile
         return new ClaimsFileRead(EquatableArray.From(members), EquatableArray.From(problems)) { Imports = EquatableArray.From(imports) };
     }
 
-    /// <summary>Why a header names no member a claim can call, or null for a method or property ID.</summary>
-    private static string? Refusal(string header) => (header.Length > 1 && header[1] == ':' ? header[0] : ' ', header.Length > 2) switch
+    /// <summary>
+    /// Why a header names no member a claim can call, or null for a member's name (<see cref="ClaimsHeader"/>) or a
+    /// method or property ID, which tooling still writes.
+    /// </summary>
+    private static string? Refusal(string header)
     {
-        ('M' or 'P', true) => null,
-        ('T', _) => $"'{header}' names a type; a claims file names a method (M:) or a property (P:), {Example}",
-        ('F' or 'E', _) => $"'{header}' names a field or an event, which a claim can't call; name a method (M:) or a property (P:), {Example}",
-        _ => $"'{header}' is not a member's documentation ID; write one at the margin, {Example}",
-    };
+        if (ClaimsHeader.Names(header))
+        {
+            return ClaimsHeader.Parse(header, out var error) is null ? $"'{header}' is not a member's name: {error}" : null;
+        }
+
+        return (header[0], header.Length > 2) switch
+        {
+            ('M' or 'P', true) => null,
+            ('T', _) => $"'{header}' names a type; a claims file names a member, the type then its name, {Example}",
+            ('F' or 'E', _) => $"'{header}' names a field or an event, which a claim can't call; name a method or a property, {Example}",
+            _ => $"'{header}' is not a member's documentation ID; write the member's name at the margin, {Example}",
+        };
+    }
 
     /// <summary>What a method or property ID names, and its name in a claim: a constructor by its type's name; a property with parameters is an indexer.</summary>
     private static (DocMemberKind Kind, string Name) KindAndName(string docId)
     {
+        // A member's name is resolved by the binder, which gives each member it names its own kind and name.
+        if (ClaimsHeader.Names(docId))
+        {
+            return (DocMemberKind.Method, docId);
+        }
+
         var parts = docId.Substring(2).Split('(')[0].Split('.');
         var last = parts[parts.Length - 1].Split('`')[0];
         var type = parts.Length > 1 ? parts[parts.Length - 2].Split('`')[0] : "";

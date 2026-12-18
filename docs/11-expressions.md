@@ -23,24 +23,24 @@ public static class Calc
 ## Operators, macros and named arguments
 
 ```claims
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2, 3 -- Add() --> 2 + 3
     2, 3 -- Add() --> 5 > 4 ? 5 : 0
     Add(a: 2, b: 3) --> 5
     Add(b: 3, a: 2) --> 5
 
-M:Lib.Calc.Doubles(System.Int32[])
+Lib.Calc.Doubles
     [1, 2] -- Doubles() --> [1, 2].map(x, x * 2)
     [1, 2] -- Doubles() --> [2, 4].filter(x, x > 0)
 
-M:Lib.Calc.Sum(System.Int32[])
+Lib.Calc.Sum
     [1, 2] -- Sum() --> [1, 2].all(x, x > 0) ? 3 : 0
 
-M:Lib.Calc.Join(System.String,System.String)
+Lib.Calc.Join
     "a" + "b", "c" -- Join() --> "abc"
     "a", "b" -- Join() --> "a" + "b"
 
-M:Lib.Calc.Has(System.Collections.Generic.Dictionary{System.String,System.Int32},System.String)
+Lib.Calc.Has
     {"a": 1}, "a" -- Has() --> "a" in {"a": 1}
 ```
 
@@ -49,7 +49,7 @@ M:Lib.Calc.Has(System.Collections.Generic.Dictionary{System.String,System.Int32}
 Mixed number types are CEL's type error:
 
 ```claims refuses PM0202
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2, 3 -- Add() --> 1 + 1.5
 ```
 
@@ -60,7 +60,7 @@ PM0202 '+' can't add an int and a double; convert one with int() or double()
 Arithmetic in an input is a 64-bit CEL int, which an `int` parameter does not take; a literal takes its parameter's type:
 
 ```claims refuses PM0524
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     1 + 1, 3 -- Add() --> 5
 ```
 
@@ -71,7 +71,7 @@ PM0524 '1 + 1, 3 -- Add() --> 5' does not compile against Calc.Add(int, int): Ar
 `has()` is not run yet:
 
 ```claims refuses PM0522
-M:Lib.Calc.Sum(System.Int32[])
+Lib.Calc.Sum
     [1, 2] -- Sum() --> has({"a": 3}.a) ? 3 : 0
 ```
 
