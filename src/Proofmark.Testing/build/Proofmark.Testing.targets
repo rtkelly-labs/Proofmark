@@ -16,7 +16,7 @@
     (M:Lib.Calc.Add(System.Int32,System.Int32)), and every diagnostic and failure points at the .claims file's line.
   -->
   <!-- A generator that throws drops every generated test with only warning CS8785, so the run would pass with no claim
-       checked: make it fail the build instead (docs/security.md, GEN-4). -->
+       checked: make it fail the build instead (docs/16-security.md, GEN-4). -->
   <PropertyGroup>
     <WarningsAsErrors>$(WarningsAsErrors);CS8785</WarningsAsErrors>
   </PropertyGroup>

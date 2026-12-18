@@ -4,7 +4,7 @@ using Xunit;
 namespace Proofmark.Scenarios.Tests.Claims;
 
 /// <summary>
-/// A doc comment is text a pull request or a referenced library controls, read on every build (docs/security.md,
+/// A doc comment is text a pull request or a referenced library controls, read on every build (docs/16-security.md,
 /// surface 2): reading a claim line costs time linear in its length, however it is shaped.
 /// </summary>
 public sealed class HostileLines
