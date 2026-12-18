@@ -140,6 +140,13 @@ void RunToolSmoke(string tfm, string outputDir, string ciProp)
     {
         throw new InvalidOperationException($"Tool smoke: format laid out {messy} as\n{System.IO.File.ReadAllText(messy)}");
     }
+
+    // measure: every realpackages claim line, read natively.
+    var measured = Run(0, "measure", "realpackages", "--format", "json");
+    if (!measured.Contains("\"meanScore\"", StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException($"Tool smoke: measure wrote no file's measures.\n{measured}");
+    }
 }
 
 // Directory.Build.props imports files Paket restores, so Paket runs before MSBuild evaluates any project.

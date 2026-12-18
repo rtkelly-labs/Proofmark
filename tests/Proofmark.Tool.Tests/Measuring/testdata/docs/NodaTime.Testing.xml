@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- NodaTime.Testing.xml's member IDs (nodatime.testing/3.3.7/lib/netstandard2.0/NodaTime.Testing.xml): every type, and the methods and properties the claims' headers name. -->
+<doc>
+<members>
+<member name="T:NodaTime.Testing.Extensions.DurationConstruction" />
+<member name="T:NodaTime.Testing.Extensions.LocalDateConstruction" />
+<member name="T:NodaTime.Testing.FakeClock" />
+<member name="T:NodaTime.Testing.TimeZones.FakeDateTimeZoneSource" />
+<member name="T:NodaTime.Testing.TimeZones.FakeDateTimeZoneSource.Builder" />
+<member name="T:NodaTime.Testing.TimeZones.MultiTransitionDateTimeZone" />
+<member name="T:NodaTime.Testing.TimeZones.MultiTransitionDateTimeZone.Builder" />
+<member name="T:NodaTime.Testing.TimeZones.SingleTransitionDateTimeZone" />
+</members>
+</doc>

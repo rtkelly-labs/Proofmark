@@ -13,6 +13,7 @@ internal static class Cli
         Commands:
           check <paths>     Bind each project's claims and print every PMxxxx as the IDE shows it (needs a build).
           format <paths>    Lay out .claims files canonically; --check only names those that aren't.
+          measure <paths>   Measure each claim line's complexity and type noise, per line or per file.
           help <command>    A command's options.
 
         Run `proofmark help <command>` for its options.
@@ -33,11 +34,14 @@ internal static class Cli
                 return rest.Contains("--help") ? Show(context, CheckCommand.Help) : await CheckCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "format":
                 return rest.Contains("--help") ? Show(context, FormatCommand.Help) : await FormatCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "measure":
+                return rest.Contains("--help") ? Show(context, MeasureCommand.Help) : await MeasureCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "help" or "--help" or "-h":
                 return Show(context, rest.FirstOrDefault() switch
                 {
                     "check" => CheckCommand.Help,
                     "format" => FormatCommand.Help,
+                    "measure" => MeasureCommand.Help,
                     _ => Help,
                 });
             default:
