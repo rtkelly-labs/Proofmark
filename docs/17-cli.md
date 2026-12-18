@@ -75,7 +75,7 @@ Exit code: 0 when no diagnostic is an error, 1 when one is, 2 for a usage error.
 
 ## format
 
-`format` lays out `.claims` files canonically and changes no claim. It needs no build. This file:
+`format` lays out `.claims` files canonically, without a build, and changes no claim:
 
 ```claims from tests/Proofmark.Tool.Tests/Docs/examples/layout/messy.claims
 using Lib.Text
@@ -92,7 +92,7 @@ P:Lib.Calc.Zero
     Zero --> 0
 ```
 
-becomes this:
+becomes this, each claim's arrows spaced and each definition above its section's claims; a line that doesn't parse would keep its text:
 
 ```claims from tests/Proofmark.Tool.Tests/Docs/examples/layout/tidy.claims
 using Lib
@@ -109,12 +109,7 @@ P:Lib.Calc.Zero
     Zero --> 0
 ```
 
-The using lines are sorted. Each claim gets one space around its arrows, four spaces before each note, and the ASCII
-arrows. A definition reads `(name = value)` and moves above the claims of its section; a comment at the margin starts a
-new section, so it stays where it is. Bodies are indented four spaces, and one blank line separates blocks. A line that
-doesn't parse keeps its text.
-
-`--check` changes nothing. It names each file that isn't laid out canonically, for CI:
+`--check` changes nothing and names each file that isn't laid out canonically, for CI:
 
 ```bash from tests/Proofmark.Tool.Tests/Docs/format.transcript
 $ proofmark format layout --check
