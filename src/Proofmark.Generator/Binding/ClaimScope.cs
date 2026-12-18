@@ -337,6 +337,9 @@ internal sealed record DocTarget(
     /// <summary>Each parameter's delegate slot, in order; null for a parameter that is not a delegate.</summary>
     public IReadOnlyList<DelegateSlot?> Delegates { get; init; } = [];
 
+    /// <summary>Whether its last parameter is a params array, which takes every argument past it.</summary>
+    public bool Spreads { get; init; }
+
     /// <summary>The name of the assembly that holds the member, where a PM0520 looks for a class to register.</summary>
     public string Assembly { get; init; } = "";
 
@@ -368,6 +371,10 @@ internal sealed record DocTarget(
         Lifts = symbol is IMethodSymbol lifted
             ? [.. PlaceTypes(lifted).Select(type => Awaited(type) is null ? null : $"global::System.Threading.Tasks.{type.Name}.FromResult")]
             : [],
-        Delegates = symbol is IMethodSymbol owner ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p.Type, owner))] : [],
+        Spreads = symbol is IMethodSymbol spread && spread.Parameters.Length > 0 && spread.Parameters[spread.Parameters.Length - 1].IsParams,
+        // A params array's slot is its element's: each lambda in ThenAsync(f, g) is one of its delegates.
+        Delegates = symbol is IMethodSymbol owner
+            ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p is { IsParams: true, Type: IArrayTypeSymbol array } ? array.ElementType : p.Type, owner))]
+            : [],
     };
 }

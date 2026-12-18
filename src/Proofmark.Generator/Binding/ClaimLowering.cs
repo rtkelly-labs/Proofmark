@@ -952,7 +952,8 @@ internal sealed class ClaimLowering
     {
         for (var index = 0; index < positional.Count; index++)
         {
-            _slots[positional[index]] = index;
+            // An argument past the last parameter is in its params array, at that parameter's slot.
+            _slots[positional[index]] = target.Spreads ? Math.Min(index, target.Parameters.Count - 1) : index;
         }
 
         foreach (var (name, value) in named.Where(n => IndexOf(target.Parameters, n.Name) >= 0))
@@ -989,6 +990,8 @@ internal sealed class ClaimLowering
                 && _expanding.Add(name):
                 code = Recording(lambda, Checked.Contains(parameter) || Checked.Contains(name) ? name : null, slot, [name, parameter]);
                 _ = _expanding.Remove(name);
+                // A definition that does not lower is refused, as one written where it is used is (Identifier).
+                RefusedDefinition = code is null ? name : RefusedDefinition;
                 code = code is null ? null : $"({code})";
                 return true;
             case IdentifierExpr { Name: var name } when IsStandIn(name) && slot.Settled:
@@ -1045,7 +1048,8 @@ internal sealed class ClaimLowering
 
     /// <summary>Whether <paramref name="name"/> means nothing the claim or the project defines: a stand-in.</summary>
     private bool IsStandIn(string name) =>
-        char.IsLower(name[0]) && !_parameters.Contains(name) && !_scenario.Contains(name) && !definitions.ContainsKey(name) && scope.Find(name).Count == 0;
+        char.IsLower(name[0]) && !_parameters.Contains(name) && !_scenario.Contains(name) && !definitions.ContainsKey(name) && !Refused.Contains(name)
+        && scope.Find(name).Count == 0;
 
     /// <summary>
     /// The arguments a <c>name(…) runs</c> outcome names, each as the stand-in's parameter type when that is closed, so
