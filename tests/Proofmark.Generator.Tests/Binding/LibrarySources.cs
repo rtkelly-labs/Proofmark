@@ -227,8 +227,8 @@ public sealed class LibrarySources
             [
                 "Type Outer.Inner.Box`1.Box() Box",
                 "Constructor Outer.Inner.Box`1..ctor(Int32,string) Box",
-                "Operator Outer.Inner.Box`1.op_Implicit(T) op_Implicit",
-                "Operator Outer.Inner.Box`1.op_Explicit(Box<T>) op_Explicit",
+                "Operator Outer.Inner.Box`1.op_Implicit(T)~Box<T> op_Implicit",
+                "Operator Outer.Inner.Box`1.op_Explicit(Box<T>)~int op_Explicit",
                 "Property Outer.Inner.Box`1.Count() Count",
                 "Indexer Outer.Inner.Box`1.this[]() this[]",
                 "Operator Outer.Inner.Box`1.op_Addition(Box<T>,Box<T>) op_Addition",
@@ -240,6 +240,7 @@ public sealed class LibrarySources
             ],
             members.Select(static m => $"{m.Key.Kind} {m.Key} {m.Key.ClaimName}{(m.Key.IsExtension ? " extension" : "")}"));
         Assert.Equal("Outer.Inner.Box`1..ctor(Int32, string)", members[1].Key.Display);
+        Assert.Equal("Outer.Inner.Box`1.op_Explicit(Box<T>) to int", members[3].Key.Display);
         Assert.Equal(new Proofmark.Generator.Model.SourceSpot("/lib/Box.cs", 13, 13), members[1].Member.Spot);
     }
 
