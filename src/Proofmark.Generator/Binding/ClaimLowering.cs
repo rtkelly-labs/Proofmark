@@ -40,6 +40,9 @@ internal sealed class ClaimLowering
     private readonly DocTarget target;
     private readonly IReadOnlyDictionary<string, ClaimText> definitions;
     private readonly List<(Expr Root, int Offset)> _roots = [];
+
+    // Each piece's own text, where the claim gives one: a fractional literal is written from it, never through a double.
+    private readonly Dictionary<Expr, string> _texts = new(ClaimTypes.ByReference.Instance);
     private readonly ClaimTypes _types = new();
     private readonly Dictionary<Expr, int> _slots = new(ClaimTypes.ByReference.Instance);
     private readonly Dictionary<string, string> _recorded = new(StringComparer.Ordinal);
@@ -103,7 +106,7 @@ internal sealed class ClaimLowering
         _ = typing?.IsWide = _types.IsWide;
         foreach (var definition in definitions.Values)
         {
-            Root((definition.Expression!, definition.Span.Start));
+            Root(definition);
         }
     }
 
@@ -129,6 +132,13 @@ internal sealed class ClaimLowering
         _types.Infer(piece.Root);
     }
 
+    /// <summary>A piece of the claim as written, whose literals are written from its text.</summary>
+    private void Root(ClaimText piece)
+    {
+        _texts[piece.Expression!] = piece.Text;
+        Root((piece.Expression!, piece.Span.Start));
+    }
+
     /// <summary>The scenario names the claim's composition defines as locals: <c>_orders</c>.</summary>
     public void Scenario(IEnumerable<string> names) => _scenario.UnionWith(names);
 
@@ -145,12 +155,20 @@ internal sealed class ClaimLowering
         _ = Holes(text.Expression!);
 
         // A conversion's number outcome is written as the operator's numeric result, so it compares as one: 3.75 at a
-        // decimal operator is (decimal)(3.75), not a double C# can't give the operator's type.
+        // decimal operator is 3.75m, its own digits, never through a double; a whole number is cast, which is exact.
+        _texts[text.Expression!] = text.Text;
         var value = Untyped(text.Expression!, text.Span.Start);
-        return target.IsConversion && text.Expression is ConstantExpr constant && constant.Value is IntValue or UintValue or DoubleValue
-            && _typing?.Result is { SpecialType: >= Microsoft.CodeAnalysis.SpecialType.System_SByte and <= Microsoft.CodeAnalysis.SpecialType.System_Double } result
-            ? $"(({ClaimScope.Display(result)})({value}))"
-            : value;
+        if (!target.IsConversion || text.Expression is not ConstantExpr { Value: IntValue or UintValue or DoubleValue } constant
+            || _typing?.Result is not { SpecialType: >= Microsoft.CodeAnalysis.SpecialType.System_SByte and <= Microsoft.CodeAnalysis.SpecialType.System_Double } result)
+        {
+            return value;
+        }
+
+        return constant.Value is DoubleValue && result.SpecialType is Microsoft.CodeAnalysis.SpecialType.System_Decimal
+            ? Suffixed(value!, "m")
+            : constant.Value is DoubleValue && result.SpecialType is Microsoft.CodeAnalysis.SpecialType.System_Single
+            ? Suffixed(value!, "f")
+            : $"(({ClaimScope.Display(result)})({value}))";
     }
 
     /// <summary>
@@ -363,10 +381,10 @@ internal sealed class ClaimLowering
     {
         foreach (var input in inputs)
         {
-            Root((input.Value.Expression!, input.Value.Span.Start));
+            Root(input.Value);
         }
 
-        Root((operationText.Expression!, operationText.Span.Start));
+        Root(operationText);
         var operation = operationText.Expression!;
         // The documented static method or constructor called through its own type (Span.FromDays(2), or qualified,
         // Lib.Time.Span.FromDays(2)) is the documented call, pinned as FromDays(2) is: as written, C# could bind another overload.
@@ -705,6 +723,7 @@ internal sealed class ClaimLowering
         return expression switch
         {
             ConstantExpr constant when _types.IsWide(constant) => Wide(constant),
+            ConstantExpr { Value: DoubleValue number } constant => Fractional(constant, number.Number),
             ConstantExpr constant => Constant(constant.Value),
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
@@ -1350,16 +1369,32 @@ internal sealed class ClaimLowering
     {
         IntValue number => number.Number < 0 ? $"({number.Number.ToString(CultureInfo.InvariantCulture)})" : number.Number.ToString(CultureInfo.InvariantCulture),
         UintValue number => number.Number.ToString(CultureInfo.InvariantCulture) + "UL",
-        DoubleValue number => Double(number.Number),
         StringValue text => XunitV3Emitter.Literal(text.Text),
         BoolValue truth => truth.Truth ? "true" : "false",
         BytesValue bytes => $"new byte[] {{ {string.Join(", ", bytes.Bytes.Select(b => b.ToString(CultureInfo.InvariantCulture)))} }}",
 
-        // A literal is one of the kinds above or null.
+        // A literal is one of the kinds above or null; a double is written from its text (Fractional).
         _ => "null",
     };
 
     /// <summary>A double literal: always finite, since CEL has no literal for NaN and refuses one too large.</summary>
+    /// <summary>
+    /// A fractional literal as the claim writes it (<c>0.1</c>), so C# reads the claim's own digits, at a double place
+    /// or, once C# says the place is a decimal or a float, with that suffix (<c>0.1m</c>); where no text is at hand,
+    /// as the double.
+    /// </summary>
+    private string Fractional(ConstantExpr constant, double number)
+    {
+        var root = _roots.First(piece => Holds(piece.Root, constant)).Root;
+        return !_texts.TryGetValue(root, out var text) ? Double(number)
+            : number < 0 ? $"({text.Substring(constant.Span.Start, constant.Span.Length)})"
+            : text.Substring(constant.Span.Start, constant.Span.Length);
+    }
+
+    /// <summary>A fractional literal with a type's suffix, inside its parentheses when negative: <c>(-2.5m)</c>.</summary>
+    private static string Suffixed(string literal, string suffix) =>
+        literal[0] == '(' ? $"{literal.Substring(0, literal.Length - 1)}{suffix})" : literal + suffix;
+
     private static string Double(double number)
     {
         var text = number.ToString("R", CultureInfo.InvariantCulture);

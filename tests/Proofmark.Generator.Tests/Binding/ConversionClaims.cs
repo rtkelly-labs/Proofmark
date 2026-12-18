@@ -67,7 +67,7 @@ public sealed class ConversionClaims
     {
         var generated = DocProject.Of(Lib).Generate(Tags);
         Assert.Empty(generated.Diagnostics);
-        Assert.Contains("() => ((decimal)(global::Tests.Tags.Money(375))), () => ((decimal)(3.75))", string.Concat(generated.Sources.Values), StringComparison.Ordinal);
+        Assert.Contains("() => ((decimal)(global::Tests.Tags.Money(375))), () => 3.75m", string.Concat(generated.Sources.Values), StringComparison.Ordinal);
         var outcomes = await generated.RunTests();
         Assert.Equal(
             ["Money_op_Implicit_Claims.Line_7", "Money_op_Explicit_Claims.Line_13", "Money_op_Explicit_Claims.Line_14", "Money_op_Explicit_Claims.Line_15", "Money_op_Explicit_Claims2.Line_21", "Money_op_Explicit_Claims3.Line_27", "Money_op_Explicit_Claims3.Line_28", "Money_op_Explicit_Claims4.Line_34", "Money_op_Explicit_Claims4.Line_35"],
