@@ -49,12 +49,12 @@ internal static class FlamegraphCommand
         }
 
         var file = context.Full(output!);
-        var title = $"proofmark flamegraph: {MeasureCommand.Count(claims.Count, "claim")}, µs per run";
+        var title = $"proofmark flamegraph: {Output.Count(claims.Count, "claim")}, µs per run";
         await File.WriteAllTextAsync(
             file,
-            file.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ? Flame.Of(claims, context).Svg(title) : Flame.Speedscope(claims, context, title),
+            file.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ? Flame.Of(claims, context.Show).Svg(title) : Flame.Speedscope(claims, context.Show, title),
             cancellationToken).ConfigureAwait(false);
-        await Output.Write(context, string.Join("\n", [$"wrote {context.Show(file)}: {MeasureCommand.Count(claims.Count, "claim")}", .. notes]), cancellationToken).ConfigureAwait(false);
+        await Output.Write(context, string.Join("\n", [$"wrote {context.Show(file)}: {Output.Count(claims.Count, "claim")}", .. notes]), cancellationToken).ConfigureAwait(false);
         return failed ? 1 : 0;
     }
 }
