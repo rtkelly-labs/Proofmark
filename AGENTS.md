@@ -111,4 +111,4 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
   has a reason.
-- Build and test one project at a time with `-m:2`; CI runs the full set.
+- Build and test one project at a time with `-m:2`; CI runs them all.
