@@ -31,6 +31,14 @@ A claim lives in a doc comment or a `.claims` file, and every one becomes a test
 - **CEL owns what is checked:** the outcome is typed when the claim builds and evaluated purely, within bounds.
 - **Values cross as CEL values**, so the CEL value model is the contract between the two.
 
+## Principles
+
+- **The expression engine stands alone:** it is strict CEL and knows nothing of Proofmark.
+- **One front end, read apart from any language:** a backend binds claims to a language's code, and C# is the reference.
+- **Every claim runs:** one that can't is an error at its own line, never a silent skip.
+- **Every example in the docs is run by the engine.**
+- **Diagnostics explain themselves,** with stable codes and a fix, for people and agents alike.
+
 ## Not this
 
 1. **Not a computation language.** The member computes and CEL checks.
