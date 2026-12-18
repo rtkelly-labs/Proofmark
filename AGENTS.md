@@ -42,7 +42,7 @@ value or an error value.
 - `src/Proofmark.Generator/` — doc and `.claims` file claims to xUnit v3 tests (PM052x–PM053x), packed in
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/`, `tests/Proofmark.DocTests/` (dogfood), `samples/` and `realpackages/` prove it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
-- `src/Proofmark.Tool/` — the NativeAOT `proofmark` CLI (docs/17-cli.md); `tests/Proofmark.Tool.Tests/`.
+- `src/Proofmark.Tool/` — the `proofmark` CLI; `tests/Proofmark.Tool.Tests/`.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
@@ -95,9 +95,8 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
   takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
   Add a new package to `.github/release-packages.json`.
-- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the
-  `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `src/Proofmark.Cel/PublicAPI.Unshipped.txt` pair, and each other src project's
-  own pair, up to date.
+- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep each src project's
+  `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` pair up to date.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); `src/Proofmark.Cel/BannedSymbols.txt` bans host access
@@ -111,4 +110,4 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
 - The parser is hand-written: add no parser dependency. Conformance data in
   `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
   has a reason.
-- Build and test one project at a time with `-m:2`; GitHub CI runs the full set.
+- Build and test one project at a time with `-m:2`; CI runs the full set.
