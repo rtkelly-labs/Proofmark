@@ -1,0 +1,279 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Proofmark Gherkin",
+  "scopeName": "source.gherkin.proofmark",
+  "fileTypes": [
+    "feature"
+  ],
+  "patterns": [
+    {
+      "include": "#language-directive"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#tags"
+    },
+    {
+      "include": "#headings"
+    },
+    {
+      "include": "#docstrings"
+    },
+    {
+      "include": "#tables"
+    },
+    {
+      "include": "#steps"
+    }
+  ],
+  "repository": {
+    "language-directive": {
+      "patterns": [
+        {
+          "name": "meta.directive.language.gherkin",
+          "match": "^\\s*(#)\\s*(language)\\s*(:)\\s*([A-Za-z_-]+)\\s*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.gherkin"
+            },
+            "2": {
+              "name": "keyword.other.language.gherkin"
+            },
+            "3": {
+              "name": "punctuation.separator.colon.gherkin"
+            },
+            "4": {
+              "name": "constant.language.gherkin"
+            }
+          }
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.gherkin",
+          "match": "^\\s*(#).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.gherkin"
+            }
+          }
+        }
+      ]
+    },
+    "tags": {
+      "patterns": [
+        {
+          "name": "meta.tags.gherkin",
+          "begin": "^\\s*(?=@)",
+          "end": "$",
+          "patterns": [
+            {
+              "name": "comment.line.number-sign.gherkin",
+              "match": "(?<=\\s)(#).*$",
+              "captures": {
+                "1": {
+                  "name": "punctuation.definition.comment.gherkin"
+                }
+              }
+            },
+            {
+              "name": "entity.name.tag.gherkin",
+              "match": "@[^@\\s]+"
+            }
+          ]
+        }
+      ]
+    },
+    "headings": {
+      "patterns": [
+        {
+          "name": "meta.feature.gherkin",
+          "match": "^\\s*(Feature|Business Need|Ability)(:)(.*)$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.feature.gherkin"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.gherkin"
+            },
+            "3": {
+              "name": "entity.name.section.feature.gherkin"
+            }
+          }
+        },
+        {
+          "name": "meta.rule.gherkin",
+          "match": "^\\s*(Rule)(:)(.*)$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.rule.gherkin"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.gherkin"
+            },
+            "3": {
+              "name": "entity.name.section.rule.gherkin"
+            }
+          }
+        },
+        {
+          "name": "meta.background.gherkin",
+          "match": "^\\s*(Background)(:)(.*)$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.background.gherkin"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.gherkin"
+            },
+            "3": {
+              "name": "entity.name.section.background.gherkin"
+            }
+          }
+        },
+        {
+          "name": "meta.scenario.gherkin",
+          "match": "^\\s*(Scenario Outline|Scenario Template|Scenario|Example)(:)(.*)$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.scenario.gherkin"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.gherkin"
+            },
+            "3": {
+              "name": "entity.name.section.scenario.gherkin"
+            }
+          }
+        },
+        {
+          "name": "meta.examples.gherkin",
+          "match": "^\\s*(Examples|Scenarios)(:)(.*)$",
+          "captures": {
+            "1": {
+              "name": "keyword.control.examples.gherkin"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.gherkin"
+            },
+            "3": {
+              "name": "entity.name.section.examples.gherkin"
+            }
+          }
+        }
+      ]
+    },
+    "docstrings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.docstring.gherkin",
+          "begin": "^\\s*(\"\"\")\\s*([^\\s]+)?\\s*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.gherkin"
+            },
+            "2": {
+              "name": "entity.name.type.mediatype.gherkin"
+            }
+          },
+          "end": "^\\s*(\"\"\")\\s*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.gherkin"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.gherkin",
+              "match": "\\\\\"\"\""
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.docstring.gherkin",
+          "begin": "^\\s*(```)\\s*([^\\s]+)?\\s*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.gherkin"
+            },
+            "2": {
+              "name": "entity.name.type.mediatype.gherkin"
+            }
+          },
+          "end": "^\\s*(```)\\s*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.gherkin"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.gherkin",
+              "match": "\\\\```"
+            }
+          ]
+        }
+      ]
+    },
+    "tables": {
+      "patterns": [
+        {
+          "name": "meta.table.row.gherkin",
+          "begin": "^\\s*(?=\\|)",
+          "end": "$",
+          "patterns": [
+            {
+              "name": "constant.character.escape.gherkin",
+              "match": "\\\\[|n\\\\]"
+            },
+            {
+              "name": "punctuation.separator.table.gherkin",
+              "match": "\\|"
+            },
+            {
+              "include": "source.claims"
+            }
+          ]
+        }
+      ]
+    },
+    "steps": {
+      "patterns": [
+        {
+          "name": "meta.step.gherkin",
+          "begin": "^\\s*(Given|When|Then|And|But|\\*)(?=\\s)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.step.gherkin"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "name": "variable.parameter.placeholder.gherkin",
+              "match": "(<)([A-Za-z_][A-Za-z0-9_]*)(>)",
+              "captures": {
+                "1": {
+                  "name": "punctuation.definition.placeholder.begin.gherkin"
+                },
+                "2": {
+                  "name": "variable.parameter.placeholder.gherkin"
+                },
+                "3": {
+                  "name": "punctuation.definition.placeholder.end.gherkin"
+                }
+              }
+            },
+            {
+              "include": "source.claims"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
