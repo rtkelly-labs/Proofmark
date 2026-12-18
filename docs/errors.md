@@ -11,7 +11,7 @@ generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wirin
 
 A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark,
 `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` makes the codes a claim's own text can cause (PM01xx, PM02xx,
-PM04xx, PM0510–PM0534 but PM0526, and PM06xx) warnings; [getting-started.md](getting-started.md) says what stays an error.
+PM04xx, PM0510–PM0534 but PM0526, and PM06xx) warnings; [02-getting-started.md](./02-getting-started.md) says what stays an error.
 
 ## Syntax (PM01xx)
 
@@ -166,7 +166,7 @@ PM0502 when the stand-in ran, `f(1) runs` as PM0501 when no call had those argum
 records is PM0525.
 A `.claims` file's codes (PM0523 at a header, PM0529, PM0530) are explained in [claims-files.md](claims-files.md).
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own equality
-doesn't; claims never compare by reflection. [getting-started.md](getting-started.md) says how a generic one is closed.
+doesn't; claims never compare by reflection. [02-getting-started.md](./02-getting-started.md) says how a generic one is closed.
 
 ## Scenarios (PM06xx)
 

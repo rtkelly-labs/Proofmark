@@ -9,7 +9,8 @@ namespace Proofmark.Generator.Tests.Docs;
 /// code, at each line under a <c># PM0527</c> comment or else at its only claim; <c>claims fails</c>: each claim fails
 /// (PM0501), with the message a <c># gives ...</c> comment below it shows.</item>
 /// <item><c>csharp</c>: the page's library, compiled with its doc claims run; its <c>[assembly: ...]</c> lines are the
-/// test project's registration too.</item>
+/// test project's registration too. <c>csharp fails</c> and <c>csharp refuses PM0520</c> are a library of their own,
+/// whose doc claims fail or are refused as a <c>claims</c> block's are.</item>
 /// <item><c>text</c>: the messages of the refuses or fails block directly above it, one per line.</item>
 /// <item><c>&lt;language&gt; from &lt;path&gt;</c>: an excerpt of a file CI builds or runs: each of its lines is a line of that
 /// file, in order, though it may leave lines out.</item>
@@ -67,6 +68,8 @@ internal sealed partial record DocPage(string Path, IReadOnlyList<DocBlock> Bloc
         ["claims", "fails"] => new BlockKind("claims", Verb.Fails, null, null),
         ["claims", "refuses", var code] when Code().IsMatch(code) => new BlockKind("claims", Verb.Refuses, code, null),
         ["csharp"] => new BlockKind("csharp", Verb.Passes, null, null),
+        ["csharp", "fails"] => new BlockKind("csharp", Verb.Fails, null, null),
+        ["csharp", "refuses", var code] when Code().IsMatch(code) => new BlockKind("csharp", Verb.Refuses, code, null),
         ["text"] => new BlockKind("text", Verb.Shows, null, null),
         [var language, "from", var file] when Excerpted.Contains(language, StringComparer.Ordinal) => new BlockKind(language, Verb.Excerpt, null, file),
         _ => null,
