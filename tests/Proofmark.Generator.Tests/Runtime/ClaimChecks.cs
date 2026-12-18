@@ -163,6 +163,28 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public void A_pattern_matches_its_tagged_tuple_or_with_only_holes_its_result_type()
+    {
+        var any = ClaimPattern.Any;
+        Assert.True(ClaimEquality.Equal(any, null));
+        Assert.True(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), ("Ok", 1)));
+        Assert.True(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, 1L), ("Ok", 1)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, 2L), ("Ok", 1)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), ("Fail", 1)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), ("Ok", 1, 2)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), (1, 2)));
+        Assert.True(ClaimEquality.Equal(ClaimPattern.Tag("Ok", static a => a is int, any), 5));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", static a => a is int, any), "5"));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", static a => a is int, 5L), 5));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), 5));
+        List<object> pattern = [any, 2L];
+        List<int> items = [1, 2];
+        Assert.True(ClaimEquality.Equal(pattern, items));
+        Assert.Equal("name", Assert.Throws<ArgumentNullException>(() => ClaimPattern.Tag(null!, null, any)).ParamName);
+        Assert.Equal("arguments", Assert.Throws<ArgumentNullException>(() => ClaimPattern.Tag("Ok", null, null!)).ParamName);
+    }
+
+    [Fact]
     public async Task Null_arguments_are_refused()
     {
         Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<int>)null!)).ParamName);

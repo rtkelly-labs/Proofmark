@@ -48,8 +48,18 @@ internal sealed class ClaimLowering
     private readonly Dictionary<Expr, (ITypeSymbol Type, bool Spread)> _pinned = new(ClaimTypes.ByReference.Instance);
     private readonly ClaimTyping? _typing;
 
+    // The outcome's holes (_ where it means any value) and the calls that hold one, which match rather than compare.
+    private readonly HashSet<Expr> _holes = new(ClaimTypes.ByReference.Instance);
+    private readonly HashSet<Expr> _tags = new(ClaimTypes.ByReference.Instance);
+
+    /// <summary>The hole a claim's outcome writes where any value will do: <c>Fail(_)</c>.</summary>
+    private const string Hole = "_";
+
     /// <summary>The local a generated test's stand-ins record their calls into.</summary>
     public const string Calls = "__calls";
+
+    /// <summary>Whether the outcome has holes, so it matches what the call gave as a pattern of any type.</summary>
+    public bool Patterned => _holes.Count > 0;
 
     /// <summary>
     /// The stand-ins the claim checks, by the names its notes and its outcome give them (<c>(f not called)</c>,
@@ -119,6 +129,15 @@ internal sealed class ClaimLowering
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
     {
+        // A bare hole claims nothing of the value; a claim that the call only completes says runs.
+        if (text.Expression is IdentifierExpr { Name: Hole } bare)
+        {
+            Root((bare, text.Span.Start));
+            return Fail(ClaimDiagnostics.NotRunYet, "'--> _' says nothing about what the call gives; write --> runs to claim only that it completes", bare);
+        }
+
+        _ = Holes(text.Expression!);
+
         // A conversion's number outcome is written as the operator's numeric result, so it compares as one: 3.75 at a
         // decimal operator is (decimal)(3.75), not a double C# can't give the operator's type.
         var value = Untyped(text.Expression!, text.Span.Start);
@@ -137,6 +156,82 @@ internal sealed class ClaimLowering
     {
         Root((expression, offset));
         return Untyped(expression);
+    }
+
+    /// <summary>
+    /// Finds the holes in an outcome where one may stand, a list's item, a map's value or a call's argument, and the
+    /// calls that hold one, nested at any depth: <c>Ok([_, Some(_)])</c>. Whether <paramref name="expression"/> holds one.
+    /// </summary>
+    private bool Holes(Expr expression)
+    {
+        IEnumerable<Expr> places = expression switch
+        {
+            ListExpr list => list.Elements,
+            MapExpr map => map.Entries.Select(entry => entry.Value),
+            CallExpr { Target: null } call when SyntaxFacts.IsValidIdentifier(call.Function) => call.Arguments,
+            _ => [],
+        };
+        var holds = false;
+        foreach (var place in places)
+        {
+            holds |= place is IdentifierExpr { Name: Hole } ? _holes.Add(place) : Holes(place);
+        }
+
+        if (holds && expression is CallExpr tag)
+        {
+            _ = _tags.Add(tag);
+        }
+
+        return holds;
+    }
+
+    /// <summary>
+    /// A call with holes, as the pattern it is (<c>Fail(_)</c>): it matches a value projected as the tagged tuple
+    /// <c>("Fail", x)</c>, or, when every argument is a hole, any value of the function's one result type. Holes and
+    /// values together need the tuple, so a result type with no projection refuses them.
+    /// </summary>
+    private string? Tag(CallExpr call)
+    {
+        var name = call.Function;
+        var found = scope.Find(name).Where(r => r.IsMethod).ToList();
+        if (found.Count > 1)
+        {
+            return Registered(name, call, call);
+        }
+
+        var returns = found.Count == 1 ? found[0].Returns : TypeNamed(name) ?? "";
+        if (found.Count == 0 && returns.Length == 0 && name != target.Name)
+        {
+            return Unknown(name, call);
+        }
+
+        if (call.Names.Count > 0)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, $"'{name}(…)' with holes takes its arguments in order; write them without names", call);
+        }
+
+        var holesOnly = call.Arguments.All(_holes.Contains);
+        if (!holesOnly && returns.Length > 0 && !scope.Projections.Any(projection => projection.Type == returns))
+        {
+            return Fail(
+                ClaimDiagnostics.NotRunYet,
+                $"'{name}(…)' with holes and values matches a value projected as (\"{name}\", …), and {Short(returns)} has no projection; write every argument as _, or project {Short(returns)} as a tagged tuple",
+                call);
+        }
+
+        var arguments = new List<string>();
+        foreach (var argument in call.Arguments)
+        {
+            if (Lower(argument) is not { } lowered)
+            {
+                return null;
+            }
+
+            arguments.Add(lowered);
+        }
+
+        var isResult = holesOnly && returns.Length > 0 ? $"static a => a is {returns}" : "null";
+        return $"{Testing}ClaimPattern.Tag(\"{name}\", {isResult}, {string.Join(", ", arguments)})";
     }
 
     /// <summary>Whether <paramref name="owner"/>.<paramref name="function"/> names the documented static method or constructor.</summary>
@@ -676,6 +771,13 @@ internal sealed class ClaimLowering
             return Escape(name);
         }
 
+        if (name == Hole)
+        {
+            return _holes.Contains(identifier)
+                ? $"((object){Testing}ClaimPattern.Any)"
+                : Fail(ClaimDiagnostics.NotRunYet, "'_' matches any value only in an outcome, as a list's item, a map's value or a call's argument, such as Fail(_)", identifier);
+        }
+
         if (definitions.TryGetValue(name, out var definition))
         {
             if (!_expanding.Add(name))
@@ -775,6 +877,11 @@ internal sealed class ClaimLowering
         if (definitions.ContainsKey(name))
         {
             return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is a definition; call it as part of the member's call, such as Map({name})", call);
+        }
+
+        if (_tags.Contains(call))
+        {
+            return Tag(call);
         }
 
         if (name == target.Name)
