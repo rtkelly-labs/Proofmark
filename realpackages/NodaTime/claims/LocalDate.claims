@@ -1,7 +1,7 @@
 # NodaTime's LocalDate, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
 # (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)
+NodaTime.LocalDate.operator +(LocalDate, Period)
 # test LocalDateTest.PeriodArithmetic.cs:13 Addition_WithPeriod
     LocalDate(2010, 6, 19) + (Period.FromMonths(3) + Period.FromDays(10)) --> LocalDate(2010, 9, 29)
 # test LocalDateTest.PeriodArithmetic.cs:22 Addition_TruncatesOnShortMonth
@@ -9,7 +9,7 @@ M:NodaTime.LocalDate.op_Addition(NodaTime.LocalDate,NodaTime.Period)
 # test LocalDateTest.PeriodArithmetic.cs:31 Addition_WithNullPeriod_ThrowsArgumentNullException
     LocalDate(2010, 1, 1) + null --> throws ArgumentNullException
 
-M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.Period)
+NodaTime.LocalDate.operator -(LocalDate, Period)
 # test LocalDateTest.PeriodArithmetic.cs:39 Subtraction_WithPeriod
     LocalDate(2010, 9, 29) - (Period.FromMonths(3) + Period.FromDays(10)) --> LocalDate(2010, 6, 19)
 # test LocalDateTest.PeriodArithmetic.cs:48 Subtraction_TruncatesOnShortMonth
@@ -17,7 +17,7 @@ M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.Period)
 # test LocalDateTest.PeriodArithmetic.cs:57 Subtraction_WithNullPeriod_ThrowsArgumentNullException
     LocalDate(2010, 1, 1) - null --> throws ArgumentNullException
 
-M:NodaTime.LocalDate.Add(NodaTime.LocalDate,NodaTime.Period)
+NodaTime.LocalDate.Add
 # test LocalDateTest.PeriodArithmetic.cs:65 Addition_PeriodWithTime
     LocalDate.Add(LocalDate(2010, 1, 1), Period.FromHours(1)) --> throws ArgumentException
 # test LocalDateTest.PeriodArithmetic.cs:83 PeriodAddition_MethodEquivalents
@@ -25,13 +25,13 @@ M:NodaTime.LocalDate.Add(NodaTime.LocalDate,NodaTime.Period)
     (period = Period.FromMonths(3) + Period.FromDays(10))
     LocalDate.Add(start, period) --> start + period
 
-M:NodaTime.LocalDate.Plus(NodaTime.Period)
+NodaTime.LocalDate.Plus
 # test LocalDateTest.PeriodArithmetic.cs:83 PeriodAddition_MethodEquivalents
     (start = LocalDate(2010, 6, 19))
     (period = Period.FromMonths(3) + Period.FromDays(10))
     start -- Plus(period) --> start + period
 
-M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.Period)
+NodaTime.LocalDate.Subtract(LocalDate, Period)
 # test LocalDateTest.PeriodArithmetic.cs:74 Subtraction_PeriodWithTime
     LocalDate.Subtract(LocalDate(2010, 1, 1), Period.FromHours(1)) --> throws ArgumentException
 # test LocalDateTest.PeriodArithmetic.cs:92 PeriodSubtraction_MethodEquivalents
@@ -39,31 +39,31 @@ M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.Period)
     (period = Period.FromMonths(3) + Period.FromDays(10))
     LocalDate.Subtract(start, period) --> start - period
 
-M:NodaTime.LocalDate.Minus(NodaTime.Period)
+NodaTime.LocalDate.Minus(Period)
 # test LocalDateTest.PeriodArithmetic.cs:92 PeriodSubtraction_MethodEquivalents
     (start = LocalDate(2010, 6, 19))
     (period = Period.FromMonths(3) + Period.FromDays(10))
     start -- Minus(period) --> start - period
 
-M:NodaTime.LocalDate.op_Subtraction(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator -(LocalDate, LocalDate)
 # test LocalDateTest.PeriodArithmetic.cs:92 PeriodSubtraction_MethodEquivalents
     (start = LocalDate(2010, 6, 19))
     (period = Period.FromMonths(3) + Period.FromDays(10))
     start + period - start --> period
 
-M:NodaTime.LocalDate.Subtract(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.Subtract(LocalDate, LocalDate)
 # test LocalDateTest.PeriodArithmetic.cs:92 PeriodSubtraction_MethodEquivalents
     (start = LocalDate(2010, 6, 19))
     (period = Period.FromMonths(3) + Period.FromDays(10))
     LocalDate.Subtract(start + period, start) --> period
 
-M:NodaTime.LocalDate.Minus(NodaTime.LocalDate)
+NodaTime.LocalDate.Minus(LocalDate)
 # test LocalDateTest.PeriodArithmetic.cs:92 PeriodSubtraction_MethodEquivalents
     (start = LocalDate(2010, 6, 19))
     (period = Period.FromMonths(3) + Period.FromDays(10))
     start + period -- Minus(start) --> period
 
-M:NodaTime.LocalDate.PlusMonths(System.Int32)
+NodaTime.LocalDate.PlusMonths
 # test LocalDateTest.PeriodArithmetic.cs:114 PlusMonths_Overflow
     LocalDate(9999, 12, 31) -- PlusMonths(1) --> throws OverflowException
     LocalDate(9999, 12, 1) -- PlusMonths(1) --> throws OverflowException
@@ -75,7 +75,7 @@ M:NodaTime.LocalDate.PlusMonths(System.Int32)
     LocalDate(-9998, 2, 1) -- PlusMonths(-2) --> throws OverflowException
     LocalDate(-9997, 1, 1) -- PlusMonths(-13) --> throws OverflowException
 
-M:NodaTime.LocalDate.Equals(NodaTime.LocalDate)
+NodaTime.LocalDate.Equals(LocalDate)
 # test LocalDateTest.Comparison.cs:14 Equals_EqualValues
     LocalDate(2011, 1, 2, CalendarSystem.Julian) -- Equals(LocalDate(2011, 1, 2, CalendarSystem.Julian)) --> true
 # test LocalDateTest.Comparison.cs:27 Equals_DifferentDates
@@ -83,7 +83,7 @@ M:NodaTime.LocalDate.Equals(NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:40 Equals_DifferentCalendars
     LocalDate(2011, 1, 2, CalendarSystem.Julian) -- Equals(LocalDate(2011, 1, 2, CalendarSystem.Iso)) --> false
 
-M:NodaTime.LocalDate.GetHashCode
+NodaTime.LocalDate.GetHashCode
 # test LocalDateTest.Comparison.cs:14 Equals_EqualValues
     LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() == LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() --> true
 # test LocalDateTest.Comparison.cs:27 Equals_DifferentDates
@@ -91,7 +91,7 @@ M:NodaTime.LocalDate.GetHashCode
 # test LocalDateTest.Comparison.cs:40 Equals_DifferentCalendars
     LocalDate(2011, 1, 2, CalendarSystem.Julian).GetHashCode() == LocalDate(2011, 1, 2, CalendarSystem.Iso).GetHashCode() --> false
 
-M:NodaTime.LocalDate.op_Equality(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator ==
 # test LocalDateTest.Comparison.cs:14 Equals_EqualValues
     LocalDate(2011, 1, 2, CalendarSystem.Julian) == LocalDate(2011, 1, 2, CalendarSystem.Julian) --> true
 # test LocalDateTest.Comparison.cs:27 Equals_DifferentDates
@@ -99,7 +99,7 @@ M:NodaTime.LocalDate.op_Equality(NodaTime.LocalDate,NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:40 Equals_DifferentCalendars
     LocalDate(2011, 1, 2, CalendarSystem.Julian) == LocalDate(2011, 1, 2, CalendarSystem.Iso) --> false
 
-M:NodaTime.LocalDate.op_Inequality(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator !=
 # test LocalDateTest.Comparison.cs:14 Equals_EqualValues
     LocalDate(2011, 1, 2, CalendarSystem.Julian) != LocalDate(2011, 1, 2, CalendarSystem.Julian) --> false
 # test LocalDateTest.Comparison.cs:27 Equals_DifferentDates
@@ -107,13 +107,13 @@ M:NodaTime.LocalDate.op_Inequality(NodaTime.LocalDate,NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:40 Equals_DifferentCalendars
     LocalDate(2011, 1, 2, CalendarSystem.Julian) != LocalDate(2011, 1, 2, CalendarSystem.Iso) --> true
 
-M:NodaTime.LocalDate.Equals(System.Object)
+NodaTime.LocalDate.Equals(object)
 # test LocalDateTest.Comparison.cs:53 Equals_DifferentToNull
     LocalDate(2011, 1, 2) -- Equals(null) --> false
 # test LocalDateTest.Comparison.cs:60 Equals_DifferentToOtherType
     LocalDate(2011, 1, 2) -- Equals(Instant.FromUnixTimeTicks(0)) --> false
 
-M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator <
 # test LocalDateTest.Comparison.cs:67 ComparisonOperators_SameCalendar
     (date1 = LocalDate(2011, 1, 2))
     (date2 = LocalDate(2011, 1, 2))
@@ -125,7 +125,7 @@ M:NodaTime.LocalDate.op_LessThan(NodaTime.LocalDate,NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:95 ComparisonOperators_DifferentCalendars_Throws
     LocalDate(2011, 1, 2) < LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
 
-M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator <=
 # test LocalDateTest.Comparison.cs:67 ComparisonOperators_SameCalendar
     (date1 = LocalDate(2011, 1, 2))
     (date2 = LocalDate(2011, 1, 2))
@@ -137,7 +137,7 @@ M:NodaTime.LocalDate.op_LessThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:95 ComparisonOperators_DifferentCalendars_Throws
     LocalDate(2011, 1, 2) <= LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
 
-M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator >
 # test LocalDateTest.Comparison.cs:67 ComparisonOperators_SameCalendar
     (date1 = LocalDate(2011, 1, 2))
     (date2 = LocalDate(2011, 1, 2))
@@ -149,7 +149,7 @@ M:NodaTime.LocalDate.op_GreaterThan(NodaTime.LocalDate,NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:95 ComparisonOperators_DifferentCalendars_Throws
     LocalDate(2011, 1, 2) > LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
 
-M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.operator >=
 # test LocalDateTest.Comparison.cs:67 ComparisonOperators_SameCalendar
     (date1 = LocalDate(2011, 1, 2))
     (date2 = LocalDate(2011, 1, 2))
@@ -161,7 +161,7 @@ M:NodaTime.LocalDate.op_GreaterThanOrEqual(NodaTime.LocalDate,NodaTime.LocalDate
 # test LocalDateTest.Comparison.cs:95 ComparisonOperators_DifferentCalendars_Throws
     LocalDate(2011, 1, 2) >= LocalDate(2011, 1, 3, CalendarSystem.Julian) --> throws ArgumentException
 
-M:NodaTime.LocalDate.CompareTo(NodaTime.LocalDate)
+NodaTime.LocalDate.CompareTo
 # test LocalDateTest.Comparison.cs:107 CompareTo_SameCalendar
     LocalDate(2011, 1, 2) -- CompareTo(LocalDate(2011, 1, 2)) --> 0
     LocalDate(2011, 1, 2).CompareTo(LocalDate(2011, 1, 5)) < 0 --> true
@@ -169,21 +169,21 @@ M:NodaTime.LocalDate.CompareTo(NodaTime.LocalDate)
 # test LocalDateTest.Comparison.cs:119 CompareTo_DifferentCalendars_Throws
     LocalDate(2011, 1, 2) -- CompareTo(LocalDate(1500, 1, 1, CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Astronomical))) --> throws ArgumentException
 
-M:NodaTime.LocalDate.Max(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.Max
 # test LocalDateTest.Comparison.cs:176 MinMax_DifferentCalendars_Throws
     LocalDate.Max(LocalDate(2011, 1, 2), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> throws ArgumentException
 # test LocalDateTest.Comparison.cs:186 MinMax_SameCalendar
     LocalDate.Max(LocalDate(1500, 1, 2, CalendarSystem.Julian), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> LocalDate(1500, 1, 2, CalendarSystem.Julian)
     LocalDate.Max(LocalDate(1500, 1, 1, CalendarSystem.Julian), LocalDate(1500, 1, 2, CalendarSystem.Julian)) --> LocalDate(1500, 1, 2, CalendarSystem.Julian)
 
-M:NodaTime.LocalDate.Min(NodaTime.LocalDate,NodaTime.LocalDate)
+NodaTime.LocalDate.Min
 # test LocalDateTest.Comparison.cs:176 MinMax_DifferentCalendars_Throws
     LocalDate.Min(LocalDate(2011, 1, 2), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> throws ArgumentException
 # test LocalDateTest.Comparison.cs:186 MinMax_SameCalendar
     LocalDate.Min(LocalDate(1500, 1, 2, CalendarSystem.Julian), LocalDate(1500, 1, 1, CalendarSystem.Julian)) --> LocalDate(1500, 1, 1, CalendarSystem.Julian)
     LocalDate.Min(LocalDate(1500, 1, 1, CalendarSystem.Julian), LocalDate(1500, 1, 2, CalendarSystem.Julian)) --> LocalDate(1500, 1, 1, CalendarSystem.Julian)
 
-M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)
+NodaTime.LocalDate(_, _, _)
 # test LocalDateTest.Construction.cs:44 Constructor_CalendarDefaultsToIso
     LocalDate(2000, 1, 1).Calendar --> CalendarSystem.Iso
 # test LocalDateTest.Construction.cs:51 Constructor_PropertiesRoundTrip
@@ -199,7 +199,7 @@ M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32)
     LocalDate(2010, 2, 30) --> throws ArgumentOutOfRangeException
     LocalDate(2010, 1, 0) --> throws ArgumentOutOfRangeException
 
-M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)
+NodaTime.LocalDate(int, int, int, CalendarSystem)
 # test LocalDateTest.Construction.cs:60 Constructor_PropertiesRoundTrip_CustomCalendar
     LocalDate(2023, 7, 27, CalendarSystem.Julian).Year --> 2023
     LocalDate(2023, 7, 27, CalendarSystem.Julian).Month --> 7
@@ -213,7 +213,7 @@ M:NodaTime.LocalDate.#ctor(System.Int32,System.Int32,System.Int32,NodaTime.Calen
     LocalDate(2010, 2, 30, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
     LocalDate(2010, 1, 0, CalendarSystem.Iso) --> throws ArgumentOutOfRangeException
 
-M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32)
+NodaTime.LocalDate(Era, int, int, int)
 # test LocalDateTest.Construction.cs:95 Constructor_InvalidYearOfEra
     LocalDate(Era.Common, 0, 1, 1) --> throws ArgumentOutOfRangeException
     LocalDate(Era.BeforeCommon, 0, 1, 1) --> throws ArgumentOutOfRangeException
@@ -224,15 +224,15 @@ M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,Syst
 # test LocalDateTest.Construction.cs:113 Constructor_WithYearOfEra_AD
     LocalDate(Era.Common, 50, 6, 19) --> LocalDate(50, 6, 19)
 
-M:NodaTime.LocalDate.#ctor(NodaTime.Calendars.Era,System.Int32,System.Int32,System.Int32,NodaTime.CalendarSystem)
+NodaTime.LocalDate(_, _, _, _, _)
 # test LocalDateTest.Construction.cs:121 Constructor_WithYearOfEra_NonIsoCalendar
     LocalDate(Era.AnnoMartyrum, 50, 6, 19, CalendarSystem.Coptic) --> LocalDate(50, 6, 19, CalendarSystem.Coptic)
 
-M:NodaTime.LocalDate.FromWeekYearWeekAndDay(System.Int32,System.Int32,NodaTime.IsoDayOfWeek)
+NodaTime.LocalDate.FromWeekYearWeekAndDay
 # test LocalDateTest.Construction.cs:131 FromWeekYearWeekAndDay_InvalidWeek53
     LocalDate.FromWeekYearWeekAndDay(2005, 53, IsoDayOfWeek.Sunday) --> throws ArgumentOutOfRangeException
 
-M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.Int32,NodaTime.IsoDayOfWeek)
+NodaTime.LocalDate.FromYearMonthWeekAndDay
 # test LocalDateTest.Construction.cs:145 FromYearMonthWeekAndDay
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 3, IsoDayOfWeek.Sunday) --> LocalDate(2014, 8, 17)
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 3, IsoDayOfWeek.Friday) --> LocalDate(2014, 8, 15)
@@ -240,7 +240,7 @@ M:NodaTime.LocalDate.FromYearMonthWeekAndDay(System.Int32,System.Int32,System.In
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 5, IsoDayOfWeek.Sunday) --> LocalDate(2014, 8, 31)
     LocalDate.FromYearMonthWeekAndDay(2014, 8, 5, IsoDayOfWeek.Monday) --> LocalDate(2014, 8, 25)
 
-M:NodaTime.LocalDate.System#IComparable#CompareTo(System.Object)
+NodaTime.LocalDate.IComparable.CompareTo
 # test LocalDateTest.Comparison.cs:119 CompareTo_DifferentCalendars_Throws
     LocalDate(2011, 1, 2) -- CompareTo(LocalDate(1500, 1, 1, CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Astronomical))) --> throws ArgumentException
 # test LocalDateTest.Comparison.cs:133 IComparableCompareTo_SameCalendar

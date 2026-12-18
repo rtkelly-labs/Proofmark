@@ -1,7 +1,7 @@
 # MoreLINQ's TakeUntil, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
 # (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
 
-M:MoreLinq.MoreEnumerable.TakeUntil``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Boolean})
+MoreLinq.MoreEnumerable.TakeUntil
 # test TakeUntilTest.cs:26 TakeUntilPredicateNeverFalse
     [0, 1, 2, 3, 4] -- TakeUntil(x => x != 100) --> [0]
 # test TakeUntilTest.cs:33 TakeUntilPredicateNeverTrue
