@@ -114,7 +114,7 @@ public sealed class Lowering
     // Constants.
     [InlineData(Add, "1, 2 ── Add() ──▶ -3", "global::Lib.Calc.Add(1, 2) ──▶ (-3)")]
     [InlineData(Add, "1, 2 ── Add() ──▶ 3u", "global::Lib.Calc.Add(1, 2) ──▶ 3UL")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ [1.0, 1.5, -2.5, 1e300]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { 1.0, 1.5, (-2.5), 1E+300 }")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ [1.0, 1.5, -2.5, 1e300]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { 1.0, 1.5, (-2.5), 1e300 }")]
     [InlineData(Add, "1, 2 ── Add() ──▶ [\"a\\n\", true, false, null, b\"ab\"]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { \"a\\n\", true, false, null, new byte[] { 97, 98 } }")]
     // Operators keep CEL's meaning.
     [InlineData(Add, "1, 2 ── Add() ──▶ 1 + 2 * 3 - 4 / 2 % 3", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.Subtract(global::Proofmark.Testing.Cel.Add((1L), global::Proofmark.Testing.Cel.Multiply((2L), (3L))), global::Proofmark.Testing.Cel.Remainder(global::Proofmark.Testing.Cel.Divide((4L), (2L)), (3L)))")]

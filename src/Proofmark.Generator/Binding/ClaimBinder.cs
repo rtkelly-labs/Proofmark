@@ -860,6 +860,7 @@ internal static class ClaimBinder
                 if (test is not null && !failed.ContainsKey(test))
                 {
                     failed[test] = (error.Id, error.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+                    Placed(trees[i], error, test, pending);
                 }
             }
 
@@ -874,6 +875,60 @@ internal static class ClaimBinder
         }
 
         return checks;
+    }
+
+    /// <summary>The errors C# gives a double where a place needs another number type: an argument, a conversion, an assignment.</summary>
+    private static readonly HashSet<string> Narrowed = new(StringComparer.Ordinal) { "CS1503", "CS0030", "CS0266", "CS0664" };
+
+    /// <summary>A conversion C# refuses to one of .NET's own number types, which takes no fractional literal.</summary>
+    private static readonly System.Text.RegularExpressions.Regex BuiltInNumber = new(
+        "to '(sbyte|byte|short|ushort|int|uint|long|ulong|char|double|nint|nuint)\\??'", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    /// <summary>
+    /// A number literal takes its place's type: when C# refuses the one fractional literal an error points at, as a
+    /// double where a decimal or a float goes, the claim is tried next with that literal written for the place
+    /// (<c>Money(2.5)</c> as <c>Money(2.5m)</c>), from the claim's own digits, one literal at a time. A literal the place
+    /// can't hold exactly, out of its range or past its precision, is left as it is, and C#'s error names the place.
+    /// </summary>
+    private static void Placed(SyntaxTree tree, Microsoft.CodeAnalysis.Diagnostic error, TestCase test, Pending pending)
+    {
+        var message = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+        var literals = Narrowed.Contains(error.Id)
+            ? tree.GetRoot().FindNode(error.Location.SourceSpan).DescendantNodesAndSelf()
+                .OfType<LiteralExpressionSyntax>().Where(literal => literal.Token.Value is double).ToList()
+            : [];
+        // C# names a decimal or float place; a conversion to a type of the claim's own (Money from 2.5) is tried as a
+        // decimal, and one to another of .NET's numbers (5.0 at an int) is not a place a fractional literal fits.
+        var suffix = message.Contains("to 'float'") ? "f"
+            : message.Contains("to 'decimal'") || (error.Id is "CS0030" or "CS0266" && !BuiltInNumber.IsMatch(message)) ? "m"
+            : null;
+        if (suffix is null || literals.Count != 1 || !Holds(literals[0].Token.Text, suffix))
+        {
+            return;
+        }
+
+        // The literal's place among the body's literals of the same text, found again in the body's code.
+        var literal = literals[0].Token;
+        var method = literals[0].Ancestors().OfType<MethodDeclarationSyntax>().First();
+        var before = method.DescendantTokens().Count(token => token.Text == literal.Text && token.SpanStart < literal.SpanStart);
+        var candidates = pending.Claims[test.Spot];
+        var code = test.Body[0].Code;
+        var at = System.Text.RegularExpressions.Regex.Matches(code, $@"(?<![\w.]){System.Text.RegularExpressions.Regex.Escape(literal.Text)}(?![\w.])")[before].Index + literal.Text.Length;
+        var next = candidates.Bodies.ToList().IndexOf(code) + 1;
+        pending.Claims[test.Spot] = candidates with { Bodies = [.. candidates.Bodies.Take(next), code.Insert(at, suffix), .. candidates.Bodies.Skip(next)] };
+    }
+
+    /// <summary>
+    /// Whether a fractional literal's digits fit a decimal (<c>m</c>: in range, at most 28 significant digits) or a float
+    /// (<c>f</c>: its shortest float form the same digits).
+    /// </summary>
+    private static bool Holds(string digits, string suffix)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var mantissa = digits.Split('e', 'E')[0].Replace(".", "").TrimStart('0');
+        return suffix == "m"
+            ? decimal.TryParse(digits, System.Globalization.NumberStyles.Float, invariant, out _) && mantissa.Length <= 28
+            : float.Parse(digits, invariant).ToString("R", invariant) == double.Parse(digits, invariant).ToString("R", invariant);
     }
 
     /// <summary>The class's source, then each of its claims' fakes, whose places in the text are added to <paramref name="regions"/>.</summary>
