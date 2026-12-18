@@ -81,6 +81,20 @@ Lib.Calc.Add
     1, two -- Add() --> 3
 ```
 
+A name defined twice in one block is PM0628:
+
+```claims refuses PM0628
+Lib.Calc.Add
+    (two = 2)
+    # PM0628
+    (two = 3)
+    1, two -- Add() --> 3
+```
+
+```text
+PM0628 'two' is already defined at 88:6; give each definition its own name
+```
+
 ## No prose
 
 An indented line that is neither a claim nor a definition is PM0530, so no claim silently checks nothing:
