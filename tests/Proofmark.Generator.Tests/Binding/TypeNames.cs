@@ -79,13 +79,13 @@ public sealed class TypeNames
             /// <summary>The next day.</summary>
             /// <code>
             /// Date(2024, 2, 28) -- PlusDays(1) --> Date(2024, 2, 29)
-            /// Date(2024, 2, 28) -- Plus(Span.FromDays(1)) --> Date(2024, 2, 29)
             /// </code>
             public Date PlusDays(int days) => this with { Day = Day + days };
 
             /// <summary>Adds a span.</summary>
             /// <code>
             /// Date(2024, 2, 28) -- Plus(Span(1)) --> Date(2024, 2, 29)
+            /// Date(2024, 2, 28) -- Plus(Span.FromDays(1)) --> Date(2024, 2, 29)
             /// </code>
             public Date Plus(Span span) => PlusDays(span.Days);
 
@@ -134,6 +134,8 @@ public sealed class TypeNames
                 "PM0521 /lib/Lib.cs(60,9): 'Zero' is registered by Span and Clock; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
                 $"PM0531 /lib/Lib.cs(41,9): '{WalkingSkeleton.Printed("Span(3) -- Days --> 3")}' reads Span.Days, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
                 $"PM0531 /lib/Lib.cs(42,9): '{WalkingSkeleton.Printed("3 --> 3")}' reads 3, never Span.Length: a claim on a property reads it; write it as the property of a value, such as x -- Length",
+                // A claim exercises its documented member: a static of its type is another member.
+                $"PM0531 /lib/Lib.cs(50,9): '{WalkingSkeleton.Printed("Span.FromDays(1) --> Span(1)")}' calls Span.FromDays(int), never Span.Same<T>(T): a claim exercises its documented member; write it as a call of Same",
                 // An instance member called through its type is C#'s to refuse, never the documented call.
                 $"PM0524 /lib/Lib.cs(104,9): '{WalkingSkeleton.Printed("Date.Minus(1) --> Date(1, 1, 1)")}' does not compile against Date.Minus(int): An object reference is required for the non-static field, method, or property 'Date.Minus(int)'",
             ],
@@ -144,7 +146,7 @@ public sealed class TypeNames
         Assert.Contains("(new global::Lib.Time.Date(2024, 2, 28)).Plus(global::Lib.Time.Span.FromDays(1))", source, StringComparison.Ordinal);
         Assert.Contains("() => global::Lib.Time.Day.Monday", source, StringComparison.Ordinal);
         var outcomes = await generated.RunTests();
-        Assert.Equal(19, outcomes.Count);
+        Assert.Equal(18, outcomes.Count);
         Assert.All(outcomes.Values, Assert.Null);
     }
 
