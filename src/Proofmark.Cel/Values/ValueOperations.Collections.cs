@@ -96,7 +96,11 @@ public static partial class ValueOperations
     public static Value EndsWith(Value text, Value suffix)
         => Text(text, suffix, "endsWith()", static (a, b) => a.EndsWith(b, StringComparison.Ordinal));
 
-    /// <summary>Whether a regular expression matches anywhere in a string. A pattern that is invalid, or slower than a second, is an error.</summary>
+    /// <summary>
+    /// Whether a regular expression matches anywhere in a string. A pattern that is invalid, or slower than a second, is
+    /// an error. Where the runtime has it (.NET 7 and later) the pattern runs on .NET's non-backtracking engine, which
+    /// takes time linear in the string and, like CEL's RE2, refuses backreferences, lookarounds and atomic groups.
+    /// </summary>
     /// <param name="text">The string tested.</param>
     /// <param name="pattern">The regular expression.</param>
     /// <returns><c>"tea".matches("^t.a$") ──▶ true</c>, <c>"tea".matches("(") ──▶ error</c>.</returns>
@@ -117,20 +121,45 @@ public static partial class ValueOperations
 
         try
         {
-            return Value.Of(Regex.IsMatch(s.Text, p.Text, RegexOptions.CultureInvariant, limit));
+            return Value.Of(Regex.IsMatch(s.Text, p.Text, PatternEngine, limit));
         }
         catch (RegexMatchTimeoutException)
         {
             return Errors.PatternTooSlow(p.Text);
         }
-        catch (ArgumentException)
+        catch (Exception refused) when (refused is ArgumentException or NotSupportedException)
         {
+            // The non-backtracking engine refuses what RE2 refuses (a backreference, a lookaround), and a pattern whose
+            // automaton would be too large to build, such as (a{100}){100}.
             return Errors.Pattern(p.Text);
         }
     }
 
-    /// <summary>How long a pattern may run.</summary>
-    private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
+    /// <summary>
+    /// The options patterns run with: <c>RegexOptions.NonBacktracking</c> (1024, which netstandard2.0 does not name)
+    /// where the runtime accepts it, so no pattern backtracks exponentially; otherwise the backtracking engine, held to
+    /// its time limit.
+    /// </summary>
+    internal static readonly RegexOptions PatternEngine = Engine(static options => _ = new Regex("a", options));
+
+    /// <summary>The non-backtracking engine if <paramref name="build"/> accepts it, else the backtracking one.</summary>
+    internal static RegexOptions Engine(Action<RegexOptions> build)
+    {
+        const RegexOptions linear = (RegexOptions)1024 | RegexOptions.CultureInvariant;
+        try
+        {
+            build(linear);
+            return linear;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // .NET Framework and .NET 6 and earlier have no such option.
+            return RegexOptions.CultureInvariant;
+        }
+    }
+
+    /// <summary>How long a pattern may run; in the evaluator, how long all of a run's patterns may run together.</summary>
+    internal static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
 
     private static Value Text(Value text, Value part, string function, Func<string, string, bool> test)
         => Failed(text, part) ?? (text, part) switch

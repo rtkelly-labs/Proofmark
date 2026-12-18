@@ -1,4 +1,5 @@
 using System.Collections;
+using Proofmark.Scenarios.Common;
 using Xunit;
 
 namespace Proofmark.Scenarios.Tests.Model;

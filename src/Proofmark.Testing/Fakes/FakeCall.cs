@@ -39,7 +39,7 @@ public sealed class FakeCall
 
     /// <summary>The call in house notation, at most 60 characters.</summary>
     /// <returns><c>Stock("mug")</c>, <c>Now</c> or <c>Zone = "UTC"</c></returns>
-    public override string ToString() => FakeText.Bounded(Kind switch
+    public override string ToString() => Excerpt.Of(Kind switch
     {
         CallKind.Get => Member,
         CallKind.Set => Member + " = " + Notation.Describe(Arguments[0]),

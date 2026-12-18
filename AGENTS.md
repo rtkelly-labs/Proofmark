@@ -35,17 +35,18 @@ value or an error value.
 
 - `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
   checker and rules, values, evaluator; NativeAOT- and trim-friendly. Its spec mode is internal, for
-  `Proofmark.Scenarios`, so the two release together (`coupled_with`).
+  `Proofmark.Scenarios`, released with it (`coupled_with`).
 - `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
-  hand-written Gherkin parser (Cucumber-proven), the one-line claim parser
-  (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
+  Gherkin parser (Cucumber-proven), `ClaimParser`, `ScenarioParser` (scenarios as claims) and `ClaimPrinter`; its
+  codes (PM0510–0511, PM06xx) in `docs/errors.md`.
 - `src/Proofmark.Generator/` — doc claims to xUnit v3 tests (PM052x), packed in
-  `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` proves it.
+  `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/` and `tests/Proofmark.DocTests/` (dogfood) prove it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
-  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
+  `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
-- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz).
+- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules: layers, cycles, grants, static state, cached models.
+- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz); `security.yml`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
@@ -98,7 +99,8 @@ Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `C
   own pair, up to date.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
-- The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.
+- The foundations baseline bans APIs (`BannedSymbols.txt`); `src/Proofmark.Cel/BannedSymbols.txt` bans host access
+  (`docs/security.md`).
 - Suppress analyzer rules in `.editorconfig` or per project, one entry per rule with its reason; hand-written source never uses `#pragma`.
 
 ## Working rules

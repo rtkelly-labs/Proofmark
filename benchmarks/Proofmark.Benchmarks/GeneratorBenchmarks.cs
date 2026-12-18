@@ -1,77 +1,80 @@
+using System.Collections.Immutable;
 using BenchmarkDotNet.Attributes;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Text;
-using Proofmark.Generator;
+using Proofmark.Generator.Tests.Parity;
 
 namespace Proofmark.Benchmarks;
 
 /// <summary>
-/// The claim generator as the compiler and the IDE run it, over a library shaped like Resultful (its 1169 parity claim
-/// lines in the doc comments of 20 files): a cold run, then the run after each kind of keystroke, from a driver that
-/// has already seen the unedited library. Each operation builds the edited compilation, as the IDE does, so binding
-/// is never served from an earlier run's caches.
+/// The claim generator over Resultful compiled as the project itself, so its doc claims are its own members', with
+/// binding on (the project references xUnit v3 and Proofmark.Testing, and registers Resultful's factories): a cold
+/// run, then each kind of edit from a driver that has seen the unedited project, as the compiler runs it (tests
+/// generated, binding on) and as the editor runs it (implementation output off, so nothing binds). Each edit builds a
+/// fresh compilation, as both do, so no semantic work is served from an earlier run's caches. Setup checks every
+/// operation once against the pin (<see cref="Pinned"/>).
 /// </summary>
 public class GeneratorBenchmarks
 {
-    private const int Files = 20;
+    private const string Own = "rewritten, own";
+    private const string Edited = "/Resultful/Option.cs";
 
-    private static readonly CSharpParseOptions ParseOptions = CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.Parse);
-
-    private static readonly CSharpCompilationOptions CompilationOptions = new(OutputKind.DynamicallyLinkedLibrary);
-
-    private static readonly MetadataReference[] References = [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)];
-
-    private SyntaxTree[] _trees = [];
-    private GeneratorDriver _warm = null!;
-    private CSharpCompilation _library = null!;
+    private ImmutableArray<SyntaxTree> _trees;
+    private CSharpCompilation _project = null!;
+    private GeneratorDriver _compiler = null!;
+    private GeneratorDriver _editor = null!;
+    private SyntaxTree _file = null!;
     private SyntaxTree _bodyEdit = null!;
     private SyntaxTree _claimEdit = null!;
     private SyntaxTree _newFile = null!;
 
-    /// <summary>Parses the library and its edited files, and runs the generator once over the unedited library.</summary>
+    /// <summary>Parses the project and its edited files, runs each driver once, and checks every operation's work.</summary>
     [GlobalSetup]
     public void Setup()
     {
-        _trees = Trees();
-        _library = Library(_trees);
-        _warm = Driver().RunGenerators(_library);
-        _bodyEdit = Edit(_trees[0], "var y = x * 2;", "var y = x * 3;");
-        _claimEdit = Edit(_trees[0], "--&gt; ", "--&gt;  ");
-        _newFile = CSharpSyntaxTree.ParseText("namespace Consumer;\n\ninternal static class Unrelated\n{\n    public const int Value = 1;\n}\n", ParseOptions, path: "/src/Unrelated.cs");
+        _trees = ResultfulWorkload.Trees(Pinned.Sources, CancellationToken.None);
+        _project = Project(_trees);
+        _compiler = Pinned.Work(Own, ResultfulWorkload.Driver([]).RunGenerators(_project), "the first run");
+        _editor = Pinned.Nothing(ResultfulWorkload.Driver([], new GeneratorDriverOptions(IncrementalGeneratorOutputKind.Implementation)).RunGenerators(_project), "the first run");
+        _file = _trees.Single(tree => tree.FilePath == Edited);
+        _bodyEdit = Pinned.Edit(_file, "return value;", "return (value);");
+        _claimEdit = Pinned.Edit(_file, "-- Tee(log) --&gt;", "--  Tee(log) --&gt;");
+        _newFile = CSharpSyntaxTree.ParseText("namespace Resultful;\n\ninternal static class Unrelated\n{\n    public const int Value = 1;\n}\n", ResultfulWorkload.Parse, path: "/Resultful/Unrelated.cs");
+
+        _ = Pinned.Work(Own, Cold(), nameof(Cold));
+        _ = Pinned.Work(Own, ResultfulWorkload.Driver([]).RunGeneratorsAndUpdateCompilation(Project(_trees), out var output, out _), "a build");
+        _ = Pinned.Emits(output, "a build");
+        _ = Pinned.Work(Own, CompilerEditBody(), nameof(CompilerEditBody));
+        _ = Pinned.Work(Own, CompilerEditClaim(), nameof(CompilerEditClaim));
+        _ = Pinned.Work(Own, CompilerAddFile(), nameof(CompilerAddFile));
+        _ = Pinned.Nothing(EditorEditBody(), nameof(EditorEditBody));
+        _ = Pinned.Nothing(EditorEditClaim(), nameof(EditorEditClaim));
     }
 
-    /// <summary>A first run, as in a command-line build: a new driver over a new compilation.</summary>
+    /// <summary>A first run, as in a command-line build: a new driver over a new compilation; binding and the tests' compile check included.</summary>
     [Benchmark(Baseline = true)]
-    public GeneratorDriver Cold() => Driver().RunGenerators(Library(_trees));
+    public GeneratorDriver Cold() => ResultfulWorkload.Driver([]).RunGenerators(Project(_trees));
 
-    /// <summary>A keystroke inside a method body of a file with claims.</summary>
+    /// <summary>The compiler after an edit inside a method body of a file with claims: binding reruns.</summary>
     [Benchmark]
-    public GeneratorDriver EditBody() => _warm.RunGenerators(_library.ReplaceSyntaxTree(_trees[0], _bodyEdit));
+    public GeneratorDriver CompilerEditBody() => _compiler.RunGenerators(_project.ReplaceSyntaxTree(_file, _bodyEdit));
 
-    /// <summary>A keystroke inside a claim.</summary>
+    /// <summary>The compiler after an edit inside a claim.</summary>
     [Benchmark]
-    public GeneratorDriver EditClaim() => _warm.RunGenerators(_library.ReplaceSyntaxTree(_trees[0], _claimEdit));
+    public GeneratorDriver CompilerEditClaim() => _compiler.RunGenerators(_project.ReplaceSyntaxTree(_file, _claimEdit));
 
-    /// <summary>A file without claims added to the project.</summary>
+    /// <summary>The compiler after a file without claims is added.</summary>
     [Benchmark]
-    public GeneratorDriver AddFile() => _warm.RunGenerators(_library.AddSyntaxTrees(_newFile));
+    public GeneratorDriver CompilerAddFile() => _compiler.RunGenerators(_project.AddSyntaxTrees(_newFile));
 
-    /// <summary>The library's files, parsed.</summary>
-    internal static SyntaxTree[] Trees() =>
-        [.. Corpus.ClaimSources(Files).Select((source, i) => CSharpSyntaxTree.ParseText(source, ParseOptions, path: $"/src/Part{i}.cs"))];
+    /// <summary>The editor after an edit inside a method body: with implementation output off, no step runs.</summary>
+    [Benchmark]
+    public GeneratorDriver EditorEditBody() => _editor.RunGenerators(_project.ReplaceSyntaxTree(_file, _bodyEdit));
 
-    internal static CSharpCompilation Library(IEnumerable<SyntaxTree> trees) =>
-        CSharpCompilation.Create("Consumer", trees, References, CompilationOptions);
+    /// <summary>The editor after an edit inside a claim.</summary>
+    [Benchmark]
+    public GeneratorDriver EditorEditClaim() => _editor.RunGenerators(_project.ReplaceSyntaxTree(_file, _claimEdit));
 
-    internal static CSharpGeneratorDriver Driver(ISourceGenerator? generator = null) =>
-        CSharpGeneratorDriver.Create([generator ?? new ClaimGenerator().AsSourceGenerator()], parseOptions: ParseOptions);
-
-    /// <summary>The tree with the first <paramref name="find"/> replaced, reparsed incrementally as the IDE does.</summary>
-    internal static SyntaxTree Edit(SyntaxTree tree, string find, string replace)
-    {
-        var text = tree.GetText();
-        var at = text.ToString().IndexOf(find, StringComparison.Ordinal);
-        return tree.WithChangedText(text.WithChanges(new TextChange(new TextSpan(at, find.Length), replace)));
-    }
+    internal static CSharpCompilation Project(ImmutableArray<SyntaxTree> trees) =>
+        ResultfulWorkload.OwnProject(trees, Pinned.Platform, ResultfulWorkload.RegistrationTree());
 }

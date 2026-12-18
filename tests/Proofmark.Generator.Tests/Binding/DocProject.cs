@@ -21,7 +21,7 @@ internal sealed class DocProject
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
-    private static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
+    internal static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
     [
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Where(path => Path.GetFileName(path) is var name && (name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard.dll" or "mscorlib.dll"))
@@ -94,15 +94,18 @@ internal sealed class DocProject
         public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(text);
     }
 
-    /// <summary>The analyzer options the <c>.targets</c> write: forwarded files carry <c>ProofmarkDocSource=true</c>.</summary>
+    /// <summary>The analyzer options the <c>.targets</c> write: forwarded files, by path, carry <c>ProofmarkDocSource=true</c>.</summary>
     internal sealed class Options(params AdditionalText[] forwarded) : AnalyzerConfigOptionsProvider
     {
-        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values([]);
+        private static readonly Values None = new([]);
+        private static readonly Values Marked = new([new(DocSource.Metadata, "true")]);
+        private readonly HashSet<string> _paths = new(forwarded.Select(f => f.Path), StringComparer.Ordinal);
 
-        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new Values([]);
+        public override AnalyzerConfigOptions GlobalOptions => None;
 
-        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) =>
-            new Values(forwarded.Contains(textFile) ? [new(DocSource.Metadata, "true")] : []);
+        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => None;
+
+        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _paths.Contains(textFile.Path) ? Marked : None;
 
         private sealed class Values(KeyValuePair<string, string>[] values) : AnalyzerConfigOptions
         {
@@ -117,7 +120,7 @@ internal sealed class DocProject
 }
 
 /// <summary>One generator run over a test project: its sources, its diagnostics, and the compiled tests.</summary>
-internal sealed class Generated(DocProject project, GeneratorDriverRunResult run, Compilation output)
+internal sealed class Generated(DocProject? project, GeneratorDriverRunResult run, Compilation output)
 {
     public GeneratorDriverRunResult Run { get; } = run;
 
@@ -155,13 +158,17 @@ internal sealed class Generated(DocProject project, GeneratorDriverRunResult run
         using var symbols = new MemoryStream();
         var emitted = Output.Emit(tests, symbols, options: new Microsoft.CodeAnalysis.Emit.EmitOptions(debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.PortablePdb), cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
-        using var library = new MemoryStream();
-        _ = project.Library.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
-
         var context = new AssemblyLoadContext("claims", isCollectible: true);
         try
         {
-            _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
+            // A library compiled here loads beside its tests; one already loaded (Proofmark.Cel) resolves from the default context.
+            if (project is not null)
+            {
+                using var library = new MemoryStream();
+                _ = project.Library.Emit(library, cancellationToken: TestContext.Current.CancellationToken);
+                _ = context.LoadFromStream(new MemoryStream(library.ToArray()));
+            }
+
             var assembly = context.LoadFromStream(new MemoryStream(tests.ToArray()), new MemoryStream(symbols.ToArray()));
             var outcomes = new Dictionary<string, Exception?>(StringComparer.Ordinal);
             foreach (var type in assembly.GetTypes().Where(t => t.Namespace == "Proofmark.Claims" && t.IsPublic))

@@ -24,8 +24,14 @@ var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 
 const string Solution = "Proofmark.slnx";
 // The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
-// for its package. Proofmark.Scenarios reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together.
-var packedSuites = new[] { "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj", "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj" };
+// for its package. Proofmark.Scenarios reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together;
+// Proofmark.Hosting's suite runs on the Hosting and Cel packages.
+var packedSuites = new[]
+{
+    "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
+    "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
+    "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
+};
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
 var targetFrameworks = new[] { "net10.0", "net11.0" };
 
@@ -180,11 +186,11 @@ Task("Default")
     .IsDependentOn("TestPacked");
 
 // The walking skeleton (Spec/Evidence.md, rung 5): Proofmark as a user installs it. tests/Skeleton holds a library with a
-// doc claim and its test project, which installs the freshly packed Proofmark.Testing and opts the library in with
-// <ProofmarkDocProject>. It is copied out of the repository and run three ways, asserting the code, file and line of
+// doc claim (multi-targeted, as most libraries are) and its test project, which installs the freshly packed
+// Proofmark.Testing and opts the library in with <ProofmarkDocProject>. It is copied out of the repository and run three ways, asserting the code, file and line of
 // each outcome (never the arrow glyph, which the notation may change): the claim as written passes; the claim altered
 // fails its test with PM0501 at the library's doc line; a claim that can't bind fails the build with a PM code at its
-// line and no CS diagnostic.
+// line and no CS diagnostic. A generator that throws (CS8785) is a build error there, not a warning that drops every test.
 Task("Skeleton")
     .IsDependentOn("Restore")
     .Does(() =>
@@ -206,6 +212,10 @@ Task("Skeleton")
         var claim = System.IO.File.ReadAllText(calc);
         var props = $"-p:ProofmarkPackageVersion={version} -p:RestorePackagesPath=\"{packages}\"";
 
+        RunDotNet($"restore \"{tests}\" {props}");
+        var (_, errors) = Capture($"msbuild \"{tests}\" {props} -getProperty:WarningsAsErrors");
+        Require(errors.Split(';', '\n').Any(static code => code.Trim() == "CS8785"), "the package makes a generator throw (CS8785) a build error", errors);
+
         var (passed, passOutput) = Capture($"test --project \"{tests}\" {props}");
         Require(passed == 0 && passOutput.Contains("succeeded: 1", StringComparison.Ordinal), "the claim as written passes, as its one test", passOutput);
 
@@ -221,6 +231,46 @@ Task("Skeleton")
             && !System.Text.RegularExpressions.Regex.IsMatch(buildOutput, @"\b(error|warning) CS\d{4}"),
             "the unbindable claim fails the build with PM0520 at Calc.cs(8,…) and no CS diagnostic", buildOutput);
         Information("Walking skeleton: the claim passes, the altered claim fails with PM0501 at its line, the unbindable claim is PM0520 at its line.");
+    });
+
+// Dogfood (Spec/Evidence.md, rung 8; Spec/Sweep/Dogfooding, L1): Proofmark.Cel's own doc claims, run as a user runs
+// theirs. tests/Proofmark.DocTests installs the freshly packed Proofmark.Cel and Proofmark.Testing and opts
+// src/Proofmark.Cel in with <ProofmarkDocProject>, so the claims come from the repository's sources and the code under
+// test is the packed package. It is copied out of the repository, like the skeleton, and every claim must pass: the
+// count is pinned, so a claim the generator stops reading fails here. Claim mutation runs in process
+// (tests/Proofmark.Generator.Tests/Dogfood).
+Task("DocTests")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        const int Claims = 8;
+        var suffix = $"doctests.{runId}.{runAttempt}";
+        var version = $"0.0.0-{suffix}";
+        var root = System.IO.Path.Combine(tempRoot, "doctests");
+        var sourceDir = System.IO.Path.Combine(root, "source");
+        var work = System.IO.Path.Combine(root, "work");
+        CleanDirectory(root);
+        EnsureDirectoryExists(sourceDir);
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        string[] packages = ["Proofmark.Cel", "Proofmark.Testing"];
+        foreach (var package in packages)
+        {
+            RunDotNet($"pack src/{package}/{package}.csproj --configuration {configuration} -m:2{ciProp} -p:VersionSuffix={suffix} -o \"{sourceDir}\"");
+        }
+
+        CopyDirectory("tests/Proofmark.DocTests", work);
+        WritePackedNuGetConfig(System.IO.Path.Combine(work, "nuget.config"), sourceDir, packages);
+        var tests = System.IO.Path.Combine(work, "Proofmark.DocTests.csproj");
+        var cel = System.IO.Path.GetFullPath("src/Proofmark.Cel/Proofmark.Cel.csproj");
+        var props = $"-p:ProofmarkPackageVersion={version} -p:ProofmarkCelProject=\"{cel}\" -p:RestorePackagesPath=\"{System.IO.Path.Combine(root, "packages")}\"";
+
+        var (exit, output) = Capture($"test --project \"{tests}\" {props}");
+        if (exit != 0 || !output.Contains($"succeeded: {Claims}", StringComparison.Ordinal) || !output.Contains("failed: 0", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"DocTests: expected Proofmark.Cel's {Claims} doc claims to pass.\n{output}");
+        }
+
+        Information($"DocTests: Proofmark.Cel's {Claims} doc claims pass against the packed packages.");
     });
 
 (int Exit, string Output) Capture(string args)
@@ -289,6 +339,94 @@ Task("Benchmarks")
         var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "benchmarks"));
         RunDotNet($"run --project benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj --configuration {configuration} -- "
             + $"--filter \"{Argument("filter", "*")}\" --artifacts \"{output}\"{smoke}");
+    });
+
+// BenchmarksCompare (benchmarks.yml, labelled pull requests): times the same benchmarks built from the base checkout
+// and from this one, in one job, in --pairs pairs whose order alternates, and writes each benchmark's median head/base
+// ratio to compare.md. A benchmark slower by more than --threshold in at least all but one pair is flagged with a
+// warning, never a failure: timings on shared runners are advisory. Allocations and cache steps are the gates (the
+// test suites), and every generator benchmark checks its own work in setup.
+//   dotnet run eng/build.cs -- --target=BenchmarksCompare --base-dir=../base --compare-filter="*Macro* *CorpusBuild*"
+Task("BenchmarksCompare")
+    .Does(() =>
+    {
+        const string Project = "benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj";
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "benchmarks", "compare"));
+        var report = System.IO.Path.Combine(output, "compare.md");
+        System.IO.Directory.CreateDirectory(output);
+        var baseDir = System.IO.Path.GetFullPath(Argument<string>("base-dir"));
+        if (!System.IO.File.Exists(System.IO.Path.Combine(baseDir, Project)))
+        {
+            System.IO.File.WriteAllText(report, "Base/head timing: the base has no benchmarks, so there is nothing to compare.\n");
+            Information("::notice::the base has no benchmarks; nothing to compare");
+            return;
+        }
+
+        var pairs = Argument("pairs", 5);
+        var threshold = Argument("threshold", 0.15);
+        var filter = string.Join(" ", Argument("compare-filter", "*").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(glob => $"\"{glob}\""));
+        var sides = new[] { ("base", baseDir), ("head", System.IO.Path.GetFullPath(".")) };
+        foreach (var (_, dir) in sides)
+        {
+            foreach (var step in new[] { "tool restore", "paket restore", $"build {Project} --configuration {configuration}" })
+            {
+                if (StartProcess("dotnet", new ProcessSettings { Arguments = step, WorkingDirectory = dir }) != 0)
+                {
+                    throw new InvalidOperationException($"dotnet {step} failed in {dir}");
+                }
+            }
+        }
+
+        // FullName -> side -> each pair's median, in nanoseconds.
+        var medians = new Dictionary<string, Dictionary<string, List<double>>>(StringComparer.Ordinal);
+        for (var pair = 0; pair < pairs; pair++)
+        {
+            foreach (var (side, dir) in pair % 2 == 0 ? sides : [sides[1], sides[0]])
+            {
+                var results = System.IO.Path.Combine(output, $"{side}-{pair}");
+                RunDotNet($"run --project \"{dir}/{Project}\" --configuration {configuration} --no-build -- --filter {filter} --artifacts \"{results}\"");
+                foreach (var file in System.IO.Directory.GetFiles(System.IO.Path.Combine(results, "results"), "*-report-full.json"))
+                {
+                    foreach (var benchmark in JsonNode.Parse(System.IO.File.ReadAllText(file))!["Benchmarks"]!.AsArray())
+                    {
+                        if (benchmark?["Statistics"]?["Median"]?.GetValue<double>() is { } median)
+                        {
+                            var name = benchmark["FullName"]!.GetValue<string>();
+                            var bySide = medians.TryGetValue(name, out var found) ? found : medians[name] = new(StringComparer.Ordinal);
+                            (bySide.TryGetValue(side, out var list) ? list : bySide[side] = []).Add(median);
+                        }
+                    }
+                }
+            }
+        }
+
+        var text = new StringBuilder()
+            .Append($"### Base/head timing ({pairs} pairs, order alternating; advisory)\n\n")
+            .Append($"A ratio over 1 is slower on head; flagged when more than {threshold:P0} slower in at least {pairs - 1} of {pairs} pairs.\n\n")
+            .Append("| Benchmark | Median ratio | Slower pairs | |\n|---|---:|---:|---|\n");
+        var flagged = 0;
+        foreach (var (name, bySide) in medians.OrderBy(m => m.Key, StringComparer.Ordinal))
+        {
+            if (!bySide.TryGetValue("base", out var before) || !bySide.TryGetValue("head", out var after) || before.Count != after.Count)
+            {
+                text.Append(CultureInfo.InvariantCulture, $"| {name} | | | {(!bySide.ContainsKey("base") ? "head only" : !bySide.ContainsKey("head") ? "base only" : "a run failed")} |\n");
+                continue;
+            }
+
+            var ratios = before.Zip(after, (b, h) => h / b).Order().ToList();
+            var median = ratios[ratios.Count / 2];
+            var slower = ratios.Count(r => r > 1 + threshold);
+            var flag = slower >= Math.Max(1, ratios.Count - 1);
+            flagged += flag ? 1 : 0;
+            text.Append(CultureInfo.InvariantCulture, $"| {name} | {median:F2} | {slower} of {ratios.Count} | {(flag ? "flagged" : "")} |\n");
+            if (flag)
+            {
+                Information($"::warning::{name} is {median:F2}x the base's time, slower by more than {threshold:P0} in {slower} of {ratios.Count} pairs");
+            }
+        }
+
+        System.IO.File.WriteAllText(report, text.Append($"\n{flagged} flagged.\n").ToString());
+        Information(text.ToString());
     });
 
 // Parity: rewrites the raw Resultful snapshot from a local Resultful clone (read with git show, never changed). Then

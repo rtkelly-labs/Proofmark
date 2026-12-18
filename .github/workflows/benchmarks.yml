@@ -1,9 +1,12 @@
 name: benchmarks
 
-# BenchmarkDotNet over the parsers, the evaluator and the claim generator (benchmarks/Proofmark.Benchmarks). Never a
-# gate: time on shared runners is noise, so the PR gate holds only the deterministic allocation and caching budgets in
-# the test suites. A pull request runs each benchmark once (smoke); the full suite runs weekly, on dispatch, and on a
-# pull request labelled `benchmarks`. Results are uploaded and written to the job summary.
+# BenchmarkDotNet over the parsers, the evaluator and the claim generator (benchmarks/Proofmark.Benchmarks). Time is
+# never a gate: shared runners are noisy, so the PR gate holds the deterministic allocation, retention and caching
+# budgets in the test suites. This job fails only on wrong work: each generator benchmark checks its pinned test and
+# diagnostic counts in setup, and the memory report fails if an edit leaves a replaced compilation alive. A pull request
+# runs each benchmark once (smoke); the full suite runs weekly, on dispatch, and on a pull request labelled
+# `benchmarks`, which also times base against head in paired runs (BenchmarksCompare) and flags, never fails, a
+# slowdown. Results are uploaded and written to the job summary.
 on:
   pull_request: # on main only, as ci.yml: stacked pull requests run it when they reach main
     branches: [ main ]
@@ -11,6 +14,7 @@ on:
     paths:
       - 'src/**'
       - 'benchmarks/**'
+      - 'tests/Proofmark.Generator.Tests/Parity/**' # the benchmarks' workload and its pin
       - 'paket.lock'
       - 'eng/build.cs'
       - '.github/workflows/benchmarks.yml'
@@ -38,7 +42,7 @@ jobs:
   benchmarks:
     name: benchmarks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
@@ -61,8 +65,9 @@ jobs:
           FILTER: ${{ inputs.filter || '*' }}
         run: dotnet run eng/build.cs -- --target=Benchmarks --smoke="${SMOKE}" --filter="${FILTER}"
 
-      # Each mode in a fresh process: the heap the claim generator's driver keeps alive, against a generator that does
-      # nothing, and each process's peak working set.
+      # Each mode in a fresh process, over Resultful with binding on: the heap the claim generator's driver keeps alive
+      # after a cold run and after twenty edits, against a generator that does nothing, and each process's peak working
+      # set. A replaced compilation still alive after the edits fails the step.
       - name: Report retained memory
         run: |
           set -euo pipefail
@@ -71,12 +76,29 @@ jobs:
               --no-build -- --memory "${mode}" | tail -n 1 | tee -a artifacts/benchmarks/results/memory.md
           done
 
+      # Labelled pull requests: the generator and corpus suites built from the base and from head, timed in five
+      # alternating pairs in this one job; a benchmark more than 15% slower in four of the five is flagged.
+      - name: Checkout the base for timing
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'benchmarks')
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: temp/compare-base
+          persist-credentials: false
+
+      - name: Time base against head (advisory)
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'benchmarks')
+        run: >-
+          dotnet run eng/build.cs -- --target=BenchmarksCompare --base-dir=temp/compare-base --pairs=5 --threshold=0.15
+          --compare-filter="*GeneratorBenchmarks* *CorpusBuildBenchmarks* *MacroBenchmarks.Map*"
+
       - name: Write the results to the job summary
         if: always()
         run: |
           shopt -s nullglob
-          for report in artifacts/benchmarks/results/memory.md artifacts/benchmarks/results/*-report-github.md; do
-            cat "${report}" >> "${GITHUB_STEP_SUMMARY}"
+          for report in artifacts/benchmarks/compare/compare.md artifacts/benchmarks/results/memory.md artifacts/benchmarks/results/*-report-github.md; do
+            # compare.md and memory.md are literal paths, which nullglob keeps: only a labelled run writes the comparison.
+            if [ -f "${report}" ]; then cat "${report}" >> "${GITHUB_STEP_SUMMARY}"; fi
           done
 
       - name: Upload results
@@ -84,5 +106,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: benchmarks
-          path: artifacts/benchmarks/results
+          path: |
+            artifacts/benchmarks/results
+            artifacts/benchmarks/compare/compare.md
           if-no-files-found: error

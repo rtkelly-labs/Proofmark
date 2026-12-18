@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 
 namespace Proofmark.Scenarios;
 
@@ -188,6 +189,6 @@ public static class ClaimParser
             block,
             name.Span,
             first.Name.Span,
-            at => $"'{Strings.Quote(name.Text)}' is already defined at {at}; give each definition its own name"));
+            at => $"'{Excerpt.Of(name.Text)}' is already defined at {at}; give each definition its own name"));
     }
 }

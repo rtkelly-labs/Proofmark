@@ -67,31 +67,26 @@ internal static class ClaimDiagnostics
         [CompilesWithWarning] = "A claim compiles with a C# warning",
     };
 
-    private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = new(StringComparer.Ordinal);
+    /// <summary>The PM052x descriptors, built once: never changed after start-up.</summary>
+    private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = Titles.ToDictionary(
+        entry => entry.Key,
+        entry => Create(entry.Key, entry.Value),
+        StringComparer.Ordinal);
 
-    /// <summary>The descriptor for <paramref name="id"/>: one of the codes above, or a claim parser's own code.</summary>
-    public static DiagnosticDescriptor Descriptor(string id)
-    {
-        if (id.StartsWith("PM08", StringComparison.Ordinal))
-        {
-            return Wiring.WiringDiagnostics.Descriptor(id);
-        }
+    /// <summary>
+    /// The descriptor for <paramref name="id"/>: one of the codes above, a wiring code, or a claim parser's own code, whose
+    /// descriptor is made when asked for (descriptors compare by value).
+    /// </summary>
+    public static DiagnosticDescriptor Descriptor(string id) =>
+        id.StartsWith("PM08", StringComparison.Ordinal) ? Wiring.WiringDiagnostics.Descriptor(id)
+        : Descriptors.TryGetValue(id, out var descriptor) ? descriptor
+        : Create(id, id.StartsWith("PM02", StringComparison.Ordinal) ? "A doc claim's CEL is ill-typed" : "A doc claim does not parse");
 
-        lock (Descriptors)
-        {
-            if (!Descriptors.TryGetValue(id, out var descriptor))
-            {
-                descriptor = new DiagnosticDescriptor(
-                    id,
-                    Titles.TryGetValue(id, out var title) ? title : id.StartsWith("PM02", StringComparison.Ordinal) ? "A doc claim's CEL is ill-typed" : "A doc claim does not parse",
-                    "{0}",
-                    "Proofmark.Claims",
-                    id == CompilesWithWarning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
-                    isEnabledByDefault: true);
-                Descriptors[id] = descriptor;
-            }
-
-            return descriptor;
-        }
-    }
+    private static DiagnosticDescriptor Create(string id, string title) => new(
+        id,
+        title,
+        "{0}",
+        "Proofmark.Claims",
+        id == CompilesWithWarning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
 }

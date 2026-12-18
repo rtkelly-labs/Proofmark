@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace Proofmark.Scenarios;
+namespace Proofmark.Scenarios.Common;
 
 /// <summary>
 /// The read-only list behind every list in Proofmark's trees and records. Two lists are equal when they hold equal

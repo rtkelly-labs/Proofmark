@@ -1,0 +1,50 @@
+# One generator run over Resultful's own doc claims, binding on (BindingCosts; do not edit). The benchmarks check
+# every run they time against these counts.
+
+## forwarded
+test classes                            43
+tests                                   46
+PM0103                                   8
+PM0105                                1311
+PM0510                                  22
+PM0511                                 363
+PM0520                                  77
+PM0524                                  22
+PM0525                                  37
+PM0527                                  34
+PM0602                                 161
+
+## own
+test classes                            43
+tests                                   46
+PM0103                                   8
+PM0105                                1311
+PM0510                                  22
+PM0511                                 363
+PM0520                                  77
+PM0524                                  22
+PM0525                                  37
+PM0527                                  34
+PM0602                                 161
+
+## rewritten, forwarded
+test classes                           329
+tests                                  470
+PM0105                                  22
+PM0510                                  22
+PM0511                                  22
+PM0520                                  27
+PM0524                                 211
+PM0525                                 276
+PM0527                                 119
+
+## rewritten, own
+test classes                           329
+tests                                  470
+PM0105                                  22
+PM0510                                  22
+PM0511                                  22
+PM0520                                  27
+PM0524                                 211
+PM0525                                 276
+PM0527                                 119

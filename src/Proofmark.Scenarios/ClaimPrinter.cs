@@ -1,5 +1,6 @@
 using System.Text;
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 
 namespace Proofmark.Scenarios;
 
@@ -195,7 +196,23 @@ public static class ClaimPrinter
     private static string When(ClaimWhen when) =>
         when.Inputs.Count == 0
             ? when.Operation.Text
-            : $"{string.Join(", ", when.Inputs.Select(input => input.Name is null ? input.Value.Text : $"{input.Name.Text}: {input.Value.Text}"))} {ClaimArrows.Call} {when.Operation.Text}";
+            : $"{string.Concat(when.Inputs.Select(Input))} {ClaimArrows.Call} {when.Operation.Text}";
+
+    /// <summary>
+    /// An input after its comma or label. A value that starts with an ASCII call arrow (<c>seed:-- x</c>, which is
+    /// <c>-(-x)</c>) keeps the comma or colon against it: a space there would make the dashes a second call arrow.
+    /// </summary>
+    private static string Input(ClaimInput input, int index)
+    {
+        var value = input.Value.Text;
+        var opensWithArrow = value.StartsWith(ClaimArrows.Call, StringComparison.Ordinal) &&
+            ClaimLineReader.IsEdge(value.PadRight(ClaimArrows.Call.Length + 1)[ClaimArrows.Call.Length]);
+        var gap = opensWithArrow ? string.Empty : " ";
+        var named = input.Name is null ? string.Empty : $"{input.Name.Text}:";
+        return index == 0
+            ? input.Name is null ? value : $"{named}{gap}{value}"
+            : input.Name is null ? $",{gap}{value}" : $", {named}{gap}{value}";
+    }
 
     private static void Step(StringBuilder text, ref string keyword, string kind, string step)
     {

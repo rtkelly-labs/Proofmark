@@ -49,13 +49,25 @@ We follow a strict, modern GitHub workflow across our repositories:
    - `dotnet run eng/build.cs -- --target=Skeleton` packs Proofmark.Testing and builds `tests/Skeleton` (a library and
      its test project) against the package: a claim passes, an altered one fails at its doc line, an unbindable one
      fails the build with a PM code. `PROOFMARK_UPDATE_PARITY=1` rewrites the Resultful parity counts.
+   - Proofmark dogfoods its notation. Claims in a member's `<code>` block in `src/Proofmark.Cel` are tests:
+     `dotnet run eng/build.cs -- --target=DocTests` runs them against the packed packages (adding a claim raises the
+     target's pinned count), and `Generator.Tests`' `Dogfood/` runs them in process, requires each to fail with PM0501
+     when its value is altered, and holds `Dogfood/Self/*.claims` (pure CEL) to the Evaluator, the lowered C# and
+     cel-conformance. `PROOFMARK_UPDATE_DOGFOOD=1` rewrites `dogfood.ladder.txt`. Each `docs/errors.md` PM01–PM04
+     row's Example must give its Message exactly (`Catalogue.cs`).
    - Hand-written source never uses `#pragma`. Generated output is the one exception: a claim whose C# uses an obsolete
      member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
      `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
      the user unchanged.
-   - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
-     suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
-     `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.
+   - `tests/Proofmark.Architecture.Tests` holds the layering, InternalsVisibleTo, sealed-class, static-state and
+     cached-model rules. A new grant, layer edge or changing static field is a decision: add it to the rule's list
+     with its reason in the same commit.
+   - Allocation budgets (`AllocationBudgets.cs` in each suite, `LinearMacros`), the generator's caching tests (with
+     binding on: `BoundCaching`) and retention gates are part of the suites. A change meant to cost more raises its
+     budget in the same commit and says why. Timings come from `benchmarks.yml` (label a pull request `benchmarks` for
+     a full run, which also times base against head in paired runs and flags a slowdown); don't gate on time. Each
+     generator benchmark checks its work against `resultful.workload.txt` in setup; a generator change that moves
+     those counts re-pins them with `PROOFMARK_UPDATE_PARITY=1`.
    - The parsers are fuzzed nightly with SharpFuzz and libFuzzer (`.github/workflows/fuzz.yml`; run it on a branch with
      `gh workflow run fuzz.yml --ref <branch> -f seconds=600 -f forks=2`). A crash's input is uploaded with the run;
      replay it on any machine, then add it as a regression case to the owning suite:

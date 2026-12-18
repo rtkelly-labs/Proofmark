@@ -223,6 +223,18 @@ public sealed class Lowering
         Assert.EndsWith(": the claim nests definitions too deeply to write as C#", Lowered(Add, $"{chain}\n1, 2 ── Add() ──▶ d40"), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Definitions_that_each_use_the_last_twice_stop_before_the_C_sharp_doubles_past_its_budget()
+    {
+        // Finding GEN-4: each use writes its definition in place, so (d1 = d0 + d0), (d2 = d1 + d1)… doubled the C# at
+        // every level, and thirty lines of claim built gigabytes in the compiler.
+        var chain = string.Join("\n", Enumerable.Range(1, 30).Select(static n => $"(d{n} = d{n - 1} + d{n - 1})")) + "\n(d0 = 1)";
+
+        Assert.Equal(
+            "PM0522 @212: 'd13' writes more than 65536 characters of C# where it is used; use each definition fewer times",
+            Lowered(Add, $"{chain}\n1, 2 ── Add() ──▶ d30"));
+    }
+
     /// <summary>The claim's last line lowered against <paramref name="member"/>, as the binder lowers it.</summary>
     private static string Lowered(string member, string block)
     {

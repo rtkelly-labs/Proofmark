@@ -35,6 +35,8 @@ internal static partial class Seeds
             Save(output, "claims", literals.Where(static s => s.Contains('─', StringComparison.Ordinal) || s.Contains("--", StringComparison.Ordinal))),
             Save(output, "gherkin", features.Concat(literals.Where(static s => s.Contains("Feature", StringComparison.Ordinal)))),
             Save(output, "sourcemaps", features),
+            // A claim block on a library member, definitions and all.
+            Save(output, "generator", literals.Where(static s => s.Contains('─', StringComparison.Ordinal) || s.Contains("--", StringComparison.Ordinal))),
         };
         Console.Out.WriteLine(string.Join(", ", counts));
         return counts.Any(static c => c.EndsWith(" 0", StringComparison.Ordinal)) ? 1 : 0;

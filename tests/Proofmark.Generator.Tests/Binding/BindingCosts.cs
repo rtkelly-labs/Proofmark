@@ -16,6 +16,7 @@ namespace Proofmark.Generator.Tests.Binding;
 /// Binding reruns at every compilation, since an edit anywhere can change what a claim binds to; its result is
 /// equatable, so the output step, which adds the tests, reruns only when the tests change.
 /// </summary>
+[Collection(Alone.Name)]
 public sealed class BindingCosts
 {
     private const string Calc = """
@@ -116,36 +117,49 @@ public sealed class BindingCosts
     }
 
     [Fact]
-    public void The_Resultful_corpus_is_built_with_the_generator_on_and_off()
+    public void Resultfuls_own_claims_give_the_pinned_tests_forwarded_or_as_the_project_and_the_build_is_timed_on_and_off()
     {
-        var (resultful, _) = ParityCorpus.Resultful();
-        var sources = Directory.GetFiles(Path.Combine(ParityCorpus.Folder, "Resultful"), "*.cs.txt").Order(StringComparer.Ordinal)
-            .Select(path => (AdditionalText)new DocProject.Text("/Resultful/" + Path.GetFileName(path)[..^4], File.ReadAllText(path)))
-            .ToArray();
-        CSharpCompilation Project() => CSharpCompilation.Create(
-            "Resultful.Tests",
-            [CSharpSyntaxTree.ParseText(ParityCorpus.Registration, Parse, "/tests/Registration.cs", cancellationToken: Token)],
-            [.. ParityCorpus.Platform(), resultful],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var platform = ResultfulWorkload.Platform(Path.Combine(AppContext.BaseDirectory, "OneOf.dll"));
+        var sources = ResultfulWorkload.Sources(Path.Combine(ParityCorpus.Folder, "Resultful"));
+        var resultful = ResultfulWorkload.Library(sources, platform, Token);
+        var forwarded = ResultfulWorkload.Forwarded(sources);
+        CSharpCompilation Project() => ResultfulWorkload.TestProject(platform, resultful, ResultfulWorkload.RegistrationTree());
 
         var off = Time(() => Emit(Project()));
-        var generated = 0;
+        GeneratorRunResult run = default;
         var on = Time(() =>
         {
-            var driver = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], sources, Parse, new DocProject.Options(sources));
-            _ = driver.RunGeneratorsAndUpdateCompilation(Project(), out var output, out _, Token);
-            generated = output.SyntaxTrees.Count() - 1;
+            run = ResultfulWorkload.Driver(forwarded).RunGeneratorsAndUpdateCompilation(Project(), out var output, out _, Token).GetRunResult().Results.Single();
             Emit(output);
         });
+        var own = ResultfulWorkload.Driver([]).RunGeneratorsAndUpdateCompilation(
+            ResultfulWorkload.OwnProject(ResultfulWorkload.Trees(sources, Token), platform, ResultfulWorkload.RegistrationTree()), out var ownOutput, out _, Token).GetRunResult().Results.Single();
+        Emit(ownOutput);
+        var rewritten = ResultfulWorkload.Rewritten(
+            sources,
+            File.ReadAllText(Path.Combine(ParityCorpus.Folder, "resultful.raw.claims")),
+            File.ReadAllText(Path.Combine(ParityCorpus.Folder, "resultful.claims")));
+        var rewrittenRun = ResultfulWorkload.Driver(ResultfulWorkload.Forwarded(rewritten)).RunGeneratorsAndUpdateCompilation(Project(), out var rewrittenOutput, out _, Token).GetRunResult().Results.Single();
+        Emit(rewrittenOutput);
+        var rewrittenOwn = ResultfulWorkload.Driver([]).RunGeneratorsAndUpdateCompilation(
+            ResultfulWorkload.OwnProject(ResultfulWorkload.Trees(rewritten, Token), platform, ResultfulWorkload.RegistrationTree()), out var rewrittenOwnOutput, out _, Token).GetRunResult().Results.Single();
+        Emit(rewrittenOwnOutput);
 
-        var warm = CSharpGeneratorDriver.Create([new ClaimGenerator().AsSourceGenerator()], sources, Parse, new DocProject.Options(sources)).RunGenerators(Project(), Token);
+        var warm = ResultfulWorkload.Driver(forwarded).RunGenerators(Project(), Token);
         var project = Project();
         var tree = project.SyntaxTrees.Single();
         var keystroke = Time(() => _ = warm.RunGenerators(project.ReplaceSyntaxTree(tree, Edit(tree, "=> default;", "=> default ;")), Token));
 
         TestContext.Current.TestOutputHelper?.WriteLine(
-            $"Resultful's {sources.Length} files: build {off.TotalMilliseconds:N0} ms without the generator, {on.TotalMilliseconds:N0} ms with it ({generated} test classes); a keystroke in the test project {keystroke.TotalMilliseconds:N0} ms");
-        Assert.True(generated > 0, "the generator wrote no tests for Resultful's own doc claims");
+            $"Resultful's {sources.Length} files: build {off.TotalMilliseconds:N0} ms without the generator, {on.TotalMilliseconds:N0} ms with it ({run.GeneratedSources.Length} test classes); a keystroke in the test project {keystroke.TotalMilliseconds:N0} ms");
+        Assert.NotEmpty(run.GeneratedSources);
+        Assert.NotEmpty(own.GeneratedSources);
+        ParityFiles.Pinned(
+            "resultful.workload.txt",
+            "# One generator run over Resultful's own doc claims, binding on (BindingCosts; do not edit). The benchmarks check\n"
+            + "# every run they time against these counts.\n\n"
+            + ResultfulWorkload.Counts("forwarded", run) + "\n" + ResultfulWorkload.Counts("own", own) + "\n"
+            + ResultfulWorkload.Counts("rewritten, forwarded", rewrittenRun) + "\n" + ResultfulWorkload.Counts("rewritten, own", rewrittenOwn));
     }
 
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
@@ -201,4 +215,14 @@ public sealed class BindingCosts
         var at = text.ToString().IndexOf(find, StringComparison.Ordinal);
         return tree.WithChangedText(text.WithChanges(new TextChange(new TextSpan(at, find.Length), replace)));
     }
+}
+
+/// <summary>
+/// Classes that measure allocation run alone, after the parallel suites: Roslyn pools objects across threads, so a
+/// suite running beside a measurement drains the pools and the measured thread allocates what it would have reused.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class Alone
+{
+    public const string Name = "Measured alone";
 }

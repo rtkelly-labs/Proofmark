@@ -14,6 +14,14 @@ public static partial class ValueOperations
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <returns><c>1 + 2 ──▶ 3</c>, <c>"a" + "b" ──▶ "ab"</c>, <c>[1] + [2] ──▶ [1, 2]</c>, <c>9223372036854775807 + 1 ──▶ error</c>.</returns>
+    /// <example>
+    /// <code>
+    /// Of(1), Of(2) -- Add() --> Of(3)
+    /// Of("a"), Of("b") -- Add() --> Of("ab")
+    /// List(Of(1)), List(Of(2)) -- Add() --> List(Of(1), Of(2))
+    /// Of(9223372036854775807), Of(1) -- Add() --> Error("PM0301", "9223372036854775807 + 1 is out of the int range")
+    /// </code>
+    /// </example>
     public static Value Add(Value left, Value right) => Failed(left, right) ?? (left, right) switch
     {
         (IntValue a, IntValue b) => Checked(a.Number, b.Number, "+", static (x, y) => checked(x + y)),
@@ -35,6 +43,11 @@ public static partial class ValueOperations
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <returns><c>3 - 5 ──▶ -2</c>, <c>0u - 1u ──▶ error</c>.</returns>
+    /// <example>
+    /// <code>
+    /// Of(3), Of(5) -- Subtract() --> Of(-2)
+    /// </code>
+    /// </example>
     public static Value Subtract(Value left, Value right) => Failed(left, right) ?? (left, right) switch
     {
         (IntValue a, IntValue b) => Checked(a.Number, b.Number, "-", static (x, y) => checked(x - y)),
