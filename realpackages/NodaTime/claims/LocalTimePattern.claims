@@ -1,0 +1,819 @@
+# NodaTime's LocalTimePattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+M:NodaTime.Text.LocalTimePattern.CreateWithInvariantCulture(System.String)
+# test Text/LocalTimePatternTest.cs:28 InvalidPatternData[0]
+    LocalTimePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/LocalTimePatternTest.cs:29 InvalidPatternData[1]
+    LocalTimePattern.CreateWithInvariantCulture("!") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"!\" is not valid for the NodaTime.LocalTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%!\"."
+# test Text/LocalTimePatternTest.cs:30 InvalidPatternData[2]
+    LocalTimePattern.CreateWithInvariantCulture("%") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"%\" is not valid for the NodaTime.LocalTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%%\"."
+# test Text/LocalTimePatternTest.cs:31 InvalidPatternData[3]
+    LocalTimePattern.CreateWithInvariantCulture("\\") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"\\\" is not valid for the NodaTime.LocalTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%\\\"."
+# test Text/LocalTimePatternTest.cs:32 InvalidPatternData[4]
+    LocalTimePattern.CreateWithInvariantCulture("%%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) is followed by another percent sign in the format string."
+# test Text/LocalTimePatternTest.cs:33 InvalidPatternData[5]
+    LocalTimePattern.CreateWithInvariantCulture("%\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/LocalTimePatternTest.cs:34 InvalidPatternData[6]
+    LocalTimePattern.CreateWithInvariantCulture("ffffffffff") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"f\" than the maximum allowed (9) in the format string."
+# test Text/LocalTimePatternTest.cs:35 InvalidPatternData[7]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFFF") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"F\" than the maximum allowed (9) in the format string."
+# test Text/LocalTimePatternTest.cs:36 InvalidPatternData[8]
+    LocalTimePattern.CreateWithInvariantCulture("H%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) appears at the end of the format string."
+# test Text/LocalTimePatternTest.cs:37 InvalidPatternData[9]
+    LocalTimePattern.CreateWithInvariantCulture("HHH") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"H\" than the maximum allowed (2) in the format string."
+# test Text/LocalTimePatternTest.cs:38 InvalidPatternData[10]
+    LocalTimePattern.CreateWithInvariantCulture("mmm") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"m\" than the maximum allowed (2) in the format string."
+# test Text/LocalTimePatternTest.cs:39 InvalidPatternData[11]
+    LocalTimePattern.CreateWithInvariantCulture("mmmmmmmmmmmmmmmmmmm") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"m\" than the maximum allowed (2) in the format string."
+# test Text/LocalTimePatternTest.cs:40 InvalidPatternData[12]
+    LocalTimePattern.CreateWithInvariantCulture("'qwe") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/LocalTimePatternTest.cs:41 InvalidPatternData[13]
+    LocalTimePattern.CreateWithInvariantCulture("'qwe\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/LocalTimePatternTest.cs:42 InvalidPatternData[14]
+    LocalTimePattern.CreateWithInvariantCulture("'qwe\\'") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/LocalTimePatternTest.cs:43 InvalidPatternData[15]
+    LocalTimePattern.CreateWithInvariantCulture("sss") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"s\" than the maximum allowed (2) in the format string."
+# test Text/LocalTimePatternTest.cs:45 InvalidPatternData[16]
+    LocalTimePattern.CreateWithInvariantCulture("1970-01-01THH:mm:ss") --> throws NodaTime.Text.InvalidPatternException    message: "The character T is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+
+M:NodaTime.Text.LocalTimePattern.Parse(System.String)
+# test Text/LocalTimePatternTest.cs:49 ParseFailureData[0]
+    LocalTimePattern.CreateWithInvariantCulture("HH h") -- Parse("17 6") --> Fail    message: "The individual values for the fields 'H' and 'h' created an inconsistency in the NodaTime.LocalTime type."
+# test Text/LocalTimePatternTest.cs:50 ParseFailureData[1]
+    LocalTimePattern.CreateWithInvariantCulture("HH tt") -- Parse("17 AM") --> Fail    message: "The individual values for the fields 'H' and 't' created an inconsistency in the NodaTime.LocalTime type."
+# test Text/LocalTimePatternTest.cs:51 ParseFailureData[2]
+    LocalTimePattern.CreateWithInvariantCulture("h t") -- Parse("5 foo") --> Fail    message: "The value string does not match the AM or PM designator for the culture at the required place."
+# test Text/LocalTimePatternTest.cs:52 ParseFailureData[3]
+    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+# test Text/LocalTimePatternTest.cs:53 ParseFailureData[4]
+    LocalTimePattern.CreateWithInvariantCulture("ss;FF") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+# test Text/LocalTimePatternTest.cs:54 ParseFailureData[5]
+    LocalTimePattern.CreateWithInvariantCulture("ss.ff") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+# test Text/LocalTimePatternTest.cs:55 ParseFailureData[6]
+    LocalTimePattern.CreateWithInvariantCulture("ss;ff") -- Parse("04.") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+# test Text/LocalTimePatternTest.cs:56 ParseFailureData[7]
+    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+# test Text/LocalTimePatternTest.cs:57 ParseFailureData[8]
+    LocalTimePattern.CreateWithInvariantCulture("ss;FF") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"FF\"."
+# test Text/LocalTimePatternTest.cs:58 ParseFailureData[9]
+    LocalTimePattern.CreateWithInvariantCulture("ss.ff") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+# test Text/LocalTimePatternTest.cs:59 ParseFailureData[10]
+    LocalTimePattern.CreateWithInvariantCulture("ss;ff") -- Parse("04.x") --> Fail    message: "The value string does not match the required number from the format string \"ff\"."
+# test Text/LocalTimePatternTest.cs:60 ParseFailureData[11]
+    LocalTimePattern.CreateWithInvariantCulture("HH tt") -- Parse("05 Foo") --> Fail    message: "The value string does not match the AM or PM designator for the culture at the required place."
+# test Text/LocalTimePatternTest.cs:64 ParseOnlyData[0]
+    LocalTimePattern.CreateWithInvariantCulture("%f") -- Parse("4") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:65 ParseOnlyData[1]
+    LocalTimePattern.CreateWithInvariantCulture("%F") -- Parse("4") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:66 ParseOnlyData[2]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Parse("4") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:67 ParseOnlyData[3]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Parse("40") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:68 ParseOnlyData[4]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Parse("4") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:69 ParseOnlyData[5]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Parse("40") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:70 ParseOnlyData[6]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Parse("400") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:71 ParseOnlyData[7]
+    LocalTimePattern.CreateWithInvariantCulture("ff") -- Parse("40") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:72 ParseOnlyData[8]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Parse("400") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:73 ParseOnlyData[9]
+    LocalTimePattern.CreateWithInvariantCulture("ffff") -- Parse("4000") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:74 ParseOnlyData[10]
+    LocalTimePattern.CreateWithInvariantCulture("fffff") -- Parse("40000") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:75 ParseOnlyData[11]
+    LocalTimePattern.CreateWithInvariantCulture("ffffff") -- Parse("400000") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:76 ParseOnlyData[12]
+    LocalTimePattern.CreateWithInvariantCulture("fffffff") -- Parse("4000000") --> Ok(LocalTime(0, 0, 0, 400))
+# test Text/LocalTimePatternTest.cs:77 ParseOnlyData[13]
+    LocalTimePattern.CreateWithInvariantCulture("ff") -- Parse("45") --> Ok(LocalTime(0, 0, 0, 450))
+# test Text/LocalTimePatternTest.cs:78 ParseOnlyData[14]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Parse("45") --> Ok(LocalTime(0, 0, 0, 450))
+# test Text/LocalTimePatternTest.cs:79 ParseOnlyData[15]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Parse("45") --> Ok(LocalTime(0, 0, 0, 450))
+# test Text/LocalTimePatternTest.cs:80 ParseOnlyData[16]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Parse("450") --> Ok(LocalTime(0, 0, 0, 450))
+# test Text/LocalTimePatternTest.cs:81 ParseOnlyData[17]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Parse("456") --> Ok(LocalTime(0, 0, 0, 456))
+# test Text/LocalTimePatternTest.cs:82 ParseOnlyData[18]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Parse("456") --> Ok(LocalTime(0, 0, 0, 456))
+# test Text/LocalTimePatternTest.cs:84 ParseOnlyData[19]
+    LocalTimePattern.CreateWithInvariantCulture("%f") -- Parse("0") --> Ok(LocalTime(0, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:85 ParseOnlyData[20]
+    LocalTimePattern.CreateWithInvariantCulture("ff") -- Parse("00") --> Ok(LocalTime(0, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:86 ParseOnlyData[21]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Parse("008") --> Ok(LocalTime(0, 0, 0, 8))
+# test Text/LocalTimePatternTest.cs:87 ParseOnlyData[22]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Parse("008") --> Ok(LocalTime(0, 0, 0, 8))
+# test Text/LocalTimePatternTest.cs:88 ParseOnlyData[23]
+    LocalTimePattern.CreateWithInvariantCulture("HH") -- Parse("05") --> Ok(LocalTime(5, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:89 ParseOnlyData[24]
+    LocalTimePattern.CreateWithInvariantCulture("mm") -- Parse("06") --> Ok(LocalTime(0, 6, 0, 0))
+# test Text/LocalTimePatternTest.cs:90 ParseOnlyData[25]
+    LocalTimePattern.CreateWithInvariantCulture("ss") -- Parse("07") --> Ok(LocalTime(0, 0, 7, 0))
+# test Text/LocalTimePatternTest.cs:91 ParseOnlyData[26]
+    LocalTimePattern.CreateWithInvariantCulture("%H") -- Parse("5") --> Ok(LocalTime(5, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:92 ParseOnlyData[27]
+    LocalTimePattern.CreateWithInvariantCulture("%m") -- Parse("6") --> Ok(LocalTime(0, 6, 0, 0))
+# test Text/LocalTimePatternTest.cs:93 ParseOnlyData[28]
+    LocalTimePattern.CreateWithInvariantCulture("%s") -- Parse("7") --> Ok(LocalTime(0, 0, 7, 0))
+# test Text/LocalTimePatternTest.cs:96 ParseOnlyData[29]
+    LocalTimePattern.CreateWithInvariantCulture("h t") -- Parse("5 p") --> Ok(LocalTime(17, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:97 ParseOnlyData[30]
+    LocalTimePattern.CreateWithInvariantCulture("h tt") -- Parse("5 pm") --> Ok(LocalTime(17, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:100 ParseOnlyData[31]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;fff") -- Parse("16:05:20,352") --> Ok(LocalTime(16, 5, 20, 352))
+# test Text/LocalTimePatternTest.cs:101 ParseOnlyData[32]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF") -- Parse("16:05:20,352") --> Ok(LocalTime(16, 5, 20, 352))
+# test Text/LocalTimePatternTest.cs:104 ParseOnlyData[33]
+    LocalTimePattern.CreateWithInvariantCulture("ssFF") -- Parse("04") --> Ok(LocalTime(0, 0, 4, 0))
+# test Text/LocalTimePatternTest.cs:105 ParseOnlyData[34]
+    LocalTimePattern.CreateWithInvariantCulture("ssFF") -- Parse("040") --> Ok(LocalTime(0, 0, 4, 0))
+# test Text/LocalTimePatternTest.cs:106 ParseOnlyData[35]
+    LocalTimePattern.CreateWithInvariantCulture("ssFFF") -- Parse("040") --> Ok(LocalTime(0, 0, 4, 0))
+# test Text/LocalTimePatternTest.cs:107 ParseOnlyData[36]
+    LocalTimePattern.CreateWithInvariantCulture("ss.FF") -- Parse("04") --> Ok(LocalTime(0, 0, 4, 0))
+# test Text/LocalTimePatternTest.cs:158 FormatAndParseData[0]
+    LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".") --> Ok(LocalTime.Midnight)
+# test Text/LocalTimePatternTest.cs:159 FormatAndParseData[1]
+    LocalTimePattern.CreateWithInvariantCulture("%:").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(":") --> Ok(LocalTime.Midnight)
+# test Text/LocalTimePatternTest.cs:162 FormatAndParseData[4]
+    LocalTimePattern.CreateWithInvariantCulture("\\H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("H") --> Ok(LocalTime.Midnight)
+# test Text/LocalTimePatternTest.cs:163 FormatAndParseData[5]
+    LocalTimePattern.CreateWithInvariantCulture("'HHss'").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("HHss") --> Ok(LocalTime.Midnight)
+# test Text/LocalTimePatternTest.cs:164 FormatAndParseData[6]
+    LocalTimePattern.CreateWithInvariantCulture("%f").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Ok(LocalTime(0, 0, 0, 100))
+# test Text/LocalTimePatternTest.cs:165 FormatAndParseData[7]
+    LocalTimePattern.CreateWithInvariantCulture("%F").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Ok(LocalTime(0, 0, 0, 100))
+# test Text/LocalTimePatternTest.cs:166 FormatAndParseData[8]
+    LocalTimePattern.CreateWithInvariantCulture("FF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Ok(LocalTime(0, 0, 0, 100))
+# test Text/LocalTimePatternTest.cs:167 FormatAndParseData[9]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Ok(LocalTime(0, 0, 0, 100))
+# test Text/LocalTimePatternTest.cs:168 FormatAndParseData[10]
+    LocalTimePattern.CreateWithInvariantCulture("fffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("100000000") --> Ok(LocalTime(0, 0, 0, 100))
+# test Text/LocalTimePatternTest.cs:169 FormatAndParseData[11]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Ok(LocalTime(0, 0, 0, 100))
+# test Text/LocalTimePatternTest.cs:170 FormatAndParseData[12]
+    LocalTimePattern.CreateWithInvariantCulture("ff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 0, 0, 120))
+# test Text/LocalTimePatternTest.cs:171 FormatAndParseData[13]
+    LocalTimePattern.CreateWithInvariantCulture("FF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 0, 0, 120))
+# test Text/LocalTimePatternTest.cs:172 FormatAndParseData[14]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 0, 0, 120))
+# test Text/LocalTimePatternTest.cs:173 FormatAndParseData[15]
+    LocalTimePattern.CreateWithInvariantCulture("fff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("123") --> Ok(LocalTime(0, 0, 0, 123))
+# test Text/LocalTimePatternTest.cs:174 FormatAndParseData[16]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("123") --> Ok(LocalTime(0, 0, 0, 123))
+# test Text/LocalTimePatternTest.cs:175 FormatAndParseData[17]
+    LocalTimePattern.CreateWithInvariantCulture("ffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1234") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4000))
+# test Text/LocalTimePatternTest.cs:176 FormatAndParseData[18]
+    LocalTimePattern.CreateWithInvariantCulture("FFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1234") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4000))
+# test Text/LocalTimePatternTest.cs:177 FormatAndParseData[19]
+    LocalTimePattern.CreateWithInvariantCulture("fffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12345") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4500))
+# test Text/LocalTimePatternTest.cs:178 FormatAndParseData[20]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12345") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4500))
+# test Text/LocalTimePatternTest.cs:179 FormatAndParseData[21]
+    LocalTimePattern.CreateWithInvariantCulture("ffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("123456") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4560))
+# test Text/LocalTimePatternTest.cs:180 FormatAndParseData[22]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("123456") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4560))
+# test Text/LocalTimePatternTest.cs:181 FormatAndParseData[23]
+    LocalTimePattern.CreateWithInvariantCulture("fffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1234567") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4567))
+# test Text/LocalTimePatternTest.cs:182 FormatAndParseData[24]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1234567") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4567))
+# test Text/LocalTimePatternTest.cs:183 FormatAndParseData[25]
+    LocalTimePattern.CreateWithInvariantCulture("ffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12345678") --> Ok(LocalTime(0, 0, 0).PlusNanoseconds(123456780))
+# test Text/LocalTimePatternTest.cs:184 FormatAndParseData[26]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12345678") --> Ok(LocalTime(0, 0, 0).PlusNanoseconds(123456780))
+# test Text/LocalTimePatternTest.cs:185 FormatAndParseData[27]
+    LocalTimePattern.CreateWithInvariantCulture("fffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("123456789") --> Ok(LocalTime(0, 0, 0).PlusNanoseconds(123456789))
+# test Text/LocalTimePatternTest.cs:186 FormatAndParseData[28]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("123456789") --> Ok(LocalTime(0, 0, 0).PlusNanoseconds(123456789))
+# test Text/LocalTimePatternTest.cs:187 FormatAndParseData[29]
+    LocalTimePattern.CreateWithInvariantCulture(".f").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".6") --> Ok(LocalTime(0, 0, 0, 600))
+# test Text/LocalTimePatternTest.cs:188 FormatAndParseData[30]
+    LocalTimePattern.CreateWithInvariantCulture(".F").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".6") --> Ok(LocalTime(0, 0, 0, 600))
+# test Text/LocalTimePatternTest.cs:189 FormatAndParseData[31]
+    LocalTimePattern.CreateWithInvariantCulture(".FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".6") --> Ok(LocalTime(0, 0, 0, 600))
+# test Text/LocalTimePatternTest.cs:190 FormatAndParseData[32]
+    LocalTimePattern.CreateWithInvariantCulture(".fff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".678") --> Ok(LocalTime(0, 0, 0, 678))
+# test Text/LocalTimePatternTest.cs:191 FormatAndParseData[33]
+    LocalTimePattern.CreateWithInvariantCulture(".FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse(".678") --> Ok(LocalTime(0, 0, 0, 678))
+# test Text/LocalTimePatternTest.cs:192 FormatAndParseData[34]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 0, 12, 0))
+# test Text/LocalTimePatternTest.cs:193 FormatAndParseData[35]
+    LocalTimePattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 0, 12, 0))
+# test Text/LocalTimePatternTest.cs:194 FormatAndParseData[36]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2") --> Ok(LocalTime(0, 0, 2, 0))
+# test Text/LocalTimePatternTest.cs:195 FormatAndParseData[37]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 12, 0, 0))
+# test Text/LocalTimePatternTest.cs:196 FormatAndParseData[38]
+    LocalTimePattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(0, 12, 0, 0))
+# test Text/LocalTimePatternTest.cs:197 FormatAndParseData[39]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2") --> Ok(LocalTime(0, 2, 0, 0))
+# test Text/LocalTimePatternTest.cs:198 FormatAndParseData[40]
+    LocalTimePattern.CreateWithInvariantCulture("H.FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1") --> Ok(LocalTime(1, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:199 FormatAndParseData[41]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(12, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:200 FormatAndParseData[42]
+    LocalTimePattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12") --> Ok(LocalTime(12, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:201 FormatAndParseData[43]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2") --> Ok(LocalTime(2, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:202 FormatAndParseData[44]
+    LocalTimePattern.CreateWithInvariantCulture("ss.FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("12.34") --> Ok(LocalTime(0, 0, 12, 340))
+# test Text/LocalTimePatternTest.cs:205 FormatAndParseData[45]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16") --> Ok(LocalTime(14, 15, 16))
+# test Text/LocalTimePatternTest.cs:206 FormatAndParseData[46]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.7") --> Ok(LocalTime(14, 15, 16, 700))
+# test Text/LocalTimePatternTest.cs:207 FormatAndParseData[47]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.78") --> Ok(LocalTime(14, 15, 16, 780))
+# test Text/LocalTimePatternTest.cs:208 FormatAndParseData[48]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.789") --> Ok(LocalTime(14, 15, 16, 789))
+# test Text/LocalTimePatternTest.cs:209 FormatAndParseData[49]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.7891") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1000))
+# test Text/LocalTimePatternTest.cs:210 FormatAndParseData[50]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.78912") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1200))
+# test Text/LocalTimePatternTest.cs:211 FormatAndParseData[51]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.789123") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1230))
+# test Text/LocalTimePatternTest.cs:212 FormatAndParseData[52]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.7891234") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1234))
+# test Text/LocalTimePatternTest.cs:223 FormatAndParseData[62]
+    LocalTimePattern.CreateWithInvariantCulture("t") -- Parse("14:15") --> Ok(LocalTime(14, 15, 0))
+# test Text/LocalTimePatternTest.cs:226 FormatAndParseData[64]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Parse("14:15:16") --> Ok(LocalTime(14, 15, 16))
+# test Text/LocalTimePatternTest.cs:227 FormatAndParseData[65]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Parse("05:00:00") --> Ok(LocalTime(5, 0, 0, 0))
+# test Text/LocalTimePatternTest.cs:228 FormatAndParseData[66]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Parse("05:12:00") --> Ok(LocalTime(5, 12, 0, 0))
+# test Text/LocalTimePatternTest.cs:229 FormatAndParseData[67]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Parse("05:12:34") --> Ok(LocalTime(5, 12, 34, 0))
+# test Text/LocalTimePatternTest.cs:236 FormatAndParseData[73]
+    LocalTimePattern.CreateWithInvariantCulture("o").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.789") --> Ok(LocalTime(14, 15, 16, 789))
+    LocalTimePattern.ExtendedIso -- Parse("14:15:16.789") --> Ok(LocalTime(14, 15, 16, 789))
+# test Text/LocalTimePatternTest.cs:237 FormatAndParseData[74]
+    LocalTimePattern.CreateWithInvariantCulture("o") -- Parse("14:15:16") --> Ok(LocalTime(14, 15, 16))
+    LocalTimePattern.ExtendedIso -- Parse("14:15:16") --> Ok(LocalTime(14, 15, 16))
+# test Text/LocalTimePatternTest.cs:240 FormatAndParseData[76]
+    LocalTimePattern.CreateWithInvariantCulture("O").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("14:15:16.789000000") --> Ok(LocalTime(14, 15, 16, 789))
+    LocalTimePattern.LongExtendedIso -- Parse("14:15:16.789000000") --> Ok(LocalTime(14, 15, 16, 789))
+# test Text/LocalTimePatternTest.cs:241 FormatAndParseData[77]
+    LocalTimePattern.CreateWithInvariantCulture("O") -- Parse("14:15:16.000000000") --> Ok(LocalTime(14, 15, 16))
+    LocalTimePattern.LongExtendedIso -- Parse("14:15:16.000000000") --> Ok(LocalTime(14, 15, 16))
+# test Text/LocalTimePatternTest.cs:242 FormatAndParseData[78]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss") -- Parse("14:15:16") --> Ok(LocalTime(14, 15, 16))
+    LocalTimePattern.GeneralIso -- Parse("14:15:16") --> Ok(LocalTime(14, 15, 16))
+# test Text/LocalTimePatternTest.cs:246 FormatAndParseData[79]
+    LocalTimePattern.CreateWithInvariantCulture("HH h tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("18 6 PM") --> Ok(LocalTime(18, 0, 0))
+# test Text/LocalTimePatternTest.cs:247 FormatAndParseData[80]
+    LocalTimePattern.CreateWithInvariantCulture("HH h").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("18 6") --> Ok(LocalTime(18, 0, 0))
+# test Text/LocalTimePatternTest.cs:248 FormatAndParseData[81]
+    LocalTimePattern.CreateWithInvariantCulture("HH tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("18 PM") --> Ok(LocalTime(18, 0, 0))
+# test Text/LocalTimePatternTest.cs:249 FormatAndParseData[82]
+    LocalTimePattern.CreateWithInvariantCulture("h tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("6 PM") --> Ok(LocalTime(18, 0, 0))
+# test Text/LocalTimePatternTest.cs:250 FormatAndParseData[83]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("6") --> Ok(LocalTime(6, 0, 0))
+# test Text/LocalTimePatternTest.cs:251 FormatAndParseData[84]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("AM") --> Ok(LocalTime(0, 0, 0))
+# test Text/LocalTimePatternTest.cs:252 FormatAndParseData[85]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("PM") --> Ok(LocalTime(12, 0, 0))
+# test Text/LocalTimePatternTest.cs:253 FormatAndParseData[86]
+    LocalTimePattern.CreateWithInvariantCulture("%t").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("A") --> Ok(LocalTime(0, 0, 0))
+# test Text/LocalTimePatternTest.cs:254 FormatAndParseData[87]
+    LocalTimePattern.CreateWithInvariantCulture("%t").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("P") --> Ok(LocalTime(12, 0, 0))
+# test Text/LocalTimePatternTest.cs:257 FormatAndParseData[88]
+    LocalTimePattern.CreateWithInvariantCulture("%*").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("*") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5))
+# test Text/LocalTimePatternTest.cs:259 FormatAndParseData[89]
+    LocalTimePattern.CreateWithInvariantCulture("mm:ss.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("06:07.0080009") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(1, 6, 7, 8, 9))
+# test Text/LocalTimePatternTest.cs:260 FormatAndParseData[90]
+    LocalTimePattern.CreateWithInvariantCulture("HH:ss.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("06:07.0080009") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(6, 2, 7, 8, 9))
+# test Text/LocalTimePatternTest.cs:261 FormatAndParseData[91]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("06:07.0080009") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(6, 7, 3, 8, 9))
+# test Text/LocalTimePatternTest.cs:262 FormatAndParseData[92]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("06:07:08") --> Ok(LocalTime.FromHourMinuteSecondMillisecondTick(6, 7, 8, 4, 5))
+# test Text/LocalTimePatternTest.cs:265 FormatAndParseData[93]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithTemplateValue(LocalTime(1, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("6") --> Ok(LocalTime(6, 2, 3))
+# test Text/LocalTimePatternTest.cs:266 FormatAndParseData[94]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("6") --> Ok(LocalTime(18, 2, 3))
+# test Text/LocalTimePatternTest.cs:267 FormatAndParseData[95]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("AM") --> Ok(LocalTime(2, 2, 3))
+# test Text/LocalTimePatternTest.cs:268 FormatAndParseData[96]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("PM") --> Ok(LocalTime(14, 2, 3))
+# test Text/LocalTimePatternTest.cs:269 FormatAndParseData[97]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(2, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("AM") --> Ok(LocalTime(2, 2, 3))
+# test Text/LocalTimePatternTest.cs:270 FormatAndParseData[98]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(2, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("PM") --> Ok(LocalTime(14, 2, 3))
+# test Text/LocalTimePatternTest.cs:271 FormatAndParseData[99]
+    LocalTimePattern.CreateWithInvariantCulture("h tt").WithTemplateValue(LocalTime(1, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("5 PM") --> Ok(LocalTime(17, 2, 3))
+# test Text/LocalTimePatternTest.cs:294 FormatAndParseData[112]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;fff") -- Parse("16:05:20.352") --> Ok(LocalTime(16, 5, 20, 352))
+# test Text/LocalTimePatternTest.cs:295 FormatAndParseData[113]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF") -- Parse("16:05:20.352") --> Ok(LocalTime(16, 5, 20, 352))
+# test Text/LocalTimePatternTest.cs:296 FormatAndParseData[114]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF 'end'") -- Parse("16:05:20.352 end") --> Ok(LocalTime(16, 5, 20, 352))
+# test Text/LocalTimePatternTest.cs:297 FormatAndParseData[115]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF 'end'") -- Parse("16:05:20 end") --> Ok(LocalTime(16, 5, 20))
+# test Text/LocalTimePatternTest.cs:300 FormatAndParseData[116]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss'x'FFF") -- Parse("16:05:20x352") --> Ok(LocalTime(16, 5, 20, 352))
+
+M:NodaTime.Text.LocalTimePattern.Format(NodaTime.LocalTime)
+# test Text/LocalTimePatternTest.cs:111 FormatOnlyData[0]
+    LocalTimePattern.CreateWithInvariantCulture("%F") -- Format(LocalTime(5, 6, 7, 8)) --> ""
+# test Text/LocalTimePatternTest.cs:112 FormatOnlyData[1]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Format(LocalTime(5, 6, 7, 8)) --> ""
+# test Text/LocalTimePatternTest.cs:113 FormatOnlyData[2]
+    LocalTimePattern.CreateWithInvariantCulture("%f") -- Format(LocalTime(1, 1, 1, 400)) --> "4"
+# test Text/LocalTimePatternTest.cs:114 FormatOnlyData[3]
+    LocalTimePattern.CreateWithInvariantCulture("%F") -- Format(LocalTime(1, 1, 1, 400)) --> "4"
+# test Text/LocalTimePatternTest.cs:115 FormatOnlyData[4]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Format(LocalTime(1, 1, 1, 400)) --> "4"
+# test Text/LocalTimePatternTest.cs:116 FormatOnlyData[5]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Format(LocalTime(1, 1, 1, 400)) --> "4"
+# test Text/LocalTimePatternTest.cs:117 FormatOnlyData[6]
+    LocalTimePattern.CreateWithInvariantCulture("ff") -- Format(LocalTime(1, 1, 1, 400)) --> "40"
+# test Text/LocalTimePatternTest.cs:118 FormatOnlyData[7]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Format(LocalTime(1, 1, 1, 400)) --> "400"
+# test Text/LocalTimePatternTest.cs:119 FormatOnlyData[8]
+    LocalTimePattern.CreateWithInvariantCulture("ffff") -- Format(LocalTime(1, 1, 1, 400)) --> "4000"
+# test Text/LocalTimePatternTest.cs:120 FormatOnlyData[9]
+    LocalTimePattern.CreateWithInvariantCulture("fffff") -- Format(LocalTime(1, 1, 1, 400)) --> "40000"
+# test Text/LocalTimePatternTest.cs:121 FormatOnlyData[10]
+    LocalTimePattern.CreateWithInvariantCulture("ffffff") -- Format(LocalTime(1, 1, 1, 400)) --> "400000"
+# test Text/LocalTimePatternTest.cs:122 FormatOnlyData[11]
+    LocalTimePattern.CreateWithInvariantCulture("fffffff") -- Format(LocalTime(1, 1, 1, 400)) --> "4000000"
+# test Text/LocalTimePatternTest.cs:123 FormatOnlyData[12]
+    LocalTimePattern.CreateWithInvariantCulture("%f") -- Format(LocalTime(1, 1, 1, 450)) --> "4"
+# test Text/LocalTimePatternTest.cs:124 FormatOnlyData[13]
+    LocalTimePattern.CreateWithInvariantCulture("%F") -- Format(LocalTime(1, 1, 1, 450)) --> "4"
+# test Text/LocalTimePatternTest.cs:125 FormatOnlyData[14]
+    LocalTimePattern.CreateWithInvariantCulture("ff") -- Format(LocalTime(1, 1, 1, 450)) --> "45"
+# test Text/LocalTimePatternTest.cs:126 FormatOnlyData[15]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Format(LocalTime(1, 1, 1, 450)) --> "45"
+# test Text/LocalTimePatternTest.cs:127 FormatOnlyData[16]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Format(LocalTime(1, 1, 1, 450)) --> "45"
+# test Text/LocalTimePatternTest.cs:128 FormatOnlyData[17]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Format(LocalTime(1, 1, 1, 450)) --> "450"
+# test Text/LocalTimePatternTest.cs:129 FormatOnlyData[18]
+    LocalTimePattern.CreateWithInvariantCulture("%f") -- Format(LocalTime(1, 1, 1, 456)) --> "4"
+# test Text/LocalTimePatternTest.cs:130 FormatOnlyData[19]
+    LocalTimePattern.CreateWithInvariantCulture("%F") -- Format(LocalTime(1, 1, 1, 456)) --> "4"
+# test Text/LocalTimePatternTest.cs:131 FormatOnlyData[20]
+    LocalTimePattern.CreateWithInvariantCulture("ff") -- Format(LocalTime(1, 1, 1, 456)) --> "45"
+# test Text/LocalTimePatternTest.cs:132 FormatOnlyData[21]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Format(LocalTime(1, 1, 1, 456)) --> "45"
+# test Text/LocalTimePatternTest.cs:133 FormatOnlyData[22]
+    LocalTimePattern.CreateWithInvariantCulture("fff") -- Format(LocalTime(1, 1, 1, 456)) --> "456"
+# test Text/LocalTimePatternTest.cs:134 FormatOnlyData[23]
+    LocalTimePattern.CreateWithInvariantCulture("FFF") -- Format(LocalTime(1, 1, 1, 456)) --> "456"
+# test Text/LocalTimePatternTest.cs:135 FormatOnlyData[24]
+    LocalTimePattern.CreateWithInvariantCulture("FF") -- Format(LocalTime(0, 0, 0, 0)) --> ""
+# test Text/LocalTimePatternTest.cs:137 FormatOnlyData[25]
+    LocalTimePattern.CreateWithInvariantCulture("%f").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "0"
+# test Text/LocalTimePatternTest.cs:138 FormatOnlyData[26]
+    LocalTimePattern.CreateWithInvariantCulture("ff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "00"
+# test Text/LocalTimePatternTest.cs:139 FormatOnlyData[27]
+    LocalTimePattern.CreateWithInvariantCulture("fff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "008"
+# test Text/LocalTimePatternTest.cs:140 FormatOnlyData[28]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "008"
+# test Text/LocalTimePatternTest.cs:141 FormatOnlyData[29]
+    LocalTimePattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "05"
+# test Text/LocalTimePatternTest.cs:142 FormatOnlyData[30]
+    LocalTimePattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "06"
+# test Text/LocalTimePatternTest.cs:143 FormatOnlyData[31]
+    LocalTimePattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "07"
+# test Text/LocalTimePatternTest.cs:144 FormatOnlyData[32]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "5"
+# test Text/LocalTimePatternTest.cs:145 FormatOnlyData[33]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "6"
+# test Text/LocalTimePatternTest.cs:146 FormatOnlyData[34]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(5, 6, 7, 8)) --> "7"
+# test Text/LocalTimePatternTest.cs:150 FormatOnlyData[36]
+    LocalTimePattern.CreateWithInvariantCulture("t") -- Format(LocalTime(14, 15, 16)) --> "14:15"
+# test Text/LocalTimePatternTest.cs:158 FormatAndParseData[0]
+    LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.Midnight) --> "."
+# test Text/LocalTimePatternTest.cs:159 FormatAndParseData[1]
+    LocalTimePattern.CreateWithInvariantCulture("%:").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.Midnight) --> ":"
+# test Text/LocalTimePatternTest.cs:162 FormatAndParseData[4]
+    LocalTimePattern.CreateWithInvariantCulture("\\H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.Midnight) --> "H"
+# test Text/LocalTimePatternTest.cs:163 FormatAndParseData[5]
+    LocalTimePattern.CreateWithInvariantCulture("'HHss'").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.Midnight) --> "HHss"
+# test Text/LocalTimePatternTest.cs:164 FormatAndParseData[6]
+    LocalTimePattern.CreateWithInvariantCulture("%f").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 100)) --> "1"
+# test Text/LocalTimePatternTest.cs:165 FormatAndParseData[7]
+    LocalTimePattern.CreateWithInvariantCulture("%F").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 100)) --> "1"
+# test Text/LocalTimePatternTest.cs:166 FormatAndParseData[8]
+    LocalTimePattern.CreateWithInvariantCulture("FF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 100)) --> "1"
+# test Text/LocalTimePatternTest.cs:167 FormatAndParseData[9]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 100)) --> "1"
+# test Text/LocalTimePatternTest.cs:168 FormatAndParseData[10]
+    LocalTimePattern.CreateWithInvariantCulture("fffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 100)) --> "100000000"
+# test Text/LocalTimePatternTest.cs:169 FormatAndParseData[11]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 100)) --> "1"
+# test Text/LocalTimePatternTest.cs:170 FormatAndParseData[12]
+    LocalTimePattern.CreateWithInvariantCulture("ff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 120)) --> "12"
+# test Text/LocalTimePatternTest.cs:171 FormatAndParseData[13]
+    LocalTimePattern.CreateWithInvariantCulture("FF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 120)) --> "12"
+# test Text/LocalTimePatternTest.cs:172 FormatAndParseData[14]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 120)) --> "12"
+# test Text/LocalTimePatternTest.cs:173 FormatAndParseData[15]
+    LocalTimePattern.CreateWithInvariantCulture("fff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 123)) --> "123"
+# test Text/LocalTimePatternTest.cs:174 FormatAndParseData[16]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 123)) --> "123"
+# test Text/LocalTimePatternTest.cs:175 FormatAndParseData[17]
+    LocalTimePattern.CreateWithInvariantCulture("ffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4000)) --> "1234"
+# test Text/LocalTimePatternTest.cs:176 FormatAndParseData[18]
+    LocalTimePattern.CreateWithInvariantCulture("FFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4000)) --> "1234"
+# test Text/LocalTimePatternTest.cs:177 FormatAndParseData[19]
+    LocalTimePattern.CreateWithInvariantCulture("fffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4500)) --> "12345"
+# test Text/LocalTimePatternTest.cs:178 FormatAndParseData[20]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4500)) --> "12345"
+# test Text/LocalTimePatternTest.cs:179 FormatAndParseData[21]
+    LocalTimePattern.CreateWithInvariantCulture("ffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4560)) --> "123456"
+# test Text/LocalTimePatternTest.cs:180 FormatAndParseData[22]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4560)) --> "123456"
+# test Text/LocalTimePatternTest.cs:181 FormatAndParseData[23]
+    LocalTimePattern.CreateWithInvariantCulture("fffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4567)) --> "1234567"
+# test Text/LocalTimePatternTest.cs:182 FormatAndParseData[24]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4567)) --> "1234567"
+# test Text/LocalTimePatternTest.cs:183 FormatAndParseData[25]
+    LocalTimePattern.CreateWithInvariantCulture("ffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0).PlusNanoseconds(123456780)) --> "12345678"
+# test Text/LocalTimePatternTest.cs:184 FormatAndParseData[26]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0).PlusNanoseconds(123456780)) --> "12345678"
+# test Text/LocalTimePatternTest.cs:185 FormatAndParseData[27]
+    LocalTimePattern.CreateWithInvariantCulture("fffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0).PlusNanoseconds(123456789)) --> "123456789"
+# test Text/LocalTimePatternTest.cs:186 FormatAndParseData[28]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0).PlusNanoseconds(123456789)) --> "123456789"
+# test Text/LocalTimePatternTest.cs:187 FormatAndParseData[29]
+    LocalTimePattern.CreateWithInvariantCulture(".f").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 600)) --> ".6"
+# test Text/LocalTimePatternTest.cs:188 FormatAndParseData[30]
+    LocalTimePattern.CreateWithInvariantCulture(".F").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 600)) --> ".6"
+# test Text/LocalTimePatternTest.cs:189 FormatAndParseData[31]
+    LocalTimePattern.CreateWithInvariantCulture(".FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 600)) --> ".6"
+# test Text/LocalTimePatternTest.cs:190 FormatAndParseData[32]
+    LocalTimePattern.CreateWithInvariantCulture(".fff").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 678)) --> ".678"
+# test Text/LocalTimePatternTest.cs:191 FormatAndParseData[33]
+    LocalTimePattern.CreateWithInvariantCulture(".FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0, 678)) --> ".678"
+# test Text/LocalTimePatternTest.cs:192 FormatAndParseData[34]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 12, 0)) --> "12"
+# test Text/LocalTimePatternTest.cs:193 FormatAndParseData[35]
+    LocalTimePattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 12, 0)) --> "12"
+# test Text/LocalTimePatternTest.cs:194 FormatAndParseData[36]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 2, 0)) --> "2"
+# test Text/LocalTimePatternTest.cs:195 FormatAndParseData[37]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 12, 0, 0)) --> "12"
+# test Text/LocalTimePatternTest.cs:196 FormatAndParseData[38]
+    LocalTimePattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 12, 0, 0)) --> "12"
+# test Text/LocalTimePatternTest.cs:197 FormatAndParseData[39]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 2, 0, 0)) --> "2"
+# test Text/LocalTimePatternTest.cs:198 FormatAndParseData[40]
+    LocalTimePattern.CreateWithInvariantCulture("H.FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(1, 0, 0, 0)) --> "1"
+# test Text/LocalTimePatternTest.cs:199 FormatAndParseData[41]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(12, 0, 0, 0)) --> "12"
+# test Text/LocalTimePatternTest.cs:200 FormatAndParseData[42]
+    LocalTimePattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(12, 0, 0, 0)) --> "12"
+# test Text/LocalTimePatternTest.cs:201 FormatAndParseData[43]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(2, 0, 0, 0)) --> "2"
+# test Text/LocalTimePatternTest.cs:202 FormatAndParseData[44]
+    LocalTimePattern.CreateWithInvariantCulture("ss.FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 12, 340)) --> "12.34"
+# test Text/LocalTimePatternTest.cs:205 FormatAndParseData[45]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 15, 16)) --> "14:15:16"
+# test Text/LocalTimePatternTest.cs:206 FormatAndParseData[46]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 15, 16, 700)) --> "14:15:16.7"
+# test Text/LocalTimePatternTest.cs:207 FormatAndParseData[47]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 15, 16, 780)) --> "14:15:16.78"
+# test Text/LocalTimePatternTest.cs:208 FormatAndParseData[48]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 15, 16, 789)) --> "14:15:16.789"
+# test Text/LocalTimePatternTest.cs:209 FormatAndParseData[49]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1000)) --> "14:15:16.7891"
+# test Text/LocalTimePatternTest.cs:210 FormatAndParseData[50]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1200)) --> "14:15:16.78912"
+# test Text/LocalTimePatternTest.cs:211 FormatAndParseData[51]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1230)) --> "14:15:16.789123"
+# test Text/LocalTimePatternTest.cs:212 FormatAndParseData[52]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1234)) --> "14:15:16.7891234"
+# test Text/LocalTimePatternTest.cs:223 FormatAndParseData[62]
+    LocalTimePattern.CreateWithInvariantCulture("t") -- Format(LocalTime(14, 15, 0)) --> "14:15"
+# test Text/LocalTimePatternTest.cs:226 FormatAndParseData[64]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Format(LocalTime(14, 15, 16)) --> "14:15:16"
+# test Text/LocalTimePatternTest.cs:227 FormatAndParseData[65]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Format(LocalTime(5, 0, 0, 0)) --> "05:00:00"
+# test Text/LocalTimePatternTest.cs:228 FormatAndParseData[66]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Format(LocalTime(5, 12, 0, 0)) --> "05:12:00"
+# test Text/LocalTimePatternTest.cs:229 FormatAndParseData[67]
+    LocalTimePattern.CreateWithInvariantCulture("T") -- Format(LocalTime(5, 12, 34, 0)) --> "05:12:34"
+# test Text/LocalTimePatternTest.cs:236 FormatAndParseData[73]
+    LocalTimePattern.CreateWithInvariantCulture("o").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 15, 16, 789)) --> "14:15:16.789"
+    LocalTimePattern.ExtendedIso -- Format(LocalTime(14, 15, 16, 789)) --> "14:15:16.789"
+# test Text/LocalTimePatternTest.cs:237 FormatAndParseData[74]
+    LocalTimePattern.CreateWithInvariantCulture("o") -- Format(LocalTime(14, 15, 16)) --> "14:15:16"
+    LocalTimePattern.ExtendedIso -- Format(LocalTime(14, 15, 16)) --> "14:15:16"
+# test Text/LocalTimePatternTest.cs:240 FormatAndParseData[76]
+    LocalTimePattern.CreateWithInvariantCulture("O").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 15, 16, 789)) --> "14:15:16.789000000"
+    LocalTimePattern.LongExtendedIso -- Format(LocalTime(14, 15, 16, 789)) --> "14:15:16.789000000"
+# test Text/LocalTimePatternTest.cs:241 FormatAndParseData[77]
+    LocalTimePattern.CreateWithInvariantCulture("O") -- Format(LocalTime(14, 15, 16)) --> "14:15:16.000000000"
+    LocalTimePattern.LongExtendedIso -- Format(LocalTime(14, 15, 16)) --> "14:15:16.000000000"
+# test Text/LocalTimePatternTest.cs:242 FormatAndParseData[78]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss") -- Format(LocalTime(14, 15, 16)) --> "14:15:16"
+    LocalTimePattern.GeneralIso -- Format(LocalTime(14, 15, 16)) --> "14:15:16"
+# test Text/LocalTimePatternTest.cs:246 FormatAndParseData[79]
+    LocalTimePattern.CreateWithInvariantCulture("HH h tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(18, 0, 0)) --> "18 6 PM"
+# test Text/LocalTimePatternTest.cs:247 FormatAndParseData[80]
+    LocalTimePattern.CreateWithInvariantCulture("HH h").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(18, 0, 0)) --> "18 6"
+# test Text/LocalTimePatternTest.cs:248 FormatAndParseData[81]
+    LocalTimePattern.CreateWithInvariantCulture("HH tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(18, 0, 0)) --> "18 PM"
+# test Text/LocalTimePatternTest.cs:249 FormatAndParseData[82]
+    LocalTimePattern.CreateWithInvariantCulture("h tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(18, 0, 0)) --> "6 PM"
+# test Text/LocalTimePatternTest.cs:250 FormatAndParseData[83]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(6, 0, 0)) --> "6"
+# test Text/LocalTimePatternTest.cs:251 FormatAndParseData[84]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0)) --> "AM"
+# test Text/LocalTimePatternTest.cs:252 FormatAndParseData[85]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(12, 0, 0)) --> "PM"
+# test Text/LocalTimePatternTest.cs:253 FormatAndParseData[86]
+    LocalTimePattern.CreateWithInvariantCulture("%t").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(0, 0, 0)) --> "A"
+# test Text/LocalTimePatternTest.cs:254 FormatAndParseData[87]
+    LocalTimePattern.CreateWithInvariantCulture("%t").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(12, 0, 0)) --> "P"
+# test Text/LocalTimePatternTest.cs:257 FormatAndParseData[88]
+    LocalTimePattern.CreateWithInvariantCulture("%*").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)) --> "*"
+# test Text/LocalTimePatternTest.cs:259 FormatAndParseData[89]
+    LocalTimePattern.CreateWithInvariantCulture("mm:ss.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(1, 6, 7, 8, 9)) --> "06:07.0080009"
+# test Text/LocalTimePatternTest.cs:260 FormatAndParseData[90]
+    LocalTimePattern.CreateWithInvariantCulture("HH:ss.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(6, 2, 7, 8, 9)) --> "06:07.0080009"
+# test Text/LocalTimePatternTest.cs:261 FormatAndParseData[91]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(6, 7, 3, 8, 9)) --> "06:07.0080009"
+# test Text/LocalTimePatternTest.cs:262 FormatAndParseData[92]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime.FromHourMinuteSecondMillisecondTick(6, 7, 8, 4, 5)) --> "06:07:08"
+# test Text/LocalTimePatternTest.cs:265 FormatAndParseData[93]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithTemplateValue(LocalTime(1, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(6, 2, 3)) --> "6"
+# test Text/LocalTimePatternTest.cs:266 FormatAndParseData[94]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(18, 2, 3)) --> "6"
+# test Text/LocalTimePatternTest.cs:267 FormatAndParseData[95]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(2, 2, 3)) --> "AM"
+# test Text/LocalTimePatternTest.cs:268 FormatAndParseData[96]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 2, 3)) --> "PM"
+# test Text/LocalTimePatternTest.cs:269 FormatAndParseData[97]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(2, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(2, 2, 3)) --> "AM"
+# test Text/LocalTimePatternTest.cs:270 FormatAndParseData[98]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(2, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(14, 2, 3)) --> "PM"
+# test Text/LocalTimePatternTest.cs:271 FormatAndParseData[99]
+    LocalTimePattern.CreateWithInvariantCulture("h tt").WithTemplateValue(LocalTime(1, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalTime(17, 2, 3)) --> "5 PM"
+# test Text/LocalTimePatternTest.cs:294 FormatAndParseData[112]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;fff") -- Format(LocalTime(16, 5, 20, 352)) --> "16:05:20.352"
+# test Text/LocalTimePatternTest.cs:295 FormatAndParseData[113]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF") -- Format(LocalTime(16, 5, 20, 352)) --> "16:05:20.352"
+# test Text/LocalTimePatternTest.cs:296 FormatAndParseData[114]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF 'end'") -- Format(LocalTime(16, 5, 20, 352)) --> "16:05:20.352 end"
+# test Text/LocalTimePatternTest.cs:297 FormatAndParseData[115]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF 'end'") -- Format(LocalTime(16, 5, 20)) --> "16:05:20 end"
+# test Text/LocalTimePatternTest.cs:300 FormatAndParseData[116]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss'x'FFF") -- Format(LocalTime(16, 5, 20, 352)) --> "16:05:20x352"
+
+M:NodaTime.Text.LocalTimePattern.AppendFormat(NodaTime.LocalTime,System.Text.StringBuilder)
+# test Text/LocalTimePatternTest.cs:111 FormatOnlyData[0]
+    LocalTimePattern.CreateWithInvariantCulture("%F").AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x"
+# test Text/LocalTimePatternTest.cs:112 FormatOnlyData[1]
+    LocalTimePattern.CreateWithInvariantCulture("FF").AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x"
+# test Text/LocalTimePatternTest.cs:113 FormatOnlyData[2]
+    LocalTimePattern.CreateWithInvariantCulture("%f").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:114 FormatOnlyData[3]
+    LocalTimePattern.CreateWithInvariantCulture("%F").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:115 FormatOnlyData[4]
+    LocalTimePattern.CreateWithInvariantCulture("FF").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:116 FormatOnlyData[5]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:117 FormatOnlyData[6]
+    LocalTimePattern.CreateWithInvariantCulture("ff").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x40"
+# test Text/LocalTimePatternTest.cs:118 FormatOnlyData[7]
+    LocalTimePattern.CreateWithInvariantCulture("fff").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x400"
+# test Text/LocalTimePatternTest.cs:119 FormatOnlyData[8]
+    LocalTimePattern.CreateWithInvariantCulture("ffff").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x4000"
+# test Text/LocalTimePatternTest.cs:120 FormatOnlyData[9]
+    LocalTimePattern.CreateWithInvariantCulture("fffff").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x40000"
+# test Text/LocalTimePatternTest.cs:121 FormatOnlyData[10]
+    LocalTimePattern.CreateWithInvariantCulture("ffffff").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x400000"
+# test Text/LocalTimePatternTest.cs:122 FormatOnlyData[11]
+    LocalTimePattern.CreateWithInvariantCulture("fffffff").AppendFormat(LocalTime(1, 1, 1, 400), StringBuilder("x")).ToString() --> "x4000000"
+# test Text/LocalTimePatternTest.cs:123 FormatOnlyData[12]
+    LocalTimePattern.CreateWithInvariantCulture("%f").AppendFormat(LocalTime(1, 1, 1, 450), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:124 FormatOnlyData[13]
+    LocalTimePattern.CreateWithInvariantCulture("%F").AppendFormat(LocalTime(1, 1, 1, 450), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:125 FormatOnlyData[14]
+    LocalTimePattern.CreateWithInvariantCulture("ff").AppendFormat(LocalTime(1, 1, 1, 450), StringBuilder("x")).ToString() --> "x45"
+# test Text/LocalTimePatternTest.cs:126 FormatOnlyData[15]
+    LocalTimePattern.CreateWithInvariantCulture("FF").AppendFormat(LocalTime(1, 1, 1, 450), StringBuilder("x")).ToString() --> "x45"
+# test Text/LocalTimePatternTest.cs:127 FormatOnlyData[16]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").AppendFormat(LocalTime(1, 1, 1, 450), StringBuilder("x")).ToString() --> "x45"
+# test Text/LocalTimePatternTest.cs:128 FormatOnlyData[17]
+    LocalTimePattern.CreateWithInvariantCulture("fff").AppendFormat(LocalTime(1, 1, 1, 450), StringBuilder("x")).ToString() --> "x450"
+# test Text/LocalTimePatternTest.cs:129 FormatOnlyData[18]
+    LocalTimePattern.CreateWithInvariantCulture("%f").AppendFormat(LocalTime(1, 1, 1, 456), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:130 FormatOnlyData[19]
+    LocalTimePattern.CreateWithInvariantCulture("%F").AppendFormat(LocalTime(1, 1, 1, 456), StringBuilder("x")).ToString() --> "x4"
+# test Text/LocalTimePatternTest.cs:131 FormatOnlyData[20]
+    LocalTimePattern.CreateWithInvariantCulture("ff").AppendFormat(LocalTime(1, 1, 1, 456), StringBuilder("x")).ToString() --> "x45"
+# test Text/LocalTimePatternTest.cs:132 FormatOnlyData[21]
+    LocalTimePattern.CreateWithInvariantCulture("FF").AppendFormat(LocalTime(1, 1, 1, 456), StringBuilder("x")).ToString() --> "x45"
+# test Text/LocalTimePatternTest.cs:133 FormatOnlyData[22]
+    LocalTimePattern.CreateWithInvariantCulture("fff").AppendFormat(LocalTime(1, 1, 1, 456), StringBuilder("x")).ToString() --> "x456"
+# test Text/LocalTimePatternTest.cs:134 FormatOnlyData[23]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").AppendFormat(LocalTime(1, 1, 1, 456), StringBuilder("x")).ToString() --> "x456"
+# test Text/LocalTimePatternTest.cs:135 FormatOnlyData[24]
+    LocalTimePattern.CreateWithInvariantCulture("FF").AppendFormat(LocalTime(0, 0, 0, 0), StringBuilder("x")).ToString() --> "x"
+# test Text/LocalTimePatternTest.cs:137 FormatOnlyData[25]
+    LocalTimePattern.CreateWithInvariantCulture("%f").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x0"
+# test Text/LocalTimePatternTest.cs:138 FormatOnlyData[26]
+    LocalTimePattern.CreateWithInvariantCulture("ff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x00"
+# test Text/LocalTimePatternTest.cs:139 FormatOnlyData[27]
+    LocalTimePattern.CreateWithInvariantCulture("fff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x008"
+# test Text/LocalTimePatternTest.cs:140 FormatOnlyData[28]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x008"
+# test Text/LocalTimePatternTest.cs:141 FormatOnlyData[29]
+    LocalTimePattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x05"
+# test Text/LocalTimePatternTest.cs:142 FormatOnlyData[30]
+    LocalTimePattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x06"
+# test Text/LocalTimePatternTest.cs:143 FormatOnlyData[31]
+    LocalTimePattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x07"
+# test Text/LocalTimePatternTest.cs:144 FormatOnlyData[32]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x5"
+# test Text/LocalTimePatternTest.cs:145 FormatOnlyData[33]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x6"
+# test Text/LocalTimePatternTest.cs:146 FormatOnlyData[34]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(5, 6, 7, 8), StringBuilder("x")).ToString() --> "x7"
+# test Text/LocalTimePatternTest.cs:150 FormatOnlyData[36]
+    LocalTimePattern.CreateWithInvariantCulture("t").AppendFormat(LocalTime(14, 15, 16), StringBuilder("x")).ToString() --> "x14:15"
+# test Text/LocalTimePatternTest.cs:158 FormatAndParseData[0]
+    LocalTimePattern.CreateWithInvariantCulture("%.").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "x."
+# test Text/LocalTimePatternTest.cs:159 FormatAndParseData[1]
+    LocalTimePattern.CreateWithInvariantCulture("%:").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "x:"
+# test Text/LocalTimePatternTest.cs:162 FormatAndParseData[4]
+    LocalTimePattern.CreateWithInvariantCulture("\\H").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "xH"
+# test Text/LocalTimePatternTest.cs:163 FormatAndParseData[5]
+    LocalTimePattern.CreateWithInvariantCulture("'HHss'").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.Midnight, StringBuilder("x")).ToString() --> "xHHss"
+# test Text/LocalTimePatternTest.cs:164 FormatAndParseData[6]
+    LocalTimePattern.CreateWithInvariantCulture("%f").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 100), StringBuilder("x")).ToString() --> "x1"
+# test Text/LocalTimePatternTest.cs:165 FormatAndParseData[7]
+    LocalTimePattern.CreateWithInvariantCulture("%F").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 100), StringBuilder("x")).ToString() --> "x1"
+# test Text/LocalTimePatternTest.cs:166 FormatAndParseData[8]
+    LocalTimePattern.CreateWithInvariantCulture("FF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 100), StringBuilder("x")).ToString() --> "x1"
+# test Text/LocalTimePatternTest.cs:167 FormatAndParseData[9]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 100), StringBuilder("x")).ToString() --> "x1"
+# test Text/LocalTimePatternTest.cs:168 FormatAndParseData[10]
+    LocalTimePattern.CreateWithInvariantCulture("fffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 100), StringBuilder("x")).ToString() --> "x100000000"
+# test Text/LocalTimePatternTest.cs:169 FormatAndParseData[11]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 100), StringBuilder("x")).ToString() --> "x1"
+# test Text/LocalTimePatternTest.cs:170 FormatAndParseData[12]
+    LocalTimePattern.CreateWithInvariantCulture("ff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 120), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:171 FormatAndParseData[13]
+    LocalTimePattern.CreateWithInvariantCulture("FF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 120), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:172 FormatAndParseData[14]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 120), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:173 FormatAndParseData[15]
+    LocalTimePattern.CreateWithInvariantCulture("fff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 123), StringBuilder("x")).ToString() --> "x123"
+# test Text/LocalTimePatternTest.cs:174 FormatAndParseData[16]
+    LocalTimePattern.CreateWithInvariantCulture("FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 123), StringBuilder("x")).ToString() --> "x123"
+# test Text/LocalTimePatternTest.cs:175 FormatAndParseData[17]
+    LocalTimePattern.CreateWithInvariantCulture("ffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4000), StringBuilder("x")).ToString() --> "x1234"
+# test Text/LocalTimePatternTest.cs:176 FormatAndParseData[18]
+    LocalTimePattern.CreateWithInvariantCulture("FFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4000), StringBuilder("x")).ToString() --> "x1234"
+# test Text/LocalTimePatternTest.cs:177 FormatAndParseData[19]
+    LocalTimePattern.CreateWithInvariantCulture("fffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4500), StringBuilder("x")).ToString() --> "x12345"
+# test Text/LocalTimePatternTest.cs:178 FormatAndParseData[20]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4500), StringBuilder("x")).ToString() --> "x12345"
+# test Text/LocalTimePatternTest.cs:179 FormatAndParseData[21]
+    LocalTimePattern.CreateWithInvariantCulture("ffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4560), StringBuilder("x")).ToString() --> "x123456"
+# test Text/LocalTimePatternTest.cs:180 FormatAndParseData[22]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4560), StringBuilder("x")).ToString() --> "x123456"
+# test Text/LocalTimePatternTest.cs:181 FormatAndParseData[23]
+    LocalTimePattern.CreateWithInvariantCulture("fffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4567), StringBuilder("x")).ToString() --> "x1234567"
+# test Text/LocalTimePatternTest.cs:182 FormatAndParseData[24]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(0, 0, 0, 123, 4567), StringBuilder("x")).ToString() --> "x1234567"
+# test Text/LocalTimePatternTest.cs:183 FormatAndParseData[25]
+    LocalTimePattern.CreateWithInvariantCulture("ffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0).PlusNanoseconds(123456780), StringBuilder("x")).ToString() --> "x12345678"
+# test Text/LocalTimePatternTest.cs:184 FormatAndParseData[26]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0).PlusNanoseconds(123456780), StringBuilder("x")).ToString() --> "x12345678"
+# test Text/LocalTimePatternTest.cs:185 FormatAndParseData[27]
+    LocalTimePattern.CreateWithInvariantCulture("fffffffff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0).PlusNanoseconds(123456789), StringBuilder("x")).ToString() --> "x123456789"
+# test Text/LocalTimePatternTest.cs:186 FormatAndParseData[28]
+    LocalTimePattern.CreateWithInvariantCulture("FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0).PlusNanoseconds(123456789), StringBuilder("x")).ToString() --> "x123456789"
+# test Text/LocalTimePatternTest.cs:187 FormatAndParseData[29]
+    LocalTimePattern.CreateWithInvariantCulture(".f").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 600), StringBuilder("x")).ToString() --> "x.6"
+# test Text/LocalTimePatternTest.cs:188 FormatAndParseData[30]
+    LocalTimePattern.CreateWithInvariantCulture(".F").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 600), StringBuilder("x")).ToString() --> "x.6"
+# test Text/LocalTimePatternTest.cs:189 FormatAndParseData[31]
+    LocalTimePattern.CreateWithInvariantCulture(".FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 600), StringBuilder("x")).ToString() --> "x.6"
+# test Text/LocalTimePatternTest.cs:190 FormatAndParseData[32]
+    LocalTimePattern.CreateWithInvariantCulture(".fff").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 678), StringBuilder("x")).ToString() --> "x.678"
+# test Text/LocalTimePatternTest.cs:191 FormatAndParseData[33]
+    LocalTimePattern.CreateWithInvariantCulture(".FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0, 678), StringBuilder("x")).ToString() --> "x.678"
+# test Text/LocalTimePatternTest.cs:192 FormatAndParseData[34]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 12, 0), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:193 FormatAndParseData[35]
+    LocalTimePattern.CreateWithInvariantCulture("ss").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 12, 0), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:194 FormatAndParseData[36]
+    LocalTimePattern.CreateWithInvariantCulture("%s").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 2, 0), StringBuilder("x")).ToString() --> "x2"
+# test Text/LocalTimePatternTest.cs:195 FormatAndParseData[37]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 12, 0, 0), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:196 FormatAndParseData[38]
+    LocalTimePattern.CreateWithInvariantCulture("mm").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 12, 0, 0), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:197 FormatAndParseData[39]
+    LocalTimePattern.CreateWithInvariantCulture("%m").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 2, 0, 0), StringBuilder("x")).ToString() --> "x2"
+# test Text/LocalTimePatternTest.cs:198 FormatAndParseData[40]
+    LocalTimePattern.CreateWithInvariantCulture("H.FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(1, 0, 0, 0), StringBuilder("x")).ToString() --> "x1"
+# test Text/LocalTimePatternTest.cs:199 FormatAndParseData[41]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(12, 0, 0, 0), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:200 FormatAndParseData[42]
+    LocalTimePattern.CreateWithInvariantCulture("HH").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(12, 0, 0, 0), StringBuilder("x")).ToString() --> "x12"
+# test Text/LocalTimePatternTest.cs:201 FormatAndParseData[43]
+    LocalTimePattern.CreateWithInvariantCulture("%H").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(2, 0, 0, 0), StringBuilder("x")).ToString() --> "x2"
+# test Text/LocalTimePatternTest.cs:202 FormatAndParseData[44]
+    LocalTimePattern.CreateWithInvariantCulture("ss.FFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 12, 340), StringBuilder("x")).ToString() --> "x12.34"
+# test Text/LocalTimePatternTest.cs:205 FormatAndParseData[45]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 15, 16), StringBuilder("x")).ToString() --> "x14:15:16"
+# test Text/LocalTimePatternTest.cs:206 FormatAndParseData[46]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 15, 16, 700), StringBuilder("x")).ToString() --> "x14:15:16.7"
+# test Text/LocalTimePatternTest.cs:207 FormatAndParseData[47]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 15, 16, 780), StringBuilder("x")).ToString() --> "x14:15:16.78"
+# test Text/LocalTimePatternTest.cs:208 FormatAndParseData[48]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 15, 16, 789), StringBuilder("x")).ToString() --> "x14:15:16.789"
+# test Text/LocalTimePatternTest.cs:209 FormatAndParseData[49]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1000), StringBuilder("x")).ToString() --> "x14:15:16.7891"
+# test Text/LocalTimePatternTest.cs:210 FormatAndParseData[50]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1200), StringBuilder("x")).ToString() --> "x14:15:16.78912"
+# test Text/LocalTimePatternTest.cs:211 FormatAndParseData[51]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1230), StringBuilder("x")).ToString() --> "x14:15:16.789123"
+# test Text/LocalTimePatternTest.cs:212 FormatAndParseData[52]
+    LocalTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(14, 15, 16, 789, 1234), StringBuilder("x")).ToString() --> "x14:15:16.7891234"
+# test Text/LocalTimePatternTest.cs:223 FormatAndParseData[62]
+    LocalTimePattern.CreateWithInvariantCulture("t").AppendFormat(LocalTime(14, 15, 0), StringBuilder("x")).ToString() --> "x14:15"
+# test Text/LocalTimePatternTest.cs:226 FormatAndParseData[64]
+    LocalTimePattern.CreateWithInvariantCulture("T").AppendFormat(LocalTime(14, 15, 16), StringBuilder("x")).ToString() --> "x14:15:16"
+# test Text/LocalTimePatternTest.cs:227 FormatAndParseData[65]
+    LocalTimePattern.CreateWithInvariantCulture("T").AppendFormat(LocalTime(5, 0, 0, 0), StringBuilder("x")).ToString() --> "x05:00:00"
+# test Text/LocalTimePatternTest.cs:228 FormatAndParseData[66]
+    LocalTimePattern.CreateWithInvariantCulture("T").AppendFormat(LocalTime(5, 12, 0, 0), StringBuilder("x")).ToString() --> "x05:12:00"
+# test Text/LocalTimePatternTest.cs:229 FormatAndParseData[67]
+    LocalTimePattern.CreateWithInvariantCulture("T").AppendFormat(LocalTime(5, 12, 34, 0), StringBuilder("x")).ToString() --> "x05:12:34"
+# test Text/LocalTimePatternTest.cs:236 FormatAndParseData[73]
+    LocalTimePattern.CreateWithInvariantCulture("o").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 15, 16, 789), StringBuilder("x")).ToString() --> "x14:15:16.789"
+# test Text/LocalTimePatternTest.cs:237 FormatAndParseData[74]
+    LocalTimePattern.CreateWithInvariantCulture("o").AppendFormat(LocalTime(14, 15, 16), StringBuilder("x")).ToString() --> "x14:15:16"
+# test Text/LocalTimePatternTest.cs:240 FormatAndParseData[76]
+    LocalTimePattern.CreateWithInvariantCulture("O").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 15, 16, 789), StringBuilder("x")).ToString() --> "x14:15:16.789000000"
+# test Text/LocalTimePatternTest.cs:241 FormatAndParseData[77]
+    LocalTimePattern.CreateWithInvariantCulture("O").AppendFormat(LocalTime(14, 15, 16), StringBuilder("x")).ToString() --> "x14:15:16.000000000"
+# test Text/LocalTimePatternTest.cs:242 FormatAndParseData[78]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss").AppendFormat(LocalTime(14, 15, 16), StringBuilder("x")).ToString() --> "x14:15:16"
+# test Text/LocalTimePatternTest.cs:246 FormatAndParseData[79]
+    LocalTimePattern.CreateWithInvariantCulture("HH h tt").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(18, 0, 0), StringBuilder("x")).ToString() --> "x18 6 PM"
+# test Text/LocalTimePatternTest.cs:247 FormatAndParseData[80]
+    LocalTimePattern.CreateWithInvariantCulture("HH h").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(18, 0, 0), StringBuilder("x")).ToString() --> "x18 6"
+# test Text/LocalTimePatternTest.cs:248 FormatAndParseData[81]
+    LocalTimePattern.CreateWithInvariantCulture("HH tt").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(18, 0, 0), StringBuilder("x")).ToString() --> "x18 PM"
+# test Text/LocalTimePatternTest.cs:249 FormatAndParseData[82]
+    LocalTimePattern.CreateWithInvariantCulture("h tt").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(18, 0, 0), StringBuilder("x")).ToString() --> "x6 PM"
+# test Text/LocalTimePatternTest.cs:250 FormatAndParseData[83]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(6, 0, 0), StringBuilder("x")).ToString() --> "x6"
+# test Text/LocalTimePatternTest.cs:251 FormatAndParseData[84]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0), StringBuilder("x")).ToString() --> "xAM"
+# test Text/LocalTimePatternTest.cs:252 FormatAndParseData[85]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(12, 0, 0), StringBuilder("x")).ToString() --> "xPM"
+# test Text/LocalTimePatternTest.cs:253 FormatAndParseData[86]
+    LocalTimePattern.CreateWithInvariantCulture("%t").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(0, 0, 0), StringBuilder("x")).ToString() --> "xA"
+# test Text/LocalTimePatternTest.cs:254 FormatAndParseData[87]
+    LocalTimePattern.CreateWithInvariantCulture("%t").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(12, 0, 0), StringBuilder("x")).ToString() --> "xP"
+# test Text/LocalTimePatternTest.cs:257 FormatAndParseData[88]
+    LocalTimePattern.CreateWithInvariantCulture("%*").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5), StringBuilder("x")).ToString() --> "x*"
+# test Text/LocalTimePatternTest.cs:259 FormatAndParseData[89]
+    LocalTimePattern.CreateWithInvariantCulture("mm:ss.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(1, 6, 7, 8, 9), StringBuilder("x")).ToString() --> "x06:07.0080009"
+# test Text/LocalTimePatternTest.cs:260 FormatAndParseData[90]
+    LocalTimePattern.CreateWithInvariantCulture("HH:ss.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(6, 2, 7, 8, 9), StringBuilder("x")).ToString() --> "x06:07.0080009"
+# test Text/LocalTimePatternTest.cs:261 FormatAndParseData[91]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm.FFFFFFF").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(6, 7, 3, 8, 9), StringBuilder("x")).ToString() --> "x06:07.0080009"
+# test Text/LocalTimePatternTest.cs:262 FormatAndParseData[92]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss").WithTemplateValue(LocalTime.FromHourMinuteSecondMillisecondTick(1, 2, 3, 4, 5)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime.FromHourMinuteSecondMillisecondTick(6, 7, 8, 4, 5), StringBuilder("x")).ToString() --> "x06:07:08"
+# test Text/LocalTimePatternTest.cs:265 FormatAndParseData[93]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithTemplateValue(LocalTime(1, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(6, 2, 3), StringBuilder("x")).ToString() --> "x6"
+# test Text/LocalTimePatternTest.cs:266 FormatAndParseData[94]
+    LocalTimePattern.CreateWithInvariantCulture("%h").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(18, 2, 3), StringBuilder("x")).ToString() --> "x6"
+# test Text/LocalTimePatternTest.cs:267 FormatAndParseData[95]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(2, 2, 3), StringBuilder("x")).ToString() --> "xAM"
+# test Text/LocalTimePatternTest.cs:268 FormatAndParseData[96]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(14, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 2, 3), StringBuilder("x")).ToString() --> "xPM"
+# test Text/LocalTimePatternTest.cs:269 FormatAndParseData[97]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(2, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(2, 2, 3), StringBuilder("x")).ToString() --> "xAM"
+# test Text/LocalTimePatternTest.cs:270 FormatAndParseData[98]
+    LocalTimePattern.CreateWithInvariantCulture("tt").WithTemplateValue(LocalTime(2, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(14, 2, 3), StringBuilder("x")).ToString() --> "xPM"
+# test Text/LocalTimePatternTest.cs:271 FormatAndParseData[99]
+    LocalTimePattern.CreateWithInvariantCulture("h tt").WithTemplateValue(LocalTime(1, 2, 3)).WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalTime(17, 2, 3), StringBuilder("x")).ToString() --> "x5 PM"
+# test Text/LocalTimePatternTest.cs:294 FormatAndParseData[112]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;fff").AppendFormat(LocalTime(16, 5, 20, 352), StringBuilder("x")).ToString() --> "x16:05:20.352"
+# test Text/LocalTimePatternTest.cs:295 FormatAndParseData[113]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF").AppendFormat(LocalTime(16, 5, 20, 352), StringBuilder("x")).ToString() --> "x16:05:20.352"
+# test Text/LocalTimePatternTest.cs:296 FormatAndParseData[114]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF 'end'").AppendFormat(LocalTime(16, 5, 20, 352), StringBuilder("x")).ToString() --> "x16:05:20.352 end"
+# test Text/LocalTimePatternTest.cs:297 FormatAndParseData[115]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss;FFF 'end'").AppendFormat(LocalTime(16, 5, 20), StringBuilder("x")).ToString() --> "x16:05:20 end"
+# test Text/LocalTimePatternTest.cs:300 FormatAndParseData[116]
+    LocalTimePattern.CreateWithInvariantCulture("HH:mm:ss'x'FFF").AppendFormat(LocalTime(16, 5, 20, 352), StringBuilder("x")).ToString() --> "x16:05:20x352"

@@ -1,0 +1,105 @@
+# NodaTime's AnnualDatePattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+M:NodaTime.Text.AnnualDatePattern.CreateWithInvariantCulture(System.String)
+# test Text/AnnualDatePatternTest.cs:16 InvalidPatternData[0]
+    AnnualDatePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/AnnualDatePatternTest.cs:17 InvalidPatternData[1]
+    AnnualDatePattern.CreateWithInvariantCulture("!") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"!\" is not valid for the NodaTime.AnnualDate type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%!\"."
+# test Text/AnnualDatePatternTest.cs:18 InvalidPatternData[2]
+    AnnualDatePattern.CreateWithInvariantCulture("%") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"%\" is not valid for the NodaTime.AnnualDate type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%%\"."
+# test Text/AnnualDatePatternTest.cs:19 InvalidPatternData[3]
+    AnnualDatePattern.CreateWithInvariantCulture("\\") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"\\\" is not valid for the NodaTime.AnnualDate type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%\\\"."
+# test Text/AnnualDatePatternTest.cs:20 InvalidPatternData[4]
+    AnnualDatePattern.CreateWithInvariantCulture("%%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) is followed by another percent sign in the format string."
+# test Text/AnnualDatePatternTest.cs:21 InvalidPatternData[5]
+    AnnualDatePattern.CreateWithInvariantCulture("%\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/AnnualDatePatternTest.cs:22 InvalidPatternData[6]
+    AnnualDatePattern.CreateWithInvariantCulture("MMMMM") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"M\" than the maximum allowed (4) in the format string."
+# test Text/AnnualDatePatternTest.cs:23 InvalidPatternData[7]
+    AnnualDatePattern.CreateWithInvariantCulture("ddd") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"d\" than the maximum allowed (2) in the format string."
+# test Text/AnnualDatePatternTest.cs:24 InvalidPatternData[8]
+    AnnualDatePattern.CreateWithInvariantCulture("M%") --> throws NodaTime.Text.InvalidPatternException    message: "A percent sign (%) appears at the end of the format string."
+# test Text/AnnualDatePatternTest.cs:25 InvalidPatternData[9]
+    AnnualDatePattern.CreateWithInvariantCulture("'qwe") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/AnnualDatePatternTest.cs:26 InvalidPatternData[10]
+    AnnualDatePattern.CreateWithInvariantCulture("'qwe\\") --> throws NodaTime.Text.InvalidPatternException    message: "The format string has an escape character (backslash '') at the end of the string."
+# test Text/AnnualDatePatternTest.cs:27 InvalidPatternData[11]
+    AnnualDatePattern.CreateWithInvariantCulture("'qwe\\'") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is missing the end quote character \"'\"."
+# test Text/AnnualDatePatternTest.cs:30 InvalidPatternData[12]
+    AnnualDatePattern.CreateWithInvariantCulture("mm-dd") --> throws NodaTime.Text.InvalidPatternException    message: "The character m is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+# test Text/AnnualDatePatternTest.cs:32 InvalidPatternData[13]
+    AnnualDatePattern.CreateWithInvariantCulture("MM-ddT00:00:00") --> throws NodaTime.Text.InvalidPatternException    message: "The character T is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+
+M:NodaTime.Text.AnnualDatePattern.Parse(System.String)
+# test Text/AnnualDatePatternTest.cs:36 ParseFailureData[0]
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 January") --> Fail    message: "The month values specified as text and numbers are inconsistent."
+# test Text/AnnualDatePatternTest.cs:37 ParseFailureData[1]
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd MMMM") -- Parse("10 09 FooBar") --> Fail    message: "The value string does not match the text-based field 'M'."
+# test Text/AnnualDatePatternTest.cs:38 ParseFailureData[2]
+    AnnualDatePattern.CreateWithInvariantCulture("MM/dd") -- Parse("02-29") --> Fail    message: "The value string does not match a date separator in the format string."
+# test Text/AnnualDatePatternTest.cs:40 ParseFailureData[3]
+    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd") -- Parse("Oct 09") --> Fail    message: "The value string does not match the text-based field 'M'."
+# test Text/AnnualDatePatternTest.cs:42 ParseFailureData[4]
+    AnnualDatePattern.CreateWithInvariantCulture("MMM dd") -- Parse("October 09") --> Fail    message: "The value string does not match a simple character in the format string \" \"."
+# test Text/AnnualDatePatternTest.cs:45 ParseFailureData[5]
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd") -- Parse("15 29") --> Fail    message: "The month 15 is out of range in the ISO calendar."
+# test Text/AnnualDatePatternTest.cs:46 ParseFailureData[6]
+    AnnualDatePattern.CreateWithInvariantCulture("MM dd") -- Parse("02 35") --> Fail    message: "The day 35 is out of range in month 2."
+# test Text/AnnualDatePatternTest.cs:51 ParseOnlyData[0]
+    AnnualDatePattern.CreateWithInvariantCulture("MMM dd") -- Parse("OcT 03") --> Ok(AnnualDate(10, 3))
+# test Text/AnnualDatePatternTest.cs:52 ParseOnlyData[1]
+    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd") -- Parse("OcToBeR 03") --> Ok(AnnualDate(10, 3))
+# test Text/AnnualDatePatternTest.cs:65 FormatAndParseData[0]
+    AnnualDatePattern.CreateWithInvariantCulture("G") -- Parse("10-20") --> Ok(AnnualDate(10, 20))
+# test Text/AnnualDatePatternTest.cs:68 FormatAndParseData[1]
+    AnnualDatePattern.CreateWithInvariantCulture("MM/dd") -- Parse("10/03") --> Ok(AnnualDate(10, 3))
+# test Text/AnnualDatePatternTest.cs:70 FormatAndParseData[3]
+    AnnualDatePattern.CreateWithInvariantCulture("MMdd") -- Parse("1003") --> Ok(AnnualDate(10, 3))
+# test Text/AnnualDatePatternTest.cs:71 FormatAndParseData[4]
+    AnnualDatePattern.CreateWithInvariantCulture("M d") -- Parse("7 3") --> Ok(AnnualDate(7, 3))
+# test Text/AnnualDatePatternTest.cs:74 FormatAndParseData[5]
+    AnnualDatePattern.CreateWithInvariantCulture("dd").WithTemplateValue(AnnualDate(5, 20)) -- Parse("10") --> Ok(AnnualDate(5, 10))
+# test Text/AnnualDatePatternTest.cs:76 FormatAndParseData[6]
+    AnnualDatePattern.CreateWithInvariantCulture("MM").WithTemplateValue(AnnualDate(5, 20)) -- Parse("10") --> Ok(AnnualDate(10, 20))
+# test Text/AnnualDatePatternTest.cs:89 FormatAndParseData[11]
+    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd MM") -- Parse("October 09 10") --> Ok(AnnualDate(10, 9))
+# test Text/AnnualDatePatternTest.cs:90 FormatAndParseData[12]
+    AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM") -- Parse("Oct 09 10") --> Ok(AnnualDate(10, 9))
+
+M:NodaTime.Text.AnnualDatePattern.Format(NodaTime.AnnualDate)
+# test Text/AnnualDatePatternTest.cs:65 FormatAndParseData[0]
+    AnnualDatePattern.CreateWithInvariantCulture("G") -- Format(AnnualDate(10, 20)) --> "10-20"
+# test Text/AnnualDatePatternTest.cs:68 FormatAndParseData[1]
+    AnnualDatePattern.CreateWithInvariantCulture("MM/dd") -- Format(AnnualDate(10, 3)) --> "10/03"
+# test Text/AnnualDatePatternTest.cs:70 FormatAndParseData[3]
+    AnnualDatePattern.CreateWithInvariantCulture("MMdd") -- Format(AnnualDate(10, 3)) --> "1003"
+# test Text/AnnualDatePatternTest.cs:71 FormatAndParseData[4]
+    AnnualDatePattern.CreateWithInvariantCulture("M d") -- Format(AnnualDate(7, 3)) --> "7 3"
+# test Text/AnnualDatePatternTest.cs:74 FormatAndParseData[5]
+    AnnualDatePattern.CreateWithInvariantCulture("dd").WithTemplateValue(AnnualDate(5, 20)) -- Format(AnnualDate(5, 10)) --> "10"
+# test Text/AnnualDatePatternTest.cs:76 FormatAndParseData[6]
+    AnnualDatePattern.CreateWithInvariantCulture("MM").WithTemplateValue(AnnualDate(5, 20)) -- Format(AnnualDate(10, 20)) --> "10"
+# test Text/AnnualDatePatternTest.cs:89 FormatAndParseData[11]
+    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd MM") -- Format(AnnualDate(10, 9)) --> "October 09 10"
+# test Text/AnnualDatePatternTest.cs:90 FormatAndParseData[12]
+    AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM") -- Format(AnnualDate(10, 9)) --> "Oct 09 10"
+
+M:NodaTime.Text.AnnualDatePattern.AppendFormat(NodaTime.AnnualDate,System.Text.StringBuilder)
+# test Text/AnnualDatePatternTest.cs:65 FormatAndParseData[0]
+    AnnualDatePattern.CreateWithInvariantCulture("G").AppendFormat(AnnualDate(10, 20), StringBuilder("x")).ToString() --> "x10-20"
+# test Text/AnnualDatePatternTest.cs:68 FormatAndParseData[1]
+    AnnualDatePattern.CreateWithInvariantCulture("MM/dd").AppendFormat(AnnualDate(10, 3), StringBuilder("x")).ToString() --> "x10/03"
+# test Text/AnnualDatePatternTest.cs:70 FormatAndParseData[3]
+    AnnualDatePattern.CreateWithInvariantCulture("MMdd").AppendFormat(AnnualDate(10, 3), StringBuilder("x")).ToString() --> "x1003"
+# test Text/AnnualDatePatternTest.cs:71 FormatAndParseData[4]
+    AnnualDatePattern.CreateWithInvariantCulture("M d").AppendFormat(AnnualDate(7, 3), StringBuilder("x")).ToString() --> "x7 3"
+# test Text/AnnualDatePatternTest.cs:74 FormatAndParseData[5]
+    AnnualDatePattern.CreateWithInvariantCulture("dd").WithTemplateValue(AnnualDate(5, 20)).AppendFormat(AnnualDate(5, 10), StringBuilder("x")).ToString() --> "x10"
+# test Text/AnnualDatePatternTest.cs:76 FormatAndParseData[6]
+    AnnualDatePattern.CreateWithInvariantCulture("MM").WithTemplateValue(AnnualDate(5, 20)).AppendFormat(AnnualDate(10, 20), StringBuilder("x")).ToString() --> "x10"
+# test Text/AnnualDatePatternTest.cs:89 FormatAndParseData[11]
+    AnnualDatePattern.CreateWithInvariantCulture("MMMM dd MM").AppendFormat(AnnualDate(10, 9), StringBuilder("x")).ToString() --> "xOctober 09 10"
+# test Text/AnnualDatePatternTest.cs:90 FormatAndParseData[12]
+    AnnualDatePattern.CreateWithInvariantCulture("MMM dd MM").AppendFormat(AnnualDate(10, 9), StringBuilder("x")).ToString() --> "xOct 09 10"
