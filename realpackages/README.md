@@ -31,7 +31,7 @@ external code, so it does not run on every pull request.
 
 | Member | Pinned | Claim lines | Refused | Run | Passing | PM0501 |
 |---|---|---|---|---|---|---|
-| [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 799 | 370 | 370 | 0 |
+| [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 774 | 395 | 389 | 6 |
 | [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 843 | 815 | 28 | 28 | 0 |
 
 ## The scoreboard
@@ -64,7 +64,7 @@ earliest rung its codes belong to:
 | compiling | PM0524, PM0527, PM0528, PM0531 |
 | parsing | every other code |
 
-For Resultful this reproduces the in-process corpus exactly: 1,103 parsed, 800 bound, 370 compiled and 370 passing
+For Resultful this reproduces the in-process corpus exactly: 1,103 parsed, 838 bound, 395 compiled and 389 passing
 (`tests/Proofmark.Generator.Tests/Parity/resultful.corpus.txt`).
 
 These things fail the run:
