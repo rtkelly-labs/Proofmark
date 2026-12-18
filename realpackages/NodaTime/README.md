@@ -11,33 +11,29 @@ Nothing here is proposed to the NodaTime project.
 
 ## Where the claims come from
 
-The claims are a line-for-line translation of 336 tests from NodaTime's own NUnit suite, `NodaTime.Test` at `a0daa7b`.
-Whole files were taken in file order and every test was attempted.
+The claims translate NodaTime's own NUnit suite, `NodaTime.Test` at `a0daa7b`: nine core test files test for test, and
+the sixteen `Text/` pattern test files row for row. Every test in those files was attempted, and
+[untranslated.txt](untranslated.txt) lists each test without a full set of claims with its reason. It also lists, one
+line each, the 140 test files that were never taken up, among them the DST suites (`DateTimeZoneTest.MapLocal`,
+`ResolversTest`, `TimeZones/`) and the XML serialization tests.
 
-- **301 tests became claims:** 815 claim lines and 109 definition lines, on 162 members. (843 before a failed parse
-  became one `Fail` claim in place of two.)
-- **Each `# test` line** in a `.claims` file names the NUnit test the claims under it come from.
-- **113 tests are not fully covered.** 35 have no claim and 78 have only some of their asserts as claims. They are
-  listed in [untranslated.txt](untranslated.txt) with the reason for each. The main reasons:
-  - exception-message text;
-  - cultures built in test code;
-  - flags, casts and explicit-interface calls the notation has no form for;
-  - XML serialization;
-  - internal API;
-  - a member of an operator's result, such as `ToInt64Nanoseconds()`: the claim compares what the operator returns.
-- **The text patterns' data rows are translated row for row too.** 959 rows of the `NodaTime.Test/Text` tests for twelve
-  more pattern types (LocalTime, Offset, ZonedDateTime, YearMonth, LocalDateTime, OffsetDateTime, Duration, AnnualDate,
-  OffsetDate, OffsetTime, Instant, Period) gave 1,499 claim lines in one `<Type>Pattern.claims` file each. 168 rows have
-  no claim: 119 need a culture built in test code (CULTURE), 37 read a zone ID from the tests' fake zone provider
-  (SETUP), 5 never run because both Period tests leave `FormatOnlyData` out of `FormatData` (NOT RUN), and 7 have no
-  claim form. Rows on `Cultures.EnUs` whose pattern reads none of its four pinned date and time patterns use the real
-  `en-US`, and rows that name no zone use `DateTimeZoneProviders.Tzdb` in place of the fake provider; both are marked
-  `~` in untranslated.txt.
+- **The nine core files** (LocalDate, LocalTime, Offset, Duration, Instant, Period, ZonedDateTime): 248 tests. 233
+  became claims, 690 claim lines and 141 definition lines on 182 members; 15 have no claim and 22 only some asserts.
+- **Each `# test` line** in a `.claims` file names the test, or the data row, the claims under it come from.
+- **The text patterns, one `<Type>Pattern.claims` file each:** LocalDatePattern's 123 data rows, 959 more for the twelve
+  other pattern types, and the 97 `[Test]` methods beside them. 133 of the 959 rows have no claim: 121 need a culture
+  built in test code (CULTURE), 5 never run because both Period tests leave `FormatOnlyData` out of `FormatData` (NOT
+  RUN), and 7 have no claim form. 20 of the methods have none: they switch the thread culture, loop over every host
+  culture or reach internal API.
+- **Stand-ins, marked `~` in untranslated.txt:** rows on `Cultures.EnUs` whose pattern reads none of its four pinned
+  date and time patterns use the real `en-US`, and a few method tests use the real `fi-FI` and `fr-CA` for
+  `Cultures.DotTimeSeparator` and `Cultures.FrCa`. ZonedDateTimePatternTest's three test zones and fake provider are
+  `TestZones` in `Registration.cs`: shared instances, as the test's static fields are.
 - **A parse claims its outcome:** `pattern -- Parse("…") --> Ok(value)` or `--> Fail("reason")`. `Registration.cs`
   projects `ParseResult<T>` onto those two tags. The reason is NodaTime's message without the "Value being parsed: …" it
-  appends, as the NUnit tests check that the message starts with it. All 203 failed parses claim their reason, the 29
-  on the en-US or Tzdb stand-in included, and all pass. An invalid pattern's expected message is still a trailing
-  `message: "…"` note, which `throws` does not check yet.
+  appends, as the NUnit tests check that the message starts with it. All 212 failed parses whose row names a message
+  claim their reason, and all pass; the 42 from tests that only check `Success` is false claim `Fail(_)`. An invalid
+  pattern's expected message is still a trailing `message: "…"` note, which `throws` does not check yet.
 - **`throws X` is looser than the NUnit original.** It matches `X` or a subclass, while `Assert.Throws<X>` is exact.
 
 The quoted NUnit tests are NodaTime's, under the Apache License 2.0: see [LICENSE.txt](LICENSE.txt) and
@@ -54,18 +50,18 @@ claim the engine can't run yet is therefore reported with its code and counted, 
 `LocalDatePattern.Iso`, `Era.Common`, `SingleTransitionDateTimeZone(…)`. It registers the BCL types the claims call one by
 one, such as `CultureInfo.InvariantCulture` and `DateTimeKind.Utc`.
 
-[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per file: 2,311 of 2,314 pass and none is
+[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per file: 2,757 of 2,759 pass and none is
 refused. Two kinds of claim wait on engine work:
 
-- **One value shared across a claim.** A definition is built again at each use today, and a pattern row's zone is
-  written out twice. A `DateTimeZone` compares by reference, so two builds of one zone aren't equal. Three claims fail
-  on this (PM0501); they are listed in untranslated.txt.
+- **One value shared across a claim.** A definition is built again at each use today, and a `DateTimeZone` compares by
+  reference, so two uses of one zone definition aren't equal. Two ZonedDateTime claims fail on this (PM0501); they are
+  listed in untranslated.txt.
 - **Exception messages for `throws`,** which are notes today.
 
 Blocks repeat their definitions and patterns, which shared file-level definitions would remove. ZonedDateTime.claims
 writes 13 definitions 71 times: its sample zone is defined 17 times in one form and 16 in another. In the pattern
-files, most claims repeat a pattern another claim already builds: 399 of LocalTimePattern's claims build one of
-106 patterns.
+files, most claims repeat a pattern another claim already builds: 466 of LocalTimePattern's claims build one of
+115 patterns.
 
 The scoreboard climbs as that work lands. A claim that passes and later stops passing fails the suite.
 

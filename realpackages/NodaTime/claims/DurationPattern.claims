@@ -227,3 +227,13 @@ M:NodaTime.Text.DurationPattern.Parse(System.String)
     DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("-1449551462400.000000000") --> Ok(Duration.MinValue)
 # test Text/DurationPatternTest.cs:128 FormatAndParseData[32]
     DurationPattern.Create("-S.fffffffff", CultureInfo.InvariantCulture) -- Parse("1449551462399.999999999") --> Ok(Duration.MaxValue)
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.DurationPattern.Parse(System.String)
+# test Text/DurationPatternTest.cs:135 ParseNull
+    DurationPattern.Roundtrip.Parse(null).Success --> false
+    DurationPattern.Roundtrip.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+M:NodaTime.Text.DurationPattern.WithCulture(System.Globalization.CultureInfo)
+# test Text/DurationPatternTest.cs:138 WithCulture
+    DurationPattern.CreateWithInvariantCulture("H:mm").WithCulture(CultureInfo.GetCultureInfo("fi-FI")).Format(Duration.FromMinutes(90)) --> "1.30"

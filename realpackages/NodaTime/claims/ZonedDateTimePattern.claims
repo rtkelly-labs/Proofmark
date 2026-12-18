@@ -4,85 +4,153 @@
 
 M:NodaTime.Text.ZonedDateTimePattern.Create(System.String,System.Globalization.CultureInfo,NodaTime.TimeZones.ZoneLocalMappingResolver,NodaTime.IDateTimeZoneProvider,NodaTime.ZonedDateTime)
 # test Text/ZonedDateTimePatternTest.cs:45 InvalidPatternData[0]
-    ZonedDateTimePattern.Create("", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+    ZonedDateTimePattern.Create("", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/ZonedDateTimePatternTest.cs:46 InvalidPatternData[1]
-    ZonedDateTimePattern.Create("dd MM uuuu HH:MM:SS", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"M\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("dd MM uuuu HH:MM:SS", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"M\" is specified multiple times in the pattern."
 # test Text/ZonedDateTimePatternTest.cs:48 InvalidPatternData[2]
-    ZonedDateTimePattern.Create("dd MM uuuu HH:mm:ss gg", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be used without the \"year of era\" specifier."
+    ZonedDateTimePattern.Create("dd MM uuuu HH:mm:ss gg", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be used without the \"year of era\" specifier."
 # test Text/ZonedDateTimePatternTest.cs:50 InvalidPatternData[3]
-    ZonedDateTimePattern.Create("dd MM yyyy HH:mm:ss gg c", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be specified in the same pattern as the calendar specifier."
+    ZonedDateTimePattern.Create("dd MM yyyy HH:mm:ss gg c", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be specified in the same pattern as the calendar specifier."
+# test Text/ZonedDateTimePatternTest.cs:51 InvalidPatternData[4]
+    ZonedDateTimePattern.Create("g", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"g\" is not valid for the NodaTime.ZonedDateTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%g\"."
 # test Text/ZonedDateTimePatternTest.cs:53 InvalidPatternData[5]
-    ZonedDateTimePattern.Create("ld<d> uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
+    ZonedDateTimePattern.Create("ld<d> uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
 # test Text/ZonedDateTimePatternTest.cs:54 InvalidPatternData[6]
-    ZonedDateTimePattern.Create("l<uuuu-MM-dd HH:mm:ss> dd", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
+    ZonedDateTimePattern.Create("l<uuuu-MM-dd HH:mm:ss> dd", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom date specifiers cannot be specified in the same pattern as an embedded date specifier"
 # test Text/ZonedDateTimePatternTest.cs:55 InvalidPatternData[7]
-    ZonedDateTimePattern.Create("ld<d> ld<f>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("ld<d> ld<f>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
 # test Text/ZonedDateTimePatternTest.cs:56 InvalidPatternData[8]
-    ZonedDateTimePattern.Create("lt<T> HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom time specifiers cannot be specified in the same pattern as an embedded time specifier"
+    ZonedDateTimePattern.Create("lt<T> HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom time specifiers cannot be specified in the same pattern as an embedded time specifier"
 # test Text/ZonedDateTimePatternTest.cs:57 InvalidPatternData[9]
-    ZonedDateTimePattern.Create("l<uuuu-MM-dd HH:mm:ss> HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom time specifiers cannot be specified in the same pattern as an embedded time specifier"
+    ZonedDateTimePattern.Create("l<uuuu-MM-dd HH:mm:ss> HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "Custom time specifiers cannot be specified in the same pattern as an embedded time specifier"
 # test Text/ZonedDateTimePatternTest.cs:58 InvalidPatternData[10]
-    ZonedDateTimePattern.Create("lt<T> lt<t>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("lt<T> lt<t>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
 # test Text/ZonedDateTimePatternTest.cs:59 InvalidPatternData[11]
-    ZonedDateTimePattern.Create("ld<d> l<F>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("ld<d> l<F>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
 # test Text/ZonedDateTimePatternTest.cs:60 InvalidPatternData[12]
-    ZonedDateTimePattern.Create("l<F> ld<d>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("l<F> ld<d>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
 # test Text/ZonedDateTimePatternTest.cs:61 InvalidPatternData[13]
-    ZonedDateTimePattern.Create("lt<T> l<F>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("lt<T> l<F>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
 # test Text/ZonedDateTimePatternTest.cs:62 InvalidPatternData[14]
-    ZonedDateTimePattern.Create("l<F> lt<T>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
+    ZonedDateTimePattern.Create("l<F> lt<T>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) --> throws NodaTime.Text.InvalidPatternException    message: "The field \"l\" is specified multiple times in the pattern."
 
 M:NodaTime.Text.ZonedDateTimePattern.Parse(System.String)
+# test Text/ZonedDateTimePatternTest.cs:67 ParseFailureData[0]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 ab") --> Fail("The local date/time is skipped in the target time zone.")
+# test Text/ZonedDateTimePatternTest.cs:69 ParseFailureData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 abc") --> Fail("The local date/time is ambiguous in the target time zone.")
+# test Text/ZonedDateTimePatternTest.cs:72 ParseFailureData[2]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 ab +01") --> Fail("The specified offset is invalid for the given date/time.")
+# test Text/ZonedDateTimePatternTest.cs:74 ParseFailureData[3]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 abc +05") --> Fail("The specified offset is invalid for the given date/time.")
+# test Text/ZonedDateTimePatternTest.cs:76 ParseFailureData[4]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2005-01-01 01:30 ab +02") --> Fail("The specified offset is invalid for the given date/time.")
 # test Text/ZonedDateTimePatternTest.cs:79 ParseFailureData[5]
-    ZonedDateTimePattern.Create("dd MM uuuu HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
+    ZonedDateTimePattern.Create("dd MM uuuu HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
 # test Text/ZonedDateTimePatternTest.cs:80 ParseFailureData[6]
-    ZonedDateTimePattern.Create("(c)", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("(xxx)") --> Fail("The specified calendar id is not recognized.")
+    ZonedDateTimePattern.Create("(c)", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("(xxx)") --> Fail("The specified calendar id is not recognized.")
 # test Text/ZonedDateTimePatternTest.cs:82 ParseFailureData[7]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:00:05") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:00:05") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/ZonedDateTimePatternTest.cs:83 ParseFailureData[8]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:01:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:01:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/ZonedDateTimePatternTest.cs:84 ParseFailureData[9]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:01") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:01") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/ZonedDateTimePatternTest.cs:85 ParseFailureData[10]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(1970, 1, 1, 0, 0, 5).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(1), Offset.FromHours(2), "ab"))) -- Parse("2011-10-19 24:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(1970, 1, 1, 0, 0, 5).InZoneStrictly(TestZones.Zone1)) -- Parse("2011-10-19 24:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
 # test Text/ZonedDateTimePatternTest.cs:86 ParseFailureData[11]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(1970, 1, 1, 0, 5, 0).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(1), Offset.FromHours(2), "ab"))) -- Parse("2011-10-19 24") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(1970, 1, 1, 0, 5, 0).InZoneStrictly(TestZones.Zone1)) -- Parse("2011-10-19 24") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/ZonedDateTimePatternTest.cs:89 ParseFailureData[12]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC+01:00:00.00") --> Fail("The format matches a prefix of the value string but not the entire string. Part not matching: \".00\".")
 # test Text/ZonedDateTimePatternTest.cs:92 ParseFailureData[13]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("ignored") --> Fail("This pattern is only capable of formatting, not parsing.")
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("ignored") --> Fail("This pattern is only capable of formatting, not parsing.")
 # test Text/ZonedDateTimePatternTest.cs:95 ParseFailureData[14]
     ZonedDateTimePattern.Create("uuuu-MM-dd z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, null, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("ignored") --> Fail("This pattern is only capable of formatting, not parsing.")
+# test Text/ZonedDateTimePatternTest.cs:98 ParseFailureData[15]
+    ZonedDateTimePattern.Create("uuuu-MM-dd z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2017-08-21 LemonCurdIceCream") --> Fail("The specified time zone identifier is not recognized.")
+# test Text/ZonedDateTimePatternTest.cs:101 ParseFailureData[16]
+    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("-9999-12-31T23:59:59 ab") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.ZonedDateTime type.")
+# test Text/ZonedDateTimePatternTest.cs:102 ParseFailureData[17]
+    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("9999-12-31T24:00:00 ab") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
 # test Text/ZonedDateTimePatternTest.cs:107 ParseOnlyData[0]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, NodaConstants.UnixEpoch.InZone(DateTimeZoneProviders.Tzdb["Europe/Paris"])) -- Parse("2013-01-13 16:02") --> Ok(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]))
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, NodaConstants.UnixEpoch.InZone(DateTimeZoneProviders.Tzdb["Europe/Paris"])) -- Parse("2013-01-13 16:02") --> Ok(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]))
+# test Text/ZonedDateTimePatternTest.cs:110 ParseOnlyData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ThrowWhenAmbiguous, Resolvers.ReturnStartOfIntervalAfter), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 ab") --> Ok(TestZones.Zone1.Transition.InZone(TestZones.Zone1))
+# test Text/ZonedDateTimePatternTest.cs:113 ParseOnlyData[2]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ThrowWhenAmbiguous, Resolvers.ReturnEndOfIntervalBefore), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 ab") --> Ok(TestZones.Zone1.Transition.Minus(Duration.Epsilon).InZone(TestZones.Zone1))
 # test Text/ZonedDateTimePatternTest.cs:116 ParseOnlyData[3]
-    ZonedDateTimePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 16, 5, 20).InUtc()) -- Parse("19 10 2011") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc())
+    ZonedDateTimePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 16, 5, 20).InUtc()) -- Parse("19 10 2011") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:117 ParseOnlyData[4]
-    ZonedDateTimePattern.Create("HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2011, 10, 19, 0, 0, 0).InUtc()) -- Parse("16:05:20") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc())
+    ZonedDateTimePattern.Create("HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2011, 10, 19, 0, 0, 0).InUtc()) -- Parse("16:05:20") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:120 ParseOnlyData[5]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:121 ParseOnlyData[6]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:124 ParseOnlyData[7]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:125 ParseOnlyData[8]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(1970, 1, 1, 0, 5, 0).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(1), Offset.FromHours(2), "ab"))) -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(1), Offset.FromHours(2), "ab")))
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(1970, 1, 1, 0, 5, 0).InZoneStrictly(TestZones.Zone1)) -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InZoneStrictly(TestZones.Zone1))
 # test Text/ZonedDateTimePatternTest.cs:126 ParseOnlyData[9]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:127 ParseOnlyData[10]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 24") --> Ok(LocalDateTime(2011, 10, 20, 0, 0).InUtc())
+# test Text/ZonedDateTimePatternTest.cs:130 ParseOnlyData[11]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC+01:00") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+# test Text/ZonedDateTimePatternTest.cs:131 ParseOnlyData[12]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC+01:00:00") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+# test Text/ZonedDateTimePatternTest.cs:161 FormatAndParseData[0]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 ab") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone1))
+# test Text/ZonedDateTimePatternTest.cs:162 FormatAndParseData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 abc") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone2))
+# test Text/ZonedDateTimePatternTest.cs:163 FormatAndParseData[2]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 abcd") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone3))
+# test Text/ZonedDateTimePatternTest.cs:164 FormatAndParseData[3]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC+01") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+# test Text/ZonedDateTimePatternTest.cs:165 FormatAndParseData[4]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC-01") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))))
+# test Text/ZonedDateTimePatternTest.cs:166 FormatAndParseData[5]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.Utc))
+# test Text/ZonedDateTimePatternTest.cs:169 FormatAndParseData[6]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("ab 2013-01-13 15:44") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone1))
+# test Text/ZonedDateTimePatternTest.cs:170 FormatAndParseData[7]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("abc 2013-01-13 15:44") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone2))
+# test Text/ZonedDateTimePatternTest.cs:171 FormatAndParseData[8]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("abcd 2013-01-13 15:44") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone3))
+# test Text/ZonedDateTimePatternTest.cs:172 FormatAndParseData[9]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("UTC+01 2013-01-13 15:44") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+# test Text/ZonedDateTimePatternTest.cs:173 FormatAndParseData[10]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("UTC-01 2013-01-13 15:44") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))))
+# test Text/ZonedDateTimePatternTest.cs:174 FormatAndParseData[11]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("UTC 2013-01-13 15:44") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.Utc))
+# test Text/ZonedDateTimePatternTest.cs:177 FormatAndParseData[12]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC+01:30") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(1, 30))))
+# test Text/ZonedDateTimePatternTest.cs:178 FormatAndParseData[13]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 15:44 UTC+00:00:05") --> Ok(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromSeconds(5))))
+# test Text/ZonedDateTimePatternTest.cs:181 FormatAndParseData[14]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2005-01-01 01:30 ab +01") --> Ok(LocalDateTime(2005, 1, 1, 1, 30).InZoneStrictly(TestZones.Zone1))
+# test Text/ZonedDateTimePatternTest.cs:183 FormatAndParseData[15]
+    ZonedDateTimePattern.Create("uuuu-MM-dd o<g> HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2005-01-01 +01 01:30 ab") --> Ok(LocalDateTime(2005, 1, 1, 1, 30).InZoneStrictly(TestZones.Zone1))
+# test Text/ZonedDateTimePatternTest.cs:186 FormatAndParseData[16]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ReturnLater, Resolvers.ThrowWhenSkipped), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 abc") --> Ok(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2))
+# test Text/ZonedDateTimePatternTest.cs:189 FormatAndParseData[17]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ReturnEarlier, Resolvers.ThrowWhenSkipped), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 abc") --> Ok(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(-30)).InZone(TestZones.Zone2))
+# test Text/ZonedDateTimePatternTest.cs:192 FormatAndParseData[18]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 abc +01") --> Ok(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2))
+# test Text/ZonedDateTimePatternTest.cs:195 FormatAndParseData[19]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2010-01-01 01:30 abc +02") --> Ok(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(-30)).InZone(TestZones.Zone2))
 # test Text/ZonedDateTimePatternTest.cs:198 FormatAndParseData[20]
     ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2013-01-13 16:02 Europe/Paris") --> Ok(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]))
 # test Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22]
-    ZonedDateTimePattern.Create("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2009-06-15(ISO)T13:45:30.09") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2009-06-15(ISO)T13:45:30.09") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24]
-    ZonedDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("1976-06-19CCopticT21:13:34.123456789") --> Ok(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("1976-06-19CCopticT21:13:34.123456789") --> Ok(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:208 FormatAndParseData[25]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20.352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20.352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:209 FormatAndParseData[26]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20.352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20.352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:210 FormatAndParseData[27]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20.352 end") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20.352 end") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:211 FormatAndParseData[28]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20 end") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2011-10-19 16:05:20 end") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:218 FormatAndParseData[31]
     ZonedDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<HH_mm_ss> z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2015*10*24X11_55_30 Europe/Athens +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Athens"]))
 # test Text/ZonedDateTimePatternTest.cs:219 FormatAndParseData[32]
@@ -108,39 +176,81 @@ M:NodaTime.Text.ZonedDateTimePattern.Parse(System.String)
 # test Text/ZonedDateTimePatternTest.cs:233 FormatAndParseData[42]
     ZonedDateTimePattern.Create("l<'X'lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>'X'> z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("X11_55_30Y2015*10*24X Europe/Athens +03") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Athens"]))
 # test Text/ZonedDateTimePatternTest.cs:236 FormatAndParseData[43]
-    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2012-01-31T17:36:45") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2012-01-31T17:36:45") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:239 FormatAndParseData[44]
-    ZonedDateTimePattern.Create("uuuu-MM-dd'T'HH:mm:ss'x'FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2012-01-31T17:36:45x123") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).InUtc())
+    ZonedDateTimePattern.Create("uuuu-MM-dd'T'HH:mm:ss'x'FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("2012-01-31T17:36:45x123") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).InUtc())
 # test Text/ZonedDateTimePatternTest.cs:242 FormatAndParseData[45]
     ZonedDateTimePattern.Create("uuuu'-'MM'-'dd'T'HH':'mm':'ss;FFFFFFFFF z '('o<g>')'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("1906-08-29T20:58:32 Etc/GMT-12 (+12)") --> Ok(LocalDateTime(1906, 8, 29, 20, 58, 32, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Etc/GMT-12"]))
 # test Text/ZonedDateTimePatternTest.cs:245 FormatAndParseData[46]
-    ZonedDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("15 June 2009 (A.D.) 1:45:30.09 PM") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc())
+    ZonedDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Parse("15 June 2009 (A.D.) 1:45:30.09 PM") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc())
 
 M:NodaTime.Text.ZonedDateTimePattern.Format(NodaTime.ZonedDateTime)
 # test Text/ZonedDateTimePatternTest.cs:135 FormatOnlyData[0]
-    ZonedDateTimePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc()) --> "Wed 2011"
+    ZonedDateTimePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc()) --> "Wed 2011"
+# test Text/ZonedDateTimePatternTest.cs:138 FormatOnlyData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-01-13 16:02 Europe/Paris"
 # test Text/ZonedDateTimePatternTest.cs:141 FormatOnlyData[2]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(2), Offset.FromHours(1), "abc").Transition.Plus(Duration.FromMinutes(30)).InZone(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(2), Offset.FromHours(1), "abc"))) --> "2010-01-01 01:30"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2)) --> "2010-01-01 01:30"
 # test Text/ZonedDateTimePatternTest.cs:144 FormatOnlyData[3]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-01-13 16:02 CET"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-01-13 16:02 CET"
 # test Text/ZonedDateTimePatternTest.cs:146 FormatOnlyData[4]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 6, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-06-13 16:02 CEST"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 6, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-06-13 16:02 CEST"
 # test Text/ZonedDateTimePatternTest.cs:148 FormatOnlyData[5]
     ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, null, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 6, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-06-13 16:02 Europe/Paris"
+# test Text/ZonedDateTimePatternTest.cs:161 FormatAndParseData[0]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone1)) --> "2013-01-13 15:44 ab"
+# test Text/ZonedDateTimePatternTest.cs:162 FormatAndParseData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone2)) --> "2013-01-13 15:44 abc"
+# test Text/ZonedDateTimePatternTest.cs:163 FormatAndParseData[2]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone3)) --> "2013-01-13 15:44 abcd"
+# test Text/ZonedDateTimePatternTest.cs:164 FormatAndParseData[3]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1)))) --> "2013-01-13 15:44 UTC+01"
+# test Text/ZonedDateTimePatternTest.cs:165 FormatAndParseData[4]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1)))) --> "2013-01-13 15:44 UTC-01"
+# test Text/ZonedDateTimePatternTest.cs:166 FormatAndParseData[5]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.Utc)) --> "2013-01-13 15:44 UTC"
+# test Text/ZonedDateTimePatternTest.cs:169 FormatAndParseData[6]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone1)) --> "ab 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:170 FormatAndParseData[7]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone2)) --> "abc 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:171 FormatAndParseData[8]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone3)) --> "abcd 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:172 FormatAndParseData[9]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1)))) --> "UTC+01 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:173 FormatAndParseData[10]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1)))) --> "UTC-01 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:174 FormatAndParseData[11]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.Utc)) --> "UTC 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:177 FormatAndParseData[12]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(1, 30)))) --> "2013-01-13 15:44 UTC+01:30"
+# test Text/ZonedDateTimePatternTest.cs:178 FormatAndParseData[13]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromSeconds(5)))) --> "2013-01-13 15:44 UTC+00:00:05"
+# test Text/ZonedDateTimePatternTest.cs:181 FormatAndParseData[14]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2005, 1, 1, 1, 30).InZoneStrictly(TestZones.Zone1)) --> "2005-01-01 01:30 ab +01"
+# test Text/ZonedDateTimePatternTest.cs:183 FormatAndParseData[15]
+    ZonedDateTimePattern.Create("uuuu-MM-dd o<g> HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2005, 1, 1, 1, 30).InZoneStrictly(TestZones.Zone1)) --> "2005-01-01 +01 01:30 ab"
+# test Text/ZonedDateTimePatternTest.cs:186 FormatAndParseData[16]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ReturnLater, Resolvers.ThrowWhenSkipped), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2)) --> "2010-01-01 01:30 abc"
+# test Text/ZonedDateTimePatternTest.cs:189 FormatAndParseData[17]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ReturnEarlier, Resolvers.ThrowWhenSkipped), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(-30)).InZone(TestZones.Zone2)) --> "2010-01-01 01:30 abc"
+# test Text/ZonedDateTimePatternTest.cs:192 FormatAndParseData[18]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2)) --> "2010-01-01 01:30 abc +01"
+# test Text/ZonedDateTimePatternTest.cs:195 FormatAndParseData[19]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(-30)).InZone(TestZones.Zone2)) --> "2010-01-01 01:30 abc +02"
 # test Text/ZonedDateTimePatternTest.cs:198 FormatAndParseData[20]
     ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"])) --> "2013-01-13 16:02 Europe/Paris"
 # test Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22]
-    ZonedDateTimePattern.Create("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc()) --> "2009-06-15(ISO)T13:45:30.09"
+    ZonedDateTimePattern.Create("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc()) --> "2009-06-15(ISO)T13:45:30.09"
 # test Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24]
-    ZonedDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).InUtc()) --> "1976-06-19CCopticT21:13:34.123456789"
+    ZonedDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).InUtc()) --> "1976-06-19CCopticT21:13:34.123456789"
 # test Text/ZonedDateTimePatternTest.cs:208 FormatAndParseData[25]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc()) --> "2011-10-19 16:05:20.352"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc()) --> "2011-10-19 16:05:20.352"
 # test Text/ZonedDateTimePatternTest.cs:209 FormatAndParseData[26]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc()) --> "2011-10-19 16:05:20.352"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc()) --> "2011-10-19 16:05:20.352"
 # test Text/ZonedDateTimePatternTest.cs:210 FormatAndParseData[27]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc()) --> "2011-10-19 16:05:20.352 end"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc()) --> "2011-10-19 16:05:20.352 end"
 # test Text/ZonedDateTimePatternTest.cs:211 FormatAndParseData[28]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc()) --> "2011-10-19 16:05:20 end"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc()) --> "2011-10-19 16:05:20 end"
 # test Text/ZonedDateTimePatternTest.cs:218 FormatAndParseData[31]
     ZonedDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<HH_mm_ss> z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Athens"])) --> "2015*10*24X11_55_30 Europe/Athens +03"
 # test Text/ZonedDateTimePatternTest.cs:219 FormatAndParseData[32]
@@ -166,39 +276,81 @@ M:NodaTime.Text.ZonedDateTimePattern.Format(NodaTime.ZonedDateTime)
 # test Text/ZonedDateTimePatternTest.cs:233 FormatAndParseData[42]
     ZonedDateTimePattern.Create("l<'X'lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>'X'> z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Athens"])) --> "X11_55_30Y2015*10*24X Europe/Athens +03"
 # test Text/ZonedDateTimePatternTest.cs:236 FormatAndParseData[43]
-    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45).InUtc()) --> "2012-01-31T17:36:45"
+    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45).InUtc()) --> "2012-01-31T17:36:45"
 # test Text/ZonedDateTimePatternTest.cs:239 FormatAndParseData[44]
-    ZonedDateTimePattern.Create("uuuu-MM-dd'T'HH:mm:ss'x'FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).InUtc()) --> "2012-01-31T17:36:45x123"
+    ZonedDateTimePattern.Create("uuuu-MM-dd'T'HH:mm:ss'x'FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).InUtc()) --> "2012-01-31T17:36:45x123"
 # test Text/ZonedDateTimePatternTest.cs:242 FormatAndParseData[45]
     ZonedDateTimePattern.Create("uuuu'-'MM'-'dd'T'HH':'mm':'ss;FFFFFFFFF z '('o<g>')'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(1906, 8, 29, 20, 58, 32, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Etc/GMT-12"])) --> "1906-08-29T20:58:32 Etc/GMT-12 (+12)"
 # test Text/ZonedDateTimePatternTest.cs:245 FormatAndParseData[46]
-    ZonedDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc()) --> "15 June 2009 (A.D.) 1:45:30.09 PM"
+    ZonedDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc()) --> "15 June 2009 (A.D.) 1:45:30.09 PM"
 
 M:NodaTime.Text.ZonedDateTimePattern.AppendFormat(NodaTime.ZonedDateTime,System.Text.StringBuilder)
 # test Text/ZonedDateTimePatternTest.cs:135 FormatOnlyData[0]
-    ZonedDateTimePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc(), StringBuilder("x")).ToString() --> "xWed 2011"
+    ZonedDateTimePattern.Create("ddd uuuu", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc(), StringBuilder("x")).ToString() --> "xWed 2011"
+# test Text/ZonedDateTimePatternTest.cs:138 FormatOnlyData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-01-13 16:02 Europe/Paris"
 # test Text/ZonedDateTimePatternTest.cs:141 FormatOnlyData[2]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(2), Offset.FromHours(1), "abc").Transition.Plus(Duration.FromMinutes(30)).InZone(SingleTransitionDateTimeZone(Instant.FromUtc(2010, 1, 1, 0, 0), Offset.FromHours(2), Offset.FromHours(1), "abc")), StringBuilder("x")).ToString() --> "x2010-01-01 01:30"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2), StringBuilder("x")).ToString() --> "x2010-01-01 01:30"
 # test Text/ZonedDateTimePatternTest.cs:144 FormatOnlyData[3]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-01-13 16:02 CET"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-01-13 16:02 CET"
 # test Text/ZonedDateTimePatternTest.cs:146 FormatOnlyData[4]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 6, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-06-13 16:02 CEST"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm x", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 6, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-06-13 16:02 CEST"
 # test Text/ZonedDateTimePatternTest.cs:148 FormatOnlyData[5]
     ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, null, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 6, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-06-13 16:02 Europe/Paris"
+# test Text/ZonedDateTimePatternTest.cs:161 FormatAndParseData[0]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone1), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 ab"
+# test Text/ZonedDateTimePatternTest.cs:162 FormatAndParseData[1]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone2), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 abc"
+# test Text/ZonedDateTimePatternTest.cs:163 FormatAndParseData[2]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone3), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 abcd"
+# test Text/ZonedDateTimePatternTest.cs:164 FormatAndParseData[3]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 UTC+01"
+# test Text/ZonedDateTimePatternTest.cs:165 FormatAndParseData[4]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 UTC-01"
+# test Text/ZonedDateTimePatternTest.cs:166 FormatAndParseData[5]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.Utc), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 UTC"
+# test Text/ZonedDateTimePatternTest.cs:169 FormatAndParseData[6]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone1), StringBuilder("x")).ToString() --> "xab 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:170 FormatAndParseData[7]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone2), StringBuilder("x")).ToString() --> "xabc 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:171 FormatAndParseData[8]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(TestZones.Zone3), StringBuilder("x")).ToString() --> "xabcd 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:172 FormatAndParseData[9]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))), StringBuilder("x")).ToString() --> "xUTC+01 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:173 FormatAndParseData[10]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))), StringBuilder("x")).ToString() --> "xUTC-01 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:174 FormatAndParseData[11]
+    ZonedDateTimePattern.Create("z uuuu-MM-dd HH:mm", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.Utc), StringBuilder("x")).ToString() --> "xUTC 2013-01-13 15:44"
+# test Text/ZonedDateTimePatternTest.cs:177 FormatAndParseData[12]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(1, 30))), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 UTC+01:30"
+# test Text/ZonedDateTimePatternTest.cs:178 FormatAndParseData[13]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 15, 44).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromSeconds(5))), StringBuilder("x")).ToString() --> "x2013-01-13 15:44 UTC+00:00:05"
+# test Text/ZonedDateTimePatternTest.cs:181 FormatAndParseData[14]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2005, 1, 1, 1, 30).InZoneStrictly(TestZones.Zone1), StringBuilder("x")).ToString() --> "x2005-01-01 01:30 ab +01"
+# test Text/ZonedDateTimePatternTest.cs:183 FormatAndParseData[15]
+    ZonedDateTimePattern.Create("uuuu-MM-dd o<g> HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2005, 1, 1, 1, 30).InZoneStrictly(TestZones.Zone1), StringBuilder("x")).ToString() --> "x2005-01-01 +01 01:30 ab"
+# test Text/ZonedDateTimePatternTest.cs:186 FormatAndParseData[16]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ReturnLater, Resolvers.ThrowWhenSkipped), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2), StringBuilder("x")).ToString() --> "x2010-01-01 01:30 abc"
+# test Text/ZonedDateTimePatternTest.cs:189 FormatAndParseData[17]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.CreateMappingResolver(Resolvers.ReturnEarlier, Resolvers.ThrowWhenSkipped), TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(-30)).InZone(TestZones.Zone2), StringBuilder("x")).ToString() --> "x2010-01-01 01:30 abc"
+# test Text/ZonedDateTimePatternTest.cs:192 FormatAndParseData[18]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(30)).InZone(TestZones.Zone2), StringBuilder("x")).ToString() --> "x2010-01-01 01:30 abc +01"
+# test Text/ZonedDateTimePatternTest.cs:195 FormatAndParseData[19]
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(TestZones.Zone2.Transition.Plus(Duration.FromMinutes(-30)).InZone(TestZones.Zone2), StringBuilder("x")).ToString() --> "x2010-01-01 01:30 abc +02"
 # test Text/ZonedDateTimePatternTest.cs:198 FormatAndParseData[20]
     ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm z", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2013, 1, 13, 16, 2).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Paris"]), StringBuilder("x")).ToString() --> "x2013-01-13 16:02 Europe/Paris"
 # test Text/ZonedDateTimePatternTest.cs:203 FormatAndParseData[22]
-    ZonedDateTimePattern.Create("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc(), StringBuilder("x")).ToString() --> "x2009-06-15(ISO)T13:45:30.09"
+    ZonedDateTimePattern.Create("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc(), StringBuilder("x")).ToString() --> "x2009-06-15(ISO)T13:45:30.09"
 # test Text/ZonedDateTimePatternTest.cs:205 FormatAndParseData[24]
-    ZonedDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).InUtc(), StringBuilder("x")).ToString() --> "x1976-06-19CCopticT21:13:34.123456789"
+    ZonedDateTimePattern.Create("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF", CultureInfo.GetCultureInfo("en-US"), Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789).InUtc(), StringBuilder("x")).ToString() --> "x1976-06-19CCopticT21:13:34.123456789"
 # test Text/ZonedDateTimePatternTest.cs:208 FormatAndParseData[25]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;fff", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352"
 # test Text/ZonedDateTimePatternTest.cs:209 FormatAndParseData[26]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352"
 # test Text/ZonedDateTimePatternTest.cs:210 FormatAndParseData[27]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352 end"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352 end"
 # test Text/ZonedDateTimePatternTest.cs:211 FormatAndParseData[28]
-    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20 end"
+    ZonedDateTimePattern.Create("uuuu-MM-dd HH:mm:ss;FFF 'end'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20).InUtc(), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20 end"
 # test Text/ZonedDateTimePatternTest.cs:218 FormatAndParseData[31]
     ZonedDateTimePattern.Create("ld<uuuu*MM*dd>'X'lt<HH_mm_ss> z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Athens"]), StringBuilder("x")).ToString() --> "x2015*10*24X11_55_30 Europe/Athens +03"
 # test Text/ZonedDateTimePatternTest.cs:219 FormatAndParseData[32]
@@ -224,10 +376,58 @@ M:NodaTime.Text.ZonedDateTimePattern.AppendFormat(NodaTime.ZonedDateTime,System.
 # test Text/ZonedDateTimePatternTest.cs:233 FormatAndParseData[42]
     ZonedDateTimePattern.Create("l<'X'lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>'X'> z o<g>", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Europe/Athens"]), StringBuilder("x")).ToString() --> "xX11_55_30Y2015*10*24X Europe/Athens +03"
 # test Text/ZonedDateTimePatternTest.cs:236 FormatAndParseData[43]
-    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45).InUtc(), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45"
+    ZonedDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45).InUtc(), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45"
 # test Text/ZonedDateTimePatternTest.cs:239 FormatAndParseData[44]
-    ZonedDateTimePattern.Create("uuuu-MM-dd'T'HH:mm:ss'x'FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).InUtc(), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45x123"
+    ZonedDateTimePattern.Create("uuuu-MM-dd'T'HH:mm:ss'x'FFF", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).InUtc(), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45x123"
 # test Text/ZonedDateTimePatternTest.cs:242 FormatAndParseData[45]
     ZonedDateTimePattern.Create("uuuu'-'MM'-'dd'T'HH':'mm':'ss;FFFFFFFFF z '('o<g>')'", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(1906, 8, 29, 20, 58, 32, 0).InZoneStrictly(DateTimeZoneProviders.Tzdb["Etc/GMT-12"]), StringBuilder("x")).ToString() --> "x1906-08-29T20:58:32 Etc/GMT-12 (+12)"
 # test Text/ZonedDateTimePatternTest.cs:245 FormatAndParseData[46]
-    ZonedDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt", CultureInfo.InvariantCulture, Resolvers.StrictResolver, DateTimeZoneProviders.Tzdb, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc(), StringBuilder("x")).ToString() --> "x15 June 2009 (A.D.) 1:45:30.09 PM"
+    ZonedDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt", CultureInfo.InvariantCulture, Resolvers.StrictResolver, TestZones.Provider, LocalDateTime(2000, 1, 1, 0, 0).InUtc()).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).InUtc(), StringBuilder("x")).ToString() --> "x15 June 2009 (A.D.) 1:45:30.09 PM"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.ZonedDateTimePattern.WithTemplateValue(NodaTime.ZonedDateTime)
+# test Text/ZonedDateTimePatternTest.cs:252 WithTemplateValue
+    ZonedDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd", TestZones.Provider).WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).InZone(TestZones.Zone3)).Parse("2017-08-23").Value.Zone --> TestZones.Zone3
+    ZonedDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd", TestZones.Provider).WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).InZone(TestZones.Zone3)).Parse("2017-08-23").Value.LocalDateTime --> LocalDateTime(2017, 8, 23, 12, 30, 0)
+    ZonedDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd", TestZones.Provider).WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).InZone(TestZones.Zone3)).Parse("2017-08-23").Value.Offset --> Offset.FromHours(2)
+
+M:NodaTime.Text.ZonedDateTimePattern.WithCalendar(NodaTime.CalendarSystem)
+# test Text/ZonedDateTimePatternTest.cs:265 WithCalendar
+    ZonedDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd", TestZones.Provider).WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29").Value.LocalDateTime --> LocalDateTime(284, 8, 29, 0, 0, CalendarSystem.Coptic)
+
+M:NodaTime.Text.ZonedDateTimePattern.WithPatternText(System.String)
+# test Text/ZonedDateTimePatternTest.cs:273 WithPatternText
+    ZonedDateTimePattern.CreateWithInvariantCulture("uuuu", TestZones.Provider).WithPatternText("uuuu-MM-dd").Format(NodaConstants.UnixEpoch.InUtc()) --> "1970-01-01"
+
+M:NodaTime.Text.ZonedDateTimePattern.WithCulture(System.Globalization.CultureInfo)
+# test Text/ZonedDateTimePatternTest.cs:292 WithCulture
+    ZonedDateTimePattern.CreateWithInvariantCulture("HH:mm", null).WithCulture(CultureInfo.GetCultureInfo("fi-FI")).Format(Instant.FromUtc(2000, 1, 1, 19, 30).InUtc()) --> "19.30"
+
+M:NodaTime.Text.ZonedDateTimePattern.Parse(System.String)
+# test Text/ZonedDateTimePatternTest.cs:327 ParseNull
+    ZonedDateTimePattern.ExtendedFormatOnlyIso.WithZoneProvider(TestZones.Provider).Parse(null).Success --> false
+    ZonedDateTimePattern.ExtendedFormatOnlyIso.WithZoneProvider(TestZones.Provider).Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+M:NodaTime.Text.ZonedDateTimePattern.WithTwoDigitYearMax(System.Int32)
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(0, "00-01-01T00:00:00 abc", 2000)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00 abc").Value.Year --> 2000
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(0, "01-01-01T00:00:00 abc", 1901)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00 abc").Value.Year --> 1901
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(50, "49-01-01T00:00:00 abc", 2049)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00 abc").Value.Year --> 2049
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(50, "50-01-01T00:00:00 abc", 2050)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00 abc").Value.Year --> 2050
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(50, "51-01-01T00:00:00 abc", 1951)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00 abc").Value.Year --> 1951
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(99, "00-01-01T00:00:00 abc", 2000)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00 abc").Value.Year --> 2000
+# test Text/ZonedDateTimePatternTest.cs:337 WithTwoDigitYearMax(99, "99-01-01T00:00:00 abc", 2099)
+    ZonedDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss z", TestZones.Provider).WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00 abc").Value.Year --> 2099
+# test Text/ZonedDateTimePatternTest.cs:349 WithTwoDigitYearMax_Invalid(-1)
+    ZonedDateTimePattern.GeneralFormatOnlyIso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/ZonedDateTimePatternTest.cs:349 WithTwoDigitYearMax_Invalid(100)
+    ZonedDateTimePattern.GeneralFormatOnlyIso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/ZonedDateTimePatternTest.cs:349 WithTwoDigitYearMax_Invalid(int.MinValue)
+    ZonedDateTimePattern.GeneralFormatOnlyIso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/ZonedDateTimePatternTest.cs:349 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    ZonedDateTimePattern.GeneralFormatOnlyIso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException

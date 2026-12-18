@@ -191,3 +191,54 @@ M:NodaTime.Text.OffsetDateTimePattern.AppendFormat(NodaTime.OffsetDateTime,Syste
     OffsetDateTimePattern.Create("uuuu-MM-ddTHH:mm:ss'x'FFF", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45, 123).WithOffset(Offset.Zero), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45x123"
 # test Text/OffsetDateTimePatternTest.cs:129 FormatAndParseData[22]
     OffsetDateTimePattern.Create("d MMMM yyyy (g) h:mm:ss.FF tt o<g>", CultureInfo.InvariantCulture, LocalDateTime(2000, 1, 1, 0, 0).WithOffset(Offset.Zero)).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).WithOffset(Offset.FromHours(1)), StringBuilder("x")).ToString() --> "x15 June 2009 (A.D.) 1:45:30.09 PM +01"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.OffsetDateTimePattern.CreateWithInvariantCulture(System.String)
+# test Text/OffsetDateTimePatternTest.cs:136 CreateWithInvariantCulture
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd'T'HH:mm:sso<g>").Format(LocalDateTime(2017, 8, 23, 12, 34, 56).WithOffset(Offset.FromHours(2))) --> "2017-08-23T12:34:56+02"
+
+M:NodaTime.Text.OffsetDateTimePattern.WithCulture(System.Globalization.CultureInfo)
+# test Text/OffsetDateTimePatternTest.cs:161 WithCulture
+    OffsetDateTimePattern.CreateWithInvariantCulture("HH:mm").WithCulture(CultureInfo.GetCultureInfo("fi-FI")).Format(Instant.FromUtc(2000, 1, 1, 19, 30).WithOffset(Offset.Zero)) --> "19.30"
+
+M:NodaTime.Text.OffsetDateTimePattern.WithPatternText(System.String)
+# test Text/OffsetDateTimePatternTest.cs:169 WithPatternText
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithPatternText("HH:mm").Format(Instant.FromUtc(1970, 1, 1, 11, 30).WithOffset(Offset.FromHours(2))) --> "13:30"
+
+M:NodaTime.Text.OffsetDateTimePattern.WithTemplateValue(NodaTime.OffsetDateTime)
+# test Text/OffsetDateTimePatternTest.cs:178 WithTemplateValue
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).WithOffset(Offset.FromHours(2))).Parse("2017-08-23").Value.LocalDateTime --> LocalDateTime(2017, 8, 23, 13, 30, 0)
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithTemplateValue(Instant.FromUtc(1970, 1, 1, 11, 30).WithOffset(Offset.FromHours(2))).Parse("2017-08-23").Value.Offset --> Offset.FromHours(2)
+
+M:NodaTime.Text.OffsetDateTimePattern.WithCalendar(NodaTime.CalendarSystem)
+# test Text/OffsetDateTimePatternTest.cs:189 WithCalendar
+    OffsetDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd").WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29").Value.LocalDateTime --> LocalDateTime(284, 8, 29, 0, 0, CalendarSystem.Coptic)
+
+M:NodaTime.Text.OffsetDateTimePattern.Parse(System.String)
+# test Text/OffsetDateTimePatternTest.cs:198 ParseNull
+    OffsetDateTimePattern.ExtendedIso.Parse(null).Success --> false
+    OffsetDateTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+
+M:NodaTime.Text.OffsetDateTimePattern.WithTwoDigitYearMax(System.Int32)
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(0, "00-01-01T00:00:00 +01", 2000)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00 +01").Value.Year --> 2000
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(0, "01-01-01T00:00:00 +01", 1901)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00 +01").Value.Year --> 1901
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(50, "49-01-01T00:00:00 +01", 2049)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00 +01").Value.Year --> 2049
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(50, "50-01-01T00:00:00 +01", 2050)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00 +01").Value.Year --> 2050
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(50, "51-01-01T00:00:00 +01", 1951)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00 +01").Value.Year --> 1951
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(99, "00-01-01T00:00:00 +01", 2000)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00 +01").Value.Year --> 2000
+# test Text/OffsetDateTimePatternTest.cs:208 WithTwoDigitYearMax(99, "99-01-01T00:00:00 +01", 2099)
+    OffsetDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss o<g>").WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00 +01").Value.Year --> 2099
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(-1)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(100)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(int.MinValue)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/OffsetDateTimePatternTest.cs:220 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    OffsetDateTimePattern.GeneralIso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException
