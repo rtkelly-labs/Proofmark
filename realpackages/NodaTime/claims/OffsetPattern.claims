@@ -2,7 +2,7 @@
 # (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
 # 'message:' note is the message the row expects, which the claim does not check yet.
 
-M:NodaTime.Text.OffsetPattern.Format(NodaTime.Offset)
+NodaTime.Text.OffsetPattern.Format
 # test Text/OffsetPatternTest.cs:24 FormatOnlyData[0]
     OffsetPattern.CreateWithInvariantCulture("%-").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(Offset.FromSeconds(10800)) --> ""
 # test Text/OffsetPatternTest.cs:27 FormatOnlyData[1]
@@ -134,7 +134,7 @@ M:NodaTime.Text.OffsetPattern.Format(NodaTime.Offset)
 # test Text/OffsetPatternTest.cs:201 FormatAndParseData[64]
     OffsetPattern.CreateWithInvariantCulture("Z+HH:mm") -- Format(Offset.FromHoursAndMinutes(5, 12)) --> "+05:12"
 
-M:NodaTime.Text.OffsetPattern.AppendFormat(NodaTime.Offset,System.Text.StringBuilder)
+NodaTime.Text.OffsetPattern.AppendFormat
 # test Text/OffsetPatternTest.cs:24 FormatOnlyData[0]
     OffsetPattern.CreateWithInvariantCulture("%-").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(Offset.FromSeconds(10800), StringBuilder("x")).ToString() --> "x"
 # test Text/OffsetPatternTest.cs:27 FormatOnlyData[1]
@@ -266,7 +266,7 @@ M:NodaTime.Text.OffsetPattern.AppendFormat(NodaTime.Offset,System.Text.StringBui
 # test Text/OffsetPatternTest.cs:201 FormatAndParseData[64]
     OffsetPattern.CreateWithInvariantCulture("Z+HH:mm").AppendFormat(Offset.FromHoursAndMinutes(5, 12), StringBuilder("x")).ToString() --> "x+05:12"
 
-M:NodaTime.Text.OffsetPattern.Parse(System.String)
+NodaTime.Text.OffsetPattern.Parse
 # test Text/OffsetPatternTest.cs:55 ParseOnlyData[0]
     OffsetPattern.CreateWithInvariantCulture("%*").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("*") --> Ok(Offset.Zero)
 # test Text/OffsetPatternTest.cs:56 ParseOnlyData[1]
@@ -416,7 +416,7 @@ M:NodaTime.Text.OffsetPattern.Parse(System.String)
 # test Text/OffsetPatternTest.cs:201 FormatAndParseData[64]
     OffsetPattern.CreateWithInvariantCulture("Z+HH:mm") -- Parse("+05:12") --> Ok(Offset.FromHoursAndMinutes(5, 12))
 
-M:NodaTime.Text.OffsetPattern.CreateWithInvariantCulture(System.String)
+NodaTime.Text.OffsetPattern.CreateWithInvariantCulture
 # test Text/OffsetPatternTest.cs:70 InvalidPatternData[0]
     OffsetPattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
 # test Text/OffsetPatternTest.cs:71 InvalidPatternData[1]
@@ -465,7 +465,7 @@ M:NodaTime.Text.OffsetPattern.CreateWithInvariantCulture(System.String)
     OffsetPattern.CreateWithInvariantCulture("sss") --> throws NodaTime.Text.InvalidPatternException    message: "There were more consecutive copies of the pattern character \"s\" than the maximum allowed (2) in the format string."
 
 # The [Test] methods beside the data rows.
-M:NodaTime.Text.OffsetPattern.Parse(System.String)
+NodaTime.Text.OffsetPattern.Parse
 # test Text/OffsetPatternTest.cs:215 ParseNull
     OffsetPattern.GeneralInvariant.Parse(null).Success --> false
     OffsetPattern.GeneralInvariant.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
