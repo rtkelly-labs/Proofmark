@@ -199,3 +199,160 @@ M:NodaTime.Text.LocalDateTimePattern.AppendFormat(NodaTime.LocalDateTime,System.
     LocalDateTimePattern.CreateWithInvariantCulture("ld<D> lt<r>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 90), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 11:55:30.09"
 # test Text/LocalDateTimePatternTest.cs:165 FormatAndParseData[43]
     LocalDateTimePattern.CreateWithInvariantCulture("ld<d> lt<t>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 0), StringBuilder("x")).ToString() --> "x10/24/2015 11:55"
+
+# The [Test] methods beside the data rows.
+M:NodaTime.Text.LocalDateTimePattern.WithCalendar(NodaTime.CalendarSystem)
+# test Text/LocalDateTimePatternTest.cs:172 WithCalendar
+    LocalDateTimePattern.GeneralIso.WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29T12:34:56").Value --> LocalDateTime(284, 8, 29, 12, 34, 56, CalendarSystem.Coptic)
+
+M:NodaTime.Text.LocalDateTimePattern.WithTwoDigitYearMax(System.Int32)
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(0, "00-01-01T00:00:00", 2000)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00").Value.Year --> 2000
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(0, "01-01-01T00:00:00", 1901)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00").Value.Year --> 1901
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(50, "49-01-01T00:00:00", 2049)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00").Value.Year --> 2049
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(50, "50-01-01T00:00:00", 2050)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00").Value.Year --> 2050
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(50, "51-01-01T00:00:00", 1951)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00").Value.Year --> 1951
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(99, "00-01-01T00:00:00", 2000)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00").Value.Year --> 2000
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(99, "99-01-01T00:00:00", 2099)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00").Value.Year --> 2099
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(-1)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(100)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(int.MinValue)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException
+
+M:NodaTime.Text.LocalDateTimePattern.Parse(System.String)
+# test Text/LocalDateTimePatternTest.cs:196 ParseNull
+    LocalDateTimePattern.ExtendedIso.Parse(null).Success --> false
+    LocalDateTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("1992-01-25T00")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T00") --> Ok(LocalDateTime(1992, 1, 25, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("-1000-12-31T23")
+    LocalDateTimePattern.DateHourIso -- Parse("-1000-12-31T23") --> Ok(LocalDateTime(-1000, 12, 31, 23, 0))
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("9999-12-31T05")
+    LocalDateTimePattern.DateHourIso -- Parse("9999-12-31T05") --> Ok(LocalDateTime(9999, 12, 31, 5, 0))
+# test Text/LocalDateTimePatternTest.cs:281 DateHourIso_2400
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T24") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("10000-01-01T05")
+    LocalDateTimePattern.DateHourIso -- Parse("10000-01-01T05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1999-13-01T05")
+    LocalDateTimePattern.DateHourIso -- Parse("1999-13-01T05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1999-09-31T05")
+    LocalDateTimePattern.DateHourIso -- Parse("1999-09-31T05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T-05")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T-05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T05:00")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T5")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T5") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T99")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T99") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T00:31")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T00:31") --> Ok(LocalDateTime(1992, 1, 25, 0, 31))
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T23:10")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T23:10") --> Ok(LocalDateTime(1992, 1, 25, 23, 10))
+# test Text/LocalDateTimePatternTest.cs:317 DateHourMinuteIso_2400
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T24:00") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("10000-01-01T05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("10000-01-01T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1999-13-01T05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1999-13-01T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1999-09-31T05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1999-09-31T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T-05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T-05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T5:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T5:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T24:01")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T24:01") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T99:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T99:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T10:60")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T10:60") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T10:70")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T10:70") --> Fail(_)
+
+M:NodaTime.Text.LocalDateTimePattern.Format(NodaTime.LocalDateTime)
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("1992-01-25T00")
+    LocalDateTimePattern.DateHourIso -- Format(LocalDateTime(1992, 1, 25, 0, 0)) --> "1992-01-25T00"
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("-1000-12-31T23")
+    LocalDateTimePattern.DateHourIso -- Format(LocalDateTime(-1000, 12, 31, 23, 0)) --> "-1000-12-31T23"
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("9999-12-31T05")
+    LocalDateTimePattern.DateHourIso -- Format(LocalDateTime(9999, 12, 31, 5, 0)) --> "9999-12-31T05"
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T00:31")
+    LocalDateTimePattern.DateHourMinuteIso -- Format(LocalDateTime(1992, 1, 25, 0, 31)) --> "1992-01-25T00:31"
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T23:10")
+    LocalDateTimePattern.DateHourMinuteIso -- Format(LocalDateTime(1992, 1, 25, 23, 10)) --> "1992-01-25T23:10"
+
+M:NodaTime.Text.IPattern`1.Parse(System.String)
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("03", "03:00", "03:00:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T03") --> Ok(LocalDateTime(1992, 1, 25, 3, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T03:00") --> Ok(LocalDateTime(1992, 1, 25, 3, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T03:00:00") --> Ok(LocalDateTime(1992, 1, 25, 3, 0))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12", "12:00", "12:00:00", "12:00:00.000000", "12:00:00.000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:00") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:00.000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:00.000000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:01", "12:01:00", "12:01:00.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:01") --> Ok(LocalDateTime(1992, 1, 25, 12, 1))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:01:00") --> Ok(LocalDateTime(1992, 1, 25, 12, 1))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:01:00.000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 1))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01", "12:00:01.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123", "12:00:01.123000", "12:00:01.123000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1, 123))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1, 123))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1, 123))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123456789")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123456789") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1).PlusNanoseconds(123456789))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00:00") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00:00.000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00:00.000") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00:00.000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00:00.000000000") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-32")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-32") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("10:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("10:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-32T10:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-32T10:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-13-25T10:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-13-25T10:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T25:61")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T25:61") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T12:23:45.0000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:23:45.0000000000") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T05:63")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T05:63") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T05:00:63")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T05:00:63") --> Fail(_)
+
+M:NodaTime.Text.IPattern`1.Format(`0)
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("03", "03:00", "03:00:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 3, 0)) --> "1992-01-25T03"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12", "12:00", "12:00:00", "12:00:00.000000", "12:00:00.000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0)) --> "1992-01-25T12"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:01", "12:01:00", "12:01:00.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 1)) --> "1992-01-25T12:01"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01", "12:00:01.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0, 1)) --> "1992-01-25T12:00:01"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123", "12:00:01.123000", "12:00:01.123000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0, 1, 123)) --> "1992-01-25T12:00:01.123"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123456789")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0, 1).PlusNanoseconds(123456789)) --> "1992-01-25T12:00:01.123456789"
