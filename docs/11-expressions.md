@@ -168,3 +168,14 @@ Lib.Calc.Sum
 ```text
 PM0522 has({"a": 3}.a) is not run as a test yet
 ```
+
+Nor are CEL's optionals:
+
+```claims refuses PM0522
+Lib.Calc.Has
+    {"a": 1}, "a" -- Has() --> {"a": true}.?a.orValue(false)
+```
+
+```text
+PM0522 '{"a": true}.?a' is CEL's optional selection, which is not run as a test yet; select the field plainly where it is always there
+```
