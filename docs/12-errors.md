@@ -11,7 +11,7 @@ missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host ma
 | PM0501–PM0502 | a claim that does not hold | [Outcomes](./06-outcomes.md) |
 | PM0510–PM0511 | claim text | |
 | PM0520–PM0534 | a claim bound to its member | [Claims files](./04-claims-files.md), [Names](./05-names.md), [Outcomes](./06-outcomes.md), [Binding](./07-binding.md) |
-| PM06xx–PM07xx | scenarios and Gherkin | |
+| PM06xx–PM07xx | claim lines, blocks and Gherkin | |
 | PM08xx | wiring and fakes | [Wiring](./08-wiring.md) |
 | PM09xx | hosts | [Hosts](./13-hosts.md) |
 
@@ -154,7 +154,7 @@ Each code's rule, with a verified example and its fix, is on the page that owns 
 Checker's PM02xx (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked.
 `==` on a documented `operator ==` is C#'s, and a type's block is a legend, not run.
 
-## Scenarios (PM06xx)
+## Claims (PM06xx)
 
 PM060x are scenario shapes, PM061x Gherkin syntax, PM062x claim lines and PM063x outlines. In the examples, `⏎`
 starts a new line.
