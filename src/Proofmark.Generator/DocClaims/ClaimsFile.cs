@@ -41,6 +41,7 @@ internal static class ClaimsFile
     {
         var source = (name ?? path).Replace('\\', '/');
         var headers = 0;
+        var claims = 0;
         var members = new List<DocMember>();
         var problems = new List<ClaimsFileProblem>();
         var imports = new List<ClaimsImport>();
@@ -77,7 +78,8 @@ internal static class ClaimsFile
                 {
                     // A claim or a definition is the binder's to read; a line the claim parser reads as prose checks
                     // nothing, so it is an error here rather than a test that silently isn't there.
-                    if (ClaimParser.ParseLine(trimmed, new Position(1, 1)).Line is ClaimProse)
+                    var read = ClaimParser.ParseLine(trimmed, new Position(1, 1)).Line;
+                    if (read is ClaimProse)
                     {
                         problems.Add(new ClaimsFileProblem(
                             ClaimsFileProblemKind.NotAClaim,
@@ -86,7 +88,7 @@ internal static class ClaimsFile
                     }
                     else
                     {
-                        open.Lines.Add(new DocLine(trimmed, trimmed, spot));
+                        open.Lines.Add(new DocLine(trimmed, trimmed, spot) { Ordinal = read is ClaimDefinition ? 0 : ++claims });
                     }
                 }
                 else if (!headed)
@@ -126,6 +128,7 @@ internal static class ClaimsFile
             }
 
             member = (trimmed, new SourceSpot(path, number, 1), new List<DocLine>());
+            claims = 0;
         }
 
         Flush();

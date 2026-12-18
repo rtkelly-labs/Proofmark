@@ -232,7 +232,8 @@ internal static class ClaimBinder
                 if (!refused.Contains(claim.Location.Line)
                     && Case(claim, block, text, target, symbol, scope, defined, diagnostics, pending, cancellationToken) is { } test)
                 {
-                    var key = $"{source}.{index + 1}";
+                    var place = block.Lines[claim.Location.Line - 1].Ordinal;
+                    var key = $"{source}.{(place > 0 ? place : index + 1)}";
                     cases.Add(test with { Traits = EquatableArray.From([.. test.Traits, new TestTrait("Claim", key)]), Timed = key });
                 }
             }
