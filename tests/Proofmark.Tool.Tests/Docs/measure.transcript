@@ -4,7 +4,7 @@
 $ proofmark measure layout/tidy.claims
 file                claims  tokens  mean score  line noise  header noise  noise/claim
 layout/tidy.claims       4      30         1.2           0             4         1.00
-1 file, 4 claims, line noise 0, header noise 4
+1 file, 4 claims, line noise 0, header noise 4 (no --docs: no overloads or package types known)
 # exit 0
 
 # A row per claim line.
@@ -14,5 +14,5 @@ layout/tidy.claims:6     0.9       9      1        0      0     0     0         
 layout/tidy.claims:7     2.9       9      1        0      0     1     0          0        0     0          0      0
 layout/tidy.claims:9     0.9       9      1        0      0     0     0          0        0     0          0      0
 layout/tidy.claims:12    0.3       3      0        0      0     0     0          0        0     0          0      0
-4 claims in 1 file
+4 claims in 1 file (no --docs: no overloads or package types known)
 # exit 0
