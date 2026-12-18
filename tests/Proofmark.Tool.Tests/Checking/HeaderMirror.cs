@@ -100,10 +100,29 @@ public sealed class HeaderMirror
         Assert.Equal(Engined(engine), Mirrored(mirror));
     });
 
+    [Fact]
+    public void A_header_prints_back_and_each_of_its_shorter_spellings_reads_as_a_header_to_both() => WellFormed.Sample(static header =>
+    {
+        if (MemberHeader.Parse(header, out _) is not { } parsed)
+        {
+            return;
+        }
+
+        foreach (var text in (string[])[parsed.ToString(), .. Proofmark.Tool.Optimising.HeaderLadder.Of(parsed)])
+        {
+            var arguments = new object?[] { text, null };
+            var engine = Engine.Invoke(null, arguments);
+            Assert.Equal((text, (string?)null, true), (text, (string?)arguments[1], engine is not null));
+            Assert.Equal(text, MemberHeader.Parse(text, out _)!.ToString());
+        }
+
+        Assert.Equal(Mirrored(parsed), Mirrored(MemberHeader.Parse(parsed.ToString(), out _)));
+    });
+
     // The engine's header, read as text by its records' properties: the segments, the operator's token, the parameters.
     private static string? Engined(object? header) => header is null ? null : string.Join(" ",
         Text(Property(header, "Segments"), static segment => $"{Property(segment, "Name")}{Arguments(Property(segment, "Arguments"))}", "."),
-        Property(header, "Operator") is { } op ? (string)Property(op, "Token")! : "-",
+        Property(header, "Operator") is { } op ? $"{Property(op, "Token")}{(Property(op, "Result") is { } result ? $" {EngineType(result)}" : "")}" : "-",
         Arguments(Property(header, "Parameters")));
 
     private static string Arguments(object? types) => types is null ? "-" : $"<{Text(types, EngineType)}>";
@@ -118,7 +137,7 @@ public sealed class HeaderMirror
 
     private static string? Mirrored(MemberHeader? header) => header is null ? null : string.Join(" ",
         string.Join(".", header.Segments.Select(static segment => $"{segment.Name}{MirrorArguments(segment.Arguments)}")),
-        header.Operator ?? "-",
+        header.Operator is { } op ? $"{op}{(header.Result is { } result ? $" {MirrorType(result)}" : "")}" : "-",
         MirrorArguments(header.Parameters));
 
     private static string MirrorArguments(IReadOnlyList<HeaderType>? types) => types is null ? "-" : $"<{string.Join(", ", types.Select(MirrorType))}>";
@@ -155,7 +174,7 @@ public sealed class HeaderMirror
         Assert.True(batch.Parameters[2].IsHole);
         Assert.False(batch.Parameters[1].IsHole);
         Assert.False(MemberHeader.Parse("Calc.Add(System.Int32)", out _)!.Parameters![0].IsHole);
-        Assert.Equal(("implicit", null), (conversion.Operator, conversion.Parameters));
+        Assert.Equal(("implicit", null, "decimal"), (conversion.Operator, conversion.Parameters, conversion.Result?.ToString()));
         Assert.Equal("==", equality.Operator);
         Assert.Equal("?[,]", MemberHeader.Parse("Calc.Add(int?[,])", out _)!.Parameters![0].Suffix);
         Assert.True(MemberHeader.Names("Calc.Add"));

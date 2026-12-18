@@ -273,12 +273,30 @@ internal static partial class Measures
     /// </summary>
     private static HeaderInfo NameHeaderOf(MeasuredBlock block, MemberHeader header, Documentation documentation)
     {
+        var member = header.Segments[^1];
+        var type = string.Join('.', header.Segments.SkipLast(1).Select(static segment => segment.Name));
+        var (overloads, narrowed) = Resolve(header, documentation);
+        var id = narrowed is [var only] ? only : new DocumentationId(block.Header, 'M', type, member.Name, member.Arguments?.Count ?? 0, [], null);
+        IReadOnlyList<HeaderType> written = [.. header.Segments.SelectMany(static segment => segment.Arguments ?? []), .. header.Parameters ?? []];
+        var atoms = written.Sum(static found => found.Atoms);
+        var measure = new HeaderMeasure(
+            block.Line, block.Header, block.Claims.Count, atoms, 0, atoms, atoms, 0, false,
+            written.Select(static found => found.Depth).DefaultIfEmpty(0).Max(), overloads.Count, narrowed.Count, "name");
+        return new HeaderInfo(id, overloads.Count, narrowed.Count, measure);
+    }
+
+    /// <summary>
+    /// The documented overloads a name header names (its type, written as far as it is qualified, and the member, a
+    /// constructor, or an operator), and those its parameter and type-argument counts narrow it to. Types are not
+    /// compared: the build does that.
+    /// </summary>
+    internal static (List<DocumentationId> Overloads, List<DocumentationId> Narrowed) Resolve(MemberHeader header, Documentation documentation)
+    {
         var names = header.Segments.Select(static segment => segment.Name).ToList();
         var member = header.Segments[^1];
-        var type = string.Join('.', names[..^1]);
         (string Type, string Name)[] keys = header.Operator is { } op
             ? [.. OperatorNames[op].Select(name => (string.Join('.', names), name))]
-            : [(type, member.Name), (string.Join('.', names), "#ctor")];
+            : [(string.Join('.', names[..^1]), member.Name), (string.Join('.', names), "#ctor")];
         var overloads = documentation.Groups
             .Where(group => keys.Any(key => group.Key.Name == key.Name && Within(group.Key.Type, key.Type)))
             .SelectMany(static group => group.Value)
@@ -287,13 +305,7 @@ internal static partial class Measures
             .Where(overload => (header.Parameters is null || overload.Parameters.Count == header.Parameters.Count)
                 && (member.Arguments is null || overload.Arity == member.Arguments.Count))
             .ToList();
-        var id = narrowed is [var only] ? only : new DocumentationId(block.Header, 'M', type, member.Name, member.Arguments?.Count ?? 0, [], null);
-        IReadOnlyList<HeaderType> written = [.. header.Segments.SelectMany(static segment => segment.Arguments ?? []), .. header.Parameters ?? []];
-        var atoms = written.Sum(static found => found.Atoms);
-        var measure = new HeaderMeasure(
-            block.Line, block.Header, block.Claims.Count, atoms, 0, atoms, atoms, 0, false,
-            written.Select(static found => found.Depth).DefaultIfEmpty(0).Max(), overloads.Count, narrowed.Count, "name");
-        return new HeaderInfo(id, overloads.Count, narrowed.Count, measure);
+        return (overloads, narrowed);
     }
 
     /// <summary>Whether a documented type (<c>NodaTime.Text.IPattern`1</c>) is the one a header writes, qualified as far as
