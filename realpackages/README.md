@@ -31,8 +31,8 @@ external code, so it does not run on every pull request.
 
 | Member | Pinned | Claim lines | Refused | Run | Passing | PM0501 |
 |---|---|---|---|---|---|---|
-| [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 657 | 512 | 433 | 79 |
-| [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 843 | 726 | 28 | 28 | 0 |
+| [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 799 | 370 | 370 | 0 |
+| [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 843 | 815 | 28 | 28 | 0 |
 
 ## The scoreboard
 
@@ -48,7 +48,8 @@ external code, so it does not run on every pull request.
   - passing
   - failing with PM0501
   - failing otherwise
-  - neither refused nor run: for example, a claim that uses a refused definition gets no diagnostic of its own
+  - neither refused nor run: a claim the build skips without a code; since every skipped claim says why (PM0533 for one
+    that uses a refused definition), this stays at 0
   - other lines refused: definitions and headers
 - **The claim lines refused by each code.**
 - **For a `.claims` member, a count table per file:** one file per type, for NodaTime.
@@ -59,11 +60,11 @@ earliest rung its codes belong to:
 
 | Rung | Codes |
 |---|---|
-| binding | PM0520–PM0523, PM0525, PM0526 |
-| compiling | PM0524, PM0527, PM0528 |
+| binding | PM0520–PM0523, PM0525, PM0526, PM0529, PM0532, PM0533 |
+| compiling | PM0524, PM0527, PM0528, PM0531 |
 | parsing | every other code |
 
-For Resultful this reproduces the in-process corpus exactly: 1,103 parsed, 800 bound and 512 compiled
+For Resultful this reproduces the in-process corpus exactly: 1,103 parsed, 800 bound, 370 compiled and 370 passing
 (`tests/Proofmark.Generator.Tests/Parity/resultful.corpus.txt`).
 
 These things fail the run:
