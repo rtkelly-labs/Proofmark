@@ -66,7 +66,36 @@ internal sealed record ClaimMeasure(
     int ReceiverRepeats,
     int LineNoise,
     double HeaderNoiseShare,
-    double Score);
+    double Score)
+{
+    /// <summary>The qualifiers optimise would drop from the line: what <see cref="RedundantQualifiers"/> and
+    /// <see cref="SelfQualified"/> count, where there is a name left to call.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<Rewrite> Rewrites { get; init; } = [];
+}
+
+/// <summary>
+/// A qualifier to drop from a claim line: <see cref="Removed"/>, at <see cref="Start"/> in the line's claim (after its
+/// indentation). <see cref="Imported"/> drops a namespace the claims import (or one that holds a well-known type), and
+/// <see cref="Bare"/> calls the documented member without its type.
+/// <code>
+/// throws NodaTime.Text.InvalidPatternException   ──R1──▶   throws InvalidPatternException
+/// Period.Between(a, b)  (under Period.Between)   ──R2──▶   Between(a, b)
+/// </code>
+/// </summary>
+internal sealed record Rewrite(string Rule, int Start, string Removed)
+{
+    /// <summary>R1: drop an imported namespace from a qualified name.</summary>
+    public const string Imported = "R1";
+
+    /// <summary>R2: call the documented member bare, not through its type.</summary>
+    public const string Bare = "R2";
+
+    /// <summary>The rewrite that drops the tokens from <paramref name="first"/> up to, not including,
+    /// <paramref name="kept"/>.</summary>
+    public static Rewrite Dropping(string rule, string body, IReadOnlyList<Token> tokens, int first, int kept) =>
+        new(rule, tokens[first].Start, body[tokens[first].Start..tokens[kept].Start]);
+}
 
 /// <summary>A documentation-ID header's measures (one row of headers.tsv): the types it writes, and the fewest a header
 /// naming the member with holes would need.</summary>
@@ -153,7 +182,8 @@ internal static partial class Measures
         var chains = DottedChains(tokens);
 
         int typeMentions = 0, qualified = 0, redundant = 0, helpers = 0;
-        foreach (var (_, chain, _) in chains)
+        var rewrites = new List<Rewrite>();
+        foreach (var (start, chain, _) in chains)
         {
             if (chain.Count > 1 && settings.NamespaceRoots.Contains(chain[0]))
             {
@@ -168,6 +198,7 @@ internal static partial class Measures
                 if (settings.Imports.Contains(string.Join('.', chain.Take(k))) || (k < chain.Count && settings.WellKnownTypes.Contains(chain[k])))
                 {
                     redundant++;
+                    rewrites = k < chain.Count ? [.. rewrites, Rewrite.Dropping(Rewrite.Imported, claim.Body, tokens, start, start + (2 * k))] : rewrites;
                 }
             }
 
@@ -176,10 +207,17 @@ internal static partial class Measures
         }
 
         // A documented method called through its own type (Type.Name(...)) where the header already names Type.Name.
-        var selfQualified = header is { Id.Kind: 'M' } named
-            ? chains.Count(found => found.Chain.Count >= 2 && found.Chain[^2] == ShortName(named.Id.Type) && found.Chain[^1] == named.Id.Name
-                && found.End + 1 < tokens.Count && tokens[found.End + 1].Is("("))
-            : 0;
+        var selfChains = header is { Id.Kind: 'M' } named
+            ? [.. chains.Where(found => found.Chain.Count >= 2 && found.Chain[^2] == ShortName(named.Id.Type) && found.Chain[^1] == named.Id.Name
+                && found.End + 1 < tokens.Count && tokens[found.End + 1].Is("("))]
+            : new List<(int Start, List<string> Chain, int End)>();
+        var selfQualified = selfChains.Count;
+
+        // A chain both rules would shorten is called bare: the member alone, which drops its namespace too.
+        rewrites = [
+            .. rewrites.Where(rewrite => !selfChains.Any(found => tokens[found.Start].Start == rewrite.Start)),
+            .. selfChains.Select(found => Rewrite.Dropping(Rewrite.Bare, claim.Body, tokens, found.Start, found.End)),
+        ];
 
         // Explicit type arguments: Name<Type>.
         var typeArguments = Enumerable.Range(0, Math.Max(tokens.Count - 2, 0))
@@ -221,7 +259,10 @@ internal static partial class Measures
             typeArguments, definitionsUsed, [.. free], overloads, sameCount, typeParameters, openLiterals, inference, outcomeKind,
             call is null ? 0 : receivers[Joined(input)], lineNoise,
             Rounding.Round(header is null ? 0 : (double)header.Measure.Noise / Math.Max(block.Claims.Count, 1), 3),
-            Rounding.Round(score, 1));
+            Rounding.Round(score, 1))
+        {
+            Rewrites = [.. rewrites.OrderBy(static rewrite => rewrite.Start)],
+        };
     }
 
     private static string Joined(IReadOnlyList<Token> tokens) => string.Join(' ', tokens.Select(static token => token.Text));
