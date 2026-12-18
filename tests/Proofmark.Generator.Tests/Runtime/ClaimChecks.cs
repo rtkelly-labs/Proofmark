@@ -185,6 +185,21 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public async Task A_call_completes_whatever_it_gives_or_fails_with_what_it_threw()
+    {
+        await ClaimCheck.Completes(Claim, () => 5);
+        await ClaimCheck.Completes(Claim, () => Task.CompletedTask);
+        await ClaimCheck.Completes(Claim, () => ValueTask.CompletedTask);
+        await ClaimCheck.Completes(Claim, () => { });
+        Assert.Equal(
+            "PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw FormatException: bad",
+            await Fails(() => ClaimCheck.Completes<int>(Claim, () => throw new FormatException("bad"))));
+        Assert.Equal(
+            "PM0531 ran Int32.Trim, not String.Trim: the receiver was a Int32",
+            await Fails(() => ClaimCheck.Completes(Claim, () => ClaimCheck.Dispatches((object)5, static r => r is string, "String", "Trim"))));
+    }
+
+    [Fact]
     public async Task Null_arguments_are_refused()
     {
         Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<int>)null!)).ParamName);
@@ -196,6 +211,8 @@ public sealed class ClaimChecks
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, (Func<ValueTask<int>>)null!, () => 5))).ParamName);
         Assert.Equal("expected", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, () => 5, (Func<int>)null!))).ParamName);
         Assert.Equal("exception", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Completes<int>(Claim, null!))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Completes(Claim, (Action)null!))).ParamName);
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws<int>(Claim, typeof(Exception), null!))).ParamName);
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, typeof(Exception), (Action)null!))).ParamName);
     }

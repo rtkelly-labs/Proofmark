@@ -58,6 +58,12 @@ internal sealed class ClaimLowering
     /// <summary>The local a generated test's stand-ins record their calls into.</summary>
     public const string Calls = "__calls";
 
+    /// <summary>
+    /// Whether <paramref name="outcome"/> is a bare <c>runs</c>, which claims only that the call completes: <c>"1" --
+    /// Split() --&gt; runs</c>. A block's definition named runs is its value instead.
+    /// </summary>
+    public bool Completes(ClaimText outcome) => outcome.Expression is IdentifierExpr { Name: "runs" } && !definitions.ContainsKey("runs");
+
     /// <summary>Whether the outcome has holes, so it matches what the call gave as a pattern of any type.</summary>
     public bool Patterned => _holes.Count > 0;
 
@@ -129,11 +135,11 @@ internal sealed class ClaimLowering
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
     {
-        // A bare hole claims nothing of the value, so it is refused: a hole stands inside a value.
+        // A bare hole claims nothing of the value; a claim that the call only completes says runs.
         if (text.Expression is IdentifierExpr { Name: Hole } bare)
         {
             Root((bare, text.Span.Start));
-            return Fail(ClaimDiagnostics.NotRunYet, "'--> _' says nothing about what the call gives; claim a value, or a pattern whose holes stand inside it, such as Ok(_) or [_, 2]", bare);
+            return Fail(ClaimDiagnostics.NotRunYet, "'--> _' says nothing about what the call gives; write --> runs to claim only that it completes", bare);
         }
 
         _ = Holes(text.Expression!);

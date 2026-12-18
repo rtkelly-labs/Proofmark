@@ -110,3 +110,5 @@ static Proofmark.Testing.ClaimCheck.Dispatches<T>(T receiver, System.Func<object
 Proofmark.Testing.ClaimPattern
 static Proofmark.Testing.ClaimPattern.Any.get -> Proofmark.Testing.ClaimPattern!
 static Proofmark.Testing.ClaimPattern.Tag(string! name, System.Func<object?, bool>? isResult, params object?[]! arguments) -> Proofmark.Testing.ClaimPattern!
+static Proofmark.Testing.ClaimCheck.Completes(string! claim, System.Action! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Completes<T>(string! claim, System.Func<T>! actual) -> System.Threading.Tasks.Task!
