@@ -200,13 +200,35 @@ internal static partial class DocRunner
         return string.Join("\n", Enumerable.Range(1, registered.Keys.DefaultIfEmpty(0).Max()).Select(line => registered.GetValueOrDefault(line, "")));
     }
 
-    /// <summary>The page lines of a block's claims: its indented lines with arrows (a <c>.claims</c> block) or its doc comment lines with arrows (C#).</summary>
-    private static IEnumerable<int> ClaimLines(DocBlock block) =>
-        block.Lines.Select((text, i) => (text, i))
-            .Where(l => block.Kind.Language == "csharp"
-                ? l.text.TrimStart().StartsWith("///", StringComparison.Ordinal) && Arrow().IsMatch(l.text)
-                : l.text.Length > 0 && char.IsWhiteSpace(l.text[0]) && l.text.TrimStart() is not ['#', ..] && Arrow().IsMatch(l.text))
-            .Select(l => block.PageLine(l.i));
+    /// <summary>
+    /// The page lines of a block's claims: its indented lines with arrows (a <c>.claims</c> block), or its doc comment lines
+    /// with arrows (C#) but those of a <c>&lt;code lang="..."&gt;</c> block, which is another language's code.
+    /// </summary>
+    private static IEnumerable<int> ClaimLines(DocBlock block)
+    {
+        var other = false;
+        for (var i = 0; i < block.Lines.Count; i++)
+        {
+            var text = block.Lines[i];
+            if (block.Kind.Language != "csharp")
+            {
+                if (text.Length > 0 && char.IsWhiteSpace(text[0]) && text.TrimStart() is not ['#', ..] && Arrow().IsMatch(text))
+                {
+                    yield return block.PageLine(i);
+                }
+
+                continue;
+            }
+
+            other = other || (text.Contains("<code lang=", StringComparison.Ordinal) && !text.Contains("<code lang=\"claims\"", StringComparison.Ordinal));
+            if (!other && text.TrimStart().StartsWith("///", StringComparison.Ordinal) && Arrow().IsMatch(text))
+            {
+                yield return block.PageLine(i);
+            }
+
+            other = other && !text.Contains("</code>", StringComparison.Ordinal);
+        }
+    }
 
     /// <summary>The page lines under a <c># PMxxxx</c> comment, or a <c>// PMxxxx</c> comment in C#.</summary>
     private static List<int> Marked(DocBlock block, string code) =>
