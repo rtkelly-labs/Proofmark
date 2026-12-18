@@ -15,19 +15,8 @@ To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 Assets: the CI runner and its tokens, the build output and the packages it publishes, the developer's IDE (the
 generator runs inside the compiler on each keystroke), and any service that evaluates rules it did not write.
 
-```mermaid
-flowchart LR
-  PR["Pull request<br/>doc comments, .claims, .feature"] --> G
-  Dep["Dependency<br/>&lt;ProofmarkDocProject&gt; sources"] --> G
-  Rule["Untrusted rule text"] --> E
-  subgraph Build["Build time: inside the compiler"]
-    G["Generator<br/>parse, bind, lower, emit"] --> T["Generated xUnit tests<br/>compiled, then run in CI"]
-  end
-  subgraph Run["Run time: inside a service"]
-    E["Evaluator<br/>Value | Error, bounded"]
-  end
-  T --> CI["CI runner, tokens, packages"]
-```
+Build-time text (doc comments, `.claims` and `.feature` files, a forwarded library's sources) reaches the generator,
+whose tests run in CI; rule text reaches only `Proofmark.Cel`'s bounded evaluator, at run time.
 
 ## Trust tiers
 
@@ -37,9 +26,16 @@ flowchart LR
   - reading and lowering a claim costs time linear in its text, so no claim can stall the build or the IDE.
 
   **Not defended: a claim is code.** It may call any .NET member of a value it names, reflection included:
-  `"ab".GetType().Assembly…` binds (`HostileClaims.A_claim_is_code…`). Forwarding a library's doc comments with
-  `<ProofmarkDocProject>` runs that library's claims in your CI, with your tokens, as running its tests would. Forward
-  only libraries whose code you would run.
+  `"ab".GetType().Assembly…` binds (`HostileClaims.A_claim_is_code…`). Any public member's full name binds with no
+  registration, `System.IO.File.Delete(path)` as surely as this:
+
+  ```claims
+  M:System.Math.Max(System.Int32,System.Int32)
+      System.Math.Max(1, 2) --> 2
+  ```
+
+  Forwarding a library's doc comments with `<ProofmarkDocProject>` runs that library's claims in your CI, with your
+  tokens, as running its tests would. Forward only libraries whose code you would run.
 - **Runtime evaluator.** One evaluator serves both the Data and Closed tiers.
   - **Host access:** it can't reach files, the network, processes, the environment, reflection, the wall clock or
     randomness. `src/Proofmark.Cel/BannedSymbols.txt` makes each one a build error (RS0030) in Proofmark.Cel,

@@ -33,32 +33,40 @@ internal sealed class DocProject
         MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
     ]);
 
-    private DocProject(Compilation library, MetadataReference reference, string libSource)
+    private DocProject(Compilation library, MetadataReference reference, IReadOnlyList<(string Path, string Text)> sources)
     {
         Library = library;
         LibraryReference = reference;
-        LibSource = libSource;
+        Sources = sources;
     }
 
     public Compilation Library { get; }
 
     public MetadataReference LibraryReference { get; }
 
-    public string LibSource { get; }
+    /// <summary>The library's source files, each forwarded to the generator as <c>&lt;ProofmarkDocProject&gt;</c> forwards it.</summary>
+    public IReadOnlyList<(string Path, string Text)> Sources { get; }
 
     /// <summary>A library from <paramref name="libSource"/>, which must compile.</summary>
-    public static DocProject Of(string libSource)
+    public static DocProject Of(string libSource) => Of([(LibPath, libSource)]);
+
+    /// <summary>A library from several source files, by path, which must compile together.</summary>
+    public static DocProject Of(IReadOnlyList<(string Path, string Text)> sources)
     {
-        var library = CSharpCompilation.Create(
-            "Lib",
-            [CSharpSyntaxTree.ParseText(libSource, Parse, LibPath)],
-            Platform.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var library = Compile(sources);
         using var image = new MemoryStream();
         var emitted = library.Emit(image);
         Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
-        return new DocProject(library, MetadataReference.CreateFromImage(image.ToArray()), libSource);
+        return new DocProject(library, MetadataReference.CreateFromImage(image.ToArray()), sources);
     }
+
+    /// <summary>The library's compilation over <paramref name="sources"/>, emitted or not.</summary>
+    public static CSharpCompilation Compile(IReadOnlyList<(string Path, string Text)> sources) =>
+        CSharpCompilation.Create(
+            "Lib",
+            sources.Select(static s => CSharpSyntaxTree.ParseText(s.Text, Parse, s.Path, System.Text.Encoding.UTF8)),
+            Platform.Value,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
     /// <summary>Runs the generator over a test project holding <paramref name="testSources"/>.</summary>
     public Generated Generate(params string[] testSources) => Generate(referenced: true, testSources);
@@ -78,10 +86,10 @@ internal sealed class DocProject
             testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs", System.Text.Encoding.UTF8)),
             referenced ? [.. Platform.Value, LibraryReference] : Platform.Value,
             options);
-        var additional = new Text(LibPath, LibSource);
+        AdditionalText[] additional = [.. Sources.Select(static s => new Text(s.Path, s.Text))];
         var driver = CSharpGeneratorDriver.Create(
             [new ClaimGenerator().AsSourceGenerator()],
-            [additional],
+            additional,
             Parse,
             new Options(additional));
         var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);

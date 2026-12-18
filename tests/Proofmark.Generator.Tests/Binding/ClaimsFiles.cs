@@ -151,13 +151,10 @@ public sealed class ClaimsFiles
         Assert.Null(outcomes["Calc_Add_Claims.Line_4"]);
     }
 
-    /// <summary>Each catalogue row about a <c>.claims</c> file gives the whole message its example reports.</summary>
+    /// <summary>Each errors.md row about a <c>.claims</c> file gives the whole message its example reports; claims-files.md's are its own blocks (Docs/DocExamples).</summary>
     [Theory]
     [InlineData("errors.md", "PM0529", "T:Lib.Calc", "1,1")]
-    [InlineData("claims-files.md", "PM0529", "T:Lib.Calc", "1,1")]
-    [InlineData("claims-files.md", "PM0523", "M:Lib.Calc.Ad(System.Int32,System.Int32)", "1,1")]
     [InlineData("errors.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
-    [InlineData("claims-files.md", "PM0530", "M:Lib.Calc.Add(System.Int32,System.Int32)\n    adds two numbers", "2,5")]
     public void A_documented_message_is_the_one_its_example_reports(string doc, string code, string head, string at)
     {
         var row = File.ReadAllLines(System.IO.Path.Combine(Dogfood.OwnDocs.Root, "docs", doc)).Single(line => line.StartsWith($"| {code} |", StringComparison.Ordinal));

@@ -6,12 +6,8 @@
 
 Proofmark is an executable specification engine for .NET. Declarative, type-checked claims about software
 behaviour become xUnit v3 tests, fakes and verifiable contracts, so the spec documents behaviour better than the
-implementation does.
-
-```text
-Ok(1) -- Map(x => x + 1) --> Ok(2)
-size(items) <= 10 && items.all(i, i > 0)
-```
+implementation does. A claim reads `Ok(1) -- Map(x => x + 1) --> Ok(2)`; a rule is CEL,
+`size(items) <= 10 && items.all(i, i > 0)`.
 
 Claim arrows are ASCII: `--` before the call, `-->` before the outcome; a ligature font draws them as arrows. They
 count only with spaces around them, since `1--2` is CEL. The Unicode `──` and `──▶` are read too.
@@ -56,12 +52,7 @@ The .NET 11 SDK, the .NET 10 runtime and [Paket](https://fsprojects.github.io/Pa
 Paket restores the shared build files before anything else can evaluate a project. `eng/build.cs`
 and the net10.0 test target run on the .NET 10 runtime.
 
-```bash
-dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release
-dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release
-dotnet run eng/build.cs -- --target=AotSmoke
-```
+[AGENTS.md](AGENTS.md) lists the build and test commands, and `.github/workflows/ci.yml` runs them.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and [AGENTS.md](AGENTS.md)
 for agent guidance.

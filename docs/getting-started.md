@@ -7,7 +7,9 @@ freshly packed package.
 
 ## 1. A test project
 
-```xml
+`$(ProofmarkPackageVersion)` stands for the Proofmark.Testing version you install:
+
+```xml from tests/Skeleton/Lib.Tests/Lib.Tests.csproj
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -16,7 +18,7 @@ freshly packed package.
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
-    <PackageReference Include="Proofmark.Testing" Version="0.1.0" />
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Lib\Lib.csproj" />
@@ -32,47 +34,36 @@ the library's own doc line; nothing is added to the library. A multi-targeted li
 
 With a `Directory.Packages.props`, the versions move there and the references lose theirs:
 
-```xml
+```xml from tests/SkeletonCpm/Directory.Packages.props
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
-    <PackageVersion Include="Proofmark.Testing" Version="0.1.0" />
+    <PackageVersion Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
   </ItemGroup>
 </Project>
 ```
 
-```xml
+```xml from tests/SkeletonCpm/Lib.Tests/Lib.Tests.csproj
 <PackageReference Include="xunit.v3.mtp-v2" />
 <PackageReference Include="Proofmark.Testing" />
 ```
 
-To try a package from a local folder, map each source in `nuget.config`, so NuGet knows which source a package comes
-from (central package management warns, NU1507, when there are several sources and no mapping):
-
-```xml
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="local" value="path/to/feed" />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="local"><package pattern="Proofmark.*" /></packageSource>
-    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
-  </packageSourceMapping>
-</configuration>
-```
+To try a package from a local folder, map each source in `nuget.config`'s `<packageSourceMapping>`, so NuGet knows
+which source a package comes from (central package management warns, NU1507, when there are several sources and no
+mapping).
 
 ## 2. Running the tests
 
 Proofmark generates xUnit v3 tests, run by Microsoft.Testing.Platform (MTP). The supported setup is the one above
 plus this in the repository's `global.json`, after which `dotnet test --project Lib.Tests` runs them:
 
-```json
-{ "test": { "runner": "Microsoft.Testing.Platform" } }
+```json from tests/Skeleton/global.json
+"test": {
+  "runner": "Microsoft.Testing.Platform"
+}
 ```
 
 A repository whose `dotnet test` still uses VSTest (no `test` block, as NUnit and MSTest repositories on VSTest have)
@@ -108,8 +99,7 @@ defines the name. Two things a library rarely has as static members need a class
 
 Resultful's registration (the one Proofmark's parity suite runs its doc claims with) shows both:
 
-<!-- The block below is tests/Proofmark.Generator.Tests/Parity/ResultfulWorkload.cs's Registration; GettingStarted.cs checks it. -->
-```csharp
+```csharp from tests/Proofmark.Generator.Tests/Parity/ResultfulWorkload.cs
 [assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Resultful.Option), typeof(Resultful.Result), typeof(Corpus.ResultfulTags))]
 
 namespace Corpus
@@ -155,11 +145,7 @@ the claim where the typing can't. A closed projection of the same type is the on
 
 A claim that does not become a test is a build error at its doc line, which is what CI should run. While a library
 works through its first diagnostics, set this in the test project, and the claims that bind build and run while the
-rest are warnings, even under `TreatWarningsAsErrors`:
-
-```xml
-<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>
-```
+rest are warnings, even under `TreatWarningsAsErrors`: `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>`.
 
 It covers the codes a claim's own text can cause; a projection's shape (PM0526), Gherkin scenarios run as tests
 (PM07xx), wiring (PM08xx), hosts (PM09xx) and a generator that throws (CS8785) stay errors. When no claim binds,
