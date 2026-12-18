@@ -131,7 +131,7 @@ internal static class CheckCommand
     /// the page expects, so it is not reported.</summary>
     private static IEnumerable<ToolDiagnostic> Fences(string path, string page) =>
         MarkdownFences.Claims(page).SelectMany(fence => SyntaxCheck.Check(path, fence.Text, fence.FirstLine, bound: false)
-            .Where(diagnostic => diagnostic.Code != fence.Refuses));
+            .Where(diagnostic => !fence.Refuses.Contains(diagnostic.Code, StringComparer.Ordinal)));
 
     /// <summary>The projects whose builds bind <paramref name="input"/>, each with the files of its diagnostics that concern
     /// the input: a project's own build concerns all of them.</summary>

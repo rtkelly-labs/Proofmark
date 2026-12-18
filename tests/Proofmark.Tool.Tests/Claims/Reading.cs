@@ -61,14 +61,15 @@ public sealed class Reading
     {
         var fences = MarkdownFences.Claims("Text\r\n\r\n```claims refuses PM0520\r\nM:A\r\n```\r\n\r\n```csharp\r\nx\r\n```\r\n```claims\r\nP:B\r\n    1 --> 1\r\n");
 
-        Assert.Equal([(4, "claims refuses PM0520", "M:A", "PM0520"), (11, "claims", "P:B\n    1 --> 1\n", null)], fences.Select(static f => (f.FirstLine, f.Info, f.Text, f.Refuses)));
+        Assert.Equal([(4, "claims refuses PM0520", "M:A", "PM0520"), (11, "claims", "P:B\n    1 --> 1\n", "")], fences.Select(static f => (f.FirstLine, f.Info, f.Text, string.Join(' ', f.Refuses))));
+        Assert.Equal(["PM0403", "PM0404"], new ClaimsFence(1, "claims refuses PM0403 PM0404", "").Refuses);
     }
 
     [Theory]
-    [InlineData("claims fails", null)]
-    [InlineData("claims refuses", null)]
-    [InlineData("claims from x refuses", null)]
-    public void Only_a_refuses_fence_expects_a_code(string info, string? code) => Assert.Equal(code, new ClaimsFence(1, info, "").Refuses);
+    [InlineData("claims fails")]
+    [InlineData("claims refuses")]
+    [InlineData("claims from x refuses")]
+    public void Only_a_refuses_fence_expects_a_code(string info) => Assert.Empty(new ClaimsFence(1, info, "").Refuses);
 
     [Fact]
     public void A_fence_whose_first_word_is_not_claims_is_skipped() =>
