@@ -149,8 +149,8 @@ public sealed class Lowering
     // Registered members: a value, a call, an ambiguity.
     [InlineData(Add, "1, 2 ── Add() ──▶ One + Three + Two + Two() + Inc(1)", "global::Lib.Calc.Add(1, 2) ──▶ ((((global::Lib.Tags.One + global::Lib.Tags.Three) + global::Lib.Tags.Two()) + global::Lib.Tags.Two()) + global::Lib.Tags.Inc(1))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ Inc(f)", "PM0525 @22: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ V", "PM0521 @18: 'V' is registered by Dup1 and Dup2; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ D(1)", "PM0521 @18: 'D' is registered by Dup1 and Dup2; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ V", "PM0521 @18: 'V' is registered by Dup1 and Dup2; write Lib.Dup1.V or Lib.Dup2.V, or register only one of them")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ D(1)", "PM0521 @18: 'D' is registered by Dup1 and Dup2; write Lib.Dup1.D or Lib.Dup2.D, or register only one of them")]
     [InlineData(Add, "1, 2 ── Add() ──▶ Add(1, 2)", "global::Lib.Calc.Add(1, 2) ──▶ global::Lib.Calc.Add(1, 2)")]
     [InlineData(Plus, "f ── Plus(D(1)) ──▶ 3", "PM0525 @0: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
     [InlineData(Value, "One ── Self ──▶ 1", "global::Lib.Tags.One.Self ──▶ 1")]

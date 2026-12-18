@@ -130,7 +130,7 @@ names only when it is registered`.
 | Code | Example | Message |
 |---|---|---|
 | PM0520 | `2, 3 -- Add() --> Sum(5)`, nothing defines `Sum` | `'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]` |
-| PM0521 | `Some(1)`, registered by `Tags` and `Others` | `'Some' is registered by Tags and Others; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]` |
+| PM0521 | `Some(1)`, registered by `Tags` and `Others` | `'Some' is registered by Tags and Others; write Lib.Tags.Some or Lib.Others.Some, or register only one of them` |
 | PM0522 | `2, 3 -- Add() --> 5    given f() == 1` | `'given f() == 1' sets up a stand-in or a fake, which is not run as a test yet` |
 | PM0523 | the test project doesn't reference the library | `Lib.Calc.Add(int,int) is not in the assemblies this project references; reference the project it is documented in` |
 | PM0524 | `2, "three" -- Add() --> 5` | `'2, "three" -- Add() --> 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |

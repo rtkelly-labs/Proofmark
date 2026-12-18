@@ -39,7 +39,7 @@ public sealed class BindingFailures
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ Twice(2) + 1")).Generate(registered);
 
         Assert.Equal(
-            [$"PM0521 {DocProject.LibPath}(7,27): 'Twice' is registered by A and B; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]"],
+            [$"PM0521 {DocProject.LibPath}(7,27): 'Twice' is registered by A and B; write Tags.A.Twice or Tags.B.Twice, or register only one of them"],
             generated.Diagnostics);
         Assert.Empty(generated.Sources);
     }
