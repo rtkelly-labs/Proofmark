@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The `proofmark` command line: check, format and measure claims. A NativeAOT executable with no trim or AOT
        warning: it reads claims with Proofmark.Scenarios and gets binding from `dotnet build`, never from an
-       in-process Roslyn compilation (docs/cli.md). -->
+       in-process Roslyn compilation (docs/17-cli.md). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>Proofmark.Tool</AssemblyName>

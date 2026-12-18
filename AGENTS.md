@@ -42,7 +42,7 @@ value or an error value.
 - `src/Proofmark.Generator/` — doc and `.claims` file claims to xUnit v3 tests (PM052x–PM053x), packed in
   `src/Proofmark.Testing/` (its runtime); `tests/Skeleton/`, `tests/Proofmark.DocTests/` (dogfood), `samples/` and `realpackages/` prove it.
 - `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
-- `src/Proofmark.Tool/` — the `proofmark` CLI (docs/cli.md): NativeAOT, binds through `dotnet build`, never Roslyn
+- `src/Proofmark.Tool/` — the `proofmark` CLI (docs/17-cli.md): NativeAOT, binds through `dotnet build`, never Roslyn
   in-process; `tests/Proofmark.Tool.Tests/`, its transcripts the page's examples; AotSmoke publishes it.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).

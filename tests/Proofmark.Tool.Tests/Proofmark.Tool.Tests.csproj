@@ -8,7 +8,7 @@
   <ItemGroup>
     <!-- Real `dotnet build` output from the .NET 10 and 11 SDKs, read at run time by Binding/BuildOutput.cs. -->
     <None Include="Binding\testdata\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <!-- docs/cli.md's transcripts and the folder they run in, read at run time by Docs/Transcripts.cs. -->
+    <!-- docs/17-cli.md's transcripts and the folder they run in, read at run time by Docs/Transcripts.cs. -->
     <None Include="Docs\*.transcript;Docs\examples\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
