@@ -45,15 +45,15 @@ value or an error value.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
-- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules from `LayerMap.cs`: layers, seams, cycles, CEL isolation
-  (`CelIsolation.cs`), grants, public shape, statics, side effects, snapshots, cached models.
+- `tests/Proofmark.Architecture.Tests/` — IL rules from `LayerMap.cs`, CEL-engine isolation, grants, statics.
 - `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz); `security.yml`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for net10.0, net11.0 and netstandard2.0; a `Generator` group for the
-  netstandard2.0 compiler component; a `Benchmarks` group) and the `Build` group of foundations files, restored into
-  gitignored `paket-files/`. Each project lists its packages in `paket.references`.
+- `paket.dependencies` — packages (Main group for net11.0, `Net10` group mirroring it for net10.0, `NetStandard`
+  analyzers for netstandard2.0) and the
+  `Build` group of foundations files, restored into gitignored `paket-files/`. Each project lists its packages
+  in `paket.references`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
 - `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
 
@@ -62,7 +62,9 @@ value or an error value.
 Proofmark adopts [rtkelly-labs/foundations](https://github.com/rtkelly-labs/foundations) at one commit,
 pinned by full SHA in `paket.dependencies`, `paket.lock`, the `uses:` refs in `.github/workflows/ci.yml`
 and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request (`dotnet paket update
---group Build`); the `ci` job's conformance check fails while they disagree.
+--group Build`); the `ci` job's conformance check fails while they disagree. Keep the `Net10` group's
+packages and versions equal to the Main group's: a new package goes in both groups of `paket.dependencies`
+and under a `group Net10` line in each `paket.references`, or net10.0 silently builds without it.
 
 ## Commands
 
@@ -74,8 +76,8 @@ dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release -m:2
 dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
 dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release --framework net11.0 \
   --coverlet --coverlet-output-format json --coverlet-include '[Proofmark.Cel]*'
-dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
-dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
+dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
+dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
 dotnet run eng/build.cs -- --target=Pack
 dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed packages
