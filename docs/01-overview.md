@@ -50,6 +50,8 @@ Each claim below is a doc comment on the `Shop` library, and runs.
 A claim whose call takes every argument needs no inputs, and a block may define a name ([Claims](./03-claims.md)):
 
 ```csharp
+using System;
+
 namespace Shop;
 
 public static partial class Cart
@@ -59,18 +61,20 @@ public static partial class Cart
     /// (two = 2)
     /// two -- Apply(x => x + 1) --> 3
     /// </code>
-    public static int Apply(int value, System.Func<int, int> f) => f(value);
+    public static int Apply(int value, Func<int, int> f) => f(value);
 }
 ```
 
 An exception, lists, maps and holes ([Outcomes](./06-outcomes.md)):
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Shop;
 
-public sealed class EmptyCart() : System.Exception("the cart is empty");
+public sealed class EmptyCart() : Exception("the cart is empty");
 
 public static partial class Cart
 {
@@ -84,7 +88,7 @@ public static partial class Cart
     public static string[] Split(string text) => text.Split(',');
 
     /// <code>"a b a" -- Tally() --> {"a": 2, "b": 1}</code>
-    public static System.Collections.Generic.Dictionary<string, int> Tally(string text) =>
+    public static Dictionary<string, int> Tally(string text) =>
         text.Split(' ').GroupBy(static w => w).ToDictionary(static g => g.Key, static g => g.Count());
 }
 ```
@@ -92,6 +96,8 @@ public static partial class Cart
 Stand-ins checked for their calls ([Outcomes](./06-outcomes.md#stand-ins)):
 
 ```csharp
+using System;
+
 namespace Shop;
 
 public static partial class Cart
@@ -100,7 +106,7 @@ public static partial class Cart
     /// [1] -- Each(f) --> f(1) runs
     /// [] -- Each(f) --> runs    (f not called)
     /// </code>
-    public static void Each(int[] items, System.Action<int> f) => System.Array.ForEach(items, f);
+    public static void Each(int[] items, Action<int> f) => Array.ForEach(items, f);
 }
 ```
 
@@ -122,12 +128,14 @@ public sealed record Money(decimal Amount)
 A claim that does not hold fails its test:
 
 ```csharp fails
+using System.Linq;
+
 namespace Shop;
 
 public static class Prices
 {
     /// <code>[1, 2] -- Total() --> 4</code>
-    public static int Total(int[] prices) => System.Linq.Enumerable.Sum(prices);
+    public static int Total(int[] prices) => prices.Sum();
 }
 ```
 
@@ -138,12 +146,14 @@ PM0501 [1, 2] -- Total() --> 4 does not hold: it gave 3
 A claim that names nothing the code defines does not build ([Names](./05-names.md)):
 
 ```csharp refuses PM0520
+using System.Linq;
+
 namespace Shop;
 
 public static class Prices
 {
     /// <code>[1, 2] -- Total() --> Sum(3)</code>
-    public static int Total(int[] prices) => System.Linq.Enumerable.Sum(prices);
+    public static int Total(int[] prices) => prices.Sum();
 }
 ```
 

@@ -14,11 +14,15 @@ What follows `-->` is the outcome:
 This page's claims are about this library:
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Lib;
 
 public sealed record Failure(string Message);
 
-public sealed class EmptyText() : System.Exception("no text");
+public sealed class EmptyText() : Exception("no text");
 
 /// <summary>Ok or failed; its own Equals compares by reference.</summary>
 public sealed class Result(object? value, string message)
@@ -32,17 +36,17 @@ public static class Text
 {
     public static Result Parse(string text) => int.TryParse(text, out var n) ? new(n, "") : new(null, "not a number");
 
-    public static System.Collections.Generic.List<int> Split(string text) =>
-        [.. System.Linq.Enumerable.Select(text.Split(','), int.Parse)];
+    public static List<int> Split(string text) =>
+        [.. text.Split(',').Select(int.Parse)];
 
-    public static System.Collections.Generic.Dictionary<string, int> Tally(string text) =>
-        System.Linq.Enumerable.ToDictionary(System.Linq.Enumerable.GroupBy(text.Split(' '), w => w), g => g.Key, g => System.Linq.Enumerable.Count(g));
+    public static Dictionary<string, int> Tally(string text) =>
+        text.Split(' ').GroupBy(w => w).ToDictionary(g => g.Key, g => g.Count());
 
     public static int Length(string text) => text.Length == 0 ? throw new EmptyText() : text.Length;
 
-    public static int OrElse(int? value, System.Func<int> fallback) => value ?? fallback();
+    public static int OrElse(int? value, Func<int> fallback) => value ?? fallback();
 
-    public static void Each(int[] items, System.Action<int> visit) => System.Array.ForEach(items, visit);
+    public static void Each(int[] items, Action<int> visit) => Array.ForEach(items, visit);
 
     public static Boxed<T> Wrap<T>(T value) => new(value);
 }
