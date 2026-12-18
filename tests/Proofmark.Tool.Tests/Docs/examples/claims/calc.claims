@@ -1,8 +1,8 @@
 using Lib
-M:Lib.Calc.Add(System.Int32,System.Int32)
+Lib.Calc.Add
     2, 3 -- Add() --> 5
     (two = 2)
     (two = 3)
     1, two -- Add() --> 3
     2 plus 3 is 5
-T:Lib.Calc
+    2 -- Add(1) -- Add(1) --> 4

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Proofmark.Tool.Claims;
 
 namespace Proofmark.Tool.Measuring;
 
@@ -265,6 +266,44 @@ internal static partial class Measures
         };
     }
 
+    /// <summary>
+    /// A header that names its member: the documented overloads it names (its type, written as far as it is qualified,
+    /// and the member, a constructor, or an operator), narrowed by the parameters and type arguments it writes. Its
+    /// noise is what it writes in brackets and parentheses, holes and types alike: a name alone writes none.
+    /// </summary>
+    private static HeaderInfo NameHeaderOf(MeasuredBlock block, MemberHeader header, Documentation documentation)
+    {
+        var names = header.Segments.Select(static segment => segment.Name).ToList();
+        var member = header.Segments[^1];
+        var type = string.Join('.', names[..^1]);
+        (string Type, string Name)[] keys = header.Operator is { } op
+            ? [.. OperatorNames[op].Select(name => (string.Join('.', names), name))]
+            : [(type, member.Name), (string.Join('.', names), "#ctor")];
+        var overloads = documentation.Groups
+            .Where(group => keys.Any(key => group.Key.Name == key.Name && Within(group.Key.Type, key.Type)))
+            .SelectMany(static group => group.Value)
+            .ToList();
+        var narrowed = overloads
+            .Where(overload => (header.Parameters is null || overload.Parameters.Count == header.Parameters.Count)
+                && (member.Arguments is null || overload.Arity == member.Arguments.Count))
+            .ToList();
+        var id = narrowed is [var only] ? only : new DocumentationId(block.Header, 'M', type, member.Name, member.Arguments?.Count ?? 0, [], null);
+        IReadOnlyList<HeaderType> written = [.. header.Segments.SelectMany(static segment => segment.Arguments ?? []), .. header.Parameters ?? []];
+        var atoms = written.Sum(static found => found.Atoms);
+        var measure = new HeaderMeasure(
+            block.Line, block.Header, block.Claims.Count, atoms, 0, atoms, atoms, 0, false,
+            written.Select(static found => found.Depth).DefaultIfEmpty(0).Max(), overloads.Count, narrowed.Count, "name");
+        return new HeaderInfo(id, overloads.Count, narrowed.Count, measure);
+    }
+
+    /// <summary>Whether a documented type (<c>NodaTime.Text.IPattern`1</c>) is the one a header writes, qualified as far as
+    /// it is (<c>IPattern</c>, <c>Text.IPattern</c>).</summary>
+    private static bool Within(string documented, string written)
+    {
+        var plain = TypeArity().Replace(documented, "");
+        return plain == written || plain.EndsWith($".{written}", StringComparison.Ordinal);
+    }
+
     private static string Joined(IReadOnlyList<Token> tokens) => string.Join(' ', tokens.Select(static token => token.Text));
 
     private static string ShortName(string type) => TypeArity().Replace(type.Split('.')[^1], "");
@@ -396,9 +435,44 @@ internal static partial class Measures
     /// <summary>A documentation-ID header (M: or P:) taken apart, with its overloads and measures; null for any other.</summary>
     private sealed record HeaderInfo(DocumentationId Id, int Overloads, int SameCount, HeaderMeasure Measure);
 
+    // The names C# compiles an operator to: + and - are binary or unary, so either.
+    private static readonly Dictionary<string, string[]> OperatorNames = new(StringComparer.Ordinal)
+    {
+        ["=="] = ["op_Equality"],
+        ["!="] = ["op_Inequality"],
+        ["<"] = ["op_LessThan"],
+        [">"] = ["op_GreaterThan"],
+        ["<="] = ["op_LessThanOrEqual"],
+        [">="] = ["op_GreaterThanOrEqual"],
+        ["+"] = ["op_Addition", "op_UnaryPlus"],
+        ["-"] = ["op_Subtraction", "op_UnaryNegation"],
+        ["*"] = ["op_Multiply"],
+        ["/"] = ["op_Division"],
+        ["%"] = ["op_Modulus"],
+        ["!"] = ["op_LogicalNot"],
+        ["~"] = ["op_OnesComplement"],
+        ["++"] = ["op_Increment"],
+        ["--"] = ["op_Decrement"],
+        ["&"] = ["op_BitwiseAnd"],
+        ["|"] = ["op_BitwiseOr"],
+        ["^"] = ["op_ExclusiveOr"],
+        ["<<"] = ["op_LeftShift"],
+        [">>"] = ["op_RightShift"],
+        [">>>"] = ["op_UnsignedRightShift"],
+        ["true"] = ["op_True"],
+        ["false"] = ["op_False"],
+        ["implicit"] = ["op_Implicit"],
+        ["explicit"] = ["op_Explicit"],
+    };
+
     private static HeaderInfo? HeaderOf(MeasuredBlock block, Documentation documentation, MeasureSettings settings)
     {
         var header = block.Header;
+        if (MemberHeader.Names(header))
+        {
+            return MemberHeader.Parse(header, out _) is { } named ? NameHeaderOf(block, named, documentation) : null;
+        }
+
         if (!header.StartsWith("M:", StringComparison.Ordinal) && !header.StartsWith("P:", StringComparison.Ordinal))
         {
             return null;

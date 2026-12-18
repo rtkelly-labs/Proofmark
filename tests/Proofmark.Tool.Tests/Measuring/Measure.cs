@@ -197,6 +197,61 @@ public sealed class Measure
     public void Rounding_is_on_the_exact_value_half_to_even_as_Python_rounds(double value, int digits, double rounded) =>
         Assert.Equal(rounded, Rounding.Round(value, digits));
 
+    [Fact]
+    public async Task A_name_header_names_its_overloads_and_its_noise_is_what_it_writes_to_narrow_them()
+    {
+        using var tool = new ToolHarness();
+        var claims = tool.Write("names.claims", """
+            using Lib
+            Lib.Money.Add(_, int)
+                ten -- Add(1) --> Money.Add(ten, 1)
+            Money(_)
+                Money(1) --> Money(1)
+            Money.explicit operator int
+                Money.op_Explicit(Money.Zero) --> 0
+            Box[_].Get[_, _](_, _)
+                [1] -- Get(x => x) --> 1
+            Money.Mix(Money, int, List[List[int]])
+                Money.Mix(Money.Zero, 1, "a") --> 1
+            Money.operator +(_, _)
+                Money.Zero + Money.Zero --> Money.Zero
+            Money.Zero
+                Money.Zero --> Money(0)
+            Money.Add(
+                1 --> 1
+            Money.Of[_, _]
+                1 --> 1
+            """);
+        var docs = Path.Combine(Data, "synthetic", "Lib.xml");
+
+        Assert.Equal(0, await tool.Run("measure", claims, "--docs", docs, "--format", "json"));
+
+        var file = JsonElement.Parse(tool.Out).GetProperty("files")[0];
+        var headers = file.GetProperty("headers").EnumerateArray()
+            .Select(static header => (
+                header.GetProperty("header").GetString(), header.GetProperty("written").GetInt32(), header.GetProperty("noise").GetInt32(),
+                header.GetProperty("genericDepth").GetInt32(), header.GetProperty("overloads").GetInt32(), header.GetProperty("sameCount").GetInt32(),
+                header.GetProperty("form").GetString()))
+            .ToList();
+        Assert.Equal(
+            [
+                ("Lib.Money.Add(_, int)", 2, 2, 0, 3, 3, "name"),
+                ("Money(_)", 1, 1, 0, 1, 1, "name"),
+                ("Money.explicit operator int", 0, 0, 0, 2, 2, "name"),
+                ("Box[_].Get[_, _](_, _)", 5, 5, 0, 1, 1, "name"),
+                ("Money.Mix(Money, int, List[List[int]])", 5, 5, 2, 3, 3, "name"),
+                ("Money.operator +(_, _)", 2, 2, 0, 0, 0, "name"),
+                ("Money.Zero", 0, 0, 0, 1, 1, "name"),
+                ("Money.Of[_, _]", 2, 2, 0, 2, 0, "name"),
+            ],
+            headers);
+        var lines = file.GetProperty("lines").EnumerateArray()
+            .Select(static line => (line.GetProperty("line").GetInt32(), line.GetProperty("selfQualified").GetInt32(), line.GetProperty("overloads").GetInt32(), line.GetProperty("typeParameters").GetInt32()))
+            .ToList();
+        Assert.Equal([(3, 1, 3, 0), (5, 0, 1, 0), (7, 0, 2, 0), (9, 0, 1, 3), (11, 1, 3, 0), (13, 0, 0, 0), (15, 0, 1, 0), (17, 0, 0, 0), (19, 0, 2, 2)], lines);
+        Assert.Equal(17, file.GetProperty("headerNoise").GetInt32());
+    }
+
     private static async Task<JsonElement> Json(string[] args)
     {
         using var tool = new ToolHarness();
