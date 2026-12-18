@@ -80,6 +80,7 @@ internal static class AssemblyFacts
                 }
 
                 var op = OpCode(ref il);
+                string? named;
                 if (op == ILOpCode.Switch)
                 {
                     il.Offset += 4 * il.ReadInt32();
@@ -88,11 +89,19 @@ internal static class AssemblyFacts
 
                 if (!Tokens.Contains(op))
                 {
-                    il.Offset += OperandSizes.GetValueOrDefault(op);
-                    continue;
+                    var literal = Literal(op, ref il, metadata);
+                    if (literal is null)
+                    {
+                        il.Offset += OperandSizes.GetValueOrDefault(op);
+                    }
+
+                    named = literal;
+                }
+                else
+                {
+                    named = names.Of(MetadataTokens.EntityHandle(il.ReadInt32()));
                 }
 
-                var named = names.Of(MetadataTokens.EntityHandle(il.ReadInt32()));
                 if (at is { } line && named is not null)
                 {
                     facts[line] = [.. facts.GetValueOrDefault(line) ?? [], named];
@@ -102,6 +111,22 @@ internal static class AssemblyFacts
 
         return facts.ToDictionary(static pair => pair.Key, static pair => (IReadOnlyList<string>)pair.Value);
     }
+
+    /// <summary>The constant an instruction loads, as its text, reading its operand: a const field or an enum member is
+    /// compiled to its value, so a rewrite that named another constant shows only here. Null for any other instruction,
+    /// whose operand is left unread.</summary>
+    private static string? Literal(ILOpCode op, ref BlobReader il, MetadataReader metadata) => op switch
+    {
+        >= ILOpCode.Ldc_i4_m1 and <= ILOpCode.Ldc_i4_8 => FormattableString.Invariant($"ldc {(int)op - (int)ILOpCode.Ldc_i4_0}"),
+        ILOpCode.Ldc_i4_s => FormattableString.Invariant($"ldc {il.ReadSByte()}"),
+        ILOpCode.Ldc_i4 => FormattableString.Invariant($"ldc {il.ReadInt32()}"),
+        ILOpCode.Ldc_i8 => FormattableString.Invariant($"ldc {il.ReadInt64()}L"),
+        ILOpCode.Ldc_r4 => FormattableString.Invariant($"ldc {il.ReadSingle():R}f"),
+        ILOpCode.Ldc_r8 => FormattableString.Invariant($"ldc {il.ReadDouble():R}d"),
+        ILOpCode.Ldstr => $"ldstr \"{metadata.GetUserString(MetadataTokens.UserStringHandle(il.ReadInt32() & 0xFFFFFF))}\"",
+        ILOpCode.Ldnull => "ldnull",
+        _ => null,
+    };
 
     private static ILOpCode OpCode(ref BlobReader il)
     {
