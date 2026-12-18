@@ -328,8 +328,8 @@ internal sealed class ClaimLowering
 
         // A name without parentheses is a property: `Some(1) -- IsSome --> true`.
         return operation is IdentifierExpr
-            ? $"{Receiver(receiver)}.{Escape(name)}"
-            : $"{Receiver(receiver)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
+            ? $"{Dispatches(receiver, name)}.{Escape(name)}"
+            : $"{Dispatches(receiver, name)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
     }
 
     /// <summary>
@@ -608,7 +608,7 @@ internal sealed class ClaimLowering
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
             SelectExpr select when !SyntaxFacts.IsValidIdentifier(select.Field) => Quoted(select),
-            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Receiver(operand)}.{Escape(select.Field)}" : null,
+            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Dispatches(operand, select.Field)}.{Escape(select.Field)}" : null,
             CallExpr call => Call(call),
             ListExpr list => List(list),
             MapExpr map => Map(map),
@@ -722,7 +722,7 @@ internal sealed class ClaimLowering
                 "size" when call.Names.Count == 0 && _types.IsWide(call) => $"((long){Testing}Cel.Size({receiver}))",
                 "contains" or "startsWith" or "endsWith" or "size" when call.Names.Count == 0
                     => $"{Testing}Cel.{char.ToUpperInvariant(call.Function[0])}{call.Function.Substring(1)}({receiver}{(arguments.Length > 0 ? ", " + arguments : "")})",
-                _ => $"{Receiver(receiver)}.{Escape(call.Function)}({arguments})",
+                _ => $"{Dispatches(receiver, call.Function)}.{Escape(call.Function)}({arguments})",
             };
         }
 
@@ -1255,6 +1255,25 @@ internal sealed class ClaimLowering
         var text = number.ToString("R", CultureInfo.InvariantCulture);
         text = text.IndexOfAny(['.', 'E', 'e']) < 0 ? text + ".0" : text;
         return number < 0 ? $"({text})" : text;
+    }
+
+    /// <summary>
+    /// The receiver of a call of <paramref name="name"/>: for the documented member when it is an override or an interface
+    /// implementation, checked at run time to be of its declaring type, as a receiver typed as the base or interface may
+    /// run another member, and cast to the interface an explicit implementation is reached through; else as member access
+    /// needs it.
+    /// </summary>
+    private string Dispatches(string receiver, string name)
+    {
+        if (name != target.Name || target.Dispatched.Length == 0)
+        {
+            return Receiver(receiver);
+        }
+
+        var checkedReceiver = $"{Testing}ClaimCheck.Dispatches({receiver}, static r => r is {target.Type}, \"{target.Dispatched}\", \"{name}\")";
+
+        // An explicit implementation is reached only through its interface: ((global::System.IComparable)receiver).CompareTo(…).
+        return target.Through.Length > 0 ? $"(({target.Through}){checkedReceiver})" : checkedReceiver;
     }
 
     /// <summary>A receiver as C# member access needs it: parenthesised unless it is a plain name or call.</summary>

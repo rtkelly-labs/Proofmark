@@ -152,4 +152,104 @@ public sealed class DispatchedMembers
             ],
             generated.Diagnostics);
     }
+
+    [Fact]
+    public async Task A_receiver_typed_as_the_base_or_interface_runs_the_documented_member_or_fails()
+    {
+        var generated = DocProject.Of("""
+            namespace Lib;
+
+            public abstract class Base
+            {
+                public abstract int F();
+
+                public static Base Make(bool other) => other ? new Other() : new Derived();
+            }
+
+            public sealed class Derived : Base
+            {
+                public override int F() => 2;
+            }
+
+            public class Other : Base
+            {
+                /// <summary>F, five; a further override is an Other too.</summary>
+                /// <code>
+                /// Base.Make(true) -- F() --> 5
+                /// Base.Make(false) -- F() --> 5
+                /// Base.Make(false) -- F() --> throws System.Exception
+                /// Base.Make(false).F() --> 5
+                /// Other.Make(false) -- F() --> 5
+                /// </code>
+                public override int F() => 5;
+            }
+
+            public interface IShape
+            {
+                int G();
+            }
+
+            public sealed class Square : IShape
+            {
+                /// <summary>G, three.</summary>
+                /// <code>
+                /// Square.Make(true) -- G() --> 3
+                /// Square.Make(false) -- G() --> 3
+                /// </code>
+                int IShape.G() => 3;
+
+                public static IShape Make(bool square) => square ? new Square() : new Circle();
+            }
+
+            public sealed class Circle : IShape
+            {
+                public int G() => 4;
+            }
+            """).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Base))]");
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(
+            [
+                ("Other_F_Claims.Line_19", (string?)null),
+                ("Other_F_Claims.Line_20", "PM0531 ran Derived.F, not Other.F: the receiver was a Derived"),
+                ("Other_F_Claims.Line_21", "PM0531 ran Derived.F, not Other.F: the receiver was a Derived"),
+                ("Other_F_Claims.Line_22", "PM0531 ran Derived.F, not Other.F: the receiver was a Derived"),
+                ("Other_F_Claims.Line_23", "PM0531 ran Derived.F, not Other.F: the receiver was a Derived"),
+                ("Square_G_Claims.Line_37", null),
+                ("Square_G_Claims.Line_38", "PM0531 ran Circle.G, not Square.G: the receiver was a Circle"),
+            ],
+            outcomes.OrderBy(outcome => outcome.Key, StringComparer.Ordinal).Select(outcome => (outcome.Key, outcome.Value?.Message)));
+    }
+
+    [Fact]
+    public async Task An_explicit_implementation_is_called_through_its_interface()
+    {
+        var generated = DocProject.Of("""
+            namespace Lib;
+
+            public readonly record struct Day(int N) : System.IComparable
+            {
+                public int CompareTo(Day other) => N.CompareTo(other.N);
+
+                /// <summary>Compares with any object.</summary>
+                /// <code>
+                /// Day(1) -- CompareTo(Day(1)) --> 0
+                /// Day(1) -- CompareTo(null) --> 1
+                /// Day(1) -- CompareTo("x") --> throws System.ArgumentException
+                /// </code>
+                int System.IComparable.CompareTo(object? other) => other switch
+                {
+                    null => 1,
+                    Day day => CompareTo(day),
+                    _ => throw new System.ArgumentException("not a Day", nameof(other)),
+                };
+            }
+            """).Generate();
+
+        Assert.Empty(generated.Diagnostics);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(3, outcomes.Count);
+        Assert.All(outcomes.Values, Assert.Null);
+    }
 }

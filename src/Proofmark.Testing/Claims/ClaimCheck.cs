@@ -126,7 +126,7 @@ public static class ClaimCheck
                     break;
             }
         }
-        catch (Exception thrown)
+        catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
             if (exception.IsInstanceOfType(thrown))
             {
@@ -153,6 +153,34 @@ public static class ClaimCheck
             actual();
             return 0;
         });
+    }
+
+    /// <summary>
+    /// The receiver of a claim on an override or interface implementation, checked to be of the type that declares it, so
+    /// the claim runs the documented member: a receiver typed as the base or interface may hold another override.
+    /// <code>
+    /// Other.F, Base.Make() -- F() --> 5, Make() gives an Other    ──▶ the Other
+    /// Other.F, Base.Make() -- F() --> 5, Make() gives a Derived   ──▶ PM0531 ran Derived.F, not Other.F: the receiver was a Derived
+    /// </code>
+    /// A null receiver is passed on, for the call to throw as it would.
+    /// </summary>
+    /// <typeparam name="T">The receiver's type, as the claim's call sees it.</typeparam>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="runs">Whether a receiver is of the declaring type: a type test, <c>r =&gt; r is Other</c>.</param>
+    /// <param name="type">The declaring type's name, for the message.</param>
+    /// <param name="member">The documented member's name, for the message.</param>
+    /// <returns><paramref name="receiver"/>.</returns>
+    [StackTraceHidden]
+    public static T Dispatches<T>(T receiver, Func<object?, bool> runs, string type, string member)
+    {
+        ArgumentNullException.ThrowIfNull(runs);
+        if (receiver is null || runs(receiver))
+        {
+            return receiver;
+        }
+
+        var ran = receiver.GetType().Name;
+        throw new ClaimFailedException("PM0531", $"ran {ran}.{member}, not {type}.{member}: the receiver was a {ran}");
     }
 
     /// <summary>
