@@ -154,7 +154,7 @@ checked: one that runs another member, or whose cast converts nothing, is PM0531
 `==` on a documented `operator ==` is C#'s. A member no claim documents is PM0532; a type's block is a legend, not run.
 A claim's pure CEL is typed with the Checker's rules: one CEL refuses keeps the Checker's PM02xx (`1, 2 -- Add() --> 1
 + 1.5` is PM0202), and the rest runs as CEL does, ints 64-bit and checked. Claims never say async: a plain input at a
-`Task<T>` or `ValueTask<T>` place is given completed, and a lambda for a delegate returning one is written async.
+`Task<T>` or `ValueTask<T>` place is given completed, and a lambda for a delegate returning one is written async, each in a params array too.
 A claim checks a stand-in at a delegate parameter: `(f not called)` and `f(1) runs` name it by the parameter or by the
 name the claim passes. A lambda or definition passed there records its calls; an undefined name becomes a recording
 delegate returning a default, unless the call infers a type argument from what it returns (`Map(f)`). A note fails as
