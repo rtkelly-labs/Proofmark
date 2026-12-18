@@ -5,7 +5,7 @@ using Xunit;
 namespace Proofmark.Generator.Tests;
 
 /// <summary>Pipeline models compare by value, so the generator can cache them.</summary>
-public sealed class Model
+public sealed class ModelEquality
 {
     [Fact]
     public void Equatable_arrays_compare_by_items()
