@@ -79,6 +79,18 @@ internal static class GeneratorOracle
                 /// </code>
                 public int Read(int n) => n;
             }
+
+            // The same block on a constructor, whose claims name its type: "Gauge(2).N --> 2" seeds it.
+            public sealed class Gauge
+            {
+                /// <summary>Makes a gauge.</summary>
+                /// <code>
+                /// {{line}}
+                /// </code>
+                public Gauge(int n) => N = n;
+
+                public int N { get; }
+            }
             """;
         var compiled = CSharpCompilation.Create("Lib", [CSharpSyntaxTree.ParseText(library, Parse, LibPath)], Platform.Value, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         using var image = new MemoryStream();
@@ -152,7 +164,7 @@ internal static class GeneratorOracle
     // the library's own types and members.
     private static readonly HashSet<string> Helpers = new(StringComparer.Ordinal)
     {
-        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc", "Meter", "Read",
+        "global", "Proofmark", "Testing", "ClaimCheck", "Cel", "ClaimEquality", "System", "Linq", "Enumerable", "Array", "Empty", "Lib", "Calc", "Tags", "Add", "One", "Inc", "Meter", "Read", "Gauge", "N",
     };
 
     /// <summary>
