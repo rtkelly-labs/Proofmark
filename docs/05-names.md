@@ -62,7 +62,7 @@ M:Lib.Calendar.Day.Of(System.Int32)
     Lib.Calendar.Day.Of(1) --> Day(1)
 ```
 
-A claim that calls another member is PM0531:
+A claim that calls another member is PM0531 ([07-binding.md](./07-binding.md) has the rest):
 
 ```claims refuses PM0531
 M:Lib.Calendar.Day.Of(System.Int32)
