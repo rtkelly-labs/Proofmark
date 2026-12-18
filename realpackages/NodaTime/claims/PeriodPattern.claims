@@ -4,53 +4,53 @@
 
 M:NodaTime.Text.PeriodPattern.Parse(System.String)
 # test Text/PeriodPatternTest.Roundtrip.cs:22 ParseFailureData[0]
-    PeriodPattern.Roundtrip -- Parse("X5H") --> Fail    message: "The value string does not match a simple character in the format string \"P\"."
+    PeriodPattern.Roundtrip -- Parse("X5H") --> Fail("The value string does not match a simple character in the format string \"P\".")
 # test Text/PeriodPatternTest.Roundtrip.cs:23 ParseFailureData[1]
-    PeriodPattern.Roundtrip -- Parse("") --> Fail    message: "The value string is empty."
+    PeriodPattern.Roundtrip -- Parse("") --> Fail("The value string is empty.")
 # test Text/PeriodPatternTest.Roundtrip.cs:24 ParseFailureData[2]
-    PeriodPattern.Roundtrip -- Parse("PJ") --> Fail    message: "The value string does not include a number in the expected position."
+    PeriodPattern.Roundtrip -- Parse("PJ") --> Fail("The value string does not include a number in the expected position.")
 # test Text/PeriodPatternTest.Roundtrip.cs:25 ParseFailureData[3]
-    PeriodPattern.Roundtrip -- Parse("P5J") --> Fail    message: "The period unit specifier 'J' is invalid."
+    PeriodPattern.Roundtrip -- Parse("P5J") --> Fail("The period unit specifier 'J' is invalid.")
 # test Text/PeriodPatternTest.Roundtrip.cs:26 ParseFailureData[4]
-    PeriodPattern.Roundtrip -- Parse("P5D10M") --> Fail    message: "The period unit specifier 'M' appears at the wrong place in the input string."
+    PeriodPattern.Roundtrip -- Parse("P5D10M") --> Fail("The period unit specifier 'M' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.Roundtrip.cs:27 ParseFailureData[5]
-    PeriodPattern.Roundtrip -- Parse("P6M5D6D") --> Fail    message: "The period unit specifier 'D' appears multiple times in the input string."
+    PeriodPattern.Roundtrip -- Parse("P6M5D6D") --> Fail("The period unit specifier 'D' appears multiple times in the input string.")
 # test Text/PeriodPatternTest.Roundtrip.cs:28 ParseFailureData[6]
-    PeriodPattern.Roundtrip -- Parse("PT5M10H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+    PeriodPattern.Roundtrip -- Parse("PT5M10H") --> Fail("The period unit specifier 'H' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.Roundtrip.cs:29 ParseFailureData[7]
-    PeriodPattern.Roundtrip -- Parse("P5H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+    PeriodPattern.Roundtrip -- Parse("P5H") --> Fail("The period unit specifier 'H' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.Roundtrip.cs:30 ParseFailureData[8]
-    PeriodPattern.Roundtrip -- Parse("PT5Y") --> Fail    message: "The period unit specifier 'Y' appears at the wrong place in the input string."
+    PeriodPattern.Roundtrip -- Parse("PT5Y") --> Fail("The period unit specifier 'Y' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.Roundtrip.cs:31 ParseFailureData[9]
-    PeriodPattern.Roundtrip -- Parse("PX") --> Fail    message: "The value string does not include a number in the expected position."
+    PeriodPattern.Roundtrip -- Parse("PX") --> Fail("The value string does not include a number in the expected position.")
 # test Text/PeriodPatternTest.Roundtrip.cs:32 ParseFailureData[10]
-    PeriodPattern.Roundtrip -- Parse("P10M-") --> Fail    message: "Input string ended unexpectedly early."
+    PeriodPattern.Roundtrip -- Parse("P10M-") --> Fail("Input string ended unexpectedly early.")
 # test Text/PeriodPatternTest.Roundtrip.cs:33 ParseFailureData[11]
-    PeriodPattern.Roundtrip -- Parse("P5") --> Fail    message: "Input string ended unexpectedly early."
+    PeriodPattern.Roundtrip -- Parse("P5") --> Fail("Input string ended unexpectedly early.")
 # test Text/PeriodPatternTest.Roundtrip.cs:35 ParseFailureData[12]
-    PeriodPattern.Roundtrip -- Parse("P2147483648Y") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P2147483648Y") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:36 ParseFailureData[13]
-    PeriodPattern.Roundtrip -- Parse("P-2147483649Y") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P-2147483649Y") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:37 ParseFailureData[14]
-    PeriodPattern.Roundtrip -- Parse("P2147483648M") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P2147483648M") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:38 ParseFailureData[15]
-    PeriodPattern.Roundtrip -- Parse("P-2147483649M") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P-2147483649M") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:39 ParseFailureData[16]
-    PeriodPattern.Roundtrip -- Parse("P2147483648W") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P2147483648W") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:40 ParseFailureData[17]
-    PeriodPattern.Roundtrip -- Parse("P-2147483649W") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P-2147483649W") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:41 ParseFailureData[18]
-    PeriodPattern.Roundtrip -- Parse("P2147483648D") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P2147483648D") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:42 ParseFailureData[19]
-    PeriodPattern.Roundtrip -- Parse("P-2147483649D") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("P-2147483649D") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:45 ParseFailureData[20]
-    PeriodPattern.Roundtrip -- Parse("PT9223372036854775808X") --> Fail    message: "The value 9223372036854775808 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("PT9223372036854775808X") --> Fail("The value 9223372036854775808 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:46 ParseFailureData[21]
-    PeriodPattern.Roundtrip -- Parse("PT-9223372036854775809X") --> Fail    message: "The value -9223372036854775809 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("PT-9223372036854775809X") --> Fail("The value -9223372036854775809 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:47 ParseFailureData[22]
-    PeriodPattern.Roundtrip -- Parse("PT10000000000000000000X") --> Fail    message: "The value 10000000000000000000 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("PT10000000000000000000X") --> Fail("The value 10000000000000000000 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:48 ParseFailureData[23]
-    PeriodPattern.Roundtrip -- Parse("PT-10000000000000000000X") --> Fail    message: "The value -10000000000000000000 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.Roundtrip -- Parse("PT-10000000000000000000X") --> Fail("The value -10000000000000000000 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.Roundtrip.cs:52 ParseOnlyData[0]
     PeriodPattern.Roundtrip -- Parse("PT005H") --> Ok(Period.FromHours(5))
 # test Text/PeriodPatternTest.Roundtrip.cs:53 ParseOnlyData[1]
@@ -90,67 +90,67 @@ M:NodaTime.Text.PeriodPattern.Parse(System.String)
 # test Text/PeriodPatternTest.Roundtrip.cs:85 FormatAndParseData[15]
     PeriodPattern.Roundtrip -- Parse("PT1H-1M") --> Ok(Period.FromHours(1) + Period.FromMinutes(-1))
 # test Text/PeriodPatternTest.NormalizingIso.cs:20 ParseFailureData[0]
-    PeriodPattern.NormalizingIso -- Parse("X5H") --> Fail    message: "The value string does not match a simple character in the format string \"P\"."
+    PeriodPattern.NormalizingIso -- Parse("X5H") --> Fail("The value string does not match a simple character in the format string \"P\".")
 # test Text/PeriodPatternTest.NormalizingIso.cs:21 ParseFailureData[1]
-    PeriodPattern.NormalizingIso -- Parse("") --> Fail    message: "The value string is empty."
+    PeriodPattern.NormalizingIso -- Parse("") --> Fail("The value string is empty.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:22 ParseFailureData[2]
-    PeriodPattern.NormalizingIso -- Parse("P5J") --> Fail    message: "The period unit specifier 'J' is invalid."
+    PeriodPattern.NormalizingIso -- Parse("P5J") --> Fail("The period unit specifier 'J' is invalid.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:23 ParseFailureData[3]
-    PeriodPattern.NormalizingIso -- Parse("P5D10M") --> Fail    message: "The period unit specifier 'M' appears at the wrong place in the input string."
+    PeriodPattern.NormalizingIso -- Parse("P5D10M") --> Fail("The period unit specifier 'M' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:24 ParseFailureData[4]
-    PeriodPattern.NormalizingIso -- Parse("P6M5D6D") --> Fail    message: "The period unit specifier 'D' appears multiple times in the input string."
+    PeriodPattern.NormalizingIso -- Parse("P6M5D6D") --> Fail("The period unit specifier 'D' appears multiple times in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:25 ParseFailureData[5]
-    PeriodPattern.NormalizingIso -- Parse("PT5M10H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+    PeriodPattern.NormalizingIso -- Parse("PT5M10H") --> Fail("The period unit specifier 'H' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:26 ParseFailureData[6]
-    PeriodPattern.NormalizingIso -- Parse("P5H") --> Fail    message: "The period unit specifier 'H' appears at the wrong place in the input string."
+    PeriodPattern.NormalizingIso -- Parse("P5H") --> Fail("The period unit specifier 'H' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:27 ParseFailureData[7]
-    PeriodPattern.NormalizingIso -- Parse("PT5Y") --> Fail    message: "The period unit specifier 'Y' appears at the wrong place in the input string."
+    PeriodPattern.NormalizingIso -- Parse("PT5Y") --> Fail("The period unit specifier 'Y' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:29 ParseFailureData[8]
-    PeriodPattern.NormalizingIso -- Parse("P") --> Fail    message: "The specified period was empty."
+    PeriodPattern.NormalizingIso -- Parse("P") --> Fail("The specified period was empty.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:30 ParseFailureData[9]
-    PeriodPattern.NormalizingIso -- Parse("PX") --> Fail    message: "The value string does not include a number in the expected position."
+    PeriodPattern.NormalizingIso -- Parse("PX") --> Fail("The value string does not include a number in the expected position.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:31 ParseFailureData[10]
-    PeriodPattern.NormalizingIso -- Parse("P10M-") --> Fail    message: "Input string ended unexpectedly early."
+    PeriodPattern.NormalizingIso -- Parse("P10M-") --> Fail("Input string ended unexpectedly early.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:32 ParseFailureData[11]
-    PeriodPattern.NormalizingIso -- Parse("P5") --> Fail    message: "Input string ended unexpectedly early."
+    PeriodPattern.NormalizingIso -- Parse("P5") --> Fail("Input string ended unexpectedly early.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:35 ParseFailureData[12]
-    PeriodPattern.NormalizingIso -- Parse("P2147483648Y") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P2147483648Y") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:36 ParseFailureData[13]
-    PeriodPattern.NormalizingIso -- Parse("P-2147483649Y") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649Y") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:37 ParseFailureData[14]
-    PeriodPattern.NormalizingIso -- Parse("P2147483648M") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P2147483648M") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:38 ParseFailureData[15]
-    PeriodPattern.NormalizingIso -- Parse("P-2147483649M") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649M") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:39 ParseFailureData[16]
-    PeriodPattern.NormalizingIso -- Parse("P2147483648W") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P2147483648W") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:40 ParseFailureData[17]
-    PeriodPattern.NormalizingIso -- Parse("P-2147483649W") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649W") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:41 ParseFailureData[18]
-    PeriodPattern.NormalizingIso -- Parse("P2147483648D") --> Fail    message: "The value 2147483648 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P2147483648D") --> Fail("The value 2147483648 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:42 ParseFailureData[19]
-    PeriodPattern.NormalizingIso -- Parse("P-2147483649D") --> Fail    message: "The value -2147483649 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("P-2147483649D") --> Fail("The value -2147483649 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:46 ParseFailureData[20]
-    PeriodPattern.NormalizingIso -- Parse("PT9223372036854775808X") --> Fail    message: "The value 9223372036854775808 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("PT9223372036854775808X") --> Fail("The value 9223372036854775808 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:47 ParseFailureData[21]
-    PeriodPattern.NormalizingIso -- Parse("PT-9223372036854775809X") --> Fail    message: "The value -9223372036854775809 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("PT-9223372036854775809X") --> Fail("The value -9223372036854775809 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:48 ParseFailureData[22]
-    PeriodPattern.NormalizingIso -- Parse("PT10000000000000000000X") --> Fail    message: "The value 10000000000000000000 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("PT10000000000000000000X") --> Fail("The value 10000000000000000000 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:49 ParseFailureData[23]
-    PeriodPattern.NormalizingIso -- Parse("PT-10000000000000000000X") --> Fail    message: "The value -10000000000000000000 is out of the legal range for the NodaTime.Period type."
+    PeriodPattern.NormalizingIso -- Parse("PT-10000000000000000000X") --> Fail("The value -10000000000000000000 is out of the legal range for the NodaTime.Period type.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:51 ParseFailureData[24]
-    PeriodPattern.NormalizingIso -- Parse("P5.5S") --> Fail    message: "The period unit specifier '.' appears at the wrong place in the input string."
+    PeriodPattern.NormalizingIso -- Parse("P5.5S") --> Fail("The period unit specifier '.' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:52 ParseFailureData[25]
-    PeriodPattern.NormalizingIso -- Parse("PT.5S") --> Fail    message: "The value string does not include a number in the expected position."
+    PeriodPattern.NormalizingIso -- Parse("PT.5S") --> Fail("The value string does not include a number in the expected position.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:53 ParseFailureData[26]
-    PeriodPattern.NormalizingIso -- Parse("PT0.5X") --> Fail    message: "The value string does not match a simple character in the format string \"S\"."
+    PeriodPattern.NormalizingIso -- Parse("PT0.5X") --> Fail("The value string does not match a simple character in the format string \"S\".")
 # test Text/PeriodPatternTest.NormalizingIso.cs:54 ParseFailureData[27]
-    PeriodPattern.NormalizingIso -- Parse("PT0.X") --> Fail    message: "The value string does not include a number in the expected position."
+    PeriodPattern.NormalizingIso -- Parse("PT0.X") --> Fail("The value string does not include a number in the expected position.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:55 ParseFailureData[28]
-    PeriodPattern.NormalizingIso -- Parse("PT5S0.5S") --> Fail    message: "The period unit specifier '.' appears at the wrong place in the input string."
+    PeriodPattern.NormalizingIso -- Parse("PT5S0.5S") --> Fail("The period unit specifier '.' appears at the wrong place in the input string.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:56 ParseFailureData[29]
-    PeriodPattern.NormalizingIso -- Parse("PT5.") --> Fail    message: "The value string does not include a number in the expected position."
+    PeriodPattern.NormalizingIso -- Parse("PT5.") --> Fail("The value string does not include a number in the expected position.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:57 ParseFailureData[30]
-    PeriodPattern.NormalizingIso -- Parse("PT5.5SX") --> Fail    message: "Expected end of input, but more data remains."
+    PeriodPattern.NormalizingIso -- Parse("PT5.5SX") --> Fail("Expected end of input, but more data remains.")
 # test Text/PeriodPatternTest.NormalizingIso.cs:61 ParseOnlyData[0]
     PeriodPattern.NormalizingIso -- Parse("PT005H") --> Ok(Period.FromHours(5))
 # test Text/PeriodPatternTest.NormalizingIso.cs:62 ParseOnlyData[1]

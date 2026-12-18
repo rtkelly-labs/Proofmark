@@ -22,17 +22,17 @@ M:NodaTime.Text.OffsetDatePattern.Create(System.String,System.Globalization.Cult
 
 M:NodaTime.Text.OffsetDatePattern.Parse(System.String)
 # test Text/OffsetDatePatternTest.cs:39 ParseFailureData[0]
-    OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail    message: "The value string does not match the required number from the format string \"dd\"."
+    OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
 # test Text/OffsetDatePatternTest.cs:40 ParseFailureData[1]
-    OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("29 02 2001") --> Fail    message: "The day 29 is out of range in month 2 of year 2001."
+    OffsetDatePattern.Create("dd MM uuuu", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("29 02 2001") --> Fail("The day 29 is out of range in month 2 of year 2001.")
 # test Text/OffsetDatePatternTest.cs:41 ParseFailureData[2]
-    OffsetDatePattern.Create("(c)", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("(xxx)") --> Fail    message: "The specified calendar id is not recognized."
+    OffsetDatePattern.Create("(c)", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("(xxx)") --> Fail("The specified calendar id is not recognized.")
 # test Text/OffsetDatePatternTest.cs:44 ParseFailureData[3]
-    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("0000-01-01 +18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("0000-01-01 +18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
 # test Text/OffsetDatePatternTest.cs:45 ParseFailureData[4]
-    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("0000-01-01 -18:01") --> Fail    message: "Value is out of the legal range for the NodaTime.Offset type."
+    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("0000-01-01 -18:01") --> Fail("Value is out of the legal range for the NodaTime.Offset type.")
 # test Text/OffsetDatePatternTest.cs:46 ParseFailureData[5]
-    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("-9999-01-01 +00:00") --> Fail    message: "The value -9999 is out of range for the field 'u' in the NodaTime.OffsetDate type."
+    OffsetDatePattern.Create("uuuu-MM-dd o<+HH:mm>", CultureInfo.InvariantCulture, LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("-9999-01-01 +00:00") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.OffsetDate type.")
 # test Text/OffsetDatePatternTest.cs:64 FormatAndParseData[1]
     OffsetDatePattern.Create("uuuu-MM-dd(c';'o<g>)", CultureInfo.GetCultureInfo("en-US"), LocalDate(2000, 1, 1).WithOffset(Offset.Zero)) -- Parse("2009-06-15(ISO;+01)") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90).Date.WithOffset(Offset.FromHours(1)))
 # test Text/OffsetDatePatternTest.cs:66 FormatAndParseData[3]
