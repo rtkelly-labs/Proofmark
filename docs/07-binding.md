@@ -119,10 +119,10 @@ M:Lib.Money.op_Addition(Lib.Money,Lib.Money)
     Money(1) + Money(2) --> Money(3)
 
 M:Lib.Money.op_Implicit(System.Decimal)~Lib.Money
-    2 --> Money(2)
+    2.5 --> Money(2.5)
 
 M:Lib.Money.op_Explicit(Lib.Money)~System.Decimal
-    Money(2) --> 2
+    Money(2.5) --> 2.5
 ```
 
 A claim that never reads the property it documents is PM0531:
