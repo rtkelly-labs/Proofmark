@@ -39,7 +39,7 @@ public static class ScenarioParser
     /// <param name="text">The text.</param>
     /// <param name="cancellationToken">Checked before each line, scenario and step.</param>
     /// <returns>
-    /// <c>"Feature: f\n Scenario: s\n  When 1 ── Inc()\n  Then 2" ──▶ one claim: when 1 ── Inc(), then 2</c>.
+    /// <c>"Feature: f\n Scenario: s\n  When 1 -- Inc()\n  Then 2" ──▶ one claim: when 1 -- Inc(), then 2</c>.
     /// </returns>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static ScenarioParseResult Parse(string text, CancellationToken cancellationToken = default)
@@ -231,7 +231,7 @@ internal sealed class ScenarioBuilder(
         {
             Refuse(
                 "PM0604",
-                "the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)",
+                $"the scenario has no When; a scenario has one call under test, e.g. When cart, card {ClaimArrows.Call} _orders.Place(cart, card)",
                 scenario.Location,
                 scenario.Keyword.Length);
             return null;
@@ -533,7 +533,7 @@ internal sealed class ScenarioBuilder(
             for (var i = 0; i < tokens.Count; i++)
             {
                 if (tokens[i].Kind == TokenKind.Identifier && !placeholders.Contains(i) && !scopes.Binds(i) &&
-                    (i == 0 || tokens[i - 1].Kind != TokenKind.Dot) && tokens[i + 1].Kind != TokenKind.Colon &&
+                    !IsFieldName(tokens, i) && tokens[i + 1].Kind != TokenKind.Colon &&
                     Examples.Exists(block => block.Columns.Contains(tokens[i].Text)))
                 {
                     builder.Refuse(
@@ -546,6 +546,11 @@ internal sealed class ScenarioBuilder(
 
             return new string(chars);
         }
+
+        /// <summary>Whether the identifier is a selected field: <c>a.b</c> or <c>a.?b</c>, not a ternary <c>c ? b : d</c>.</summary>
+        private static bool IsFieldName(IReadOnlyList<Token> tokens, int index) =>
+            index > 0 && (tokens[index - 1].Kind == TokenKind.Dot ||
+                (tokens[index - 1].Kind == TokenKind.Question && index > 1 && tokens[index - 2].Kind == TokenKind.Dot));
 
         private void Check(Step step, Token open, string name, int end, ScenarioBuilder builder)
         {
@@ -577,7 +582,10 @@ internal sealed class ScenarioBuilder(
     /// </summary>
     private sealed class Scopes
     {
-        private static readonly string[] Macros = ["all", "exists", "exists_one", "map", "filter"];
+        private static readonly string[] Macros =
+            ["all", "exists", "exists_one", "map", "filter", "existsOne", "transformList", "transformMap", "optMap", "optFlatMap"];
+
+        private static readonly string[] TwoVariableMacros = ["all", "exists", "existsOne", "transformList", "transformMap"];
 
         private readonly IReadOnlyList<Token> _tokens;
 
@@ -599,6 +607,11 @@ internal sealed class ScenarioBuilder(
                          tokens[i + 2].Kind == TokenKind.Identifier && tokens[i + 3].Kind == TokenKind.Comma)
                 {
                     Bind(i + 2, i + 4, End(i + 4, atComma: false));
+                    if (Array.IndexOf(TwoVariableMacros, tokens[i].Text) >= 0 &&
+                        tokens[i + 4].Kind == TokenKind.Identifier && tokens[i + 5].Kind == TokenKind.Comma)
+                    {
+                        Bind(i + 4, i + 6, End(i + 6, atComma: false));
+                    }
                 }
             }
         }

@@ -116,12 +116,12 @@ internal static class Scenario
                 break;
             case ListExpr l:
                 text.Append('[');
-                text.Append(string.Join(" ", l.Elements.Select(Prefix)));
+                text.Append(string.Join(" ", l.Elements.Select((e, i) => (l.IsOptional(i) ? "?" : string.Empty) + Prefix(e))));
                 text.Append(']');
                 break;
             case MapExpr m:
                 text.Append('{');
-                text.Append(string.Join(" ", m.Entries.Select(e => Prefix(e.Key) + ":" + Prefix(e.Value))));
+                text.Append(string.Join(" ", m.Entries.Select(e => (e.IsOptional ? "?" : string.Empty) + Prefix(e.Key) + ":" + Prefix(e.Value))));
                 text.Append('}');
                 break;
             case ComprehensionExpr c:

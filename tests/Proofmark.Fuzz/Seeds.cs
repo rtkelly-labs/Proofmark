@@ -31,7 +31,8 @@ internal static partial class Seeds
         var counts = new[]
         {
             Save(output, "expressions", conformance.Concat(literals.Where(static s => !s.Contains('\n', StringComparison.Ordinal)))),
-            Save(output, "claims", literals.Where(static s => s.Contains('─', StringComparison.Ordinal))),
+            // A claim has an arrow in either spelling; the ASCII one also seeds 1--2, which must stay CEL.
+            Save(output, "claims", literals.Where(static s => s.Contains('─', StringComparison.Ordinal) || s.Contains("--", StringComparison.Ordinal))),
             Save(output, "gherkin", features.Concat(literals.Where(static s => s.Contains("Feature", StringComparison.Ordinal)))),
             Save(output, "sourcemaps", features),
         };

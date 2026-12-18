@@ -8,7 +8,7 @@ namespace Proofmark.Testing;
 /// message, and is hidden from the stack trace, so the top frame is the generated line, which <c>#line</c> maps to the
 /// claim's own doc line.
 /// <code>
-/// Some(2) ── Map(x => x + 1) ──▶ Some(4), it gave Some(3) ──▶ PM0501 Some(2) ── Map(x => x + 1) ──▶ Some(4) does not hold: it gave Some(3)
+/// Some(2) -- Map(x => x + 1) --> Some(4), it gave Some(3) ──▶ PM0501 Some(2) -- Map(x => x + 1) --> Some(4) does not hold: it gave Some(3)
 /// (f not called), f was called with (1)                    ──▶ PM0502 f was called once, with (1); the claim says it was not called
 /// </code>
 /// </summary>

@@ -35,6 +35,18 @@ public enum ValueKind
 
     /// <summary>An error, carried as a value: errors never throw.</summary>
     Error,
+
+    /// <summary>A type, as a value: <c>int</c>, <c>list</c>, or what <c>type(x)</c> gives.</summary>
+    Type,
+
+    /// <summary>A point in time, <c>google.protobuf.Timestamp</c>: <c>timestamp('2009-02-13T23:31:30Z')</c>.</summary>
+    Timestamp,
+
+    /// <summary>A span of time, <c>google.protobuf.Duration</c>: <c>duration('1h30m')</c>.</summary>
+    Duration,
+
+    /// <summary>An optional, from CEL's optional types: a value, <c>optional.of(1)</c>, or none, <c>optional.none()</c>.</summary>
+    Optional,
 }
 
 /// <summary>
@@ -131,6 +143,31 @@ public abstract class Value : IEquatable<Value>
     /// <param name="entries">The entries, in order.</param>
     /// <returns><c>Value.Map([new(Value.Of("a"), Value.Of(1))]) ──▶ {"a": 1}</c>.</returns>
     public static Value Map(IEnumerable<KeyValuePair<Value, Value>> entries) => MapValue.Create(entries ?? []);
+
+    /// <summary>A type, as a value: what <c>type(x)</c> gives and what <c>int</c> or <c>list</c> denote.</summary>
+    /// <param name="name">The type's name, such as <c>int</c>, <c>list</c> or <c>null_type</c>.</param>
+    /// <returns><c>Value.Type("int") ──▶ int</c>.</returns>
+    public static TypeValue Type(string name) => new(name ?? string.Empty);
+
+    /// <summary>A timestamp, from seconds since 1970-01-01T00:00:00Z and the nanoseconds past them.</summary>
+    /// <param name="seconds">Whole seconds since the Unix epoch.</param>
+    /// <param name="nanos">Nanoseconds past them, which may be negative or more than a second.</param>
+    /// <returns><c>Value.Timestamp(0, 0) ──▶ timestamp("1970-01-01T00:00:00Z")</c>; an error outside the years 1 to 9999.</returns>
+    public static Value Timestamp(long seconds, int nanos) => Time.Timestamp((seconds * Time.Billion) + nanos);
+
+    /// <summary>A duration, from seconds and nanoseconds.</summary>
+    /// <param name="seconds">Whole seconds.</param>
+    /// <param name="nanos">Nanoseconds more, which may be negative or more than a second.</param>
+    /// <returns><c>Value.Duration(90, 0) ──▶ duration("90s")</c>; an error beyond ten thousand years either way.</returns>
+    public static Value Duration(long seconds, int nanos) => Time.Duration((seconds * Time.Billion) + nanos);
+
+    /// <summary>The optional with no value, <c>optional.none()</c>.</summary>
+    public static OptionalValue OptionalNone { get; } = new(null);
+
+    /// <summary>An optional holding a value, <c>optional.of(value)</c>; an error is the result instead.</summary>
+    /// <param name="value">The value it holds, which may be <c>null</c> or another optional.</param>
+    /// <returns><c>Value.OptionalOf(Value.Of(1L)) ──▶ optional.of(1)</c>.</returns>
+    public static Value OptionalOf(Value value) => value as ErrorValue ?? (Value)new OptionalValue(value ?? Null);
 
     /// <summary>An error with a stable code and a message.</summary>
     /// <param name="code">The code, such as <c>PM0302</c>.</param>
@@ -380,4 +417,59 @@ public sealed class ErrorValue(string code, string message) : Value
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Code);
 
     internal override void Write(StringBuilder text) => text.Append("error(").Append(Code).Append(' ').Append(Message).Append(')');
+}
+
+/// <summary>
+/// A type, as a value. Type parameters are erased, as in CEL: <c>type([1]) == type(['a'])</c>, and both are <c>list</c>.
+/// </summary>
+public sealed class TypeValue : Value
+{
+    internal TypeValue(string name) => Name = name;
+
+    /// <inheritdoc/>
+    public override ValueKind Kind => ValueKind.Type;
+
+    /// <summary>The type's name, such as <c>int</c>, <c>list</c> or <c>null_type</c>.</summary>
+    public string Name { get; }
+
+    /// <inheritdoc/>
+    public override bool Equals(Value? other) => other is TypeValue t && string.Equals(t.Name, Name, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+
+    internal override void Write(StringBuilder text) => text.Append(Name);
+}
+
+/// <summary>An optional, from CEL's optional types: a value (<c>optional.of(1)</c>) or none (<c>optional.none()</c>).</summary>
+public sealed class OptionalValue : Value
+{
+    internal OptionalValue(Value? inner) => Inner = inner;
+
+    /// <inheritdoc/>
+    public override ValueKind Kind => ValueKind.Optional;
+
+    /// <summary>The value it holds, or <c>null</c> for none.</summary>
+    public Value? Inner { get; }
+
+    /// <summary>Whether it holds a value.</summary>
+    public bool HasValue => Inner is not null;
+
+    /// <inheritdoc/>
+    public override bool Equals(Value? other) => other is OptionalValue o && (o.Inner is null ? Inner is null : o.Inner.Equals(Inner));
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Inner?.GetHashCode() ?? -1;
+
+    internal override void Write(StringBuilder text)
+    {
+        if (Inner is null)
+        {
+            text.Append("optional.none()");
+            return;
+        }
+
+        Inner.Write(text.Append("optional.of("));
+        text.Append(')');
+    }
 }

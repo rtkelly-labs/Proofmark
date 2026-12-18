@@ -28,7 +28,10 @@ public static partial class ValueOperations
         _ => Errors.Binary("in", item, container),
     };
 
-    /// <summary>Indexing: a list by a whole number (an int, a uint, or a double with no fraction), or a map by key.</summary>
+    /// <summary>
+    /// Indexing: a list by a whole number (an int, a uint, or a double with no fraction), or a map by key. An optional is
+    /// indexed as <see cref="OptionalIndex"/> does: <c>optional.of([1])[5] ──▶ optional.none()</c>.
+    /// </summary>
     /// <param name="container">The list or map.</param>
     /// <param name="index">The index or key.</param>
     /// <returns><c>[1, 2][1] ──▶ 2</c>, <c>{"a": 1}["a"] ──▶ 1</c>, <c>[1][5] ──▶ error</c>, <c>{}["x"] ──▶ error</c>.</returns>
@@ -41,10 +44,14 @@ public static partial class ValueOperations
             var i => l.Items[(int)i.Value],
         },
         MapValue m => m.TryGet(index, out var value) ? value : Errors.MissingKey(index),
+        OptionalValue o => OptionalIndex(o, index),
         _ => Errors.Needs("'[]'", "a list or a map", container),
     };
 
-    /// <summary>Field selection, <c>m.f</c>: the value of the map's key <c>"f"</c>.</summary>
+    /// <summary>
+    /// Field selection, <c>m.f</c>: the value of the map's key <c>"f"</c>. From an optional it chains, as
+    /// <see cref="OptionalSelect"/> does: <c>optional.of({}).f ──▶ optional.none()</c>.
+    /// </summary>
     /// <param name="operand">The map.</param>
     /// <param name="field">The field name.</param>
     /// <returns><c>{"a": 1}.a ──▶ 1</c>, <c>{}.a ──▶ error</c>, <c>(1).a ──▶ error</c>.</returns>
@@ -52,10 +59,11 @@ public static partial class ValueOperations
     {
         ErrorValue => operand,
         MapValue m => m.TryGet(Value.Of(field), out var value) ? value : Errors.MissingKey(Value.Of(field)),
+        OptionalValue o => Chained(o, field, field),
         _ => Errors.Fieldless(operand, field),
     };
 
-    /// <summary>The presence test <c>has(m.f)</c>: whether the map has the key <c>"f"</c>.</summary>
+    /// <summary>The presence test <c>has(m.f)</c>: whether the map has the key <c>"f"</c>; of an optional, whether it has a value that has one.</summary>
     /// <param name="operand">The map.</param>
     /// <param name="field">The field name.</param>
     /// <returns><c>has({"a": 1}.a) ──▶ true</c>, <c>has({}.a) ──▶ false</c>, <c>has((1).a) ──▶ error</c>.</returns>
@@ -63,6 +71,7 @@ public static partial class ValueOperations
     {
         ErrorValue => operand,
         MapValue m => Value.Of(m.TryGet(Value.Of(field), out _)),
+        OptionalValue o => o.Inner is null ? Value.False : Has(o.Inner, field),
         _ => Errors.Fieldless(operand, field),
     };
 

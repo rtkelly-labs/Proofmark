@@ -44,6 +44,12 @@ public static class Parser
 {
     private const string Accumulator = "@result";
 
+    /// <summary>
+    /// The step of <c>transformMap</c>: the running map with one more entry. No text can name it; the checker and the
+    /// evaluator know it only inside a comprehension.
+    /// </summary>
+    internal const string MapInsert = "@mapInsert";
+
     private static readonly HashSet<string> ReservedWords = new(StringComparer.Ordinal)
     {
         "as", "break", "const", "continue", "else", "for", "function", "if", "import", "let", "loop", "package",
@@ -223,26 +229,40 @@ public static class Parser
             {
                 switch (Current.Kind)
                 {
+                    case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Question:
+                        Take();
+                        Take();
+                        var field = FieldName();
+                        if (Current.Kind == TokenKind.OpenParen)
+                        {
+                            throw Refused(SyntaxErrors.OptionalCall(source, field));
+                        }
+
+                        var name = new ConstantExpr(Value.Of(field.Text), field.Span);
+                        operand = Made(new CallExpr(null, Operators.OptionalSelect, [operand, name], Span.Cover(operand.Span, field.Span)), field);
+                        break;
                     case TokenKind.Dot:
                         Take();
-                        var name = FieldName();
+                        var member = FieldName();
                         if (Current.Kind == TokenKind.OpenParen)
                         {
                             var open = Take();
                             var (arguments, names) = Arguments(open);
-                            operand = Made(ReceiverCall(operand, name.Text, arguments, names, Span.Cover(operand.Span, Previous.Span)), name);
+                            operand = Made(ReceiverCall(operand, member.Text, arguments, names, Span.Cover(operand.Span, Previous.Span)), member);
                         }
                         else
                         {
-                            operand = Made(new SelectExpr(operand, name.Text, false, Span.Cover(operand.Span, name.Span)), name);
+                            operand = Made(new SelectExpr(operand, member.Text, false, Span.Cover(operand.Span, member.Span)), member);
                         }
 
                         break;
                     case TokenKind.OpenBracket:
                         var bracket = Take();
+                        var optional = Optional();
                         var index = Expression();
                         Close(bracket, TokenKind.CloseBracket, "]", listed: false);
-                        operand = Made(new CallExpr(null, Operators.Index, [operand, index], Span.Cover(operand.Span, Previous.Span)), bracket);
+                        var function = optional ? Operators.OptionalIndex : Operators.Index;
+                        operand = Made(new CallExpr(null, function, [operand, index], Span.Cover(operand.Span, Previous.Span)), bracket);
                         break;
                     default:
                         return operand;
@@ -250,7 +270,10 @@ public static class Parser
             }
         }
 
-        private Token FieldName() => Current.Kind == TokenKind.Identifier ? Take() : throw Refused(SyntaxErrors.Field(source, Current));
+        /// <summary>A field name, plain or in backticks; a backticked name can't be called.</summary>
+        private Token FieldName() => Current.Kind == TokenKind.Identifier || (Current.Kind == TokenKind.QuotedName && tokens[_at + 1].Kind != TokenKind.OpenParen)
+            ? Take()
+            : throw Refused(SyntaxErrors.Field(source, Current));
 
         private Expr Primary()
         {
@@ -276,21 +299,23 @@ public static class Parser
                     Close(open, TokenKind.CloseParen, ")", listed: false);
                     return inner;
                 case TokenKind.OpenBracket:
-                    var bracket = Take();
-                    var elements = Items(bracket, TokenKind.CloseBracket, "]", Expression);
-                    return Made(new ListExpr(elements, Span.Cover(bracket.Span, Previous.Span)), bracket);
+                    return List(Take());
                 case TokenKind.OpenBrace:
                     var brace = Take();
                     var entries = Items(brace, TokenKind.CloseBrace, "}", Entry);
                     return Made(new MapExpr(entries, Span.Cover(brace.Span, Previous.Span)), brace);
+                case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Identifier:
+                    Take();
+                    return Name(token);
                 case TokenKind.Dot:
-                    throw Refused(SyntaxErrors.Dot(source, token));
+                    throw Refused(SyntaxErrors.Dot(source, tokens[_at + 1]));
                 default:
                     throw Missing();
             }
         }
 
-        private Expr Name()
+        /// <summary>A name, a call or a refused message construction; after <paramref name="dot"/>, a name from the root namespace.</summary>
+        private Expr Name(Token? dot = null)
         {
             var token = Current;
             if (ReservedWords.Contains(token.Text))
@@ -309,16 +334,45 @@ public static class Parser
                 case TokenKind.OpenParen:
                     var open = Take();
                     var (arguments, names) = Arguments(open);
-                    return Made(GlobalCall(token, arguments, names, Span.Cover(token.Span, Previous.Span)), token);
+                    // Functions have no namespaces here, so '.f(x)' calls the root f, as f(x) does.
+                    return Made(GlobalCall(token, arguments, names, Span.Cover((dot ?? token).Span, Previous.Span)), token);
                 case TokenKind.OpenBrace:
                     throw Refused(SyntaxErrors.Message(source, Current));
                 default:
-                    return new IdentifierExpr(token.Text, token.Span);
+                    return dot is { } root
+                        ? new IdentifierExpr("." + token.Text, Span.Cover(root.Span, token.Span))
+                        : new IdentifierExpr(token.Text, token.Span);
             }
+        }
+
+        /// <summary>A list after its <c>[</c>; an element written <c>?x</c> is optional, noted by its position.</summary>
+        private ListExpr List(Token bracket)
+        {
+            var elements = new List<Expr>();
+            List<int>? optionals = null;
+            while (Current.Kind != TokenKind.CloseBracket)
+            {
+                if (Optional())
+                {
+                    (optionals ??= []).Add(elements.Count);
+                }
+
+                elements.Add(Expression());
+                if (Current.Kind != TokenKind.Comma)
+                {
+                    break;
+                }
+
+                Take();
+            }
+
+            Close(bracket, TokenKind.CloseBracket, "]");
+            return Made(new ListExpr(elements, Span.Cover(bracket.Span, Previous.Span), optionals), bracket);
         }
 
         private MapEntry Entry()
         {
+            var optional = Optional();
             var key = Expression();
             if (Current.Kind != TokenKind.Colon)
             {
@@ -326,7 +380,19 @@ public static class Parser
             }
 
             Take();
-            return new MapEntry(key, Expression());
+            return new MapEntry(key, Expression()) { IsOptional = optional };
+        }
+
+        /// <summary>Whether a <c>?</c> marks what follows as optional (<c>[?x]</c>, <c>{?k: v}</c>, <c>a[?k]</c>); takes it if so.</summary>
+        private bool Optional()
+        {
+            if (Current.Kind != TokenKind.Question)
+            {
+                return false;
+            }
+
+            Take();
+            return true;
         }
 
         /// <summary>
@@ -503,40 +569,56 @@ public static class Parser
                 : throw Refused(SyntaxErrors.Has(source, span));
         }
 
+        // A macro variable is a plain name: '.x' names the root, which a variable can't be.
+        private static bool IsVariable(Expr argument) => argument is IdentifierExpr { Name: var name } && !QualifiedNames.Rooted(name);
+
         private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
             var call = new CallExpr(target, name, arguments, span, names);
-            var isMacro = name is "all" or "exists" or "exists_one" or "map" or "filter";
-            if (!isMacro)
+            if (Optionals.IsMacro(name))
+            {
+                return OptionalMacro(target, call);
+            }
+
+            if (name is not ("all" or "exists" or "exists_one" or "map" or "filter" or "existsOne" or "transformList" or "transformMap"))
             {
                 return call;
             }
 
-            var shaped = arguments.Count == 2 || (arguments.Count == 3 && string.Equals(name, "map", StringComparison.Ordinal));
-            if (!shaped || names.Count > 0 || arguments[0] is not IdentifierExpr variable)
+            // Two variables (an index or key, and an item or value) when the first two arguments are names and there is
+            // room for them: the two-variable comprehensions cel-go ships as an extension.
+            var two = name is "existsOne" or "transformList" or "transformMap"
+                || (name is "all" or "exists" && arguments.Count == 3 && arguments[1] is IdentifierExpr);
+            var bodies = arguments.Count - (two ? 2 : 1);
+            var shaped = bodies == 1 || (bodies == 2 && name is "map" or "transformList" or "transformMap");
+            if (!shaped || names.Count > 0 || !IsVariable(arguments[0]) || (two && !IsVariable(arguments[1])))
             {
                 throw Refused(SyntaxErrors.Macro(source, span, name));
+            }
+
+            var variable = (IdentifierExpr)arguments[0];
+            var second = two ? ((IdentifierExpr)arguments[1]).Name : string.Empty;
+            if (string.Equals(second, variable.Name, StringComparison.Ordinal))
+            {
+                throw Refused(SyntaxErrors.MacroNames(source, arguments[1].Span, name, second));
             }
 
             var result = new IdentifierExpr(Accumulator, span);
             Expr Op(string function, params Expr[] args) => new CallExpr(null, function, args, span);
             Expr Lit(Value value) => new ConstantExpr(value, span);
-            var item = arguments[1];
+            var item = arguments[two ? 2 : 1];
+            var last = arguments[arguments.Count - 1];
             return name switch
             {
                 "all" => Loop(Lit(Value.True), Op(Operators.NotStrictlyFalse, result), Op(Operators.And, result, item), result),
                 "exists" => Loop(Lit(Value.False), Op(Operators.NotStrictlyFalse, Op(Operators.Not, result)), Op(Operators.Or, result, item), result),
-                "exists_one" => Loop(
+                "exists_one" or "existsOne" => Loop(
                     Lit(Value.Of(0L)),
                     Lit(Value.True),
                     Op(Operators.Conditional, item, Op(Operators.Add, result, Lit(Value.Of(1L))), result),
                     Op(Operators.Equal, result, Lit(Value.Of(1L)))),
-                "map" when arguments.Count == 3 => Loop(
-                    new ListExpr([], span),
-                    Lit(Value.True),
-                    Op(Operators.Conditional, item, Op(Operators.Add, result, new ListExpr([arguments[2]], span)), result),
-                    result),
-                "map" => Loop(new ListExpr([], span), Lit(Value.True), Op(Operators.Add, result, new ListExpr([item], span)), result),
+                "map" or "transformList" => Loop(new ListExpr([], span), Lit(Value.True), Filtered(Op(Operators.Add, result, new ListExpr([last], span))), result),
+                "transformMap" => Loop(new MapExpr([], span), Lit(Value.True), Filtered(Op(MapInsert, result, new IdentifierExpr(variable.Name, span), last)), result),
                 _ => Loop(
                     new ListExpr([], span),
                     Lit(Value.True),
@@ -544,8 +626,39 @@ public static class Parser
                     result),
             };
 
+            // A transform with a filter before it adds only the items the filter keeps.
+            Expr Filtered(Expr step) => bodies == 2 ? Op(Operators.Conditional, item, step, result) : step;
+
             ComprehensionExpr Loop(Expr initial, Expr condition, Expr step, Expr outcome)
-                => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span);
+                => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span, second);
+        }
+
+        /// <summary>
+        /// <c>o.optMap(v, t)</c> or <c>o.optFlatMap(v, t)</c>, as cel-go defines them: a loop over the optional's value, if it
+        /// has one, binding <paramref name="call"/>'s variable to it. <c>optMap</c> gives <c>optional.of(t)</c>,
+        /// <c>optFlatMap</c> gives <c>t</c> (itself an optional); either gives <c>optional.none()</c> when there is no value.
+        /// </summary>
+        private ComprehensionExpr OptionalMacro(Expr target, CallExpr call)
+        {
+            var span = call.Span;
+            if (call.Arguments.Count != 2 || call.Names.Count > 0 || !IsVariable(call.Arguments[0]))
+            {
+                throw Refused(SyntaxErrors.Macro(source, span, call.Function));
+            }
+
+            var transform = call.Arguments[1];
+            var optional = new IdentifierExpr("optional", span);
+            var step = call.Function == "optMap" ? new CallExpr(optional, "of", [transform], span) : transform;
+            return new(
+                ((IdentifierExpr)call.Arguments[0]).Name,
+                target,
+                Accumulator,
+                new CallExpr(optional, "none", [], span),
+                new ConstantExpr(Value.True, span),
+                step,
+                new IdentifierExpr(Accumulator, span),
+                call,
+                span);
         }
 
         /// <summary>Counts one level of nesting, refusing input that nests too deep for the stack.</summary>

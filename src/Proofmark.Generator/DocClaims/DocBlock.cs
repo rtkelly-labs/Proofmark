@@ -6,7 +6,7 @@ namespace Proofmark.Generator.DocClaims;
 /// One line inside a doc comment's <c>&lt;code&gt;</c> block: its text with the XML entities decoded, and where it
 /// starts in the source, so a diagnostic or a failure can point at the column the claim was written in.
 /// <code>
-/// "/// Some(2) ── Map(x =&gt; x + 1) ──▶ Some(3)" ──▶ DocLine("Some(2) ── Map(x => x + 1) ──▶ Some(3)", spot of 'S')
+/// "/// Some(2) -- Map(x =&gt; x + 1) --&gt; Some(3)" ──▶ DocLine("Some(2) -- Map(x => x + 1) --> Some(3)", spot of 'S')
 /// </code>
 /// </summary>
 /// <param name="Text">The decoded line, trimmed.</param>
@@ -32,7 +32,7 @@ internal sealed record DocBlock(string? Lang, EquatableArray<DocLine> Lines);
 /// A documented member and the claim blocks of its doc comment, bound by the semantic model. It holds no symbols or
 /// syntax, so the pipeline can cache it.
 /// <code>
-/// /// &lt;code&gt;Some(2) ── Map(f) ──▶ Some(f(2))&lt;/code&gt;
+/// /// &lt;code&gt;Some(2) -- Map(f) --&gt; Some(f(2))&lt;/code&gt;
 /// public Option&lt;TOut&gt; Map&lt;TOut&gt;(Func&lt;T, TOut&gt; f)  ──▶ DocMember("M:Resultful.Option`1.Map``1(System.Func{`0,``0})", …)
 /// </code>
 /// </summary>

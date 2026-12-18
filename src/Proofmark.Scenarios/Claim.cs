@@ -19,7 +19,7 @@ public sealed record ClaimText(string Text, Span Span, Position Position, Expr? 
 /// scenario and its one-line form give the same claim, apart from where each piece of text sits.
 /// </summary>
 /// <remarks>
-/// <c>cart, card ── _orders.Place(cart, card) ──▶ Err(402)    given _payments.Charge(card, amount) == Err(Declined)</c>
+/// <c>cart, card -- _orders.Place(cart, card) --&gt; Err(402)    given _payments.Charge(card, amount) == Err(Declined)</c>
 /// ──▶ Given [condition], When (inputs [cart, card], operation _orders.Place(cart, card)), Then [value Err(402)].
 /// </remarks>
 /// <param name="Origin">Where the claim came from, with titles and tags for naming tests.</param>
@@ -72,14 +72,14 @@ public interface IClaimGiven
 /// </param>
 public sealed record GivenCondition(ClaimText Text, string? Name) : IClaimGiven;
 
-/// <summary>A prior call, run and checked first: <c>Given createPet(NewPet(name: "Rex")) ──▶ Created</c>.</summary>
+/// <summary>A prior call, run and checked first: <c>Given createPet(NewPet(name: "Rex")) --&gt; Created</c>.</summary>
 /// <param name="Text">The whole Given.</param>
-/// <param name="Call">The call, before <c>──▶</c>.</param>
-/// <param name="Expected">Its expected outcome, after <c>──▶</c>.</param>
+/// <param name="Call">The call, before <c>--&gt;</c>.</param>
+/// <param name="Expected">Its expected outcome, after <c>--&gt;</c>.</param>
 public sealed record GivenPriorCall(ClaimText Text, ClaimText Call, ClaimText Expected) : IClaimGiven;
 
-/// <summary>The one call under test: <c>cart, card ── _orders.Place(cart, card)</c>, or <c>Parse("1")</c> with no inputs.</summary>
-/// <param name="Inputs">The inputs before <c>──</c>, split at top-level commas; empty for the static form.</param>
+/// <summary>The one call under test: <c>cart, card -- _orders.Place(cart, card)</c>, or <c>Parse("1")</c> with no inputs.</summary>
+/// <param name="Inputs">The inputs before <c>--</c>, split at top-level commas; empty for the static form.</param>
 /// <param name="Operation">The operation.</param>
 public sealed record ClaimWhen(IReadOnlyList<ClaimInput> Inputs, ClaimText Operation);
 
@@ -96,18 +96,18 @@ public interface IClaimOutcome
 }
 
 /// <summary>
-/// An expected value, <c>──▶ Some(3)</c>, or a predicate, <c>Then response.total &gt; 0</c>. Which one it is depends on
+/// An expected value, <c>--&gt; Some(3)</c>, or a predicate, <c>Then response.total &gt; 0</c>. Which one it is depends on
 /// its type, so the generator decides.
 /// </summary>
 /// <param name="Text">The expected value or predicate.</param>
 public sealed record ThenValue(ClaimText Text) : IClaimOutcome;
 
-/// <summary>An expected exception: <c>──▶ throws ArgumentException</c>.</summary>
+/// <summary>An expected exception: <c>--&gt; throws ArgumentException</c>.</summary>
 /// <param name="Text">The whole outcome.</param>
 /// <param name="Exception">The exception type.</param>
 public sealed record ThenThrows(ClaimText Text, ClaimText Exception) : IClaimOutcome;
 
-/// <summary>An expected call: <c>──▶ someFunc("SAVE10") runs</c>.</summary>
+/// <summary>An expected call: <c>--&gt; someFunc("SAVE10") runs</c>.</summary>
 /// <param name="Text">The whole outcome.</param>
 /// <param name="Call">The call that must run.</param>
 public sealed record ThenRuns(ClaimText Text, ClaimText Call) : IClaimOutcome;
