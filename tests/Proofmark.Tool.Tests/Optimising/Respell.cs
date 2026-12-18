@@ -1,3 +1,4 @@
+using Proofmark.Claims.Headers;
 using Proofmark.Tool.Claims;
 using Proofmark.Tool.Optimising;
 using Xunit;
@@ -48,12 +49,12 @@ public sealed class Respell
     [InlineData("Money.implicit operator decimal", "")]
     [InlineData("Money.explicit operator int?(Money)", "Money.explicit operator int?|Money.explicit operator int?(_)")]
     public void A_header_s_spellings_write_less_least_specific_first(string header, string rungs) =>
-        Assert.Equal(rungs.Length == 0 ? [] : rungs.Split('|'), HeaderLadder.Of(MemberHeader.Parse(header, out _)!));
+        Assert.Equal(rungs.Length == 0 ? [] : rungs.Split('|'), HeaderLadder.Of(ClaimsHeader.Parse(header, out _)!));
 
     [Fact]
     public void A_header_with_many_types_is_tried_with_a_bounded_number_of_spellings()
     {
-        var rungs = HeaderLadder.Of(MemberHeader.Parse("Calc.Mix[a, b, c, d](e, f, g, h)", out _)!);
+        var rungs = HeaderLadder.Of(ClaimsHeader.Parse("Calc.Mix[a, b, c, d](e, f, g, h)", out _)!);
 
         Assert.Equal(HeaderLadder.Rungs, rungs.Count);
         Assert.Equal("Calc.Mix", rungs[0]);
@@ -67,7 +68,7 @@ public sealed class Respell
     [InlineData("NodaTime.LocalDate")]
     [InlineData("Calc.Add()")]
     public void A_header_prints_as_a_claims_file_writes_it(string header) =>
-        Assert.Equal(header, MemberHeader.Parse(header, out _)!.ToString());
+        Assert.Equal(header, ClaimsHeader.Parse(header, out _)!.ToString());
 
     // ── Proving them ────────────────────────────────────────────────────────────────────────────────────────────────
 

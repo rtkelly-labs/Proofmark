@@ -1,5 +1,6 @@
+using Proofmark.Claims;
+using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Tool.Claims;
 
@@ -73,8 +74,8 @@ internal static class SyntaxCheck
 
     /// <summary>Why a header names no member a claim can call, or null for a member's name or a method or property ID:
     /// the generator's rule.</summary>
-    private static string? Refusal(string header) => MemberHeader.Names(header)
-        ? MemberHeader.Parse(header, out var error) is null ? $"'{header}' is not a member's name: {error}" : null
+    private static string? Refusal(string header) => ClaimsHeader.Names(header)
+        ? ClaimsHeader.Parse(header, out var error) is null ? $"'{header}' is not a member's name: {error}" : null
         : (header[0], header.Length > 2) switch
         {
             ('M' or 'P', true) => null,

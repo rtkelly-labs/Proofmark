@@ -1,3 +1,4 @@
+using Proofmark.Claims.Headers;
 using Proofmark.Tool.Claims;
 
 namespace Proofmark.Tool.Optimising;
@@ -18,11 +19,9 @@ internal static class HeaderLadder
     /// <summary>The most spellings a header is tried with, so a long list costs a bounded number of builds.</summary>
     internal const int Rungs = 12;
 
-    private static readonly HeaderType Hole = new(["_"], [], "");
-
     /// <summary>The spellings of <paramref name="header"/> that write less, least specific first. A conversion keeps its
     /// result type, which names it.</summary>
-    public static IReadOnlyList<string> Of(MemberHeader header)
+    public static IReadOnlyList<string> Of(ClaimsHeader header)
     {
         var member = header.Segments[^1];
         var written = Specificity(member.Arguments) + Specificity(header.Parameters);
@@ -43,10 +42,10 @@ internal static class HeaderLadder
         ];
     }
 
-    private static int Specificity(IReadOnlyList<HeaderType>? types) => types?.Sum(static type => type.Specificity) ?? 0;
+    private static int Specificity(IReadOnlyList<ClaimTypeName>? types) => types?.Sum(HeaderTypes.Specificity) ?? 0;
 
     /// <summary>A list's spellings: none written, then holes for each mix of its typed positions.</summary>
-    private static IEnumerable<IReadOnlyList<HeaderType>?> Options(IReadOnlyList<HeaderType>? types)
+    private static IEnumerable<IReadOnlyList<ClaimTypeName>?> Options(IReadOnlyList<ClaimTypeName>? types)
     {
         yield return null;
         if (types is null)
@@ -54,11 +53,11 @@ internal static class HeaderLadder
             yield break;
         }
 
-        var typed = Enumerable.Range(0, types.Count).Where(at => !types[at].IsHole).ToList();
+        var typed = Enumerable.Range(0, types.Count).Where(at => !HeaderTypes.IsHole(types[at])).ToList();
         IEnumerable<int> masks = typed.Count <= Mixed ? Enumerable.Range(0, 1 << typed.Count) : [0, (1 << Mixed) - 1];
         foreach (var mask in masks)
         {
-            yield return [.. types.Select((type, at) => typed.IndexOf(at) is var bit && bit >= 0 && (bit >= Mixed ? mask != 0 : (mask >> bit & 1) == 1) ? Hole : type)];
+            yield return [.. types.Select((type, at) => typed.IndexOf(at) is var bit && bit >= 0 && (bit >= Mixed ? mask != 0 : (mask >> bit & 1) == 1) ? ClaimTypeName.Hole : type)];
         }
     }
 }
