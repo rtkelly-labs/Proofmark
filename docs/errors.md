@@ -164,7 +164,7 @@ name the claim passes. A lambda or definition passed there records its calls; an
 delegate returning a default, unless the call infers a type argument from what it returns (`Map(f)`). A note fails as
 PM0502 when the stand-in ran, `f(1) runs` as PM0501 when no call had those arguments, and a check on a name nothing
 records is PM0525.
-A `.claims` file's codes (PM0523 at a header, PM0529, PM0530) are explained in [claims-files.md](claims-files.md).
+A `.claims` file's codes (PM0523 at a header, PM0529, PM0530) are explained in [04-claims-files.md](./04-claims-files.md).
 A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own equality
 doesn't; claims never compare by reflection. [02-getting-started.md](./02-getting-started.md) says how a generic one is closed.
 
