@@ -282,9 +282,12 @@ async System.Threading.Tasks.Task ReleasePlan()
             .DefaultIfEmpty()
             .Max();
 
+        // GitHub's Latest moves only to the newest stable, never to a fix on an older line (0.1.2 after 0.2.0).
+        var latest = !version.IsPrerelease && !published.Any(v => !v.IsPrerelease && v > version);
+
         var releaseExists = tagSha is not null && ReleaseExists(tag);
         plan.Add(new ReleasePlanEntry(
-            key, package.PackageId, normalized, tag, version.IsPrerelease, baseline?.ToNormalizedString() ?? "",
+            key, package.PackageId, normalized, tag, version.IsPrerelease, latest, baseline?.ToNormalizedString() ?? "",
             tagSha is not null, isPublished, releaseExists, Notes(key, package, version, tags)));
     }
 
@@ -489,7 +492,7 @@ RunTarget(target);
 sealed record ReleasePackage(string PackageId, string[] Inputs, string[] DependsOn, string[] CoupledWith);
 
 sealed record ReleasePlanEntry(
-    string Key, string PackageId, string Version, string Tag, bool Prerelease, string Baseline,
+    string Key, string PackageId, string Version, string Tag, bool Prerelease, bool Latest, string Baseline,
     bool TagExists, bool Published, bool ReleaseExists, string Notes);
 
 static class ReleasePlanJson

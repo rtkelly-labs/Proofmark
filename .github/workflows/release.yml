@@ -211,5 +211,5 @@ jobs:
           TITLE: ${{ matrix.package.package_id }} ${{ matrix.package.version }}
           NOTES: ${{ matrix.package.notes }}
           PRERELEASE: ${{ matrix.package.prerelease }}
-          LATEST: ${{ !matrix.package.prerelease }}
+          LATEST: ${{ matrix.package.latest }}
         run: gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TITLE" --notes "$NOTES" --prerelease="$PRERELEASE" --latest="$LATEST" || gh release view "$TAG" --repo "$REPO" --json tagName
