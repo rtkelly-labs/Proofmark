@@ -1,7 +1,9 @@
 # Overview
 
 Proofmark is an executable specification engine for .NET: one-line claims about your code's behaviour, written beside
-it, run as tests when you build.
+it, run as tests when you build. A claim names a member, runs it on an input and states the outcome; each becomes an
+xUnit test, or a build error that says why it can't, so a library's documentation, examples and tests are the same
+checked thing. [Vision](../VISION.md) says what it is for.
 
 ```csharp
 using System.Linq;
