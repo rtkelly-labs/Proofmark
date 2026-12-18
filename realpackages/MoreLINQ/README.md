@@ -36,11 +36,11 @@ The translated NUnit tests are MoreLINQ's, under the Apache License 2.0: see [LI
 so a claim the engine can't run yet is reported with its code and counted, and the rest still run.
 `Registration.cs` registers `StringComparer`, `KeyValuePair` and `OrderByDirection` for the claims that name them.
 
-[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per operator: 111 pass and none fail. The rest
-wait on engine work:
+[scoreboard.txt](scoreboard.txt) counts every claim line, with a table per operator: 141 pass and none fail. The rest
+wait on engine work or a registration:
 
-- type names in scope, for `StringComparer.OrdinalIgnoreCase`, `KeyValuePair.Create(…)` and
-  `OrderByDirection.Descending` (PM0520 today);
+- `ArrayPool<object>.Shared`, which Batch's pooled overloads take: a claim has no type-argument syntax to name it
+  (PM0520, and PM0533 for the claims whose definitions use it);
 - an empty input with nothing else to type it, such as `[] -- Window(5) --> []` (PM0527);
 - lists that mix types, such as Flatten's `[1, [2, "foo"], true]` (PM0524).
 

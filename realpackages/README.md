@@ -32,8 +32,8 @@ external code, so it does not run on every pull request.
 | Member | Pinned | Claim lines | Refused | Run | Passing | PM0501 |
 |---|---|---|---|---|---|---|
 | [Resultful](Resultful/) | `Resultful/Resultful` at `6d71010` (draft PR #107; `main` has no claims yet) | 1,169 | 774 | 395 | 389 | 6 |
-| [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 843 | 815 | 28 | 28 | 0 |
-| [MoreLINQ](MoreLINQ/README.md) | the `morelinq` 4.4.0 package; claims from MoreLinq.Test at `v4.4.0` (`6d97c3b`) | 192 | 81 | 111 | 111 | 0 |
+| [NodaTime](NodaTime/README.md) | the `NodaTime` and `NodaTime.Testing` 3.3.7 packages (TZDB 2026f); claims from NodaTime.Test at `a0daa7b` | 2,314 | 0 | 2,314 | 2,311 | 3 |
+| [MoreLINQ](MoreLINQ/README.md) | the `morelinq` 4.4.0 package; claims from MoreLinq.Test at `v4.4.0` (`6d97c3b`) | 192 | 51 | 141 | 141 | 0 |
 
 ## The scoreboard
 
@@ -53,7 +53,7 @@ external code, so it does not run on every pull request.
     that uses a refused definition), this stays at 0
   - other lines refused: definitions and headers
 - **The claim lines refused by each code.**
-- **For a `.claims` member, a count table per file:** one file per type for NodaTime, one per operator for MoreLINQ.
+- **For a `.claims` member, a count table per file:** one file per type or text pattern for NodaTime, one per operator for MoreLINQ.
 - **Every claim that ran,** keyed by its member's doc ID and line; a `.claims` claim's key names its file too
   (`doc ID@File:line`), since one member can be claimed in more than one file.
 
