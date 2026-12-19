@@ -33,16 +33,33 @@ internal static class HeaderMembers
 
         // Each claim goes to the one member its arguments fit; a definition goes to every member, as any claim may use it.
         var lines = header.Blocks[0].Lines;
+        if (group.Count == 1)
+        {
+            return [Member(header, group[0], [.. lines])];
+        }
+
         var claims = group.ToDictionary(member => member, _ => new List<DocLine>(), SymbolEqualityComparer.Default);
         var shared = new List<DocLine>();
 
         // A claim that applies a named step fits as the step's call, and every use of one step calls one member.
-        var definitions = lines.Select(line => ClaimParser.ParseLine(line.Text, new Position(1, 1)).Line).OfType<ClaimDefinition>()
+        var parsedLines = lines.Select(line => (Line: line, Parsed: ClaimParser.ParseLine(line.Text, new Position(line.Spot.Line, line.Spot.Column)))).ToList();
+        var definitions = parsedLines.Select(item => item.Parsed.Line).OfType<ClaimDefinition>()
             .GroupBy(definition => definition.Name.Text).ToDictionary(named => named.Key, named => named.Last().Value);
         var steps = new Dictionary<string, ISymbol>();
-        foreach (var line in lines)
+        foreach (var (line, result) in parsedLines)
         {
-            if (group.Count == 1 || ClaimParser.ParseLine(line.Text, new Position(1, 1)).Line is not Claim claim)
+            // Report a refusal once, even when no overload gets a claim or several share the block.
+            if (result.Diagnostics.Count > 0)
+            {
+                foreach (var diagnostic in result.Diagnostics)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, diagnostic.Message, line.Spot with { Column = diagnostic.Position.Column }));
+                }
+
+                continue;
+            }
+
+            if (result.Line is not Claim claim)
             {
                 shared.Add(line);
                 continue;
@@ -74,10 +91,8 @@ internal static class HeaderMembers
                 : new ClaimDiagnostic(ClaimDiagnostics.Ambiguous, $"'{line.Text}' could call any of {Listed(fits)}; narrow the header with holes to the one it calls, such as {Hole(fits[0])}", line.Spot));
         }
 
-        return group.Count == 1
-            ? [Member(header, group[0], shared)]
-            : group.Where(member => claims[member].Count > 0)
-                .Select(member => Member(header, member, [.. lines.Where(line => shared.Contains(line) || claims[member].Contains(line))]));
+        return group.Where(member => claims[member].Count > 0)
+            .Select(member => Member(header, member, [.. lines.Where(line => shared.Contains(line) || claims[member].Contains(line))]));
     }
 
     /// <summary>The members a header names, or why it names none, with its code.</summary>

@@ -54,6 +54,29 @@ public sealed class WiredClaims
         """;
 
     [Fact]
+    public void An_event_in_a_referenced_interface_points_at_the_claim_that_needs_the_fake()
+    {
+        const string library = """
+            namespace Shop;
+            public interface IClock { event System.Action Ticked; int Hour { get; } }
+            public interface IOrders { int Place(); }
+            """;
+        const string wiring = """
+            using Proofmark.Testing.Wiring;
+            namespace Shop.Tests;
+            [ProofmarkWiring]
+            public partial class OrdersWiring
+            {
+                public Shop.IOrders Orders(Shop.IClock clock) => default!;
+            }
+            """;
+        var generated = DocProject.Of(library).GenerateClaims("Shop.IOrders.Place\n    _orders.Place() --> 1    given _clock.Hour == 1\n", DocProject.ClaimsPath, wiring);
+
+        Assert.StartsWith($"PM0814 {DocProject.ClaimsPath}(2,5):", Assert.Single(generated.Diagnostics), StringComparison.Ordinal);
+        Assert.Null(Assert.Single(generated.Run.Results).Exception);
+    }
+
+    [Fact]
     public async Task A_generic_or_nested_collaborator_is_faked_from_its_symbol()
     {
         const string library = """

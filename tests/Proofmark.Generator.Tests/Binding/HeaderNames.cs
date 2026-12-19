@@ -108,6 +108,33 @@ public sealed class HeaderNames
         Assert.Null(outcomes[test]);
     }
 
+    [Theory]
+    [InlineData("2 -- Add(1) -- Add(1) --> 4", "PM0620", 17)]
+    [InlineData("await Add(2, 3) --> 5", "PM0511", 5)]
+    public void A_refused_claim_reports_its_parse_error_before_an_overload_is_chosen(string claim, string code, int column)
+    {
+        var generated = Library.Value.GenerateClaims($"Lib.Calc.Add\n    {claim}\n");
+
+        Assert.StartsWith($"{code} {Path}(2,{column}):", Assert.Single(generated.Diagnostics), StringComparison.Ordinal);
+        Assert.Empty(generated.Sources);
+    }
+
+    [Fact]
+    public async Task A_refusal_is_reported_once_when_both_overloads_have_valid_claims()
+    {
+        var generated = Library.Value.GenerateClaims("""
+            Lib.Calc.Add
+                2, 3 -- Add() --> 5
+                2 -- Add(1) -- Add(1) --> 4
+                2, 3, 4 -- Add() --> 9
+            """);
+
+        Assert.StartsWith($"PM0620 {Path}(3,17):", Assert.Single(generated.Diagnostics), StringComparison.Ordinal);
+        var outcomes = await generated.RunTests();
+        Assert.Equal(2, outcomes.Count);
+        Assert.All(outcomes.Values, Assert.Null);
+    }
+
     [Fact]
     public async Task Each_claim_runs_the_overload_its_arguments_fit_and_a_using_line_imports_the_type()
     {
