@@ -44,14 +44,15 @@ value or an error value.
 - `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
   `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
 - `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
+- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public value shape, static state, side effects and
+  collection snapshots.
 - `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz).
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for net11.0, `Net10` group mirroring it for net10.0, `NetStandard`
-  analyzers for netstandard2.0) and the
-  `Build` group of foundations files, restored into gitignored `paket-files/`. Each project lists its packages
-  in `paket.references`.
+- `paket.dependencies` — packages (Main group for net10.0, net11.0 and netstandard2.0; a `Generator` group for the
+  netstandard2.0 compiler component; a `Benchmarks` group) and the `Build` group of foundations files, restored into
+  gitignored `paket-files/`. Each project lists its packages in `paket.references`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
 - `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
 
