@@ -44,6 +44,7 @@ public sealed class StaticState
                 "Proofmark.Architecture.Tests.StaticState.Statics.Assignable is assignable",
                 "Proofmark.Architecture.Tests.StaticState.Statics.Cache is changed by Statics.Remember",
                 "Proofmark.Architecture.Tests.StaticState.Statics.Counter is assignable",
+                "Proofmark.Architecture.Tests.StaticState.Statics.MutableTable is changed by Statics.Increment",
                 "Proofmark.Architecture.Tests.StaticState.Statics.Table is changed by Statics.Overwrite",
             ],
             Changing(typeof(StaticState).Assembly).Where(static f => f.Contains(".Statics.", StringComparison.Ordinal)));
@@ -65,7 +66,7 @@ public sealed class StaticState
                     && code[i].Operand is FieldReference { DeclaringType.Scope: var scope } loaded && scope == module
                     && loaded.Resolve() is { IsInitOnly: true } field
                     && !(method.IsConstructor && method.IsStatic && method.DeclaringType == field.DeclaringType)
-                    && WritesInto(code, i, field.FieldType))
+                    && Il.WritesInto(code, i, field.FieldType, Mutators))
                 {
                     changedBy.TryAdd(field, $"{Owner(method).Name}.{method.Name}");
                 }
@@ -83,69 +84,6 @@ public sealed class StaticState
                 .Order(StringComparer.Ordinal),
         ];
     }
-
-    /// <summary>
-    /// Whether the table just loaded is written into: followed on the evaluation stack, along the fall-through path (past
-    /// a lambda cache's test, say), to the instruction that consumes it, which changes it if it stores an element into it or calls one of its own methods
-    /// that adds, removes or overwrites (or Array's or CollectionsMarshal's, given it first). Reading it is no change,
-    /// nor is storing it, passing it on or copying it out of (<c>[x, .. Table]</c>).
-    /// </summary>
-    private static bool WritesInto(Mono.Collections.Generic.Collection<Instruction> code, int load, TypeReference table)
-    {
-        var above = 0;
-        for (var i = load + 1; i < code.Count; i++)
-        {
-            var instruction = code[i];
-            if (instruction.OpCode.FlowControl is FlowControl.Branch or FlowControl.Return or FlowControl.Throw
-                || Pops(instruction) is not { } pops)
-            {
-                return false;
-            }
-
-            if (pops > above)
-            {
-                // The table is consumed here, as the deepest operand when pops == above + 1.
-                var first = pops == above + 1;
-                return instruction.OpCode.Code switch
-                {
-                    Code.Stelem_Any or Code.Stelem_I or Code.Stelem_I1 or Code.Stelem_I2 or Code.Stelem_I4 or Code.Stelem_I8
-                        or Code.Stelem_R4 or Code.Stelem_R8 or Code.Stelem_Ref => first,
-                    Code.Call or Code.Callvirt => first && instruction.Operand is MethodReference call && Mutators.Contains(call.Name)
-                        && (Same(call.DeclaringType, table) || call.DeclaringType.FullName is "System.Array" or "System.Runtime.InteropServices.CollectionsMarshal"),
-                    Code.Dup => WritesInto(code, i, table),
-                    _ => false,
-                };
-            }
-
-            above += Pushes(instruction) - pops;
-        }
-
-        return false;
-    }
-
-    private static int? Pops(Instruction instruction) => instruction.OpCode.StackBehaviourPop switch
-    {
-        StackBehaviour.Pop0 => 0,
-        StackBehaviour.Pop1 or StackBehaviour.Popi or StackBehaviour.Popref => 1,
-        StackBehaviour.Pop1_pop1 or StackBehaviour.Popi_pop1 or StackBehaviour.Popi_popi or StackBehaviour.Popi_popi8
-            or StackBehaviour.Popi_popr4 or StackBehaviour.Popi_popr8 or StackBehaviour.Popref_pop1 or StackBehaviour.Popref_popi => 2,
-        StackBehaviour.Popi_popi_popi or StackBehaviour.Popref_popi_popi or StackBehaviour.Popref_popi_popi8
-            or StackBehaviour.Popref_popi_popr4 or StackBehaviour.Popref_popi_popr8 or StackBehaviour.Popref_popi_popref => 3,
-        StackBehaviour.Varpop when instruction.Operand is MethodReference method =>
-            method.Parameters.Count + (method.HasThis && instruction.OpCode.Code != Code.Newobj ? 1 : 0),
-        _ => null,
-    };
-
-    private static int Pushes(Instruction instruction) => instruction.OpCode.StackBehaviourPush switch
-    {
-        StackBehaviour.Push0 => 0,
-        StackBehaviour.Push1_push1 => 2,
-        StackBehaviour.Varpush => instruction.OpCode.Code == Code.Newobj
-            || (instruction.Operand is MethodReference method && method.ReturnType.MetadataType != MetadataType.Void) ? 1 : 0,
-        _ => 1,
-    };
-
-    private static bool Same(TypeReference a, TypeReference b) => a.GetElementType().FullName == b.GetElementType().FullName;
 
     private static TypeDefinition Owner(MethodDefinition method)
     {
@@ -183,6 +121,8 @@ public sealed class StaticState
 
         public static readonly int[] Table = [1];
 
+        public static readonly int[] MutableTable = [1];
+
         public static readonly ConcurrentDictionary<int, int> Cache = new();
 
         public static int Counter = 1;
@@ -192,6 +132,8 @@ public sealed class StaticState
         public static int Read(int key) => Built.TryGetValue(key, out var value) ? value + Lookup[0] : Lookup.Length;
 
         public static void Overwrite(int value) => Table[0] = value;
+
+        public static void Increment() => MutableTable[0]++;
 
         public static int Remember(int key) => Cache.GetOrAdd(key, static k => k + 1);
     }

@@ -1,7 +1,6 @@
 using System.Reflection;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
-using Mono.Cecil.Rocks;
 using Xunit;
 
 namespace Proofmark.Architecture.Tests;
@@ -31,7 +30,7 @@ public sealed class SideEffects
         foreach (var assembly in Src.All)
         {
             using var module = ModuleDefinition.ReadModule(assembly.Location);
-            faults = [.. faults, .. Faults(module, module.GetTypes().Where(IsPublic).ToList())];
+            faults = [.. faults, .. Faults(module, module.GetTypes().Where(static type => Src.IsPublic(type) && !Generated(type)).ToList())];
         }
 
         var unlisted = faults.Where(fault => !Allowed.ContainsKey(Key(fault))).ToList();
@@ -46,6 +45,10 @@ public sealed class SideEffects
     {
         _ = new Shapes.Effects.Mutable();
         _ = new Shapes.Effects.Local();
+        _ = new Shapes.Effects.Setter();
+        _ = new Shapes.Effects.Lambda();
+        _ = new Shapes.Effects.Async();
+        _ = new Shapes.Effects.ArrayMutable();
         using var module = ModuleDefinition.ReadModule(typeof(SideEffects).Assembly.Location);
         var mutable = module.GetType(typeof(Shapes.Effects.Mutable).FullName!.Replace('+', '/'));
         var local = module.GetType(typeof(Shapes.Effects.Local).FullName!.Replace('+', '/'));
@@ -59,36 +62,47 @@ public sealed class SideEffects
         Assert.Empty(Faults(module, [local]));
     }
 
-    private static string Key(string fault) => fault[..fault.IndexOf(' ', StringComparison.Ordinal)];
+    [Fact]
+    public void The_check_allows_fresh_objects_but_finds_setters_lambdas_async_and_array_increments()
+    {
+        using var module = ModuleDefinition.ReadModule(typeof(SideEffects).Assembly.Location);
+        TypeDefinition Type(string name) => module.GetType($"{typeof(Shapes.Effects).FullName!.Replace('+', '/')}/{name}")!;
 
-    private static bool IsPublic(TypeDefinition type) =>
-        !Generated(type)
-        && (type.IsPublic || (type.IsNestedPublic && type.DeclaringType is { } outer && (outer.IsPublic || (outer.IsNestedPublic && outer.DeclaringType is null or { IsPublic: true }))));
+        Assert.Empty(Faults(module, [Type("FreshCopy")]));
+        Assert.Equal(
+            [$"{typeof(Shapes.Effects.Setter).FullName!.Replace('+', '.')}.Bump mutates state; return a new value or add it to SideEffects.Allowed with a reason"],
+            Faults(module, [Type("Setter")]));
+        Assert.Equal(
+            [$"{typeof(Shapes.Effects.Lambda).FullName!.Replace('+', '.')}.Bump mutates state; return a new value or add it to SideEffects.Allowed with a reason"],
+            Faults(module, [Type("Lambda")]));
+        Assert.Equal(
+            [$"{typeof(Shapes.Effects.Async).FullName!.Replace('+', '.')}.BumpAsync mutates state; return a new value or add it to SideEffects.Allowed with a reason"],
+            Faults(module, [Type("Async")]));
+        Assert.Equal(
+            [$"{typeof(Shapes.Effects.ArrayMutable).FullName!.Replace('+', '.')}.Increment mutates state; return a new value or add it to SideEffects.Allowed with a reason"],
+            Faults(module, [Type("ArrayMutable")]));
+    }
+
+    private static string Key(string fault) => fault[..fault.IndexOf(' ', StringComparison.Ordinal)];
 
     private static List<string> Faults(ModuleDefinition module, IReadOnlyList<TypeDefinition> types)
     {
-        var direct = new HashSet<MethodDefinition>();
-        foreach (var method in types.SelectMany(static type => type.Methods).Where(static method => method.HasBody && !method.IsConstructor && !IsSetter(method) && method.Name[0] != '<'))
-        {
-            if (Mutates(module, method))
-            {
-                direct.Add(method);
-            }
-        }
-
-        var mutating = new HashSet<MethodDefinition>(direct);
+        var allTypes = types.SelectMany(Owned).Distinct().ToList();
+        var methods = allTypes.SelectMany(static type => type.Methods).Where(static method => method.HasBody && !method.IsConstructor).ToList();
+        var analyses = methods.ToDictionary(static method => method, method => Analyze(module, method));
+        var mutating = analyses.Where(static pair => pair.Value.Mutates).Select(static pair => pair.Key).ToHashSet();
         var changed = true;
         while (changed)
         {
             changed = false;
-            foreach (var method in types.SelectMany(static type => type.Methods).Where(static method => method.HasBody && !method.IsConstructor && !IsSetter(method) && method.Name[0] != '<'))
+            foreach (var method in methods)
             {
-                if (mutating.Contains(method) || !CallsOwnMutator(module, method, mutating))
+                if (mutating.Contains(method) || !CallsOwnMutator(method, analyses, mutating))
                 {
                     continue;
                 }
 
-                mutating.Add(method);
+                _ = mutating.Add(method);
                 changed = true;
             }
         }
@@ -104,125 +118,225 @@ public sealed class SideEffects
         ];
     }
 
-    private static bool IsSetter(MethodDefinition method) => method.IsSpecialName && method.Name.StartsWith("set_", StringComparison.Ordinal);
-
-    private static bool CallsOwnMutator(ModuleDefinition module, MethodDefinition method, HashSet<MethodDefinition> mutating)
+    private static IEnumerable<TypeDefinition> Owned(TypeDefinition type)
     {
-        foreach (var instruction in method.Body.Instructions)
+        yield return type;
+        foreach (var nested in type.NestedTypes)
         {
-            if (instruction.Operand is not MethodReference reference || reference.DeclaringType.Scope != module
-                || reference.Resolve() is not { } called || called.DeclaringType != method.DeclaringType)
+            foreach (var inner in Owned(nested))
             {
-                continue;
-            }
-
-            _ = module;
-            if (mutating.Contains(called))
-            {
-                return true;
+                yield return inner;
             }
         }
-
-        return false;
     }
 
-    private static bool Mutates(ModuleDefinition module, MethodDefinition method)
+    private static bool CallsOwnMutator(MethodDefinition method, Dictionary<MethodDefinition, MethodAnalysis> analyses, HashSet<MethodDefinition> mutating)
     {
+        if (analyses[method].Calls.Any(edge =>
+            !edge.ReceiverFresh
+            && mutating.Contains(edge.Called)
+            && OwnCall(method, edge.Called)))
+        {
+            return true;
+        }
+
+        return method.DeclaringType.NestedTypes
+            .Where(type => type.Name.StartsWith($"<{method.Name}>", StringComparison.Ordinal))
+            .SelectMany(static type => type.Methods)
+            .Any(mutating.Contains);
+    }
+
+    private static bool OwnCall(MethodDefinition method, MethodDefinition called) =>
+        called.DeclaringType == method.DeclaringType
+        || called.Name.StartsWith($"<{method.Name}>", StringComparison.Ordinal)
+        || (called.DeclaringType.DeclaringType == method.DeclaringType
+            && called.DeclaringType.Name.StartsWith($"<{method.Name}>", StringComparison.Ordinal));
+
+    private static MethodAnalysis Analyze(ModuleDefinition module, MethodDefinition method)
+    {
+        var analysis = new MethodAnalysis();
+        var stack = new List<bool>();
+        var locals = new Dictionary<int, bool>();
         var code = method.Body.Instructions;
         for (var i = 0; i < code.Count; i++)
         {
             var instruction = code[i];
-            if (instruction.OpCode is { Code: Code.Stfld or Code.Stsfld }
-                && instruction.Operand is FieldReference stored
-                && stored.Resolve() is { } field
-                && field.Module == module
-                && IsUserField(field))
+            var kind = instruction.OpCode.Code;
+            if (LoadLocal(instruction) is { } loadLocal)
             {
-                return true;
+                stack.Add(locals.TryGetValue(loadLocal, out var fresh) && fresh);
+                continue;
             }
 
-            if (instruction.OpCode is { Code: Code.Ldfld or Code.Ldsfld }
-                && instruction.Operand is FieldReference loaded
-                && loaded.Resolve() is { } target
-                && target.Module == module
-                && IsUserField(target)
-                && WritesInto(code, i, target.FieldType))
+            if (StoreLocal(instruction) is { } storeLocal)
             {
-                return true;
+                locals[storeLocal] = Take(stack);
+                continue;
+            }
+
+            switch (kind)
+            {
+                case Code.Dup:
+                    stack.Add(stack.Count > 0 && stack[^1]);
+                    continue;
+                case Code.Newobj:
+                    _ = Pop(stack, Il.Pops(instruction) ?? 0);
+                    stack.Add(true);
+                    continue;
+                case Code.Stfld:
+                    var storeValues = Pop(stack, 2);
+                    if (instruction.Operand is FieldReference stored
+                        && stored.Resolve() is { } storedField
+                        && storedField.Module == module
+                        && IsUserField(storedField)
+                        && !storeValues[1])
+                    {
+                        analysis.Mutates = true;
+                    }
+
+                    continue;
+                case Code.Stsfld:
+                    _ = Pop(stack, 1);
+                    if (instruction.Operand is FieldReference staticStored
+                        && staticStored.Resolve() is { } staticField
+                        && staticField.Module == module
+                        && IsUserField(staticField))
+                    {
+                        analysis.Mutates = true;
+                    }
+
+                    continue;
+                case Code.Ldfld:
+                    var objectFresh = Take(stack);
+                    if (instruction.Operand is FieldReference loaded
+                        && loaded.Resolve() is { } loadedField
+                        && loadedField.Module == module
+                        && IsUserField(loadedField)
+                        && !objectFresh
+                        && Il.WritesInto(code, i, loadedField.FieldType, Mutators))
+                    {
+                        analysis.Mutates = true;
+                    }
+
+                    stack.Add(false);
+                    continue;
+                case Code.Ldsfld:
+                    if (instruction.Operand is FieldReference staticLoaded
+                        && staticLoaded.Resolve() is { } staticLoadedField
+                        && staticLoadedField.Module == module
+                        && IsUserField(staticLoadedField)
+                        && Il.WritesInto(code, i, staticLoadedField.FieldType, Mutators))
+                    {
+                        analysis.Mutates = true;
+                    }
+
+                    stack.Add(false);
+                    continue;
+                case Code.Ldftn or Code.Ldvirtftn:
+                    if (instruction.Operand is MethodReference pointed && pointed.Resolve() is { } target && target.Module == module)
+                    {
+                        analysis.Calls.Add(new CallEdge(target, ReceiverFresh: false));
+                    }
+
+                    stack.Add(false);
+                    continue;
+                case Code.Call or Code.Callvirt:
+                    var pops = Il.Pops(instruction) ?? 0;
+                    var receiverFresh = instruction.Operand is MethodReference instance && instance.HasThis
+                        && pops > 0 && stack.Count >= pops && stack[stack.Count - pops];
+                    _ = Pop(stack, pops);
+                    if (instruction.Operand is MethodReference call && call.Resolve() is { } called && called.Module == module)
+                    {
+                        analysis.Calls.Add(new CallEdge(called, receiverFresh));
+                    }
+
+                    if (Il.Pushes(instruction) > 0)
+                    {
+                        stack.Add(false);
+                    }
+
+                    continue;
+            }
+
+            _ = Pop(stack, Il.Pops(instruction) ?? 0);
+            for (var pushed = 0; pushed < Il.Pushes(instruction); pushed++)
+            {
+                stack.Add(false);
             }
         }
 
-        return false;
+        return analysis;
     }
 
-    /// <summary>
-    /// Whether the field just loaded is written into by a mutating call or element store before it is consumed another
-    /// way. Follows the stack along the fall-through path, as StaticState does for static tables.
-    /// </summary>
-    private static bool WritesInto(Mono.Collections.Generic.Collection<Instruction> code, int load, TypeReference table)
+    private static bool Take(List<bool> stack)
     {
-        var above = 0;
-        for (var i = load + 1; i < code.Count; i++)
+        if (stack.Count == 0)
         {
-            var instruction = code[i];
-            if (instruction.OpCode.FlowControl is FlowControl.Branch or FlowControl.Return or FlowControl.Throw
-                || Pops(instruction) is not { } pops)
-            {
-                return false;
-            }
-
-            if (pops > above)
-            {
-                var first = pops == above + 1;
-                return instruction.OpCode.Code switch
-                {
-                    Code.Stelem_Any or Code.Stelem_I or Code.Stelem_I1 or Code.Stelem_I2 or Code.Stelem_I4 or Code.Stelem_I8
-                        or Code.Stelem_R4 or Code.Stelem_R8 or Code.Stelem_Ref => first,
-                    Code.Call or Code.Callvirt => first && instruction.Operand is MethodReference call && Mutators.Contains(call.Name)
-                        && (Same(call.DeclaringType, table) || call.DeclaringType.FullName is "System.Array" or "System.Runtime.InteropServices.CollectionsMarshal"),
-                    Code.Dup => WritesInto(code, i, table),
-                    _ => false,
-                };
-            }
-
-            above += Pushes(instruction) - pops;
+            return false;
         }
 
-        return false;
+        var value = stack[^1];
+        stack.RemoveAt(stack.Count - 1);
+        return value;
     }
 
-    private static int? Pops(Instruction instruction) => instruction.OpCode.StackBehaviourPop switch
+    private static List<bool> Pop(List<bool> stack, int count)
     {
-        StackBehaviour.Pop0 => 0,
-        StackBehaviour.Pop1 or StackBehaviour.Popi or StackBehaviour.Popref => 1,
-        StackBehaviour.Pop1_pop1 or StackBehaviour.Popi_pop1 or StackBehaviour.Popi_popi or StackBehaviour.Popi_popi8
-            or StackBehaviour.Popi_popr4 or StackBehaviour.Popi_popr8 or StackBehaviour.Popref_pop1 or StackBehaviour.Popref_popi => 2,
-        StackBehaviour.Popi_popi_popi or StackBehaviour.Popref_popi_popi or StackBehaviour.Popref_popi_popi8
-            or StackBehaviour.Popref_popi_popr4 or StackBehaviour.Popref_popi_popr8 or StackBehaviour.Popref_popi_popref => 3,
-        StackBehaviour.Varpop when instruction.Operand is MethodReference method =>
-            method.Parameters.Count + (method.HasThis && instruction.OpCode.Code != Code.Newobj ? 1 : 0),
-        _ => null,
-    };
+        var values = new List<bool>(count);
+        for (var i = 0; i < count; i++)
+        {
+            values.Add(Take(stack));
+        }
 
-    private static int Pushes(Instruction instruction) => instruction.OpCode.StackBehaviourPush switch
+        return values;
+    }
+
+    private static int? LoadLocal(Instruction instruction) => LocalIndex(instruction, loading: true);
+
+    private static int? StoreLocal(Instruction instruction) => LocalIndex(instruction, loading: false);
+
+    private static int? LocalIndex(Instruction instruction, bool loading)
     {
-        StackBehaviour.Push0 => 0,
-        StackBehaviour.Push1_push1 => 2,
-        StackBehaviour.Varpush => instruction.OpCode.Code == Code.Newobj
-            || (instruction.Operand is MethodReference method && method.ReturnType.MetadataType != MetadataType.Void) ? 1 : 0,
-        _ => 1,
-    };
+        if (instruction.Operand is VariableDefinition variable)
+        {
+            return variable.Index;
+        }
 
-    private static bool Same(TypeReference a, TypeReference b) => a.GetElementType().FullName == b.GetElementType().FullName;
+        return instruction.OpCode.Code switch
+        {
+            Code.Ldloc_0 when loading => 0,
+            Code.Ldloc_1 when loading => 1,
+            Code.Ldloc_2 when loading => 2,
+            Code.Ldloc_3 when loading => 3,
+            Code.Stloc_0 when !loading => 0,
+            Code.Stloc_1 when !loading => 1,
+            Code.Stloc_2 when !loading => 2,
+            Code.Stloc_3 when !loading => 3,
+            _ => null,
+        };
+    }
+
+    private static bool IsSetter(MethodDefinition method) => method.IsSpecialName && method.Name.StartsWith("set_", StringComparison.Ordinal);
 
     private static bool IsUserField(FieldDefinition field) =>
-        field.Name[0] != '<' && !Generated(field.DeclaringType);
+        !Generated(field.DeclaringType)
+        && (field.Name[0] != '<' || field.Name.EndsWith(">k__BackingField", StringComparison.Ordinal));
 
     private static bool Generated(TypeDefinition type) =>
         type.Name[0] == '<'
         || type.CustomAttributes.Any(static a => a.AttributeType.FullName == typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute).FullName)
         || type.Namespace.StartsWith("Coverlet", StringComparison.Ordinal)
-        || (type.Namespace == "Microsoft.CodeAnalysis" && type.Name == "EmbeddedAttribute");
+        || (type.Namespace == "Microsoft.CodeAnalysis" && type.Name == "EmbeddedAttribute")
+        || (type.DeclaringType is { } outer && Generated(outer));
+
+    private sealed record CallEdge(MethodDefinition Called, bool ReceiverFresh);
+
+    private sealed class MethodAnalysis
+    {
+        public bool Mutates { get; set; }
+
+        public List<CallEdge> Calls { get; } = [];
+    }
 
     private static class Shapes
     {
@@ -248,6 +362,72 @@ public sealed class SideEffects
                     values.Add(value + 1);
                     return values.Count;
                 }
+            }
+
+            public sealed class FreshCopy
+            {
+                private int _count;
+
+                public static FreshCopy With(int count)
+                {
+                    var copy = new FreshCopy();
+                    copy.BumpTo(count);
+                    return copy;
+                }
+
+                public int Read() => _count;
+
+                private void BumpTo(int count) => _count = count;
+            }
+
+            public sealed class Setter
+            {
+                private int _count;
+
+                private int Count
+                {
+                    get => _count;
+                    set => _count = value;
+                }
+
+                public void Bump() => Count++;
+
+                public int Read() => Count;
+            }
+
+            public sealed class Lambda
+            {
+                private int _count;
+
+                public void Bump()
+                {
+                    Action bump = () => _count++;
+                    bump();
+                }
+
+                public int Read() => _count;
+            }
+
+            public sealed class Async
+            {
+                private int _count;
+
+                public async Task BumpAsync()
+                {
+                    await Task.CompletedTask;
+                    _count++;
+                }
+
+                public int Read() => _count;
+            }
+
+            public sealed class ArrayMutable
+            {
+                private static readonly int[] Table = [1];
+
+                public static void Increment() => Table[0]++;
+
+                public static int Read() => Table[0];
             }
         }
     }
