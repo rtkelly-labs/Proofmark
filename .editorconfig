@@ -131,6 +131,8 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1002.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1515.severity = none
+# Test fixtures deliberately nest public types to prove effective-visibility checks.
+dotnet_diagnostic.CA1034.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.IDE0005.severity = suggestion
 

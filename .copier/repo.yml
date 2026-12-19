@@ -1,8 +1,8 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: 863c55c
+_commit: 7436cbf
 _src_path: gh:rtkelly-labs/foundations
 ci_workflow: false
-foundations_sha: 863c55c3265b8021fbba8c81f373bbc5d6be9325
+foundations_sha: 7436cbff8e1ac3360f0110adb217148eca0f69d6
 guardrails_mode: report
 project_name: Proofmark
 repo_owner: rtkelly-labs

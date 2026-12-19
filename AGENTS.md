@@ -37,13 +37,13 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 
 - `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
   (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public
+  value shape, static state, side effects and collection snapshots; `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for net11.0, `Net10` group mirroring it for net10.0) and the
-  `Build` group of foundations files, restored into gitignored `paket-files/`. Each project lists its packages
-  in `paket.references`.
+- `paket.dependencies` — packages (Main group for the project frameworks) and the `Build` group of foundations
+  files, restored into gitignored `paket-files/`. Each project lists its packages in `paket.references`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
 - `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
 
@@ -52,9 +52,7 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 Proofmark adopts [rtkelly-labs/foundations](https://github.com/rtkelly-labs/foundations) at one commit,
 pinned by full SHA in `paket.dependencies`, `paket.lock`, the `uses:` refs in `.github/workflows/ci.yml`
 and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request (`dotnet paket update
---group Build`); the `ci` job's conformance check fails while they disagree. Keep the `Net10` group's
-packages and versions equal to the Main group's: a new package goes in both groups of `paket.dependencies`
-and under a `group Net10` line in each `paket.references`, or net10.0 silently builds without it.
+--group Build`); the `ci` job's conformance check fails while they disagree.
 
 ## Commands
 

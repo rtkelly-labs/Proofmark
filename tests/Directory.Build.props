@@ -4,12 +4,10 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <Import Project="$(RepoRoot)paket-files/build/rtkelly-labs/foundations/dotnet/Common.Tests.props" />
 
-  <!-- Proofmark targets net10.0 and net11.0. foundations' Common.props sets a single TargetFramework, and a project-level
-       TargetFramework turns multi-targeting off, so it is cleared here. Not at the root: the foundations scripts run
-       with `dotnet run` and import the root props, and a file-based app takes one framework. -->
+  <!-- Proofmark targets net10.0 and net11.0. Not at the root: the foundations scripts run with `dotnet run` and
+       import the root props, and a file-based app takes one framework. -->
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <TargetFramework></TargetFramework>
   </PropertyGroup>
 
   <PropertyGroup>
