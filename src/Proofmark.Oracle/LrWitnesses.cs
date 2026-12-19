@@ -22,7 +22,7 @@ internal sealed class LrWitnesses
         TokenKind.QuotedName,
     ];
     private enum Outcome { Error, Shifted, Accepted }
-    private readonly record struct StepResult(int[] Stack, Outcome Outcome, List<Transition> Events);
+    private readonly record struct StepResult(int[] Stack, Outcome Outcome);
     private readonly FarkleMachine _machine;
     private readonly Dictionary<string, TokenKind[]> _minimal;
     private readonly Dictionary<int, (int[] Stack, List<TokenKind> Consumed)> _witnesses = [];
@@ -96,32 +96,41 @@ internal sealed class LrWitnesses
     }
     private StepResult Step(int[] stack, TokenKind lookahead)
     {
-        var list = new List<int>(stack);
-        List<Transition> events = [];
-        while (true)
+        Span<int> initial = stackalloc int[512];
+        var list = new StateStack(initial);
+        foreach (var state in stack)
         {
-            var top = list[^1];
-            if (!_machine.TryAction(top, lookahead, out var action))
+            list.Push(state);
+        }
+        try
+        {
+            while (true)
             {
-                return new([.. list], Outcome.Error, events);
+                var top = list.Top;
+                if (!_machine.TryAction(top, lookahead, out var action))
+                {
+                    return new(list.ToArray(), Outcome.Error);
+                }
+                if (action.Kind == StepKind.Accept)
+                {
+                    return new(list.ToArray(), Outcome.Accepted);
+                }
+                if (action.Kind == StepKind.Shift)
+                {
+                    list.Push(action.Value);
+                    return new(list.ToArray(), Outcome.Shifted);
+                }
+                var rule = _machine.Rule(action.Value);
+                int n = _machine.Arity(action.Value);
+                list.RemoveLast(n);
+                var below = list.Top;
+                var target = _machine.Goto(below, rule);
+                list.Push(target);
             }
-            if (action.Kind == StepKind.Accept)
-            {
-                return new([.. list], Outcome.Accepted, events);
-            }
-            if (action.Kind == StepKind.Shift)
-            {
-                events.Add(new Transition(top, new LrSym(null, lookahead), action.Value));
-                list.Add(action.Value);
-                return new([.. list], Outcome.Shifted, events);
-            }
-            var rule = _machine.Rule(action.Value);
-            int n = _machine.Arity(action.Value);
-            list.RemoveRange(list.Count - n, n);
-            var below = list[^1];
-            var target = _machine.Goto(below, rule);
-            events.Add(new Transition(below, new LrSym(rule, default), target));
-            list.Add(target);
+        }
+        finally
+        {
+            list.Dispose();
         }
     }
     private List<TokenKind> Complete(int[] stack)

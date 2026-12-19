@@ -3,10 +3,9 @@ using ClaimsGherkin = Proofmark.Claims.Gherkin;
 namespace Proofmark.Oracle;
 
 internal sealed record Slice(string Kind, string Text, Position At);
-internal sealed record Frame(List<Slice> Slices, List<Fault> Diagnostics)
+internal sealed record Frame(Slice[] Slices, Fault[] Diagnostics)
 {
-    public bool Succeeded => Diagnostics.Count == 0;
-    public static Frame Empty() => new([], []);
+    public bool Succeeded => Diagnostics.Length == 0;
 }
 internal interface IFramingParser
 {
@@ -17,67 +16,100 @@ internal sealed class ProductionFraming : IFramingParser
     public Frame Parse(string text)
     {
         var result = ClaimsGherkin.GherkinParser.Parse(text);
-        var frame = new Frame([], [.. result.Diagnostics.Select(static d => new Fault(d.Code, d.Span, d.Position))]);
-        void Cells(ClaimsGherkin.TableRow? row, string role)
+        return new Frame(
+            [.. Slices(result.Document.Feature)
+                .OrderBy(static slice => slice.At.Line)
+                .ThenBy(static slice => slice.At.Column)],
+            [.. result.Diagnostics.Select(static d => new Fault(d.Code, d.Span, d.Position))]);
+    }
+    private static IEnumerable<Slice> Slices(ClaimsGherkin.Feature? feature)
+    {
+        if (feature is null)
         {
-            if (row == null)
-            {
-                return;
-            }
-            foreach (var cell in row.Cells)
-            {
-                frame.Slices.Add(new(role, cell.Value, cell.Location));
-            }
+            yield break;
         }
-        void Tags(IEnumerable<ClaimsGherkin.Tag> tags, string kind)
+        foreach (var slice in Tags(feature.Tags, "FeatureTags"))
         {
-            foreach (var tag in tags)
-            {
-                frame.Slices.Add(new(kind, tag.Name, tag.Location));
-            }
+            yield return slice;
         }
-        void Children(IEnumerable<ClaimsGherkin.IFeatureChild> nodes)
+        foreach (var slice in Children(feature.Children))
         {
-            foreach (var node in nodes)
+            yield return slice;
+        }
+    }
+    private static IEnumerable<Slice> Tags(IEnumerable<ClaimsGherkin.Tag> tags, string kind)
+    {
+        foreach (var tag in tags)
+        {
+            yield return new Slice(kind, tag.Name, tag.Location);
+        }
+    }
+    private static IEnumerable<Slice> Cells(ClaimsGherkin.TableRow? row, string role)
+    {
+        if (row == null)
+        {
+            yield break;
+        }
+        foreach (var cell in row.Cells)
+        {
+            yield return new Slice(role, cell.Value, cell.Location);
+        }
+    }
+    private static IEnumerable<Slice> Children(IEnumerable<ClaimsGherkin.IFeatureChild> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            if (node is ClaimsGherkin.Rule rule)
             {
-                if (node is ClaimsGherkin.Rule rule)
+                foreach (var slice in Tags(rule.Tags, "RuleTags"))
                 {
-                    Tags(rule.Tags, "RuleTags");
-                    Children(rule.Children);
+                    yield return slice;
                 }
-                if (node is ClaimsGherkin.Scenario scenario)
+                foreach (var slice in Children(rule.Children))
                 {
-                    Tags(scenario.Tags, "ScenarioTags");
-                    foreach (var examples in scenario.Examples)
+                    yield return slice;
+                }
+            }
+            if (node is ClaimsGherkin.Scenario scenario)
+            {
+                foreach (var slice in Tags(scenario.Tags, "ScenarioTags"))
+                {
+                    yield return slice;
+                }
+                foreach (var examples in scenario.Examples)
+                {
+                    foreach (var slice in Tags(examples.Tags, "ExampleTags"))
                     {
-                        Tags(examples.Tags, "ExampleTags");
-                        Cells(examples.TableHeader, "column");
-                        foreach (var row in examples.TableBody)
+                        yield return slice;
+                    }
+                    foreach (var slice in Cells(examples.TableHeader, "column"))
+                    {
+                        yield return slice;
+                    }
+                    foreach (var row in examples.TableBody)
+                    {
+                        foreach (var slice in Cells(row, "example"))
                         {
-                            Cells(row, "example");
+                            yield return slice;
                         }
                     }
                 }
-                foreach (var step in node switch { ClaimsGherkin.Scenario s => s.Steps, ClaimsGherkin.Background b => b.Steps, _ => [] })
+            }
+            foreach (var step in node switch { ClaimsGherkin.Scenario s => s.Steps, ClaimsGherkin.Background b => b.Steps, _ => [] })
+            {
+                yield return new Slice(step.Keyword.Trim(), step.Text, step.TextLocation);
+                if (step.DocString is { } doc)
                 {
-                    frame.Slices.Add(new(step.Keyword.Trim(), step.Text, step.TextLocation));
-                    if (step.DocString is { } doc)
+                    yield return new Slice("doc" + doc.Delimiter + doc.MediaType, doc.Content, doc.Location);
+                }
+                foreach (var row in step.DataTable?.Rows ?? [])
+                {
+                    foreach (var slice in Cells(row, "cell"))
                     {
-                        frame.Slices.Add(new("doc" + doc.Delimiter + doc.MediaType, doc.Content, doc.Location));
-                    }
-                    foreach (var row in step.DataTable?.Rows ?? [])
-                    {
-                        Cells(row, "cell");
+                        yield return slice;
                     }
                 }
             }
         }
-        if (result.Document.Feature is { } feature)
-        {
-            Tags(feature.Tags, "FeatureTags");
-            Children(feature.Children);
-        }
-        frame.Slices.Sort(static (a, b) => a.At.Line != b.At.Line ? a.At.Line.CompareTo(b.At.Line) : a.At.Column.CompareTo(b.At.Column));
-        return frame;
     }
 }

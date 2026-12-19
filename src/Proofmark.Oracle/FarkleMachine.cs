@@ -34,17 +34,12 @@ internal sealed class FarkleMachine
             .ToDictionary(static name => name, static name => Nonterminal.CreateUntyped(name), StringComparer.Ordinal);
         foreach (var group in rules.GroupBy(static r => r.Rule, StringComparer.Ordinal))
         {
-            List<ProductionBuilder> builders = [];
-            foreach (var rule in group)
-            {
-                var builder = ProductionBuilder.Empty;
-                foreach (var sym in rule.Rhs)
-                {
-                    builder = builder.Append(sym is string name ? nonterminals[name] : terminals[(TokenKind)sym]);
-                }
-                builders.Add(builder);
-            }
-            nonterminals[group.Key].SetProductions(builders.ToArray());
+            nonterminals[group.Key].SetProductions(
+            [
+                .. group.Select(rule => rule.Rhs.Aggregate(
+                    ProductionBuilder.Empty,
+                    (builder, sym) => builder.Append(sym is string name ? nonterminals[name] : terminals[(TokenKind)sym]))),
+            ]);
         }
         var grammar = nonterminals["Whole"].WithParserGenerationAlgorithm(ParserGenerationAlgorithm.Lalr1)
             .BuildSyntaxCheck(BuilderOutputs.GrammarLrStateMachine).Grammar!;
@@ -54,56 +49,55 @@ internal sealed class FarkleMachine
     {
         Rules = rules;
         States = grammar.LrStateMachine!;
-        List<ProductionInfo> productions = [];
-        _byHandle = [];
-        foreach (var production in grammar.Productions)
-        {
-            _byHandle.Add(production.Handle, productions.Count);
-            productions.Add(new ProductionInfo(production.Head.Name, production.Members.Count));
-        }
-        Productions = productions;
-        _actions = [];
-        _gotos = [];
-        List<Transition> transitions = [];
-        for (var i = 0; i < States.Count; i++)
-        {
-            var state = States[i];
-            var id = state.StateIndex;
-            foreach (var (token, action) in state.Actions)
+        var productions = grammar.Productions
+            .Select(static (production, at) => (
+                production.Handle,
+                At: at,
+                Info: new ProductionInfo(production.Head.Name, production.Members.Count)))
+            .ToArray();
+        _byHandle = productions.ToDictionary(static entry => entry.Handle, static entry => entry.At);
+        Productions = [.. productions.Select(static entry => entry.Info)];
+        var states = Enumerable.Range(0, States.Count).Select(i => States[i]).ToArray();
+        _actions = states
+            .SelectMany(state =>
             {
-                var kind = KindOf(token.Name);
-                if (action.IsShift)
-                {
-                    _actions.Add((id, kind), new Step(StepKind.Shift, action.ShiftState));
-                    transitions.Add(new Transition(id, new LrSym(null, kind), action.ShiftState));
-                }
-                else
-                {
-                    var production = _byHandle[action.ReduceProduction];
-                    _actions.Add((id, kind), new Step(StepKind.Reduce, production));
-                    _reductions.TryAdd(id, production);
-                }
-            }
-            foreach (var action in state.EndOfFileActions)
-            {
-                if (action.IsAccept)
-                {
-                    _actions.Add((id, TokenKind.End), new Step(StepKind.Accept, 0));
-                }
-                else
-                {
-                    var production = _byHandle[action.ReduceProduction];
-                    _actions.Add((id, TokenKind.End), new Step(StepKind.Reduce, production));
-                    _reductions.TryAdd(id, production);
-                }
-            }
-            foreach (var (nonterminal, target) in state.Gotos)
-            {
-                _gotos.Add((id, nonterminal.Name), target);
-                transitions.Add(new Transition(id, new LrSym(nonterminal.Name, default), target));
-            }
-        }
-        Transitions = transitions;
+                var id = state.StateIndex;
+                return state.Actions
+                    .Select(pair =>
+                    {
+                        var kind = KindOf(pair.Key.Name);
+                        var action = pair.Value;
+                        return (Key: (id, kind), Step: action.IsShift
+                            ? new Step(StepKind.Shift, action.ShiftState)
+                            : new Step(StepKind.Reduce, _byHandle[action.ReduceProduction]));
+                    })
+                    .Concat(state.EndOfFileActions.Select(action => (Key: (id, TokenKind.End), Step: action.IsAccept
+                        ? new Step(StepKind.Accept, 0)
+                        : new Step(StepKind.Reduce, _byHandle[action.ReduceProduction]))));
+            })
+            .ToDictionary(static entry => entry.Key, static entry => entry.Step);
+        _reductions = states
+            .Select(state => (
+                State: state.StateIndex,
+                Reduced: state.Actions
+                    .Where(static pair => !pair.Value.IsShift)
+                    .Select(pair => _byHandle[pair.Value.ReduceProduction])
+                    .Concat(state.EndOfFileActions
+                        .Where(static action => !action.IsAccept)
+                        .Select(action => _byHandle[action.ReduceProduction]))
+                    .ToArray()))
+            .Where(static state => state.Reduced.Length > 0)
+            .ToDictionary(static state => state.State, static state => state.Reduced[0]);
+        _gotos = states
+            .SelectMany(state => state.Gotos.Select(pair => (Key: (state.StateIndex, pair.Key.Name), Target: pair.Value)))
+            .ToDictionary(static entry => entry.Key, static entry => entry.Target);
+        Transitions =
+        [
+            .. states.SelectMany(state => state.Actions
+                .Where(static pair => pair.Value.IsShift)
+                .Select(pair => new Transition(state.StateIndex, new LrSym(null, KindOf(pair.Key.Name)), pair.Value.ShiftState))
+                .Concat(state.Gotos.Select(pair => new Transition(state.StateIndex, new LrSym(pair.Key.Name, default), pair.Value)))),
+        ];
     }
     private static TokenKind KindOf(string name) =>
         name == "Label" ? Label : Enum.Parse<TokenKind>(name);

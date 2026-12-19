@@ -16,7 +16,7 @@ internal static class ErrorWalker
         var mutations = 0;
         var accepted = 0;
         var rejected = 0;
-        void Check(string text)
+        foreach (var text in Mutations(seeds, maxSeeds))
         {
             mutations++;
             if (verify(text).Succeeded)
@@ -28,31 +28,29 @@ internal static class ErrorWalker
                 rejected++;
             }
         }
+        return new MutationReport(mutations, accepted, rejected);
+    }
+    private static IEnumerable<string> Mutations(IEnumerable<string> seeds, int maxSeeds)
+    {
         foreach (var seed in seeds.Take(maxSeeds))
         {
             var tokens = seed.Split(' ');
             for (var i = 0; i < tokens.Length; i++)
             {
-                foreach (var replacement in Pool)
+                var original = tokens[i];
+                foreach (var replacement in Pool.Where(replacement => replacement != original))
                 {
-                    if (replacement == tokens[i])
-                    {
-                        continue;
-                    }
-                    var mutated = tokens.ToArray();
-                    mutated[i] = replacement;
-                    Check(string.Join(" ", mutated));
+                    yield return string.Join(" ", tokens.Select((token, at) => at == i ? replacement : token));
                 }
-                Check(string.Join(" ", tokens.Where((_, at) => at != i)));
+                yield return string.Join(" ", tokens.Where((_, at) => at != i));
             }
             for (var i = 0; i <= tokens.Length; i++)
             {
                 foreach (var inserted in Pool.Take(18))
                 {
-                    Check(string.Join(" ", [.. tokens.Take(i), inserted, .. tokens.Skip(i)]));
+                    yield return string.Join(" ", [.. tokens.Take(i), inserted, .. tokens.Skip(i)]);
                 }
             }
         }
-        return new MutationReport(mutations, accepted, rejected);
     }
 }

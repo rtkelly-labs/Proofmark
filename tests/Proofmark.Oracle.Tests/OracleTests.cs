@@ -74,6 +74,27 @@ public sealed class OracleTests
         }
     }
     [Fact]
+    public void Framing_pools_slices_and_deep_stacks_grow_cleanly()
+    {
+        var production = new ProductionFraming();
+        var upstream = new GherkinFraming();
+        Assert.Empty(production.Parse("Feature: Empty\n").Slices);
+        Assert.Empty(upstream.Parse("Feature: Empty\n").Slices);
+
+        var many = "Feature: Many\n" + string.Concat(Enumerable.Range(0, 20).Select(static i => $"  Scenario: S{i}\n    Given f({i})\n"));
+        var expected = production.Parse(many);
+        var actual = upstream.Parse(many);
+        Assert.True(expected.Succeeded && actual.Succeeded);
+        Assert.Equal(expected.Slices, actual.Slices);
+        Assert.True(expected.Slices.Length > 16);
+
+        var oracle = new CelOracle(new ProductionSyntax(), new FarkleParser());
+        var list = "[" + string.Join(", ", Enumerable.Repeat("1", 600)) + "]";
+        Assert.True(oracle.Check(list).Succeeded);
+        var ternary = string.Concat(Enumerable.Repeat("x ? y : ", 300)) + "z";
+        Assert.False(new FarkleParser().Parse(new Source(ternary), Mode.Strict).Succeeded);
+    }
+    [Fact]
     [Trait("Category", "Deep")]
     public void Mutations_and_shrunk_fuzzing_agree()
     {
