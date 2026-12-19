@@ -40,14 +40,16 @@ public sealed class AllocationBudgets
               | [5, 5, 5] | 15    |
         """;
 
+    // The claim readers rose because every parsed expression now snapshots its lexed tokens and diagnostics,
+    // and the claim records copy their collections at the boundary.
     /// <summary>Each reader, its input, and its budget in bytes.</summary>
     public static TheoryData<string, int> Readers() => new()
     {
-        { "a claim line", 9_100 },
-        { "a claim block", 27_200 },
+        { "a claim line", 12_400 },
+        { "a claim block", 36_700 },
         { "very_long.feature", 1_148_000 },
         { "a feature with an outline", 12_900 },
-        { "a feature read as claims", 46_700 },
+        { "a feature read as claims", 59_600 },
     };
 
     [Theory]
