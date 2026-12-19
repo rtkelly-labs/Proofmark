@@ -108,6 +108,60 @@ public sealed class Immutability
         .Any(static attribute => attribute.AttributeType.Namespace == "System.Runtime.CompilerServices"
             && attribute.AttributeType.Name == "IsReadOnlyAttribute");
 
+    [Fact]
+    public void Public_collection_members_use_read_only_interfaces()
+    {
+        var faults = Src.All
+            .SelectMany(Src.Declared)
+            .Where(static type => type.IsPublic || type.IsNestedPublic)
+            .SelectMany(CollectionFaults)
+            .ToList();
+
+        Assert.Empty(faults);
+    }
+
+    [Fact]
+    public void The_collection_check_names_mutable_members_and_allows_read_only_interfaces()
+    {
+        _ = new Shapes.Collections.Bad();
+        _ = new Shapes.Collections.Good();
+
+        Assert.Equal(
+            [$"{typeof(Shapes.Collections.Bad).FullName}.Bits exposes System.Collections.BitArray; use IReadOnlyList, IReadOnlyCollection, IReadOnlyDictionary or IEnumerable"],
+            CollectionFaults(typeof(Shapes.Collections.Bad)));
+        Assert.Empty(CollectionFaults(typeof(Shapes.Collections.Good)));
+    }
+
+    private static IEnumerable<string> CollectionFaults(Type type) =>
+        type.GetMembers(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly)
+            .Select(static member => member switch
+            {
+                PropertyInfo property => (Name: property.Name, Type: (Type?)property.PropertyType),
+                FieldInfo field => (Name: field.Name, Type: (Type?)field.FieldType),
+                _ => (Name: "", Type: null),
+            })
+            .Where(static member => member.Type is not null && IsMutableCollection(member.Type))
+            .Select(member => $"{type.FullName}.{member.Name} exposes {member.Type}; use IReadOnlyList, IReadOnlyCollection, IReadOnlyDictionary or IEnumerable");
+
+    private static bool IsMutableCollection(Type type)
+    {
+        if (type == typeof(string) || !typeof(System.Collections.IEnumerable).IsAssignableFrom(type))
+        {
+            return false;
+        }
+
+        if (!type.IsGenericType)
+        {
+            return true;
+        }
+
+        var definition = type.GetGenericTypeDefinition();
+        return definition != typeof(IReadOnlyList<>)
+            && definition != typeof(IReadOnlyCollection<>)
+            && definition != typeof(IReadOnlyDictionary<,>)
+            && definition != typeof(IEnumerable<>);
+    }
+
     /// <summary>
     /// Each public property on <paramref name="type"/> that has a setter other than an <c>init</c> accessor. A property
     /// is public when its getter or setter is; inherited properties belong to their declaring type.
@@ -177,6 +231,25 @@ public sealed class Immutability
                 public Immutable(int value) => Value = value;
 
                 public int Value { get; }
+            }
+        }
+
+        public static class Collections
+        {
+            public sealed class Bad
+            {
+                public System.Collections.BitArray Bits { get; } = new(1);
+            }
+
+            public sealed class Good
+            {
+                private readonly string[] _names = [];
+
+                public IReadOnlyList<int> Values { get; } = [];
+
+                public IReadOnlyDictionary<string, int> Map { get; } = new Dictionary<string, int>();
+
+                public IEnumerable<string> Names => _names;
             }
         }
     }
