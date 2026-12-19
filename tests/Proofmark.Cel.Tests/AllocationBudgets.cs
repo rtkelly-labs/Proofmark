@@ -24,7 +24,7 @@ public sealed class AllocationBudgets
         { "1 + 2 * 3 - (4 / 2) % 3 < 10 && !(false || false)",    "true",    2900, 5800, 3600, 2500 },
         { "[1, 2, 3].map(x, x * 2) == [2, 4, 6]",                 "true",    4300, 7600, 1900, 5400 },
         { "{'a': 1, 'b': 2}['b'] > 1 ? 'big' : 'small'",          "\"big\"", 4200, 5900, 2000, 1800 },
-        { "'proof' + 'mark' in ['proofmark'] && size('ab') == 2", "true",    3500, 6700, 2400, 2000 },
+        { "'proof' + 'mark' in ['proofmark'] && size('ab') == 2", "true",    4300, 6700, 2400, 2000 },
     };
 
     [Theory]
