@@ -14,9 +14,17 @@ namespace Proofmark.Architecture.Tests;
 /// </summary>
 internal static class Src
 {
-    public static readonly Assembly Proofmark = Assembly.Load("Proofmark");
+    public static readonly Assembly Cel = Assembly.Load("Proofmark.Cel");
 
-    public static readonly Assembly[] All = [Proofmark];
+    public static readonly Assembly Scenarios = Assembly.Load("Proofmark.Scenarios");
+
+    public static readonly Assembly Hosting = Assembly.Load("Proofmark.Hosting");
+
+    public static readonly Assembly Testing = Assembly.Load("Proofmark.Testing");
+
+    public static readonly Assembly Generator = Assembly.Load("Proofmark.Generator");
+
+    public static readonly Assembly[] All = [Cel, Scenarios, Hosting, Testing, Generator];
 
     public static readonly LoadedArchitecture Loaded = new ArchUnitNET.Loader.ArchLoader().LoadAssemblies(All).Build();
 

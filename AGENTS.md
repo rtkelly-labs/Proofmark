@@ -1,49 +1,58 @@
 # AGENTS.md: Proofmark
 
-Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked
-claims about software behaviour. This repository is at establishment stage: it carries the
-project layout, build entry point and checks, with no engine code yet.
+Proofmark is an executable specification engine for .NET: declarative, type-checked claims about software
+behaviour become tests, fakes and verifiable contracts, so the spec documents behaviour better than the code.
+Purpose and scope rulings live in the owner's vault (`Projects/Proofmark/Purpose.md`, `Decision Log.md`); they win.
 
 ## Repository Conventions & Workflow Policy
 
-1. **Squash Merge Only**: All pull requests must be merged into `main` using **Squash and Merge** exclusively.
-2. **Delete Branch on Merge**: Feature branches must be automatically deleted immediately upon merge into `main`.
-3. **Linear History**: Maintain a strictly linear history. Rebase feature branches onto `main` before merging.
+1. **Squash Merge Only**: Pull requests are squash-merged into `main`.
+2. **Delete Branch on Merge**: Feature branches are deleted on merge.
+3. **Linear History**: Keep history linear; rebase onto `main` before merging.
 4. **Direct Push Protection**: Direct pushes to `main` are blocked; PR mechanism required (force push allowed).
 5. **Local Temp & Worktree Directory**: All temporary files, databases, and worktrees go in `/temp/` (gitignored).
-6. **Gitignored Local TODO File**: A root `TODO.md` file MUST exist for local task tracking and be gitignored.
-7. **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
-8. **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
+6. **Gitignored Local TODO File**: A gitignored root `TODO.md` tracks local tasks.
+7. **Auto-Merge Enabled**: PRs may enable squash auto-merge once required checks pass.
+8. **Pinned Action SHAs**: Workflows pin actions by 40-character commit SHA, never mutable tags.
 9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover
    (AOT smoke, pack, packed tests, release); add targets there instead of standalone scripts.
 
 ## What Proofmark is
 
-Proofmark has three layers over one syntax tree:
+One expression tree (`Expr`, in `Proofmark.Cel`) has two front ends that never mix:
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency, and CEL must never appear in names in this repository.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
-   arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok 1 ── Map(x => x + 1) ──▶ Ok 2`, with stand-in functions that record calls.
+1. **Strict CEL** — `Proofmark.Cel`'s `Parser`, a hand-written port of a CEL subset, frozen to
+   CEL: cel-conformance is authoritative, and named arguments and lambdas are refused (PM0409, PM0410).
+2. **Spec surface** — `Proofmark.Scenarios.SpecParser`, for one-line claims (`Ok(1) ── Map(x => x + 1) ──▶ Ok(2)`)
+   and Gherkin steps: strict CEL plus the `SpecForm`s (named arguments, lambdas, zero-argument and definition
+   lambdas). New forms follow Purpose's admission policy and are counted in `GrammarInventory`. Plugins add vocabulary (functions, tags, hosts, shapes, fakes), never syntax.
 
-One syntax tree has three evaluators by trust level: **Reflective** (binds .NET methods),
-**Data** (JSON values) and **Closed** (host functions only, always terminates, safe for untrusted input).
-Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and Matchmark
-(OpenAPI spec rules).
+The `Checker` composes the pure-CEL `TypeRules`, `OperatorRules` and `MacroRules` with an `IShape`; the Roslyn binder
+will compose them with .NET symbols. `Evaluator.Evaluate` is bounded and returns a
+value or an error value.
 
 ## Repository layout
 
-- `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
-  (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public
-  value shape, static state, side effects and collection snapshots; `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
+- `src/Proofmark.Cel/` — the exported strict-CEL package (`netstandard2.0;net10.0;net11.0`): tree, lexer, parser,
+  checker and rules, values, evaluator; NativeAOT- and trim-friendly. Its spec mode is internal, for
+  `Proofmark.Scenarios`, so the two release together (`coupled_with`).
+- `src/Proofmark.Scenarios/` — the spec surface (`netstandard2.0;net10.0;net11.0`, for the generator): `SpecParser`, a
+  hand-written Gherkin parser (Cucumber-proven), the one-line claim parser
+  (`ClaimParser`), Gherkin scenarios as claims (`ScenarioParser`) and `ClaimPrinter` for both layouts; its codes (PM0510–0511, PM06xx) in `docs/errors.md`.
+- `src/Proofmark.Generator/` — generator scaffold: doc claims read into a model; `src/Proofmark.Testing/` — its helpers.
+- `src/Proofmark.Hosting/` — the host seam (`IHost`, `HostCatalog`, PM09xx; source maps to the host's file).
+- `tests/Proofmark.Cel.Tests/` (conformance; the mode-marked `ExpressionModes`),
+  `tests/Proofmark.Generator.Tests/` (with Resultful parity); `tests/Proofmark.AotSmoke/`; `benchmarks/` (`benchmarks.yml`).
+- `tests/Proofmark.Regression.Tests/` — `Cases/` traced to Verify snapshots; catalogue and API gates.
+- `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public value shape, static state, side effects and
+  collection snapshots.
+- `tests/*/stryker-*.json` — Stryker.NET configs (nightly `mutation.yml`); `tests/Proofmark.Fuzz/` (SharpFuzz).
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for the project frameworks) and the `Build` group of foundations
-  files, restored into gitignored `paket-files/`. Each project lists its packages in `paket.references`.
+- `paket.dependencies` — packages (Main group for net10.0, net11.0 and netstandard2.0; a `Generator` group for the
+  netstandard2.0 compiler component; a `Benchmarks` group) and the `Build` group of foundations files, restored into
+  gitignored `paket-files/`. Each project lists its packages in `paket.references`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
 - `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
 
@@ -56,33 +65,35 @@ and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request
 
 ## Commands
 
-Restore Paket before anything evaluates a project, then build one project at a time:
+Restore Paket first, then build one project at a time:
 
 ```bash
 dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark/Proofmark.csproj -c Release -m:2
+dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release -m:2
 dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
-dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release --framework net11.0 \
-  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark]*'
+dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release --framework net11.0 \
+  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark.Cel]*'
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
 dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
 dotnet run eng/build.cs -- --target=Pack
-dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed package
+dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed packages
+dotnet run eng/build.cs -- --target=Benchmarks --smoke=true   # full runs in CI
 ```
 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
 ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
 in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
-Coverage is 100% line and branch on `[Proofmark]*`: `CoverageFloor` and `CoverageTarget` are both 100.
+Coverage is 100% line and branch on every `[Proofmark*]` assembly and target; `CoverageFloor` and `CoverageTarget` are 100.
 
 ## Build and release rules
 
 - Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
   takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
   Add a new package to `.github/release-packages.json`.
-- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the single
-  `src/Proofmark/PublicAPI.Shipped.txt` / `src/Proofmark/PublicAPI.Unshipped.txt` pair up to date.
+- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the
+  `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `src/Proofmark.Cel/PublicAPI.Unshipped.txt` pair, and each other src project's
+  own pair, up to date.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
   package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
 - The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.
@@ -90,9 +101,9 @@ Coverage is 100% line and branch on `[Proofmark]*`: `CoverageFloor` and `Coverag
 
 ## Working rules
 
-- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), on a branch rebased
-  onto `main`; history stays linear and pull requests are squash-merged.
-- Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
+- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
-- This stage adds no engine code or parser dependency.
-- Run builds and tests one project at a time with `-m:2`; the machine is shared, and GitHub CI runs the full set.
+- The parser is hand-written: add no parser dependency. Conformance data in
+  `tests/Proofmark.Cel.Tests/Conformance/testdata` is vendored verbatim (Apache-2.0); each skip in `skips.txt`
+  has a reason.
+- Build and test one project at a time with `-m:2`; GitHub CI runs the full set.

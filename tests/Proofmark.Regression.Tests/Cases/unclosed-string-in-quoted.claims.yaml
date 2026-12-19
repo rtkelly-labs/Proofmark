@@ -1,0 +1,4 @@
+# guards: an unclosed string inside a claim is the core's PM0102 at its quote, not a silent prose line
+# expect: PM0102 at unclosed-string-in-quoted.claims.yaml:4:13
+add:
+  - "x ── f('tea) ──▶ 1"

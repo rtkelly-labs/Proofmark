@@ -35,13 +35,26 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```bash
      dotnet tool restore && dotnet paket restore
      dotnet build Proofmark.slnx --configuration Release
-     dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj --configuration Release
+     dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj --configuration Release
      dotnet format Proofmark.slnx --no-restore --verify-no-changes
      dotnet run eng/build.cs -- --target=AotSmoke
      dotnet run eng/build.cs -- --target=TestPacked
      ```
    - The `eng/build.cs` targets run on net10.0, so they need the .NET 10 runtime next to the .NET 11 SDK.
    - Coverage must stay at 100% line and branch; [AGENTS.md](AGENTS.md) has the command CI runs.
+   - A regression is one file in `tests/Proofmark.Regression.Tests/Cases/` with `expect:` lines; review and commit
+     the `.received.txt` it produces as its `.verified.txt`. Suites run in a seeded order: CI passes the run number as
+     `--seed`, `--seed N` repeats an order, and `--report-trx` records the seed of a run.
+     `dotnet run eng/build.cs -- --target=Cultures` reruns the suites under tr-TR and de-DE.
+   - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
+     suites. A change meant to cost more raises its budget in the same commit and says why. Timings come from
+     `benchmarks.yml` (label a pull request `benchmarks` for a full run); don't gate on time.
+   - The parsers are fuzzed nightly with SharpFuzz and libFuzzer (`.github/workflows/fuzz.yml`; run it on a branch with
+     `gh workflow run fuzz.yml --ref <branch> -f seconds=600 -f forks=2`). A crash's input is uploaded with the run;
+     replay it on any machine, then add it as a regression case to the owning suite:
+     ```bash
+     dotnet run --project tests/Proofmark.Fuzz -c Release -f net11.0 -- replay gherkin path/to/crash-file
+     ```
 
 4. **Pull Requests**:
    - Fill out the PR template completely with linked issues and verification steps.

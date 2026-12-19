@@ -136,3 +136,50 @@ dotnet_diagnostic.CA1034.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.IDE0005.severity = suggestion
 
+
+# The core. Its kind names mirror the expression language's own type names (int, uint, double, string).
+[src/Proofmark.Cel/**/*.cs]
+dotnet_diagnostic.CA1720.severity = none
+# Nullable annotations state the contract, as in Resultful; operations take values, never null.
+dotnet_diagnostic.CA1062.severity = none
+# The same source builds for netstandard2.0, which lacks the span and char overloads these rules suggest.
+dotnet_diagnostic.CA1845.severity = none
+dotnet_diagnostic.CA1846.severity = none
+dotnet_diagnostic.CA1847.severity = none
+dotnet_diagnostic.CA1865.severity = none
+dotnet_diagnostic.CA1866.severity = none
+dotnet_diagnostic.CA1867.severity = none
+dotnet_diagnostic.CA2249.severity = none
+
+# The parser stops at the first fault with a private exception, caught before any public entry point returns.
+[src/Proofmark.Cel/Expressions/Parser.cs]
+dotnet_diagnostic.CA1032.severity = none
+dotnet_diagnostic.CA1064.severity = none
+
+# The evaluator stops a run whose steps are spent with a private exception, caught before Evaluate returns.
+[src/Proofmark.Cel/Evaluation/Evaluator.cs]
+dotnet_diagnostic.CA1032.severity = none
+dotnet_diagnostic.CA1064.severity = none
+
+[tests/Proofmark.Cel.Tests/Printing.cs]
+# CA1724: the suite is named Printing to match the slice's suite list; System.Drawing.Printing is never referenced.
+dotnet_diagnostic.CA1724.severity = none
+
+# Proofmark.Hosting. The same source builds for netstandard2.0, which lacks the span and char overloads these suggest.
+[src/Proofmark.Hosting/**.cs]
+dotnet_diagnostic.CA1845.severity = none
+dotnet_diagnostic.CA1846.severity = none
+dotnet_diagnostic.CA1847.severity = none
+dotnet_diagnostic.CA1865.severity = none
+dotnet_diagnostic.CA1866.severity = none
+dotnet_diagnostic.CA1867.severity = none
+dotnet_diagnostic.CA2249.severity = none
+
+# The host catalogue catches any exception a plugin host throws and reports it as PM0903, so a faulty host never
+# crashes the build that runs it.
+[src/Proofmark.Hosting/HostCatalog.cs]
+dotnet_diagnostic.CA1031.severity = none
+
+# Benchmarks: BenchmarkDotNet runs only public classes, so the application's types stay public.
+[benchmarks/**/*.cs]
+dotnet_diagnostic.CA1515.severity = none

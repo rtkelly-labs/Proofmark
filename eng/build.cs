@@ -24,10 +24,11 @@ var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 
 const string Solution = "Proofmark.slnx";
 // The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
-// for its package.
+// for its package. Proofmark.Scenarios reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together.
 var packedSuites = new[]
 {
-    "tests/Proofmark.Tests/Proofmark.Tests.csproj",
+    "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
+    "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
     "tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj",
 };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
@@ -183,8 +184,169 @@ Task("TestPacked")
 Task("Default")
     .IsDependentOn("TestPacked");
 
+// Culture reruns: every suite again under each culture (xUnit's --culture, for the whole run), named in
+// PROOFMARK_TEST_CULTURE so each suite's CultureCheck proves the culture took effect. tr-TR breaks casing ('i' ──▶ 'İ'),
+// de-DE number printing (1,5), so a culture-sensitive message or printer fails here.
+//   dotnet run eng/build.cs -- --target=Cultures [--cultures=tr-TR,de-DE]
+Task("Cultures")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var cultures = Argument("cultures", "tr-TR,de-DE").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var suites = new[]
+        {
+            "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
+            "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
+            "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
+            "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
+            "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj",
+        };
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        foreach (var suite in suites)
+        {
+            RunDotNet($"build {suite} --configuration {configuration} -m:2 --no-restore -f net11.0{ciProp}");
+            foreach (var culture in cultures)
+            {
+                // A report that names no test fails the run, so a culture rerun can't pass by running nothing.
+                var args = $"test --project {suite} --configuration {configuration} --no-build -f net11.0 --culture {culture} "
+                    + $"--minimum-expected-tests 1 --report-trx --report-trx-filename {System.IO.Path.GetFileNameWithoutExtension(suite)}.{culture}.trx";
+                var exit = StartProcess("dotnet", new ProcessSettings
+                {
+                    Arguments = args,
+                    EnvironmentVariables = new Dictionary<string, string> { ["PROOFMARK_TEST_CULTURE"] = culture },
+                });
+                if (exit != 0)
+                {
+                    throw new InvalidOperationException($"dotnet {args} failed with exit code {exit}");
+                }
+            }
+        }
+    });
+
+// Benchmarks (benchmarks.yml): the BenchmarkDotNet suites, in-process. --smoke=true runs each benchmark once.
+//   dotnet run eng/build.cs -- --target=Benchmarks --smoke=true --filter=*Generator*
+Task("Benchmarks")
+    .Does(() =>
+    {
+        RunDotNet("tool restore");
+        RunDotNet("paket restore");
+        var smoke = Argument("smoke", false) ? " --smoke" : "";
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "benchmarks"));
+        RunDotNet($"run --project benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj --configuration {configuration} -- "
+            + $"--filter \"{Argument("filter", "*")}\" --artifacts \"{output}\"{smoke}");
+    });
+
+// Parity: rewrites the raw Resultful snapshot from a local Resultful clone (read with git show, never changed). Then
+// run the generator suites with PROOFMARK_UPDATE_PARITY=1 to re-pin the rewritten lines.
+//   dotnet run eng/build.cs -- --target=ParitySnapshot --resultful=<path to the Resultful repo>
+Task("ParitySnapshot")
+    .Does(() => RunDotNet($"run eng/parity/snapshot.cs -- \"{Argument<string>("resultful")}\" {Argument("resultful-commit", "6d71010")}"));
+
+// CoverageFrameworks: dotnet-ci measures the suites on net11.0 only. This runs them on another framework or against
+// the netstandard2.0 builds (the polyfill paths, through tests/Directory.Build.targets), and holds that run alone to the
+// coverage bar, so a gap on one target can't hide behind another's report.
+//   dotnet run eng/build.cs -- --target=CoverageFrameworks --coverage-framework=net10.0
+//   dotnet run eng/build.cs -- --target=CoverageFrameworks --coverage-framework=net11.0 --assets=netstandard2.0
+Task("CoverageFrameworks")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var framework = Argument<string>("coverage-framework");
+        var assets = Argument("assets", "");
+        var netStandard = assets == "netstandard2.0";
+        // Proofmark.Testing has no netstandard2.0 build; the netstandard2.0 run leaves it out.
+        var assemblies = netStandard
+            ? new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Hosting" }
+            : new[] { "Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting" };
+        var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
+        var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
+        CleanDirectory(results);
+        // Real source paths, not CI's deterministic /_/ ones: coverlet maps /_/ back only for the source roots it saw
+        // in the suite's own build, which leaves out the netstandard2.0 references, and the floor merges reports by path.
+        var props = (netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "") + " -p:ContinuousIntegrationBuild=false";
+        var include = string.Join(" ", assemblies.Select(a => $"--coverlet-include [{a}]*"));
+        foreach (var suite in suites)
+        {
+            var project = $"tests/{suite}/{suite}.csproj";
+            RunDotNet($"build {project} --configuration {configuration} -m:2 -f {framework} -p:RunAnalyzers=false{props}");
+            // MTP exits non-zero when a run discovers no tests, so a pass means the suite ran.
+            RunDotNet($"test --project {project} --no-build --configuration {configuration} --framework {framework}{props} --report-trx --results-directory \"{results}\" --coverlet --coverlet-output-format json {include}");
+        }
+
+        var reports = System.IO.Directory.GetFiles(results, "coverage.*.json");
+        if (reports.Length != suites.Length || reports.Any(r => new System.IO.FileInfo(r).Length == 0))
+        {
+            throw new InvalidOperationException($"Expected {suites.Length} non-empty coverage reports in {results}, found {reports.Length}.");
+        }
+
+        RunDotNet($"run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- {string.Join(" ", reports.Select(r => $"\"{r}\""))}");
+    });
+
+// Mutation: Stryker.NET (MTP runner) over one src assembly, from the config beside the suite that owns it. Never with
+// --since: it misreads git worktrees. Run by .github/workflows/mutation.yml on a schedule or on demand, never on PRs.
+//   dotnet run eng/build.cs -- --target=Mutation --assembly=Proofmark.Scenarios
+Task("Mutation")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var assembly = Argument<string>("assembly");
+        var (suite, config) = assembly switch
+        {
+            "Proofmark.Cel" => ("Proofmark.Cel.Tests", "stryker-config.json"),
+            "Proofmark.Scenarios" => ("Proofmark.Scenarios.Tests", "stryker-config.json"),
+            "Proofmark.Hosting" => ("Proofmark.Hosting.Tests", "stryker-config.json"),
+            "Proofmark.Generator" => ("Proofmark.Generator.Tests", "stryker-generator.json"),
+            "Proofmark.Testing" => ("Proofmark.Generator.Tests", "stryker-testing.json"),
+            _ => throw new ArgumentException($"No mutation config for '{assembly}'."),
+        };
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "mutation", assembly));
+        CleanDirectory(output);
+        var exit = StartProcess("dotnet", new ProcessSettings
+        {
+            Arguments = $"stryker --config-file {config} --output \"{output}\" --skip-version-check",
+            WorkingDirectory = $"tests/{suite}",
+        });
+        if (exit != 0)
+        {
+            throw new InvalidOperationException($"Stryker failed on {assembly} with exit code {exit}");
+        }
+
+        // A run that tested nothing is not a result: require the report and at least one tested mutant.
+        var report = System.IO.Path.Combine(output, "reports", "mutation-report.json");
+        var mutants = JsonNode.Parse(System.IO.File.ReadAllText(report))!["files"]!.AsObject()
+            .SelectMany(f => f.Value!["mutants"]!.AsArray().Select(m => (File: f.Key, Mutant: m!)))
+            .ToList();
+        int Count(string status) => mutants.Count(m => m.Mutant["status"]!.GetValue<string>() == status);
+        var (killed, timeout, survived, noCoverage) = (Count("Killed"), Count("Timeout"), Count("Survived"), Count("NoCoverage"));
+        var valid = killed + timeout + survived + noCoverage;
+        if (killed + timeout + survived == 0)
+        {
+            throw new InvalidOperationException($"Stryker tested no mutants of {assembly}; see {report}.");
+        }
+
+        var score = 100.0 * (killed + timeout) / valid;
+        // A mutant in a static initializer takes effect only if the test host initializes the type while it is active,
+        // and the MTP runner reuses hosts (stryker-net#4018), so these survivors are not evidence. The second score
+        // leaves static mutants out; review those by hand.
+        bool IsStatic(JsonNode m) => m["static"]?.GetValue<bool>() == true;
+        bool Is(JsonNode m, params string[] statuses) => statuses.Contains(m["status"]!.GetValue<string>());
+        var dynamicValid = mutants.Count(m => !IsStatic(m.Mutant) && Is(m.Mutant, "Killed", "Timeout", "Survived", "NoCoverage"));
+        var dynamicDetected = mutants.Count(m => !IsStatic(m.Mutant) && Is(m.Mutant, "Killed", "Timeout"));
+        var staticSurvived = mutants.Count(m => IsStatic(m.Mutant) && Is(m.Mutant, "Survived"));
+        var dynamicScore = dynamicValid == 0 ? 100.0 : 100.0 * dynamicDetected / dynamicValid;
+        var survivors = mutants
+            .Where(m => m.Mutant["status"]!.GetValue<string>() is "Survived" or "NoCoverage")
+            .Select(m => $"{m.Mutant["status"]}{(IsStatic(m.Mutant) ? " (static)" : "")} {System.IO.Path.GetRelativePath(".", m.File)}:{m.Mutant["location"]!["start"]!["line"]} {m.Mutant["mutatorName"]}: {m.Mutant["replacement"]}")
+            .ToList();
+        System.IO.File.WriteAllLines(System.IO.Path.Combine(output, "survivors.txt"), survivors);
+        survivors.ForEach(Console.WriteLine);
+        AppendTo("GITHUB_STEP_SUMMARY", string.Create(CultureInfo.InvariantCulture,
+            $"| Assembly | Score | Score without static | Killed | Timeout | Survived (static) | No coverage | Ignored | Compile error |\n|---|---|---|---|---|---|---|---|---|\n| {assembly} | {score:F2}% | {dynamicScore:F2}% | {killed} | {timeout} | {survived} ({staticSurvived}) | {noCoverage} | {Count("Ignored")} | {Count("CompileError")} |\n"));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{assembly}: mutation score {score:F2}%, {dynamicScore:F2}% without static mutants ({killed} killed, {timeout} timeout, {survived} survived of which {staticSurvived} static, {noCoverage} no coverage)"));
+    });
+
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
-//   ReleasePlan            validate PACKAGES (e.g. "Proofmark=0.1.0", or JSON {"Proofmark":"0.1.0"}) against
+//   ReleasePlan            validate PACKAGES (e.g. "Proofmark.Cel=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT
 //   ReleaseProps           write the gitignored release-versions.props from $PLAN_JSON
 //   ReleaseCheckArtifacts  require artifacts/<key>/ to hold exactly the planned packages
@@ -388,7 +550,7 @@ static List<KeyValuePair<string, string>> ParseMap(string text)
 
     if (entries.Count == 0)
     {
-        throw new ReleaseException("packages is empty; give e.g. Proofmark=0.1.0.");
+        throw new ReleaseException("packages is empty; give e.g. Proofmark.Cel=0.1.0.");
     }
 
     var duplicates = entries.GroupBy(e => e.Key, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();

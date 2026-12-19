@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Roslyn source generator that turns doc-comment claims (and, from slice 4, Gherkin scenarios) into xUnit v3
+       tests in the consumer's test project. A compiler component must target netstandard2.0, so the net10.0;net11.0
+       pair from src/Directory.Build.props is replaced here. -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0</TargetFrameworks>
+    <AssemblyName>Proofmark.Generator</AssemblyName>
+    <Description>Generates xUnit v3 tests from Proofmark claims in XML doc comments.</Description>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <!-- Not packed yet: how the generator ships (its own package, or beside Proofmark.Testing) is still open. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Claims and Gherkin are read with slice 2's parsers, which bring the core. Private: the compiler loads them from
+         the generator's own folder, so they never become a dependency of the consumer's project. -->
+    <ProjectReference Include="../Proofmark.Scenarios/Proofmark.Scenarios.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Generator.Tests" />
+    <InternalsVisibleTo Include="Proofmark.Regression.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

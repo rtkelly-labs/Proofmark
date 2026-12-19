@@ -1,0 +1,184 @@
+# Proofmark error catalogue
+
+Every diagnostic and runtime error has a stable code, listed here once. A test in each layer's suite fails when a
+code is used but not listed, listed but not used, or listed twice. Messages are one sentence in Proofmark's words,
+then a hint after a semicolon when the fix is known; a rendered diagnostic adds the position, the source line (at
+most 60 characters of it) and a caret. A message that names another position (PM0102, PM0104, PM0105 for a
+missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
+
+Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
+generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wiring and fakes, PM09xx hosts.
+
+## Syntax (PM01xx)
+
+| Code | Example | Message |
+|---|---|---|
+| PM0101 | `a & b` | `'&' isn't an operator; did you mean '&&'?` |
+| PM0102 | `'tea` | `the string starting at 1:1 is never closed; expected '` |
+| PM0103 | `1 +` | `expected a value after '+', but the expression ended` |
+| PM0104 | `(1 + 2` | `'(' at 1:1 is never closed; expected ')'` |
+| PM0105 | `a b` | `expected the end of the expression, but found 'b'` |
+| PM0106 | `9223372036854775808` | `9223372036854775808 is out of the int range; the largest int is 9223372036854775807` |
+| PM0107 | `'\q'` | `'\q' isn't an escape; write \\ for a backslash` |
+| PM0108 | `if` | `'if' is reserved and can't be a name; for a choice write c ? a : b` |
+| PM0109 | 251 nested `(` | `the expression nests more than 250 levels deep` |
+| PM0110 | `a = 1` | `Proofmark has no assignment; did you mean '=='?` |
+| PM0111 | `for x in xs` | `'for' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()` |
+| PM0112 | `a.1` | `expected a field name after '.', but found '1'` |
+| PM0113 | `Msg{a: 1}` | `Proofmark has no message construction; write a map, as in {"name": value}` |
+| PM0114 | `.a` | `a name can't start with '.'; Proofmark has no namespaces` |
+| PM0115 | `1e999` | `1e999 is out of the double range` |
+
+## Types (PM02xx)
+
+| Code | Example | Message |
+|---|---|---|
+| PM0201 | `x` | `'x' isn't declared; nothing is declared here` |
+| PM0202 | `'a' + 1` | `'+' can't add a string and an int; convert one with string() or int()` |
+| PM0203 | `foo(1)` | `there is no function 'foo'` |
+| PM0204 | `size(1)` | `size() can't take an int; it takes a string, bytes, a list or a map` |
+| PM0205 | `1 && true` | `the left side of '&&' must be a bool, but it is an int` |
+| PM0206 | `(1).a` | `'.a' needs a map, but got an int` |
+| PM0207 | `[1]['a']` | `a list index must be an int, but it is a string` |
+| PM0208 | `1 == 1.0` | `'==' compares an int with a double; write 1.0 == 1.0, or convert with double()` |
+| PM0209 | `1 == 'a'` | `'==' compares an int with a string, which are never equal` |
+| PM0210 | `true ? 1 : 'a'` | `the branches of '?' give an int and a string; make them the same type` |
+| PM0211 | `{1.5: 1}` | `a map key must be an int, uint, bool or string, but this one is a double` |
+| PM0212 | `1.all(x, x)` | `all() ranges over a list or a map, but got an int` |
+| PM0213 | `[1].all(x, x)` | `all() needs a bool condition, but it is an int` |
+| PM0214 | `-'a'` | `'-' can't negate a string` |
+
+## Runtime (PM03xx)
+
+Runtime errors are values, never exceptions. `Evaluator.Evaluate` is bounded: a step is a node evaluated or a loop
+turn, `+` on lists, strings and bytes costs one more per element it builds, and the default limit is a million steps.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0301 | `9223372036854775807 + 1` | `9223372036854775807 + 1 is out of the int range` |
+| PM0302 | `1 / 0` | `1 / 0 divides by zero` |
+| PM0303 | `{}.a` | `the map has no key "a"` |
+| PM0304 | `[1][5]` | `index 5 is out of range for a list of 1 item` |
+| PM0305 | `1 + 'a'` unchecked | `'+' can't add an int and a string; convert one with int() or string()` |
+| PM0306 | `int(1e99)` | `int(1e+99) is out of the int range` |
+| PM0307 | `int('x')` | `int("x") can't be read as an int` |
+| PM0308 | `{'a': 1, 'a': 2}` | `the map repeats the key "a"` |
+| PM0309 | `{1.5: 1}` unchecked | `a double can't be a map key; keys are ints, uints, bools or strings` |
+| PM0310 | `'a'.matches('(')` | `matches() can't use "(": it isn't a valid regular expression` |
+| PM0311 | a pattern slower than a second | `matches() gave up on "…": it took longer than a second` |
+| PM0312 | `x` unbound | `'x' has no value` |
+| PM0313 | `foo(1)` unchecked | `there is no function 'foo'` |
+| PM0314 | `string(b'\xff')` | `string() needs bytes that are valid UTF-8` |
+| PM0315 | `[1][0.5]` | `a list index must be a whole number, but it was 0.5` |
+| PM0316 | `(1).a` unchecked | `'.a' needs a map, but got an int` |
+| PM0317 | a tree built in code 251 levels deep | `the expression nests more than 250 levels deep` |
+| PM0318 | `xs.all(x, xs.all(y, true))` over 1,001 items | `the evaluation took more than 1000000 steps; it does too much work to finish` |
+
+## Macros, named arguments and lambdas (PM04xx)
+
+Named arguments and lambdas belong to the spec surface (claims and Gherkin steps, read by `Proofmark.Scenarios`).
+Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands, with PM0409 or PM0410.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0401 | `xs.all(x)` | `all() takes a variable name and a condition, as in xs.all(x, x > 0)` |
+| PM0402 | `has(a)` | `has() takes a field selection, as in has(order.discount)` |
+| PM0403 | `f(a: 1, 2)` | `a positional argument can't follow the named argument 'a'; name it too, or move it before 'a'` |
+| PM0404 | `f(a: 1, a: 2)` | `the call names the argument 'a' twice; pass each argument once` |
+| PM0407 | `x => x` | `a lambda can only be an argument to a call or the value of a definition` |
+| PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |
+| PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
+| PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
+
+## Claims run as tests (PM0501–PM0502)
+
+The verdicts a generated test reports when its claim does not hold (Proofmark.Testing).
+
+| Code | Example | Message |
+|---|---|---|
+| PM0501 | `Some(2) ── Map(x => x + 1) ──▶ Some(4)` gives `Some(3)` | `Some(2) ── Map(x => x + 1) ──▶ Some(4) does not hold: it gave Some(3)` |
+| PM0502 | `(f not called)`, but `f(1)` ran | `f was called once, with (1); the claim says it was not called` |
+
+## Claim text (PM0510–PM0511)
+
+The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. Examples are one-line claims.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0510 | `f() ──▶ None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
+| PM0511 | `await f(1) ──▶ 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
+
+## Scenarios (PM06xx)
+
+PM060x are scenario shapes, PM061x Gherkin syntax, PM062x claim lines and PM063x outlines. In the examples, `⏎`
+starts a new line.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0601 | `When f()⏎When g()` | `a scenario has one call under test; move setup calls into Given` |
+| PM0602 | `Given the card is declined` | `'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)` |
+| PM0603 | `When Answer(<step>)` with columns `answer`, `result` | `'<step>' has no Examples column; the columns are: answer, result` |
+| PM0604 | a scenario with `Given a() == 1` only | `the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)` |
+| PM0605 | a scenario with `When f()` only | `the scenario has no Then; say what the call gives, e.g. Then Ok(1)` |
+| PM0606 | `When f()⏎Given a() == 1` | `a Given can't come after the When; a scenario reads Given, When, Then` |
+| PM0607 | `And a() == 1` as the first step | `'And' continues the step before it, but there is none; start with Given, When or Then` |
+| PM0608 | `When f()` in a Background | `a Background holds Given steps only; move 'When f()' into a scenario` |
+| PM0609 | a step with a data table | `a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples` |
+| PM0610 | `not gherkin` | `'not gherkin' can't come here; expected the end of the text, a '# language:' line, tags, 'Feature:', a comment or a blank line` |
+| PM0611 | a doc string never closed | `the doc string opened at 4:7 is never closed; close it with """ on its own line` |
+| PM0612 | `\| a \|⏎\| b \| c \|` | `this row has 2 cells, but the table's first row has 1 cell; every row needs the same number of cells` |
+| PM0613 | `@a b` | `'@a b' is not a tag: a tag can't contain whitespace` |
+| PM0614 | `# language: fr` | `'fr' is not a supported language; Proofmark reads English Gherkin only` |
+| PM0620 | `a ── f(a) ── g() ──▶ 1` | `a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given` |
+| PM0621 | `a ── ──▶ 1` | `the claim has no operation; write inputs ── operation ──▶ expected` |
+| PM0622 | `f() ──▶` | `the claim has nothing after '──▶'; write the expected outcome` |
+| PM0623 | `f() ──▶ 1    given` | `'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)` |
+| PM0624 | `a, , b ── f() ──▶ 1` | `an input is missing before this comma; write inputs as a, b ── operation` |
+| PM0625 | `f() ──▶ 1    given g() ──▶` | `a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created` |
+| PM0626 | `When f() ──▶ 1` | `a When has no outcome; move '──▶' and what follows into a Then step` |
+| PM0627 | `Then` with nothing after it | `the step is empty; write an expression after 'Then'` |
+| PM0628 | `(d = f() == 1)⏎(d = f() == 2)` in one block | `'d' is already defined at 1:2; give each definition its own name` |
+| PM0630 | an Examples column `the result` | `'the result' is not a name; an Examples column is a name, e.g. answer` |
+| PM0631 | `When f(<a>, a)` with a column `a` | `'a' names an Examples column; write <a> for the column, or rename the column` |
+
+## Gherkin scenarios as tests (PM07xx)
+
+| Code | Example | Message |
+|---|---|---|
+| PM0701 | `Given createPet(NewPet("Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet("Rex")) ──▶ Created gave Conflict` |
+| PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
+| PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
+| PM0704 | a Scenario Outline whose `Examples:` has a header row only | `the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario` |
+
+## Wiring and fakes (PM08xx)
+
+PM0801 is a verdict a generated fake reports at run time (Proofmark.Testing); the rest are generator errors at the
+wiring class, method or Given. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
+collaborator nobody names is faked, and a fake's "not called" is PM0502.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0801 | `_inventory.Stock("mug")` runs, but only `Stock("tea")` is given | `_inventory.Stock("mug") has no Given; the conditions cover Stock("tea")` |
+| PM0805 | `[ProofmarkWiring] class OrdersWiring` | `OrdersWiring must be partial, so Proofmark can add to it` |
+| PM0806 | a static wiring class | `a scenario can't make OrdersWiring: it is static; a wiring class needs a constructor without parameters` |
+| PM0807 | a private wiring method | `OrdersWiring.Payments can't wire IPayments: a test can't reach it; make it internal or public` |
+| PM0808 | `Orders()` and `StubOrders()` both return `IOrders` | `OrdersWiring.Orders and OrdersWiring.StubOrders both wire IOrders; keep one` |
+| PM0809 | `Orders(TimeSpan timeout)` | `OrdersWiring.Orders takes 'timeout' as a TimeSpan; a wiring method takes interfaces, each wired or faked` |
+| PM0810 | `Orders(IPayments p)` and `Payments(IOrders o)` | `OrdersWiring wires in a circle: Orders needs IPayments and Payments needs IOrders; fake one of them by removing its wiring method` |
+| PM0811 | `store` is an `IPayments` in one method, an `IInventory` in another | `_store means IPayments in Orders and IInventory in Payments; rename one` |
+| PM0812 | a Given on `_payments`, which `Payments()` wires | `_payments is wired by OrdersWiring.Payments, so a Given can't fake it; remove the Given, or the wiring method so it is faked` |
+| PM0813 | `_shipping` in a scenario, not in the wiring | `_shipping is not in OrdersWiring; its names are _orders, _payments and _audit` |
+| PM0814 | a fake for an interface with a property | `a fake for _clock can't implement IClock.Now: it is a property; wire IClock instead` |
+| PM0815 | `Given _payments.Ping() == 1` for a void `Ping` | `_payments.Ping() returns nothing, so a Given can't give it a value` |
+| PM0816 | `Stock("tea") == 0` and `Stock("tea") == 5` | `_inventory.Stock("tea") is given twice, as 0 and 5; keep one` |
+
+## Hosts (PM09xx)
+
+Reported by `HostCatalog` at the document's first line; a host's own reading errors use the host's own codes.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0901 | `notes.txt`, no host reads it | `no host reads 'notes.txt'; the hosts are yaml-claims` |
+| PM0902 | two hosts read `add.claims.yaml` | `a and b each read 'add.claims.yaml'; a document has one host, so narrow what all but one of them read` |
+| PM0903 | the host throws | `the yaml-claims host failed on 'add.claims.yaml'; the fault is in the host, not in the document` |
+| PM0904 | text mapped to `other.yaml` | `the yaml-claims host mapped text to 'other.yaml' while reading 'add.claims.yaml'; a host maps text into the document it read` |

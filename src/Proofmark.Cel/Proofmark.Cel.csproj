@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- netstandard2.0 as well as src/'s net10.0 and net11.0: the source generator loads the core inside the compiler. -->
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>Proofmark.Cel</AssemblyName>
+    <Description>Strict CEL for .NET: a conformance-tested lexer, parser, checker and bounded evaluator over one expression tree, with no syntax beyond CEL. NativeAOT- and trim-safe.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>Proofmark.Cel</PackageId>
+    <PackageTags>proofmark;cel;common-expression-language;expressions;dotnet</PackageTags>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- foundations' Common.props embeds the PDB; the package ships it in the .snupkg instead. -->
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <!-- The AOT and trim analyzers need net8.0 or later; netstandard2.0 shares the same source, so it is covered by them. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <!-- PublicApiAnalyzers comes from paket.references; every public API change shows up as a diff of
+       PublicAPI.Unshipped.txt in review. -->
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The spec surface's front end (Proofmark.Scenarios.SpecParser) reads the spec forms over the shared grammar through
+         the internal Parser.Parse(source, spec, definition), so Proofmark.Cel exports no syntax beyond CEL. The two
+         packages are released together (coupled_with in .github/release-packages.json). -->
+    <InternalsVisibleTo Include="Proofmark.Scenarios" />
+    <!-- The suites, the AOT smoke app and the benchmarks reach internals: the spec mode, depths and the catalogues. -->
+    <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
+    <InternalsVisibleTo Include="Proofmark.AotSmoke" />
+    <InternalsVisibleTo Include="Proofmark.Benchmarks" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>
