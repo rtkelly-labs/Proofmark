@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The architecture suite: public value shape, static state, side effects and collection snapshots, read from the
+       built src assemblies with ArchUnitNET (their IL) and reflection. It reaches no internals: what it inspects it
+       reads, so it needs no InternalsVisibleTo grant. -->
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

@@ -37,7 +37,8 @@ Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and 
 
 - `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
   (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public
+  value shape, static state, side effects and collection snapshots; `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
   `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
