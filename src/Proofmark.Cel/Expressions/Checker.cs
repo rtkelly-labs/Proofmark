@@ -277,7 +277,7 @@ public static class Checker
 
             if (call.Names.Count == 0)
             {
-                return OperatorRules.Identity(count);
+                return [];
             }
 
             var order = Enumerable.Range(0, count).ToArray();
@@ -321,7 +321,8 @@ public static class Checker
 
             for (var i = 0; i < args.Count; i++)
             {
-                if (args[order[i]] is LambdaExpr lambda && !Lambda(lambda, Types.Substitute(overload.Parameters[i], bindings, keepUnbound: true), bindings))
+                var argument = order.Length == 0 ? args[i] : args[order[i]];
+                if (argument is LambdaExpr lambda && !Lambda(lambda, Types.Substitute(overload.Parameters[i], bindings, keepUnbound: true), bindings))
                 {
                     return null;
                 }

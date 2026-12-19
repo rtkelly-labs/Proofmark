@@ -126,11 +126,10 @@ public static class OperatorRules
     public static ExprType? Resolve(string function, ExprType? receiver, IReadOnlyList<ExprType> arguments)
     {
         var bindings = new Dictionary<string, ExprType>(StringComparer.Ordinal);
-        var order = Identity(arguments.Count);
         foreach (var overload in Overloads(function))
         {
             bindings.Clear();
-            if ((overload.Receiver is null) == (receiver is null) && Fits(overload, receiver, arguments, order, bindings))
+            if ((overload.Receiver is null) == (receiver is null) && Fits(overload, receiver, arguments, [], bindings))
             {
                 return Types.Substitute(overload.Result, bindings);
             }
@@ -140,9 +139,10 @@ public static class OperatorRules
     }
 
     /// <summary>
-    /// Whether one overload takes a receiver and arguments, parameter <c>p</c> taking argument <c>order[p]</c>, binding
-    /// its type parameters into <paramref name="bindings"/>. A <c>null</c> argument type (a spec surface lambda, which the
-    /// checker fits to the bound parameter afterwards) is skipped. Allocation-free: the checker runs it per overload tried.
+    /// Whether one overload takes a receiver and arguments, parameter <c>p</c> taking argument <c>order[p]</c> (or
+    /// argument <c>p</c> when <paramref name="order"/> is empty), binding its type parameters into
+    /// <paramref name="bindings"/>. A <c>null</c> argument type (a spec surface lambda, which the checker fits to the
+    /// bound parameter afterwards) is skipped. Allocation-free: the checker runs it per overload tried.
     /// </summary>
     internal static bool Fits(FunctionOverload overload, ExprType? receiver, IReadOnlyList<ExprType?> arguments, int[] order, Dictionary<string, ExprType> bindings)
     {
@@ -153,7 +153,8 @@ public static class OperatorRules
 
         for (var i = 0; i < arguments.Count; i++)
         {
-            if (arguments[order[i]] is { } type && !Types.Fits(type, overload.Parameters[i], bindings))
+            var argument = order.Length == 0 ? arguments[i] : arguments[order[i]];
+            if (argument is { } type && !Types.Fits(type, overload.Parameters[i], bindings))
             {
                 return false;
             }
@@ -161,14 +162,6 @@ public static class OperatorRules
 
         return true;
     }
-
-    // Positional arguments in order, shared by calls without names: Fits reads only the first count entries, so a
-    // longer table serves. A call with more parameters than the table gets a fresh order.
-    private static readonly int[] IdentityOrder = [.. Enumerable.Range(0, 16)];
-
-    /// <summary>The order that gives parameter <c>p</c> argument <c>p</c>, for <paramref name="count"/> arguments.</summary>
-    internal static int[] Identity(int count) =>
-        count <= IdentityOrder.Length ? IdentityOrder : [.. Enumerable.Range(0, count)];
 }
 
 /// <summary>
