@@ -10,7 +10,7 @@ public sealed record ParseResult
     {
         Source = source;
         Expression = expression;
-        Diagnostics = diagnostics;
+        Diagnostics = Immutable.Copy(diagnostics);
     }
 
     /// <summary>The text parsed.</summary>

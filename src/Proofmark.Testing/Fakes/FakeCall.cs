@@ -13,10 +13,10 @@ namespace Proofmark.Testing.Fakes;
 /// </remarks>
 public sealed class FakeCall
 {
-    internal FakeCall(string member, IReadOnlyList<object?> arguments, CallKind kind = CallKind.Method)
+    internal FakeCall(string member, IEnumerable<object?> arguments, CallKind kind = CallKind.Method)
     {
         Member = member;
-        Arguments = arguments;
+        Arguments = Snapshot.Of(arguments);
         Kind = kind;
     }
 

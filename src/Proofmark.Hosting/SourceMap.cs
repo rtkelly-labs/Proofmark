@@ -19,13 +19,13 @@ namespace Proofmark.Hosting;
 /// </remarks>
 public sealed class SourceMap : IEquatable<SourceMap>
 {
-    private readonly Segment[] _segments;
+    private readonly IReadOnlyList<Segment> _segments;
 
-    internal SourceMap(string path, Position anchor, Segment[] segments)
+    internal SourceMap(string path, Position anchor, IEnumerable<Segment> segments)
     {
         Path = path;
         Anchor = anchor;
-        _segments = segments;
+        _segments = Snapshot.Of(segments);
     }
 
     /// <summary>The path of the document the fragment came from.</summary>

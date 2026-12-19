@@ -8,7 +8,7 @@ public sealed record CheckResult
     internal CheckResult(ExprType type, IReadOnlyList<Diagnostic> diagnostics)
     {
         Type = type;
-        Diagnostics = diagnostics;
+        Diagnostics = Immutable.Copy(diagnostics);
     }
 
     /// <summary>The expression's type; <see cref="ExprType.Error"/> when it failed to check.</summary>

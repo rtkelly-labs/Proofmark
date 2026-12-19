@@ -158,8 +158,8 @@ public sealed record LexResult
 {
     internal LexResult(IReadOnlyList<Token> tokens, IReadOnlyList<Diagnostic> diagnostics)
     {
-        Tokens = tokens;
-        Diagnostics = diagnostics;
+        Tokens = Immutable.Copy(tokens);
+        Diagnostics = Immutable.Copy(diagnostics);
     }
 
     /// <summary>The tokens, in order; the last is always <see cref="TokenKind.End"/>.</summary>

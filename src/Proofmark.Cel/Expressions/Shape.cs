@@ -30,6 +30,9 @@ public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnly
 {
     private readonly IReadOnlyList<string> _parameterNames = [];
 
+    /// <summary>The parameter types, in order.</summary>
+    public IReadOnlyList<ExprType> Parameters { get => field; init => field = Immutable.Copy(value); } = Immutable.Copy(Parameters);
+
     /// <summary>
     /// The parameter names, one for each parameter, which named arguments (<c>NewPet(name: "Rex")</c>) bind to; empty
     /// when the overload takes its arguments by position only, as the built-in functions do.
@@ -37,7 +40,7 @@ public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnly
     public IReadOnlyList<string> ParameterNames
     {
         get => _parameterNames;
-        init => _parameterNames = [.. value ?? []];
+        init => _parameterNames = value is null ? [] : Immutable.Copy(value);
     }
 
     /// <summary>The overload in CEL's notation, with its parameter names when it has them.</summary>
@@ -58,9 +61,9 @@ public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnly
 public sealed class Shape : IShape
 {
     private readonly Dictionary<string, ExprType> _variables;
-    private readonly Dictionary<string, List<FunctionOverload>> _functions;
+    private readonly Dictionary<string, IReadOnlyList<FunctionOverload>> _functions;
 
-    private Shape(Dictionary<string, ExprType> variables, Dictionary<string, List<FunctionOverload>> functions)
+    private Shape(Dictionary<string, ExprType> variables, Dictionary<string, IReadOnlyList<FunctionOverload>> functions)
     {
         _variables = variables;
         _functions = functions;
@@ -84,10 +87,10 @@ public sealed class Shape : IShape
     /// <returns>The new shape.</returns>
     public Shape WithFunction(FunctionOverload overload)
     {
-        var functions = _functions.ToDictionary(static p => p.Key, static p => p.Value.ToList(), StringComparer.Ordinal);
+        var functions = _functions.ToDictionary(static p => p.Key, static p => p.Value, StringComparer.Ordinal);
         if (overload is not null)
         {
-            functions[overload.Name] = [.. functions.TryGetValue(overload.Name, out var existing) ? existing : [], overload];
+            functions[overload.Name] = Immutable.Copy([.. functions.TryGetValue(overload.Name, out var existing) ? existing : [], overload]);
         }
 
         return new Shape(_variables, functions);

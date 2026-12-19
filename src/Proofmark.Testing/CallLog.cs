@@ -48,7 +48,7 @@ public sealed class CallLog
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(arguments);
-        var call = new RecordedCall(name, [.. arguments]);
+        var call = new RecordedCall(name, arguments);
         lock (gate)
         {
             calls.Add(call);
@@ -87,7 +87,11 @@ public sealed class CallLog
 /// </summary>
 public sealed class RecordedCall
 {
-    internal RecordedCall(string name, IReadOnlyList<object?> arguments) => (Name, Arguments) = (name, arguments);
+    internal RecordedCall(string name, IEnumerable<object?> arguments)
+    {
+        Name = name;
+        Arguments = Snapshot.Of(arguments);
+    }
 
     /// <summary>The stand-in's name.</summary>
     public string Name { get; }

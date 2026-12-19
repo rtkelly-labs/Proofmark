@@ -70,7 +70,7 @@ public sealed class ExprType : IEquatable<ExprType>
     {
         Kind = kind;
         Name = name ?? string.Empty;
-        Arguments = arguments ?? [];
+        Arguments = arguments is null ? [] : Immutable.Copy(arguments);
     }
 
     /// <summary>Any value.</summary>

@@ -110,7 +110,7 @@ public abstract class Value : IEquatable<Value>
     /// <summary>Bytes, copied; <c>null</c> gives <see cref="Null"/>.</summary>
     /// <param name="bytes">The bytes.</param>
     /// <returns><c>Value.OfBytes([0x61]) ──▶ b"a"</c>.</returns>
-    public static Value OfBytes(IEnumerable<byte>? bytes) => bytes is null ? Null : new BytesValue(bytes.ToArray());
+    public static Value OfBytes(IEnumerable<byte>? bytes) => bytes is null ? Null : new BytesValue(bytes);
 
     /// <summary>A list of the values given. A list holding an error is that error.</summary>
     /// <param name="items">The items.</param>
@@ -365,7 +365,7 @@ public sealed class BytesValue : Value
 {
     private readonly byte[] _bytes;
 
-    internal BytesValue(byte[] bytes) => _bytes = bytes;
+    internal BytesValue(IEnumerable<byte> bytes) => _bytes = [.. bytes];
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Bytes;

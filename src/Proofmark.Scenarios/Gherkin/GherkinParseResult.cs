@@ -61,7 +61,7 @@ public sealed record GherkinParseResult
     internal GherkinParseResult(GherkinDocument document, IReadOnlyList<Diagnostic> diagnostics)
     {
         Document = document;
-        Diagnostics = diagnostics;
+        Diagnostics = EquatableList.Of(diagnostics);
     }
 
     /// <summary>

@@ -19,12 +19,13 @@ public sealed class AllocationBudgets
     public static TheoryData<string, string, int, int, int, int> Expressions() => new()
     {
         // Parse rose about 330 bytes with e8dca0c, which copies each node's list inputs into a read-only array.
+        // Lex and parse rose again when LexResult, ParseResult and ExprType froze their collections at the boundary.
         // expression,                                            value,     lex,  parse, check, evaluate
-        { "1 + 2 * 3 - (4 / 2) % 3 < 10 && !(false || false)",    "true",    2000, 4100, 3600, 2500 },
-        { "[1, 2, 3].map(x, x * 2) == [2, 4, 6]",                 "true",    3300, 5800, 1900, 5400 },
-        { "{'a': 1, 'b': 2}['b'] > 1 ? 'big' : 'small'",          "\"big\"", 3400, 4700, 2000, 1800 },
-        { "'proof' + 'mark' in ['proofmark'] && size('ab') == 2", "true",    3500, 5300, 2400, 2000 },
-        { "[{'b': {'c': 1}}].all(a, a.b.c == 1 && has(a.b))",     "true",    4000, 7900, 2000, 2900 },
+        { "1 + 2 * 3 - (4 / 2) % 3 < 10 && !(false || false)",    "true",    3000, 5900, 3600, 2500 },
+        { "[1, 2, 3].map(x, x * 2) == [2, 4, 6]",                 "true",    4400, 7800, 1900, 5400 },
+        { "{'a': 1, 'b': 2}['b'] > 1 ? 'big' : 'small'",          "\"big\"", 4300, 6100, 2500, 1800 },
+        { "'proof' + 'mark' in ['proofmark'] && size('ab') == 2", "true",    3500, 6800, 2400, 2000 },
+        { "[{'b': {'c': 1}}].all(a, a.b.c == 1 && has(a.b))",     "true",    5800, 10100, 2000, 2900 },
     };
 
     [Theory]

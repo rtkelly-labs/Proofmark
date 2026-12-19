@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Scenarios;
@@ -36,6 +37,18 @@ public sealed record Claim(
     IReadOnlyList<IClaimNote> Notes,
     IReadOnlyList<ClaimExamples> Examples) : IClaimLine
 {
+    /// <summary>Conditions and prior calls, Background ones first, in source order.</summary>
+    public IReadOnlyList<IClaimGiven> Given { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Given);
+
+    /// <summary>The outcomes: one from a claim line, one or more from a scenario.</summary>
+    public IReadOnlyList<IClaimOutcome> Then { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Then);
+
+    /// <summary>Checked notes (<c>(f not called)</c>) and prose.</summary>
+    public IReadOnlyList<IClaimNote> Notes { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Notes);
+
+    /// <summary>A scenario outline's examples; empty otherwise.</summary>
+    public IReadOnlyList<ClaimExamples> Examples { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Examples);
+
     /// <summary>Where the claim starts: <see cref="ClaimOrigin.Location"/>.</summary>
     public Position Location => Origin.Location;
 }
@@ -55,7 +68,17 @@ public sealed record ClaimOrigin(
     string? Scenario,
     IReadOnlyList<Tag> FeatureTags,
     IReadOnlyList<Tag> RuleTags,
-    IReadOnlyList<Tag> ScenarioTags);
+    IReadOnlyList<Tag> ScenarioTags)
+{
+    /// <summary>The feature's tags.</summary>
+    public IReadOnlyList<Tag> FeatureTags { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(FeatureTags);
+
+    /// <summary>The rule's tags.</summary>
+    public IReadOnlyList<Tag> RuleTags { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(RuleTags);
+
+    /// <summary>The scenario's tags.</summary>
+    public IReadOnlyList<Tag> ScenarioTags { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(ScenarioTags);
+}
 
 /// <summary>A Given: a <see cref="GivenCondition"/> or a <see cref="GivenPriorCall"/>.</summary>
 public interface IClaimGiven
@@ -81,7 +104,11 @@ public sealed record GivenPriorCall(ClaimText Text, ClaimText Call, ClaimText Ex
 /// <summary>The one call under test: <c>cart, card -- _orders.Place(cart, card)</c>, or <c>Parse("1")</c> with no inputs.</summary>
 /// <param name="Inputs">The inputs before <c>--</c>, split at top-level commas; empty for the static form.</param>
 /// <param name="Operation">The operation.</param>
-public sealed record ClaimWhen(IReadOnlyList<ClaimInput> Inputs, ClaimText Operation);
+public sealed record ClaimWhen(IReadOnlyList<ClaimInput> Inputs, ClaimText Operation)
+{
+    /// <summary>The inputs before <c>--</c>, split at top-level commas; empty for the static form.</summary>
+    public IReadOnlyList<ClaimInput> Inputs { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Inputs);
+}
 
 /// <summary>One input: a value that goes to the receiver or the next parameter, or a named slot <c>seed: 10</c>.</summary>
 /// <param name="Name">The parameter a named slot goes to, or <see langword="null"/>.</param>
@@ -139,4 +166,17 @@ public sealed record ClaimExamples(
     string Name,
     IReadOnlyList<Tag> Tags,
     IReadOnlyList<string> Columns,
-    IReadOnlyList<IReadOnlyList<ClaimText>> Rows);
+    IReadOnlyList<IReadOnlyList<ClaimText>> Rows)
+{
+    /// <summary>The block's own tags.</summary>
+    public IReadOnlyList<Tag> Tags { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Tags);
+
+    /// <summary>The header cells: the placeholder names.</summary>
+    public IReadOnlyList<string> Columns { get => field; init => field = EquatableList.Of(value); } = EquatableList.Of(Columns);
+
+    /// <summary>The body rows, each cell parsed as an expression.</summary>
+    public IReadOnlyList<IReadOnlyList<ClaimText>> Rows { get => field; init => field = Freeze(value); } = Freeze(Rows);
+
+    private static EquatableList<IReadOnlyList<ClaimText>> Freeze(IEnumerable<IReadOnlyList<ClaimText>> rows) =>
+        EquatableList.Of(rows.Select(static row => (IReadOnlyList<ClaimText>)EquatableList.Of(row)));
+}

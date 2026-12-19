@@ -191,11 +191,11 @@ internal static class Builtins
     public static readonly string[] Accessors =
         ["getFullYear", "getMonth", "getDate", "getDayOfMonth", "getDayOfWeek", "getDayOfYear", "getHours", "getMinutes", "getSeconds", "getMilliseconds"];
 
-    private static readonly Dictionary<string, FunctionOverload[]> Table = Build();
+    private static readonly Dictionary<string, IReadOnlyList<FunctionOverload>> Table = Build();
 
     public static IReadOnlyList<FunctionOverload> Of(string name) => Table.TryGetValue(name, out var overloads) ? overloads : [];
 
-    private static Dictionary<string, FunctionOverload[]> Build()
+    private static Dictionary<string, IReadOnlyList<FunctionOverload>> Build()
     {
         var ordered = new[] { ExprType.String, ExprType.Bytes, ExprType.Bool, ExprType.Timestamp, ExprType.Duration }.Concat(Numbers).ToArray();
         ExprType ts = ExprType.Timestamp, du = ExprType.Duration;
@@ -261,7 +261,7 @@ internal static class Builtins
             table[op] = [.. ordering.Select(p => Global(op, ExprType.Bool, p.Item1, p.Item2))];
         }
 
-        return table;
+        return table.ToDictionary(static p => p.Key, static p => Immutable.Copy(p.Value), StringComparer.Ordinal);
     }
 
     private static FunctionOverload[] Arithmetic(string name, ExprType[] types) => [.. types.Select(t => Global(name, t, t, t))];

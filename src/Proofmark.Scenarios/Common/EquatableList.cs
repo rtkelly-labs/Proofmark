@@ -60,5 +60,5 @@ internal sealed class EquatableList<T> : IReadOnlyList<T>, IEquatable<EquatableL
 /// <summary>Builds <see cref="EquatableList{T}"/> values.</summary>
 internal static class EquatableList
 {
-    public static EquatableList<T> Of<T>(IEnumerable<T> items) => new(items);
+    public static EquatableList<T> Of<T>(IEnumerable<T> items) => items is EquatableList<T> list ? list : new(items);
 }

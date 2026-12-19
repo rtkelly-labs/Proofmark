@@ -10,8 +10,8 @@ public sealed record ScenarioParseResult
     internal ScenarioParseResult(GherkinDocument document, IReadOnlyList<Claim> claims, IReadOnlyList<Diagnostic> diagnostics)
     {
         Document = document;
-        Claims = claims;
-        Diagnostics = diagnostics;
+        Claims = EquatableList.Of(claims);
+        Diagnostics = EquatableList.Of(diagnostics);
     }
 
     /// <summary>The Gherkin document, with every line that could be read.</summary>

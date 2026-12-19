@@ -44,8 +44,8 @@ public sealed class HostReading
     {
         ArgumentNullException.ThrowIfNull(fragments);
         ArgumentNullException.ThrowIfNull(diagnostics);
-        Fragments = fragments;
-        Diagnostics = diagnostics;
+        Fragments = Snapshot.Of(fragments);
+        Diagnostics = Snapshot.Of(diagnostics);
     }
 
     /// <summary>A reading that found nothing and reported nothing.</summary>

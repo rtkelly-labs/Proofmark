@@ -43,11 +43,12 @@ public sealed class AllocationBudgets
     /// <summary>Each reader, its input, and its budget in bytes.</summary>
     public static TheoryData<string, int> Readers() => new()
     {
-        { "a claim line", 9_100 },
-        { "a claim block", 27_200 },
+        // Models and results now copy caller collections into read-only snapshots; see architecture Snapshots.
+        { "a claim line", 13_400 },
+        { "a claim block", 39_800 },
         { "very_long.feature", 1_148_000 },
         { "a feature with an outline", 12_900 },
-        { "a feature read as claims", 46_700 },
+        { "a feature read as claims", 64_100 },
     };
 
     [Theory]

@@ -27,7 +27,7 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     public string Name { get; } = name;
 
     /// <summary>The exact conditions the fake answers, in the order the scenario gave them.</summary>
-    public IReadOnlyList<FakeCondition> Conditions { get; } = conditions;
+    public IReadOnlyList<FakeCondition> Conditions { get; } = Snapshot.Of(conditions);
 
     /// <summary>Every call the fake received so far, in order.</summary>
     public IReadOnlyList<FakeCall> Calls

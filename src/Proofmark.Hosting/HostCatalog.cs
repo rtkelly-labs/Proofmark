@@ -21,7 +21,7 @@ public sealed class HostCatalog(IEnumerable<IHost> hosts)
     private static readonly Position Start = new(1, 1);
 
     /// <summary>The hosts, in the order messages list them.</summary>
-    public IReadOnlyList<IHost> Hosts { get; } = [.. hosts];
+    public IReadOnlyList<IHost> Hosts { get; } = Snapshot.Of(hosts);
 
     /// <summary>
     /// Finds the document's host and reads the document with it. Errors are values: every problem, including a
