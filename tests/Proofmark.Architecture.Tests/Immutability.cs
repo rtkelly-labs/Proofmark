@@ -37,6 +37,43 @@ public sealed class Immutability
         Assert.Empty(Assignable(typeof(Shapes.GetOnly)));
     }
 
+    [Fact]
+    public void Public_fields_are_const_or_readonly()
+    {
+        var faults = Src.All
+            .SelectMany(Src.Declared)
+            .Where(static type => type.IsPublic || type.IsNestedPublic)
+            .SelectMany(WritableFields)
+            .ToList();
+
+        Assert.Empty(faults);
+    }
+
+    [Fact]
+    public void The_field_check_names_each_writable_field_and_allows_constants_and_readonly()
+    {
+        _ = new Shapes.Fields.Mutable();
+        _ = new Shapes.Fields.ReadOnlyField();
+        _ = Shapes.Fields.Constant;
+        _ = Shapes.Fields.ReadOnlyField.Shared;
+
+        Assert.Equal(
+            [
+                $"{typeof(Shapes.Fields.Mutable).FullName}.Shared is a writable public field; use a get-only property, const or static readonly",
+                $"{typeof(Shapes.Fields.Mutable).FullName}.Value is a writable public field; use a get-only property, const or static readonly",
+            ],
+            WritableFields(typeof(Shapes.Fields.Mutable)).Order(StringComparer.Ordinal));
+        Assert.Empty(WritableFields(typeof(Shapes.Fields.ReadOnlyField)));
+    }
+
+    /// <summary>Each public field on <paramref name="type"/> that a caller can assign: not a constant and not read-only.</summary>
+    private static IEnumerable<string> WritableFields(Type type) =>
+        type.IsEnum
+            ? []
+            : type.GetFields(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly)
+                .Where(static field => !field.IsLiteral && !field.IsInitOnly)
+                .Select(static field => $"{field.DeclaringType!.FullName}.{field.Name} is a writable public field; use a get-only property, const or static readonly");
+
     /// <summary>
     /// Each public property on <paramref name="type"/> that has a setter other than an <c>init</c> accessor. A property
     /// is public when its getter or setter is; inherited properties belong to their declaring type.
@@ -67,6 +104,29 @@ public sealed class Immutability
         public sealed class GetOnly
         {
             public string Value { get; } = "";
+        }
+
+        public static class Fields
+        {
+            public sealed class Mutable
+            {
+                public static int Shared;
+
+                public int Value;
+
+                public Mutable()
+                {
+                    Shared = 1;
+                    Value = 1;
+                }
+            }
+
+            public sealed class ReadOnlyField
+            {
+                public static readonly object Shared = new();
+            }
+
+            public const int Constant = 1;
         }
     }
 }
