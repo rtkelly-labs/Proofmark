@@ -25,15 +25,4 @@ nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 nuget TngTech.ArchUnitNET = 0.13.5
 
 group Build
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.props github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.globalconfig github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.TargetFramework.targets github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Pack.props github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Pack.targets github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Tests.props github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.targets github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/BannedSymbols.txt github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/base-packages.json github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/coverage-floor.cs github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/require-jobs-succeeded.cs github
-  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/check-conformance.cs github
+  git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d

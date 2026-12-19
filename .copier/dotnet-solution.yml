@@ -1,9 +1,9 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: 7436cbf
+_commit: 9d8a533
 _src_path: gh:rtkelly-labs/foundations
 coverage_floor: 100
 dotnet_sdk_version: 11.0.100
-foundations_sha: 7436cbff8e1ac3360f0110adb217148eca0f69d6
+foundations_sha: 9d8a533a733fc9a49a25f0ed004c33df12dd833d
 is_packable: true
 paket_version: 12.0.0
 project_name: Proofmark
