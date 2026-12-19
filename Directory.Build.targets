@@ -4,5 +4,5 @@
          PublicApiAnalyzers checks Proofmark's own API and must not become a dependency of the package. -->
     <PaketPrivatePackages>Microsoft.CodeAnalysis.PublicApiAnalyzers</PaketPrivatePackages>
   </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/rtkelly-labs/foundations/dotnet/Common.targets" />
+  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/github.com/rtkelly-labs/foundations/dotnet/Common.targets" />
 </Project>

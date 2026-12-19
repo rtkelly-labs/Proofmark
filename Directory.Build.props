@@ -1,8 +1,8 @@
 <Project>
   <!-- The foundations baseline (nullable, warnings as errors, latest-all analyzers, deterministic builds, banned APIs)
        and its packing defaults, restored by `dotnet paket restore`. Package settings are in src/, test settings in tests/. -->
-  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/rtkelly-labs/foundations/dotnet/Common.props" />
-  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/rtkelly-labs/foundations/dotnet/Common.Pack.props" />
+  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/github.com/rtkelly-labs/foundations/dotnet/Common.props" />
+  <Import Project="$(MSBuildThisFileDirectory)paket-files/build/github.com/rtkelly-labs/foundations/dotnet/Common.Pack.props" />
 
   <!-- The coverage ratchet reads these literally from this file. Proofmark's bar is 100% line and branch. -->
   <PropertyGroup>

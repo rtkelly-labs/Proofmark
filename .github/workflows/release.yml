@@ -104,12 +104,6 @@ jobs:
       - name: Write release-versions.props
         run: dotnet run eng/build.cs -- --target=ReleaseProps
 
-      # The Pack target restores Paket (the foundations build files and packages) with this token.
-      - name: Authenticate Paket
-        env:
-          PAKET_GITHUB_TOKEN: ${{ github.token }}
-        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
-
       - name: Build and pack (Cake)
         run: dotnet run eng/build.cs -- --target=Pack --ci=true --artifacts=artifacts
 

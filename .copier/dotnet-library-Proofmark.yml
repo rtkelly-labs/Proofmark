@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: 7436cbf
+_commit: 9d8a533
 _src_path: gh:rtkelly-labs/foundations
 aot_compatible: true
 dotnet_archetype: library
