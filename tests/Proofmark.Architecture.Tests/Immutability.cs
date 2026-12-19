@@ -74,6 +74,40 @@ public sealed class Immutability
                 .Where(static field => !field.IsLiteral && !field.IsInitOnly)
                 .Select(static field => $"{field.DeclaringType!.FullName}.{field.Name} is a writable public field; use a get-only property, const or static readonly");
 
+    [Fact]
+    public void Public_structs_are_readonly()
+    {
+        var faults = Src.All
+            .SelectMany(Src.Declared)
+            .Where(static type => (type.IsPublic || type.IsNestedPublic) && type.IsValueType && !type.IsEnum && !type.IsPrimitive)
+            .Where(static type => !IsReadOnly(type))
+            .Select(static type => $"{type.FullName} is a mutable public struct; mark it readonly")
+            .ToList();
+
+        Assert.Empty(faults);
+    }
+
+    [Fact]
+    public void The_struct_check_names_a_mutable_struct_and_allows_a_readonly_one()
+    {
+        _ = new Shapes.Structs.Mutable(1);
+        _ = new Shapes.Structs.Immutable(1);
+
+        Assert.Equal(
+            [$"{typeof(Shapes.Structs.Mutable).FullName} is a mutable public struct; mark it readonly"],
+            MutableStructs(typeof(Shapes.Structs.Mutable)));
+        Assert.Empty(MutableStructs(typeof(Shapes.Structs.Immutable)));
+    }
+
+    private static IEnumerable<string> MutableStructs(Type type) =>
+        type.IsValueType && !type.IsEnum && !IsReadOnly(type)
+            ? [$"{type.FullName} is a mutable public struct; mark it readonly"]
+            : [];
+
+    private static bool IsReadOnly(Type type) => type.GetCustomAttributesData()
+        .Any(static attribute => attribute.AttributeType.Namespace == "System.Runtime.CompilerServices"
+            && attribute.AttributeType.Name == "IsReadOnlyAttribute");
+
     /// <summary>
     /// Each public property on <paramref name="type"/> that has a setter other than an <c>init</c> accessor. A property
     /// is public when its getter or setter is; inherited properties belong to their declaring type.
@@ -127,6 +161,23 @@ public sealed class Immutability
             }
 
             public const int Constant = 1;
+        }
+
+        public static class Structs
+        {
+            public struct Mutable
+            {
+                public Mutable(int value) => Value = value;
+
+                public int Value { get; set; }
+            }
+
+            public readonly struct Immutable
+            {
+                public Immutable(int value) => Value = value;
+
+                public int Value { get; }
+            }
         }
     }
 }
