@@ -11,7 +11,7 @@ public sealed record GherkinDocument
     internal GherkinDocument(Feature? feature, IReadOnlyList<Comment> comments)
     {
         Feature = feature;
-        Comments = comments;
+        Comments = EquatableList.Of(comments);
     }
 
     /// <summary>The feature, or <see langword="null"/> when the text holds only comments and blank lines.</summary>
@@ -58,12 +58,12 @@ public sealed record Feature
     internal Feature(Position location, IReadOnlyList<Tag> tags, string language, string keyword, string name, string description, IReadOnlyList<IFeatureChild> children)
     {
         Location = location;
-        Tags = tags;
+        Tags = EquatableList.Of(tags);
         Language = language;
         Keyword = keyword;
         Name = name;
         Description = description;
-        Children = children;
+        Children = EquatableList.Of(children);
     }
 
     /// <summary>Where the keyword is.</summary>
@@ -94,11 +94,11 @@ public sealed record Rule : IFeatureChild
     internal Rule(Position location, IReadOnlyList<Tag> tags, string keyword, string name, string description, IReadOnlyList<IFeatureChild> children)
     {
         Location = location;
-        Tags = tags;
+        Tags = EquatableList.Of(tags);
         Keyword = keyword;
         Name = name;
         Description = description;
-        Children = children;
+        Children = EquatableList.Of(children);
     }
 
     /// <summary>Where the keyword is.</summary>
@@ -129,7 +129,7 @@ public sealed record Background : IFeatureChild
         Keyword = keyword;
         Name = name;
         Description = description;
-        Steps = steps;
+        Steps = EquatableList.Of(steps);
     }
 
     /// <summary>Where the keyword is.</summary>
@@ -157,12 +157,12 @@ public sealed record Scenario : IFeatureChild
     internal Scenario(Position location, IReadOnlyList<Tag> tags, string keyword, string name, string description, IReadOnlyList<Step> steps, IReadOnlyList<Examples> examples)
     {
         Location = location;
-        Tags = tags;
+        Tags = EquatableList.Of(tags);
         Keyword = keyword;
         Name = name;
         Description = description;
-        Steps = steps;
-        Examples = examples;
+        Steps = EquatableList.Of(steps);
+        Examples = EquatableList.Of(examples);
     }
 
     /// <summary>Where the keyword is.</summary>
@@ -195,12 +195,12 @@ public sealed record Examples
     internal Examples(Position location, IReadOnlyList<Tag> tags, string keyword, string name, string description, TableRow? tableHeader, IReadOnlyList<TableRow> tableBody)
     {
         Location = location;
-        Tags = tags;
+        Tags = EquatableList.Of(tags);
         Keyword = keyword;
         Name = name;
         Description = description;
         TableHeader = tableHeader;
-        TableBody = tableBody;
+        TableBody = EquatableList.Of(tableBody);
     }
 
     /// <summary>Where the keyword is.</summary>
@@ -286,7 +286,7 @@ public sealed record DataTable
     internal DataTable(Position location, IReadOnlyList<TableRow> rows)
     {
         Location = location;
-        Rows = rows;
+        Rows = EquatableList.Of(rows);
     }
 
     /// <summary>Where the first row starts.</summary>
@@ -302,7 +302,7 @@ public sealed record TableRow
     internal TableRow(Position location, IReadOnlyList<TableCell> cells)
     {
         Location = location;
-        Cells = cells;
+        Cells = EquatableList.Of(cells);
     }
 
     /// <summary>Where the first <c>|</c> is.</summary>

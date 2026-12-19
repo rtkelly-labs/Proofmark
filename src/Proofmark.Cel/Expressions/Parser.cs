@@ -10,7 +10,7 @@ public sealed record ParseResult
     {
         Source = source;
         Expression = expression;
-        Diagnostics = diagnostics;
+        Diagnostics = Frozen.Copy(diagnostics);
     }
 
     /// <summary>The text parsed.</summary>

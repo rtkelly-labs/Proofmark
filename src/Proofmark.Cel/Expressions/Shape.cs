@@ -28,6 +28,9 @@ public interface IShape
 /// <param name="Result">The result type.</param>
 public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnlyList<ExprType> Parameters, ExprType Result)
 {
+    /// <summary>The parameter types, snapshotted so a caller's list can't change the overload.</summary>
+    public IReadOnlyList<ExprType> Parameters { get; init; } = Frozen.Copy(Parameters);
+
     private readonly IReadOnlyList<string> _parameterNames = [];
 
     /// <summary>

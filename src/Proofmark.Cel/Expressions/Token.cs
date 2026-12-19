@@ -152,8 +152,8 @@ public sealed record LexResult
 {
     internal LexResult(IReadOnlyList<Token> tokens, IReadOnlyList<Diagnostic> diagnostics)
     {
-        Tokens = tokens;
-        Diagnostics = diagnostics;
+        Tokens = Frozen.Copy(tokens);
+        Diagnostics = Frozen.Copy(diagnostics);
     }
 
     /// <summary>The tokens, in order; the last is always <see cref="TokenKind.End"/>.</summary>

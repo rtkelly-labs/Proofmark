@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Proofmark.Testing.Fakes;
 
 /// <summary>
@@ -16,7 +18,7 @@ public sealed class FakeCall
     internal FakeCall(string member, IReadOnlyList<object?> arguments, CallKind kind = CallKind.Method)
     {
         Member = member;
-        Arguments = arguments;
+        Arguments = new ReadOnlyCollection<object?>([.. arguments]);
         Kind = kind;
     }
 
