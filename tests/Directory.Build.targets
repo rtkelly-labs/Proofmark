@@ -6,7 +6,7 @@
        has no netstandard2.0 build. -->
   <ItemGroup Condition="'$(ProofmarkAssets)' == 'netstandard2.0'">
     <ProjectReference Update="@(ProjectReference)">
-      <SetTargetFramework Condition="'%(Filename)' != 'Proofmark.Testing'">TargetFramework=netstandard2.0</SetTargetFramework>
+      <SetTargetFramework Condition="'%(Filename)' != 'Proofmark.Testing' and !$([System.String]::Copy('%(Filename)').EndsWith('.Tests'))">TargetFramework=netstandard2.0</SetTargetFramework>
     </ProjectReference>
   </ItemGroup>
 
