@@ -25,7 +25,12 @@ var aotOutput = Argument("aot-output", "artifacts/aot-smoke");
 const string Solution = "Proofmark.slnx";
 // The suites TestPacked runs against the packed packages: tests/Directory.Build.* swaps each src project they reference
 // for its package. Proofmark.Scenarios reads the spec forms through Proofmark.Cel's internals, so the two are tested packed together.
-var packedSuites = new[] { "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj", "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj" };
+var packedSuites = new[]
+{
+    "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
+    "tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj",
+    "tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj",
+};
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
 var targetFrameworks = new[] { "net10.0", "net11.0" };
 

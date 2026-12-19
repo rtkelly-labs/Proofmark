@@ -7,13 +7,22 @@ namespace Proofmark.Architecture.Tests;
 
 /// <summary>
 /// A public method on a public value either returns a new value or leaves the receiver untouched: mutation is for
-/// local builders and private helpers inside a call. The intentional stateful APIs (lazy caches and the test runtime's
-/// recorders/builders) are listed here, each with why, so a new side effect is a decision rather than an accident.
-/// Read from the IL of the built assemblies.
+/// local builders and private helpers inside a call. The intentional stateful APIs (the host's fragment builder and
+/// the test runtime's recorders/builders) are listed here, each with why, so a new side effect is a decision rather
+/// than an accident. Read from the IL of the built assemblies.
 /// </summary>
 public sealed class SideEffects
 {
-    private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal)
+    {
+        ["Proofmark.Hosting.FragmentWriter.NewLine"] = "Builds a fragment's text and source map by appending lines.",
+        ["Proofmark.Hosting.FragmentWriter.Write"] = "Builds a fragment's text and source map by appending runs.",
+        ["Proofmark.Testing.CallLog.Record"] = "Records each call a generated stand-in received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.Record"] = "Records each call a generated fake received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.RecordGet"] = "Records each property read a generated fake received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.RecordSet"] = "Records each property assignment a generated fake received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.Uncovered"] = "Remembers the first uncovered call for Verify.",
+    };
 
     private static readonly HashSet<string> Mutators = new(StringComparer.Ordinal)
     {
