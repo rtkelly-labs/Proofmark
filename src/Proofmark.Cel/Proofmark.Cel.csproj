@@ -34,6 +34,8 @@
     <!-- The suite reaches internals: the spec mode, depths and the catalogues. The AOT smoke app uses
          only the public API, as a consumer does (tests/Proofmark.Architecture.Tests holds the grants to this list). -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
+    <!-- The internal test oracle compares operator spans and depths without re-exposing them in the public API. -->
+    <InternalsVisibleTo Include="Proofmark.Oracle" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
   <ItemGroup>

@@ -1,6 +1,0 @@
-Proofmark.Generator.Tests.Oracle.Verification.Verify
-    "examples" -- Verify() --> true
-    "witnesses" -- Verify() --> true
-    "mutations" -- Verify() --> true
-    "typed" -- Verify() --> true
-    "compiler" -- Verify() --> true

@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -20,7 +19,6 @@ public sealed partial class PublicApiGate
 {
     private static readonly string[] Assemblies = ["Proofmark.Cel", "Proofmark.Claims", "Proofmark.Hosting", "Proofmark.Testing", "Proofmark.Generator"];
 
-    // In reference order so the scan can reuse each suite's compilation in the suites that reference it.
     private static readonly string[] Suites = ["Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Regression.Tests"];
 
     private static readonly Lazy<IReadOnlyList<MetadataReference>> References = new(LoadReferences);
@@ -49,12 +47,11 @@ public sealed partial class PublicApiGate
         var surface = Surface(Compile("Proofmark.Regression.Tests.Surface", []), includeGenerated: false);
         var bound = new HashSet<string>(StringComparer.Ordinal);
         var failures = new List<string>();
-        var compiled = new Dictionary<string, CSharpCompilation>(StringComparer.Ordinal);
         foreach (var suite in Suites)
         {
             try
             {
-                bound.UnionWith(BoundBy(suite, compiled));
+                bound.UnionWith(BoundBy(suite));
             }
             catch (Xunit.Sdk.XunitException e)
             {
@@ -84,8 +81,7 @@ public sealed partial class PublicApiGate
                 internal static object Run(IntValue number, IShape shape) => (number.Kind, number.Equals(Value.Null), shape.Variable("x"));
             }
             """;
-        List<SyntaxTree> trees = [CSharpSyntaxTree.ParseText(probe, Options, cancellationToken: TestContext.Current.CancellationToken)];
-        var bound = BoundBy(Compile("Proofmark.Regression.Tests", trees), trees);
+        var bound = BoundBy("Proofmark.Regression.Tests", [CSharpSyntaxTree.ParseText(probe, Options, cancellationToken: TestContext.Current.CancellationToken)]);
 
         Assert.Equal(
             ["M:Proofmark.Expressions.IShape.Variable(System.String)", "M:Proofmark.Values.IntValue.Equals(Proofmark.Values.Value)",
@@ -94,40 +90,19 @@ public sealed partial class PublicApiGate
     }
 
     /// <summary>The documentation IDs of the src members one suite's sources bind.</summary>
-    private static HashSet<string> BoundBy(string suite, Dictionary<string, CSharpCompilation> compiled)
-    {
-        var project = XDocument.Load(Path.Combine(Repo.Root, "tests", suite, suite + ".csproj"));
-        List<SyntaxTree> trees = [.. SuiteFiles(suite).Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), Options, path: f, cancellationToken: TestContext.Current.CancellationToken))];
-        var compilation = Compile(suite, trees);
-
-        // Mirror the SDK's assembly grants and aliased project references for the shared test oracle.
-        foreach (var friend in project.Descendants("InternalsVisibleTo"))
-        {
-            var attribute = $"[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(\"{friend.Attribute("Include")!.Value}\")]";
-            compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText(attribute, Options, cancellationToken: TestContext.Current.CancellationToken));
-        }
-
-        foreach (var reference in project.Descendants("ProjectReference"))
-        {
-            if (reference.Attribute("Aliases") is { } alias)
-            {
-                var name = Path.GetFileNameWithoutExtension(reference.Attribute("Include")!.Value);
-                compilation = compilation.AddReferences(compiled[name].ToMetadataReference(aliases: [alias.Value]));
-            }
-        }
-
-        compiled.Add(suite, compilation);
-        return BoundBy(compilation, trees);
-    }
+    private static HashSet<string> BoundBy(string suite) =>
+        BoundBy(suite, [.. SuiteFiles(suite).Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), Options, path: f, cancellationToken: TestContext.Current.CancellationToken))]);
 
     /// <summary>The documentation IDs of the src members some sources bind, compiled under a suite's assembly name.</summary>
-    private static HashSet<string> BoundBy(CSharpCompilation compilation, List<SyntaxTree> trees)
+    private static HashSet<string> BoundBy(string suite, List<SyntaxTree> trees)
     {
+        var compilation = Compile(suite, trees);
+
         var errors = compilation.GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(static d => d.Severity == DiagnosticSeverity.Error && !Tolerated(d))
             .Select(static d => d.ToString())
             .ToList();
-        Assert.True(errors.Count == 0, $"{compilation.AssemblyName} doesn't compile for the scan:\n" + string.Join("\n", errors));
+        Assert.True(errors.Count == 0, $"{suite} doesn't compile for the scan:\n" + string.Join("\n", errors));
 
         var ours = compilation.References
             .Select(compilation.GetAssemblyOrModuleSymbol)
