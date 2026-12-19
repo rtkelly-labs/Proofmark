@@ -1,7 +1,7 @@
 STORAGE: NONE
 STRATEGY: MIN
 LOWEST_MATCHING: TRUE
-RESTRICTION: == net11.0
+RESTRICTION: || (== net10.0) (== net11.0)
 NUGET
   remote: https://api.nuget.org/v3/index.json
     coverlet.MTP (10.1.1)
@@ -87,97 +87,15 @@ GROUP Build
 
 GITHUB
   remote: rtkelly-labs/foundations
-    dotnet/BannedSymbols.txt (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/base-packages.json (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/Common.Pack.props (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/Common.props (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/Common.targets (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/Common.Tests.props (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/scripts/check-conformance.cs (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/scripts/coverage-floor.cs (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-    dotnet/scripts/require-jobs-succeeded.cs (863c55c3265b8021fbba8c81f373bbc5d6be9325) github
-GROUP Net10
-STORAGE: NONE
-STRATEGY: MIN
-LOWEST_MATCHING: TRUE
-RESTRICTION: == net10.0
-NUGET
-  remote: https://api.nuget.org/v3/index.json
-    coverlet.MTP (10.1.1)
-      Microsoft.Extensions.Configuration (>= 10.0.14)
-      Microsoft.Extensions.Configuration.Json (>= 10.0.14)
-      Microsoft.Extensions.DependencyInjection (>= 10.0.14)
-      Microsoft.Testing.Platform (>= 2.5.2)
-    Microsoft.ApplicationInsights (2.23)
-      System.Diagnostics.DiagnosticSource (>= 5.0)
-    Microsoft.Bcl.AsyncInterfaces (6.0)
-    Microsoft.CodeAnalysis.BannedApiAnalyzers (5.6)
-    Microsoft.CodeAnalysis.PublicApiAnalyzers (5.6)
-    Microsoft.Extensions.Configuration (10.0.14)
-      Microsoft.Extensions.Configuration.Abstractions (>= 10.0.14)
-      Microsoft.Extensions.Primitives (>= 10.0.14)
-    Microsoft.Extensions.Configuration.Abstractions (10.0.14)
-      Microsoft.Extensions.Primitives (>= 10.0.14)
-    Microsoft.Extensions.Configuration.FileExtensions (10.0.14)
-      Microsoft.Extensions.Configuration (>= 10.0.14)
-      Microsoft.Extensions.Configuration.Abstractions (>= 10.0.14)
-      Microsoft.Extensions.FileProviders.Abstractions (>= 10.0.14)
-      Microsoft.Extensions.FileProviders.Physical (>= 10.0.14)
-      Microsoft.Extensions.Primitives (>= 10.0.14)
-    Microsoft.Extensions.Configuration.Json (10.0.14)
-      Microsoft.Extensions.Configuration (>= 10.0.14)
-      Microsoft.Extensions.Configuration.Abstractions (>= 10.0.14)
-      Microsoft.Extensions.Configuration.FileExtensions (>= 10.0.14)
-      Microsoft.Extensions.FileProviders.Abstractions (>= 10.0.14)
-    Microsoft.Extensions.DependencyInjection (10.0.14)
-      Microsoft.Extensions.DependencyInjection.Abstractions (>= 10.0.14)
-    Microsoft.Extensions.DependencyInjection.Abstractions (10.0.14)
-    Microsoft.Extensions.FileProviders.Abstractions (10.0.14)
-      Microsoft.Extensions.Primitives (>= 10.0.14)
-    Microsoft.Extensions.FileProviders.Physical (10.0.14)
-      Microsoft.Extensions.FileProviders.Abstractions (>= 10.0.14)
-      Microsoft.Extensions.FileSystemGlobbing (>= 10.0.14)
-      Microsoft.Extensions.Primitives (>= 10.0.14)
-    Microsoft.Extensions.FileSystemGlobbing (10.0.14)
-    Microsoft.Extensions.Primitives (10.0.14)
-    Microsoft.Testing.Extensions.Telemetry (2.5.2)
-      Microsoft.ApplicationInsights (>= 2.23)
-      Microsoft.Testing.Platform (>= 2.5.2 < 3.0)
-    Microsoft.Testing.Extensions.TrxReport (2.5.2)
-      Microsoft.Testing.Extensions.TrxReport.Abstractions (>= 2.5.2)
-      Microsoft.Testing.Platform (>= 2.5.2 < 3.0)
-    Microsoft.Testing.Extensions.TrxReport.Abstractions (2.5.2)
-      Microsoft.Testing.Platform (>= 2.5.2 < 3.0)
-    Microsoft.Testing.Platform (2.5.2)
-    Microsoft.Testing.Platform.MSBuild (2.5.2)
-      Microsoft.Testing.Platform (>= 2.5.2 < 3.0)
-    Microsoft.Win32.Registry (5.0)
-      System.Security.AccessControl (>= 5.0)
-      System.Security.Principal.Windows (>= 5.0)
-    System.Diagnostics.DiagnosticSource (5.0)
-    System.Security.AccessControl (6.0.1)
-    System.Security.Principal.Windows (5.0)
-    xunit.analyzers (2.3)
-    xunit.v3.assert (4.0.3)
-    xunit.v3.common (4.0.3)
-      Microsoft.Bcl.AsyncInterfaces (>= 6.0)
-    xunit.v3.core.mtp-v2 (4.0.3)
-      Microsoft.Testing.Extensions.Telemetry (>= 2.5.2)
-      Microsoft.Testing.Extensions.TrxReport.Abstractions (>= 2.5.2)
-      Microsoft.Testing.Platform (>= 2.5.2)
-      Microsoft.Testing.Platform.MSBuild (>= 2.5.2)
-      xunit.v3.extensibility.core (4.0.3)
-      xunit.v3.runner.inproc.console (4.0.3)
-    xunit.v3.extensibility.core (4.0.3)
-      xunit.v3.common (4.0.3)
-    xunit.v3.mtp-v2 (4.0.3)
-      xunit.analyzers (>= 2.3)
-      xunit.v3.assert (4.0.3)
-      xunit.v3.core.mtp-v2 (4.0.3)
-    xunit.v3.runner.common (4.0.3)
-      Microsoft.Win32.Registry (5.0)
-      System.Security.AccessControl (6.0.1)
-      xunit.v3.common (4.0.3)
-    xunit.v3.runner.inproc.console (4.0.3)
-      xunit.v3.extensibility.core (4.0.3)
-      xunit.v3.runner.common (4.0.3)
+    dotnet/BannedSymbols.txt (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/base-packages.json (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.globalconfig (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.Pack.props (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.Pack.targets (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.props (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.TargetFramework.targets (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.targets (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/Common.Tests.props (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/scripts/check-conformance.cs (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/scripts/coverage-floor.cs (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+    dotnet/scripts/require-jobs-succeeded.cs (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
