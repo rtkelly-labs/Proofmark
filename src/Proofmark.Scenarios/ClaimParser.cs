@@ -42,7 +42,7 @@ public sealed record ClaimLineResult
     internal ClaimLineResult(IClaimLine? line, IReadOnlyList<Diagnostic> diagnostics)
     {
         Line = line;
-        Diagnostics = diagnostics;
+        Diagnostics = EquatableList.Of(diagnostics);
     }
 
     /// <summary>The line, or <see langword="null"/> for a blank line or a claim too malformed to read.</summary>
@@ -57,9 +57,9 @@ public sealed record ClaimBlockResult
 {
     internal ClaimBlockResult(IReadOnlyList<IClaimLine> lines, IReadOnlyList<Claim> claims, IReadOnlyList<Diagnostic> diagnostics)
     {
-        Lines = lines;
-        Claims = claims;
-        Diagnostics = diagnostics;
+        Lines = EquatableList.Of(lines);
+        Claims = EquatableList.Of(claims);
+        Diagnostics = EquatableList.Of(diagnostics);
     }
 
     /// <summary>Every non-blank line that could be read, in order.</summary>

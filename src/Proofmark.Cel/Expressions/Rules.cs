@@ -162,21 +162,13 @@ public static class OperatorRules
         return true;
     }
 
-    // Positional arguments in order, shared by every call without names: Fits reads only the first count entries, so a
-    // longer table serves. It only grows; two threads that race each build a correct one.
-    private static int[] _identity = [];
+    // Positional arguments in order, shared by calls without names: Fits reads only the first count entries, so a
+    // longer table serves. A call with more parameters than the table gets a fresh order.
+    private static readonly int[] IdentityOrder = [.. Enumerable.Range(0, 16)];
 
     /// <summary>The order that gives parameter <c>p</c> argument <c>p</c>, for <paramref name="count"/> arguments.</summary>
-    internal static int[] Identity(int count)
-    {
-        var identity = _identity;
-        if (identity.Length < count)
-        {
-            _identity = identity = [.. Enumerable.Range(0, count)];
-        }
-
-        return identity;
-    }
+    internal static int[] Identity(int count) =>
+        count <= IdentityOrder.Length ? IdentityOrder : [.. Enumerable.Range(0, count)];
 }
 
 /// <summary>

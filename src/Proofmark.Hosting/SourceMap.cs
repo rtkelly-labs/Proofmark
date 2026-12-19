@@ -25,7 +25,7 @@ public sealed class SourceMap : IEquatable<SourceMap>
     {
         Path = path;
         Anchor = anchor;
-        _segments = segments;
+        _segments = [.. segments];
     }
 
     /// <summary>The path of the document the fragment came from.</summary>

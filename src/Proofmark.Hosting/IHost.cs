@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Proofmark.Hosting;
 
 /// <summary>
@@ -44,8 +46,8 @@ public sealed class HostReading
     {
         ArgumentNullException.ThrowIfNull(fragments);
         ArgumentNullException.ThrowIfNull(diagnostics);
-        Fragments = fragments;
-        Diagnostics = diagnostics;
+        Fragments = new ReadOnlyCollection<HostedFragment>([.. fragments]);
+        Diagnostics = new ReadOnlyCollection<HostDiagnostic>([.. diagnostics]);
     }
 
     /// <summary>A reading that found nothing and reported nothing.</summary>

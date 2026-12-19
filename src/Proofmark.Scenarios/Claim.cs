@@ -36,6 +36,18 @@ public sealed record Claim(
     IReadOnlyList<IClaimNote> Notes,
     IReadOnlyList<ClaimExamples> Examples) : IClaimLine
 {
+    /// <summary>The conditions and prior calls, copied so a caller's list can't change the claim.</summary>
+    public IReadOnlyList<IClaimGiven> Given { get; init; } = EquatableList.Of(Given);
+
+    /// <summary>The outcomes, copied so a caller's list can't change the claim.</summary>
+    public IReadOnlyList<IClaimOutcome> Then { get; init; } = EquatableList.Of(Then);
+
+    /// <summary>The notes, copied so a caller's list can't change the claim.</summary>
+    public IReadOnlyList<IClaimNote> Notes { get; init; } = EquatableList.Of(Notes);
+
+    /// <summary>The examples, copied so a caller's list can't change the claim.</summary>
+    public IReadOnlyList<ClaimExamples> Examples { get; init; } = EquatableList.Of(Examples);
+
     /// <summary>Where the claim starts: <see cref="ClaimOrigin.Location"/>.</summary>
     public Position Location => Origin.Location;
 }
@@ -55,7 +67,17 @@ public sealed record ClaimOrigin(
     string? Scenario,
     IReadOnlyList<Tag> FeatureTags,
     IReadOnlyList<Tag> RuleTags,
-    IReadOnlyList<Tag> ScenarioTags);
+    IReadOnlyList<Tag> ScenarioTags)
+{
+    /// <summary>The feature's tags, copied so a caller's list can't change the origin.</summary>
+    public IReadOnlyList<Tag> FeatureTags { get; init; } = EquatableList.Of(FeatureTags);
+
+    /// <summary>The rule's tags, copied so a caller's list can't change the origin.</summary>
+    public IReadOnlyList<Tag> RuleTags { get; init; } = EquatableList.Of(RuleTags);
+
+    /// <summary>The scenario's tags, copied so a caller's list can't change the origin.</summary>
+    public IReadOnlyList<Tag> ScenarioTags { get; init; } = EquatableList.Of(ScenarioTags);
+}
 
 /// <summary>A Given: a <see cref="GivenCondition"/> or a <see cref="GivenPriorCall"/>.</summary>
 public interface IClaimGiven
@@ -81,7 +103,11 @@ public sealed record GivenPriorCall(ClaimText Text, ClaimText Call, ClaimText Ex
 /// <summary>The one call under test: <c>cart, card ── _orders.Place(cart, card)</c>, or <c>Parse("1")</c> with no inputs.</summary>
 /// <param name="Inputs">The inputs before <c>──</c>, split at top-level commas; empty for the static form.</param>
 /// <param name="Operation">The operation.</param>
-public sealed record ClaimWhen(IReadOnlyList<ClaimInput> Inputs, ClaimText Operation);
+public sealed record ClaimWhen(IReadOnlyList<ClaimInput> Inputs, ClaimText Operation)
+{
+    /// <summary>The inputs, copied so a caller's list can't change the call.</summary>
+    public IReadOnlyList<ClaimInput> Inputs { get; init; } = EquatableList.Of(Inputs);
+}
 
 /// <summary>One input: a value that goes to the receiver or the next parameter, or a named slot <c>seed: 10</c>.</summary>
 /// <param name="Name">The parameter a named slot goes to, or <see langword="null"/>.</param>
@@ -139,4 +165,15 @@ public sealed record ClaimExamples(
     string Name,
     IReadOnlyList<Tag> Tags,
     IReadOnlyList<string> Columns,
-    IReadOnlyList<IReadOnlyList<ClaimText>> Rows);
+    IReadOnlyList<IReadOnlyList<ClaimText>> Rows)
+{
+    /// <summary>The block's tags, copied so a caller's list can't change it.</summary>
+    public IReadOnlyList<Tag> Tags { get; init; } = EquatableList.Of(Tags);
+
+    /// <summary>The header cells, copied so a caller's list can't change the block.</summary>
+    public IReadOnlyList<string> Columns { get; init; } = EquatableList.Of(Columns);
+
+    /// <summary>The body rows, each row copied too so a caller's nested lists can't change the block.</summary>
+    public IReadOnlyList<IReadOnlyList<ClaimText>> Rows { get; init; }
+        = EquatableList.Of(Rows.Select(static row => (IReadOnlyList<ClaimText>)EquatableList.Of(row)));
+}

@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Proofmark.Testing.Fakes;
 
 /// <summary>
@@ -27,7 +29,7 @@ public sealed class FakeRecord(string name, params FakeCondition[] conditions)
     public string Name { get; } = name;
 
     /// <summary>The exact conditions the fake answers, in the order the scenario gave them.</summary>
-    public IReadOnlyList<FakeCondition> Conditions { get; } = conditions;
+    public IReadOnlyList<FakeCondition> Conditions { get; } = new ReadOnlyCollection<FakeCondition>([.. conditions]);
 
     /// <summary>Every call the fake received so far, in order.</summary>
     public IReadOnlyList<FakeCall> Calls

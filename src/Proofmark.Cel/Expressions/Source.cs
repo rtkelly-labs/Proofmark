@@ -26,6 +26,7 @@ public sealed class Source
     public Source(string text, int line, int column)
     {
         Text = text ?? string.Empty;
+        _lineStarts = LineStarts(Text);
         // Stryker disable once Equality : a line of 1 stays 1 either way
         Line = line < 1 ? 1 : line;
         // Stryker disable once Equality : a column of 1 stays 1 either way
@@ -34,8 +35,7 @@ public sealed class Source
 
     private static readonly int[] OneLine = [0];
 
-    // Built on first use and never changed; two threads that race build equal tables, so no lock is needed.
-    private int[]? _lineStarts;
+    private readonly int[] _lineStarts;
 
     /// <summary>The expression text.</summary>
     public string Text { get; }
@@ -52,12 +52,11 @@ public sealed class Source
     public Position Locate(int offset)
     {
         var end = Math.Max(0, Math.Min(offset, Text.Length));
-        var starts = _lineStarts ??= LineStarts(Text);
 
         // The last line start at or before the offset; an offset just past a line break starts the next line.
-        var index = Array.BinarySearch(starts, end);
+        var index = Array.BinarySearch(_lineStarts, end);
         index = index < 0 ? ~index - 1 : index;
-        return index == 0 ? new Position(Line, Column + end) : new Position(Line + index, 1 + end - starts[index]);
+        return index == 0 ? new Position(Line, Column + end) : new Position(Line + index, 1 + end - _lineStarts[index]);
     }
 
     /// <summary>
