@@ -1,8 +1,7 @@
 using Proofmark.Expressions;
 using Proofmark.Values;
 using static Proofmark.Expressions.TokenKind;
-
-namespace Proofmark.Cel.Tests.Oracle;
+namespace Proofmark.Oracle;
 
 internal sealed class Refused : Exception
 {
@@ -10,24 +9,19 @@ internal sealed class Refused : Exception
     public Refused(string message) : base(message) { }
     public Refused(string message, Exception innerException) : base(message, innerException) { }
     public Refused(Span span, string code) : base(code) => Span = span;
-
     public Span Span { get; }
 }
-
-/// <summary>Semantic values of completed productions. No calls to the subject parser or printer.</summary>
 internal static class Reductions
 {
     private sealed record Item(Expr Value, bool Optional);
     private sealed record Argument(Expr Value, Token? Label);
     internal sealed record Head(Token[] Parameters, Span Span);
-
     public static object Apply(string rule, object[] rhs, IReadOnlyList<Token> tokens, int end)
     {
         Token T(int i) => (Token)rhs[i];
         Expr E(int i) => (Expr)rhs[i];
         Span Through(Span from) => new(from.Start, tokens[end - 1].Span.End);
         var last = rhs.Length - 1;
-
         switch (rule)
         {
             case "Whole" or "Value" when rhs.Length == 2:
@@ -49,7 +43,6 @@ internal static class Reductions
                     {
                         return new ConstantExpr(Value.Of(literal.Literal is IntValue n ? -n.Number : long.MinValue), span);
                     }
-
                     if (literal.Literal is DoubleValue d)
                     {
                         return new ConstantExpr(Value.Of(-d.Number), span);
@@ -61,7 +54,6 @@ internal static class Reductions
                 {
                     return E(1);
                 }
-
                 var whole = Through(T(0).Span);
                 if (T(0).Kind == OpenBracket)
                 {
@@ -73,7 +65,6 @@ internal static class Reductions
                 {
                     return new MapExpr(rhs.Length == 2 ? [] : (List<MapEntry>)rhs[1], whole);
                 }
-
                 if (T(0).Kind is Identifier or Dot)
                 {
                     var name = T(T(0).Kind == Dot ? 1 : 0).Text;
@@ -81,10 +72,8 @@ internal static class Reductions
                     {
                         return Call(null, name, (List<Argument>)rhs[last - 1], whole);
                     }
-
                     return new IdentifierExpr(T(0).Kind == Dot ? "." + name : name, whole);
                 }
-                // Only the magnitude of long.MinValue can survive the shift guard without a value.
                 return new ConstantExpr(T(0).Literal ?? Value.Of(long.MinValue), whole);
             case "Postfix" when rhs.Length > 1:
                 var receiver = E(0);
@@ -93,17 +82,14 @@ internal static class Reductions
                 {
                     return new CallExpr(null, last == 4 ? "_[?_]" : "_[_]", [receiver, E(last - 1)], extent);
                 }
-
                 if (rhs.Length == 3)
                 {
                     return new SelectExpr(receiver, T(2).Text, false, extent);
                 }
-
                 if (T(2).Kind == Question)
                 {
                     return new CallExpr(null, "_?._", [receiver, new ConstantExpr(Value.Of(T(3).Text), T(3).Span)], extent);
                 }
-
                 return Call(receiver, T(2).Text, (List<Argument>)rhs[4], extent);
             case "ListItem":
                 return new Item(E(last), last == 1);
@@ -120,22 +106,19 @@ internal static class Reductions
                 {
                     rhs[last] = new Argument(expression, null);
                 }
-
                 return Append<Argument>(rhs);
             case "Args":
                 return last < 0 ? new List<Argument>() : rhs[0];
             default:
-                return rhs.Length == 1 ? rhs[0] : throw new InvalidOperationException(rule);
+                return rhs[0];
         }
     }
-
     private static List<T> Append<T>(object[] rhs)
     {
         var list = rhs.Length == 1 ? [] : (List<T>)rhs[0];
         list.Add((T)rhs[^1]);
         return list;
     }
-
     private static Expr Call(Expr? receiver, string function, List<Argument> args, Span span)
     {
         var labels = new List<string>();
@@ -147,7 +130,6 @@ internal static class Reductions
                 {
                     throw new Refused(token.Span, "PM0404");
                 }
-
                 labels.Add(token.Text);
             }
             else if (labels.Count > 0)
@@ -163,68 +145,74 @@ internal static class Reductions
             {
                 return new SelectExpr(field.Operand, field.Field, true, span);
             }
-
             throw new Refused(span, "PM0402");
         }
         if (receiver is null)
         {
             return call;
         }
-
-        // Each signature lists the number of bound variables and allowed number of bodies.
-        var (variables, maxBodies) = function switch
+        Expr Macro(int variables, int maxBodies)
         {
-            "transformList" or "transformMap" => (2, 2),
-            "existsOne" => (2, 1),
-            "exists" or "all" => (values.Length == 3 ? 2 : 1, 1),
-            "map" => (1, 2),
-            "filter" or "exists_one" or "optMap" or "optFlatMap" => (1, 1),
-            _ => (0, 0),
-        };
-        if (variables == 0)
-        {
-            return call;
+            var bodies = values.Length - variables;
+            if (labels.Count != 0 || bodies < 1 || bodies > maxBodies ||
+                values.Take(variables).Any(v => v is not IdentifierExpr id || id.Name[0] == '.'))
+            {
+                throw new Refused(span, "PM0401");
+            }
+            var first = (IdentifierExpr)values[0];
+            var second = variables == 2 ? ((IdentifierExpr)values[1]).Name : "";
+            if (second == first.Name)
+            {
+                throw new Refused(values[1].Span, "PM0411");
+            }
+            var acc = new IdentifierExpr("@result", span);
+            Expr Lit(Value v) => new ConstantExpr(v, span);
+            Expr Op(string name, params Expr[] children) => new CallExpr(null, name, children, span);
+            Expr Optional(string name, params Expr[] children) => new CallExpr(new IdentifierExpr("optional", span), name, children, span);
+            Expr If(Expr test, Expr yes) => Op("_?_:_", test, yes, acc); Expr Add(Expr item) => Op("_+_", acc, new ListExpr([item], span));
+            var body = values[variables]; var tail = values[^1]; var yes = Lit(Value.True);
+            var no = Lit(Value.False); var one = Lit(Value.Of(1L));
+            Expr Filter(Expr step) => bodies == 2 ? If(body, step) : step;
+            Expr Loop(Expr init, Expr guard, Expr step, Expr? final = null) =>
+                new ComprehensionExpr(first.Name, receiver, "@result", init, guard, step, final ?? acc, call, span, second);
+            if (function == "all")
+            {
+                return Loop(yes, Op("@not_strictly_false", acc), Op("_&&_", acc, body));
+            }
+            if (function == "exists")
+            {
+                return Loop(no, Op("@not_strictly_false", Op("!_", acc)), Op("_||_", acc, body));
+            }
+            if (function is "existsOne" or "exists_one")
+            {
+                return Loop(Lit(Value.Of(0L)), yes, If(body, Op("_+_", acc, one)), Op("_==_", acc, one));
+            }
+            if (function == "filter")
+            {
+                return Loop(new ListExpr([], span), yes, If(body, Add(first)));
+            }
+            if (function is "map" or "transformList")
+            {
+                return Loop(new ListExpr([], span), yes, Filter(Add(tail)));
+            }
+            if (function == "transformMap")
+            {
+                return Loop(new MapExpr([], span), yes, Filter(Op("@mapInsert", acc, new IdentifierExpr(first.Name, span), tail)));
+            }
+            if (function == "optMap")
+            {
+                return Loop(Optional("none"), yes, Optional("of", body));
+            }
+            return Loop(Optional("none"), yes, body);
         }
-
-        var bodies = values.Length - variables;
-        if (labels.Count != 0 || bodies < 1 || bodies > maxBodies ||
-            values.Take(variables).Any(v => v is not IdentifierExpr id || id.Name[0] == '.'))
-        {
-            throw new Refused(span, "PM0401");
-        }
-
-        var first = (IdentifierExpr)values[0];
-        var second = variables == 2 ? ((IdentifierExpr)values[1]).Name : "";
-        if (second == first.Name)
-        {
-            throw new Refused(values[1].Span, "PM0411");
-        }
-
-        var acc = new IdentifierExpr("@result", span);
-        Expr Lit(Value v) => new ConstantExpr(v, span);
-        Expr Op(string name, params Expr[] children) => new CallExpr(null, name, children, span);
-        Expr Optional(string name, params Expr[] children) => new CallExpr(new IdentifierExpr("optional", span), name, children, span);
-        Expr If(Expr test, Expr yes) => Op("_?_:_", test, yes, acc);
-        Expr Add(Expr item) => Op("_+_", acc, new ListExpr([item], span));
-        var body = values[variables];
-        var tail = values[^1];
-        var yes = Lit(Value.True);
-        var no = Lit(Value.False);
-        var one = Lit(Value.Of(1L));
-        Expr Filter(Expr step) => bodies == 2 ? If(body, step) : step;
-        Expr Loop(Expr init, Expr guard, Expr step, Expr? final = null) =>
-            new ComprehensionExpr(first.Name, receiver, "@result", init, guard, step, final ?? acc, call, span, second);
         return function switch
         {
-            "all" => Loop(yes, Op("@not_strictly_false", acc), Op("_&&_", acc, body)),
-            "exists" => Loop(no, Op("@not_strictly_false", Op("!_", acc)), Op("_||_", acc, body)),
-            "existsOne" or "exists_one" => Loop(Lit(Value.Of(0L)), yes, If(body, Op("_+_", acc, one)), Op("_==_", acc, one)),
-            "filter" => Loop(new ListExpr([], span), yes, If(body, Add(first))),
-            "map" or "transformList" => Loop(new ListExpr([], span), yes, Filter(Add(tail))),
-            "transformMap" => Loop(new MapExpr([], span), yes, Filter(Op("@mapInsert", acc, new IdentifierExpr(first.Name, span), tail))),
-            "optMap" => Loop(Optional("none"), yes, Optional("of", body)),
-            "optFlatMap" => Loop(Optional("none"), yes, body),
-            _ => throw new InvalidOperationException(function),
+            "transformList" or "transformMap" => Macro(2, 2),
+            "existsOne" => Macro(2, 1),
+            "exists" or "all" => Macro(values.Length == 3 ? 2 : 1, 1),
+            "map" => Macro(1, 2),
+            "filter" or "exists_one" or "optMap" or "optFlatMap" => Macro(1, 1),
+            _ => call,
         };
     }
 }

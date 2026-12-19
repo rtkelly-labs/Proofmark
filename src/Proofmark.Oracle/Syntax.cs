@@ -1,21 +1,20 @@
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Values;
+namespace Proofmark.Oracle;
 
-namespace Proofmark.Cel.Tests.Oracle;
-
+internal enum Mode { Strict, Spec, Definition }
 internal sealed record Fault(string Code, Span Span, Position Position);
 internal sealed record ParseOutcome(Expr? Expression, IReadOnlyList<Fault> Diagnostics)
 {
     public bool Succeeded => Expression != null;
     public static ParseOutcome From(Expr? expression, IEnumerable<Diagnostic> errors) =>
-        new(expression, errors.Select(d => new Fault(d.Code, d.Span, d.Position)).ToArray());
+        new(expression, [.. errors.Select(static d => new Fault(d.Code, d.Span, d.Position))]);
 }
-
 internal interface ISyntaxParser
 {
     ParseOutcome Parse(Source source, Mode mode);
 }
-
 internal sealed class ProductionSyntax : ISyntaxParser
 {
     public ParseOutcome Parse(Source source, Mode mode)
@@ -23,21 +22,18 @@ internal sealed class ProductionSyntax : ISyntaxParser
         var result = mode switch
         {
             Mode.Strict => Parser.Parse(source),
-            Mode.Spec => Spec.Parse(source),
-            Mode.Definition => Spec.ParseDefinitionValue(source),
+            Mode.Spec => SpecParser.Parse(source),
+            Mode.Definition => SpecParser.ParseDefinitionValue(source),
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };
         return ParseOutcome.From(result.Expression, result.Diagnostics);
     }
 }
-
 internal sealed class CelOracle(ISyntaxParser left, ISyntaxParser right)
 {
     public int Trees { get; private set; }
     public int Refusals { get; private set; }
-
     public ParseOutcome Check(string text) => Check(new Source(text));
-
     public ParseOutcome Check(Source source, Mode mode = Mode.Strict)
     {
         var a = left.Parse(source, mode);
@@ -48,7 +44,6 @@ internal sealed class CelOracle(ISyntaxParser left, ISyntaxParser right)
             throw new InvalidOperationException($"{mode} {source.Line}:{source.Column} [{source.Text}] " +
                 $"{left.GetType().Name} {Describe(a)} vs {right.GetType().Name} {Describe(b)}");
         }
-
         if (a.Succeeded)
         {
             Trees++;
@@ -57,26 +52,18 @@ internal sealed class CelOracle(ISyntaxParser left, ISyntaxParser right)
         {
             Refusals++;
         }
-
         return a;
     }
-
     private static string Describe(ParseOutcome o) =>
-        o.Expression is Expr e ? $"{e} {e.Span}" : string.Join(", ", o.Diagnostics.Select(d => $"{d.Code} {d.Span}"));
-
-    // Expr.Equals checks shape and payloads, including names, optional markers and full macro lowering.
-    // Also require every span, literal kind and floating-point bit (including the sign of zero).
+        o.Expression is Expr e ? $"{e} {e.Span}" : string.Join(", ", o.Diagnostics.Select(static d => $"{d.Code} {d.Span}"));
     internal static bool Exact(Expr? a, Expr? b) => Equals(a, b) && Locations(a).SequenceEqual(Locations(b));
-
     private static IEnumerable<(Span, Span, ValueKind?, long)> Locations(Expr? root)
     {
         if (root == null)
         {
             yield break;
         }
-
-        var work = new Stack<Expr>();
-        work.Push(root);
+        var work = new Stack<Expr>(); work.Push(root);
         while (work.TryPop(out var e))
         {
             var value = (e as ConstantExpr)?.Value;
@@ -96,12 +83,10 @@ internal sealed class CelOracle(ISyntaxParser left, ISyntaxParser right)
                     {
                         work.Push(c.Target);
                     }
-
                     foreach (var arg in c.Arguments)
                     {
                         work.Push(arg);
                     }
-
                     break;
                 case ComprehensionExpr c:
                     work.Push(c.Range);
@@ -111,7 +96,6 @@ internal sealed class CelOracle(ISyntaxParser left, ISyntaxParser right)
                     work.Push(c.Result);
                     work.Push(c.Macro);
                     break;
-                default: throw new InvalidOperationException(e.Kind.ToString());
             }
         }
     }

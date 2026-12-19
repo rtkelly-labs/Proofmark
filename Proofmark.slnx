@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Proofmark.Cel/Proofmark.Cel.csproj" />
     <Project Path="src/Proofmark.Claims/Proofmark.Claims.csproj" />
+    <Project Path="src/Proofmark.Oracle/Proofmark.Oracle.csproj" />
     <Project Path="src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <Project Path="src/Proofmark.Testing/Proofmark.Testing.csproj" />
     <Project Path="src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
@@ -12,6 +13,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" />
     <Project Path="tests/Proofmark.Claims.Tests/Proofmark.Claims.Tests.csproj" />
+    <Project Path="tests/Proofmark.Oracle.Tests/Proofmark.Oracle.Tests.csproj" />
     <Project Path="tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj" />
     <Project Path="tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj" />
     <Project Path="tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj" />

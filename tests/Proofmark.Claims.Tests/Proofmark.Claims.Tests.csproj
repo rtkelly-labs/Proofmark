@@ -8,10 +8,5 @@
     <!-- Cucumber's Gherkin conformance data (MIT), read at run time by GherkinGood and GherkinBad. -->
     <None Include="Gherkin\testdata\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <!-- Reuse the independent oracle across suites without widening production assembly access. -->
-  <ItemGroup>
-    <ProjectReference Include="../Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" Aliases="CelOracleTests" />
-    <InternalsVisibleTo Include="Proofmark.Generator.Tests" />
-  </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
