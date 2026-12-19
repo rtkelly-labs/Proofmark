@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using ArchUnitNET.Fluent;
+using Mono.Cecil;
 using Xunit;
 using LoadedArchitecture = ArchUnitNET.Domain.Architecture;
 
@@ -33,6 +34,14 @@ internal static class Src
     /// <summary>The types an assembly's source declares: not those the compiler writes (closures, lambda caches,
     /// <c>&lt;PrivateImplementationDetails&gt;</c>, embedded attributes) nor coverlet's hit trackers.</summary>
     public static IEnumerable<Type> Declared(Assembly assembly) => assembly.GetTypes().Where(static type => !Generated(type));
+
+    /// <summary>Whether a reflection type is visible to package callers through its complete declaring-type chain.</summary>
+    public static bool IsPublic(Type type) =>
+        (type.IsPublic || type.IsNestedPublic) && (type.DeclaringType is not { } outer || IsPublic(outer));
+
+    /// <summary>Whether a Cecil type is visible to package callers through its complete declaring-type chain.</summary>
+    public static bool IsPublic(TypeDefinition type) =>
+        (type.IsPublic || type.IsNestedPublic) && (type.DeclaringType is not { } outer || IsPublic(outer));
 
     private static bool Generated(Type type) =>
         type.Name[0] == '<'

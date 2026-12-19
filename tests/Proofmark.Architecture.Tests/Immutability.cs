@@ -16,7 +16,7 @@ public sealed class Immutability
     {
         var faults = Src.All
             .SelectMany(Src.Declared)
-            .Where(static type => type.IsPublic || type.IsNestedPublic)
+            .Where(Src.IsPublic)
             .SelectMany(Assignable)
             .ToList();
 
@@ -29,12 +29,26 @@ public sealed class Immutability
         _ = new Shapes.Mutable();
         _ = new Shapes.InitOnly { Value = "set once" };
         _ = new Shapes.GetOnly();
+        _ = new Shapes.RefMutable();
+        _ = new Shapes.RefReadonly();
+        _ = new HiddenShapes.Mutable();
 
         Assert.Equal(
             [$"{typeof(Shapes.Mutable).FullName}.Value has a set accessor; use init or a get-only property"],
             Assignable(typeof(Shapes.Mutable)));
         Assert.Empty(Assignable(typeof(Shapes.InitOnly)));
         Assert.Empty(Assignable(typeof(Shapes.GetOnly)));
+        Assert.Equal(
+            [$"{typeof(Shapes.RefMutable).FullName}.Value has a writable ref-return getter; return by value or ref readonly"],
+            Assignable(typeof(Shapes.RefMutable)));
+        Assert.Empty(Assignable(typeof(Shapes.RefReadonly)));
+    }
+
+    [Fact]
+    public void Public_check_uses_the_complete_declaring_type_chain()
+    {
+        Assert.True(Src.IsPublic(typeof(List<int>.Enumerator)));
+        Assert.False(Src.IsPublic(typeof(HiddenShapes.Mutable)));
     }
 
     [Fact]
@@ -42,7 +56,7 @@ public sealed class Immutability
     {
         var faults = Src.All
             .SelectMany(Src.Declared)
-            .Where(static type => type.IsPublic || type.IsNestedPublic)
+            .Where(Src.IsPublic)
             .SelectMany(WritableFields)
             .ToList();
 
@@ -79,7 +93,7 @@ public sealed class Immutability
     {
         var faults = Src.All
             .SelectMany(Src.Declared)
-            .Where(static type => (type.IsPublic || type.IsNestedPublic) && type.IsValueType && !type.IsEnum && !type.IsPrimitive)
+            .Where(static type => Src.IsPublic(type) && type.IsValueType && !type.IsEnum && !type.IsPrimitive)
             .Where(static type => !IsReadOnly(type))
             .Select(static type => $"{type.FullName} is a mutable public struct; mark it readonly")
             .ToList();
@@ -113,7 +127,7 @@ public sealed class Immutability
     {
         var faults = Src.All
             .SelectMany(Src.Declared)
-            .Where(static type => type.IsPublic || type.IsNestedPublic)
+            .Where(Src.IsPublic)
             .SelectMany(CollectionFaults)
             .ToList();
 
@@ -163,19 +177,30 @@ public sealed class Immutability
     }
 
     /// <summary>
-    /// Each public property on <paramref name="type"/> that has a setter other than an <c>init</c> accessor. A property
-    /// is public when its getter or setter is; inherited properties belong to their declaring type.
+    /// Each public property on <paramref name="type"/> that has a setter other than an <c>init</c> accessor, or a getter
+    /// that returns a writable by-reference value. A property is public when its getter or setter is; inherited
+    /// properties belong to their declaring type.
     /// </summary>
     private static IEnumerable<string> Assignable(Type type) =>
         type.GetProperties(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly)
             .Where(static property => property.GetMethod is { IsPublic: true } || property.SetMethod is { IsPublic: true })
-            .Where(static property => property.SetMethod is { } setter && !IsInit(setter))
-            .Select(static property => $"{property.DeclaringType!.FullName}.{property.Name} has a set accessor; use init or a get-only property");
+            .Select(static property => property.SetMethod is { } setter && !IsInit(setter)
+                ? $"{property.DeclaringType!.FullName}.{property.Name} has a set accessor; use init or a get-only property"
+                : property.GetMethod is { IsPublic: true } getter && IsWritableRef(getter)
+                    ? $"{property.DeclaringType!.FullName}.{property.Name} has a writable ref-return getter; return by value or ref readonly"
+                    : null)
+            .OfType<string>();
 
     /// <summary>Whether a setter is an <c>init</c> accessor, marked by its required IsExternalInit modifier.</summary>
     private static bool IsInit(MethodInfo setter) => setter.ReturnParameter
         .GetRequiredCustomModifiers()
         .Any(static modifier => modifier.Name == "IsExternalInit");
+
+    /// <summary>Whether a getter returns a writable reference rather than a value or a <c>ref readonly</c>.</summary>
+    private static bool IsWritableRef(MethodInfo getter) =>
+        getter.ReturnType.IsByRef
+        && !getter.ReturnParameter.GetRequiredCustomModifiers().Any(static modifier =>
+            modifier.FullName == typeof(System.Runtime.InteropServices.InAttribute).FullName);
 
     private static class Shapes
     {
@@ -192,6 +217,20 @@ public sealed class Immutability
         public sealed class GetOnly
         {
             public string Value { get; } = "";
+        }
+
+        public sealed class RefMutable
+        {
+            private int _value;
+
+            public ref int Value => ref _value;
+        }
+
+        public sealed class RefReadonly
+        {
+            private readonly int _value;
+
+            public ref readonly int Value => ref _value;
         }
 
         public static class Fields
@@ -252,5 +291,13 @@ public sealed class Immutability
                 public IEnumerable<string> Names => _names;
             }
         }
+    }
+}
+
+internal static class HiddenShapes
+{
+    public sealed class Mutable
+    {
+        public string Value { get; set; } = "";
     }
 }

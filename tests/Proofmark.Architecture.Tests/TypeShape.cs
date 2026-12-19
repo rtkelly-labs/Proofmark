@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Xunit;
-using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace Proofmark.Architecture.Tests;
 
@@ -34,6 +33,28 @@ public sealed class TypeShape
 
     /// <summary>A public class is sealed or abstract: inheriting it is not part of any package's contract.</summary>
     [Fact]
-    public void Public_concrete_classes_are_sealed() =>
-        Src.Check(Classes().That().ArePublic().And().AreNotAbstract().Should().BeSealed().WithoutRequiringPositiveResults());
+    public void Public_concrete_classes_are_sealed()
+    {
+        var faults = SealedFaults(Src.All.SelectMany(Src.Declared)).ToList();
+
+        Assert.True(faults.Count == 0, "Public concrete classes should be sealed:\n" + string.Join("\n", faults));
+    }
+
+    [Fact]
+    public void The_sealed_check_names_a_public_unsealed_class()
+    {
+        _ = new OpenShape();
+
+        Assert.Equal(
+            [$"{typeof(OpenShape).FullName} is a public concrete class; seal it"],
+            SealedFaults([typeof(OpenShape)]));
+    }
+
+    private static IEnumerable<string> SealedFaults(IEnumerable<Type> types) =>
+        types.Where(static type => Src.IsPublic(type) && type.IsClass && !type.IsAbstract && !type.IsSealed)
+            .Select(static type => $"{type.FullName} is a public concrete class; seal it");
+}
+
+public class OpenShape
+{
 }
