@@ -17,13 +17,15 @@ public sealed class TypeShape
     private static readonly Dictionary<string, string[]> Friends = new(StringComparer.Ordinal)
     {
         // Claims reads the spec forms through the internal Parser.Parse(source, spec, definition); the two release together.
-        ["Proofmark.Cel"] = ["Proofmark.Cel.Tests", "Proofmark.Claims"],
+        ["Proofmark.Cel"] = ["Proofmark.Cel.Tests", "Proofmark.Claims", "Proofmark.Oracle"],
         // The generator reads the claim arrows; it ships the Claims build beside itself.
         ["Proofmark.Claims"] = ["Proofmark.Claims.Tests", "Proofmark.Generator"],
         ["Proofmark.Hosting"] = ["Proofmark.Hosting.Tests"],
         ["Proofmark.Testing"] = [],
-        // The regression suite drives the generator's doc-comment front end.
-        ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Regression.Tests"],
+        // The regression suite drives the generator's doc-comment front end; the oracle reuses its doc-project harness.
+        ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Oracle.Tests", "Proofmark.Regression.Tests"],
+        // The internal oracle exposes its tokens, tables and witnesses only to its own suite.
+        ["Proofmark.Oracle"] = ["Proofmark.Oracle.Tests"],
     };
 
     [Fact]

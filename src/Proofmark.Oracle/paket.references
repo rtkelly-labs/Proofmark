@@ -1,0 +1,10 @@
+Farkle
+Gherkin
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.PublicApiAnalyzers
+
+group Net10
+Farkle
+Gherkin
+Microsoft.CodeAnalysis.BannedApiAnalyzers
+Microsoft.CodeAnalysis.PublicApiAnalyzers
