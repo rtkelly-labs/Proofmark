@@ -12,5 +12,11 @@
   <ItemGroup>
     <None Include="Dogfood/*.txt;Dogfood/Self/*.claims" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- Reuse the independent oracle across suites without widening production assembly access. -->
+  <ItemGroup>
+    <ProjectReference Include="../Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" Aliases="CelOracleTests" />
+    <ProjectReference Include="../Proofmark.Claims.Tests/Proofmark.Claims.Tests.csproj" Aliases="ClaimOracleTests" />
+    <None Update="Oracle/Options.json;Oracle/Verification.claims" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

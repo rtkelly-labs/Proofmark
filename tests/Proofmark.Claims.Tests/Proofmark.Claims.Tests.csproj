@@ -4,5 +4,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Proofmark.Claims\Proofmark.Claims.csproj" />
   </ItemGroup>
+  <!-- Reuse the independent oracle across suites without widening production assembly access. -->
+  <ItemGroup>
+    <ProjectReference Include="../Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" Aliases="CelOracleTests" />
+    <InternalsVisibleTo Include="Proofmark.Generator.Tests" />
+  </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
