@@ -127,7 +127,7 @@ public static class Evaluator
             IdentifierExpr i => Name(i.Name),
             SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
             SelectExpr s => Qualified(s) ?? ValueOperations.Select(Value(s.Operand), s.Field),
-            ListExpr l when l.OptionalIndices.Count == 0 => Built(Values.Value.List(l.Elements.Select(Value).ToList())),
+            ListExpr l when l.OptionalIndices.Count == 0 => Built(Values.Value.List(ListValues(l))),
             ListExpr l => List(l),
             MapExpr m => Map(m),
             ComprehensionExpr c => Loop(c),
@@ -135,10 +135,22 @@ public static class Evaluator
             _ => Errors.NoFunction("=>"),
         };
 
+        private Value[] ListValues(ListExpr list)
+        {
+            var items = new Value[list.Elements.Count];
+            for (var i = 0; i < items.Length; i++)
+            {
+                items[i] = Value(list.Elements[i]);
+            }
+
+            return items;
+        }
+
         /// <summary>A list with optional elements, <c>[?x]</c>: each adds its value, or nothing when it has none.</summary>
         private Value List(ListExpr list)
         {
-            var items = new List<Value>(list.Elements.Count);
+            var items = new Value[list.Elements.Count];
+            var count = 0;
             for (var i = 0; i < list.Elements.Count; i++)
             {
                 var item = Value(list.Elements[i]);
@@ -152,16 +164,18 @@ public static class Evaluator
                     item = unwrapped;
                 }
 
-                items.Add(item);
+                items[count++] = item;
             }
 
+            Array.Resize(ref items, count);
             return Built(Values.Value.List(items));
         }
 
         /// <summary>A map, whose optional entries, <c>{?k: x}</c>, add their value, or nothing when it has none.</summary>
         private Value Map(MapExpr map)
         {
-            var entries = new List<KeyValuePair<Value, Value>>(map.Entries.Count);
+            var entries = new KeyValuePair<Value, Value>[map.Entries.Count];
+            var count = 0;
             foreach (var entry in map.Entries)
             {
                 var key = Value(entry.Key);
@@ -176,9 +190,10 @@ public static class Evaluator
                     value = unwrapped;
                 }
 
-                entries.Add(new(key, value));
+                entries[count++] = new(key, value);
             }
 
+            Array.Resize(ref entries, count);
             return Built(Values.Value.Map(entries));
         }
 

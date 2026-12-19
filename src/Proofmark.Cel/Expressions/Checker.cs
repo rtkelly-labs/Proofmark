@@ -163,15 +163,20 @@ public static class Checker
 
         private ExprType List(ListExpr list)
         {
-            var elements = new List<ExprType>(list.Elements.Count);
-            for (var i = 0; i < list.Elements.Count; i++)
+            // An empty literal's element type stays open until something constrains it, as in CEL: [] + [1] is a list of ints.
+            if (list.Elements.Count == 0)
             {
-                var element = Type(list.Elements[i]);
-                elements.Add(list.IsOptional(i) ? Unwrapped(list.Elements[i], element) : element);
+                return ExprType.ListOf(ExprType.Open);
             }
 
-            // An empty literal's element type stays open until something constrains it, as in CEL: [] + [1] is a list of ints.
-            return elements.Count == 0 ? ExprType.ListOf(ExprType.Open) : TypeRules.List(elements);
+            var elements = new ExprType[list.Elements.Count];
+            for (var i = 0; i < elements.Length; i++)
+            {
+                var element = Type(list.Elements[i]);
+                elements[i] = list.IsOptional(i) ? Unwrapped(list.Elements[i], element) : element;
+            }
+
+            return TypeRules.List(elements);
         }
 
         /// <summary>The type an optional element or entry value holds: <c>[?x]</c> needs <c>x</c> to be an optional.</summary>
@@ -180,22 +185,28 @@ public static class Checker
 
         private ExprType Map(MapExpr map)
         {
-            var keys = new List<ExprType>();
-            var values = new List<ExprType>();
-            foreach (var entry in map.Entries)
+            if (map.Entries.Count == 0)
             {
+                return ExprType.MapOf(ExprType.Open, ExprType.Open);
+            }
+
+            var keys = new ExprType[map.Entries.Count];
+            var values = new ExprType[map.Entries.Count];
+            for (var i = 0; i < map.Entries.Count; i++)
+            {
+                var entry = map.Entries[i];
                 var k = Type(entry.Key);
                 if (!TypeRules.IsKey(k))
                 {
                     _ = Report(TypeErrors.KeyType(source, entry.Key, k));
                 }
 
-                keys.Add(k);
+                keys[i] = k;
                 var value = Type(entry.Value);
-                values.Add(entry.IsOptional ? Unwrapped(entry.Value, value) : value);
+                values[i] = entry.IsOptional ? Unwrapped(entry.Value, value) : value;
             }
 
-            return keys.Count == 0 ? ExprType.MapOf(ExprType.Open, ExprType.Open) : TypeRules.Map(keys, values);
+            return TypeRules.Map(keys, values);
         }
 
         private ExprType Comprehension(ComprehensionExpr loop)
@@ -328,10 +339,11 @@ public static class Checker
             }
 
             var target = call.Target is null ? null : Type(call.Target);
-            var types = new List<ExprType?>(args.Count);
-            foreach (var arg in args)
+            var types = new ExprType?[args.Count];
+            for (var i = 0; i < args.Count; i++)
             {
-                types.Add(arg is LambdaExpr ? null : Type(arg));
+                var arg = args[i];
+                types[i] = arg is LambdaExpr ? null : Type(arg);
             }
 
             if (target?.Kind == TypeKind.Error || types.Any(static t => t?.Kind == TypeKind.Error))
@@ -339,12 +351,44 @@ public static class Checker
                 return ExprType.Error;
             }
 
-            var overloads = new List<FunctionOverload>();
-            Overloads(overloads, Builtins.Of(call.Function), global: target is null);
-            Overloads(overloads, shape.Functions(call.Function), global: target is null);
-            if (overloads.Count == 0)
+            var global = target is null;
+            var candidates = Builtins.Of(call.Function);
+            var functions = shape.Functions(call.Function);
+            var count = 0;
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                if (Matches(candidates[i], global))
+                {
+                    count++;
+                }
+            }
+            for (var i = 0; i < functions.Count; i++)
+            {
+                if (Matches(functions[i], global))
+                {
+                    count++;
+                }
+            }
+            if (count == 0)
             {
                 return Report(TypeErrors.Unknown(source, call, target));
+            }
+
+            var overloads = new FunctionOverload[count];
+            var at = 0;
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                if (Matches(candidates[i], global))
+                {
+                    overloads[at++] = candidates[i];
+                }
+            }
+            for (var i = 0; i < functions.Count; i++)
+            {
+                if (Matches(functions[i], global))
+                {
+                    overloads[at++] = functions[i];
+                }
             }
 
             // One set of bindings for the call, emptied for each overload tried; a nested call has its own.
@@ -361,20 +405,16 @@ public static class Checker
             return Report(Operator(call, target, types) ?? TypeErrors.NoOverload(source, call, target, types, overloads));
         }
 
-        private static void Overloads(List<FunctionOverload> overloads, IReadOnlyList<FunctionOverload> candidates, bool global)
-        {
-            foreach (var overload in candidates)
-            {
-                if ((overload.Receiver is null) == global)
-                {
-                    overloads.Add(overload);
-                }
-            }
-        }
+        /// <summary>Whether an overload is called the same way as the call: as a function, or on a receiver.</summary>
+        private static bool Matches(FunctionOverload overload, bool global) => (overload.Receiver is null) == global;
 
-        private Diagnostic? Operator(CallExpr call, ExprType? target, List<ExprType?> types)
+        /// <summary>
+        /// The operator-specific message for an operator call that fits no overload; an operator with a receiver or
+        /// the wrong number of operands (only possible in a tree built in code) gets the plain function message.
+        /// </summary>
+        private Diagnostic? Operator(CallExpr call, ExprType? target, ExprType?[] types)
         {
-            if (target is not null || call.Names.Count > 0 || types.Count != (call.Function == Operators.Negate ? 1 : 2) || types.Contains(null))
+            if (target is not null || call.Names.Count > 0 || types.Length != (call.Function == Operators.Negate ? 1 : 2) || Array.IndexOf(types, null) >= 0)
             {
                 return null;
             }
@@ -446,7 +486,8 @@ public static class Checker
             return -1;
         }
 
-        private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order, Dictionary<string, ExprType> bindings)
+        /// <summary>The result of an overload that fits, its parameter <c>p</c> taking argument <c>order[p]</c>, or <c>null</c>.</summary>
+        private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, ExprType?[] types, int[] order, Dictionary<string, ExprType> bindings)
         {
             if (!OperatorRules.Fits(overload, target, types, order, bindings))
             {

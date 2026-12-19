@@ -406,6 +406,14 @@ public sealed class CheckErrors
         Assert.Equal("string.contains(string) -> bool", new FunctionOverload("contains", ExprType.String, [ExprType.String], ExprType.Bool).ToString());
         Assert.Empty(shape.Functions("none"));
         Assert.Equal(ExprType.Dyn, Shape.Empty.WithVariable("a", null!).Variable("a"));
+
+        var extended = shape.WithFunction(new FunctionOverload("Add", ExprType.ListOf(ExprType.String), [ExprType.String], ExprType.Bool));
+        Assert.Equal(ExprType.Bool, Checker.Check(Parser.Parse("xs.Add('a')"), extended.WithVariable("xs", ExprType.ListOf(ExprType.String))).Type);
+        Assert.False(Checker.Check(Parser.Parse("1.Some(2)"), extended).Succeeded);
+        var mixed = Shape.Empty
+            .WithFunction(new FunctionOverload("dual", null, [], ExprType.Int))
+            .WithFunction(new FunctionOverload("dual", ExprType.Int, [], ExprType.Int));
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("dual()"), mixed).Type);
     }
 
     [Fact]

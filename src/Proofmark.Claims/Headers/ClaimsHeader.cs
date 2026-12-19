@@ -48,43 +48,13 @@ public sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, HeaderO
         ArgumentNullException.ThrowIfNull(text);
         error = null;
         var at = 0;
-        var segments = new List<HeaderSegment>();
-        HeaderOperator? op = null;
-        do
+        var segments = ParseSegments(text, ref at, first: true, out var op, out error);
+        if (segments is null)
         {
-            var start = at;
-            var word = HeaderText.Identifier(text, ref at);
-            if (segments.Count > 0 && word is "operator" or "implicit" or "explicit")
-            {
-                op = word == "operator" ? OperatorAfter(text, ref at, out error) : Conversion(text, ref at, word == "implicit", out error);
-                if (op is null)
-                {
-                    return null;
-                }
-
-                break;
-            }
-
-            if (word is null || word == "_")
-            {
-                error = start < text.Length ? $"'{text[start]}' at column {start + 1} begins no name; write the type, then the member, such as Calc.Add" : "a name is missing at the end";
-                return null;
-            }
-
-            List<ClaimTypeName>? arguments = null;
-            if (HeaderText.Take(text, ref at, '['))
-            {
-                if ((arguments = Types(text, ref at, ']', out error)) is null)
-                {
-                    return null;
-                }
-            }
-
-            segments.Add(new HeaderSegment(word, arguments));
+            return null;
         }
-        while (HeaderText.Take(text, ref at, '.'));
 
-        List<ClaimTypeName>? parameters = null;
+        ClaimTypeName[]? parameters = null;
         if (HeaderText.Take(text, ref at, '(') && (parameters = HeaderText.Take(text, ref at, ')') ? [] : Types(text, ref at, ')', out error)) is null)
         {
             return null;
@@ -101,28 +71,65 @@ public sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, HeaderO
         return new ClaimsHeader(segments, op, parameters);
     }
 
-    /// <summary>Types separated by commas, up to and past <paramref name="close"/>.</summary>
-    private static List<ClaimTypeName>? Types(string text, ref int at, char close, out string? error)
+    /// <summary>The dotted member name segments, or an operator or conversion suffix after the first segment.</summary>
+    private static HeaderSegment[]? ParseSegments(string text, ref int at, bool first, out HeaderOperator? op, out string? error)
     {
-        var types = new List<ClaimTypeName>();
-        do
+        op = null;
+        error = null;
+        var start = at;
+        var word = HeaderText.Identifier(text, ref at);
+        if (!first && word is "operator" or "implicit" or "explicit")
         {
-            if (ClaimTypeName.Parse(text, ref at, out error) is not { } type)
-            {
-                return null;
-            }
-
-            types.Add(type);
+            op = word == "operator" ? OperatorAfter(text, ref at, out error) : Conversion(text, ref at, word == "implicit", out error);
+            return op is null ? null : [];
         }
-        while (HeaderText.Take(text, ref at, ','));
 
-        if (!HeaderText.Take(text, ref at, close))
+        if (word is null || word == "_")
         {
-            error = $"'{close}' is missing at column {at + 1}";
+            error = start < text.Length ? $"'{text[start]}' at column {start + 1} begins no name; write the type, then the member, such as Calc.Add" : "a name is missing at the end";
             return null;
         }
 
-        return types;
+        ClaimTypeName[]? arguments = null;
+        if (HeaderText.Take(text, ref at, '[') && (arguments = Types(text, ref at, ']', out error)) is null)
+        {
+            return null;
+        }
+
+        var head = new HeaderSegment(word, arguments);
+        if (!HeaderText.Take(text, ref at, '.'))
+        {
+            return [head];
+        }
+
+        if (ParseSegments(text, ref at, first: false, out op, out error) is not { } tail)
+        {
+            return null;
+        }
+
+        return [head, .. tail];
+    }
+
+    /// <summary>Types separated by commas, up to and past <paramref name="close"/>.</summary>
+    private static ClaimTypeName[]? Types(string text, ref int at, char close, out string? error)
+    {
+        if (ClaimTypeName.Parse(text, ref at, out error) is not { } type)
+        {
+            return null;
+        }
+
+        if (!HeaderText.Take(text, ref at, ','))
+        {
+            if (!HeaderText.Take(text, ref at, close))
+            {
+                error = $"'{close}' is missing at column {at + 1}";
+                return null;
+            }
+
+            return [type];
+        }
+
+        return Types(text, ref at, close, out error) is { } rest ? [type, .. rest] : null;
     }
 
     /// <summary>The operator after <c>operator</c>: <c>==</c>, <c>+</c>, or <c>true</c> and <c>false</c>.</summary>

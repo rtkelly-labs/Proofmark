@@ -69,10 +69,10 @@ internal static class LayerMap
         {
             Bcl =
             [
-                "System", "System.Collections", "System.Collections.Generic", "System.Collections.ObjectModel",
-                "System.Diagnostics", "System.Diagnostics.CodeAnalysis", "System.Globalization", "System.Linq",
-                "System.Runtime.CompilerServices", "System.Runtime.InteropServices", "System.Text",
-                "System.Text.RegularExpressions",
+                "System", "System.Buffers", "System.Collections", "System.Collections.Generic",
+                "System.Collections.ObjectModel", "System.Diagnostics", "System.Diagnostics.CodeAnalysis",
+                "System.Globalization", "System.Linq", "System.Runtime.CompilerServices",
+                "System.Runtime.InteropServices", "System.Text", "System.Text.RegularExpressions",
             ],
             BclTypes =
             [
