@@ -4,7 +4,7 @@ source https://api.nuget.org/v3/index.json
 storage: none
 strategy: min
 lowest_matching: true
-framework: net11.0
+framework: net10.0, net11.0, netstandard2.0
 
 // Analyzers: a new rule is a build error (warnings are errors), so upgrades are deliberate.
 nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
@@ -36,39 +36,6 @@ nuget OneOf = 3.0.271
 // Its xUnit adapter is left out: it pulls System.Net.Http 4.3.4 and System.Text.RegularExpressions 4.3.1.
 nuget TngTech.ArchUnitNET = 0.13.5
 
-// Proofmark also targets net10.0. The Main group's restriction is foundations' single net11.0, so a net10.0 build
-// would get no packages from it; this group gives net10.0 the same packages at the same versions. Keep the two in step.
-group Net10
-  source https://api.nuget.org/v3/index.json
-  storage: none
-  strategy: min
-  lowest_matching: true
-  framework: net10.0
-
-  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
-  nuget xunit.v3.mtp-v2 = 4.0.3
-  nuget Microsoft.Testing.Extensions.TrxReport = 2.5.2
-  nuget coverlet.MTP ~> 10.1 lowest_matching: false
-  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
-  nuget CsCheck = 5.0.2
-  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
-  nuget Verify.XunitV3 = 33.8.0
-  nuget SharpFuzz = 2.3.0
-  nuget OneOf = 3.0.271
-  nuget TngTech.ArchUnitNET = 0.13.5
-
-// The core also targets netstandard2.0, so the source generator can load it. It takes the analyzers only: the core has
-// no runtime dependencies, because it loads inside the consumer's compiler.
-group NetStandard
-  source https://api.nuget.org/v3/index.json
-  storage: none
-  strategy: min
-  lowest_matching: true
-  framework: netstandard2.0
-
-  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
-  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
-
 // The source generator (src/Proofmark.Generator) is a netstandard2.0 compiler component. Roslyn 4.14 is the oldest
 // compiler it supports (the .NET 9.0.300 SDK); a newer one would refuse to load in older SDKs.
 group Generator
@@ -84,18 +51,21 @@ group Generator
   nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 group Build
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.props github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.Pack.props github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.Tests.props github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/Common.targets github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/BannedSymbols.txt github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/base-packages.json github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/coverage-floor.cs github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/require-jobs-succeeded.cs github
-  github rtkelly-labs/foundations:863c55c3265b8021fbba8c81f373bbc5d6be9325 dotnet/scripts/check-conformance.cs github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.props github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.globalconfig github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.TargetFramework.targets github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Pack.props github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Pack.targets github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.Tests.props github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/Common.targets github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/BannedSymbols.txt github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/base-packages.json github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/coverage-floor.cs github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/require-jobs-succeeded.cs github
+  github rtkelly-labs/foundations:7436cbff8e1ac3360f0110adb217148eca0f69d6 dotnet/scripts/check-conformance.cs github
 
 // Benchmarks (benchmarks/Proofmark.Benchmarks), run in benchmarks.yml, never in the PR gate. Their own group, so the
-// Main and Net10 groups the suites restore don't move; Roslyn stays the version the generator is built against.
+// Main group the suites restore doesn't move; Roslyn stays the version the generator is built against.
 group Benchmarks
   source https://api.nuget.org/v3/index.json
   storage: none
