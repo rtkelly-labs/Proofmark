@@ -120,7 +120,7 @@ public sealed class Check
 
         _ = await tool.Run("check", "Tests", "Tests/a.claims");
 
-        Assert.Single(tool.Binding.Requests);
+        _ = Assert.Single(tool.Binding.Requests);
         Assert.Equal(2, tool.Out.Split('\n').Length - 1);
     }
 

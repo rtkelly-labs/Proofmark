@@ -89,12 +89,12 @@ internal static partial class Catalogue
             if (line[at] == '|' && !code && line[at - 1] != '\\')
             {
                 cells.Add(cell.ToString().Trim().Replace("\\|", "|", StringComparison.Ordinal));
-                cell.Clear();
+                _ = cell.Clear();
                 continue;
             }
 
             code ^= line[at] == '`';
-            cell.Append(line[at]);
+            _ = cell.Append(line[at]);
         }
 
         return cells;

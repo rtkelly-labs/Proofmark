@@ -53,7 +53,7 @@ public sealed class Reading
         var file = ClaimsText.Read("# only\n");
 
         Assert.Empty(file.Blocks);
-        Assert.Single(file.Preamble);
+        _ = Assert.Single(file.Preamble);
     }
 
     [Fact]

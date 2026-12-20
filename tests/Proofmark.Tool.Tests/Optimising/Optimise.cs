@@ -392,7 +392,7 @@ public sealed class Optimise
 
         const string NotBuilt = ": not proven: the project does not build";
         Assert.Equal("Lib.Tests/claims/lib.claims:4:5: error PM0520: no Add\n" + Show(tool, claims, NotBuilt, NotBuilt, NotBuilt, "0 lines bind the same when rewritten; 3 not rewritten"), tool.Out);
-        Assert.Single(tool.Facts.Requests);
+        _ = Assert.Single(tool.Facts.Requests);
     }
 
     [Fact]

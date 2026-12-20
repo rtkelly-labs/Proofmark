@@ -318,7 +318,7 @@ public sealed class Timing
 
         var result = await new TestTimings(runner, "dotnet").Time(new TimingRequest("/repo/T/T.csproj", null, null, [], 1), TestContext.Current.CancellationToken);
 
-        Assert.Single(runner.Calls);
+        _ = Assert.Single(runner.Calls);
         Assert.Equal(([], null, failure), (result.Rows, result.Framework, result.Failure));
     }
 

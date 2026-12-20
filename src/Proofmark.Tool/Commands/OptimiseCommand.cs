@@ -197,7 +197,7 @@ internal static class OptimiseCommand
                 at[found]++;
                 if (at[found] == found.Header.Rungs.Count)
                 {
-                    at.Remove(found);
+                    _ = at.Remove(found);
                 }
             }
         }
