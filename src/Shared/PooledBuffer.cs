@@ -33,6 +33,8 @@ internal ref struct PooledBuffer<T>
 
     public readonly int Count => _count;
 
+    public readonly ReadOnlySpan<T> AsSpan() => _span[.._count];
+
     public void Add(T item)
     {
         if (_count == _span.Length)

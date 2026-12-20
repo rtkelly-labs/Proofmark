@@ -357,16 +357,17 @@ public sealed class ArrayPoolSharedPoolTests
         }
 
         Assert.True(listener.Rented > 0);
-        Assert.False(listener.HasOutstanding);
+        Assert.False(listener.HasOutstanding, $"rented={listener.Rented} returned={listener.Returned} live={listener.LiveCount}");
         Assert.Equal(listener.Rented, listener.Returned);
     }
 
     private sealed class ArrayPoolListener : EventListener
     {
-        private readonly HashSet<int> _live = new();
+        private readonly HashSet<long> _live = new();
         public int Rented;
         public int Returned;
         public bool Recording;
+        public int LiveCount => _live.Count;
         public bool HasOutstanding => _live.Count != 0;
 
         protected override void OnEventSourceCreated(EventSource eventSource)
@@ -388,16 +389,19 @@ public sealed class ArrayPoolSharedPoolTests
             {
                 case 1:
                     Rented++;
-                    _live.Add((int)eventData.Payload![0]!);
+                    _live.Add(Key(eventData));
                     break;
                 case 3:
-                    if (_live.Remove((int)eventData.Payload![0]!))
+                    if (_live.Remove(Key(eventData)))
                     {
                         Returned++;
                     }
                     break;
             }
         }
+
+        private static long Key(EventWrittenEventArgs eventData) =>
+            ((long)(int)eventData.Payload![2]! << 32) | (uint)(int)eventData.Payload![0]!;
     }
 }
 #endif

@@ -9,52 +9,99 @@ namespace Proofmark.Evaluation;
 /// </summary>
 internal static class Functions
 {
-    public static Value Apply(string function, Value? target, IReadOnlyList<Value> args) => (function, target, args.Count) switch
+    public static Value Apply(string function, Value? target) => (function, target) switch
     {
-        (Operators.Add, null, 2) => ValueOperations.Add(args[0], args[1]),
-        (Operators.Subtract, null, 2) => ValueOperations.Subtract(args[0], args[1]),
-        (Operators.Multiply, null, 2) => ValueOperations.Multiply(args[0], args[1]),
-        (Operators.Divide, null, 2) => ValueOperations.Divide(args[0], args[1]),
-        (Operators.Remainder, null, 2) => ValueOperations.Remainder(args[0], args[1]),
-        (Operators.Negate, null, 1) => ValueOperations.Negate(args[0]),
-        (Operators.Not, null, 1) => ValueOperations.Not(args[0]),
-        (Operators.NotStrictlyFalse, null, 1) => ValueOperations.NotStrictlyFalse(args[0]),
-        (Operators.Equal, null, 2) => ValueOperations.Equal(args[0], args[1]),
-        (Operators.NotEqual, null, 2) => ValueOperations.NotEqual(args[0], args[1]),
-        (Operators.Less, null, 2) => ValueOperations.Less(args[0], args[1]),
-        (Operators.LessOrEqual, null, 2) => ValueOperations.LessOrEqual(args[0], args[1]),
-        (Operators.Greater, null, 2) => ValueOperations.Greater(args[0], args[1]),
-        (Operators.GreaterOrEqual, null, 2) => ValueOperations.GreaterOrEqual(args[0], args[1]),
-        (Operators.Index, null, 2) => ValueOperations.Index(args[0], args[1]),
-        (Operators.In, null, 2) => ValueOperations.In(args[0], args[1]),
-        ("size", null, 1) => ValueOperations.Size(args[0]),
-        ("size", { } t, 0) => ValueOperations.Size(t),
-        ("contains", { } t, 1) => ValueOperations.Contains(t, args[0]),
-        ("startsWith", { } t, 1) => ValueOperations.StartsWith(t, args[0]),
-        ("endsWith", { } t, 1) => ValueOperations.EndsWith(t, args[0]),
-        ("int", null, 1) => ValueOperations.ToInt(args[0]),
-        ("uint", null, 1) => ValueOperations.ToUint(args[0]),
-        ("double", null, 1) => ValueOperations.ToDouble(args[0]),
-        ("string", null, 1) => ValueOperations.ToText(args[0]),
-        ("bytes", null, 1) => ValueOperations.ToBytes(args[0]),
-        ("bool", null, 1) => ValueOperations.ToBool(args[0]),
-        ("dyn", null, 1) => args[0],
-        ("type", null, 1) => ValueOperations.TypeOf(args[0]),
-        ("timestamp", null, 1) => ValueOperations.ToTimestamp(args[0]),
-        ("duration", null, 1) => ValueOperations.ToDuration(args[0]),
-        (Operators.OptionalIndex, null, 2) => ValueOperations.OptionalIndex(args[0], args[1]),
-        (Operators.OptionalSelect, null, 2) when args[1] is StringValue field => ValueOperations.OptionalSelect(args[0], field.Text),
-        (Optionals.Of, null, 1) => Value.OptionalOf(args[0]),
-        (Optionals.OfNonZeroValue, null, 1) => ValueOperations.OfNonZeroValue(args[0]),
-        (Optionals.None, null, 0) => Value.OptionalNone,
-        ("hasValue", { } t, 0) => ValueOperations.HasValue(t),
-        ("value", { } t, 0) => ValueOperations.ValueOf(t),
-        _ => Accessor(function, target, args),
+        (Optionals.None, null) => Value.OptionalNone,
+        ("size", { } t) => ValueOperations.Size(t),
+        ("hasValue", { } t) => ValueOperations.HasValue(t),
+        ("value", { } t) => ValueOperations.ValueOf(t),
+        _ => Accessor(function, target),
     };
 
-    // A timestamp's or a duration's part, getHours() or getHours('UTC'); otherwise there is no such function.
-    private static Value Accessor(string function, Value? target, IReadOnlyList<Value> args)
-        => target is not null && args.Count <= 1 && Array.IndexOf(Builtins.Accessors, function) >= 0
-            ? ValueOperations.TimePart(function, target, args.Count == 0 ? null : args[0])
-            : target as ErrorValue ?? args.OfType<ErrorValue>().FirstOrDefault() ?? (Value)Errors.NoFunction(function);
+    public static Value Apply(string function, Value? target, Value first) => (function, target) switch
+    {
+        (Operators.Negate, null) => ValueOperations.Negate(first),
+        (Operators.Not, null) => ValueOperations.Not(first),
+        (Operators.NotStrictlyFalse, null) => ValueOperations.NotStrictlyFalse(first),
+        ("size", null) => ValueOperations.Size(first),
+        ("contains", { } t) => ValueOperations.Contains(t, first),
+        ("startsWith", { } t) => ValueOperations.StartsWith(t, first),
+        ("endsWith", { } t) => ValueOperations.EndsWith(t, first),
+        ("int", null) => ValueOperations.ToInt(first),
+        ("uint", null) => ValueOperations.ToUint(first),
+        ("double", null) => ValueOperations.ToDouble(first),
+        ("string", null) => ValueOperations.ToText(first),
+        ("bytes", null) => ValueOperations.ToBytes(first),
+        ("bool", null) => ValueOperations.ToBool(first),
+        ("dyn", null) => first,
+        ("type", null) => ValueOperations.TypeOf(first),
+        ("timestamp", null) => ValueOperations.ToTimestamp(first),
+        ("duration", null) => ValueOperations.ToDuration(first),
+        (Optionals.Of, null) => Value.OptionalOf(first),
+        (Optionals.OfNonZeroValue, null) => ValueOperations.OfNonZeroValue(first),
+        _ => Accessor(function, target, first),
+    };
+
+    public static Value Apply(string function, Value? target, Value first, Value second) => (function, target) switch
+    {
+        (Operators.Add, null) => ValueOperations.Add(first, second),
+        (Operators.Subtract, null) => ValueOperations.Subtract(first, second),
+        (Operators.Multiply, null) => ValueOperations.Multiply(first, second),
+        (Operators.Divide, null) => ValueOperations.Divide(first, second),
+        (Operators.Remainder, null) => ValueOperations.Remainder(first, second),
+        (Operators.Equal, null) => ValueOperations.Equal(first, second),
+        (Operators.NotEqual, null) => ValueOperations.NotEqual(first, second),
+        (Operators.Less, null) => ValueOperations.Less(first, second),
+        (Operators.LessOrEqual, null) => ValueOperations.LessOrEqual(first, second),
+        (Operators.Greater, null) => ValueOperations.Greater(first, second),
+        (Operators.GreaterOrEqual, null) => ValueOperations.GreaterOrEqual(first, second),
+        (Operators.Index, null) => ValueOperations.Index(first, second),
+        (Operators.In, null) => ValueOperations.In(first, second),
+        (Operators.OptionalIndex, null) => ValueOperations.OptionalIndex(first, second),
+        (Operators.OptionalSelect, null) when second is StringValue field => ValueOperations.OptionalSelect(first, field.Text),
+        _ => Accessor(function, target, first, second),
+    };
+
+    public static Value Apply(string function, Value? target, IReadOnlyList<Value> args) => Accessor(function, target, args);
+
+    private static Value Accessor(string function, Value? target)
+    {
+        if (target is not null && Array.IndexOf(Builtins.Accessors, function) >= 0)
+        {
+            return ValueOperations.TimePart(function, target, null);
+        }
+
+        return target as ErrorValue ?? (Value)Errors.NoFunction(function);
+    }
+
+    private static Value Accessor(string function, Value? target, Value first)
+    {
+        if (target is not null && Array.IndexOf(Builtins.Accessors, function) >= 0)
+        {
+            return ValueOperations.TimePart(function, target, first);
+        }
+
+        return target as ErrorValue ?? first as ErrorValue ?? (Value)Errors.NoFunction(function);
+    }
+
+    private static Value Accessor(string function, Value? target, Value first, Value second) =>
+        target as ErrorValue ?? first as ErrorValue ?? second as ErrorValue ?? (Value)Errors.NoFunction(function);
+
+    private static ErrorValue Accessor(string function, Value? target, IReadOnlyList<Value> args)
+    {
+        if (target is ErrorValue error)
+        {
+            return error;
+        }
+
+        for (var i = 0; i < args.Count; i++)
+        {
+            if (args[i] is ErrorValue argError)
+            {
+                return argError;
+            }
+        }
+
+        return (ErrorValue)Errors.NoFunction(function);
+    }
 }

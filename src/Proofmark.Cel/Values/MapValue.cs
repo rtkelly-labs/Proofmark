@@ -67,41 +67,78 @@ public sealed class MapValue : Value
 
     internal static Value Create(IEnumerable<KeyValuePair<Value, Value>> entries)
     {
-        var list = new List<KeyValuePair<Value, Value>>();
-        var lookup = new Dictionary<MapKey, int>();
+        var capacity = entries is ICollection<KeyValuePair<Value, Value>> collection ? collection.Count
+            : entries is IReadOnlyCollection<KeyValuePair<Value, Value>> readOnly ? readOnly.Count : 0;
+        var list = new List<KeyValuePair<Value, Value>>(capacity);
+        var lookup = new Dictionary<MapKey, int>(capacity);
         var weight = 1L;
         var depth = 1;
         foreach (var entry in entries)
         {
-            var key = entry.Key ?? Null;
-            var value = entry.Value ?? Null;
-            if (key is ErrorValue)
+            if (Add(entry, lookup, list.Count, ref weight, ref depth, out var normalized) is { } error)
             {
-                return key;
+                return error;
             }
 
-            if (value is ErrorValue)
-            {
-                return value;
-            }
-
-            if (!MapKey.TryCreate(key, out var mapKey))
-            {
-                return Errors.MapKeyType(key);
-            }
-
-            if (lookup.ContainsKey(mapKey))
-            {
-                return Errors.RepeatedKey(key);
-            }
-
-            lookup.Add(mapKey, list.Count);
-            list.Add(new KeyValuePair<Value, Value>(key, value));
-            weight = With(weight, key, value);
-            depth = Math.Max(depth, value.Depth + 1);
+            list.Add(normalized);
         }
 
         return Nested(new MapValue(new Prefix<KeyValuePair<Value, Value>>(list, null), lookup, weight, depth));
+    }
+
+    internal static Value CreateOwned(KeyValuePair<Value, Value>[] entries)
+    {
+        var lookup = new Dictionary<MapKey, int>(entries.Length);
+        var weight = 1L;
+        var depth = 1;
+        for (var i = 0; i < entries.Length; i++)
+        {
+            if (Add(entries[i], lookup, i, ref weight, ref depth, out var normalized) is { } error)
+            {
+                return error;
+            }
+
+            entries[i] = normalized;
+        }
+
+        return Nested(new MapValue(new Prefix<KeyValuePair<Value, Value>>(entries, null), lookup, weight, depth));
+    }
+
+    private static Value? Add(
+        KeyValuePair<Value, Value> entry,
+        Dictionary<MapKey, int> lookup,
+        int index,
+        ref long weight,
+        ref int depth,
+        out KeyValuePair<Value, Value> normalized)
+    {
+        var key = entry.Key ?? Null;
+        var value = entry.Value ?? Null;
+        normalized = new KeyValuePair<Value, Value>(key, value);
+        if (key is ErrorValue)
+        {
+            return key;
+        }
+
+        if (value is ErrorValue)
+        {
+            return value;
+        }
+
+        if (!MapKey.TryCreate(key, out var mapKey))
+        {
+            return Errors.MapKeyType(key);
+        }
+
+        if (lookup.ContainsKey(mapKey))
+        {
+            return Errors.RepeatedKey(key);
+        }
+
+        lookup.Add(mapKey, index);
+        weight = With(weight, key, value);
+        depth = Math.Max(depth, value.Depth + 1);
+        return null;
     }
 
     /// <summary>

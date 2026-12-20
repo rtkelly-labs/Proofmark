@@ -17,6 +17,7 @@ public sealed class BoundedEvaluation
     {
         Assert.Equal("[2, 4, 6]", Evaluator.Evaluate(Parser.Parse("[1, 2, 3].map(x, x * 2)").Expression!, new Dictionary<string, Value>()).ToString());
         Assert.Equal("error(PM0302 1 / 0 divides by zero)", Evaluator.Evaluate(Parser.Parse("1 / 0").Expression!, new Dictionary<string, Value>()).ToString());
+        Assert.Equal("error(PM0302 1 / 0 divides by zero)", Evaluator.Evaluate(Parser.Parse("[1].map(x, 1 / 0)").Expression!, new Dictionary<string, Value>()).ToString());
     }
 
     [Fact]
@@ -209,6 +210,8 @@ public sealed class BoundedEvaluation
         Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Value.Map([new(Value.Of("k"), deep)]).ToString());
         Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Value.OptionalOf(deep).ToString());
         Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Run("[x]", 1000, new Dictionary<string, Value> { ["x"] = deep }).ToString());
+        var mapBindings = new Dictionary<string, Value> { ["ys"] = Value.List(Value.Of(1L)), ["x"] = deep };
+        Assert.Equal("error(PM0317 the value nests more than 250 levels deep)", Run("ys.map(y, x)", 1000, mapBindings).ToString());
     }
 
     [Fact]

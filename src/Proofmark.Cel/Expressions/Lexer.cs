@@ -20,15 +20,32 @@ public static class Lexer
     public static LexResult Tokenize(Source source)
     {
         var actual = source ?? new Source(string.Empty);
-        var scanner = new Scanner(actual);
-        using var tokens = new PooledBuffer<Token>(Math.Min((actual.Text.Length / 2) + 2, 64));
+        var tokens = new PooledBuffer<Token>(Math.Min((actual.Text.Length / 2) + 2, 64));
+        try
+        {
+            var diagnostics = Tokenize(actual, ref tokens);
+#if NET
+            return new LexResult(tokens.ToArray(), diagnostics);
+#else
+            return new LexResult(tokens.ToReadOnlyList(), diagnostics);
+#endif
+        }
+        finally
+        {
+            tokens.Dispose();
+        }
+    }
+
+    internal static IReadOnlyList<Diagnostic> Tokenize(Source source, ref PooledBuffer<Token> tokens)
+    {
+        var scanner = new Scanner(source);
         while (true)
         {
             var token = scanner.NextToken();
             tokens.Add(token);
             if (token.Kind == TokenKind.End)
             {
-                return new LexResult(tokens.ToReadOnlyList(), scanner.Diagnostics);
+                return scanner.Diagnostics;
             }
         }
     }

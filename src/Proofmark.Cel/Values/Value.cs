@@ -72,13 +72,31 @@ public abstract class Value : IEquatable<Value>
     /// <summary><c>false</c>.</summary>
     public static BoolValue False { get; } = new(false);
 
+    private const int MinCachedInt = -1;
+    private const int MaxCachedInt = 255;
+    private static readonly IntValue[] CachedInts = BuildIntCache();
+
+    private static IntValue[] BuildIntCache()
+    {
+        var values = new IntValue[MaxCachedInt - MinCachedInt + 1];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = new IntValue(i + MinCachedInt);
+        }
+
+        return values;
+    }
+
     /// <summary>What kind of value this is.</summary>
     public abstract ValueKind Kind { get; }
 
     /// <summary>An int.</summary>
     /// <param name="number">The number.</param>
     /// <returns><c>Value.Of(3L) ──▶ 3</c>.</returns>
-    public static Value Of(long number) => new IntValue(number);
+    public static Value Of(long number) =>
+        number >= MinCachedInt && number <= MaxCachedInt
+            ? CachedInts[(int)number - MinCachedInt]
+            : new IntValue(number);
 
     /// <summary>A uint.</summary>
     /// <param name="number">The number.</param>
@@ -118,8 +136,11 @@ public abstract class Value : IEquatable<Value>
     /// <returns><c>Value.List([Value.Of(1)]) ──▶ [1]</c>.</returns>
     public static Value List(IEnumerable<Value> items)
     {
-        var list = new List<Value>();
-        foreach (var item in items ?? [])
+        var source = items ?? [];
+        var capacity = source is ICollection<Value> collection ? collection.Count
+            : source is IReadOnlyCollection<Value> readOnly ? readOnly.Count : 0;
+        var list = new List<Value>(capacity);
+        foreach (var item in source)
         {
             if (item is ErrorValue)
             {
@@ -132,6 +153,22 @@ public abstract class Value : IEquatable<Value>
         return Nested(new ListValue(list));
     }
 
+    internal static Value ListOwned(Value[] items)
+    {
+        for (var i = 0; i < items.Length; i++)
+        {
+            var item = items[i];
+            if (item is ErrorValue)
+            {
+                return item;
+            }
+
+            items[i] = item ?? Null;
+        }
+
+        return Nested(new ListValue(items));
+    }
+
     /// <summary>The value, or PM0317 when it nests deeper than the parser lets an expression nest.</summary>
     internal static Value Nested(Value value) => value.Depth > Expressions.SyntaxErrors.DepthLimit ? Errors.DeepValue(Expressions.SyntaxErrors.DepthLimit) : value;
 
@@ -142,6 +179,8 @@ public abstract class Value : IEquatable<Value>
     /// <param name="entries">The entries, in order.</param>
     /// <returns><c>Value.Map([new(Value.Of("a"), Value.Of(1))]) ──▶ {"a": 1}</c>.</returns>
     public static Value Map(IEnumerable<KeyValuePair<Value, Value>> entries) => MapValue.Create(entries ?? []);
+
+    internal static Value MapOwned(KeyValuePair<Value, Value>[] entries) => MapValue.CreateOwned(entries);
 
     /// <summary>A type, as a value: what <c>type(x)</c> gives and what <c>int</c> or <c>list</c> denote.</summary>
     /// <param name="name">The type's name, such as <c>int</c>, <c>list</c> or <c>null_type</c>.</param>
@@ -424,18 +463,32 @@ public sealed class ListValue : Value
     {
         if (_prefix is { } prefix && prefix.IsWholeFor(owner))
         {
-            Append(prefix.Buffer, right.Items);
+            AppendAll(prefix.Buffer, right.Items);
             return new ListValue(new Prefix<Value>(prefix.Buffer, owner), Sum(Weight, right.Weight - 1), Math.Max(Depth, right.Depth));
         }
 
         var buffer = new List<Value>(Items.Count + right.Items.Count);
-        Append(buffer, Items);
-        Append(buffer, right.Items);
+        AppendAll(buffer, Items);
+        AppendAll(buffer, right.Items);
         return new ListValue(new Prefix<Value>(buffer, owner), Sum(Weight, right.Weight - 1), Math.Max(Depth, right.Depth));
     }
 
+    internal ListValue Append(Value item, object owner)
+    {
+        if (_prefix is { } prefix && prefix.IsWholeFor(owner))
+        {
+            prefix.Buffer.Add(item);
+            return new ListValue(new Prefix<Value>(prefix.Buffer, owner), Sum(Weight, item.Weight), Math.Max(Depth, item.Depth + 1));
+        }
+
+        var buffer = new List<Value>(Items.Count + 1);
+        AppendAll(buffer, Items);
+        buffer.Add(item);
+        return new ListValue(new Prefix<Value>(buffer, owner), Sum(Weight, item.Weight), Math.Max(Depth, item.Depth + 1));
+    }
+
     // By index up to the count read first: the buffer may be the one being appended to (xs + xs).
-    private static void Append(List<Value> buffer, IReadOnlyList<Value> items)
+    private static void AppendAll(IList<Value> buffer, IReadOnlyList<Value> items)
     {
         for (int i = 0, count = items.Count; i < count; i++)
         {

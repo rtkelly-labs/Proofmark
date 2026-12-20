@@ -457,6 +457,14 @@ public sealed class ValueOperations
         Assert.Equal(ValueKind.Error, Value.Error("a", "b").Kind);
         Assert.Equal("PM0302", Value.Error("PM0302", "m").Code);
         Assert.Equal("m", Value.Error("PM0302", "m").Message);
+        var prefix = new Prefix<Value>([Value.Of(1L), Value.Of(2L)], null);
+        Assert.Equal("[1, 2]", Value.List(prefix).ToString());
+        Assert.Equal(Value.Error("x", "y"), Value.List([Value.Of(1L), Value.Error("x", "y")]));
+        Assert.Equal("[null]", Value.ListOwned([null!]).ToString());
+        Assert.Equal(Value.Error("x", "y"), Value.ListOwned([Value.Error("x", "y")]));
+        Assert.Equal("{}", Value.Map(Enumerable.Empty<KeyValuePair<Value, Value>>()).ToString());
+        var projected = (MapValue)Value.Map([new(Value.Of("a"), Value.Of(1L))]);
+        Assert.Equal(projected, Value.Map(projected.Entries));
     }
 
     [Theory]

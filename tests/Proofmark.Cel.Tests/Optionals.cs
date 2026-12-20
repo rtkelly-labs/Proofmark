@@ -208,8 +208,14 @@ public sealed class Optionals
         Assert.Equal(Value.True, Ops.HasValue(Value.OptionalOf(map)));
         Assert.Equal(map, Ops.ValueOf(Value.OptionalOf(map)));
         Assert.Equal(Value.OptionalOf(map), Ops.Or(Value.OptionalOf(map), Boom));
+        Assert.Equal(Value.OptionalOf(Value.Of(2L)), Ops.Or(Value.OptionalNone, () => Value.OptionalOf(Value.Of(2L))));
+        Assert.Equal("error(PM0305 or() needs an optional, but got an int)", Ops.Or(Value.OptionalNone, () => Value.Of(1L)).ToString());
+        Assert.Equal(Value.Error("x", "y"), Ops.Or(Value.Error("x", "y"), Boom));
+        Assert.Equal("error(PM0305 or() needs an optional, but got an int)", Ops.Or(Value.Of(1L), Boom).ToString());
         Assert.Equal(map, Ops.OrValue(Value.OptionalOf(map), Boom));
         Assert.Equal(Value.Of(2L), Ops.OrValue(Value.OptionalNone, () => Value.Of(2L)));
+        Assert.Equal(Value.Error("x", "y"), Ops.OrValue(Value.Error("x", "y"), Boom));
+        Assert.Equal("error(PM0305 orValue() needs an optional, but got an int)", Ops.OrValue(Value.Of(1L), Boom).ToString());
         Assert.Equal(Value.OptionalNone, Ops.OfNonZeroValue(Value.Of(string.Empty)));
         Assert.Equal(Value.OptionalNone, Ops.Select(Value.OptionalNone, "a"));
         Assert.Equal(Value.False, Ops.Has(Value.OptionalNone, "a"));
