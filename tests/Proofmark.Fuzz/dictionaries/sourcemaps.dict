@@ -1,0 +1,8 @@
+# libFuzzer dictionary for the host source maps: line structure and the cut characters (a multiple of 3 ends a run).
+"\x0a"
+"\x0d\x0a"
+"#"
+"    "
+"0"
+"3"
+"\xe2\x94\x80\xe2\x94\x80\xe2\x96\xb6"

@@ -1,0 +1,4 @@
+group Benchmarks
+BenchmarkDotNet
+Microsoft.CodeAnalysis.CSharp
+Microsoft.CodeAnalysis.BannedApiAnalyzers
