@@ -3,7 +3,10 @@
 
   <!-- -p:ProofmarkAssets=netstandard2.0 runs the suites against the netstandard2.0 builds of the src projects (their
        polyfill paths), so coverage measures those builds; eng/build.cs's CoverageFrameworks target uses it. Proofmark.Testing
-       has no netstandard2.0 build. -->
+       has no netstandard2.0 build. The symbol lets pool-specific tests skip APIs only present on the .NET builds. -->
+  <PropertyGroup Condition="'$(ProofmarkAssets)' == 'netstandard2.0'">
+    <DefineConstants>$(DefineConstants);PROOFMARK_NETSTANDARD_ASSETS</DefineConstants>
+  </PropertyGroup>
   <ItemGroup Condition="'$(ProofmarkAssets)' == 'netstandard2.0'">
     <ProjectReference Update="@(ProjectReference)">
       <SetTargetFramework Condition="'%(Filename)' != 'Proofmark.Testing'">TargetFramework=netstandard2.0</SetTargetFramework>

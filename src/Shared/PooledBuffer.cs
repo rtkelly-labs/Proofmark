@@ -15,13 +15,19 @@ internal ref struct PooledBuffer<T>
     private Span<T> _span;
     private T[]? _rented;
     private readonly int _initialCapacity;
+    private readonly ArrayPool<T> _pool;
     private int _count;
 
-    public PooledBuffer(int capacity = 16)
+    public PooledBuffer(int capacity = 16) : this(capacity, ArrayPool<T>.Shared)
+    {
+    }
+
+    internal PooledBuffer(int capacity, ArrayPool<T> pool)
     {
         _span = default;
         _rented = null;
-        _initialCapacity = Math.Max(1, capacity);
+        _initialCapacity = Math.Min(Math.Max(1, capacity), Array.MaxLength);
+        _pool = pool;
         _count = 0;
     }
 
@@ -31,20 +37,24 @@ internal ref struct PooledBuffer<T>
     {
         if (_count == _span.Length)
         {
-            var grown = ArrayPool<T>.Shared.Rent(Math.Max(_initialCapacity, _span.Length * 2));
+            var requested = (int)Math.Min(Math.Max((long)_initialCapacity, (long)_span.Length * 2), Array.MaxLength);
+            var grown = _pool.Rent(requested);
             _span[.._count].CopyTo(grown);
-            if (_rented is { } previous)
-            {
-                Clear(previous, _count);
-                ArrayPool<T>.Shared.Return(previous, clearArray: false);
-            }
+            var previous = _rented;
             _rented = grown;
             _span = grown;
+            if (previous is not null)
+            {
+                Clear(previous, _count);
+                _pool.Return(previous, clearArray: false);
+            }
         }
         _span[_count++] = item;
     }
 
     public readonly T[] ToArray() => _span[.._count].ToArray();
+
+    public readonly IReadOnlyList<T> ToReadOnlyList() => ToArray();
 
     public void Dispose()
     {
@@ -56,7 +66,7 @@ internal ref struct PooledBuffer<T>
         if (rented is not null)
         {
             Clear(rented, count);
-            ArrayPool<T>.Shared.Return(rented, clearArray: false);
+            _pool.Return(rented, clearArray: false);
         }
     }
 
@@ -68,13 +78,14 @@ internal ref struct PooledBuffer<T>
         }
     }
 #else
+    private const int MaxArrayLength = 0X7FFFFFC7;
     private readonly int _initialCapacity;
     private T[] _items;
     private int _count;
 
     public PooledBuffer(int capacity = 16)
     {
-        _initialCapacity = Math.Max(1, capacity);
+        _initialCapacity = Math.Min(Math.Max(1, capacity), MaxArrayLength);
         _items = [];
         _count = 0;
     }
@@ -85,7 +96,8 @@ internal ref struct PooledBuffer<T>
     {
         if (_count == _items.Length)
         {
-            Array.Resize(ref _items, Math.Max(_initialCapacity, _items.Length * 2));
+            var next = (int)Math.Min(Math.Max((long)_initialCapacity, (long)_items.Length * 2), MaxArrayLength);
+            Array.Resize(ref _items, next);
         }
         _items[_count++] = item;
     }
@@ -96,6 +108,8 @@ internal ref struct PooledBuffer<T>
         Array.Copy(_items, result, _count);
         return result;
     }
+
+    public readonly IReadOnlyList<T> ToReadOnlyList() => new ArraySegment<T>(_items, 0, _count);
 
     public void Dispose()
     {
