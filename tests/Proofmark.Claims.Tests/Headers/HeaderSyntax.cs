@@ -119,8 +119,8 @@ public sealed class HeaderSyntax
     [Fact]
     public void A_null_text_is_refused_as_an_argument()
     {
-        Assert.Throws<ArgumentNullException>(() => ClaimsHeader.Parse(null!, out _));
-        Assert.Throws<ArgumentNullException>(() => ClaimsHeader.Names(null!));
-        Assert.Throws<ArgumentNullException>(() => ClaimTypeName.Parse(null!, out _));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimsHeader.Parse(null!, out _));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimsHeader.Names(null!));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimTypeName.Parse(null!, out _));
     }
 }

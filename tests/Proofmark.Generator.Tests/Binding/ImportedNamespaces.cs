@@ -106,7 +106,7 @@ public sealed class ImportedNamespaces
             ],
             generated.Diagnostics);
         var outcomes = await generated.RunTests();
-        Assert.Single(outcomes);
+        _ = Assert.Single(outcomes);
         Assert.All(outcomes.Values, Assert.Null);
     }
 

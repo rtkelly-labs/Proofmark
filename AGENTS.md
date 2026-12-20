@@ -76,8 +76,8 @@ dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release -m:2
 dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
 dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release --framework net11.0 \
   --coverlet --coverlet-output-format json --coverlet-include '[Proofmark.Cel]*'
-dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
-dotnet run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
+dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
+dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
 dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
 dotnet run eng/build.cs -- --target=Pack
 dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed packages

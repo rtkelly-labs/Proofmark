@@ -1,5 +1,5 @@
+using Proofmark.Claims.Common;
 using Proofmark.Expressions;
-using Proofmark.Scenarios.Common;
 
 namespace Proofmark.Claims.Gherkin;
 

@@ -13,7 +13,7 @@ public sealed class ProofmarkNamespaceAttribute : Attribute
 {
     /// <summary>Imports <paramref name="namespaces"/>.</summary>
     /// <param name="namespaces">The namespaces, each fully qualified, such as <c>NodaTime.Text</c>.</param>
-    public ProofmarkNamespaceAttribute(params string[] namespaces) => Namespaces = namespaces;
+    public ProofmarkNamespaceAttribute(params string[] namespaces) => Namespaces = [.. namespaces];
 
     /// <summary>The imported namespaces.</summary>
     public IReadOnlyList<string> Namespaces { get; }

@@ -34,7 +34,7 @@ internal sealed class ClaimLowering
 
     private readonly List<string> _parameters = [];
     private readonly HashSet<string> _scenario = new(StringComparer.Ordinal);
-    private readonly List<(Expr Input, BareInput Place)> _bare = [];
+    private List<(Expr Input, BareInput Place)> _bare = [];
     private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
     private readonly ClaimScope scope;
     private readonly DocTarget target;
@@ -646,7 +646,7 @@ internal sealed class ClaimLowering
     /// </summary>
     private string? Typed(Expr expression, ITypeSymbol type)
     {
-        _ = _bare.RemoveAll(entry => ReferenceEquals(entry.Input, expression));
+        _bare = [.. _bare.Where(entry => !ReferenceEquals(entry.Input, expression))];
         // The claim lowered once already without the typing, so each piece of it lowers again.
         if (expression is ListExpr { Elements.Count: > 0 } list && _typing!.Element(type) is { } element)
         {

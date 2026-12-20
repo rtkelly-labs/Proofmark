@@ -20,6 +20,12 @@ namespace Proofmark.Claims.Headers;
 /// <param name="Parameters">The parameter types in parentheses, holes included; null when it writes none.</param>
 public sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, HeaderOperator? Operator, IReadOnlyList<ClaimTypeName>? Parameters)
 {
+    /// <summary>The dotted names, each with its type arguments: the type's path, then the member's name.</summary>
+    public IReadOnlyList<HeaderSegment> Segments { get; init; } = [.. Segments];
+
+    /// <summary>The parameter types in parentheses, holes included; null when it writes none.</summary>
+    public IReadOnlyList<ClaimTypeName>? Parameters { get; init; } = Parameters is null ? null : [.. Parameters];
+
     // Longest first, so >>> is read before >> and > could be.
     private static readonly string[] Operators =
         [">>>", "==", "!=", "<=", ">=", "++", "--", "<<", ">>", "+", "-", "*", "/", "%", "<", ">", "!", "~", "&", "|", "^"];
@@ -173,6 +179,9 @@ public sealed record ClaimsHeader(IReadOnlyList<HeaderSegment> Segments, HeaderO
 /// <param name="Arguments">Its type arguments, holes included; null when it writes none.</param>
 public sealed record HeaderSegment(string Name, IReadOnlyList<ClaimTypeName>? Arguments)
 {
+    /// <summary>Its type arguments, holes included; null when it writes none.</summary>
+    public IReadOnlyList<ClaimTypeName>? Arguments { get; init; } = Arguments is null ? null : [.. Arguments];
+
     /// <summary>The name and its type arguments: <c>IPattern[_]</c>.</summary>
     /// <returns>The segment as a header writes it.</returns>
     public override string ToString() => Name + (Arguments is null ? "" : "[" + string.Join(", ", Arguments) + "]");
