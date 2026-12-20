@@ -279,7 +279,7 @@ Task("CoverageFrameworks")
             throw new InvalidOperationException($"Expected {suites.Length} non-empty coverage reports in {results}, found {reports.Length}.");
         }
 
-        RunDotNet($"run paket-files/build/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- {string.Join(" ", reports.Select(r => $"\"{r}\""))}");
+        RunDotNet($"run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- {string.Join(" ", reports.Select(r => $"\"{r}\""))}");
     });
 
 // Mutation: Stryker.NET (MTP runner) over one src assembly, from the config beside the suite that owns it. Never with

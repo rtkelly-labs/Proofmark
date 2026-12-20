@@ -159,8 +159,8 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Authenticate Paket
-        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+      - name: Restore tools
+        run: dotnet tool restore
 
       - name: Run every suite under each culture
         run: dotnet run eng/build.cs -- --target=Cultures --ci=true
@@ -195,8 +195,8 @@ jobs:
           global-json-file: global.json
           dotnet-version: '10.0.x'
 
-      - name: Authenticate Paket
-        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
+      - name: Restore tools
+        run: dotnet tool restore
 
       - name: Suites with coverage, held to the bar (Cake)
         run: |

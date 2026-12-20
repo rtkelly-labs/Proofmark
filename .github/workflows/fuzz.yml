@@ -32,7 +32,6 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  PAKET_GITHUB_TOKEN: ${{ github.token }}
   # libfuzzer-dotnet runs the harness as a child process; this commit reports a child that dies (a stack overflow).
   LIBFUZZER_DOTNET_COMMIT: bd39d4e88d715ab460a929943645be2a186cde52
   LIBFUZZER_DOTNET_SHA256: 90f019e2e9ad3a0b93c7ecc2c5afb2fbfc8b5aab6aac51c7e0d349ec79354f36
@@ -78,7 +77,6 @@ jobs:
         run: |
           set -euo pipefail
           dotnet tool restore
-          dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
           dotnet paket restore
           dotnet publish tests/Proofmark.Fuzz/Proofmark.Fuzz.csproj -c Release -f net11.0 -o "${RUNNER_TEMP}/app"
           dotnet tool install SharpFuzz.CommandLine --version "${SHARPFUZZ_VERSION}" --tool-path "${RUNNER_TEMP}/sharpfuzz"
