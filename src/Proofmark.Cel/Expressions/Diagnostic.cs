@@ -3,8 +3,8 @@ using System.Text;
 namespace Proofmark.Expressions;
 
 /// <summary>
-/// Why a text was refused: a stable code, one sentence in Proofmark's words (with a hint when the fix is known),
-/// and where it went wrong. Diagnostics are values: no public entry point throws for bad input.
+/// Non-throwing refusal value carrying a stable code, message, span and host position.
+/// See <c>docs/design/cel.md#diagnostics</c> for related-span remapping and rendering rules.
 /// </summary>
 /// <example>
 /// <code>
@@ -52,7 +52,7 @@ public sealed class Diagnostic
         Message = message(Related?.ToString() ?? string.Empty);
     }
 
-    /// <summary>The stable code, such as <c>PM0103</c>; each code is listed in <c>docs/errors.md</c>.</summary>
+    /// <summary>The stable code, such as <c>PM0103</c>; see <c>docs/errors.md#syntax-pm01xx</c>.</summary>
     public string Code { get; }
 
     /// <summary>The sentence that says what was expected and what was found, without the code.</summary>

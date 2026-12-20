@@ -20,8 +20,8 @@ public sealed record CheckResult
 }
 
 /// <summary>
-/// Resolves names against a shape and reports type errors before anything runs. Numbers of different kinds never
-/// mix in a literal expression (<c>1 + 1.0</c>, <c>1 == 1.0</c>), though at run time equality compares them by value.
+/// Resolves names against an <see cref="IShape"/> and reports type diagnostics before evaluation.
+/// See <c>docs/design/cel.md#checking-and-rules</c> for typing rules and numeric-literal strictness.
 /// </summary>
 /// <example>
 /// <code>

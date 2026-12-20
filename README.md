@@ -33,10 +33,11 @@ about software behaviour: a small expression language plus an engine.
 ## Status
 
 `Proofmark.Cel` is live: a conformance-tested strict CEL lexer, parser, printer, checker, composed
-rules and bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe), with error
-catalogue ([docs/errors.md](docs/errors.md)), architecture guards and NativeAOT smoke checks. Scenarios,
-hosting and the source generator land in subsequent PRs. Build settings, analyzers and CI come from the
-shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
+rules and bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe), with design
+notes ([docs/design/cel.md](docs/design/cel.md)), error catalogue ([docs/errors.md](docs/errors.md)),
+architecture guards and NativeAOT smoke checks. Scenarios, hosting and the source generator land in
+subsequent PRs. Build settings, analyzers and CI come from the shared
+[foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
 
 ## Build
 

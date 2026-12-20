@@ -5,10 +5,8 @@ using Proofmark.Values;
 namespace Proofmark.Expressions;
 
 /// <summary>
-/// Splits a text into tokens, with CEL's lexis: ints (<c>42</c>, <c>0x2A</c>), uints (<c>42u</c>), doubles, strings
-/// (quoted, raw and triple-quoted), bytes, <c>true</c>, <c>false</c>, <c>null</c>, operators and <c>//</c> comments.
-/// A character that starts no token becomes an <see cref="TokenKind.Unknown"/> token and lexing goes on, so a host
-/// can scan text that only partly is an expression.
+/// Splits source text into CEL tokens without throwing; unrecognized characters yield <see cref="TokenKind.Unknown"/>.
+/// See <c>docs/design/cel.md#lexing</c> for the lexical grammar.
 /// </summary>
 /// <example>
 /// <code>

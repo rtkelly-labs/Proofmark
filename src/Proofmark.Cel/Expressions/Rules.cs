@@ -3,10 +3,8 @@ using Proofmark.Values;
 namespace Proofmark.Expressions;
 
 /// <summary>
-/// CEL's typing rules for literals, selections, lists, maps, conditions, choices and equality, over types alone: no
-/// shape, no tree, no diagnostics. The <see cref="Checker"/> composes them with an <see cref="IShape"/>, and a binder
-/// over other symbols composes the same rules with its own. A rule that returns <c>null</c> means the types don't fit,
-/// and the caller says why. <c>dyn</c> fits anything, and an error type passes through without a second report.
+/// Pure CEL typing rules over <see cref="ExprType"/> alone; returning <c>null</c> signals a mismatch.
+/// See <c>docs/design/cel.md#checking-and-rules</c> for rule composition with <see cref="Checker"/>.
 /// </summary>
 /// <example>
 /// <code>

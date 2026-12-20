@@ -38,13 +38,9 @@ public enum ValueKind
 }
 
 /// <summary>
-/// A runtime value with CEL's meaning. Operations on values live in <see cref="ValueOperations"/>; they return
-/// errors as <see cref="ErrorValue"/>s and never throw.
+/// A runtime CEL value; operations in <see cref="ValueOperations"/> return <see cref="ErrorValue"/> instead of throwing.
+/// See <c>docs/design/cel.md#values-and-equality</c> for structural vs language equality.
 /// </summary>
-/// <remarks>
-/// <see cref="object.Equals(object)"/> is identity of kind and content (so <c>1</c> and <c>1.0</c> differ, and
-/// <c>NaN</c> equals <c>NaN</c>); the language's <c>==</c> is <see cref="ValueOperations.Equal"/>.
-/// </remarks>
 /// <example>
 /// <code>
 /// Value.Of(2).ToString()                         ──▶ "2"

@@ -27,11 +27,8 @@ public sealed record ParseResult
 }
 
 /// <summary>
-/// A hand-written precedence-climbing parser for strict CEL, with CEL's grammar and precedence, from lowest to highest:
-/// <c>?:</c>, <c>||</c>, <c>&amp;&amp;</c>, relations (<c>== != &lt; &lt;= &gt; &gt;= in</c>), <c>+ -</c>,
-/// <c>* / %</c>, unary <c>! -</c>, then member access, indexing and calls. Macros expand into comprehensions.
-/// It never throws: bad input gives a diagnostic. It reads CEL and nothing more: the spec surface's named arguments
-/// and lambdas are refused, and Proofmark.Scenarios reads them over the same tree.
+/// Precedence-climbing parser for strict CEL that expands macros and returns diagnostics without throwing.
+/// See <c>docs/design/cel.md#parsing</c> for grammar precedence, macro expansion and strict-surface rules.
 /// </summary>
 /// <example>
 /// <code>

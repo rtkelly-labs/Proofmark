@@ -4,12 +4,8 @@ using Proofmark.Values;
 namespace Proofmark.Evaluation;
 
 /// <summary>
-/// Runs a strict CEL tree over the value operations, with no side effects. The result is a value or an error value
-/// (<c>Value | Error</c>): a fault such as <c>1 / 0</c> is an <see cref="ErrorValue"/>, not an exception. Evaluation is
-/// bounded: a tree built in code that nests deeper than the parser allows (PM0317), or a run past its step limit
-/// (PM0318), stops with an error. A step is a node evaluated or a loop turn, and <c>+</c> on lists, strings and bytes
-/// costs one more per element it builds, so repeated joins count their copying. One operation on a large bound value
-/// (<c>in</c>, <c>==</c>, <c>contains</c>) is one step, and <c>matches</c> gives up after a second (PM0311).
+/// Evaluates a strict CEL tree without side effects, returning a <see cref="Value"/> or <see cref="ErrorValue"/>.
+/// See <c>docs/design/cel.md#evaluation-and-bounds</c> for depth limits, step counting and regex rules.
 /// </summary>
 /// <example>
 /// <code>
