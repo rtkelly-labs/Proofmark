@@ -1,5 +1,5 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Proofmark.Claims.Gherkin;
 using Proofmark.Expressions;
 
@@ -72,18 +72,18 @@ internal static class CucumberPickles
 
     /// <summary>Cucumber's <c>pickle</c> messages in a file, without ids, ast node ids and uri, as compared text.</summary>
     public static IReadOnlyList<string> Expected(string file) =>
-        [.. CucumberData.Read("good", file + ".pickles.ndjson")
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => Normalise(JsonNode.Parse(line)!["pickle"]!))];
+        [.. File.ReadLines(Path.Combine(CucumberData.Folder("good"), file + ".pickles.ndjson"))
+            .Where(line => line.Length > 0)
+            .Select(line => Format(JsonSerializer.Deserialize(line, PickleJsonContext.Default.PickleEnvelope)!.Pickle!))];
 
     /// <summary>A pickle in Cucumber's message shape, as compared text.</summary>
-    public static string Message(Pickle pickle) => Normalise(new JsonObject
+    public static string Message(Pickle pickle) => Format(new PickleMessage
     {
-        ["language"] = "en",
-        ["location"] = new JsonObject { ["column"] = pickle.Location.Column, ["line"] = pickle.Location.Line },
-        ["name"] = pickle.Name,
-        ["steps"] = new JsonArray([.. pickle.Steps.Select(Message)]),
-        ["tags"] = new JsonArray([.. pickle.Tags.Select(tag => (JsonNode)new JsonObject { ["name"] = tag })]),
+        Language = "en",
+        Location = new LocationMessage { Column = pickle.Location.Column, Line = pickle.Location.Line },
+        Name = pickle.Name,
+        Steps = [.. pickle.Steps.Select(Message)],
+        Tags = [.. pickle.Tags.Select(tag => new PickleTagMessage { Name = tag })],
     });
 
     /// <summary>
@@ -154,59 +154,129 @@ internal static class CucumberPickles
         return pickled;
     }
 
-    private static JsonNode Message(PickleStep step)
+    private static PickleStepMessage Message(PickleStep step)
     {
-        var json = new JsonObject { ["text"] = step.Text, ["type"] = step.Type };
-        var argument = new JsonObject();
-        if (step.DocString is { } doc)
-        {
-            var docString = new JsonObject { ["content"] = doc.Content };
-            if (doc.MediaType is { } media)
-            {
-                docString["mediaType"] = media;
-            }
-
-            argument["docString"] = docString;
-        }
-
-        if (step.Table is { } table)
-        {
-            argument["dataTable"] = new JsonObject
-            {
-                ["rows"] = new JsonArray([.. table.Select(row => (JsonNode)new JsonObject
-                {
-                    ["cells"] = new JsonArray([.. row.Select(cell => (JsonNode)new JsonObject { ["value"] = cell })]),
-                })]),
-            };
-        }
-
-        // With both, Cucumber numbers them in the order they are written.
+        int? tableIndex = null;
+        int? docIndex = null;
         if (step.TableFirst is { } tableFirst)
         {
-            argument["dataTable"]!["argumentIndex"] = tableFirst ? 1 : 2;
-            argument["docString"]!["argumentIndex"] = tableFirst ? 2 : 1;
+            tableIndex = tableFirst ? 1 : 2;
+            docIndex = tableFirst ? 2 : 1;
         }
 
-        if (argument.Count > 0)
-        {
-            json["argument"] = argument;
-        }
-
-        return json;
+        var docString = step.DocString is { } doc
+            ? new PickleDocStringMessage { ArgumentIndex = docIndex, Content = doc.Content, MediaType = doc.MediaType }
+            : null;
+        var dataTable = step.Table is { } table
+            ? new PickleDataTableMessage
+            {
+                ArgumentIndex = tableIndex,
+                Rows = [.. table.Select(row => new PickleRowMessage
+                {
+                    Cells = [.. row.Select(cell => new PickleCellMessage { Value = cell })],
+                })],
+            }
+            : null;
+        var argument = docString is null && dataTable is null ? null : new PickleArgumentMessage { DataTable = dataTable, DocString = docString };
+        return new PickleStepMessage { Argument = argument, Text = step.Text, Type = step.Type };
     }
 
     private static List<string> Names(IReadOnlyList<Tag> tags) => [.. tags.Select(tag => tag.Name)];
 
-    private static string Normalise(JsonNode node) =>
-        Sorted(node)!.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    private static string Format(PickleMessage pickle) =>
+        JsonSerializer.Serialize(pickle, PickleJsonContext.Default.PickleMessage);
+}
 
-    private static JsonNode? Sorted(JsonNode? node) => node switch
-    {
-        JsonObject obj => new JsonObject(obj
-            .Where(pair => pair.Key is not ("id" or "uri" or "astNodeIds" or "astNodeId"))
-            .OrderBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => KeyValuePair.Create(pair.Key, Sorted(pair.Value)))),
-        JsonArray array => new JsonArray([.. array.Select(Sorted)]),
-        _ => node!.DeepClone(),
-    };
+/// <summary>Cucumber's pickle message envelope in <c>.pickles.ndjson</c>.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleEnvelope : BookkeepingMessage
+{
+    public PickleMessage? Pickle { get; init; }
+}
+
+/// <summary>Cucumber's <c>pickle</c> message, projected to the fields Proofmark compares.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleMessage : BookkeepingMessage
+{
+    public string Language { get; init; } = string.Empty;
+
+    public LocationMessage Location { get; init; } = new();
+
+    public string Name { get; init; } = string.Empty;
+
+    public List<PickleStepMessage> Steps { get; init; } = [];
+
+    public List<PickleTagMessage> Tags { get; init; } = [];
+}
+
+/// <summary>One step of Cucumber's <c>pickle</c> message.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleStepMessage : BookkeepingMessage
+{
+    public PickleArgumentMessage? Argument { get; init; }
+
+    public string Text { get; init; } = string.Empty;
+
+    public string Type { get; init; } = string.Empty;
+}
+
+/// <summary>The data table or doc string attached to a pickle step.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleArgumentMessage : BookkeepingMessage
+{
+    public PickleDataTableMessage? DataTable { get; init; }
+
+    public PickleDocStringMessage? DocString { get; init; }
+}
+
+/// <summary>A pickle step's data table, with Cucumber's argument index when both arguments exist.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleDataTableMessage : BookkeepingMessage
+{
+    public int? ArgumentIndex { get; init; }
+
+    public List<PickleRowMessage> Rows { get; init; } = [];
+}
+
+/// <summary>A pickle step's doc string, with Cucumber's argument index when both arguments exist.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleDocStringMessage : BookkeepingMessage
+{
+    public int? ArgumentIndex { get; init; }
+
+    public string Content { get; init; } = string.Empty;
+
+    public string? MediaType { get; init; }
+}
+
+/// <summary>One row of a pickle step's data table.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleRowMessage : BookkeepingMessage
+{
+    public List<PickleCellMessage> Cells { get; init; } = [];
+}
+
+/// <summary>One cell of a pickle step's data table.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleCellMessage : BookkeepingMessage
+{
+    public string Value { get; init; } = string.Empty;
+}
+
+/// <summary>One tag of a pickle.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record PickleTagMessage : BookkeepingMessage
+{
+    public string Name { get; init; } = string.Empty;
+}
+
+/// <summary>Source-generated JSON for Cucumber's pickle messages, without per-call options.</summary>
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    WriteIndented = true)]
+[JsonSerializable(typeof(PickleEnvelope))]
+[JsonSerializable(typeof(PickleMessage))]
+internal sealed partial class PickleJsonContext : JsonSerializerContext
+{
 }
