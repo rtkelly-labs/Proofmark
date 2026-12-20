@@ -63,7 +63,7 @@ public static class Verification
             var option = table.Options[row.Option];
             if (option.Mode != null)
             {
-                syntax.Check(new Source(row.Input, option.Line, option.Column), Enum.Parse<Mode>(option.Mode));
+                _ = syntax.Check(new Source(row.Input, option.Line, option.Column), Enum.Parse<Mode>(option.Mode));
             }
             else
             {

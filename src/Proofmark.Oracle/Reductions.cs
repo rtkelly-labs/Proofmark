@@ -174,7 +174,10 @@ internal static class Reductions
             var no = Lit(Value.False); var one = Lit(Value.Of(1L));
             Expr Filter(Expr step) => bodies == 2 ? If(body, step) : step;
             Expr Loop(Expr init, Expr guard, Expr step, Expr? final = null) =>
-                new ComprehensionExpr(first.Name, receiver, "@result", init, guard, step, final ?? acc, call, span, second);
+                new ComprehensionExpr(first.Name, receiver, "@result", init, guard, step, final ?? acc, call, span, second)
+                {
+                    IsMacroExpansion = true,
+                };
             if (function == "all")
             {
                 return Loop(yes, Op("@not_strictly_false", acc), Op("_&&_", acc, body));

@@ -35,25 +35,25 @@ public sealed class OracleTests
         var production = new ProductionSyntax(); var valid = production.Parse(new Source("x+y"), Mode.Strict);
         var call = Assert.IsType<CallExpr>(valid.Expression);
         ISyntaxParser broken = new FixedSyntax(new(new CallExpr(null, call.Function, call.Arguments, call.Span), []));
-        Assert.Throws<InvalidOperationException>(() => new CelOracle(production, broken).Check("x+y"));
-        Assert.Throws<InvalidOperationException>(() => new CelOracle(broken, production).Check("x+y"));
-        Assert.Throws<InvalidOperationException>(() => new CelOracle(new FixedSyntax(valid), new FixedSyntax(new(null, []))).Check("x+y"));
-        Assert.Throws<InvalidOperationException>(() => new CelOracle(production, new FixedSyntax(production.Parse(new Source("x+y"), Mode.Strict))).Check("x + y"));
-        Assert.Throws<InvalidOperationException>(() => new CelOracle(production, new FixedSyntax(production.Parse(new Source("x-y"), Mode.Strict))).Check("x+y"));
+        _ = Assert.Throws<InvalidOperationException>(() => new CelOracle(production, broken).Check("x+y"));
+        _ = Assert.Throws<InvalidOperationException>(() => new CelOracle(broken, production).Check("x+y"));
+        _ = Assert.Throws<InvalidOperationException>(() => new CelOracle(new FixedSyntax(valid), new FixedSyntax(new(null, []))).Check("x+y"));
+        _ = Assert.Throws<InvalidOperationException>(() => new CelOracle(production, new FixedSyntax(production.Parse(new Source("x+y"), Mode.Strict))).Check("x + y"));
+        _ = Assert.Throws<InvalidOperationException>(() => new CelOracle(production, new FixedSyntax(production.Parse(new Source("x-y"), Mode.Strict))).Check("x+y"));
         var error = production.Parse(new Source("("), Mode.Strict).Diagnostics.Single();
         foreach (var wrong in new[] { error with { Code = "PM0104" }, error with { Span = new Span(0, 1) } })
         {
-            Assert.Throws<InvalidOperationException>(() => new CelOracle(production, new FixedSyntax(new(null, [wrong]))).Check("("));
+            _ = Assert.Throws<InvalidOperationException>(() => new CelOracle(production, new FixedSyntax(new(null, [wrong]))).Check("("));
         }
-        Assert.Throws<ArgumentOutOfRangeException>(() => production.Parse(new Source("1"), (Mode)99));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => production.Parse(new Source("1"), (Mode)99));
         _ = new Refused();
         _ = new Refused("message");
         _ = new Refused("message", new InvalidOperationException());
         var oracle = new CelOracle(production, new FarkleParser());
         foreach (var word in "as break const continue else for function if import let loop namespace package return var void while".Split(' '))
         {
-            oracle.Check(word);
-            oracle.Check(new Source(word + " => x"), Mode.Spec);
+            _ = oracle.Check(word);
+            _ = oracle.Check(new Source(word + " => x"), Mode.Spec);
         }
         foreach (var depth in new[] { 249, 250 })
         {
@@ -65,11 +65,11 @@ public sealed class OracleTests
                 string.Concat(Enumerable.Repeat("1+", depth)) + "1",
             })
             {
-                oracle.Check(text);
+                _ = oracle.Check(text);
             }
             foreach (var suffix in new[] { ")", "]", "}", "?" })
             {
-                oracle.Check(new string('(', depth) + suffix);
+                _ = oracle.Check(new string('(', depth) + suffix);
             }
         }
     }
@@ -109,16 +109,16 @@ public sealed class OracleTests
         Gen.OneOf(pieces.Select(Gen.Const).ToArray()).Array[1, 12].Select(static parts => string.Join(" ", parts)).Sample(
             text =>
             {
-                oracle.Check(text);
-                oracle.Check(new Source(text), Mode.Spec);
+                _ = oracle.Check(text);
+                _ = oracle.Check(new Source(text), Mode.Spec);
                 return true;
             },
             iter: 2000);
         Gen.String[Gen.Char["abcXYZ0129_+-*/%!=<>&|?:.,()[]{}'\"`\\ \n#@"], 0, 35].Sample(
             text =>
             {
-                oracle.Check(text);
-                oracle.Check(new Source(text), Mode.Spec);
+                _ = oracle.Check(text);
+                _ = oracle.Check(new Source(text), Mode.Spec);
                 return true;
             },
             iter: 1000);

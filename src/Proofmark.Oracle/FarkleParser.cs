@@ -149,7 +149,7 @@ internal sealed class FarkleParser : ISyntaxParser
                     }
                     if (kind is CloseParen or CloseBracket or CloseBrace)
                     {
-                        opens.Pop();
+                        _ = opens.Pop();
                     }
                     states.Push(action.Value);
                     values.Add(head is null ? t : head);
@@ -159,7 +159,7 @@ internal sealed class FarkleParser : ISyntaxParser
                 var rule = machine.Rule(action.Value);
                 int n = machine.Arity(action.Value);
                 var args = values.GetRange(values.Count - n, n).ToArray();
-                values.RemoveRange(values.Count - n, n);
+                PopLast(values, n);
                 states.RemoveLast(n);
                 if (rule == "Unary" && n == 2)
                 {
@@ -191,10 +191,17 @@ internal sealed class FarkleParser : ISyntaxParser
             int n = machine.Arity(production);
             var args = semantic.GetRange(semantic.Count - n, n).ToArray();
             var reduced = Reductions.Apply(rule, args, tokens, at);
-            semantic.RemoveRange(semantic.Count - n, n);
+            PopLast(semantic, n);
             states.RemoveLast(n);
             semantic.Add(reduced);
             states.Push(machine.Goto(states.Top, rule));
+        }
+    }
+    private static void PopLast(List<object> list, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            list.RemoveAt(list.Count - 1);
         }
     }
     private static string ReservedCode(string text) =>

@@ -19,7 +19,7 @@ internal sealed class TrackingArrayPool<T>(T poison) : ArrayPool<T>
     public override T[] Rent(int minimumLength)
     {
         var array = new T[minimumLength];
-        _outstanding.Add(array);
+        _ = _outstanding.Add(array);
         Rents++;
         return array;
     }
@@ -138,7 +138,7 @@ public sealed class StateStackTests
     {
         var pool = new TrackingArrayPool<int>(int.MinValue);
 
-        Assert.Throws<InvalidOperationException>(() => ThrowAfterGrowth(pool));
+        _ = Assert.Throws<InvalidOperationException>(() => ThrowAfterGrowth(pool));
 
         Assert.Equal(1, pool.Rents);
         Assert.Equal(1, pool.Returns);
@@ -154,8 +154,8 @@ public sealed class StateStackTests
 
         pool.Return(rented);
 
-        Assert.Throws<InvalidOperationException>(() => pool.Return(rented));
-        Assert.Throws<InvalidOperationException>(() => pool.Return(new int[4]));
+        _ = Assert.Throws<InvalidOperationException>(() => pool.Return(rented));
+        _ = Assert.Throws<InvalidOperationException>(() => pool.Return(new int[4]));
     }
 
     [Fact]

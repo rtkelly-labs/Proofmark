@@ -39,7 +39,7 @@ internal sealed class LrWitnesses
         var seed = _minimal["Whole"];
         Simulate([.. seed], out var seedUsed);
         used.UnionWith(seedUsed);
-        words.Add(Text(seed));
+        _ = words.Add(Text(seed));
         bool progress = true;
         while (progress)
         {
@@ -80,17 +80,20 @@ internal sealed class LrWitnesses
             }
             if (action.Kind == StepKind.Shift)
             {
-                used.Add(new Transition(top, new LrSym(null, look), action.Value));
+                _ = used.Add(new Transition(top, new LrSym(null, look), action.Value));
                 stack.Add(action.Value);
                 i++;
                 continue;
             }
             var rule = _machine.Rule(action.Value);
             int n = _machine.Arity(action.Value);
-            stack.RemoveRange(stack.Count - n, n);
+            for (var k = 0; k < n; k++)
+            {
+                stack.RemoveAt(stack.Count - 1);
+            }
             var below = stack[^1];
             var target = _machine.Goto(below, rule);
-            used.Add(new Transition(below, new LrSym(rule, default), target));
+            _ = used.Add(new Transition(below, new LrSym(rule, default), target));
             stack.Add(target);
         }
     }
