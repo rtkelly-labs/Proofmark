@@ -178,12 +178,12 @@ public sealed class ClaimChecks
         Assert.False(Cel.And(static () => false, Unrun));
         Assert.True(Cel.And(static () => true, static () => true));
         Assert.False(Cel.And(static () => true, static () => false));
-        Assert.Throws<DivideByZeroException>(() => Cel.And(Fails, static () => true));
-        Assert.Throws<DivideByZeroException>(() => Cel.And(static () => true, Fails));
+        _ = Assert.Throws<DivideByZeroException>(() => Cel.And(Fails, static () => true));
+        _ = Assert.Throws<DivideByZeroException>(() => Cel.And(static () => true, Fails));
         Assert.True(Cel.Or(Fails, static () => true));
         Assert.True(Cel.Or(static () => true, Unrun));
         Assert.False(Cel.Or(static () => false, static () => false));
-        Assert.Throws<DivideByZeroException>(() => Cel.Or(Fails, static () => false));
+        _ = Assert.Throws<DivideByZeroException>(() => Cel.Or(Fails, static () => false));
         Assert.Equal("left", Assert.Throws<ArgumentNullException>(() => Cel.And(null!, Fails)).ParamName);
         Assert.Equal("right", Assert.Throws<ArgumentNullException>(() => Cel.Or(Fails, null!)).ParamName);
     }
@@ -259,7 +259,7 @@ public sealed class ClaimChecks
         Assert.Equal("items", Assert.Throws<ArgumentNullException>(() => Cel.In(1, (IEnumerable<int>)null!)).ParamName);
         Assert.Equal("map", Assert.Throws<ArgumentNullException>(() => Cel.In("a", (IReadOnlyDictionary<string, int>)null!)).ParamName);
         Assert.Equal("entries", Assert.Throws<ArgumentNullException>(() => Cel.Map<string, int>(null!)).ParamName);
-        Assert.Throws<ArgumentException>(() => Cel.Map(("a", 1), ("a", 2)));
+        _ = Assert.Throws<ArgumentException>(() => Cel.Map(("a", 1), ("a", 2)));
     }
 
     /// <summary>A tag, as Resultful's <c>None</c> is, that converts to the type a call gives.</summary>

@@ -652,7 +652,10 @@ internal sealed class ClaimLowering
         }
 
         var body = Lower(lambda.Body);
-        _parameters.RemoveRange(_parameters.Count - lambda.Parameters.Count, lambda.Parameters.Count);
+        for (var i = 0; i < lambda.Parameters.Count; i++)
+        {
+            _parameters.RemoveAt(_parameters.Count - 1);
+        }
         return body;
     }
 

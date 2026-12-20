@@ -13,7 +13,7 @@ public sealed class ProofmarkFunctionsAttribute : Attribute
 {
     /// <summary>Registers <paramref name="types"/>.</summary>
     /// <param name="types">The classes whose public static methods, properties and fields claims may name.</param>
-    public ProofmarkFunctionsAttribute(params Type[] types) => Types = types;
+    public ProofmarkFunctionsAttribute(params Type[] types) => Types = [.. types];
 
     /// <summary>The registered classes.</summary>
     public IReadOnlyList<Type> Types { get; }

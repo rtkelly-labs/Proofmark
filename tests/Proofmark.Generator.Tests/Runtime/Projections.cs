@@ -41,7 +41,7 @@ public sealed class Projections
     {
         var usage = (AttributeUsageAttribute)Attribute.GetCustomAttribute(typeof(ProofmarkProjectionAttribute), typeof(AttributeUsageAttribute))!;
 
-        Assert.IsType<ProofmarkProjectionAttribute>(new ProofmarkProjectionAttribute(), exactMatch: false);
+        _ = Assert.IsType<ProofmarkProjectionAttribute>(new ProofmarkProjectionAttribute(), exactMatch: false);
         Assert.Equal((AttributeTargets.Method, false), (usage.ValidOn, usage.AllowMultiple));
     }
 

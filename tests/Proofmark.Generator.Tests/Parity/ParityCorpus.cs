@@ -65,7 +65,7 @@ public sealed class ParityCorpus
         var why = new Dictionary<int, string>();
         foreach (var diagnostic in bound.Diagnostics.Where(d => lines.ContainsKey(d.Spot.Line)))
         {
-            why.TryAdd(diagnostic.Spot.Line, $"{diagnostic.Id} {diagnostic.Message}");
+            _ = why.TryAdd(diagnostic.Spot.Line, $"{diagnostic.Id} {diagnostic.Message}");
         }
 
         var legends = members.Where(m => m.Kind == DocMemberKind.Type).SelectMany(m => m.Blocks.SelectMany(b => b.Lines)).Select(l => l.Spot.Line).ToHashSet();
