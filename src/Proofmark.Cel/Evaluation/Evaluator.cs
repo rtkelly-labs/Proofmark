@@ -446,11 +446,11 @@ public static class Evaluator
             {
                 result = Apply(call.Function, target, Value(args[0]), Value(args[1]));
             }
-            else if (args.Count == 1 && !NeedsSecond(call.Function))
+            else if (args.Count == 1)
             {
                 result = Apply(call.Function, target, Value(args[0]));
             }
-            else if (args.Count == 0 && !NeedsSecond(call.Function))
+            else if (args.Count == 0)
             {
                 result = Apply(call.Function, target);
             }
@@ -480,11 +480,6 @@ public static class Evaluator
 
             return false;
         }
-
-        private static readonly string[] SecondOperators =
-            [Operators.Equal, Operators.NotEqual, Operators.In, Operators.Index, Operators.OptionalIndex];
-
-        private static bool NeedsSecond(string function) => Array.IndexOf(SecondOperators, function) >= 0;
 
         /// <summary>
         /// A function applied, charged for what it is given: a step for each item and character of its operands, since
@@ -592,20 +587,9 @@ public static class Evaluator
 
         private void Charge(string function, Value? target, List<Value> values)
         {
-            // Kept under seven labels, so the compiler writes no hash table with branches no input can reach.
-            switch (function)
+            if (function == "size" && !HasString(target, values))
             {
-                case Operators.Equal or Operators.NotEqual when values.Count == 2:
-                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
-                    return;
-                case Operators.In when values.Count == 2:
-                    Spend((values[1] is ListValue ? values[1] : values[0]).Weight - 1);
-                    return;
-                case Operators.Index or Operators.OptionalIndex when values.Count == 2:
-                    Spend(values[1].Weight - 1);
-                    return;
-                case "size" when !HasString(target, values):
-                    return;
+                return;
             }
 
             if (Fixed.Contains(function))

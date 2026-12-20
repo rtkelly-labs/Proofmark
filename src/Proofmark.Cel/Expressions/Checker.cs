@@ -258,10 +258,9 @@ public static class Checker
                 "map" or "transformList" or "transformMap" when arguments.Count == first + 2
                     => Condition(arguments[first], macro, MacroRules.Result(macro, item, Type(arguments[first + 1]))!),
                 // Stryker disable once String : without this arm the general loop check gives the same list type
-                "map" or "transformList" or "transformMap" => MacroRules.Result(macro, item, Type(arguments[first]))!,
-                _ => Loop(loop, item, second),
+                _ => MacroRules.Result(macro, item, Type(arguments[first]))!,
             };
-            scope.RemoveRange(scope.Count - first, first);
+            Pop(scope, first);
             return result;
         }
 
@@ -553,8 +552,16 @@ public static class Checker
                 Diagnostics.RemoveAt(Diagnostics.Count - 1);
             }
             var fits = clean && Types.Fits(body, function.Arguments[function.Arguments.Count - 1], bindings);
-            scope.RemoveRange(scope.Count - lambda.Parameters.Count, lambda.Parameters.Count);
+            Pop(scope, lambda.Parameters.Count);
             return fits;
+        }
+
+        private static void Pop(List<(string Name, ExprType Type)> scope, int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                scope.RemoveAt(scope.Count - 1);
+            }
         }
 
         private ExprType Branches(CallExpr call, ExprType whenTrue, ExprType whenFalse)

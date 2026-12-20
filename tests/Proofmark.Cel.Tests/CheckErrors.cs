@@ -317,6 +317,10 @@ public sealed class CheckErrors
             "y", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@s", new ConstantExpr(Value.Of(0L)),
             new ConstantExpr(Value.True), new CallExpr(null, Operators.Add, [acc, loop]), acc, new CallExpr(null, "sum", []));
         Assert.Equal(ExprType.Int, Checker.Check(nested, new Source(""), Shape.Empty).Type);
+        var pairLoop = new ComprehensionExpr(
+            "k", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)),
+            new ConstantExpr(Value.True), new CallExpr(null, Operators.Add, [result, new IdentifierExpr("v")]), result, new CallExpr(null, "sum", []), variable2: "v");
+        Assert.Equal(ExprType.Int, Checker.Check(pairLoop, new Source(""), Shape.Empty).Type);
     }
 
     [Fact]

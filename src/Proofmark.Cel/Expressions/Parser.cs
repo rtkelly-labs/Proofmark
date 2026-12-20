@@ -123,11 +123,7 @@ public static class Parser
     /// Reads tokens into a tree: strict CEL, or with the spec surface's forms, where a definition value may be a
     /// lambda as a whole.
     /// </summary>
-#if NET
     private ref struct Reader
-#else
-    private sealed class Reader
-#endif
     {
 #if NET
         private readonly ReadOnlySpan<Token> _tokens;
@@ -156,9 +152,9 @@ public static class Parser
         private int _at;
         private int _depth;
 
-        private Token Current => _tokens[_at];
+        private readonly Token Current => _tokens[_at];
 
-        private Token Previous => _tokens[Math.Max(0, _at - 1)];
+        private readonly Token Previous => _tokens[Math.Max(0, _at - 1)];
 
         public Expr Whole()
         {
@@ -250,7 +246,7 @@ public static class Parser
         private static bool IsPostfix(TokenKind kind) => kind is TokenKind.Dot or TokenKind.OpenBracket or TokenKind.OpenParen;
 
         // Parse the sign with the magnitude so long.MinValue is representable.
-        private Value Negative(Token literal)
+        private readonly Value Negative(Token literal)
         {
             if (literal.Literal is IntValue i)
             {
@@ -484,12 +480,12 @@ public static class Parser
         }
 
         /// <summary>A spec surface form the reader has found: read on in spec mode, refused in strict CEL.</summary>
-        private Token Admit(SpecForm form, Token at) => _spec
+        private readonly Token Admit(SpecForm form, Token at) => _spec
             ? at
             : throw Refused(form == SpecForm.NamedArgument ? SyntaxErrors.NamedArgument(_source, at) : SyntaxErrors.StrictLambda(_source, LambdaSpan()));
 
         /// <summary>A lambda where none may stand: strict CEL has no lambdas, and the _spec surface takes one only as an argument or a definition.</summary>
-        private Diagnostic MisplacedLambda() => _spec ? SyntaxErrors.Lambda(_source, LambdaSpan()) : SyntaxErrors.StrictLambda(_source, LambdaSpan());
+        private readonly Diagnostic MisplacedLambda() => _spec ? SyntaxErrors.Lambda(_source, LambdaSpan()) : SyntaxErrors.StrictLambda(_source, LambdaSpan());
 
         private LambdaExpr Lambda(SpecForm form)
         {
@@ -526,9 +522,9 @@ public static class Parser
         }
 
         // Stryker disable once Equality : a lambda's arrow is never the first token
-        private bool LambdaAhead() => LambdaEnd() >= 0;
+        private readonly bool LambdaAhead() => LambdaEnd() >= 0;
 
-        private int LambdaEnd()
+        private readonly int LambdaEnd()
         {
             if (Current.Kind == TokenKind.Identifier)
             {
@@ -564,7 +560,7 @@ public static class Parser
             return -1;
         }
 
-        private Span LambdaSpan() => Span.Cover(Current.Span, _tokens[LambdaEnd()].Span);
+        private readonly Span LambdaSpan() => Span.Cover(Current.Span, _tokens[LambdaEnd()].Span);
 
         private List<MapEntry> MapEntries(Token open)
         {
@@ -595,7 +591,7 @@ public static class Parser
                     break;
                 }
 
-                Take();
+                _ = Take();
             }
 
             Close(open, TokenKind.CloseParen, ")");
@@ -615,7 +611,7 @@ public static class Parser
                 : Unexpected(listed ? $"',' or '{closeText}'" : $"'{closeText}'");
         }
 
-        private Expr GlobalCall(Token name, List<Expr> arguments, List<string> names, Span span)
+        private readonly Expr GlobalCall(Token name, List<Expr> arguments, List<string> names, Span span)
         {
             if (!string.Equals(name.Text, "has", StringComparison.Ordinal))
             {
@@ -630,7 +626,7 @@ public static class Parser
         // A macro variable is a plain name: '.x' names the root, which a variable can't be.
         private static bool IsVariable(Expr argument) => argument is IdentifierExpr { Name: var name } && !QualifiedNames.Rooted(name);
 
-        private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
+        private readonly Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
             var call = new CallExpr(target, name, arguments, span, names);
             if (Optionals.IsMacro(name))
@@ -696,7 +692,7 @@ public static class Parser
         /// has one, binding <paramref name="call"/>'s variable to it. <c>optMap</c> gives <c>optional.of(t)</c>,
         /// <c>optFlatMap</c> gives <c>t</c> (itself an optional); either gives <c>optional.none()</c> when there is no value.
         /// </summary>
-        private ComprehensionExpr OptionalMacro(Expr target, CallExpr call)
+        private readonly ComprehensionExpr OptionalMacro(Expr target, CallExpr call)
         {
             var span = call.Span;
             if (call.Arguments.Count != 2 || call.Names.Count > 0 || !IsVariable(call.Arguments[0]))
@@ -729,7 +725,7 @@ public static class Parser
         }
 
         // Even shallow parsing can build a deep tree from a long chain of operators.
-        private T Made<T>(T node, Token at)
+        private readonly T Made<T>(T node, Token at)
             where T : Expr
             => node.Depth > SyntaxErrors.DepthLimit ? throw Refused(SyntaxErrors.Deep(_source, at)) : node;
 
@@ -737,7 +733,7 @@ public static class Parser
 
         private static Refusal Refused(Diagnostic diagnostic) => new(diagnostic);
 
-        private Refusal Missing()
+        private readonly Refusal Missing()
         {
             var token = Current;
             return token.Kind switch
@@ -750,9 +746,9 @@ public static class Parser
         }
 
         /// <summary>Something else was needed here.</summary>
-        private Refusal Unexpected(string what) => Unexpected(SyntaxErrors.Want(_source, what, Current));
+        private readonly Refusal Unexpected(string what) => Unexpected(SyntaxErrors.Want(_source, what, Current));
 
-        private Refusal Unexpected(Diagnostic wanted)
+        private readonly Refusal Unexpected(Diagnostic wanted)
         {
             var token = Current;
             return token.Kind switch

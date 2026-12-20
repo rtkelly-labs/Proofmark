@@ -64,12 +64,12 @@ public sealed class CallDispatch
     }
 
     [Fact]
-    public void Single_operand_operators_with_the_wrong_arity_fail_like_the_old_path()
+    public void Single_operand_operators_with_the_wrong_arity_report_no_function()
     {
         foreach (var function in new[] { Operators.Equal, Operators.NotEqual, Operators.In, Operators.Index, Operators.OptionalIndex })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => Run(new CallExpr(null, function, [C(Value.Of(1L))])));
-            Assert.Throws<ArgumentOutOfRangeException>(() => Run(new CallExpr(null, function, [])));
+            Assert.Equal($"error(PM0313 there is no function '{function}')", Run(new CallExpr(null, function, [C(Value.Of(1L))])).ToString());
+            Assert.Equal($"error(PM0313 there is no function '{function}')", Run(new CallExpr(null, function, [])).ToString());
         }
     }
 

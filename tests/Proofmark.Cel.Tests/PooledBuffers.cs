@@ -65,7 +65,7 @@ public sealed class PooledBufferTests
         }).ToArray();
         var expected = texts.Select(static text => Lexer.Tokenize(new Source(text))).ToArray();
 
-        Parallel.For(0, 128, i =>
+        _ = Parallel.For(0, 128, i =>
         {
             var index = i % texts.Length;
             var actual = Lexer.Tokenize(new Source(texts[index]));
@@ -84,8 +84,8 @@ public sealed class PooledBufferTests
 
         pool.Return(rented);
 
-        Assert.Throws<InvalidOperationException>(() => pool.Return(rented));
-        Assert.Throws<InvalidOperationException>(() => pool.Return(new int[4]));
+        _ = Assert.Throws<InvalidOperationException>(() => pool.Return(rented));
+        _ = Assert.Throws<InvalidOperationException>(() => pool.Return(new int[4]));
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public sealed class PooledBufferTests
             OnReturn = static array => Assert.All(array, slot => Assert.Equal(default, slot)),
         };
 
-        Assert.Throws<InvalidOperationException>(() => ThrowAfterGrowth(pool));
+        _ = Assert.Throws<InvalidOperationException>(() => ThrowAfterGrowth(pool));
 
         Assert.True(pool.Rents >= 5);
         Assert.Equal(pool.Rents, pool.Returns);
@@ -296,7 +296,7 @@ internal sealed class TrackingArrayPool<T>(T poison, int extra = 0) : ArrayPool<
     public override T[] Rent(int minimumLength)
     {
         var array = new T[minimumLength + extra];
-        _outstanding.Add(array);
+        _ = _outstanding.Add(array);
         Rents++;
         return array;
     }
@@ -389,7 +389,7 @@ public sealed class ArrayPoolSharedPoolTests
             {
                 case 1:
                     Rented++;
-                    _live.Add(Key(eventData));
+                    _ = _live.Add(Key(eventData));
                     break;
                 case 3:
                     if (_live.Remove(Key(eventData)))
