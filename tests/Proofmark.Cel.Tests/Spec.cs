@@ -1,0 +1,12 @@
+using Proofmark.Expressions;
+
+namespace Proofmark.Cel.Tests;
+
+internal static class Spec
+{
+    public static ParseResult Parse(string text) => Parse(new Source(text));
+
+    public static ParseResult Parse(Source source) => Parser.Parse(source, spec: true, definition: false);
+
+    public static ParseResult ParseDefinitionValue(Source source) => Parser.Parse(source, spec: true, definition: true);
+}

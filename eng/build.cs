@@ -27,7 +27,7 @@ const string Solution = "Proofmark.slnx";
 // for its package.
 var packedSuites = new[]
 {
-    "tests/Proofmark.Tests/Proofmark.Tests.csproj",
+    "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
     "tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj",
 };
 const string AotSmokeProject = "tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj";
@@ -97,6 +97,11 @@ Task("Restore")
     {
         RunDotNet("tool restore");
         RunDotNet("paket restore");
+        if (System.IO.File.Exists("git-pins.json"))
+        {
+            RunDotNet("run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/git-restore.cs -- --manifest git-pins.json");
+        }
+
         RunDotNet($"restore {Solution}");
     });
 
@@ -183,8 +188,77 @@ Task("TestPacked")
 Task("Default")
     .IsDependentOn("TestPacked");
 
+// Culture reruns: every suite again under each culture (xUnit's --culture, for the whole run), named in
+// PROOFMARK_TEST_CULTURE so each suite's CultureCheck proves the culture took effect. tr-TR breaks casing ('i' ──▶ 'İ'),
+// de-DE number printing (1,5), so a culture-sensitive message or printer fails here.
+//   dotnet run eng/build.cs -- --target=Cultures [--cultures=tr-TR,de-DE]
+Task("Cultures")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var cultures = Argument("cultures", "tr-TR,de-DE").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var suites = new[]
+        {
+            "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
+        };
+        var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
+        foreach (var suite in suites)
+        {
+            RunDotNet($"build {suite} --configuration {configuration} -m:2 --no-restore -f net11.0{ciProp}");
+            foreach (var culture in cultures)
+            {
+                // A report that names no test fails the run, so a culture rerun can't pass by running nothing.
+                var args = $"test --project {suite} --configuration {configuration} --no-build -f net11.0 --culture {culture} "
+                    + $"--minimum-expected-tests 1 --report-trx --report-trx-filename {System.IO.Path.GetFileNameWithoutExtension(suite)}.{culture}.trx";
+                var exit = StartProcess("dotnet", new ProcessSettings
+                {
+                    Arguments = args,
+                    EnvironmentVariables = new Dictionary<string, string> { ["PROOFMARK_TEST_CULTURE"] = culture },
+                });
+                if (exit != 0)
+                {
+                    throw new InvalidOperationException($"dotnet {args} failed with exit code {exit}");
+                }
+            }
+        }
+    });
+
+// CoverageFrameworks: dotnet-ci measures the suites on net11.0 only. This runs them on another framework or against
+// the netstandard2.0 builds (the polyfill paths, through tests/Directory.Build.targets), and holds that run alone to the
+// coverage bar, so a gap on one target can't hide behind another's report.
+//   dotnet run eng/build.cs -- --target=CoverageFrameworks --coverage-framework=net10.0
+//   dotnet run eng/build.cs -- --target=CoverageFrameworks --coverage-framework=net11.0 --assets=netstandard2.0
+Task("CoverageFrameworks")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var framework = Argument<string>("coverage-framework");
+        var assets = Argument("assets", "");
+        var netStandard = assets == "netstandard2.0";
+        var assemblies = new[] { "Proofmark.Cel" };
+        var suites = new[] { "Proofmark.Cel.Tests" };
+        var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
+        CleanDirectory(results);
+        var props = (netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "") + " -p:ContinuousIntegrationBuild=false";
+        var include = string.Join(" ", assemblies.Select(a => $"--coverlet-include [{a}]*"));
+        foreach (var suite in suites)
+        {
+            var project = $"tests/{suite}/{suite}.csproj";
+            RunDotNet($"build {project} --configuration {configuration} -m:2 -f {framework} -p:RunAnalyzers=false{props}");
+            RunDotNet($"test --project {project} --no-build --configuration {configuration} --framework {framework}{props} --report-trx --results-directory \"{results}\" --coverlet --coverlet-output-format json {include}");
+        }
+
+        var reports = System.IO.Directory.GetFiles(results, "coverage.*.json");
+        if (reports.Length != suites.Length || reports.Any(r => new System.IO.FileInfo(r).Length == 0))
+        {
+            throw new InvalidOperationException($"Expected {suites.Length} non-empty coverage reports in {results}, found {reports.Length}.");
+        }
+
+        RunDotNet($"run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- {string.Join(" ", reports.Select(r => $"\"{r}\""))}");
+    });
+
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
-//   ReleasePlan            validate PACKAGES (e.g. "Proofmark=0.1.0", or JSON {"Proofmark":"0.1.0"}) against
+//   ReleasePlan            validate PACKAGES (e.g. "Proofmark.Cel=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT
 //   ReleaseProps           write the gitignored release-versions.props from $PLAN_JSON
 //   ReleaseCheckArtifacts  require artifacts/<key>/ to hold exactly the planned packages

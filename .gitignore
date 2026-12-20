@@ -45,3 +45,6 @@ AGENT.md
 
 # Paket: files restored from the foundations pin and the restore cache
 paket-files/
+
+# Deterministic shallow sparse git checkouts restored from git-pins.json
+git-deps/

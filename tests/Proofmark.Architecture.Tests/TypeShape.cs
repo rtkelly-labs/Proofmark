@@ -15,8 +15,7 @@ public sealed class TypeShape
     /// </summary>
     private static readonly Dictionary<string, string[]> Friends = new(StringComparer.Ordinal)
     {
-        // The placeholder suite and the AOT smoke app exercise the skeleton without making it public API.
-        ["Proofmark"] = ["Proofmark.AotSmoke", "Proofmark.Tests"],
+        ["Proofmark.Cel"] = ["Proofmark.AotSmoke", "Proofmark.Cel.Tests"],
     };
 
     [Fact]

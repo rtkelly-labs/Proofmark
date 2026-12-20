@@ -1,8 +1,7 @@
 # AGENTS.md: Proofmark
 
-Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked
-claims about software behaviour. This repository is at establishment stage: it carries the
-project layout, build entry point and checks, with no engine code yet.
+Proofmark is a .NET library, written in C# and called from C#, for executable specifications and
+one-line, machine-checked claims about software behaviour.
 
 ## Repository Conventions & Workflow Policy
 
@@ -15,84 +14,72 @@ project layout, build entry point and checks, with no engine code yet.
 7. **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
 8. **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
 9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover
-   (AOT smoke, pack, packed tests, release); add targets there instead of standalone scripts.
+   (AOT smoke, pack, packed tests, cultures, multi-framework coverage, release); add targets there instead of standalone scripts.
 
 ## What Proofmark is
 
-Proofmark has three layers over one syntax tree:
+Proofmark is built in layers over one expression tree:
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency, and CEL must never appear in names in this repository.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
-   arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok 1 ── Map(x => x + 1) ──▶ Ok 2`, with stand-in functions that record calls.
-
-One syntax tree has three evaluators by trust level: **Reflective** (binds .NET methods),
-**Data** (JSON values) and **Closed** (host functions only, always terminates, safe for untrusted input).
-Consumers are Resultful (doc-comment claims), Diffra (YAML rule vocabulary) and Matchmark
-(OpenAPI spec rules).
+- **Proofmark.Cel** (`src/Proofmark.Cel`) — strict CEL for .NET: lexer, parser, printer, checker,
+  composed rules and bounded evaluator, targeting `netstandard2.0;net10.0;net11.0` (NativeAOT- and
+  trim-safe). Conformance-tested against `cel-expr/cel-conformance`, restored via `git-pins.json`.
+- **Error catalogue** (`docs/errors.md`) — every `PMxxxx` code is checked by `Catalogue` in the test suite.
 
 ## Repository layout
 
-- `src/Proofmark/Proofmark.csproj` — the C# library (`net10.0;net11.0`), NativeAOT- and trim-friendly
-  (`IsAotCompatible`, `IsTrimmable`), with package validation, a `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Tests/` — xUnit v3 tests; `tests/Proofmark.Architecture.Tests/` — ArchUnitNET/IL rules for public
-  value shape, static state, side effects and collection snapshots; `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
+- `src/Proofmark.Cel/Proofmark.Cel.csproj` — strict CEL core library (`netstandard2.0;net10.0;net11.0`),
+  NativeAOT- and trim-friendly (`IsAotCompatible`, `IsTrimmable`), with package validation, `.snupkg` and PublicAPI tracking.
+- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests (unit, CsCheck laws, conformance, allocation budgets);
+  `tests/Proofmark.Architecture.Tests/` — ArchUnitNET + Cecil IL guards (sealed public types, immutability, static state, snapshots, side effects);
+  `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
-  `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and the `0.0.0-dev` version;
-  `tests/` imports `Common.Tests.props` and holds the `UsePackedPackage` switch.
-- `paket.dependencies` — packages (Main group for the project frameworks) and the `Build` group of foundations
-  files, restored into gitignored `paket-files/`. Each project lists its packages in `paket.references`.
+  `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and `0.0.0-dev`;
+  `tests/` imports `Common.Tests.props`, adds `tests/Shared/*.cs` (seeded order, culture check) and holds
+  `UsePackedPackage` / `ProofmarkAssets`.
+- `paket.dependencies` — packages and the `Build` group of foundations files (`paket-files/`, gitignored).
+- `git-pins.json` — deterministic shallow sparse checkouts (`git-deps/`, gitignored) restored by `git-restore.cs`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
 - `eng/build.cs` — Cake.Sdk build script (`#:sdk Cake.Sdk@7.0.0`), isolated from the baseline by `eng/Directory.Build.*`.
 
 ## Foundations
 
 Proofmark adopts [rtkelly-labs/foundations](https://github.com/rtkelly-labs/foundations) at one commit,
-pinned by full SHA in `paket.dependencies`, `paket.lock`, the `uses:` refs in `.github/workflows/ci.yml`
-and `foundations_sha` in `.copier/*.yml`. Bump them together in one pull request (`dotnet paket update
---group Build`); the `ci` job's conformance check fails while they disagree.
+pinned by full SHA in `paket.dependencies`, `paket.lock`, `.github/workflows/ci.yml` and `.copier/*.yml`.
+Bump them together in one PR (`dotnet paket update --group Build`); the `ci` conformance check fails while they disagree.
 
 ## Commands
 
-Restore Paket before anything evaluates a project, then build one project at a time:
+Restore Paket and pinned fixtures before building, one project at a time with `-m:2`:
 
 ```bash
 dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark/Proofmark.csproj -c Release -m:2
+dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/git-restore.cs -- --manifest git-pins.json
+dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release -m:2
 dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
-dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release --framework net11.0 \
-  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark]*'
+dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release --framework net11.0 \
+  --coverlet --coverlet-output-format json --coverlet-include '[Proofmark.Cel]*'
 dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json
 dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/check-conformance.cs -- --require-answers
-dotnet run eng/build.cs -- --target=AotSmoke     # NativeAOT smoke on net10.0 and net11.0
-dotnet run eng/build.cs -- --target=Pack
-dotnet run eng/build.cs -- --target=TestPacked   # suites and AOT smoke against the packed package
+dotnet run eng/build.cs -- --target=AotSmoke
+dotnet run eng/build.cs -- --target=TestPacked
 ```
 
-CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` (analyze, format, tests, coverage
-ratchet) and `docs.yml` (strict), runs `packed` and `smoke` through `eng/build.cs`, and gates everything
-in the aggregate `ci` job. `IL2026` and `IL3050` warnings are errors, so keep reflection out of AOT paths.
-Coverage is 100% line and branch on `[Proofmark]*`: `CoverageFloor` and `CoverageTarget` are both 100.
+CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` and `docs.yml` (strict), runs `packed`,
+`smoke`, `cultures` and `frameworks` (`net10.0`, `netstandard2.0`) through `eng/build.cs`, and gates in `ci`.
+`IL2026` and `IL3050` are errors. Coverage is 100% line and branch on `[Proofmark.Cel]*`.
 
 ## Build and release rules
 
 - Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
-  takes a manual map of packages and versions (dry run by default) and tags each `<package>/v<version>`.
-  Add a new package to `.github/release-packages.json`.
-- Public API changes are tracked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`; keep the single
-  `src/Proofmark/PublicAPI.Shipped.txt` / `src/Proofmark/PublicAPI.Unshipped.txt` pair up to date.
-- Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`. A build-time-only
-  package goes in `PaketPrivatePackages` (`Directory.Build.targets`) so it never becomes a package dependency.
-- The foundations baseline bans APIs (`BannedSymbols.txt`); add Proofmark's own bans in a root `BannedSymbols.txt`.
+  takes a manual map of packages and versions (dry run by default) and tags `<package>/v<version>`.
+- Public API changes are tracked in `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`.
+- Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`.
 - Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; never `#pragma`.
 
 ## Working rules
 
-- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), on a branch rebased
-  onto `main`; history stays linear and pull requests are squash-merged.
+- Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), on a branch rebased onto `main`;
+  history stays linear and PRs are squash-merged.
 - Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
 - Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
-- This stage adds no engine code or parser dependency.
 - Run builds and tests one project at a time with `-m:2`; the machine is shared, and GitHub CI runs the full set.
