@@ -176,14 +176,14 @@ internal static class GeneratorOracle
         switch (expression)
         {
             case IdentifierExpr identifier:
-                names.Add(identifier.Name);
+                _ = names.Add(identifier.Name);
                 break;
             case SelectExpr select:
-                names.Add(select.Field);
+                _ = names.Add(select.Field);
                 Walk(select.Operand, names);
                 break;
             case CallExpr call:
-                names.Add(call.Function);
+                _ = names.Add(call.Function);
                 names.UnionWith(call.Names);
                 Walk(call.Target, names);
                 call.Arguments.ToList().ForEach(argument => Walk(argument, names));

@@ -149,7 +149,7 @@ public sealed class PipelineModels
         }
         else if (type.Scope == module && !type.IsGenericParameter)
         {
-            found.Add(type.FullName);
+            _ = found.Add(type.FullName);
         }
     }
 

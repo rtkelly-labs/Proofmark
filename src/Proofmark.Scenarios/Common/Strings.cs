@@ -26,12 +26,12 @@ internal static class Strings
         {
             if (string.CompareOrdinal(text, i, from, 0, from.Length) == 0)
             {
-                builder.Append(to);
+                _ = builder.Append(to);
                 i += from.Length;
             }
             else
             {
-                builder.Append(text[i]);
+                _ = builder.Append(text[i]);
                 i++;
             }
         }

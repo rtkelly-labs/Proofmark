@@ -76,7 +76,7 @@ internal static partial class ResultfulWorkload
         var rewrites = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (before, after) in Lines(raw).Zip(Lines(rewritten)))
         {
-            rewrites.TryAdd(before, after);
+            _ = rewrites.TryAdd(before, after);
         }
 
         return [.. sources.Select(source => (source.Path, string.Join("\n", source.Text.ReplaceLineEndings("\n").Split('\n').Select(line =>

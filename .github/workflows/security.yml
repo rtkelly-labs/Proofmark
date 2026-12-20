@@ -51,9 +51,7 @@ jobs:
 
       - name: Restore Paket
         if: matrix.language == 'csharp'
-        env:
-          PAKET_GITHUB_TOKEN: ${{ github.token }}
-        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}" && dotnet paket restore
+        run: dotnet tool restore && dotnet paket restore
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
@@ -101,8 +99,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read # the checkout
-    env:
-      PAKET_GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,7 +111,7 @@ jobs:
           global-json-file: global.json
 
       - name: Restore Paket
-        run: dotnet tool restore && dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}" && dotnet paket restore
+        run: dotnet tool restore && dotnet paket restore
 
       # NuGetAudit off for the restore only (warnings are errors), so the listing below reports every hit at once.
       - name: Restore the solution
