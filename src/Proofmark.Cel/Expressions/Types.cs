@@ -136,7 +136,7 @@ internal static class Types
     {
         if (expected.Kind == TypeKind.Parameter)
         {
-            Fits(dyn, expected, bindings);
+            _ = Fits(dyn, expected, bindings);
             return;
         }
 

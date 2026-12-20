@@ -465,11 +465,11 @@ public sealed class OptionalValue : Value
     {
         if (Inner is null)
         {
-            text.Append("optional.none()");
+            _ = text.Append("optional.none()");
             return;
         }
 
         Inner.Write(text.Append("optional.of("));
-        text.Append(')');
+        _ = text.Append(')');
     }
 }

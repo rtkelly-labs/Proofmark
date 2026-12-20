@@ -191,10 +191,10 @@ public sealed class ExprType : IEquatable<ExprType>
                 _ = text.Append(Name);
                 break;
             case TypeKind.Type:
-                text.Append("type(").Append(Arguments[0]).Append(')');
+                _ = text.Append("type(").Append(Arguments[0]).Append(')');
                 break;
             case TypeKind.Optional:
-                text.Append("optional_type(").Append(Arguments[0]).Append(')');
+                _ = text.Append("optional_type(").Append(Arguments[0]).Append(')');
                 break;
             default:
                 _ = text.Append(Keyword());

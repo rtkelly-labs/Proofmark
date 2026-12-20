@@ -135,7 +135,7 @@ public static class Printer
                 return;
             case Operators.OptionalSelect when plain && args.Count == 2 && args[1] is ConstantExpr { Value: StringValue field }:
                 Write(text, args[0], Member);
-                Field(text.Append(".?"), field.Text);
+                _ = Field(text.Append(".?"), field.Text);
                 return;
         }
 

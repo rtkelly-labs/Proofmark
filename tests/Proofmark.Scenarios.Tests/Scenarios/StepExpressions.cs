@@ -148,7 +148,7 @@ public sealed class StepExpressions
         var result = ScenarioParser.Parse(text, TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Diagnostics);
-        Assert.Single(result.Claims);
+        _ = Assert.Single(result.Claims);
     }
 
     [Fact]

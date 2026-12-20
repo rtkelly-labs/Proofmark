@@ -230,8 +230,8 @@ public static class Parser
                 switch (Current.Kind)
                 {
                     case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Question:
-                        Take();
-                        Take();
+                        _ = Take();
+                        _ = Take();
                         var field = FieldName();
                         if (Current.Kind == TokenKind.OpenParen)
                         {
@@ -305,7 +305,7 @@ public static class Parser
                     var entries = Items(brace, TokenKind.CloseBrace, "}", Entry);
                     return Made(new MapExpr(entries, Span.Cover(brace.Span, Previous.Span)), brace);
                 case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Identifier:
-                    Take();
+                    _ = Take();
                     return Name(token);
                 case TokenKind.Dot:
                     throw Refused(SyntaxErrors.Dot(source, tokens[_at + 1]));
@@ -363,7 +363,7 @@ public static class Parser
                     break;
                 }
 
-                Take();
+                _ = Take();
             }
 
             Close(bracket, TokenKind.CloseBracket, "]");
