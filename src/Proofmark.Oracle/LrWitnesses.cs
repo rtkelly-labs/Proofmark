@@ -97,40 +97,33 @@ internal sealed class LrWitnesses
     private StepResult Step(int[] stack, TokenKind lookahead)
     {
         Span<int> initial = stackalloc int[512];
-        var list = new StateStack(initial);
+        using var list = new StateStack(initial);
         foreach (var state in stack)
         {
             list.Push(state);
         }
-        try
+        while (true)
         {
-            while (true)
+            var top = list.Top;
+            if (!_machine.TryAction(top, lookahead, out var action))
             {
-                var top = list.Top;
-                if (!_machine.TryAction(top, lookahead, out var action))
-                {
-                    return new(list.ToArray(), Outcome.Error);
-                }
-                if (action.Kind == StepKind.Accept)
-                {
-                    return new(list.ToArray(), Outcome.Accepted);
-                }
-                if (action.Kind == StepKind.Shift)
-                {
-                    list.Push(action.Value);
-                    return new(list.ToArray(), Outcome.Shifted);
-                }
-                var rule = _machine.Rule(action.Value);
-                int n = _machine.Arity(action.Value);
-                list.RemoveLast(n);
-                var below = list.Top;
-                var target = _machine.Goto(below, rule);
-                list.Push(target);
+                return new(list.ToArray(), Outcome.Error);
             }
-        }
-        finally
-        {
-            list.Dispose();
+            if (action.Kind == StepKind.Accept)
+            {
+                return new(list.ToArray(), Outcome.Accepted);
+            }
+            if (action.Kind == StepKind.Shift)
+            {
+                list.Push(action.Value);
+                return new(list.ToArray(), Outcome.Shifted);
+            }
+            var rule = _machine.Rule(action.Value);
+            int n = _machine.Arity(action.Value);
+            list.RemoveLast(n);
+            var below = list.Top;
+            var target = _machine.Goto(below, rule);
+            list.Push(target);
         }
     }
     private List<TokenKind> Complete(int[] stack)

@@ -10,12 +10,18 @@ internal ref struct StateStack
     private Span<int> _span;
     private int _count;
     private int[]? _rented;
+    private readonly ArrayPool<int> _pool;
 
-    public StateStack(Span<int> initial)
+    public StateStack(Span<int> initial) : this(initial, ArrayPool<int>.Shared)
+    {
+    }
+
+    internal StateStack(Span<int> initial, ArrayPool<int> pool)
     {
         _span = initial;
         _count = 0;
         _rented = null;
+        _pool = pool;
     }
 
     public readonly int Top => _span[_count - 1];
@@ -28,14 +34,16 @@ internal ref struct StateStack
     {
         if (_count == _span.Length)
         {
-            var grown = ArrayPool<int>.Shared.Rent(Math.Max(2, _span.Length * 2));
+            var requested = (int)Math.Min(Math.Max(2L, (long)_span.Length * 2), Array.MaxLength);
+            var grown = _pool.Rent(requested);
             _span[.._count].CopyTo(grown);
-            if (_rented is { } previous)
-            {
-                ArrayPool<int>.Shared.Return(previous, clearArray: false);
-            }
+            var previous = _rented;
             _rented = grown;
             _span = grown;
+            if (previous is not null)
+            {
+                _pool.Return(previous, clearArray: false);
+            }
         }
         _span[_count++] = state;
     }
@@ -50,7 +58,7 @@ internal ref struct StateStack
         _count = 0;
         if (rented is not null)
         {
-            ArrayPool<int>.Shared.Return(rented, clearArray: false);
+            _pool.Return(rented, clearArray: false);
         }
     }
 }
