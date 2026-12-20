@@ -7,6 +7,14 @@
         "tests/simple/testdata"
       ],
       "dest": "git-deps/cel-conformance"
+    },
+    {
+      "repo": "https://github.com/cucumber/gherkin.git",
+      "sha": "b823497d78f503bdb3c8ac2bf2c81608c43ab311",
+      "paths": [
+        "testdata"
+      ],
+      "dest": "git-deps/cucumber-gherkin"
     }
   ]
 }

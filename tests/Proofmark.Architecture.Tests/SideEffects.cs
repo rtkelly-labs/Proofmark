@@ -13,7 +13,11 @@ namespace Proofmark.Architecture.Tests;
 /// </summary>
 public sealed class SideEffects
 {
-    private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal)
+    {
+        ["Proofmark.Hosting.FragmentWriter.NewLine"] = "Builds a fragment's text and source map by appending lines.",
+        ["Proofmark.Hosting.FragmentWriter.Write"] = "Builds a fragment's text and source map by appending runs.",
+    };
 
     private static readonly HashSet<string> Mutators = new(StringComparer.Ordinal)
     {

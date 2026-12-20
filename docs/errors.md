@@ -4,9 +4,9 @@ Every diagnostic and runtime error has a stable code, listed here once. A test i
 code is used but not listed, listed but not used, or listed twice. Messages are one sentence in Proofmark's words,
 then a hint after a semicolon when the fix is known; a rendered diagnostic adds the position, the source line (at
 most 60 characters of it) and a caret. A message that names another position (PM0102, PM0104, PM0105 for a
-missing `:`) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
+missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
-Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (Proofmark.Cel).
+Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (Proofmark.Cel); PM0510–PM0511 claim text, PM06xx scenarios (Proofmark.Scenarios); PM09xx hosts (Proofmark.Hosting).
 
 ## Syntax (PM01xx)
 
@@ -89,3 +89,56 @@ wherever it stands, with PM0409 or PM0410.
 | PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |
 | PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
 | PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
+
+## Claim text (PM0510–PM0511)
+
+The claim-line rules `Proofmark.Scenarios` owns. Examples are one-line claims.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0510 | `f() ──▶ None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
+| PM0511 | `await f(1) ──▶ 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
+
+## Scenarios (PM06xx)
+
+PM060x are scenario shapes, PM061x Gherkin syntax, PM062x claim lines and PM063x outlines. In the examples, `⏎`
+starts a new line.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0601 | `When f()⏎When g()` | `a scenario has one call under test; move setup calls into Given` |
+| PM0602 | `Given the card is declined` | `'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)` |
+| PM0603 | `When Answer(<step>)` with columns `answer`, `result` | `'<step>' has no Examples column; the columns are: answer, result` |
+| PM0604 | a scenario with `Given a() == 1` only | `the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)` |
+| PM0605 | a scenario with `When f()` only | `the scenario has no Then; say what the call gives, e.g. Then Ok(1)` |
+| PM0606 | `When f()⏎Given a() == 1` | `a Given can't come after the When; a scenario reads Given, When, Then` |
+| PM0607 | `And a() == 1` as the first step | `'And' continues the step before it, but there is none; start with Given, When or Then` |
+| PM0608 | `When f()` in a Background | `a Background holds Given steps only; move 'When f()' into a scenario` |
+| PM0609 | a step with a data table | `a step's data table or doc string means nothing to Proofmark; put the value in the step, or use Examples` |
+| PM0610 | `not gherkin` | `'not gherkin' can't come here; expected the end of the text, a '# language:' line, tags, 'Feature:', a comment or a blank line` |
+| PM0611 | a doc string never closed | `the doc string opened at 4:7 is never closed; close it with """ on its own line` |
+| PM0612 | `\| a \|⏎\| b \| c \|` | `this row has 2 cells, but the table's first row has 1 cell; every row needs the same number of cells` |
+| PM0613 | `@a b` | `'@a b' is not a tag: a tag can't contain whitespace` |
+| PM0614 | `# language: fr` | `'fr' is not a supported language; Proofmark reads English Gherkin only` |
+| PM0620 | `a ── f(a) ── g() ──▶ 1` | `a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given` |
+| PM0621 | `a ── ──▶ 1` | `the claim has no operation; write inputs ── operation ──▶ expected` |
+| PM0622 | `f() ──▶` | `the claim has nothing after '──▶'; write the expected outcome` |
+| PM0623 | `f() ──▶ 1    given` | `'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)` |
+| PM0624 | `a, , b ── f() ──▶ 1` | `an input is missing before this comma; write inputs as a, b ── operation` |
+| PM0625 | `f() ──▶ 1    given g() ──▶` | `a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created` |
+| PM0626 | `When f() ──▶ 1` | `a When has no outcome; move '──▶' and what follows into a Then step` |
+| PM0627 | `Then` with nothing after it | `the step is empty; write an expression after 'Then'` |
+| PM0628 | `(d = f() == 1)⏎(d = f() == 2)` in one block | `'d' is already defined at 1:2; give each definition its own name` |
+| PM0630 | an Examples column `the result` | `'the result' is not a name; an Examples column is a name, e.g. answer` |
+| PM0631 | `When f(<a>, a)` with a column `a` | `'a' names an Examples column; write <a> for the column, or rename the column` |
+
+## Hosts (PM09xx)
+
+Reported by `HostCatalog` at the document's first line; a host's own reading errors use the host's own codes.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0901 | `notes.txt`, no host reads it | `no host reads 'notes.txt'; the hosts are yaml-claims` |
+| PM0902 | two hosts read `add.claims.yaml` | `a and b each read 'add.claims.yaml'; a document has one host, so narrow what all but one of them read` |
+| PM0903 | the host throws | `the yaml-claims host failed on 'add.claims.yaml'; the fault is in the host, not in the document` |
+| PM0904 | text mapped to `other.yaml` | `the yaml-claims host mapped text to 'other.yaml' while reading 'add.claims.yaml'; a host maps text into the document it read` |
