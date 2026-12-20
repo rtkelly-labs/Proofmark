@@ -60,5 +60,6 @@ The [public API guide](../public-api.md) shows how to handle the result.
 ## Diagnostics
 
 `Diagnostic` values carry a stable `PMxxxx` code, one-sentence message (plus optional hint after `;`), `Span`, UTF-16
-host `Position` and optional `Related` position (e.g. where an unclosed `(` opened). Hosts remap both `Position` and
-`Related` through `MessageWith` so errors point into the original document.
+host `Position` and optional `Related` position (e.g. where an unclosed `(` opened). Supply the host line and column
+when constructing `Source`, or map the primary `Position` separately. `MessageWith` formats only the `Related`
+position embedded in the message.

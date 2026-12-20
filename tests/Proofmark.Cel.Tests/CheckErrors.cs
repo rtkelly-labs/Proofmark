@@ -342,6 +342,19 @@ public sealed class CheckErrors
     }
 
     [Fact]
+    public void An_empty_loop_preserves_a_dynamic_initial_value()
+    {
+        var loop = new ComprehensionExpr(
+            "x", new ListExpr([]), "@r", new IdentifierExpr("seed"), new ConstantExpr(Value.True),
+            new ConstantExpr(Value.Of(1L)), new IdentifierExpr("@r"), new CallExpr(null, "all", []));
+        var result = Checker.Check(loop, new Source(""), Shape.Empty.WithVariable("seed", ExprType.Dyn));
+        Assert.True(result.Succeeded);
+        Assert.Equal(ExprType.Dyn, result.Type);
+        var seed = Value.Of("unchanged");
+        Assert.Equal(seed, Evaluation.Evaluator.Evaluate(loop, new Dictionary<string, Value> { ["seed"] = seed }));
+    }
+
+    [Fact]
     public void A_macro_label_cannot_override_an_explicit_loop()
     {
         var parsed = Assert.IsType<ComprehensionExpr>(Parser.Parse("[1].all(x, true)").Expression);

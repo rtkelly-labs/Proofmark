@@ -156,7 +156,8 @@ public static class Checker
             _scopes.Add(accumulatorScope);
             Bool(loop.Condition, "the loop condition");
             var step = Type(loop.Step);
-            accumulatorScope[loop.Accumulator] = Types.Join(accumulator, step);
+            // The loop may finish without taking a step, leaving the initial value intact.
+            accumulatorScope[loop.Accumulator] = Types.Unify(accumulator, step);
             _scopes.RemoveAt(_scopes.Count - 1);
             _scopes.RemoveAt(_scopes.Count - 1);
             _scopes.Add(accumulatorScope);
