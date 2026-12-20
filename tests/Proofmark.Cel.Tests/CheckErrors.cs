@@ -312,6 +312,22 @@ public sealed class CheckErrors
             "x", new ListExpr([new ConstantExpr(Value.Of(1L)), new ConstantExpr(Value.Of(2L))]), "@r", new ConstantExpr(Value.Of(0L)),
             new CallExpr(null, Operators.NotEqual, [x, new ConstantExpr(Value.Of(1L))]), new CallExpr(null, Operators.Add, [result, x]), result, loop.Macro);
         Assert.Equal("0", Evaluation.Evaluator.Evaluate(stops, new Dictionary<string, Value>()).ToString());
+        var acc = new IdentifierExpr("@s");
+        var nested = new ComprehensionExpr(
+            "y", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@s", new ConstantExpr(Value.Of(0L)),
+            new ConstantExpr(Value.True), new CallExpr(null, Operators.Add, [acc, loop]), acc, new CallExpr(null, "sum", []));
+        Assert.Equal(ExprType.Int, Checker.Check(nested, new Source(""), Shape.Empty).Type);
+    }
+
+    [Fact]
+    public void Comprehension_scopes_shadow_and_refine_optional_macros_without_leaking()
+    {
+        var shape = Shape.Empty
+            .WithVariable("xs", ExprType.ListOf(ExprType.MapOf(ExprType.String, ExprType.Int)))
+            .WithVariable("m", ExprType.MapOf(ExprType.String, ExprType.Int));
+        Assert.Equal(ExprType.ListOf(ExprType.Bool), Checker.Check(Parser.Parse("xs.map(x, m.a == x.a)"), shape).Type);
+        Assert.Equal(ExprType.OptionalOf(ExprType.Int), Checker.Check(Parser.Parse("optional.of(1).optMap(v, v)"), Shape.Empty).Type);
+        Assert.Equal(ExprType.ListOf(ExprType.OptionalOf(ExprType.Int)), Checker.Check(Parser.Parse("[optional.of(1)].map(o, o.optMap(v, v))"), Shape.Empty).Type);
     }
 
     [Fact]

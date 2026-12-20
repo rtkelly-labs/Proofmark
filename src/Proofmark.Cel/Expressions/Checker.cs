@@ -79,8 +79,10 @@ public static class Checker
 
     private sealed class Walker(Source source, IShape shape, string container)
     {
-        private readonly List<Dictionary<string, ExprType>> _scopes = [];
+        private List<(string Name, ExprType Type)>? _scope;
         private int _work;
+
+        private List<(string Name, ExprType Type)> Scope => _scope ??= [];
 
         public List<Diagnostic> Diagnostics { get; } = [];
 
@@ -117,14 +119,14 @@ public static class Checker
 
         private bool Local(string name)
         {
-            if (QualifiedNames.Rooted(name))
+            if (QualifiedNames.Rooted(name) || _scope is not { } scope)
             {
                 return false;
             }
 
-            foreach (var scope in _scopes)
+            for (var i = scope.Count - 1; i >= 0; i--)
             {
-                if (scope.ContainsKey(name))
+                if (string.Equals(scope[i].Name, name, StringComparison.Ordinal))
                 {
                     return true;
                 }
@@ -135,11 +137,14 @@ public static class Checker
 
         private ExprType Name(IdentifierExpr identifier)
         {
-            for (var i = _scopes.Count - 1; i >= 0 && !QualifiedNames.Rooted(identifier.Name); i--)
+            if (!QualifiedNames.Rooted(identifier.Name) && _scope is { } scope)
             {
-                if (_scopes[i].TryGetValue(identifier.Name, out var bound))
+                for (var i = scope.Count - 1; i >= 0; i--)
                 {
-                    return bound;
+                    if (string.Equals(scope[i].Name, identifier.Name, StringComparison.Ordinal))
+                    {
+                        return scope[i].Type;
+                    }
                 }
             }
 
@@ -219,29 +224,34 @@ public static class Checker
             }
 
             var two = loop.Variable2.Length > 0;
-            var scope = new Dictionary<string, ExprType>(StringComparer.Ordinal);
+            var first = two ? 2 : 1;
+            ExprType item;
+            ExprType? second = null;
             if (two)
             {
                 var (key, value) = MacroRules.Pair(range) ?? (Report(TypeErrors.Range(source, loop.Range, macro, range)), ExprType.Error);
-                scope[loop.Variable] = key;
-                scope[loop.Variable2] = value;
+                item = key;
+                second = value;
             }
             else
             {
-                scope[loop.Variable] = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
+                item = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
             }
 
-            var item = scope[loop.Variable];
             if (!loop.IsMacroExpansion)
             {
-                return Loop(loop, scope);
+                return Loop(loop, item, second);
             }
 
-            _scopes.Add(scope);
+            var scope = Scope;
+            scope.Add((loop.Variable, item));
+            if (two)
+            {
+                scope.Add((loop.Variable2, second!));
+            }
 
             // The macro's own arguments, after its variables: a condition, a transform, or a filter and a transform.
             var arguments = loop.Macro.Arguments;
-            var first = two ? 2 : 1;
             var result = macro switch
             {
                 "all" or "exists" or "exists_one" or "existsOne" or "filter" => Condition(arguments[first], macro, MacroRules.Result(macro, item, null)!),
@@ -249,9 +259,9 @@ public static class Checker
                     => Condition(arguments[first], macro, MacroRules.Result(macro, item, Type(arguments[first + 1]))!),
                 // Stryker disable once String : without this arm the general loop check gives the same list type
                 "map" or "transformList" or "transformMap" => MacroRules.Result(macro, item, Type(arguments[first]))!,
-                _ => Loop(loop, scope),
+                _ => Loop(loop, item, second),
             };
-            _scopes.RemoveAt(_scopes.Count - 1);
+            scope.RemoveRange(scope.Count - first, first);
             return result;
         }
 
@@ -260,9 +270,10 @@ public static class Checker
         {
             var macro = loop.Macro.Function;
             var value = TypeRules.Unwrapped(range) ?? Report(TypeErrors.OptionalRange(source, loop.Range, macro, range));
-            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = value });
+            var scope = Scope;
+            scope.Add((loop.Variable, value));
             var transform = Type(loop.Macro.Arguments[1]);
-            _scopes.RemoveAt(_scopes.Count - 1);
+            scope.RemoveAt(scope.Count - 1);
             if (value.Kind == TypeKind.Error || transform.Kind == TypeKind.Error)
             {
                 return ExprType.Error;
@@ -274,21 +285,30 @@ public static class Checker
         }
 
         /// <summary>A comprehension built in code rather than by a macro: checked node by node.</summary>
-        private ExprType Loop(ComprehensionExpr loop, Dictionary<string, ExprType> variableScope)
+        private ExprType Loop(ComprehensionExpr loop, ExprType item, ExprType? second)
         {
             var accumulator = Type(loop.Initial);
-            var accumulatorScope = new Dictionary<string, ExprType>(StringComparer.Ordinal) { [loop.Accumulator] = accumulator };
-            _scopes.Add(variableScope);
-            _scopes.Add(accumulatorScope);
+            var scope = Scope;
+            var baseCount = scope.Count;
+            scope.Add((loop.Variable, item));
+            if (second is not null)
+            {
+                scope.Add((loop.Variable2, second));
+            }
+
+            scope.Add((loop.Accumulator, accumulator));
             Bool(loop.Condition, "the loop condition");
             var step = Type(loop.Step);
             // The loop may finish without taking a step, leaving the initial value intact.
-            accumulatorScope[loop.Accumulator] = Types.Unify(accumulator, step);
-            _scopes.RemoveAt(_scopes.Count - 1);
-            _scopes.RemoveAt(_scopes.Count - 1);
-            _scopes.Add(accumulatorScope);
+            var unified = Types.Unify(accumulator, step);
+            while (scope.Count > baseCount)
+            {
+                scope.RemoveAt(scope.Count - 1);
+            }
+
+            scope.Add((loop.Accumulator, unified));
             var result = Type(loop.Result);
-            _scopes.RemoveAt(_scopes.Count - 1);
+            scope.RemoveAt(scope.Count - 1);
             return result;
         }
 
@@ -515,18 +535,16 @@ public static class Checker
                 return false;
             }
 
-            var scope = new Dictionary<string, ExprType>(StringComparer.Ordinal);
+            var scope = Scope;
             for (var i = 0; i < lambda.Parameters.Count; i++)
             {
-                scope[lambda.Parameters[i]] = function.Arguments[i].Kind == TypeKind.Parameter ? ExprType.Dyn : function.Arguments[i];
+                scope.Add((lambda.Parameters[i], function.Arguments[i].Kind == TypeKind.Parameter ? ExprType.Dyn : function.Arguments[i]));
             }
 
-            _scopes.Add(scope);
             if (++_work > WorkLimit)
             {
                 throw new WorkExceeded();
             }
-
             var before = Diagnostics.Count;
             var body = Type(lambda.Body);
             var clean = Diagnostics.Count == before;
@@ -535,7 +553,7 @@ public static class Checker
                 Diagnostics.RemoveAt(Diagnostics.Count - 1);
             }
             var fits = clean && Types.Fits(body, function.Arguments[function.Arguments.Count - 1], bindings);
-            _scopes.RemoveAt(_scopes.Count - 1);
+            scope.RemoveRange(scope.Count - lambda.Parameters.Count, lambda.Parameters.Count);
             return fits;
         }
 
