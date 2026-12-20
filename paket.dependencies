@@ -17,7 +17,7 @@ nuget coverlet.MTP ~> 10.1 lowest_matching: false
 
 // Repo-specific dependencies below (never touched by foundations).
 
-// Public API tracking (src/Proofmark.Cel): every public API change appears in a PublicAPI diff.
+// Public API tracking: every public API change appears in a PublicAPI diff.
 nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 // Architecture rules (tests/Proofmark.Architecture.Tests): public value shape, static state and snapshots, read from IL.
@@ -25,6 +25,26 @@ nuget TngTech.ArchUnitNET = 0.13.5
 
 // Property-based laws in the test suites.
 nuget CsCheck = 5.0.2
+
+// Generator tests (tests/Proofmark.Generator.Tests) drive the generator with the Roslyn it is built against.
+nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+
+// Pipeline-trace snapshots (tests/Proofmark.Regression.Tests). 33.8 is the last release on xunit.v3 4.0.3.
+nuget Verify.XunitV3 = 33.8.0
+
+// The source generator (src/Proofmark.Generator) is a netstandard2.0 compiler component. Roslyn 4.14 is the oldest
+// compiler it supports (the .NET 9.0.300 SDK); a newer one would refuse to load in older SDKs.
+group Generator
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: netstandard2.0
+
+  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+  nuget Microsoft.CodeAnalysis.Analyzers = 3.11.0
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
+  nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 group Build
   git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d

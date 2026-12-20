@@ -1,0 +1,2 @@
+# guards: a file no host reads is reported at its first line, and nothing else runs
+# expect: PM0901 at orphan.txt:1:1

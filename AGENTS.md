@@ -28,16 +28,17 @@ Proofmark is built in layers over one expression tree:
   and `SpecParser` (`netstandard2.0;net10.0;net11.0`).
 - **Proofmark.Hosting** (`src/Proofmark.Hosting`) — host plugin contract, `HostCatalog` and source-mapped
   `FragmentWriter` (`netstandard2.0;net10.0;net11.0`).
+- **Proofmark.Generator & Proofmark.Testing** (`src/Proofmark.Generator`, `src/Proofmark.Testing`) — incremental
+  Roslyn source generator (`netstandard2.0`) emitting xUnit v3 tests and fakes, plus the NativeAOT-safe runtime
+  verdict & call-recording helpers (`net10.0;net11.0`).
 - **Error catalogue** (`docs/errors.md`) — every `PMxxxx` code is checked by the test suites.
 
 ## Repository layout
 
-- `src/Proofmark.Cel/`, `src/Proofmark.Scenarios/`, `src/Proofmark.Hosting/` — packable libraries
-  (`netstandard2.0;net10.0;net11.0`), NativeAOT- and trim-friendly (`IsAotCompatible`, `IsTrimmable`),
-  with package validation, `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Scenarios.Tests/`, `tests/Proofmark.Hosting.Tests/` — xUnit v3 suites;
-  `tests/Proofmark.Architecture.Tests/` — ArchUnitNET + Cecil IL guards;
-  `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
+- `src/Proofmark.Cel/`, `src/Proofmark.Scenarios/`, `src/Proofmark.Hosting/`, `src/Proofmark.Generator/`,
+  `src/Proofmark.Testing/` — core libraries with package validation, `.snupkg` and PublicAPI tracking.
+- `tests/Proofmark.{Cel,Scenarios,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
+  (unit, CsCheck laws, Verify traces, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and `0.0.0-dev`;
   `tests/` imports `Common.Tests.props`, adds `tests/Shared/*.cs` (seeded order, culture check) and holds

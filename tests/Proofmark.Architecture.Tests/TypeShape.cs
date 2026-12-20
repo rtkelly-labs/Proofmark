@@ -18,6 +18,8 @@ public sealed class TypeShape
         ["Proofmark.Cel"] = ["Proofmark.AotSmoke", "Proofmark.Cel.Tests", "Proofmark.Scenarios"],
         ["Proofmark.Scenarios"] = ["Proofmark.Scenarios.Tests"],
         ["Proofmark.Hosting"] = ["Proofmark.Hosting.Tests"],
+        ["Proofmark.Testing"] = [],
+        ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Regression.Tests"],
     };
 
     [Fact]

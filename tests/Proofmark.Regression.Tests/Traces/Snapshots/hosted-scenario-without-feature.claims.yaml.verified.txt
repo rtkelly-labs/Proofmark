@@ -1,0 +1,13 @@
+host ✓ yaml-claims: 1 fragment
+fragment 1: gherkin under 'add' at hosted-scenario-without-feature.claims.yaml:8:5
+  gherkin ✗ → scenario ✓ → expression ✓
+    error PM0610 at hosted-scenario-without-feature.claims.yaml:8:5
+        Scenario: adds two numbers
+        ^ 'Scenario: adds two numbers' can't come here; expected the end of the text, a '# language:' line, tags, 'Feature:', a comment or a blank line
+    error PM0610 at hosted-scenario-without-feature.claims.yaml:9:7
+          When add(1, 2)
+          ^ 'When add(1, 2)' can't come here; expected the end of the text, a '# language:' line, tags, 'Feature:', a comment or a blank line
+    error PM0610 at hosted-scenario-without-feature.claims.yaml:10:7
+          Then 3
+          ^ 'Then 3' can't come here; expected the end of the text, a '# language:' line, tags, 'Feature:', a comment or a blank line
+  stopped at gherkin

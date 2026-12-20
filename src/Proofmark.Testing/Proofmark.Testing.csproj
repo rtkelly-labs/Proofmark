@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runtime helpers that generated tests call: stand-in call logs, claim verdicts and their messages. It takes no
+       test-framework dependency; a failed claim throws Proofmark's own exception, which every framework reports. -->
+  <PropertyGroup>
+    <AssemblyName>Proofmark.Testing</AssemblyName>
+    <Description>Runtime helpers for the tests Proofmark generates from claims: stand-ins and verdict messages.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageId>Proofmark.Testing</PackageId>
+    <PackageTags>proofmark;claims;testing;dotnet</PackageTags>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <!-- CA1032: ClaimFailedException is only thrown by Verdict, always with a stable code; the parameterless and
+         message-only constructors would make one without a code. -->
+    <NoWarn>$(NoWarn);CA1032</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

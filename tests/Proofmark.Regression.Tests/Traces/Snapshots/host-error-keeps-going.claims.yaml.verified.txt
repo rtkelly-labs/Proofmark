@@ -1,0 +1,9 @@
+host ✗ yaml-claims: 1 fragment
+  error YH02 at host-error-keeps-going.claims.yaml:4:5
+    - "1 ── add(a) ──▶ 1
+      ^ this quoted claim is never closed; end it with '"'
+fragment 1: claims under 'add' at host-error-keeps-going.claims.yaml:5:5
+  claim ✓ → expression ✓
+  claim at host-error-keeps-going.claims.yaml:5:5: when 1 ── add(a)  then 2
+    round trip line ✓; scenario ✓
+check ⋯ not wired: claims are typed through IShapeSource and run by generated tests, which don't exist yet
