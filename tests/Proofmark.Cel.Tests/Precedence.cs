@@ -2,7 +2,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Every operator pair nests as CEL nests it.</summary>
 public sealed class Precedence
 {
     [Theory]

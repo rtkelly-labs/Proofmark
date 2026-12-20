@@ -163,7 +163,6 @@ public sealed class ExprType : IEquatable<ExprType>
         return text.ToString();
     }
 
-    /// <summary>The type in a sentence: <c>an int</c>, <c>a list of ints</c>.</summary>
     internal string Describe() => Kind switch
     {
         TypeKind.Dyn => "a value of any type",
@@ -181,7 +180,6 @@ public sealed class ExprType : IEquatable<ExprType>
         _ => "an error",
     };
 
-    /// <summary>The conversion function that makes a value of this type, if there is one.</summary>
     internal string? Conversion() => Kind switch
     {
         TypeKind.Bool => "bool",

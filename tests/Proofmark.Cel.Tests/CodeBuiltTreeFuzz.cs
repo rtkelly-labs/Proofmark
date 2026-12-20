@@ -6,7 +6,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for arbitrary code-built expression trees through print, check, evaluate and hashing.</summary>
 public sealed class CodeBuiltTreeFuzz
 {
     private static readonly string[] Names = ["", "x", "y", "@r", "p", "size"];

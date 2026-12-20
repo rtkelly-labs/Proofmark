@@ -3,11 +3,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// The spec surface's lambdas: <c>x => x + 1</c>, <c>(a, b) => a + b</c> and <c>() => Ok</c> appear as call arguments,
-/// and as a definition's value through <see cref="Spec.ParseDefinitionValue"/>; nowhere else. Strict CEL refuses them
-/// all (PM0410, in ParseErrors and ExpressionModes).
-/// </summary>
 public sealed class Lambdas
 {
     [Theory]

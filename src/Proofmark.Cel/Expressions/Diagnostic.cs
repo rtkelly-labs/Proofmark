@@ -3,8 +3,7 @@ using System.Text;
 namespace Proofmark.Expressions;
 
 /// <summary>
-/// Non-throwing refusal value carrying a stable code, message, span and host position.
-/// See <c>docs/design/cel.md#diagnostics</c> for related-span remapping and rendering rules.
+/// A problem in a source document. Use <see cref="Code"/> for program logic and <see cref="Render"/> for display.
 /// </summary>
 /// <example>
 /// <code>
@@ -14,7 +13,6 @@ namespace Proofmark.Expressions;
 /// </example>
 public sealed class Diagnostic
 {
-    /// <summary>The longest stretch of the source line a rendered diagnostic shows.</summary>
     internal const int EchoLimit = 60;
 
     private readonly string _line;
@@ -22,7 +20,7 @@ public sealed class Diagnostic
     private readonly Func<string, string> _message;
     // _line is already the bounded window, so a diagnostic keeps no copy of a whole source line.
 
-    /// <summary>A diagnostic about a span of a source. Other Proofmark layers (scenarios, claims, the generator) make their own.</summary>
+    /// <summary>Creates a diagnostic for a span of source text.</summary>
     /// <param name="code">The stable code, such as <c>PM0103</c>.</param>
     /// <param name="message">One sentence in Proofmark's words, with a hint after a semicolon when the fix is known.</param>
     /// <param name="source">The text the span points into, with its host position.</param>
@@ -53,7 +51,7 @@ public sealed class Diagnostic
         Message = message(Related?.ToString() ?? string.Empty);
     }
 
-    /// <summary>The stable code, such as <c>PM0103</c>; see <c>docs/errors.md#syntax-pm01xx</c>.</summary>
+    /// <summary>The stable code, such as <c>PM0103</c>.</summary>
     public string Code { get; }
 
     /// <summary>The sentence that says what was expected and what was found, without the code.</summary>

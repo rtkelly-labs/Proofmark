@@ -37,10 +37,7 @@ public enum ValueKind
     Error,
 }
 
-/// <summary>
-/// A runtime CEL value; operations in <see cref="ValueOperations"/> return <see cref="ErrorValue"/> instead of throwing.
-/// See <c>docs/design/cel.md#values-and-equality</c> for structural vs language equality.
-/// </summary>
+/// <summary>A runtime value. <c>Equals</c> distinguishes numeric kinds. Use <see cref="ValueOperations.Equal"/> for language equality.</summary>
 /// <example>
 /// <code>
 /// Value.Of(2).ToString()                         ──▶ "2"
@@ -152,7 +149,6 @@ public abstract class Value : IEquatable<Value>
     /// <inheritdoc/>
     public abstract override int GetHashCode();
 
-    /// <summary>A hash of items in order, for values that compare item by item.</summary>
     private protected static int Ordered<T>(IEnumerable<T> items, Func<T, int> hash)
     {
         var total = 17;
@@ -167,16 +163,12 @@ public abstract class Value : IEquatable<Value>
     internal abstract void Write(StringBuilder text);
 }
 
-/// <summary><c>null</c>.</summary>
 internal sealed class NullValue : Value
 {
-    /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Null;
 
-    /// <inheritdoc/>
     public override bool Equals(Value? other) => other is NullValue;
 
-    /// <inheritdoc/>
     public override int GetHashCode() => 0;
 
     internal override void Write(StringBuilder text) => text.Append("null");
@@ -258,7 +250,7 @@ public sealed class DoubleValue(double number) : Value
 
     internal override void Write(StringBuilder text) => text.Append(Format(Number));
 
-    /// <summary>A double as a literal: always with a <c>.</c> or an exponent, so it reads back as a double.</summary>
+    // Keep a decimal point or exponent so parsing preserves the double kind.
     internal static string Format(double number)
     {
         if (double.IsNaN(number))
@@ -311,7 +303,6 @@ public sealed class BytesValue : Value
     /// <summary>The bytes, as a read-only view.</summary>
     public IReadOnlyList<byte> Bytes => new System.Collections.ObjectModel.ReadOnlyCollection<byte>(_bytes);
 
-    /// <summary>How many bytes there are, without a view.</summary>
     internal int Length => _bytes.Length;
 
     /// <inheritdoc/>
@@ -326,7 +317,7 @@ public sealed class BytesValue : Value
 /// <summary>A list.</summary>
 public sealed class ListValue : Value
 {
-    /// <summary>A list that owns <paramref name="items"/>: callers pass a list nothing else holds.</summary>
+    // The caller must transfer exclusive ownership of the list.
     internal ListValue(IList<Value> items) => Items = new System.Collections.ObjectModel.ReadOnlyCollection<Value>(items);
 
     /// <inheritdoc/>

@@ -4,10 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// The spec surface's named call arguments, <c>NewPet(name: "Rex")</c>, which strict CEL refuses (PM0409): positional arguments first, then named ones, each name once. The
-/// checker binds a name to the overload's parameter of that name, as C# does.
-/// </summary>
 public sealed class Arguments
 {
     private static readonly Shape Pets = Shape.Empty

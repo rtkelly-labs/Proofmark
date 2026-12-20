@@ -114,10 +114,6 @@ public static partial class ValueOperations
         };
     }
 
-    /// <summary>
-    /// The shortest decimal that reads back as the same double, written with an exponent below 1e-4 and from 1e6
-    /// (as Go's <c>%g</c> writes it, which CEL implementations share).
-    /// </summary>
     internal static string Shortest(double number)
     {
         if (double.IsNaN(number))

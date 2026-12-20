@@ -3,8 +3,7 @@ using Proofmark.Values;
 namespace Proofmark.Expressions;
 
 /// <summary>
-/// Pure CEL typing rules over <see cref="ExprType"/> alone; returning <c>null</c> signals a mismatch.
-/// See <c>docs/design/cel.md#checking-and-rules</c> for rule composition with <see cref="Checker"/>.
+/// Checks individual typing rules without building a tree. A <c>null</c> result signals a mismatch.
 /// </summary>
 /// <example>
 /// <code>
@@ -44,7 +43,7 @@ public static class TypeRules
         _ => null,
     };
 
-    /// <summary>The type of a list literal: its elements' one type, or <c>list(dyn)</c> when they differ.</summary>
+    /// <summary>Infers a list type, using <c>dyn</c> where element types disagree, including inside nested lists.</summary>
     /// <param name="elements">The elements' types, in order.</param>
     /// <returns>The list type.</returns>
     public static ExprType List(IReadOnlyList<ExprType> elements) => ExprType.ListOf(Types.JoinAll(elements));
@@ -111,11 +110,6 @@ public static class TypeRules
 /// </example>
 public static class OperatorRules
 {
-    /// <summary>The built-in overloads of an operator (named as in <see cref="Operators"/>) or function.</summary>
-    /// <param name="function">The operator or function name.</param>
-    /// <returns>Its overloads, receiver forms included; none for a name CEL doesn't define.</returns>
-    public static IReadOnlyList<FunctionOverload> Overloads(string function) => Builtins.Of(function);
-
     /// <summary>The result of the first built-in overload that takes these positional argument types.</summary>
     /// <param name="function">The operator or function name.</param>
     /// <param name="receiver">The receiver's type for <c>a.f(...)</c>, or <c>null</c> for <c>f(...)</c>.</param>
@@ -124,7 +118,7 @@ public static class OperatorRules
     public static ExprType? Resolve(string function, ExprType? receiver, IReadOnlyList<ExprType> arguments)
     {
         var bindings = new Dictionary<string, ExprType>(StringComparer.Ordinal);
-        foreach (var overload in Overloads(function))
+        foreach (var overload in Builtins.Of(function))
         {
             bindings.Clear();
             if ((overload.Receiver is null) == (receiver is null) && Fits(overload, receiver, arguments, [], bindings))
@@ -136,12 +130,6 @@ public static class OperatorRules
         return null;
     }
 
-    /// <summary>
-    /// Whether one overload takes a receiver and arguments, parameter <c>p</c> taking argument <c>order[p]</c> (or
-    /// argument <c>p</c> when <paramref name="order"/> is empty), binding its type parameters into
-    /// <paramref name="bindings"/>. A <c>null</c> argument type (a spec surface lambda, which the checker fits to the
-    /// bound parameter afterwards) is skipped. Allocation-free: the checker runs it per overload tried.
-    /// </summary>
     internal static bool Fits(FunctionOverload overload, ExprType? receiver, IReadOnlyList<ExprType?> arguments, int[] order, Dictionary<string, ExprType> bindings)
     {
         if (overload.Parameters.Count != arguments.Count || (receiver is not null && !Types.Fits(receiver, overload.Receiver!, bindings)))

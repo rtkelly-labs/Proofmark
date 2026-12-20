@@ -3,8 +3,10 @@ using Proofmark.Values;
 
 namespace Proofmark.Expressions;
 
-/// <summary>The tree of a text, or why it has none, as the <see cref="Parser"/> gives it.</summary>
-public sealed record ParseResult
+/// <summary>
+/// The result of <see cref="Parser"/>. Use <c>Expression</c> when parsing succeeds, or inspect <c>Diagnostics</c> when it fails.
+/// </summary>
+public sealed class ParseResult
 {
     internal ParseResult(Source source, Expr? expression, IReadOnlyList<Diagnostic> diagnostics)
     {
@@ -26,10 +28,7 @@ public sealed record ParseResult
     public bool Succeeded => Expression is not null;
 }
 
-/// <summary>
-/// Precedence-climbing parser for strict CEL that expands macros and returns diagnostics without throwing.
-/// See <c>docs/design/cel.md#parsing</c> for grammar precedence, macro expansion and strict-surface rules.
-/// </summary>
+/// <summary>Parses strict CEL expressions, expands macros and reports syntax errors as diagnostics.</summary>
 /// <example>
 /// <code>
 /// Parser.Parse("1 + 2 * 3").Expression.ToString()   ──▶ "1 + 2 * 3"
@@ -47,24 +46,17 @@ public static class Parser
         "namespace", "return", "var", "void", "while",
     };
 
-    /// <summary>Parses a strict CEL text that starts at line 1, column 1.</summary>
+    /// <summary>Parses strict CEL text starting at line 1, column 1. Inspect <c>Expression</c> for the tree and <c>Diagnostics</c> for failures.</summary>
     /// <param name="text">The expression text.</param>
-    /// <returns>The tree, or the diagnostics.</returns>
+    /// <returns>The parse result with the tree or diagnostics.</returns>
     public static ParseResult Parse(string text) => Parse(new Source(text));
 
-    /// <summary>Parses a strict CEL text whose diagnostics should point at its host document.</summary>
+    /// <summary>Parses strict CEL text whose diagnostics point into its host document.</summary>
     /// <param name="source">The expression text and its host position.</param>
-    /// <returns>The tree, or the diagnostics.</returns>
+    /// <returns>The parse result with the tree or diagnostics that use the host position.</returns>
     public static ParseResult Parse(Source source) => Parse(source, spec: false, definition: false);
 
-    /// <summary>
-    /// Parses a text, reading the <see cref="SpecForm"/>s too when <paramref name="spec"/> is set. Only the spec surface's
-    /// front end, in Proofmark.Scenarios, asks for them; a <paramref name="definition"/> value may be a lambda as a whole.
-    /// </summary>
-    /// <param name="source">The expression text and its host position.</param>
-    /// <param name="spec">Whether to read the spec surface's forms, which strict CEL refuses.</param>
-    /// <param name="definition">Whether the text is a named definition's value, which may be a lambda (spec only).</param>
-    /// <returns>The tree, or the diagnostics.</returns>
+    // Only the spec parser admits named arguments and lambdas. A definition can itself be a lambda.
     internal static ParseResult Parse(Source source, bool spec, bool definition)
     {
         source ??= new Source(string.Empty);
@@ -84,16 +76,11 @@ public static class Parser
         }
     }
 
-    /// <summary>Why a parse stopped: the first fault ends it, so its message is exact.</summary>
     private sealed class Refusal(Diagnostic diagnostic) : Exception(diagnostic.Message)
     {
         public Diagnostic Diagnostic { get; } = diagnostic;
     }
 
-    /// <summary>
-    /// Reads tokens into a tree: strict CEL, or with the <paramref name="spec"/> surface's forms, where a
-    /// <paramref name="definition"/> value may be a lambda as a whole.
-    /// </summary>
     private sealed class Reader(Source source, IReadOnlyList<Token> tokens, bool spec, bool definition)
     {
         private int _at;
@@ -132,7 +119,6 @@ public static class Parser
             return Made(new CallExpr(null, Operators.Conditional, [condition, whenTrue, whenFalse], Span.Cover(condition.Span, whenFalse.Span)), question);
         }
 
-        /// <summary>The binary levels, lowest first: <c>||</c>, <c>&amp;&amp;</c>, relations, additive, multiplicative.</summary>
         private Expr Binary(int level)
         {
             var left = level == 4 ? Unary() : Binary(level + 1);
@@ -193,7 +179,7 @@ public static class Parser
 
         private static bool IsPostfix(TokenKind kind) => kind is TokenKind.Dot or TokenKind.OpenBracket or TokenKind.OpenParen;
 
-        /// <summary>A literal after a minus: the negated value, which for an int may be the most negative one.</summary>
+        // Parse the sign with the magnitude so long.MinValue is representable.
         private Value Negative(Token literal)
         {
             if (literal.Literal is IntValue i)
@@ -326,10 +312,6 @@ public static class Parser
             return new MapEntry(key, Expression());
         }
 
-        /// <summary>
-        /// Call arguments after an open parenthesis: positional ones, then named ones (<c>name: value</c>), each name
-        /// once; any may be a lambda.
-        /// </summary>
         private (List<Expr> Values, List<string> Names) Arguments(Token open)
         {
             var values = new List<Expr>();
@@ -371,15 +353,12 @@ public static class Parser
             return (name, LambdaAhead() ? Lambda(zero ? SpecForm.ZeroArgumentLambda : SpecForm.Lambda) : Expression());
         }
 
-        /// <summary>A spec surface form the reader has found: read on in spec mode, refused in strict CEL.</summary>
         private Token Admit(SpecForm form, Token at) => spec
             ? at
             : throw Refused(form == SpecForm.NamedArgument ? SyntaxErrors.NamedArgument(source, at) : SyntaxErrors.StrictLambda(source, LambdaSpan()));
 
-        /// <summary>A lambda where none may stand: strict CEL has no lambdas, and the spec surface takes one only as an argument or a definition.</summary>
         private Diagnostic MisplacedLambda() => spec ? SyntaxErrors.Lambda(source, LambdaSpan()) : SyntaxErrors.StrictLambda(source, LambdaSpan());
 
-        /// <summary>A lambda, where <see cref="LambdaAhead"/> has found one; strict CEL refuses it.</summary>
         private LambdaExpr Lambda(SpecForm form)
         {
             var start = Admit(form, Current).Span;
@@ -414,11 +393,9 @@ public static class Parser
             return Made(new LambdaExpr(names, body, Span.Cover(start, body.Span)), Previous);
         }
 
-        /// <summary>Whether a lambda starts here: <c>x =&gt;</c>, <c>(a, b) =&gt;</c> or <c>() =&gt;</c>.</summary>
         // Stryker disable once Equality : a lambda's arrow is never the first token
         private bool LambdaAhead() => LambdaEnd() >= 0;
 
-        /// <summary>The index of the lambda's <c>=&gt;</c> token, or -1 when no lambda starts here.</summary>
         private int LambdaEnd()
         {
             if (Current.Kind == TokenKind.Identifier)
@@ -542,10 +519,9 @@ public static class Parser
             };
 
             ComprehensionExpr Loop(Expr initial, Expr condition, Expr step, Expr outcome)
-                => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span);
+                => new(variable.Name, target, Accumulator, initial, condition, step, outcome, call, span) { IsMacroExpansion = true };
         }
 
-        /// <summary>Counts one level of nesting, refusing input that nests too deep for the stack.</summary>
         private void Enter()
         {
             if (++_depth > SyntaxErrors.DepthLimit)
@@ -554,7 +530,7 @@ public static class Parser
             }
         }
 
-        /// <summary>A node just built, refused if the tree has grown too deep.</summary>
+        // Even shallow parsing can build a deep tree from a long chain of operators.
         private T Made<T>(T node, Token at)
             where T : Expr
             => node.Depth > SyntaxErrors.DepthLimit ? throw Refused(SyntaxErrors.Deep(source, at)) : node;
@@ -563,7 +539,6 @@ public static class Parser
 
         private static Refusal Refused(Diagnostic diagnostic) => new(diagnostic);
 
-        /// <summary>A value was needed here.</summary>
         private Refusal Missing()
         {
             var token = Current;
@@ -576,10 +551,8 @@ public static class Parser
             };
         }
 
-        /// <summary>Something else was needed here.</summary>
         private Refusal Unexpected(string what) => Unexpected(SyntaxErrors.Want(source, what, Current));
 
-        /// <summary>Something else was needed here: <paramref name="wanted"/> says what, unless the token has its own fault.</summary>
         private Refusal Unexpected(Diagnostic wanted)
         {
             var token = Current;

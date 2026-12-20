@@ -9,8 +9,7 @@ about software behaviour: a small expression language plus an engine.
 
 ## Layers
 
-1. **Expressions** — a faithful port of a subset of CEL and a superset. It is a port, not a
-   dependency on CEL, and CEL is never part of a name in this repository.
+1. **Expressions** — a [C# implementation of a CEL subset](docs/public-api.md) with no CEL runtime dependency.
 2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
    arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
 3. **Claims** — `input ── Call(args) ──▶ expected`, for example

@@ -3,7 +3,6 @@ using Proofmark.Values;
 
 namespace Proofmark.Expressions;
 
-/// <summary>The checker's diagnostics (PM02xx).</summary>
 internal static class TypeErrors
 {
     public const string UndeclaredName = "PM0201";
@@ -22,7 +21,6 @@ internal static class TypeErrors
     public const string BadNegation = "PM0214";
     public const string WorkLimitReached = "PM0215";
 
-    /// <summary>The most names a message lists before it says how many more there are.</summary>
     private const int ListLimit = 10;
 
     public static Diagnostic Undeclared(Source source, IdentifierExpr identifier, IEnumerable<string> names)
@@ -106,7 +104,6 @@ internal static class TypeErrors
     public static Diagnostic TooMuchWork(Source source, Expr expression, int limit)
         => new(WorkLimitReached, $"checking took more than {limit.ToString(CultureInfo.InvariantCulture)} steps; it does too much work to finish", source, expression.Span);
 
-    /// <summary>Argument or parameter types as a message lists them, each after its name, if it has one.</summary>
     private static string Arguments(IReadOnlyList<ExprType?> types, Func<int, string> name)
     {
         var each = types.Select((t, i) => name(i) + (t?.Describe() ?? "a lambda")).ToList();
@@ -118,10 +115,6 @@ internal static class TypeErrors
         };
     }
 
-    /// <summary>
-    /// The comparison rewritten with a number literal on one side changed to the other side's kind, as in
-    /// <c>1 == 1.0</c> becoming <c>1.0 == 1.0</c>; or <c>null</c> when no literal can change.
-    /// </summary>
     private static (string Text, string Conversion)? Rewrite(CallExpr call, ExprType wanted)
     {
         for (var i = 0; i < 2; i++)
@@ -145,6 +138,5 @@ internal static class TypeErrors
         _ => null,
     };
 
-    /// <summary>Where an operator's symbol is, as the parser recorded it; the whole call for a tree built in code.</summary>
     private static Span OperatorSpan(CallExpr call) => call.OperatorSpan.Length > 0 ? call.OperatorSpan : call.Span;
 }

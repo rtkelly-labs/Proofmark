@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for the checker over generated overload shapes, speculative lambda trials and code-built trees.</summary>
 public sealed class CheckerFuzz
 {
     [Fact]

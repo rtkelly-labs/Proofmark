@@ -3,10 +3,8 @@ using System.Text;
 
 namespace Proofmark.Values;
 
-/// <summary>Writes strings and bytes as literals that read back to the same value.</summary>
 internal static class Quoting
 {
-    /// <summary>A string literal in double quotes, escaping only what must be escaped.</summary>
     public static void String(StringBuilder text, string value) => String(text, value, int.MaxValue);
 
     private static void String(StringBuilder text, string value, int cap)
@@ -48,7 +46,6 @@ internal static class Quoting
         AppendCapped(text, "\"", cap);
     }
 
-    /// <summary>A bytes literal: printable ASCII as itself, every other byte as <c>\xHH</c>.</summary>
     public static void Bytes(StringBuilder text, IReadOnlyList<byte> value) => Bytes(text, value, int.MaxValue);
 
     private static void Bytes(StringBuilder text, IReadOnlyList<byte> value, int cap)
@@ -82,7 +79,7 @@ internal static class Quoting
         AppendCapped(text, "\"", cap);
     }
 
-    /// <summary>At most 60 characters of a value as written, for messages that quote untrusted input.</summary>
+    // Bound the work of quoting untrusted input in diagnostics.
     public static string Bounded(Value value)
     {
         var text = new StringBuilder(61);
@@ -90,7 +87,6 @@ internal static class Quoting
         return text.Length > 60 ? text.ToString(0, 57) + "..." : text.ToString();
     }
 
-    /// <summary>At most 60 characters of a text, ending with an ellipsis when cut.</summary>
     public static string Bounded(string text) => text.Length <= 60 ? text : text.Substring(0, 57) + "...";
 
     private static void WriteBounded(Value value, StringBuilder text, int cap)

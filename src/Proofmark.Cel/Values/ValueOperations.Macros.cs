@@ -95,7 +95,6 @@ public static partial class ValueOperations
     /// <returns><c>[1, 2, 3].filter(x, x != 2) ──▶ [1, 3]</c>.</returns>
     public static Value Filter(Value range, Func<Value, Value> predicate) => Map(range, predicate, static item => item);
 
-    /// <summary>The items a macro ranges over: a list's items or a map's keys.</summary>
     internal static IEnumerable<Value>? Items(Value range) => range switch
     {
         ListValue l => l.Items,

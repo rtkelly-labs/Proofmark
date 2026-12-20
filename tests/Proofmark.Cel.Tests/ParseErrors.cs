@@ -5,10 +5,8 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>The parser's failure catalogue, exact text. The parser never throws: bad input is a diagnostic.</summary>
 public sealed class ParseErrors
 {
-    /// <summary>Pieces of lexically tricky text: digits of every Unicode kind, number and string syntax, any character.</summary>
     private static readonly Gen<string> Fragments = Gen.OneOf(
         Any("0", "7", "\u0661", "\u0662", "\u06F3", "\u0966", "\uFF11", "\u2167", "\u00B2", "\U0001D7D8"),
         Any(".", "e", "E", "+", "-", "x", "0x", "u", "_", "a", " ", "\n", "//", "=", "()", "a:", "x =>", "() =>", "f(", ".all("),
@@ -260,7 +258,7 @@ public sealed class ParseErrors
         Assert.Equal([new Position(4, 1), new Position(4, 1), new Position(3, 5)], [source.Locate(2), source.Locate(2), source.Locate(1)]);
     }
 
-    /// <summary>The definition: walk the text to the offset, a line break starting the next line at column 1.</summary>
+    // Walk from the start to check the indexed line lookup independently.
     private static Position Counted(string text, int offset, int line, int column)
     {
         for (var i = 0; i < Math.Max(0, Math.Min(offset, text.Length)); i++)

@@ -5,14 +5,7 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests.Conformance;
 
-/// <summary>
-/// The pinned cel-conformance subset (cel-expr/cel-conformance@52622f3, restored into git-deps/cel-conformance from
-/// git-pins.json), run in strict CEL through the parser, the checker and the evaluator; it is authoritative for strict
-/// mode. A case passes when it gives its expected value, or an error where an error is expected, and the spec surface
-/// reads its text to the same tree (Shared, in ExpressionModes' terms). Cases outside Proofmark's subset are listed in
-/// skips.txt with a reason; a skipped case must still fail, and every skip entry must match a case, so the list shrinks
-/// rather than rots.
-/// </summary>
+// Every skip must still correspond to a failing case in the pinned suite.
 public sealed class ConformanceSuite
 {
     private static readonly string Root = FindRoot();
@@ -66,7 +59,6 @@ public sealed class ConformanceSuite
         Assert.Equal(Skips.Count, Skips.Select(static s => s.Key).Distinct(StringComparer.Ordinal).Count());
     }
 
-    /// <summary>Why a case doesn't hold, or <c>null</c> when it does.</summary>
     private static string? Run(TextMessage test)
     {
         if (test.Text("container") is { Length: > 0 })
@@ -134,10 +126,7 @@ public sealed class ConformanceSuite
             : $"expected {expected}, got {actual}";
     }
 
-    /// <summary>
-    /// Whether an error only says a name or function is missing when the case expected some other error, so the
-    /// case would hold only because Proofmark lacks something.
-    /// </summary>
+    // A missing feature can produce an error for the wrong reason and mask a conformance failure.
     private static bool Unsupported(ErrorValue error, TextMessage expected)
     {
         var message = string.Join(" ", expected.All<TextMessage>("errors").Select(static e => e.Text("message")));

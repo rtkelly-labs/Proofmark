@@ -22,12 +22,28 @@ public static partial class ValueOperations
     /// <param name="item">The value looked for.</param>
     /// <param name="container">The list or map.</param>
     /// <returns><c>2 in [1, 2] ──▶ true</c>, <c>"a" in {"a": 1} ──▶ true</c>, <c>1 in 1 ──▶ error</c>.</returns>
-    public static Value In(Value item, Value container) => Failed(item, container) ?? container switch
+    public static Value In(Value item, Value container) => In(item, container, null);
+
+    internal static Value In(Value item, Value container, Action<long>? spend) => Failed(item, container) ?? container switch
     {
-        ListValue l => Value.Of(l.Items.Any(i => Same(item, i))),
+        ListValue l => ContainsItem(l, item, spend),
         MapValue m => Value.Of(m.TryGet(item, out _)),
         _ => Errors.Binary("in", item, container),
     };
+
+    private static BoolValue ContainsItem(ListValue list, Value item, Action<long>? spend)
+    {
+        foreach (var candidate in list.Items)
+        {
+            spend?.Invoke(1);
+            if (ValueStructural.Equal(item, candidate, structural: false, spend))
+            {
+                return Value.True;
+            }
+        }
+
+        return Value.False;
+    }
 
     /// <summary>Indexing: a list by a whole number (an int, a uint, or a double with no fraction), or a map by key.</summary>
     /// <param name="container">The list or map.</param>
@@ -88,13 +104,12 @@ public static partial class ValueOperations
     public static Value EndsWith(Value text, Value suffix)
         => Text(text, suffix, "endsWith()", static (a, b) => a.EndsWith(b, StringComparison.Ordinal));
 
-    /// <summary>Whether a regular expression matches anywhere in a string. A pattern that is invalid, or slower than a second, is an error.</summary>
+    /// <summary>Searches a string using the supported subset of regular expressions. Invalid patterns and one-second timeouts return errors.</summary>
     /// <param name="text">The string tested.</param>
     /// <param name="pattern">The regular expression.</param>
     /// <returns><c>"tea".matches("^t.a$") ──▶ true</c>, <c>"tea".matches("(") ──▶ error</c>.</returns>
     public static Value Matches(Value text, Value pattern) => Matches(text, pattern, PatternTimeout);
 
-    /// <summary>As <see cref="Matches(Value, Value)"/>, with the time a pattern may run; tests shorten it.</summary>
     internal static Value Matches(Value text, Value pattern, TimeSpan limit)
     {
         if (Failed(text, pattern) is { } failed)
@@ -109,7 +124,9 @@ public static partial class ValueOperations
 
         try
         {
-            return Value.Of(Regex.IsMatch(s.Text, ToRe2Pattern(p.Text), RegexOptions.CultureInvariant, limit));
+            return TranslatePattern(p.Text) is { } translated
+                ? Value.Of(Regex.IsMatch(s.Text, translated, RegexOptions.CultureInvariant, limit))
+                : Errors.Pattern(p.Text);
         }
         catch (RegexMatchTimeoutException)
         {
@@ -121,15 +138,10 @@ public static partial class ValueOperations
         }
     }
 
-    /// <summary>
-    /// Translates RE2's ASCII-only shorthand classes (<c>\d</c>, <c>\D</c>, <c>\w</c>, <c>\W</c>, <c>\s</c>, <c>\S</c>)
-    /// into explicit ASCII ranges so .NET's Unicode character-class defaults match CEL's RE2 semantics, and
-    /// translates <c>$</c> outside multiline mode to <c>\z</c> so it requires the end of the text, not before a
-    /// final newline.
-    /// </summary>
-    private static string ToRe2Pattern(string pattern)
+    // Adapt ASCII classes, scalar dots and end anchors where .NET regex semantics differ.
+    private static string? TranslatePattern(string pattern)
     {
-        if (pattern.IndexOf("\\", StringComparison.Ordinal) < 0 && pattern.IndexOf("$", StringComparison.Ordinal) < 0)
+        if (pattern.IndexOfAny(['\\', '$', '.', '(']) < 0)
         {
             return pattern;
         }
@@ -144,8 +156,15 @@ public static partial class ValueOperations
             if (c == '\\' && i + 1 < pattern.Length)
             {
                 var next = pattern[++i];
+                if (!inClass && next is 'k' or >= '1' and <= '9')
+                {
+                    return null;
+                }
+
                 var replacement = next switch
                 {
+                    'b' when !inClass => @"(?-i:(?<![0-9A-Za-z_])(?=[0-9A-Za-z_])|(?<=[0-9A-Za-z_])(?![0-9A-Za-z_]))",
+                    'B' when !inClass => @"(?-i:(?<![0-9A-Za-z_])(?![0-9A-Za-z_])|(?<=[0-9A-Za-z_])(?=[0-9A-Za-z_]))",
                     'd' => inClass ? "0-9" : "[0-9]",
                     'D' => inClass ? "\u0000-\u002F\u003A-\uFFFF" : "[^0-9]",
                     'w' => inClass ? "0-9A-Za-z_" : "[0-9A-Za-z_]",
@@ -196,6 +215,12 @@ public static partial class ValueOperations
 
             if (c == '(')
             {
+                if (i + 2 < pattern.Length && pattern[i + 1] == '?' &&
+                    (pattern[i + 2] is '=' or '!' || (pattern[i + 2] == '<' && i + 3 < pattern.Length && pattern[i + 3] is '=' or '!')))
+                {
+                    return null;
+                }
+
                 if (TryFlags(pattern, i, multiline, out var consumed, out var nextMultiline))
                 {
                     if (pattern[i + consumed - 1] == ')')
@@ -226,6 +251,13 @@ public static partial class ValueOperations
                 }
 
                 _ = result.Append(')');
+                continue;
+            }
+
+            if (c == '.')
+            {
+                // Keep a surrogate pair together under quantifiers and preserve the current single-line flag.
+                _ = result.Append(@"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|(?![\uD800-\uDFFF]).)");
                 continue;
             }
 
@@ -296,7 +328,6 @@ public static partial class ValueOperations
         return true;
     }
 
-    /// <summary>How long a pattern may run.</summary>
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
 
     private static Value Text(Value text, Value part, string function, Func<string, string, bool> test)
@@ -306,10 +337,6 @@ public static partial class ValueOperations
             _ => Errors.Needs(function, "two strings", text is StringValue ? part : text),
         };
 
-    /// <summary>
-    /// A list position from an index value, or <c>null</c> when it isn't a whole number. A whole number past the long
-    /// range is clamped to it, so it is out of range rather than not whole; NaN and the infinities aren't whole.
-    /// </summary>
     private static long? Position(Value index) => index switch
     {
         IntValue i => i.Number,
@@ -319,7 +346,6 @@ public static partial class ValueOperations
         _ => null,
     };
 
-    /// <summary>The number of code points in a string: a surrogate pair is one.</summary>
     internal static int CodePoints(string text)
     {
         var count = text.Length;

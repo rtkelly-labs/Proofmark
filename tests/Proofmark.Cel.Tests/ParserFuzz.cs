@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for the parser and its front ends: arbitrary text must never make strict, spec or definition parsing throw.</summary>
 public sealed class ParserFuzz
 {
     private static readonly Gen<string> Texts = Gen.Char.Array[0, 80].Select(static chars => new string(chars));

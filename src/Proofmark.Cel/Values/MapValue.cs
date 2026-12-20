@@ -9,9 +9,9 @@ namespace Proofmark.Values;
 public sealed class MapValue : Value
 {
     private readonly System.Collections.ObjectModel.ReadOnlyCollection<KeyValuePair<Value, Value>> _entries;
-    private readonly Dictionary<MapKey, Value> _lookup;
+    private readonly Dictionary<MapKey, int> _lookup;
 
-    private MapValue(List<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, Value> lookup)
+    private MapValue(List<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, int> lookup)
     {
         _entries = entries.AsReadOnly();
         _lookup = lookup;
@@ -31,9 +31,19 @@ public sealed class MapValue : Value
     /// <param name="value">The value found, or <c>null</c>.</param>
     /// <returns>Whether the map has the key.</returns>
     public bool TryGet(Value key, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Value? value)
+        => TryGet(key, exact: false, out value);
+
+    internal bool TryGet(Value key, bool exact, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Value? value)
     {
+        if (MapKey.TryLookup(key, out var lookup) && _lookup.TryGetValue(lookup, out var index)
+            && (!exact || _entries[index].Key.Kind == key.Kind))
+        {
+            value = _entries[index].Value;
+            return true;
+        }
+
         value = null;
-        return MapKey.TryLookup(key, out var lookup) && _lookup.TryGetValue(lookup, out value);
+        return false;
     }
 
     /// <inheritdoc/>
@@ -46,7 +56,7 @@ public sealed class MapValue : Value
     internal static Value Create(IEnumerable<KeyValuePair<Value, Value>> entries)
     {
         var list = new List<KeyValuePair<Value, Value>>();
-        var lookup = new Dictionary<MapKey, Value>();
+        var lookup = new Dictionary<MapKey, int>();
         foreach (var entry in entries)
         {
             var key = entry.Key ?? Null;
@@ -71,7 +81,7 @@ public sealed class MapValue : Value
                 return Errors.RepeatedKey(key);
             }
 
-            lookup.Add(mapKey, value);
+            lookup.Add(mapKey, list.Count);
             list.Add(new KeyValuePair<Value, Value>(key, value));
         }
 
@@ -93,10 +103,9 @@ public sealed class MapValue : Value
     }
 }
 
-/// <summary>A map key, normalised so that numbers equal by value find each other.</summary>
+// Normalise numeric keys so equal numbers share a lookup slot.
 internal readonly record struct MapKey(ValueKind Kind, decimal Number, string? Text)
 {
-    /// <summary>A key for storing: only int, uint, bool and string values are keys.</summary>
     public static bool TryCreate(Value key, out MapKey mapKey)
     {
         mapKey = key switch
@@ -110,7 +119,7 @@ internal readonly record struct MapKey(ValueKind Kind, decimal Number, string? T
         return mapKey.Kind != ValueKind.Null;
     }
 
-    /// <summary>A key for looking up: as for storing, and also a double that equals an integer.</summary>
+    // An integral double can look up a key even though it cannot be stored as one.
     public static bool TryLookup(Value key, out MapKey mapKey)
     {
         if (key is DoubleValue d)

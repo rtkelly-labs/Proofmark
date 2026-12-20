@@ -5,17 +5,11 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// How many bytes each stage may allocate for fixed expressions. Allocation is deterministic, unlike time, so this is
-/// the performance gate a pull request can hold; the timings live in benchmarks/. A budget is the measured figure
-/// with about a fifth of headroom: a change that lexes twice, or puts LINQ back in a hot loop, breaks it. When a
-/// change is meant to cost more, raise the budget in the same commit and say why.
-/// </summary>
+// Budgets allow about 20% above measured allocations. Explain intentional increases alongside the change.
 public sealed class AllocationBudgets
 {
     private static readonly IReadOnlyDictionary<string, Value> NoBindings = new Dictionary<string, Value>(StringComparer.Ordinal);
 
-    /// <summary>An expression for each part of the grammar the claims use most, and each stage's budget in bytes.</summary>
     public static TheoryData<string, string, int, int, int, int> Expressions() => new()
     {
         // Parse rose about 330 bytes with e8dca0c, which copies each node's list inputs into a read-only array.
@@ -48,7 +42,7 @@ public sealed class AllocationBudgets
         Assert.All(measured, m => Assert.True(m.Item2 <= m.Item3, $"{m.Item1} of {expression} allocated {m.Item2} bytes; its budget is {m.Item3}"));
     }
 
-    /// <summary>The bytes one call allocates on this thread, once warm: the least of three runs, so a one-off can't count.</summary>
+    // Take the lowest of three warm runs to exclude one-off allocations.
     private static long Bytes(Func<object> action)
     {
         _ = action();

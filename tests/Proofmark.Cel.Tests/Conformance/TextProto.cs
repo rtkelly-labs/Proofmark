@@ -3,10 +3,7 @@ using System.Text;
 
 namespace Proofmark.Cel.Tests.Conformance;
 
-/// <summary>
-/// A protobuf text-format message, read without a schema: each field is a scalar (its raw token), a string (its
-/// decoded bytes), or a nested message. Enough for the conformance test files; nothing more.
-/// </summary>
+// Read the pinned text fixtures without a schema. Strings retain their decoded bytes.
 internal sealed class TextMessage
 {
     public List<(string Name, object Value)> Fields { get; } = [];
@@ -196,7 +193,6 @@ internal sealed class TextMessage
     }
 }
 
-/// <summary>Turns conformance values and types into Proofmark's, or says it can't (a case outside the subset).</summary>
 internal static class Proto
 {
     public static Values.Value? Value(TextMessage message)

@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for the lexer: arbitrary UTF-16 text must tokenize without throwing and with ordered, bounded spans.</summary>
 public sealed class LexerFuzz
 {
     private static readonly Gen<string> Texts = Gen.Char.Array[0, 100].Select(static chars => new string(chars));

@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Print then parse gives the same tree (a CsCheck law), with only the parentheses precedence needs.</summary>
 public sealed class Printing
 {
     private static readonly string[] Names = ["a", "b", "xs", "order", "@result"];
@@ -51,7 +50,7 @@ public sealed class Printing
                 => Spec.Parse($"({Printer.Print(range)}).{macro}(x, {Printer.Print(body)})").Expression!));
     });
 
-    /// <summary>Distinct names for at most all of the arguments, so the call is one the parser could have read.</summary>
+    // Keep names distinct so generated calls can be parsed again.
     private static string[] Named(Expr[] arguments, string[] names) => [.. names.Distinct(StringComparer.Ordinal).Take(arguments.Length)];
 
     [Fact]

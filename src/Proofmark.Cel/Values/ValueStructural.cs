@@ -2,120 +2,83 @@ using System.Runtime.CompilerServices;
 
 namespace Proofmark.Values;
 
-/// <summary>Structural equality and hashes over values, memoized by reference so shared graphs do linear work.</summary>
 internal static class ValueStructural
 {
-    public static bool Equal(Value left, Value? right) => right is not null && Equal(left, right, null);
+    public static bool Equal(Value left, Value? right) => right is not null && Equal(left, right, structural: true, null);
 
-    private static bool Equal(Value left, Value right, Dictionary<ValuePair, bool>? memo)
+    public static bool Equal(Value left, Value right, bool structural, Action<long>? spend)
     {
-        if (ReferenceEquals(left, right))
+        Stack<ValuePair>? pending = null;
+        HashSet<ValuePair>? seen = null;
+
+        // Skip repeated pairs of containers, never individual nodes. Even a shared list can contain NaN.
+        bool Match(Value a, Value b)
         {
+            if (a is not (ListValue or MapValue))
+            {
+                return structural ? a.Equals(b) : ValueOperations.SameScalar(a, b);
+            }
+
+            if (a.Kind != b.Kind)
+            {
+                return false;
+            }
+
+            var pair = new ValuePair(a, b);
+            if ((seen ??= new HashSet<ValuePair>(ValuePairComparer.Instance)).Add(pair))
+            {
+                (pending ??= new Stack<ValuePair>()).Push(pair);
+            }
+
             return true;
         }
 
-        if (left is ListValue list)
-        {
-            return right is ListValue other && EqualList(list, other, memo);
-        }
-
-        if (left is MapValue map)
-        {
-            return right is MapValue other && EqualMap(map, other, memo);
-        }
-
-        return left.Equals(right);
-    }
-
-    private static bool EqualList(ListValue left, ListValue right, Dictionary<ValuePair, bool>? memo)
-    {
-        if (left.Items.Count != right.Items.Count)
+        if (!Match(left, right))
         {
             return false;
         }
 
-        if (memo is null && !HasContainer(left.Items))
+        while (pending is { Count: > 0 })
         {
-            for (var i = 0; i < left.Items.Count; i++)
+            var pair = pending.Pop();
+            if (pair.Left is ListValue list)
             {
-                if (!Equal(left.Items[i], right.Items[i]))
+                var other = (ListValue)pair.Right;
+                if (list.Items.Count != other.Items.Count)
                 {
                     return false;
                 }
+
+                for (var i = 0; i < list.Items.Count; i++)
+                {
+                    spend?.Invoke(1);
+                    if (!Match(list.Items[i], other.Items[i]))
+                    {
+                        return false;
+                    }
+                }
             }
-
-            return true;
-        }
-
-        memo ??= new Dictionary<ValuePair, bool>(ValuePairComparer.Instance);
-        var pair = new ValuePair(left, right);
-        if (memo.TryGetValue(pair, out var known))
-        {
-            return known;
-        }
-
-        var same = true;
-        for (var i = 0; i < left.Items.Count; i++)
-        {
-            if (!Equal(left.Items[i], right.Items[i], memo))
+            else
             {
-                same = false;
-                break;
-            }
-        }
+                var map = (MapValue)pair.Left;
+                var other = (MapValue)pair.Right;
+                if (map.Count != other.Count)
+                {
+                    return false;
+                }
 
-        memo[pair] = same;
-        return same;
-    }
-
-    private static bool EqualMap(MapValue left, MapValue right, Dictionary<ValuePair, bool>? memo)
-    {
-        if (left.Count != right.Count)
-        {
-            return false;
-        }
-
-        if (memo is null && !HasContainer(left.Entries))
-        {
-            return EqualEntries(left, right, null);
-        }
-
-        memo ??= new Dictionary<ValuePair, bool>(ValuePairComparer.Instance);
-        var pair = new ValuePair(left, right);
-        if (memo.TryGetValue(pair, out var known))
-        {
-            return known;
-        }
-
-        var same = EqualEntries(left, right, memo);
-        memo[pair] = same;
-        return same;
-    }
-
-    private static bool EqualEntries(MapValue left, MapValue right, Dictionary<ValuePair, bool>? memo)
-    {
-        foreach (var entry in left.Entries)
-        {
-            if (!right.TryGet(entry.Key, out var value) || !Equal(entry.Value, value, memo) || !ContainsKey(right.Entries, entry.Key))
-            {
-                return false;
+                foreach (var entry in map.Entries)
+                {
+                    spend?.Invoke(1);
+                    if (!other.TryGet(entry.Key, structural, out var value) || !Match(entry.Value, value))
+                    {
+                        return false;
+                    }
+                }
             }
         }
 
         return true;
-    }
-
-    private static bool ContainsKey(IReadOnlyList<KeyValuePair<Value, Value>> entries, Value key)
-    {
-        for (var i = 0; i < entries.Count; i++)
-        {
-            if (entries[i].Key.Equals(key))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public static int Hash(Value value) => Hash(value, null);

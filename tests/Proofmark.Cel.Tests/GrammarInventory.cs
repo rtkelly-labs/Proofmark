@@ -4,10 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// Token kinds, node kinds, value kinds, type kinds and the spec surface's additions to CEL are exactly the listed sets.
-/// A new spec form is counted here, and recorded in the Decision Log, before it is admitted.
-/// </summary>
 public sealed class GrammarInventory
 {
     [Fact]

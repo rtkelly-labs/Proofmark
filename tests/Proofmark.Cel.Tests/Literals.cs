@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Every literal form lexes to its value; out of range is an error, not a wrap.</summary>
 public sealed class Literals
 {
     [Theory]

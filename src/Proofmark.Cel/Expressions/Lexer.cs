@@ -5,12 +5,11 @@ using Proofmark.Values;
 namespace Proofmark.Expressions;
 
 /// <summary>
-/// Splits source text into CEL tokens without throwing; unrecognized characters yield <see cref="TokenKind.Unknown"/>.
-/// See <c>docs/design/cel.md#lexing</c> for the lexical grammar.
+/// Splits source text into tokens. Unrecognised characters yield <see cref="TokenKind.Unknown"/>.
 /// </summary>
 /// <example>
 /// <code>
-/// Lexer.Tokenize(new Source("a.b(1u)")) ──▶ IdentifierExpr Dot IdentifierExpr OpenParen UintLiteral CloseParen End
+/// Lexer.Tokenize(new Source("a.b(1u)")) ──▶ Identifier Dot Identifier OpenParen UintLiteral CloseParen End
 /// </code>
 /// </example>
 public static class Lexer
@@ -238,7 +237,6 @@ public static class Lexer
             return new Token(token.Kind, token.Span, token.Text, Value.Of(number));
         }
 
-        /// <summary>An int or uint literal whose digits run from <paramref name="digits"/> to the cursor.</summary>
         private Token Whole(int start, int digits, NumberStyles style)
         {
             var isUint = Peek(0) is 'u' or 'U';
@@ -272,7 +270,6 @@ public static class Lexer
             }
         }
 
-        /// <summary>The length of a string prefix (<c>r</c>, <c>b</c>, <c>rb</c>, <c>br</c>, any case) right before a quote, or 0.</summary>
         private int StringPrefix()
         {
             static bool Raw(char c) => c is 'r' or 'R';
@@ -360,7 +357,6 @@ public static class Lexer
             Diagnostics.Add(SyntaxErrors.Escape(source, new Span(start, _at), _text.Substring(start, _at - start)));
         }
 
-        /// <summary>The next <paramref name="count"/> hex digits as a number, consumed; or <c>null</c>, consuming nothing.</summary>
         private int? Hex(int count)
         {
             if (_at + count > _text.Length || !int.TryParse(_text.Substring(_at, count), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var n))
@@ -372,7 +368,6 @@ public static class Lexer
             return n;
         }
 
-        /// <summary>The two octal digits after the first of a <c>\ooo</c> escape, as a number, consumed.</summary>
         private int? Octal()
         {
             if (Peek(0) is not (>= '0' and <= '7') || Peek(1) is not (>= '0' and <= '7'))
@@ -387,7 +382,6 @@ public static class Lexer
 
         private static bool IsScalar(int codePoint) => codePoint is (>= 0 and < 0xD800) or (> 0xDFFF and <= 0x10FFFF);
 
-        /// <summary>An ASCII digit: other Unicode digits (<c>\u0661</c>, <c>\uFF11</c>) start no number or name.</summary>
         private static bool IsDigit(char c) => c is >= '0' and <= '9';
 
         private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
@@ -397,7 +391,6 @@ public static class Lexer
         private char Peek(int ahead) => _at + ahead < _text.Length ? _text[_at + ahead] : '\0';
     }
 
-    /// <summary>A string or bytes literal's content as it is decoded.</summary>
     private sealed class Content(bool isBytes)
     {
         private readonly StringBuilder _text = new();
@@ -405,7 +398,6 @@ public static class Lexer
 
         public bool IsBytes { get; } = isBytes;
 
-        /// <summary>A character as written (one code point): in bytes, its UTF-8 encoding.</summary>
         public void Written(string c)
         {
             if (IsBytes)
@@ -421,10 +413,9 @@ public static class Lexer
             }
         }
 
-        /// <summary>A simple escape such as <c>\n</c>: an ASCII character.</summary>
         public void Char(char c) => Unit(c);
 
-        /// <summary>An escaped unit (<c>\xHH</c> or <c>\ooo</c>): a byte in bytes, a code point in a string.</summary>
+        // An escape such as \xFF denotes a raw byte in bytes and a code point in strings.
         public void Unit(int unit)
         {
             if (IsBytes)
@@ -437,7 +428,6 @@ public static class Lexer
             }
         }
 
-        /// <summary>A code point from <c>\u</c> or <c>\U</c>, which only strings allow.</summary>
         public void CodePoint(int codePoint) => _text.Append(char.ConvertFromUtf32(codePoint));
 
         public Value Value() => IsBytes ? Values.Value.OfBytes(_bytes) : Values.Value.Of(_text.ToString());

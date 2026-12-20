@@ -5,16 +5,11 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// Every code slice 1 defines is listed once in docs/errors.md, every listed PM01–PM04 code is defined, every code
-/// is pinned by a scenario in this suite's sources, and no public entry point throws for any catalogue input.
-/// </summary>
 public sealed partial class Catalogue
 {
     private static readonly string Root = FindRoot();
     private static readonly string[] Catalogues = ["Proofmark.Expressions.SyntaxErrors", "Proofmark.Expressions.TypeErrors", "Proofmark.Values.Errors"];
 
-    /// <summary>The codes the core defines: the PMxxxx constants of its diagnostic and error catalogues.</summary>
     private static IReadOnlyList<string> Defined()
     {
         var core = typeof(Parser).Assembly;

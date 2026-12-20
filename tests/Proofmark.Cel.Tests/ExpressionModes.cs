@@ -6,32 +6,20 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Which front ends a case runs through; the other path is never run for it.</summary>
 public enum Mode
 {
-    /// <summary>Strict CEL only: chiefly the spec forms it refuses, with exact text.</summary>
     StrictOnly,
 
-    /// <summary>Pure CEL: strict CEL and the spec surface must read it to the same tree and give the same outcome.</summary>
     Shared,
 
-    /// <summary>
-    /// The .NET path only: the spec forms claims use, which the generator's Roslyn binder will bind to .NET symbols. Until
-    /// it lands they run through the spec surface and the checker, with overloads standing in for the symbols.
-    /// </summary>
+    // Stand-in overloads model the .NET methods that a generator would bind.
     DotNetOnly,
 }
 
-/// <summary>
-/// One mode-marked expression suite: each case says which paths it runs and what it gives on each. An outcome is the
-/// first diagnostic when the text is refused; otherwise its type, and for a case that runs on the CEL evaluator its value:
-/// <c>[2, 4, 6] : list(int)</c>. A definition case reads its text as a named definition's value, giving the printed tree.
-/// </summary>
 public sealed class ExpressionModes
 {
     private const string NotCelLambda = "PM0410 lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)";
 
-    /// <summary>What the names mean, for every case: two values, and overloads standing in for .NET methods.</summary>
     private static readonly Shape Names = Shape.Empty
         .WithVariable("xs", ExprType.ListOf(ExprType.Int))
         .WithVariable("m", ExprType.MapOf(ExprType.String, ExprType.Int))
@@ -39,7 +27,6 @@ public sealed class ExpressionModes
         .WithFunction(new FunctionOverload("Map", null, [ExprType.ListOf(ExprType.ParameterOf("T")), ExprType.FunctionOf(ExprType.ParameterOf("U"), ExprType.ParameterOf("T"))], ExprType.ListOf(ExprType.ParameterOf("U"))))
         .WithFunction(new FunctionOverload("Later", null, [ExprType.FunctionOf(ExprType.ParameterOf("T"))], ExprType.ParameterOf("T")));
 
-    /// <summary>Pieces of text where the two front ends could part: spec forms, and the punctuation around them.</summary>
     private static readonly Gen<string> Pieces = Gen.OneOf(
         new[] { "x", "1", "'a'", " ", "+", "(", ")", ",", ":", "=>", "()", "f(", "xs.all(", "a:", "x =>", "() =>", "[", "]", "{", "}", ".", "?", "&&", "=" }
             .Select(Gen.Const).ToArray());
@@ -110,12 +97,11 @@ public sealed class ExpressionModes
         _ = Assert.Single(trees.Distinct());
     }
 
-    /// <summary>A definition value has no strict reading: strict CEL has no definitions, so it reads the text as an expression.</summary>
     [Fact]
     public void Strict_cel_has_no_definition_values()
         => Assert.Equal(NotCelLambda, Parser.Parse("x => x + 1").Diagnostics[0].ToString());
 
-    /// <summary>The law behind Shared, over any text: what strict CEL reads, the spec surface reads the same; what it refuses for any fault but a spec form, the spec surface refuses the same.</summary>
+    // Both modes must agree except where the spec grammar adds syntax.
     [Fact]
     public void The_spec_surface_is_a_superset_of_strict_cel()
     {

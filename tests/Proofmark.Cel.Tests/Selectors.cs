@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Select, index and receiver calls chain left to right; reserved words can be fields and receiver calls, not names.</summary>
 public sealed class Selectors
 {
     [Theory]

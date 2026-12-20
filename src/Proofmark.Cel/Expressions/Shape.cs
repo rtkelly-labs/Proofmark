@@ -54,11 +54,10 @@ public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnly
     public override string ToString()
         => $"{(Receiver is null ? string.Empty : Receiver.ToString() + ".")}{Name}({string.Join(", ", Parameters.Select((p, i) => Named(i) + p))}) -> {Result}";
 
-    /// <summary>The name of a parameter followed by a colon, or nothing when the parameters aren't all named.</summary>
     internal string Named(int parameter) => ParameterNames.Count == Parameters.Count ? ParameterNames[parameter] + ": " : string.Empty;
 }
 
-/// <summary>A declared shape: variables and functions given in code. Each <c>With</c> gives a new shape.</summary>
+/// <summary>An immutable set of variable types and function signatures. Each <c>With</c> method returns a new shape.</summary>
 /// <example>
 /// <code>
 /// Shape.Empty.WithVariable("total", ExprType.Int)  ──▶  "total > 100" checks as a bool
@@ -88,7 +87,7 @@ public sealed class Shape : IShape
     public Shape WithVariable(string name, ExprType type)
         => new(new(_variables, StringComparer.Ordinal) { [name] = type ?? ExprType.Dyn }, _functions);
 
-    /// <summary>This shape with a function overload added.</summary>
+    /// <summary>Declares a function overload for type checking. This does not register a runtime implementation.</summary>
     /// <param name="overload">The overload.</param>
     /// <returns>The new shape.</returns>
     public Shape WithFunction(FunctionOverload overload)

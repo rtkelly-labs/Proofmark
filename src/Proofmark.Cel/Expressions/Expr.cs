@@ -27,13 +27,12 @@ public enum ExprKind
     /// <summary>A loop over a list or map, which a macro such as <c>all</c> or <c>map</c> expands into.</summary>
     Comprehension,
 
-    /// <summary>A lambda, <c>x => x + 1</c>, which only ever appears as a call argument.</summary>
+    /// <summary>A lambda expression in the extended syntax, such as <c>x => x + 1</c>.</summary>
     Lambda,
 }
 
 /// <summary>
-/// An immutable expression tree node. Two trees are equal when they have the same shape and content; where they
-/// sit in the source (<see cref="Span"/>) does not count, so a printed and re-parsed tree equals the original.
+/// An immutable expression tree node. Equality compares shape and content and ignores source positions.
 /// </summary>
 /// <example>
 /// <code>
@@ -54,7 +53,6 @@ public abstract class Expr : IEquatable<Expr>
     /// <summary>Where the node is in its source; an empty span for a node built in code.</summary>
     public Span Span { get; }
 
-    /// <summary>How many nodes deep the tree is, counting this one.</summary>
     internal int Depth { get; }
 
     /// <summary>Whether two trees have the same shape and content, wherever they sit in the source.</summary>
@@ -69,7 +67,7 @@ public abstract class Expr : IEquatable<Expr>
     // Stryker disable once Arithmetic,Bitwise : GetHashCode only promises equal trees equal hashes
     public override int GetHashCode() => ((int)Kind * 397) ^ Hash();
 
-    /// <summary>The expression as text, which parses back to an equal tree.</summary>
+    /// <summary>The canonical text produced by <see cref="Printer.Print"/>.</summary>
     /// <returns>The printed expression.</returns>
     public override string ToString() => Printer.Print(this);
 
@@ -100,13 +98,10 @@ public abstract class Expr : IEquatable<Expr>
         return 1 + deepest;
     }
 
-    /// <summary>A read-only copy of what a caller passed, so changing their collection later can't change the tree.</summary>
     private protected static IReadOnlyList<T> Frozen<T>(IEnumerable<T>? items) => new ReadOnlyCollection<T>(items?.ToArray() ?? []);
 
-    /// <summary>A read-only copy of names, a missing one read as empty.</summary>
     private protected static IReadOnlyList<string> FrozenNames(IEnumerable<string>? names) => Frozen(names?.Select(static n => n ?? string.Empty));
 
-    /// <summary>A hash of items in order.</summary>
     private protected static int HashAll<T>(IEnumerable<T> items, Func<T, int> hash)
     {
         var total = 17;
@@ -215,7 +210,6 @@ public sealed class CallExpr(Expr? target, string function, IReadOnlyList<Expr> 
     /// </summary>
     public IReadOnlyList<string> Names { get; } = FrozenNames((names ?? []).Skip(Math.Max(0, (names?.Count ?? 0) - (arguments?.Count ?? 0))));
 
-    /// <summary>Where a binary operator's symbol is, as the parser read it; empty for any other call or one built in code.</summary>
     internal Span OperatorSpan { get; init; }
 
     private protected override bool Same(Expr other)
@@ -272,59 +266,46 @@ public sealed class MapExpr(IReadOnlyList<MapEntry> entries, Span span = default
 /// <param name="Value">The value.</param>
 public sealed record MapEntry(Expr Key, Expr Value);
 
-/// <summary>
-/// A loop over a list's items or a map's keys, as CEL defines it. Each macro (<c>all</c>, <c>exists</c>,
-/// <c>exists_one</c>, <c>map</c>, <c>filter</c>) expands into one, keeping the call it came from in <see cref="Macro"/>.
-/// </summary>
-/// <param name="variable">The name bound to each item.</param>
-/// <param name="range">The list or map looped over.</param>
-/// <param name="accumulator">The name of the running result.</param>
-/// <param name="initial">The running result's first value.</param>
-/// <param name="condition">Evaluated before each item; the loop stops when it is <c>false</c>.</param>
-/// <param name="step">The running result's next value, for each item.</param>
-/// <param name="result">The loop's value, from the final running result.</param>
-/// <param name="macro">The macro call this loop came from; it is what the printer writes.</param>
-/// <param name="span">Where it is in the source.</param>
-public sealed class ComprehensionExpr(
-    string variable,
-    Expr range,
-    string accumulator,
-    Expr initial,
-    Expr condition,
-    Expr step,
-    Expr result,
-    CallExpr macro,
-    Span span = default) : Expr(span, Deepest(range, initial, condition, step, result, macro))
+/// <summary>A parsed <c>all</c>, <c>exists</c>, <c>exists_one</c>, <c>map</c> or <c>filter</c> call.</summary>
+public sealed class ComprehensionExpr : Expr
 {
+    internal ComprehensionExpr(string variable, Expr range, string accumulator, Expr initial, Expr condition,
+        Expr step, Expr result, CallExpr macro, Span span = default)
+        : base(span, Deepest(range, initial, condition, step, result, macro))
+    {
+        Variable = variable ?? string.Empty;
+        Range = range;
+        Accumulator = accumulator ?? string.Empty;
+        Initial = initial;
+        Condition = condition;
+        Step = step;
+        Result = result;
+        Macro = macro;
+    }
+
     /// <inheritdoc/>
     public override ExprKind Kind => ExprKind.Comprehension;
 
-    /// <summary>The name bound to each item.</summary>
-    public string Variable { get; } = variable ?? string.Empty;
+    /// <summary>The name bound to each list item or map key.</summary>
+    public string Variable { get; }
 
-    /// <summary>The list or map looped over.</summary>
-    public Expr Range { get; } = range;
+    /// <summary>The expression producing the list or map to iterate.</summary>
+    public Expr Range { get; }
 
-    /// <summary>The name of the running result.</summary>
-    public string Accumulator { get; } = accumulator ?? string.Empty;
+    /// <summary>The original call, including the binding and body in <see cref="CallExpr.Arguments"/>.</summary>
+    public CallExpr Macro { get; }
 
-    /// <summary>The running result's first value.</summary>
-    public Expr Initial { get; } = initial;
+    internal string Accumulator { get; }
+    internal Expr Initial { get; }
+    internal Expr Condition { get; }
+    internal Expr Step { get; }
+    internal Expr Result { get; }
 
-    /// <summary>Evaluated before each item; the loop stops when it is <c>false</c>.</summary>
-    public Expr Condition { get; } = condition;
-
-    /// <summary>The running result's next value, for each item.</summary>
-    public Expr Step { get; } = step;
-
-    /// <summary>The loop's value, from the final running result.</summary>
-    public Expr Result { get; } = result;
-
-    /// <summary>The macro call this loop came from.</summary>
-    public CallExpr Macro { get; } = macro;
+    // Only parser expansions guarantee that the macro describes the executable loop.
+    internal bool IsMacroExpansion { get; init; }
 
     private protected override bool Same(Expr other)
-        => other is ComprehensionExpr c
+        => other is ComprehensionExpr c && c.IsMacroExpansion == IsMacroExpansion
             && string.Equals(c.Variable, Variable, StringComparison.Ordinal)
             && string.Equals(c.Accumulator, Accumulator, StringComparison.Ordinal)
             && c.Range.Equals(Range) && c.Initial.Equals(Initial) && c.Condition.Equals(Condition)
@@ -334,8 +315,7 @@ public sealed class ComprehensionExpr(
 }
 
 /// <summary>
-/// A lambda, <c>x => x + 1</c>, <c>(a, b) => a + b</c> or <c>() => Ok</c>. Strict CEL has none: only the spec surface
-/// (Proofmark.Scenarios) reads one, as a call argument or as a definition's value; the tree holds it so both share one IR.
+/// A lambda such as <c>x => x + 1</c> in a call argument or definition. The strict parser rejects lambdas.
 /// </summary>
 /// <param name="parameters">The parameter names.</param>
 /// <param name="body">The body.</param>
@@ -415,6 +395,5 @@ public static class Operators
     /// <summary><c>a in b</c>.</summary>
     public const string In = "@in";
 
-    /// <summary>The loop condition of <c>all</c> and <c>exists</c>: anything but <c>false</c>.</summary>
-    public const string NotStrictlyFalse = "@not_strictly_false";
+    internal const string NotStrictlyFalse = "@not_strictly_false";
 }

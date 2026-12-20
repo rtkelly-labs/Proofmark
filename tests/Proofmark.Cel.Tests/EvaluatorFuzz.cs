@@ -7,7 +7,6 @@ using Ops = Proofmark.Values.ValueOperations;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for the evaluator over code-built comprehensions, arbitrary conditions and shared value graphs.</summary>
 public sealed class EvaluatorFuzz
 {
     private static readonly Gen<Value> Conditions = Gen.OneOf<Value>(

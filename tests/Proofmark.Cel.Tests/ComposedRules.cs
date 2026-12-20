@@ -4,10 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// The pure-CEL rules the checker composes with a shape, and a binder over other symbols will compose with its own:
-/// typing, operators and macros, over types alone. Each rule gives what the checker gives for the same types.
-/// </summary>
 public sealed class ComposedRules
 {
     private static readonly ExprType ListInt = ExprType.ListOf(ExprType.Int);
@@ -79,8 +75,8 @@ public sealed class ComposedRules
         Assert.Null(OperatorRules.Resolve("contains", null, [ExprType.String, ExprType.String]));
         Assert.Null(OperatorRules.Resolve("contains", ExprType.Int, [ExprType.String]));
         Assert.Null(OperatorRules.Resolve("Fold", null, []));
-        Assert.Empty(OperatorRules.Overloads("Fold"));
-        Assert.All(OperatorRules.Overloads(Operators.Add), static o => Assert.Equal(Operators.Add, o.Name));
+        Assert.Empty(Builtins.Of("Fold"));
+        Assert.All(Builtins.Of(Operators.Add), static o => Assert.Equal(Operators.Add, o.Name));
     }
 
     [Fact]
@@ -99,7 +95,6 @@ public sealed class ComposedRules
         Assert.Null(MacroRules.Result("sortBy", ExprType.Int, null));
     }
 
-    /// <summary>The checker composes the operator rules: <c>a op b</c> over variables of every pair of types checks to what the rule resolves, or is refused when it resolves nothing.</summary>
     [Fact]
     public void The_checker_gives_what_the_operator_rules_give()
     {

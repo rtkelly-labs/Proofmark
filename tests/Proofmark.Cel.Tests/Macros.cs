@@ -3,7 +3,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Macros become comprehensions with CEL's meaning; the wrong argument shape names the shape expected (see ParseErrors).</summary>
 public sealed class Macros
 {
     [Theory]

@@ -35,16 +35,19 @@ Type checking separates pure rule tables from symbol resolution:
 
 ## Evaluation and Bounds
 
-`Evaluator` runs a strict CEL tree over `ValueOperations` with no side effects and no exceptions: faults (such as
-division by zero `PM0302` or overflow `PM0301`) return an `ErrorValue`.
-
-Every evaluation is bounded:
+`Evaluator` returns an `ErrorValue` for runtime faults such as division by zero (`PM0302`) or overflow (`PM0301`).
+The [public API guide](../public-api.md) shows how to handle the result.
 
 - **Nesting depth (`PM0317`):** Trees constructed in code deeper than the parser's 250-level limit fail before recursing.
-- **Step budget (`PM0318`):** Defaults to `1_000_000` steps. Each evaluated node and loop turn costs one step; `+` on
-  lists, strings and bytes adds one step per element copied so repeated concatenation cannot amplify memory unboundedly.
-- **Regular expressions (`PM0310`, `PM0311`):** `matches()` translates RE2 ASCII shorthand classes (`\d`, `\D`, `\w`,
-  `\W`, `\s`, `\S`, both standalone and inside `[...]`) to ASCII ranges and enforces a 1-second timeout.
+- **Step budget (`PM0318`)** defaults to 1,000,000. Each evaluated node, loop turn, list membership probe and
+  list or map entry visited during equality costs one step. Concatenation reserves one step per resulting list
+  item, UTF-16 code unit or byte before copying. Exhaustion stops the whole run, even inside `||` or `&&`.
+  Steps measure these operations. They do not cap memory or elapsed time. Hosts should limit input sizes,
+  including strings, bytes and patterns, since individual operations can scan a whole value.
+- **Regular expressions (`PM0310`, `PM0311`)** use .NET Regex with a one-second timeout per match.
+  The translator handles ASCII shorthands and word boundaries, Unicode scalar dots and end anchors.
+  Lookarounds, named backreferences and nonzero numeric escapes are rejected. Other constructs follow
+  .NET semantics, including UTF-16 character classes. Full RE2 compatibility is outside this subset.
 
 ## Values and Equality
 

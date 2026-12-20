@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>The checker's failure catalogue, exact text, and the types it gives what checks.</summary>
 public sealed class CheckErrors
 {
     private static readonly Shape Data = Shape.Empty
@@ -343,6 +342,22 @@ public sealed class CheckErrors
     }
 
     [Fact]
+    public void A_macro_label_cannot_override_an_explicit_loop()
+    {
+        var parsed = Assert.IsType<ComprehensionExpr>(Parser.Parse("[1].all(x, true)").Expression);
+        var loop = new ComprehensionExpr(parsed.Variable, parsed.Range, parsed.Accumulator, parsed.Initial,
+            parsed.Condition, parsed.Step, new ConstantExpr(Value.Of("wrong")), parsed.Macro);
+
+        var check = Checker.Check(loop, new Source(""), Shape.Empty);
+        Assert.True(check.Succeeded);
+        Assert.Equal(ExprType.String, check.Type);
+        Assert.Equal(Value.Of("wrong"), Evaluation.Evaluator.Evaluate(loop, new Dictionary<string, Value>()));
+        Assert.StartsWith("@loop(", Printer.Print(loop), StringComparison.Ordinal);
+        Assert.NotEqual(parsed, new ComprehensionExpr(parsed.Variable, parsed.Range, parsed.Accumulator,
+            parsed.Initial, parsed.Condition, parsed.Step, parsed.Result, parsed.Macro));
+    }
+
+    [Fact]
     public void A_code_built_loop_condition_must_be_a_bool()
     {
         static ComprehensionExpr Loop() => new(
@@ -400,10 +415,10 @@ public sealed class CheckErrors
         _ = Assert.Throws<NotSupportedException>(() => ((ICollection<FunctionOverload>)other.Functions("f")).Clear());
         Assert.Equal(2, shape.Functions("f").Count);
 
-        var builtins = OperatorRules.Overloads("size");
+        var builtins = Builtins.Of("size");
         Assert.NotEmpty(builtins);
         _ = Assert.Throws<NotSupportedException>(() => ((ICollection<FunctionOverload>)builtins).Clear());
-        Assert.NotEmpty(OperatorRules.Overloads("size"));
+        Assert.NotEmpty(Builtins.Of("size"));
     }
 
     [Fact]

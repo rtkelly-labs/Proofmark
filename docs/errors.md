@@ -50,8 +50,8 @@ Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named argume
 
 ## Runtime (PM03xx)
 
-Runtime errors are values, never exceptions. `Evaluator.Evaluate` is bounded: a step is a node evaluated or a loop
-turn, `+` on lists, strings and bytes costs one more per element it builds, and the default limit is a million steps.
+Runtime errors are values. `Evaluator.Evaluate` defaults to a million steps. See
+[evaluation and bounds](design/cel.md#evaluation-and-bounds) for the costs of collection operations and joins.
 
 | Code | Example | Message |
 |---|---|---|

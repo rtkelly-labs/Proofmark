@@ -1,9 +1,7 @@
 namespace Proofmark.Expressions;
 
-/// <summary>How types fit, join and bind, for the checker.</summary>
 internal static class Types
 {
-    /// <summary>Whether two types could hold the same values: equal, or equal once <c>dyn</c> stands for anything.</summary>
     public static bool Compatible(ExprType left, ExprType right)
     {
         if (left.Kind is TypeKind.Dyn or TypeKind.Error || right.Kind is TypeKind.Dyn or TypeKind.Error)
@@ -29,10 +27,6 @@ internal static class Types
         return true;
     }
 
-    /// <summary>
-    /// The one type for a literal's elements: <c>[1, 2] ──▶ list(int)</c>, <c>[1, 'a'] ──▶ list(dyn)</c>,
-    /// <c>[[1], ['a'], [2]] ──▶ list(list(dyn))</c>, and <c>[] ──▶ list(dyn)</c>. See <see cref="Unify"/>.
-    /// </summary>
     public static ExprType JoinAll(IEnumerable<ExprType> types)
     {
         ExprType? joined = null;
@@ -44,12 +38,7 @@ internal static class Types
         return joined ?? ExprType.Dyn;
     }
 
-    /// <summary>
-    /// The type two values may both have, where <c>dyn</c> means any type: a disagreement at any depth becomes
-    /// <c>dyn</c> there, and <c>dyn</c> stays <c>dyn</c>. <c>int ⊔ dyn ──▶ dyn</c>,
-    /// <c>list(int) ⊔ list(string) ──▶ list(dyn)</c>. Unlike <see cref="Join"/>, it is associative, so the order of
-    /// a literal's elements can't change its type.
-    /// </summary>
+    // Keep dyn at each disagreement so literal element order cannot change the inferred type.
     public static ExprType Unify(ExprType left, ExprType right)
     {
         if (left.Kind == TypeKind.Error || right.Kind == TypeKind.Error)
@@ -70,7 +59,7 @@ internal static class Types
         };
     }
 
-    /// <summary>The type both fit: the more specific where one is <c>dyn</c>, otherwise <c>dyn</c> when they differ.</summary>
+    // When binding a type parameter, prefer the more specific type over dyn.
     public static ExprType Join(ExprType left, ExprType right) => (left.Kind, right.Kind) switch
     {
         (TypeKind.Error, _) or (_, TypeKind.Error) => ExprType.Error,
@@ -81,7 +70,6 @@ internal static class Types
         _ => left.Equals(right) ? left : ExprType.Dyn,
     };
 
-    /// <summary>Whether a value of one type fits a parameter of another, binding type parameters as it goes.</summary>
     public static bool Fits(ExprType actual, ExprType expected, Dictionary<string, ExprType> bindings)
     {
         if (expected.Kind == TypeKind.Parameter)
@@ -109,8 +97,6 @@ internal static class Types
         return actual.Kind == expected.Kind && actual.Arguments.Count == expected.Arguments.Count && All(actual.Arguments, expected.Arguments, bindings);
     }
 
-    /// <summary>A type with its parameters replaced by what they were bound to (<c>dyn</c> when unbound).</summary>
-    /// <remarks>With <paramref name="keepUnbound"/>, an unbound parameter stays a parameter, so a lambda can still bind it.</remarks>
     public static ExprType Substitute(ExprType type, Dictionary<string, ExprType> bindings, bool keepUnbound = false) => type.Kind switch
     {
         TypeKind.Parameter => bindings.TryGetValue(type.Name, out var bound) ? bound : keepUnbound ? type : ExprType.Dyn,
@@ -123,7 +109,6 @@ internal static class Types
     };
 }
 
-/// <summary>The built-in functions and operators, as overloads.</summary>
 internal static class Builtins
 {
     private static readonly ExprType A = ExprType.ParameterOf("A");

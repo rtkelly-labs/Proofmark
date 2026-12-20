@@ -6,7 +6,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>The rows of <see cref="Scenario"/>, read by the spec surface: for the named arguments and lambdas strict CEL refuses.</summary>
 internal static class SpecScenario
 {
     public static void Holds(string expression, string expected, Shape? shape = null, IReadOnlyDictionary<string, Value>? bindings = null)
@@ -23,10 +22,8 @@ internal static class SpecScenario
     public static string Prefix(Expr expression) => Scenario.Prefix(expression);
 }
 
-/// <summary>Given/When/Then as the shape of a row: an expression, and what it gives or why it is refused.</summary>
 internal static class Scenario
 {
-    /// <summary>The expression parses, checks against the shape, and evaluates to the expected value (as written).</summary>
     public static void Holds(string expression, string expected, Shape? shape = null, IReadOnlyDictionary<string, Value>? bindings = null, bool spec = false)
     {
         var parsed = Parse(expression, spec);
@@ -36,7 +33,7 @@ internal static class Scenario
         Assert.Equal(expected, Evaluator.Evaluate(parsed.Expression!, bindings ?? new Dictionary<string, Value>()).ToString());
     }
 
-    /// <summary>The expression parses and evaluates without checking (the runtime alone decides).</summary>
+    // Skip static checking here to isolate runtime semantics.
     public static Value Runs(string expression, IReadOnlyDictionary<string, Value>? bindings = null, bool spec = false)
     {
         var parsed = Parse(expression, spec);
@@ -44,7 +41,6 @@ internal static class Scenario
         return Evaluator.Evaluate(parsed.Expression!, bindings ?? new Dictionary<string, Value>());
     }
 
-    /// <summary>The parser refuses the expression with exactly this diagnostic (code and message).</summary>
     public static void Refused(string expression, string diagnostic, bool spec = false)
     {
         var parsed = Parse(expression, spec);
@@ -52,7 +48,6 @@ internal static class Scenario
         Assert.Equal(diagnostic, parsed.Diagnostics[0].ToString());
     }
 
-    /// <summary>The checker refuses the expression with exactly these diagnostics.</summary>
     public static void Rejected(string expression, string diagnostic, Shape? shape = null, bool spec = false)
     {
         var parsed = Parse(expression, spec);
@@ -62,7 +57,7 @@ internal static class Scenario
         Assert.Equal(ExprType.Error, result.Type);
     }
 
-    /// <summary>The tree as a fully parenthesised prefix form, so nesting can be read off: <c>(_+_ 1 (_*_ 2 3))</c>.</summary>
+    // Prefix notation makes nesting visible even when the printer omits parentheses.
     public static string Tree(string expression, bool spec = false)
     {
         var parsed = Parse(expression, spec);
@@ -70,7 +65,6 @@ internal static class Scenario
         return Prefix(parsed.Expression!);
     }
 
-    /// <summary>Strict CEL's reading of the text, or the spec surface's.</summary>
     public static ParseResult Parse(string expression, bool spec) => spec ? Spec.Parse(expression) : Parser.Parse(expression);
 
     public static string Prefix(Expr expression)

@@ -3,10 +3,7 @@ using Proofmark.Values;
 
 namespace Proofmark.Expressions;
 
-/// <summary>
-/// Writes a tree as text, with only the parentheses precedence needs. Printing then parsing gives an equal tree;
-/// a comprehension is written as the macro it came from.
-/// </summary>
+/// <summary>Writes canonical expression text. Parsed macros retain their original call syntax.</summary>
 /// <example>
 /// <code>
 /// Printer.Print(Parser.Parse("(1 + 2) * 3").Expression) ──▶ "(1 + 2) * 3"
@@ -22,9 +19,9 @@ public static class Printer
     private const int UnaryLevel = 7;
     private const int Member = 8;
 
-    /// <summary>The tree as text.</summary>
+    /// <summary>Formats a tree with the parentheses required by operator precedence.</summary>
     /// <param name="expression">The tree.</param>
-    /// <returns>Text that parses back to an equal tree.</returns>
+    /// <returns>Canonical text. Parse it in the original mode to round-trip a parsed expression.</returns>
     public static string Print(Expr expression)
     {
         var text = new StringBuilder();
@@ -79,8 +76,14 @@ public static class Printer
                 });
                 _ = text.Append('}');
                 break;
-            case ComprehensionExpr c:
+            case ComprehensionExpr { IsMacroExpansion: true } c:
                 WriteBare(text, c.Macro);
+                break;
+            case ComprehensionExpr c:
+                _ = text.Append("@loop(").Append(c.Variable).Append(", ").Append(c.Range)
+                    .Append(", ").Append(c.Accumulator).Append(", ").Append(c.Initial)
+                    .Append(", ").Append(c.Condition).Append(", ").Append(c.Step)
+                    .Append(", ").Append(c.Result).Append(')');
                 break;
             case LambdaExpr l:
                 _ = text.Append(l.Parameters.Count == 1 ? l.Parameters[0] : $"({string.Join(", ", l.Parameters)})").Append(" => ");
@@ -158,7 +161,6 @@ public static class Printer
         _ => Member,
     };
 
-    /// <summary>Whether a number literal is written with a leading minus (including <c>-0.0</c>).</summary>
     private static bool Signed(ConstantExpr constant) => constant.Value switch
     {
         IntValue i => i.Number < 0,

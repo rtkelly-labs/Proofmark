@@ -148,7 +148,7 @@ public readonly record struct Token
 }
 
 /// <summary>The tokens of a text, ending with <see cref="TokenKind.End"/>, and the faults in its literals.</summary>
-public sealed record LexResult
+public sealed class LexResult
 {
     internal LexResult(IReadOnlyList<Token> tokens, IReadOnlyList<Diagnostic> diagnostics)
     {

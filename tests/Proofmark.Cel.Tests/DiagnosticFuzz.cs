@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for Source, positions and Diagnostic rendering: bounded windows, arbitrary text and host offsets.</summary>
 public sealed class DiagnosticFuzz
 {
     private static readonly Gen<string> Texts = Gen.Char.Array[0, 120].Select(static chars => new string(chars));

@@ -6,7 +6,6 @@ using Ops = Proofmark.Values.ValueOperations;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>Fuzzing for values, quoting, equality and regex pattern translation.</summary>
 public sealed class ValuesFuzz
 {
     private static readonly Gen<Value> Leaves = Gen.OneOf(

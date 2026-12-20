@@ -1,7 +1,7 @@
 namespace Proofmark.Expressions;
 
-/// <summary>The type of a checked expression, or why it doesn't fit its shape, as the <see cref="Checker"/> gives it.</summary>
-public sealed record CheckResult
+/// <summary>The inferred type and any diagnostics from parsing or type checking.</summary>
+public sealed class CheckResult
 {
     internal CheckResult(ExprType type, IReadOnlyList<Diagnostic> diagnostics)
     {
@@ -19,10 +19,7 @@ public sealed record CheckResult
     public bool Succeeded => Diagnostics.Count == 0;
 }
 
-/// <summary>
-/// Resolves names against an <see cref="IShape"/> and reports type diagnostics before evaluation.
-/// See <c>docs/design/cel.md#checking-and-rules</c> for typing rules and numeric-literal strictness.
-/// </summary>
+/// <summary>Checks an expression against the names and types declared by an <see cref="IShape"/>.</summary>
 /// <example>
 /// <code>
 /// Checker.Check(Parser.Parse("'a' + 1"), Shape.Empty).Diagnostics[0].ToString()
@@ -32,13 +29,13 @@ public sealed record CheckResult
 /// </example>
 public static class Checker
 {
-    /// <summary>The most speculative lambda body checks one <see cref="Check(Expr, Source, IShape)"/> call may perform.</summary>
+    // Limit speculative lambda body checks across all overloads in a single check.
     internal const int WorkLimit = 100_000;
 
-    /// <summary>Checks a parsed expression; a refused parse gives its own diagnostics back.</summary>
+    /// <summary>Checks a parsed expression and preserves any syntax diagnostics.</summary>
     /// <param name="parsed">The parse result.</param>
-    /// <param name="shape">What the names mean.</param>
-    /// <returns>The type, or the diagnostics.</returns>
+    /// <param name="shape">The variable types and function signatures in scope.</param>
+    /// <returns>The checked type, or the diagnostics.</returns>
     public static CheckResult Check(ParseResult parsed, IShape shape)
         => parsed?.Expression is { } expression
             ? Check(expression, parsed.Source, shape)
@@ -47,8 +44,8 @@ public static class Checker
     /// <summary>Checks a tree whose spans point into a source.</summary>
     /// <param name="expression">The tree.</param>
     /// <param name="source">The text the tree's spans point into.</param>
-    /// <param name="shape">What the names mean.</param>
-    /// <returns>The type, or the diagnostics.</returns>
+    /// <param name="shape">The variable types and function signatures in scope.</param>
+    /// <returns>The checked type, or the diagnostics.</returns>
     public static CheckResult Check(Expr expression, Source source, IShape shape)
     {
         var checkedSource = source ?? new Source(string.Empty);
@@ -132,37 +129,24 @@ public static class Checker
             var macro = loop.Macro.Function;
             var range = Type(loop.Range);
             var item = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
+            if (!loop.IsMacroExpansion)
+            {
+                return Loop(loop, item);
+            }
+
             var arguments = loop.Macro.Arguments;
-
-            if (macro is "all" or "exists" or "exists_one" or "filter" && arguments.Count == 2)
+            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
+            var transform = macro == "map" ? Type(arguments[arguments.Count - 1]) : null;
+            var result = MacroRules.Result(macro, item, transform)!;
+            if (macro != "map" || arguments.Count == 3)
             {
-                _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
-                var condition = Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!);
-                _scopes.RemoveAt(_scopes.Count - 1);
-                return condition;
+                result = Condition(arguments[1], macro, result);
             }
 
-            if (macro == "map" && arguments.Count == 3)
-            {
-                _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
-                var transform = Type(arguments[2]);
-                var condition = Condition(arguments[1], macro, MacroRules.Result(macro, item, transform)!);
-                _scopes.RemoveAt(_scopes.Count - 1);
-                return condition;
-            }
-
-            if (macro == "map" && arguments.Count == 2)
-            {
-                _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
-                var transform = Type(arguments[1]);
-                _scopes.RemoveAt(_scopes.Count - 1);
-                return MacroRules.Result(macro, item, transform)!;
-            }
-
-            return Loop(loop, item);
+            _scopes.RemoveAt(_scopes.Count - 1);
+            return result;
         }
 
-        /// <summary>A comprehension built in code rather than by a macro: checked node by node.</summary>
         private ExprType Loop(ComprehensionExpr loop, ExprType item)
         {
             var accumulator = Type(loop.Initial);
@@ -232,7 +216,7 @@ public static class Checker
             }
 
             var overloads = new List<FunctionOverload>();
-            Overloads(overloads, OperatorRules.Overloads(call.Function), global: target is null);
+            Overloads(overloads, Builtins.Of(call.Function), global: target is null);
             Overloads(overloads, shape.Functions(call.Function), global: target is null);
             if (overloads.Count == 0)
             {
@@ -253,7 +237,6 @@ public static class Checker
             return Report(Operator(call, target, types) ?? TypeErrors.NoOverload(source, call, target, types, overloads));
         }
 
-        /// <summary>Adds the overloads called the same way as the call: as a function, or on a receiver.</summary>
         private static void Overloads(List<FunctionOverload> overloads, IReadOnlyList<FunctionOverload> candidates, bool global)
         {
             foreach (var overload in candidates)
@@ -265,10 +248,6 @@ public static class Checker
             }
         }
 
-        /// <summary>
-        /// The operator-specific message for an operator call that fits no overload; an operator with a receiver or
-        /// the wrong number of operands (only possible in a tree built in code) gets the plain function message.
-        /// </summary>
         private Diagnostic? Operator(CallExpr call, ExprType? target, List<ExprType?> types)
         {
             if (target is not null || call.Names.Count > 0 || types.Count != (call.Function == Operators.Negate ? 1 : 2) || types.Contains(null))
@@ -298,10 +277,7 @@ public static class Checker
             };
         }
 
-        /// <summary>
-        /// Which argument goes to each parameter: positional ones in order, then named ones to the parameter of that
-        /// name, as C# binds them; <c>null</c> when the counts differ or a name has no parameter that is still free.
-        /// </summary>
+        // order[p] is the argument index for parameter p after resolving names.
         private static int[]? Order(FunctionOverload overload, CallExpr call)
         {
             var count = call.Arguments.Count;
@@ -346,7 +322,6 @@ public static class Checker
             return -1;
         }
 
-        /// <summary>The result of an overload that fits, its parameter <c>p</c> taking argument <c>order[p]</c>, or <c>null</c>.</summary>
         private ExprType? Match(FunctionOverload overload, ExprType? target, IReadOnlyList<Expr> args, List<ExprType?> types, int[] order, Dictionary<string, ExprType> bindings)
         {
             if (!OperatorRules.Fits(overload, target, types, order, bindings))
@@ -366,10 +341,7 @@ public static class Checker
             return Types.Substitute(overload.Result, bindings);
         }
 
-        /// <summary>
-        /// Whether a lambda fits a function parameter. Its body is checked without reporting: a body that doesn't check
-        /// means the overload doesn't fit, and the call reports that once.
-        /// </summary>
+        // A failed candidate must not leak diagnostics into the overload that wins.
         private bool Lambda(LambdaExpr lambda, ExprType function, Dictionary<string, ExprType> bindings)
         {
             if (function.Kind != TypeKind.Function || function.Arguments.Count - 1 != lambda.Parameters.Count)

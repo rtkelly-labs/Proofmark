@@ -43,7 +43,6 @@ public static partial class ValueOperations
         _ => Errors.Needs("'?'", "a bool condition", condition),
     };
 
-    /// <summary>Whether a value is anything but <c>false</c>; the loop condition of <c>all</c> and <c>exists</c>.</summary>
     internal static Value NotStrictlyFalse(Value operand) => Value.Of(operand is not BoolValue { Truth: false });
 
     private static Value Junction(Value left, Value right, bool absorbing, string op)

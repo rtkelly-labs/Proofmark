@@ -6,7 +6,7 @@ using Ops = Proofmark.Values.ValueOperations;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary><c>&amp;&amp;</c> and <c>||</c> absorb runtime errors in either order (a law); check errors are never absorbed.</summary>
+// Either operand may absorb a runtime error. Checking must still reject both orders.
 public sealed class Logic
 {
     private static readonly Gen<Value> Operands = Gen.OneOf<Value>(

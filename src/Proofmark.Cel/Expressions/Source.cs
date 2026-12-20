@@ -59,11 +59,6 @@ public sealed class Source
         return index == 0 ? new Position(Line, Column + end) : new Position(Line + index, 1 + end - _lineStarts[index]);
     }
 
-    /// <summary>
-    /// Where each line of the text starts, made when a position is first asked for, so a long Gherkin file with an
-    /// error on every line locates each in a binary search rather than a scan from the start. Text on one line, the
-    /// usual expression, shares one table.
-    /// </summary>
     private static int[] LineStarts(string text)
     {
         var breaks = 0;
@@ -89,7 +84,6 @@ public sealed class Source
         return starts;
     }
 
-    /// <summary>A bounded window of the line of <see cref="Text"/> that holds an offset, and the caret's column in it.</summary>
     internal (string Line, int Column) Window(int offset, int limit)
     {
         var at = Math.Max(0, Math.Min(offset, Text.Length));

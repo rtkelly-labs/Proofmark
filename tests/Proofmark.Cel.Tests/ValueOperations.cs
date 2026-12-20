@@ -4,11 +4,6 @@ using Ops = Proofmark.Values.ValueOperations;
 
 namespace Proofmark.Cel.Tests;
 
-/// <summary>
-/// The runtime value operations, with CEL's meaning: int overflow and division by zero are errors, numbers compare
-/// by value across kinds at run time (the checker refuses mixed literals; see CheckErrors), and errors are values.
-/// Rows run unchecked, so the runtime alone decides.
-/// </summary>
 public sealed class ValueOperations
 {
     [Theory]
@@ -226,6 +221,18 @@ public sealed class ValueOperations
     [InlineData("b'a b'", "b\"a b\"")]
     [InlineData("b'\\x7f'", "b\"\\x7f\"")]
     [InlineData("'tea'.matches('^t.a$')", "true")]
+    [InlineData("'😀'.matches('^.$')", "true")]
+    [InlineData("'😀'.matches('^..$')", "false")]
+    [InlineData("'a😀'.matches('^.{2}$')", "true")]
+    [InlineData("'\\n'.matches('^.$')", "false")]
+    [InlineData("'\\n'.matches('(?s)^.$')", "true")]
+    [InlineData("'a'.matches('[.]')", "false")]
+    [InlineData("'a'.matches(r'\\.')", "false")]
+    [InlineData("'é'.matches(r'\\b')", "false")]
+    [InlineData("'éa'.matches(r'\\ba')", "true")]
+    [InlineData("'é'.matches(r'^\\B')", "true")]
+    [InlineData("'a'.matches(r'^\\B')", "false")]
+    [InlineData("'\\b'.matches(r'[\\b]')", "true")]
     [InlineData("'a'.matches('^a$')", "true")]
     [InlineData("'a\\n'.matches('^a$')", "false")]
     [InlineData("'a\\n'.matches('(?m)^a$')", "true")]
@@ -268,6 +275,17 @@ public sealed class ValueOperations
     [InlineData("(1).matches('a')", "error(PM0305 matches() needs two strings, but got an int)")]
     [InlineData("'a'.matches(1 / 0)", "error(PM0302 1 / 0 divides by zero)")]
     public void Strings(string expression, string value) => Assert.Equal(value, Scenario.Runs(expression).ToString());
+
+    [Fact]
+    public void Unsupported_pattern_constructs_fail_for_bound_patterns()
+    {
+        foreach (var pattern in new[] { @"(a)\1", @"(?<letter>a)\k<letter>", "(?=a)", "(?!b)", "(?<=a)", "(?<!b)", "(?<" })
+        {
+            var bindings = new Dictionary<string, Value> { ["p"] = Value.Of(pattern) };
+            Assert.Equal("PM0310", Assert.IsType<ErrorValue>(Scenario.Runs("matches('aa', p)", bindings)).Code);
+            Assert.Equal("PM0310", Assert.IsType<ErrorValue>(Scenario.Runs("'aa'.matches(p)", bindings)).Code);
+        }
+    }
 
     [Fact]
     public void A_pattern_slower_than_its_limit_is_an_error()
@@ -461,6 +479,15 @@ public sealed class ValueOperations
         Assert.False(Value.Null.Equals((object)"null"));
         Assert.False(Value.Map([new(Value.Of(1L), Value.Of(1L))]).Equals(Value.Map([new(Value.Of(1UL), Value.Of(1L))])));
         Assert.False(Value.Map([new(Value.Of(1L), Value.Of(1L))]).Equals(Value.Map([new(Value.Of(1L), Value.Of(2L))])));
+    }
+
+    [Fact]
+    public void A_shared_list_still_compares_each_NaN_by_language_rules()
+    {
+        var list = Value.List(Value.Of(double.NaN));
+        var shared = Value.List(list, list);
+        Assert.Equal(Value.List(list, list), shared);
+        Assert.Equal(Value.False, Ops.Equal(shared, shared));
     }
 
     [Fact]

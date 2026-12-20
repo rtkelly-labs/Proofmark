@@ -1,17 +1,27 @@
 namespace Proofmark.Values;
 
-/// <summary>
-/// The runtime value operations, with CEL's meaning. Generated tests and the interpreter both call them, so an
-/// expression means the same thing either way. Every operation takes evaluated values and returns a value; an
-/// error is returned as an <see cref="ErrorValue"/>, never thrown, and an error operand is passed through.
-/// </summary>
+/// <summary>Applies CEL operations directly to values. These calls have no evaluation step budget.</summary>
 public static partial class ValueOperations
 {
     /// <summary>Addition: ints and uints (an overflow is an error), doubles, and concatenation of strings, bytes and lists.</summary>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <returns><c>1 + 2 ──▶ 3</c>, <c>"a" + "b" ──▶ "ab"</c>, <c>[1] + [2] ──▶ [1, 2]</c>, <c>9223372036854775807 + 1 ──▶ error</c>.</returns>
-    public static Value Add(Value left, Value right) => Failed(left, right) ?? (left, right) switch
+    public static Value Add(Value left, Value right) => Add(left, right, null);
+
+    internal static Value Add(Value left, Value right, Action<long>? spend)
+    {
+        spend?.Invoke((left, right) switch
+        {
+            (StringValue a, StringValue b) => (long)a.Text.Length + b.Text.Length,
+            (BytesValue a, BytesValue b) => (long)a.Length + b.Length,
+            (ListValue a, ListValue b) => (long)a.Items.Count + b.Items.Count,
+            _ => 0,
+        });
+        return Sum(left, right);
+    }
+
+    private static Value Sum(Value left, Value right) => Failed(left, right) ?? (left, right) switch
     {
         (IntValue a, IntValue b) => Checked(a.Number, b.Number, "+", static (x, y) => checked(x + y)),
         (UintValue a, UintValue b) => Checked(a.Number, b.Number, "+", static (x, y) => checked(x + y)),
@@ -85,7 +95,6 @@ public static partial class ValueOperations
         _ => Errors.Unary("-", operand),
     };
 
-    /// <summary>The first error of two operands, if either is one.</summary>
     private static Value? Failed(Value left, Value right) => left as ErrorValue ?? right as ErrorValue;
 
     private static Value Checked(long left, long right, string op, Func<long, long, long> apply)

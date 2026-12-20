@@ -2,7 +2,6 @@ using System.Globalization;
 
 namespace Proofmark.Values;
 
-/// <summary>The runtime errors (PM03xx), each a value with a stable code and one sentence in Proofmark's words.</summary>
 internal static class Errors
 {
     public const string Overflow = "PM0301";
@@ -85,7 +84,6 @@ internal static class Errors
         => new(NoFields, $"'.{Quoting.Bounded(field)}' needs a map, but got {Wording.Describe(operand.Kind)}");
 }
 
-/// <summary>How messages name kinds and operations, shared by runtime errors and check diagnostics.</summary>
 internal static class Wording
 {
     public static string Describe(ValueKind kind) => kind switch
@@ -102,7 +100,6 @@ internal static class Wording
         _ => "an error",
     };
 
-    /// <summary>The conversion function that makes a value of a kind, if there is one.</summary>
     public static string? Conversion(ValueKind kind) => kind switch
     {
         ValueKind.Bool => "bool",
@@ -114,7 +111,6 @@ internal static class Wording
         _ => null,
     };
 
-    /// <summary><c>'+' can't add a string and an int; convert one with string() or int()</c>.</summary>
     public static string Binary(string op, string left, string right, string? leftConversion, string? rightConversion)
     {
         var verb = op switch
