@@ -144,19 +144,19 @@ public sealed class ExprType : IEquatable<ExprType>
         switch (Kind)
         {
             case TypeKind.List:
-                text.Append("list(").Append(Arguments[0]).Append(')');
+                _ = text.Append("list(").Append(Arguments[0]).Append(')');
                 break;
             case TypeKind.Map:
-                text.Append("map(").Append(Arguments[0]).Append(", ").Append(Arguments[1]).Append(')');
+                _ = text.Append("map(").Append(Arguments[0]).Append(", ").Append(Arguments[1]).Append(')');
                 break;
             case TypeKind.Function:
-                text.Append('(').Append(string.Join(", ", Arguments.Take(Arguments.Count - 1))).Append(") -> ").Append(Arguments[Arguments.Count - 1]);
+                _ = text.Append('(').Append(string.Join(", ", Arguments.Take(Arguments.Count - 1))).Append(") -> ").Append(Arguments[Arguments.Count - 1]);
                 break;
             case TypeKind.Parameter:
-                text.Append(Name);
+                _ = text.Append(Name);
                 break;
             default:
-                text.Append(Keyword());
+                _ = text.Append(Keyword());
                 break;
         }
 

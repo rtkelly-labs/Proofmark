@@ -91,16 +91,16 @@ public sealed class MapValue : Value
 
     internal override void Write(StringBuilder text)
     {
-        text.Append('{');
+        _ = text.Append('{');
         for (var i = 0; i < _entries.Count; i++)
         {
-            text.Append(i == 0 ? string.Empty : ", ");
+            _ = text.Append(i == 0 ? string.Empty : ", ");
             _entries[i].Key.Write(text);
-            text.Append(": ");
+            _ = text.Append(": ");
             _entries[i].Value.Write(text);
         }
 
-        text.Append('}');
+        _ = text.Append('}');
     }
 }
 

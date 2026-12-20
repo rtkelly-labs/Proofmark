@@ -9,7 +9,7 @@ internal static class Quoting
     /// <summary>A string literal in double quotes, escaping only what must be escaped.</summary>
     public static void String(StringBuilder text, string value)
     {
-        text.Append('"');
+        _ = text.Append('"');
         foreach (var c in value)
         {
             _ = c switch
@@ -24,13 +24,13 @@ internal static class Quoting
             };
         }
 
-        text.Append('"');
+        _ = text.Append('"');
     }
 
     /// <summary>A bytes literal: printable ASCII as itself, every other byte as <c>\xHH</c>.</summary>
     public static void Bytes(StringBuilder text, IReadOnlyList<byte> value)
     {
-        text.Append("b\"");
+        _ = text.Append("b\"");
         foreach (var b in value)
         {
             _ = b switch
@@ -42,7 +42,7 @@ internal static class Quoting
             };
         }
 
-        text.Append('"');
+        _ = text.Append('"');
     }
 
     /// <summary>At most 60 characters of a value as written, for messages that quote untrusted input.</summary>

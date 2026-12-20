@@ -155,7 +155,7 @@ internal sealed class GherkinLine
             {
                 // Stryker disable once Equality : a cell starts after the first pipe, so its content never starts at 0
                 cells.Add(new TableCell(At(contentStart < 0 ? i : contentStart), TrimCell(value.ToString())));
-                value.Clear();
+                _ = value.Clear();
                 contentStart = -1;
                 i++;
                 continue;
@@ -172,23 +172,23 @@ internal sealed class GherkinLine
                 var escaped = text[i + 1];
                 if (escaped == 'n')
                 {
-                    value.Append('\n');
+                    _ = value.Append('\n');
                 }
                 else
                 {
                     if (escaped != '|' && escaped != '\\')
                     {
-                        value.Append('\\');
+                        _ = value.Append('\\');
                     }
 
-                    value.Append(escaped);
+                    _ = value.Append(escaped);
                 }
 
                 i += 2;
                 continue;
             }
 
-            value.Append(c);
+            _ = value.Append(c);
             i++;
         }
 

@@ -42,12 +42,12 @@ public static class ClaimPrinter
         var text = new StringBuilder(When(claim.When)).Append(" ──▶ ").Append(claim.Then[0].Text.Text);
         foreach (var given in claim.Given)
         {
-            text.Append(Gap).Append("given ").Append(Given(given, NoNames));
+            _ = text.Append(Gap).Append("given ").Append(Given(given, NoNames));
         }
 
         foreach (var note in claim.Notes)
         {
-            text.Append(Gap).Append(note is NotCalledNote notCalled ? $"({notCalled.Callee.Text} not called)" : note.Text.Text);
+            _ = text.Append(Gap).Append(note is NotCalledNote notCalled ? $"({notCalled.Callee.Text} not called)" : note.Text.Text);
         }
 
         // A piece can still join the next one when read back: a bracket left open, or a quote that pairs with one in
@@ -94,7 +94,7 @@ public static class ClaimPrinter
         var text = new StringBuilder("Feature: ").Append(title).Append('\n');
         if (definitions.Count > 0)
         {
-            text.Append("\n  Background:\n");
+            _ = text.Append("\n  Background:\n");
             var keyword = string.Empty;
             foreach (var definition in definitions)
             {
@@ -110,7 +110,7 @@ public static class ClaimPrinter
                 return false;
             }
 
-            text.Append('\n').Append(scenario);
+            _ = text.Append('\n').Append(scenario);
         }
 
         feature = text.ToString();
@@ -132,10 +132,10 @@ public static class ClaimPrinter
         var outline = claim.Examples.Count > 0;
         var name = claim.Origin.Scenario ?? claim.When.Operation.Text;
         var text = new StringBuilder();
-        text.Append("  ").Append(outline ? "Scenario Outline: " : "Scenario: ").Append(name).Append('\n');
+        _ = text.Append("  ").Append(outline ? "Scenario Outline: " : "Scenario: ").Append(name).Append('\n');
         foreach (var note in claim.Notes.OfType<ProseNote>())
         {
-            text.Append("    ").Append(note.Text.Text).Append('\n');
+            _ = text.Append("    ").Append(note.Text.Text).Append('\n');
         }
 
         var keyword = string.Empty;
@@ -157,7 +157,7 @@ public static class ClaimPrinter
 
         foreach (var examples in claim.Examples)
         {
-            text.Append("\n    Examples:").Append(examples.Name.Length == 0 ? "" : " " + examples.Name).Append('\n');
+            _ = text.Append("\n    Examples:").Append(examples.Name.Length == 0 ? "" : " " + examples.Name).Append('\n');
             Row(text, examples.Columns);
             foreach (var row in examples.Rows)
             {
@@ -195,19 +195,19 @@ public static class ClaimPrinter
 
     private static void Step(StringBuilder text, ref string keyword, string kind, string step)
     {
-        text.Append("    ").Append(keyword == kind ? "And " : kind).Append(step).Append('\n');
+        _ = text.Append("    ").Append(keyword == kind ? "And " : kind).Append(step).Append('\n');
         keyword = kind;
     }
 
     private static void Row(StringBuilder text, IReadOnlyList<string> cells)
     {
-        text.Append("      |");
+        _ = text.Append("      |");
         foreach (var cell in cells)
         {
-            text.Append(' ').Append(Strings.Replace(Strings.Replace(Strings.Replace(cell, "\\", "\\\\"), "|", "\\|"), "\n", "\\n")).Append(" |");
+            _ = text.Append(' ').Append(Strings.Replace(Strings.Replace(Strings.Replace(cell, "\\", "\\\\"), "|", "\\|"), "\n", "\\n")).Append(" |");
         }
 
-        text.Append('\n');
+        _ = text.Append('\n');
     }
 
     /// <summary>Whether prose reads back as itself as a description line, which Gherkin trims and reads for keywords.</summary>

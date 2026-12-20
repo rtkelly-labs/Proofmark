@@ -122,7 +122,8 @@ public static class Evaluator
                 _scope.Add(new(loop.Accumulator, accumulator));
                 var go = Value(loop.Condition) is not BoolValue { Truth: false };
                 accumulator = go ? Value(loop.Step) : accumulator;
-                _scope.RemoveRange(_scope.Count - 2, 2);
+                _scope.RemoveAt(_scope.Count - 1);
+                _scope.RemoveAt(_scope.Count - 1);
                 if (!go)
                 {
                     break;

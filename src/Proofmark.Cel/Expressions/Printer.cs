@@ -40,9 +40,9 @@ public static class Printer
     {
         var own = Precedence(expression);
         var parenthesised = own < needed;
-        text.Append(parenthesised ? "(" : string.Empty);
+        _ = text.Append(parenthesised ? "(" : string.Empty);
         WriteBare(text, expression);
-        text.Append(parenthesised ? ")" : string.Empty);
+        _ = text.Append(parenthesised ? ")" : string.Empty);
     }
 
     private static void WriteBare(StringBuilder text, Expr expression)
@@ -53,37 +53,37 @@ public static class Printer
                 c.Value.Write(text);
                 break;
             case IdentifierExpr i:
-                text.Append(i.Name);
+                _ = text.Append(i.Name);
                 break;
             case SelectExpr { IsTest: true } s:
-                text.Append("has(");
+                _ = text.Append("has(");
                 Write(text, s.Operand, Member);
-                text.Append('.').Append(s.Field).Append(')');
+                _ = text.Append('.').Append(s.Field).Append(')');
                 break;
             case SelectExpr s:
                 Write(text, s.Operand, Member);
-                text.Append('.').Append(s.Field);
+                _ = text.Append('.').Append(s.Field);
                 break;
             case ListExpr l:
-                text.Append('[');
+                _ = text.Append('[');
                 Join(text, l.Elements, static (t, e) => Write(t, e, Lowest));
-                text.Append(']');
+                _ = text.Append(']');
                 break;
             case MapExpr m:
-                text.Append('{');
+                _ = text.Append('{');
                 Join(text, m.Entries, static (t, e) =>
                 {
                     Write(t, e.Key, Lowest);
-                    t.Append(": ");
+                    _ = t.Append(": ");
                     Write(t, e.Value, Lowest);
                 });
-                text.Append('}');
+                _ = text.Append('}');
                 break;
             case ComprehensionExpr c:
                 WriteBare(text, c.Macro);
                 break;
             case LambdaExpr l:
-                text.Append(l.Parameters.Count == 1 ? l.Parameters[0] : $"({string.Join(", ", l.Parameters)})").Append(" => ");
+                _ = text.Append(l.Parameters.Count == 1 ? l.Parameters[0] : $"({string.Join(", ", l.Parameters)})").Append(" => ");
                 Write(text, l.Body, Lowest);
                 break;
             default:
@@ -101,7 +101,7 @@ public static class Printer
         if (plain && Binary(call.Function) is { } binary && args.Count == 2)
         {
             Write(text, args[0], binary.Level);
-            text.Append(' ').Append(binary.Symbol).Append(' ');
+            _ = text.Append(' ').Append(binary.Symbol).Append(' ');
             Write(text, args[1], binary.Level + 1);
             return;
         }
@@ -110,13 +110,13 @@ public static class Printer
         {
             case Operators.Conditional when plain && args.Count == 3:
                 Write(text, args[0], OrLevel);
-                text.Append(" ? ");
+                _ = text.Append(" ? ");
                 Write(text, args[1], OrLevel);
-                text.Append(" : ");
+                _ = text.Append(" : ");
                 Write(text, args[2], Ternary);
                 return;
             case Operators.Not or Operators.Negate when plain && args.Count == 1:
-                text.Append(call.Function == Operators.Not ? '!' : '-');
+                _ = text.Append(call.Function == Operators.Not ? '!' : '-');
 
                 // A minus before a number literal would make it a negative literal: keep the call a call.
                 var literal = call.Function == Operators.Negate && args[0] is ConstantExpr { Value: IntValue or DoubleValue } c && !Signed(c);
@@ -124,28 +124,28 @@ public static class Printer
                 return;
             case Operators.Index when plain && args.Count == 2:
                 Write(text, args[0], Member);
-                text.Append('[');
+                _ = text.Append('[');
                 Write(text, args[1], Lowest);
-                text.Append(']');
+                _ = text.Append(']');
                 return;
         }
 
         if (call.Target is not null)
         {
             Write(text, call.Target, Member);
-            text.Append('.');
+            _ = text.Append('.');
         }
 
-        text.Append(call.Function).Append('(');
+        _ = text.Append(call.Function).Append('(');
         var firstNamed = args.Count - call.Names.Count;
         for (var i = 0; i < args.Count; i++)
         {
-            text.Append(i == 0 ? string.Empty : ", ");
-            text.Append(i < firstNamed ? string.Empty : call.Names[i - firstNamed] + ": ");
+            _ = text.Append(i == 0 ? string.Empty : ", ");
+            _ = text.Append(i < firstNamed ? string.Empty : call.Names[i - firstNamed] + ": ");
             Write(text, args[i], Lowest);
         }
 
-        text.Append(')');
+        _ = text.Append(')');
     }
 
     private static int Precedence(Expr expression) => expression switch
@@ -189,7 +189,7 @@ public static class Printer
     {
         for (var i = 0; i < items.Count; i++)
         {
-            text.Append(i == 0 ? string.Empty : ", ");
+            _ = text.Append(i == 0 ? string.Empty : ", ");
             write(text, items[i]);
         }
     }

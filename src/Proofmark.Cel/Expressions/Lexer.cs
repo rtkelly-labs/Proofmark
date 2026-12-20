@@ -419,7 +419,7 @@ public static class Lexer
             }
             else
             {
-                _text.Append(c);
+                _ = _text.Append(c);
             }
         }
 
@@ -435,7 +435,7 @@ public static class Lexer
             }
             else
             {
-                _text.Append((char)unit);
+                _ = _text.Append((char)unit);
             }
         }
 

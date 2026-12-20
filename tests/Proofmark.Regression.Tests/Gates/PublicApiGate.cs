@@ -146,7 +146,7 @@ public sealed partial class PublicApiGate
         {
             if (symbol is IMethodSymbol or IPropertySymbol or IFieldSymbol or IEventSymbol && symbol.ContainingAssembly is { } assembly && ours.Contains(assembly) && symbol.GetDocumentationCommentId() is { } id)
             {
-                bound.Add(id);
+                _ = bound.Add(id);
             }
         }
     }
@@ -243,7 +243,7 @@ public sealed partial class PublicApiGate
                     : lhs.IndexOf(".explicit operator ", StringComparison.Ordinal);
                 if (op >= 0)
                 {
-                    names.Add(Generic().Replace(lhs[..op], "") + ".operator");
+                    _ = names.Add(Generic().Replace(lhs[..op], "") + ".operator");
                     continue;
                 }
 
@@ -251,7 +251,7 @@ public sealed partial class PublicApiGate
                 head = Generic().Replace(head, "");
                 var dot = head.AsSpan().LastIndexOf('.');
                 var (ownerName, member) = (head[..dot], head[(dot + 1)..]);
-                names.Add(ownerName + "." + (member == ownerName[(ownerName.AsSpan().LastIndexOf('.') + 1)..] ? ".ctor" : member));
+                _ = names.Add(ownerName + "." + (member == ownerName[(ownerName.AsSpan().LastIndexOf('.') + 1)..] ? ".ctor" : member));
             }
         }
 
@@ -289,12 +289,12 @@ public sealed partial class PublicApiGate
         var paths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var path in ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
-            paths.TryAdd(Path.GetFileName(path), path);
+            _ = paths.TryAdd(Path.GetFileName(path), path);
         }
 
         foreach (var path in Directory.GetFiles(AppContext.BaseDirectory, "*.dll"))
         {
-            paths.TryAdd(Path.GetFileName(path), path);
+            _ = paths.TryAdd(Path.GetFileName(path), path);
         }
 
         return [.. paths.Values.Select(static p => (MetadataReference)MetadataReference.CreateFromFile(p))];

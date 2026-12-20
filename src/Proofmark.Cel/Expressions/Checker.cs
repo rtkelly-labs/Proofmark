@@ -103,7 +103,7 @@ public static class Checker
                 var k = Type(entry.Key);
                 if (!TypeRules.IsKey(k))
                 {
-                    Report(TypeErrors.KeyType(source, entry.Key, k));
+                    _ = Report(TypeErrors.KeyType(source, entry.Key, k));
                 }
 
                 keys.Add(k);
@@ -157,7 +157,7 @@ public static class Checker
             var type = Type(expression);
             if (!TypeRules.IsCondition(type))
             {
-                Report(TypeErrors.NotBool(source, expression, what, type));
+                _ = Report(TypeErrors.NotBool(source, expression, what, type));
             }
         }
 
@@ -352,7 +352,10 @@ public static class Checker
             var before = Diagnostics.Count;
             var body = Type(lambda.Body);
             var clean = Diagnostics.Count == before;
-            Diagnostics.RemoveRange(before, Diagnostics.Count - before);
+            while (Diagnostics.Count > before)
+            {
+                Diagnostics.RemoveAt(Diagnostics.Count - 1);
+            }
             var fits = clean && Types.Fits(body, function.Arguments[function.Arguments.Count - 1], bindings);
             _scopes.RemoveAt(_scopes.Count - 1);
             return fits;

@@ -107,7 +107,7 @@ public sealed class ExpressionModes
             Assert.Equal(outcome, Outcome(parsed, definition, runs: mode != Mode.DotNetOnly));
         }
 
-        Assert.Single(trees.Distinct());
+        _ = Assert.Single(trees.Distinct());
     }
 
     /// <summary>A definition value has no strict reading: strict CEL has no definitions, so it reads the text as an expression.</summary>

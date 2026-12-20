@@ -234,7 +234,7 @@ public sealed class DocClaimReading
         var tree = CSharpSyntaxTree.ParseText("/// <code>a ──▶ b</code>\npublic class Shop { }", cancellationToken: Token);
         var type = tree.GetRoot(Token).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax>().Single();
 
-        Assert.Throws<OperationCanceledException>(() => DocReader.MayHaveClaims(type, new CancellationToken(canceled: true)));
+        _ = Assert.Throws<OperationCanceledException>(() => DocReader.MayHaveClaims(type, new CancellationToken(canceled: true)));
     }
 
     [Fact]

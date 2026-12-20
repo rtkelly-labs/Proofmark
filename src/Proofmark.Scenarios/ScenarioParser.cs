@@ -524,7 +524,7 @@ internal sealed class ScenarioBuilder(
                 {
                     chars[tokens[i].Span.Start] = ' ';
                     chars[tokens[i + 2].Span.Start] = ' ';
-                    placeholders.Add(i + 1);
+                    _ = placeholders.Add(i + 1);
                     Check(step, tokens[i], tokens[i + 1].Text, tokens[i + 2].Span.End, builder);
                 }
             }
@@ -635,7 +635,7 @@ internal sealed class ScenarioBuilder(
 
         private void Bind(int binder, int from, int to)
         {
-            _binders.Add(binder);
+            _ = _binders.Add(binder);
             _scopes.Add((_tokens[binder].Text, from, to));
         }
 

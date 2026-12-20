@@ -197,9 +197,9 @@ public sealed class ClaimRecord
         using var cancel = new CancellationTokenSource();
         const string Feature = "Feature: f\n  Scenario: s\n    When f()\n    Then 1\n";
 
-        Assert.Single(ScenarioParser.Parse(Feature, cancel.Token).Claims);
+        _ = Assert.Single(ScenarioParser.Parse(Feature, cancel.Token).Claims);
         cancel.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ScenarioParser.Parse(Feature, cancel.Token));
+        _ = Assert.Throws<OperationCanceledException>(() => ScenarioParser.Parse(Feature, cancel.Token));
     }
 
     [Fact]

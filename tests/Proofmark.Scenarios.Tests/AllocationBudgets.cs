@@ -67,7 +67,7 @@ public sealed class AllocationBudgets
     [Fact]
     public void The_inputs_read_as_intended()
     {
-        Assert.IsType<Claim>(ClaimParser.ParseLine("seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20", new Position(1, 1)).Line);
+        _ = Assert.IsType<Claim>(ClaimParser.ParseLine("seed: 10, [5, 2, 3] ── FoldAsync((a, b) => a + b) ──▶ 20", new Position(1, 1)).Line);
         var token = TestContext.Current.CancellationToken;
         Assert.Equal(3, ClaimParser.ParseBlock(Block, new Position(1, 1), token).Claims.Count);
         Assert.Empty(GherkinParser.Parse(Feature, token).Diagnostics);

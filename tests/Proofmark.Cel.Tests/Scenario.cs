@@ -85,54 +85,54 @@ internal static class Scenario
         switch (expression)
         {
             case ConstantExpr c:
-                text.Append(c.Value);
+                _ = text.Append(c.Value);
                 break;
             case IdentifierExpr i:
-                text.Append(i.Name);
+                _ = text.Append(i.Name);
                 break;
             case SelectExpr s:
-                text.Append(s.IsTest ? "(has " : "(. ");
+                _ = text.Append(s.IsTest ? "(has " : "(. ");
                 Write(text, s.Operand);
-                text.Append(' ').Append(s.Field).Append(')');
+                _ = text.Append(' ').Append(s.Field).Append(')');
                 break;
             case CallExpr c:
-                text.Append('(');
+                _ = text.Append('(');
                 if (c.Target is not null)
                 {
                     Write(text, c.Target);
-                    text.Append('.');
+                    _ = text.Append('.');
                 }
 
-                text.Append(c.Function);
+                _ = text.Append(c.Function);
                 for (var i = 0; i < c.Arguments.Count; i++)
                 {
-                    text.Append(' ');
+                    _ = text.Append(' ');
                     var named = i - (c.Arguments.Count - c.Names.Count);
-                    text.Append(named >= 0 ? c.Names[named] + ":" : string.Empty);
+                    _ = text.Append(named >= 0 ? c.Names[named] + ":" : string.Empty);
                     Write(text, c.Arguments[i]);
                 }
 
-                text.Append(')');
+                _ = text.Append(')');
                 break;
             case ListExpr l:
-                text.Append('[');
-                text.Append(string.Join(" ", l.Elements.Select(Prefix)));
-                text.Append(']');
+                _ = text.Append('[');
+                _ = text.Append(string.Join(" ", l.Elements.Select(Prefix)));
+                _ = text.Append(']');
                 break;
             case MapExpr m:
-                text.Append('{');
-                text.Append(string.Join(" ", m.Entries.Select(e => Prefix(e.Key) + ":" + Prefix(e.Value))));
-                text.Append('}');
+                _ = text.Append('{');
+                _ = text.Append(string.Join(" ", m.Entries.Select(e => Prefix(e.Key) + ":" + Prefix(e.Value))));
+                _ = text.Append('}');
                 break;
             case ComprehensionExpr c:
-                text.Append("(loop ").Append(c.Variable).Append(' ');
+                _ = text.Append("(loop ").Append(c.Variable).Append(' ');
                 Write(text, c.Range);
-                text.Append(')');
+                _ = text.Append(')');
                 break;
             case LambdaExpr l:
-                text.Append("(=> (").Append(string.Join(" ", l.Parameters)).Append(") ");
+                _ = text.Append("(=> (").Append(string.Join(" ", l.Parameters)).Append(") ");
                 Write(text, l.Body);
-                text.Append(')');
+                _ = text.Append(')');
                 break;
         }
     }

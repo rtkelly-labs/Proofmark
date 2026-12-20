@@ -129,7 +129,7 @@ public static class Parser
                 throw Unexpected(SyntaxErrors.Colon(source, question, Current));
             }
 
-            Take();
+            _ = Take();
             var whenFalse = Expression();
             _depth--;
             return Made(new CallExpr(null, Operators.Conditional, [condition, whenTrue, whenFalse], Span.Cover(condition.Span, whenFalse.Span)), question);
@@ -224,7 +224,7 @@ public static class Parser
                 switch (Current.Kind)
                 {
                     case TokenKind.Dot:
-                        Take();
+                        _ = Take();
                         var name = FieldName();
                         if (Current.Kind == TokenKind.OpenParen)
                         {
@@ -261,7 +261,7 @@ public static class Parser
                     throw new Refusal(SyntaxErrors.IntTooLarge(source, token, "int", "9223372036854775807"));
                 case TokenKind.IntLiteral or TokenKind.UintLiteral or TokenKind.DoubleLiteral or TokenKind.StringLiteral
                     or TokenKind.BytesLiteral or TokenKind.True or TokenKind.False or TokenKind.Null:
-                    Take();
+                    _ = Take();
                     return new ConstantExpr(token.Literal!, token.Span);
                 case TokenKind.Identifier:
                     return Name();
@@ -303,7 +303,7 @@ public static class Parser
                 throw Refused(MisplacedLambda());
             }
 
-            Take();
+            _ = Take();
             switch (Current.Kind)
             {
                 case TokenKind.OpenParen:
@@ -325,7 +325,7 @@ public static class Parser
                 throw Unexpected("':' after the map key");
             }
 
-            Take();
+            _ = Take();
             return new MapEntry(key, Expression());
         }
 
@@ -367,7 +367,7 @@ public static class Parser
             if (Current.Kind == TokenKind.Identifier && tokens[_at + 1].Kind == TokenKind.Colon)
             {
                 name = Admit(SpecForm.NamedArgument, Take());
-                Take();
+                _ = Take();
             }
 
             var zero = Current.Kind == TokenKind.OpenParen && tokens[_at + 1].Kind == TokenKind.CloseParen;
@@ -393,7 +393,7 @@ public static class Parser
             }
             else
             {
-                Take();
+                _ = Take();
                 while (Current.Kind == TokenKind.Identifier)
                 {
                     var name = Take();
@@ -405,14 +405,14 @@ public static class Parser
                     names.Add(name.Text);
                     if (Current.Kind == TokenKind.Comma)
                     {
-                        Take();
+                        _ = Take();
                     }
                 }
 
-                Take();
+                _ = Take();
             }
 
-            Take();
+            _ = Take();
             var body = Expression();
             return Made(new LambdaExpr(names, body, Span.Cover(start, body.Span)), Previous);
         }
@@ -471,7 +471,7 @@ public static class Parser
                     break;
                 }
 
-                Take();
+                _ = Take();
             }
 
             Close(open, close, closeText);
@@ -482,7 +482,7 @@ public static class Parser
         {
             if (Current.Kind == close)
             {
-                Take();
+                _ = Take();
                 return;
             }
 

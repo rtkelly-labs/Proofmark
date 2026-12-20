@@ -15,7 +15,7 @@ public sealed class NotCalled
 
         payments.NotCalled("Charge");
 
-        Assert.Single(payments.Calls);
+        _ = Assert.Single(payments.Calls);
     }
 
     [Theory]
@@ -43,7 +43,7 @@ public sealed class NotCalled
 
         clock.NotCalled("Zone");
 
-        Assert.Single(clock.Calls);
+        _ = Assert.Single(clock.Calls);
     }
 
     [Theory]

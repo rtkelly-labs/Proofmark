@@ -347,14 +347,14 @@ public sealed class ListValue : Value
 
     internal override void Write(StringBuilder text)
     {
-        text.Append('[');
+        _ = text.Append('[');
         for (var i = 0; i < Items.Count; i++)
         {
-            text.Append(i == 0 ? string.Empty : ", ");
+            _ = text.Append(i == 0 ? string.Empty : ", ");
             Items[i].Write(text);
         }
 
-        text.Append(']');
+        _ = text.Append(']');
     }
 }
 

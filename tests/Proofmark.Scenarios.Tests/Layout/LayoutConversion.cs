@@ -301,10 +301,10 @@ public sealed class LayoutConversion
     [Fact]
     public void Printing_needs_its_arguments()
     {
-        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintLine(null!, out _));
-        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintScenario(null!, out _));
-        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintFeature(null!, [], out _));
-        Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintFeature("f", null!, out _));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintLine(null!, out _));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintScenario(null!, out _));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintFeature(null!, [], out _));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimPrinter.TryPrintFeature("f", null!, out _));
     }
 
     private static IClaimLine? Parsed(string line)

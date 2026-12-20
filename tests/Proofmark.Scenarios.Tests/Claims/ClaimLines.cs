@@ -151,8 +151,8 @@ public sealed class ClaimLines
     [Fact]
     public void Text_is_required()
     {
-        Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseLine(null!, new Position(1, 1)));
-        Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseBlock(null!, new Position(1, 1), TestContext.Current.CancellationToken));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseLine(null!, new Position(1, 1)));
+        _ = Assert.Throws<ArgumentNullException>(() => ClaimParser.ParseBlock(null!, new Position(1, 1), TestContext.Current.CancellationToken));
     }
 
     private static string ShapeOf(string line) => Meaning.Of(Claim(line, new Position(1, 1)));
