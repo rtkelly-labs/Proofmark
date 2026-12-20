@@ -80,16 +80,10 @@ jobs:
           global-json-file: global.json
           dotnet-version: '10.0.x' # runtime for the consumers' net10.0 tests
 
-      # Paket needs the token for foundations' files. It is stored, used, and deleted in this step, before any external
-      # code is fetched and built.
       - name: Restore (Paket and the solution)
-        env:
-          PAKET_GITHUB_TOKEN: ${{ github.token }}
         run: |
           dotnet tool restore
-          dotnet paket config add-token github "${PAKET_GITHUB_TOKEN}"
           dotnet run eng/build.cs -- --target=Restore --ci=true
-          rm -f "${HOME}/.config/Paket/paket.config"
 
       - name: Run the real packages against their scoreboards (Cake)
         env:
