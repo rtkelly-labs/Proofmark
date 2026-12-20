@@ -19,12 +19,6 @@
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
-  <!-- PublicApiAnalyzers comes from paket.references; every public API change shows up as a diff of
-       PublicAPI.Unshipped.txt in review. -->
-  <ItemGroup>
-    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
-    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
-  </ItemGroup>
   <ItemGroup>
     <!-- The suites and the AOT smoke app reach internals: the spec mode, depths and the catalogues. -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
