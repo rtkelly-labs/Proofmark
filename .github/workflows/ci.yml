@@ -64,8 +64,8 @@ jobs:
     uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@9d8a533a733fc9a49a25f0ed004c33df12dd833d
     with:
       solution: Proofmark.slnx
-      shards: '[{"shard": "core", "projects": "tests/Proofmark.Tests/Proofmark.Tests.csproj tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"}]'
-      test-args: --framework net11.0 --coverlet-include [Proofmark]*
+      shards: '[{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"}]'
+      test-args: --framework net11.0 --coverlet-include [Proofmark.Cel]*
 
   # Packs Proofmark, then runs the suites and the NativeAOT smoke app against the packed package on both TFMs.
   packed:
@@ -131,6 +131,73 @@ jobs:
       - name: Publish and run the NativeAOT smoke check on net10.0 and net11.0
         run: dotnet run eng/build.cs -- --target=AotSmoke --ci=true
 
+  # Every suite again under tr-TR and de-DE (eng/build.cs, target Cultures): casing, number printing and messages.
+  cultures:
+    name: cultures
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+
+      - name: Run every suite under each culture
+        run: dotnet run eng/build.cs -- --target=Cultures --ci=true
+
+  # dotnet measures coverage on net11.0. This holds each other build to the same 100% bar on its own: the suites on
+  # net10.0, and on net11.0 against the netstandard2.0 builds the source generator loads (eng/build.cs).
+  frameworks:
+    name: frameworks (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: net10.0, args: --coverage-framework=net10.0 }
+          - { name: netstandard2.0, args: --coverage-framework=net11.0 --assets=netstandard2.0 }
+    env:
+      COVERAGE_ARGS: ${{ matrix.args }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+
+      - name: Suites with coverage, held to the bar (Cake)
+        run: |
+          read -ra coverage_args <<< "${COVERAGE_ARGS}"
+          dotnet run eng/build.cs -- --target=CoverageFrameworks "${coverage_args[@]}" --ci=true
+
+      - name: Upload coverage and test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.name }}
+          path: artifacts/coverage
+          if-no-files-found: error
+
   lint:
     name: lint
     runs-on: ubuntu-latest
@@ -166,7 +233,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, packed, smoke, lint, docs ]
+    needs: [ changes, dotnet, frameworks, packed, smoke, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

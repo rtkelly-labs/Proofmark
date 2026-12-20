@@ -32,20 +32,23 @@ about software behaviour: a small expression language plus an engine.
 
 ## Status
 
-Repository establishment only: this repository currently contains the library skeleton, tests,
-NativeAOT smoke check, build and CI. There is no engine code yet. Build settings, analyzers and CI
-come from the shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
+`Proofmark.Cel` is live: a conformance-tested strict CEL lexer, parser, printer, checker, composed
+rules and bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe), with error
+catalogue ([docs/errors.md](docs/errors.md)), architecture guards and NativeAOT smoke checks. Scenarios,
+hosting and the source generator land in subsequent PRs. Build settings, analyzers and CI come from the
+shared [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
 
 ## Build
 
 The .NET 11 SDK, the .NET 10 runtime and [Paket](https://fsprojects.github.io/Paket/) are required;
-Paket restores the shared build files before anything else can evaluate a project. `eng/build.cs`
-and the net10.0 test target run on the .NET 10 runtime.
+Paket restores the shared build files and `git-restore.cs` restores pinned conformance fixtures before
+running the suites. `eng/build.cs` and the net10.0 test target run on the .NET 10 runtime.
 
 ```bash
 dotnet tool restore && dotnet paket restore
-dotnet build src/Proofmark/Proofmark.csproj -c Release
-dotnet test --project tests/Proofmark.Tests/Proofmark.Tests.csproj -c Release
+dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/git-restore.cs -- --manifest git-pins.json
+dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release
+dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release
 dotnet run eng/build.cs -- --target=AotSmoke
 ```
 

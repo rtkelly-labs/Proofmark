@@ -1,0 +1,12 @@
+{
+  "pins": [
+    {
+      "repo": "https://github.com/cel-expr/cel-conformance.git",
+      "sha": "52622f3ad3929e7266320f2cf6f88ba87f8d8582",
+      "paths": [
+        "tests/simple/testdata"
+      ],
+      "dest": "git-deps/cel-conformance"
+    }
+  ]
+}

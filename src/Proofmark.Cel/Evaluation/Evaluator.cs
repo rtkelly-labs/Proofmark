@@ -1,0 +1,180 @@
+using Proofmark.Expressions;
+using Proofmark.Values;
+
+namespace Proofmark.Evaluation;
+
+/// <summary>
+/// Runs a strict CEL tree over the value operations, with no side effects. The result is a value or an error value
+/// (<c>Value | Error</c>): a fault such as <c>1 / 0</c> is an <see cref="ErrorValue"/>, not an exception. Evaluation is
+/// bounded: a tree built in code that nests deeper than the parser allows (PM0317), or a run past its step limit
+/// (PM0318), stops with an error. A step is a node evaluated or a loop turn, and <c>+</c> on lists, strings and bytes
+/// costs one more per element it builds, so repeated joins count their copying. One operation on a large bound value
+/// (<c>in</c>, <c>==</c>, <c>contains</c>) is one step, and <c>matches</c> gives up after a second (PM0311).
+/// </summary>
+/// <example>
+/// <code>
+/// Evaluator.Evaluate(Parser.Parse("[1, 2, 3].map(x, x * 2)").Expression!, bindings)  ──▶ [2, 4, 6]
+/// Evaluator.Evaluate(Parser.Parse("size(items) > 2").Expression!, { items: [1, 2, 3] }) ──▶ true
+/// Evaluator.Evaluate(Parser.Parse("1 / 0").Expression!, bindings)                  ──▶ error(PM0302 1 / 0 divides by zero)
+/// Evaluator.Evaluate(Parser.Parse("xs.all(x, xs.all(y, true))").Expression!, { xs: 10,000 items }, 1000)
+///     ──▶ error(PM0318 the evaluation took more than 1000 steps; it does too much work to finish)
+/// </code>
+/// </example>
+public static class Evaluator
+{
+    /// <summary>The steps an evaluation may take unless its caller gives another limit: a million.</summary>
+    public const long DefaultStepLimit = 1_000_000;
+
+    /// <summary>The value of an expression, given the values of its free names, within <see cref="DefaultStepLimit"/> steps.</summary>
+    /// <param name="expression">The tree, from <see cref="Parser"/> or built in code.</param>
+    /// <param name="bindings">The values of its free names; a name with none gives PM0312.</param>
+    /// <returns>The value, or an error value saying what went wrong.</returns>
+    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings) => Evaluate(expression, bindings, DefaultStepLimit);
+
+    /// <summary>The value of an expression, given the values of its free names, within <paramref name="stepLimit"/> steps.</summary>
+    /// <param name="expression">The tree, from <see cref="Parser"/> or built in code.</param>
+    /// <param name="bindings">The values of its free names; a name with none gives PM0312.</param>
+    /// <param name="stepLimit">The most steps the run may take; past it the whole run stops with PM0318.</param>
+    /// <returns>The value, or an error value saying what went wrong.</returns>
+    public static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+    {
+        if (expression.Depth > SyntaxErrors.DepthLimit)
+        {
+            return Errors.Deep(SyntaxErrors.DepthLimit);
+        }
+
+        try
+        {
+            return new Run(bindings ?? Empty, stepLimit).Value(expression);
+        }
+        catch (Spent)
+        {
+            // The whole run stops: an error caught by || or && part way would make the answer depend on the limit.
+            return Errors.Steps(stepLimit);
+        }
+    }
+
+    private static readonly IReadOnlyDictionary<string, Value> Empty = new Dictionary<string, Value>(StringComparer.Ordinal);
+
+    /// <summary>Why a run stopped: its steps were spent. Private, and always caught by <see cref="Evaluate(Expr, IReadOnlyDictionary{string, Value}, long)"/>.</summary>
+    private sealed class Spent : Exception;
+
+    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit)
+    {
+        private readonly List<KeyValuePair<string, Value>> _scope = [];
+        private long _steps;
+
+        /// <summary>Spends steps, stopping the run once more than the limit are spent.</summary>
+        private void Spend(long steps)
+        {
+            _steps += steps;
+            if (_steps > stepLimit)
+            {
+                throw new Spent();
+            }
+        }
+
+        public Value Value(Expr expression)
+        {
+            Spend(1);
+            return Node(expression);
+        }
+
+        private Value Node(Expr expression) => expression switch
+        {
+            ConstantExpr c => c.Value,
+            IdentifierExpr i => Name(i.Name),
+            SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
+            SelectExpr s => ValueOperations.Select(Value(s.Operand), s.Field),
+            ListExpr l => Values.Value.List(l.Elements.Select(Value).ToList()),
+            MapExpr m => Values.Value.Map(m.Entries.Select(e => new KeyValuePair<Value, Value>(Value(e.Key), Value(e.Value))).ToList()),
+            ComprehensionExpr c => Loop(c),
+            CallExpr c => Call(c),
+            _ => Errors.NoFunction("=>"),
+        };
+
+        private Value Name(string name)
+        {
+            for (var i = _scope.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(_scope[i].Key, name, StringComparison.Ordinal))
+                {
+                    return _scope[i].Value;
+                }
+            }
+
+            return bindings.TryGetValue(name, out var value) ? value : Errors.NoValue(name);
+        }
+
+        private Value Loop(ComprehensionExpr loop)
+        {
+            var range = Value(loop.Range);
+            if (ValueOperations.Items(range) is not { } items)
+            {
+                return range as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", "a list or a map", range);
+            }
+
+            var accumulator = Value(loop.Initial);
+            foreach (var item in items)
+            {
+                Spend(1);
+                _scope.Add(new(loop.Variable, item));
+                _scope.Add(new(loop.Accumulator, accumulator));
+                var go = Value(loop.Condition) is not BoolValue { Truth: false };
+                accumulator = go ? Value(loop.Step) : accumulator;
+                _scope.RemoveAt(_scope.Count - 1);
+                _scope.RemoveAt(_scope.Count - 1);
+                if (!go)
+                {
+                    break;
+                }
+            }
+
+            _scope.Add(new(loop.Accumulator, accumulator));
+            var result = Value(loop.Result);
+            _scope.RemoveAt(_scope.Count - 1);
+            return result;
+        }
+
+        private Value Call(CallExpr call)
+        {
+            var args = call.Arguments;
+            var plain = call.Target is null && call.Names.Count == 0;
+            switch (call.Function)
+            {
+                case Operators.And when plain && args.Count == 2:
+                    var left = Value(args[0]);
+                    // Stryker disable once Conditional : short-circuiting only saves work: && absorbs errors in either order (Logic's law)
+                    return left is BoolValue { Truth: false } ? left : ValueOperations.And(left, Value(args[1]));
+                case Operators.Or when plain && args.Count == 2:
+                    var first = Value(args[0]);
+                    // Stryker disable once Conditional : short-circuiting only saves work: || absorbs errors in either order (Logic's law)
+                    return first is BoolValue { Truth: true } ? first : ValueOperations.Or(first, Value(args[1]));
+                case Operators.Conditional when plain && args.Count == 3:
+                    return ValueOperations.Conditional(Value(args[0]), () => Value(args[1]), () => Value(args[2]));
+            }
+
+            if (call.Names.Count > 0 || args.Any(static a => a is LambdaExpr))
+            {
+                return Errors.NoFunction(call.Function);
+            }
+
+            var target = call.Target is null ? null : Value(call.Target);
+            var values = args.Select(Value).ToList();
+            var result = Functions.Apply(call.Function, target, values);
+            if (call.Function == Operators.Add)
+            {
+                // A join copies what it builds; charging for it keeps a loop of joins (map, filter) from running quadratic unbounded.
+                Spend(result switch
+                {
+                    ListValue l => l.Items.Count,
+                    StringValue s => s.Text.Length,
+                    BytesValue b => b.Length,
+                    _ => 0,
+                });
+            }
+
+            return result;
+        }
+    }
+}

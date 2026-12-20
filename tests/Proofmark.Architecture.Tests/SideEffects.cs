@@ -7,9 +7,9 @@ namespace Proofmark.Architecture.Tests;
 
 /// <summary>
 /// A public method on a public value either returns a new value or leaves the receiver untouched: mutation is for
-/// local builders and private helpers inside a call. The intentional stateful APIs (lazy caches and the test runtime's
-/// recorders/builders) are listed here, each with why, so a new side effect is a decision rather than an accident.
-/// Read from the IL of the built assemblies.
+/// local builders and private helpers inside a call. The intentional stateful APIs (the host's fragment builder and
+/// the test runtime's recorders/builders) are listed here, each with why, so a new side effect is a decision rather
+/// than an accident. Read from the IL of the built assemblies.
 /// </summary>
 public sealed class SideEffects
 {

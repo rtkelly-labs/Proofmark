@@ -4,7 +4,7 @@ source https://api.nuget.org/v3/index.json
 storage: none
 strategy: min
 lowest_matching: true
-framework: net10.0, net11.0
+framework: net10.0, net11.0, netstandard2.0
 
 // Analyzers: a new rule is a build error (warnings are errors), so upgrades are deliberate.
 nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0
@@ -17,12 +17,14 @@ nuget coverlet.MTP ~> 10.1 lowest_matching: false
 
 // Repo-specific dependencies below (never touched by foundations).
 
-// Public API tracking (src/Proofmark): every public API change appears in a PublicAPI diff.
+// Public API tracking (src/Proofmark.Cel): every public API change appears in a PublicAPI diff.
 nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
-// Architecture rules (tests/Proofmark.Architecture.Tests): layering, cycles and type shape, read from the compiled IL.
-// Its xUnit adapter is left out: it pulls System.Net.Http 4.3.4 and System.Text.RegularExpressions 4.3.1.
+// Architecture rules (tests/Proofmark.Architecture.Tests): public value shape, static state and snapshots, read from IL.
 nuget TngTech.ArchUnitNET = 0.13.5
+
+// Property-based laws in the test suites.
+nuget CsCheck = 5.0.2
 
 group Build
   git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d

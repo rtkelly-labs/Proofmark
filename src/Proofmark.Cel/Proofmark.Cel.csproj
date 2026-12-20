@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>Proofmark</AssemblyName>
-    <Description>One-line, machine-checked claims about software behaviour: an expression language and engine for .NET.</Description>
+    <!-- netstandard2.0 as well as src/'s net10.0 and net11.0: the source generator loads the core inside the compiler. -->
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>Proofmark.Cel</AssemblyName>
+    <Description>Strict CEL for .NET: a conformance-tested lexer, parser, checker and bounded evaluator over one expression tree, with no syntax beyond CEL. NativeAOT- and trim-safe.</Description>
     <IsPackable>true</IsPackable>
-    <PackageId>Proofmark</PackageId>
-    <PackageTags>proofmark;expressions;claims;testing;dotnet</PackageTags>
+    <PackageId>Proofmark.Cel</PackageId>
+    <PackageTags>proofmark;cel;common-expression-language;expressions;dotnet</PackageTags>
     <EnablePackageValidation>true</EnablePackageValidation>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <!-- foundations' Common.props embeds the PDB; the package ships it in the .snupkg instead. -->
     <DebugType>portable</DebugType>
   </PropertyGroup>
-  <PropertyGroup>
+  <!-- The AOT and trim analyzers need net8.0 or later; netstandard2.0 shares the same source, so it is covered by them. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
@@ -23,8 +26,8 @@
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The placeholder suite and the AOT smoke app exercise the internal skeleton without making it public API. -->
-    <InternalsVisibleTo Include="Proofmark.Tests" />
+    <!-- The suites and the AOT smoke app reach internals: the spec mode, depths and the catalogues. -->
+    <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
     <InternalsVisibleTo Include="Proofmark.AotSmoke" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
