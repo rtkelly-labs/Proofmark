@@ -28,4 +28,21 @@ public sealed class DiagnosticFuzz
         => Assert.Equal(
             "error PM0101 at 1:2\na\n ^ m",
             new Diagnostic("PM0101", "m", new Source("a\r\r\nb"), new Span(1, 1)).Render());
+
+    [Fact]
+    public void Many_diagnostics_on_a_huge_line_retain_only_bounded_windows()
+    {
+        var source = new Source("x\n" + new string('a', 32_000));
+        _ = new Diagnostic("PM0101", "m", source, new Span(2, 2)).Render();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var diagnostics = new Diagnostic[100];
+        for (var i = 0; i < diagnostics.Length; i++)
+        {
+            diagnostics[i] = new Diagnostic("PM0101", "m", source, new Span(2, 2));
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(allocated < 500_000, $"100 diagnostics allocated {allocated} bytes");
+        Assert.All(diagnostics, static diagnostic => Assert.Equal(60, diagnostic.Render().Split('\n')[1].Length));
+    }
 }

@@ -271,7 +271,7 @@ public static class Checker
         /// </summary>
         private Diagnostic? Operator(CallExpr call, ExprType? target, List<ExprType?> types)
         {
-            if (target is not null || call.Names.Count > 0 || types.Count != (call.Function == Operators.Negate ? 1 : 2))
+            if (target is not null || call.Names.Count > 0 || types.Count != (call.Function == Operators.Negate ? 1 : 2) || types.Contains(null))
             {
                 return null;
             }

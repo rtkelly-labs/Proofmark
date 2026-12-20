@@ -514,6 +514,47 @@ public sealed class ValueOperations
     }
 
     [Fact]
+    public void Shared_graph_structural_equality_and_hashes_are_bounded()
+    {
+        var left = Value.List(Value.Of(0L));
+        var right = Value.List(Value.Of(0L));
+        for (var i = 0; i < 24; i++)
+        {
+            left = Value.List(left, left);
+            right = Value.List(right, right);
+        }
+
+        Assert.True(left.Equals(left));
+        Assert.True(left.Equals(right));
+        Assert.True(left.Equals((object)right));
+        Assert.Equal(left.GetHashCode(), right.GetHashCode());
+        Assert.False(left.Equals(null));
+        Assert.False(left.Equals(Value.Map([])));
+        Assert.False(Value.Map([]).Equals(left));
+        var map = Value.Map([new(Value.Of("k"), left)]);
+        var maps = Value.List(map, map);
+        Assert.True(maps.Equals(Value.List(map, map)));
+        Assert.Equal(maps.GetHashCode(), Value.List(map, map).GetHashCode());
+        Assert.True(Value.List(Value.Of(1L)).Equals(Value.List(Value.Of(1L))));
+        Assert.False(Value.List(Value.Of(1L)).Equals(Value.List(Value.Of(2L))));
+        Assert.False(Value.List(Value.Of(1L)).Equals(Value.List()));
+        Assert.Equal(Value.List(Value.Of(1L), Value.Of(2L)).GetHashCode(), Value.List(Value.Of(1L), Value.Of(2L)).GetHashCode());
+        Assert.Equal(Value.Map([new(Value.Of("k"), Value.List(Value.Of(1L)))]).GetHashCode(), Value.Map([new(Value.Of("k"), Value.List(Value.Of(1L)))]).GetHashCode());
+
+        var nestedLeft = Value.List(Value.List(Value.Of(1L)), Value.List(Value.Of(1L)));
+        var nestedRight = Value.List(Value.List(Value.Of(1L)), Value.List(Value.Of(2L)));
+        Assert.False(nestedLeft.Equals(nestedRight));
+        var leafLeft = Value.List(Value.Of(1L));
+        var leafRight = Value.List(Value.Of(1L));
+        Assert.True(Value.Map([new(Value.Of("k"), leafLeft)]).Equals(Value.Map([new(Value.Of("k"), leafRight)])));
+        Assert.False(Value.Map([new(Value.Of("k"), leafLeft)]).Equals(Value.Map([new(Value.Of("k"), Value.List(Value.Of(2L)))])));
+        Assert.False(Value.Map([new(Value.Of("k"), leafLeft)]).Equals(Value.Map([])));
+        var mapLeft = Value.Map([new(Value.Of("k"), leafLeft)]);
+        var mapRight = Value.Map([new(Value.Of("k"), leafRight)]);
+        Assert.True(Value.List(mapLeft, mapLeft).Equals(Value.List(mapRight, mapRight)));
+    }
+
+    [Fact]
     public void Bounded_rendering_stops_at_the_prefix_limit()
     {
         Value[] values =

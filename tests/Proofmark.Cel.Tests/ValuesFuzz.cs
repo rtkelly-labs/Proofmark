@@ -70,4 +70,25 @@ public sealed class ValuesFuzz
                 }
             },
             iter: 1000);
+
+    [Fact]
+    public void Bounded_rendering_stops_before_traversing_a_large_value()
+    {
+        var shared = Value.List(Value.Of(0L));
+        for (var i = 0; i < 20; i++)
+        {
+            shared = Value.List(shared, shared);
+        }
+
+        var largeString = Value.Of(new string('a', 1_000_000));
+        _ = Quoting.Bounded(largeString);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var rendered = Quoting.Bounded(shared);
+        var text = Quoting.Bounded(largeString);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(60, rendered.Length);
+        Assert.EndsWith("...", rendered, StringComparison.Ordinal);
+        Assert.Equal(60, text.Length);
+        Assert.True(allocated < 100_000, $"bounded rendering allocated {allocated} bytes");
+    }
 }

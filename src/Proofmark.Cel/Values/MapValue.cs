@@ -37,22 +37,11 @@ public sealed class MapValue : Value
     }
 
     /// <inheritdoc/>
-    public override bool Equals(Value? other)
-        => other is MapValue m && m.Count == Count
-            && _entries.All(e => m.TryGet(e.Key, out var v) && v.Equals(e.Value) && m._entries.Any(o => o.Key.Equals(e.Key)));
+    public override bool Equals(Value? other) => ValueStructural.Equal(this, other);
 
     /// <inheritdoc/>
     /// <remarks>Entry order doesn't count, as it doesn't for equality.</remarks>
-    public override int GetHashCode()
-    {
-        var total = 0;
-        foreach (var entry in _entries)
-        {
-            total = unchecked(total + ((entry.Key.GetHashCode() * 397) ^ entry.Value.GetHashCode()));
-        }
-
-        return total;
-    }
+    public override int GetHashCode() => ValueStructural.Hash(this);
 
     internal static Value Create(IEnumerable<KeyValuePair<Value, Value>> entries)
     {

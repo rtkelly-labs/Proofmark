@@ -336,10 +336,10 @@ public sealed class ListValue : Value
     public IReadOnlyList<Value> Items { get; }
 
     /// <inheritdoc/>
-    public override bool Equals(Value? other) => other is ListValue l && l.Items.SequenceEqual(Items);
+    public override bool Equals(Value? other) => ValueStructural.Equal(this, other);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Ordered(Items, static i => i.GetHashCode());
+    public override int GetHashCode() => ValueStructural.Hash(this);
 
     internal override void Write(StringBuilder text)
     {

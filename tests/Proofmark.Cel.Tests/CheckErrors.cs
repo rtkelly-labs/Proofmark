@@ -235,6 +235,13 @@ public sealed class CheckErrors
         Assert.Equal("PM0203 there is no function '_?_:_'", Check(new CallExpr(null, Operators.Conditional, [C(Value.True)])));
         Assert.Equal("PM0203 there is no function '_==_'", Check(new CallExpr(null, Operators.Equal, [C(Value.True)])));
         Assert.Equal("PM0407 a lambda can only be an argument to a call or the value of a definition", Check(new LambdaExpr(["x"], C(Value.True))));
+        Assert.StartsWith(
+            "PM0204 _>_() can't take (a uint, a lambda); it takes ",
+            Check(new CallExpr(null, Operators.Greater, [C(Value.Of(1UL)), new LambdaExpr(["x"], C(Value.True))])),
+            StringComparison.Ordinal);
+        Assert.Equal(
+            "PM0204 -_() can't take a lambda; it takes an int or a double",
+            Check(new CallExpr(null, Operators.Negate, [new LambdaExpr(["x"], C(Value.True))])));
         Scenario.Rejected("{x: 1}", "PM0201 'x' isn't declared; nothing is declared here");
         Assert.Equal(ExprType.Bool, Checker.Check(new CallExpr(null, Operators.NotStrictlyFalse, [C(Value.True)]), new Source("x"), Shape.Empty).Type);
         Assert.True(Types.Compatible(ExprType.Int, ExprType.Error));
