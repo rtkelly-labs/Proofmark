@@ -68,7 +68,7 @@ public sealed class StaticState
                     && !(method.IsConstructor && method.IsStatic && method.DeclaringType == field.DeclaringType)
                     && Il.WritesInto(code, i, field.FieldType, Mutators))
                 {
-                    changedBy.TryAdd(field, $"{Owner(method).Name}.{method.Name}");
+                    _ = changedBy.TryAdd(field, $"{Owner(method).Name}.{method.Name}");
                 }
             }
         }

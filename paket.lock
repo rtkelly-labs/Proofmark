@@ -98,17 +98,6 @@ NUGET
 
 GROUP Build
 
-GITHUB
-  remote: rtkelly-labs/foundations
-    dotnet/BannedSymbols.txt (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/base-packages.json (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.globalconfig (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.Pack.props (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.Pack.targets (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.props (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.TargetFramework.targets (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.targets (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/Common.Tests.props (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/scripts/check-conformance.cs (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/scripts/coverage-floor.cs (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
-    dotnet/scripts/require-jobs-succeeded.cs (7436cbff8e1ac3360f0110adb217148eca0f69d6) github
+GIT
+  remote: https://github.com/rtkelly-labs/foundations.git
+     (9d8a533a733fc9a49a25f0ed004c33df12dd833d)
