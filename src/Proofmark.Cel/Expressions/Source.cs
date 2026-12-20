@@ -89,14 +89,27 @@ public sealed class Source
         return starts;
     }
 
-    /// <summary>The line of <see cref="Text"/> that holds an offset, and the offset's column within that line.</summary>
-    internal (string Line, int Column) LineAt(int offset)
+    /// <summary>A bounded window of the line of <see cref="Text"/> that holds an offset, and the caret's column in it.</summary>
+    internal (string Line, int Column) Window(int offset, int limit)
     {
         var at = Math.Max(0, Math.Min(offset, Text.Length));
         var start = at == 0 ? 0 : Text.LastIndexOf("\n", at - 1, StringComparison.Ordinal) + 1;
         var end = Text.IndexOf("\n", at, StringComparison.Ordinal);
         end = end < 0 ? Text.Length : end;
-        return (Text.Substring(start, end - start).TrimEnd('\r'), at - start);
+        while (end > start && Text[end - 1] == '\r')
+        {
+            end--;
+        }
+
+        var length = end - start;
+        var column = at - start;
+        if (length <= limit)
+        {
+            return (Text.Substring(start, length), column);
+        }
+
+        var from = Math.Max(0, Math.Min(column - (limit / 2), length - limit));
+        return (Text.Substring(start + from, limit), column - from);
     }
 }
 

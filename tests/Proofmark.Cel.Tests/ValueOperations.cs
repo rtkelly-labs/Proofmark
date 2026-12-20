@@ -226,6 +226,16 @@ public sealed class ValueOperations
     [InlineData("b'a b'", "b\"a b\"")]
     [InlineData("b'\\x7f'", "b\"\\x7f\"")]
     [InlineData("'tea'.matches('^t.a$')", "true")]
+    [InlineData("'a'.matches('^a$')", "true")]
+    [InlineData("'a\\n'.matches('^a$')", "false")]
+    [InlineData("'a\\n'.matches('(?m)^a$')", "true")]
+    [InlineData("'a\\n'.matches('(?m:^a$)')", "true")]
+    [InlineData("'a\\n'.matches('(?m)(?-m)^a$')", "false")]
+    [InlineData("'a\\n'.matches('(?-m:^a$)')", "false")]
+    [InlineData("'$'.matches(r'\\$')", "true")]
+    [InlineData("'$'.matches('[$]')", "true")]
+    [InlineData("'a'.matches('(a)')", "true")]
+    [InlineData("'a'.matches(')')", "error(PM0310 matches() can't use \")\": it isn't a valid regular expression)")]
     [InlineData("matches('tea', 'x')", "false")]
     [InlineData("'5'.matches(r'^\\d$')", "true")]
     [InlineData("'١'.matches(r'^\\d$')", "false")]
@@ -264,6 +274,23 @@ public sealed class ValueOperations
         => Assert.Equal(
             "error(PM0311 matches() gave up on \"(a+)+$\": it took longer than a second)",
             Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$"), TimeSpan.FromMilliseconds(1)).ToString());
+
+    [Fact]
+    public void Option_groups_and_invalid_patterns_translate_without_throwing()
+    {
+        static ErrorValue Error(string pattern) => Assert.IsType<ErrorValue>(Ops.Matches(Value.Of("a"), Value.Of(pattern), TimeSpan.FromSeconds(1)));
+        Assert.Equal("PM0310", Error("(?$").Code);
+        Assert.Equal("PM0310", Error("(?m$").Code);
+        Assert.Equal("PM0310", Error("$(?m").Code);
+        Assert.Equal("PM0310", Error("$)").Code);
+        Assert.Equal("PM0310", Error("$(").Code);
+        Assert.Equal("PM0310", Error("(?m<)").Code);
+        Assert.Equal("true", Ops.Matches(Value.Of("a"), Value.Of("(?:a)$")).ToString());
+        Assert.Equal("true", Ops.Matches(Value.Of("a"), Value.Of("(?<name>a)$")).ToString());
+        Assert.Equal("true", Ops.Matches(Value.Of("A"), Value.Of("(?i)a$")).ToString());
+        Assert.Equal("false", Ops.Matches(Value.Of("a"), Value.Of("$(?:a)")).ToString());
+        Assert.Equal("true", Ops.Matches(Value.Of("a"), Value.Of("(a)$")).ToString());
+    }
 
     [Theory]
     [InlineData("int(5u)", "5")]
@@ -465,5 +492,59 @@ public sealed class ValueOperations
         var bytes = (BytesValue)Value.OfBytes([1]);
         Assert.All<object>([list.Items, joined.Items, bytes.Bytes], static items => Assert.True(items is not System.Collections.IList { IsReadOnly: false }));
         Assert.True(((ListValue)Scenario.Runs("[1, 2].map(x, x)")).Items is not System.Collections.IList { IsReadOnly: false });
+    }
+
+    [Fact]
+    public void Shared_graph_comparison_is_bounded()
+    {
+        var shared = Value.List(Value.Of(0L));
+        for (var i = 0; i < 28; i++)
+        {
+            shared = Value.List(shared, shared);
+        }
+
+        Assert.Equal("true", Ops.Equal(shared, shared).ToString());
+        Assert.Equal("false", Ops.NotEqual(shared, shared).ToString());
+        Assert.Equal("true", Ops.In(shared, Value.List(shared)).ToString());
+        Assert.Equal("false", Ops.Equal(shared, Value.List(shared, Value.Of(1L))).ToString());
+        Assert.Equal("true", Ops.Equal(Value.Map([new(Value.Of("x"), shared)]), Value.Map([new(Value.Of("x"), shared)])).ToString());
+        var sharedMap = Value.Map([new(Value.Of("k"), Value.Of(1L))]);
+        var repeatedMap = Value.List(sharedMap, sharedMap);
+        Assert.Equal("true", Ops.Equal(repeatedMap, repeatedMap).ToString());
+    }
+
+    [Fact]
+    public void Bounded_rendering_stops_at_the_prefix_limit()
+    {
+        Value[] values =
+        [
+            Value.Null, Value.True, Value.False, Value.Of(1L), Value.Of(2UL), Value.Of(2.5),
+            Value.Of("\"\\\n\r\t\u0001\u007fz"),
+            Value.OfBytes([0, (byte)'"', (byte)'\\', (byte)'A', 0x7f]),
+            Value.List(),
+            Value.List(Value.Of(1L)),
+            Value.List(Value.Of(1L), Value.Of("x")),
+            Value.Map([]),
+            Value.Map([new(Value.Of("k"), Value.Of(1L))]),
+            Value.Error("E", "m"),
+        ];
+        foreach (var value in values)
+        {
+            Assert.Equal(Quoting.Bounded(value.ToString()), Quoting.Bounded(value));
+        }
+
+        var longString = Value.Of(new string('a', 59) + "\"z");
+        Assert.Equal(Quoting.Bounded(longString.ToString()), Quoting.Bounded(longString));
+        Assert.EndsWith("...", Quoting.Bounded(longString), StringComparison.Ordinal);
+        var longBytes = Value.OfBytes(Enumerable.Repeat((byte)0, 40));
+        Assert.Equal(Quoting.Bounded(longBytes.ToString()), Quoting.Bounded(longBytes));
+        var longList = Value.List(Enumerable.Range(0, 50).Select(static i => Value.Of((long)i)));
+        Assert.Equal(Quoting.Bounded(longList.ToString()), Quoting.Bounded(longList));
+        Assert.EndsWith("...", Quoting.Bounded(longList), StringComparison.Ordinal);
+        var longMap = Value.Map(Enumerable.Range(0, 30).Select(static i => new KeyValuePair<Value, Value>(Value.Of((long)i), Value.Of("value"))));
+        Assert.Equal(Quoting.Bounded(longMap.ToString()), Quoting.Bounded(longMap));
+        var longError = Value.Error("CODE", new string('m', 70));
+        Assert.Equal(Quoting.Bounded(longError.ToString()), Quoting.Bounded(longError));
+        Assert.Equal(string.Empty, Quoting.Bounded((Value)null!));
     }
 }

@@ -133,11 +133,11 @@ internal static class Builtins
     private static readonly ExprType MapKv = ExprType.MapOf(K, V);
     private static readonly ExprType[] Numbers = [ExprType.Int, ExprType.Uint, ExprType.Double];
 
-    private static readonly Dictionary<string, FunctionOverload[]> Table = Build();
+    private static readonly Dictionary<string, IReadOnlyList<FunctionOverload>> Table = Build();
 
     public static IReadOnlyList<FunctionOverload> Of(string name) => Table.TryGetValue(name, out var overloads) ? overloads : [];
 
-    private static Dictionary<string, FunctionOverload[]> Build()
+    private static Dictionary<string, IReadOnlyList<FunctionOverload>> Build()
     {
         var ordered = new[] { ExprType.String, ExprType.Bytes, ExprType.Bool }.Concat(Numbers).ToArray();
         var ordering = ordered.Select(t => (t, t)).Concat(
@@ -169,7 +169,7 @@ internal static class Builtins
             table[op] = [.. ordering.Select(p => Global(op, ExprType.Bool, p.Item1, p.Item2))];
         }
 
-        return table;
+        return table.ToDictionary(static p => p.Key, static p => (IReadOnlyList<FunctionOverload>)Frozen.Copy(p.Value), StringComparer.Ordinal);
     }
 
     private static FunctionOverload[] Arithmetic(string name, ExprType[] types) => [.. types.Select(t => Global(name, t, t, t))];

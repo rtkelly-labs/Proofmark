@@ -39,6 +39,14 @@ public sealed class Macros
     public void Other_macros_pass_errors_through(string expression, string code)
         => Assert.Equal(code, Assert.IsType<Values.ErrorValue>(Scenario.Runs(expression)).Code);
 
+    [Theory]
+    [InlineData("[0, 1].exists_one(x, 1 / x + 2 / (1 - x) > 0)")]
+    [InlineData("[0, 1].filter(x, 1 / x + 2 / (1 - x) > 0)")]
+    [InlineData("[0, 1].map(x, 1 / x + 2 / (1 - x) > 0, x)")]
+    [InlineData("[0, 1].map(x, 1 / x + 2 / (1 - x))")]
+    public void Non_absorbing_macros_keep_the_first_predicate_error(string expression)
+        => Assert.Equal("error(PM0302 1 / 0 divides by zero)", Scenario.Runs(expression).ToString());
+
     [Fact]
     public void A_comprehension_keeps_the_macro_it_came_from()
     {

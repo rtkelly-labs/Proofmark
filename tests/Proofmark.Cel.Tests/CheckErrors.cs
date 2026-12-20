@@ -298,13 +298,54 @@ public sealed class CheckErrors
         Assert.Equal("PM0205 the loop condition must be a bool, but it is an int", Checker.Check(bad, new Source(""), Shape.Empty).Diagnostics[0].ToString());
         Assert.Equal("PM0201 '@r' isn't declared; nothing is declared here", Checker.Check(new ListExpr([loop, result]), new Source(""), Shape.Empty).Diagnostics[0].ToString());
         Assert.Equal("PM0201 'x' isn't declared; nothing is declared here", Checker.Check(new ListExpr([loop, new IdentifierExpr("x")]), new Source(""), Shape.Empty).Diagnostics[0].ToString());
-        var running = new ComprehensionExpr("x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.Of(1L)), loop.Step, result, loop.Macro);
+        var running = new ComprehensionExpr("x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.True), loop.Step, result, loop.Macro);
         Assert.Equal("1", Evaluation.Evaluator.Evaluate(running, new Dictionary<string, Value>()).ToString());
         var x = new IdentifierExpr("x");
         var stops = new ComprehensionExpr(
             "x", new ListExpr([new ConstantExpr(Value.Of(1L)), new ConstantExpr(Value.Of(2L))]), "@r", new ConstantExpr(Value.Of(0L)),
             new CallExpr(null, Operators.NotEqual, [x, new ConstantExpr(Value.Of(1L))]), new CallExpr(null, Operators.Add, [result, x]), result, loop.Macro);
         Assert.Equal("0", Evaluation.Evaluator.Evaluate(stops, new Dictionary<string, Value>()).ToString());
+    }
+
+    [Fact]
+    public void A_code_built_loop_checks_its_variable_scope_like_the_evaluator()
+    {
+        var outer = Shape.Empty.WithVariable("x", ExprType.String);
+        var loop = new ComprehensionExpr(
+            "x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r",
+            new IdentifierExpr("x"), new ConstantExpr(Value.True), new IdentifierExpr("@r"), new IdentifierExpr("x"), new CallExpr(null, "sum", []));
+        var result = Checker.Check(loop, new Source(""), outer);
+        Assert.True(result.Succeeded, string.Join("\n", result.Diagnostics));
+        Assert.Equal(ExprType.String, result.Type);
+    }
+
+    [Theory]
+    [InlineData("all")]
+    [InlineData("exists")]
+    [InlineData("exists_one")]
+    [InlineData("filter")]
+    [InlineData("map")]
+    public void A_macro_built_in_code_with_the_wrong_arity_checks_the_explicit_loop(string macro)
+    {
+        var loop = new ComprehensionExpr(
+            "x", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)), new ConstantExpr(Value.True),
+            new CallExpr(null, Operators.Add, [new IdentifierExpr("@r"), new IdentifierExpr("x")]), new IdentifierExpr("@r"), new CallExpr(null, macro, []));
+        var result = Checker.Check(loop, new Source(""), Shape.Empty);
+        Assert.True(result.Succeeded, string.Join("\n", result.Diagnostics));
+        Assert.Equal(ExprType.Int, result.Type);
+    }
+
+    [Fact]
+    public void A_code_built_loop_condition_must_be_a_bool()
+    {
+        static ComprehensionExpr Loop() => new(
+            "x", new ListExpr([new ConstantExpr(Value.Of(0L))]), "@r", new ConstantExpr(Value.Of(0L)), new IdentifierExpr("p"),
+            new ConstantExpr(Value.Of(1L)), new IdentifierExpr("@r"), new CallExpr(null, "sum", []));
+
+        Assert.Equal("error(x y)", Evaluation.Evaluator.Evaluate(Loop(), new Dictionary<string, Value> { ["p"] = Value.Error("x", "y") }).ToString());
+        Assert.Equal(
+            "error(PM0305 sum() needs a bool condition, but got an int)",
+            Evaluation.Evaluator.Evaluate(Loop(), new Dictionary<string, Value> { ["p"] = Value.Of(1L) }).ToString());
     }
 
     [Fact]
@@ -320,13 +361,42 @@ public sealed class CheckErrors
         var shape = Shape.Empty
             .WithFunction(new FunctionOverload("Some", null, [ExprType.ParameterOf("T")], ExprType.MapOf(ExprType.String, ExprType.ParameterOf("T"))))
             .WithFunction(new FunctionOverload("size", null, [ExprType.Bool], ExprType.Int))
+            .WithFunction(new FunctionOverload("Some", null, [ExprType.String], ExprType.Int))
             .WithFunction(null!);
         Assert.Equal("map(string, int)", Checker.Check(Parser.Parse("Some(2)"), shape).Type.ToString());
         Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("size(true)"), shape).Type);
         Assert.Equal("Some(T) -> map(string, T)", shape.Functions("Some")[0].ToString());
+        Assert.Equal("Some(string) -> int", shape.Functions("Some")[1].ToString());
         Assert.Equal("string.contains(string) -> bool", new FunctionOverload("contains", ExprType.String, [ExprType.String], ExprType.Bool).ToString());
         Assert.Empty(shape.Functions("none"));
         Assert.Equal(ExprType.Dyn, Shape.Empty.WithVariable("a", null!).Variable("a"));
+    }
+
+    [Fact]
+    public void Function_overloads_and_shapes_snapshot_and_expose_only_read_only_collections()
+    {
+        var parameters = new List<ExprType> { ExprType.Int };
+        var overload = new FunctionOverload("f", null, parameters, ExprType.Int);
+        parameters[0] = ExprType.String;
+        Assert.Equal("f(int) -> int", overload.ToString());
+
+        var replacement = new List<ExprType> { ExprType.String };
+        var updated = overload with { Parameters = replacement };
+        replacement[0] = ExprType.Bool;
+        Assert.Equal("f(string) -> int", updated.ToString());
+
+        var shape = Shape.Empty.WithFunction(overload).WithFunction(new FunctionOverload("f", null, [ExprType.String], ExprType.Int));
+        var functions = shape.Functions("f");
+        Assert.Equal(2, functions.Count);
+        _ = Assert.Throws<NotSupportedException>(() => ((ICollection<FunctionOverload>)functions).Clear());
+        var other = shape.WithVariable("v", ExprType.Int);
+        _ = Assert.Throws<NotSupportedException>(() => ((ICollection<FunctionOverload>)other.Functions("f")).Clear());
+        Assert.Equal(2, shape.Functions("f").Count);
+
+        var builtins = OperatorRules.Overloads("size");
+        Assert.NotEmpty(builtins);
+        _ = Assert.Throws<NotSupportedException>(() => ((ICollection<FunctionOverload>)builtins).Clear());
+        Assert.NotEmpty(OperatorRules.Overloads("size"));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Proofmark.Values;
 
 namespace Proofmark.Expressions;
@@ -19,6 +20,7 @@ internal static class TypeErrors
     public const string BadRange = "PM0212";
     public const string MacroBool = "PM0213";
     public const string BadNegation = "PM0214";
+    public const string WorkLimitReached = "PM0215";
 
     /// <summary>The most names a message lists before it says how many more there are.</summary>
     private const int ListLimit = 10;
@@ -100,6 +102,9 @@ internal static class TypeErrors
 
     public static Diagnostic Lambda(Source source, Span span)
         => SyntaxErrors.Lambda(source, span);
+
+    public static Diagnostic TooMuchWork(Source source, Expr expression, int limit)
+        => new(WorkLimitReached, $"checking took more than {limit.ToString(CultureInfo.InvariantCulture)} steps; it does too much work to finish", source, expression.Span);
 
     /// <summary>Argument or parameter types as a message lists them, each after its name, if it has one.</summary>
     private static string Arguments(IReadOnlyList<ExprType?> types, Func<int, string> name)

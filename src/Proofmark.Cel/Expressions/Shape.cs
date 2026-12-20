@@ -28,8 +28,14 @@ public interface IShape
 /// <param name="Result">The result type.</param>
 public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnlyList<ExprType> Parameters, ExprType Result)
 {
+    private readonly IReadOnlyList<ExprType> _parameters = Frozen.Copy(Parameters);
+
     /// <summary>The parameter types, snapshotted so a caller's list can't change the overload.</summary>
-    public IReadOnlyList<ExprType> Parameters { get; init; } = Frozen.Copy(Parameters);
+    public IReadOnlyList<ExprType> Parameters
+    {
+        get => _parameters;
+        init => _parameters = Frozen.Copy(value);
+    }
 
     private readonly IReadOnlyList<string> _parameterNames = [];
 
@@ -61,9 +67,9 @@ public sealed record FunctionOverload(string Name, ExprType? Receiver, IReadOnly
 public sealed class Shape : IShape
 {
     private readonly Dictionary<string, ExprType> _variables;
-    private readonly Dictionary<string, List<FunctionOverload>> _functions;
+    private readonly Dictionary<string, IReadOnlyList<FunctionOverload>> _functions;
 
-    private Shape(Dictionary<string, ExprType> variables, Dictionary<string, List<FunctionOverload>> functions)
+    private Shape(Dictionary<string, ExprType> variables, Dictionary<string, IReadOnlyList<FunctionOverload>> functions)
     {
         _variables = variables;
         _functions = functions;
@@ -87,10 +93,11 @@ public sealed class Shape : IShape
     /// <returns>The new shape.</returns>
     public Shape WithFunction(FunctionOverload overload)
     {
-        var functions = _functions.ToDictionary(static p => p.Key, static p => p.Value.ToList(), StringComparer.Ordinal);
+        var functions = _functions.ToDictionary(static p => p.Key, static p => p.Value, StringComparer.Ordinal);
         if (overload is not null)
         {
-            functions[overload.Name] = [.. functions.TryGetValue(overload.Name, out var existing) ? existing : [], overload];
+            var existing = functions.TryGetValue(overload.Name, out var list) ? list : [];
+            functions[overload.Name] = Frozen.Copy([.. existing, overload]);
         }
 
         return new Shape(_variables, functions);

@@ -46,6 +46,7 @@ Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named argume
 | PM0212 | `1.all(x, x)` | `all() ranges over a list or a map, but got an int` |
 | PM0213 | `[1].all(x, x)` | `all() needs a bool condition, but it is an int` |
 | PM0214 | `-'a'` | `'-' can't negate a string` |
+| PM0215 | `f(x => f(x => false))` with recursive overloads | `checking took more than 100000 steps; it does too much work to finish` |
 
 ## Runtime (PM03xx)
 

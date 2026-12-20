@@ -32,6 +32,9 @@ public sealed record CheckResult
 /// </example>
 public static class Checker
 {
+    /// <summary>The most speculative lambda body checks one <see cref="Check(Expr, Source, IShape)"/> call may perform.</summary>
+    internal const int WorkLimit = 100_000;
+
     /// <summary>Checks a parsed expression; a refused parse gives its own diagnostics back.</summary>
     /// <param name="parsed">The parse result.</param>
     /// <param name="shape">What the names mean.</param>
@@ -48,14 +51,25 @@ public static class Checker
     /// <returns>The type, or the diagnostics.</returns>
     public static CheckResult Check(Expr expression, Source source, IShape shape)
     {
-        var walker = new Walker(source ?? new Source(string.Empty), shape ?? Shape.Empty);
-        var type = walker.Type(expression);
-        return new CheckResult(walker.Diagnostics.Count == 0 ? type : ExprType.Error, walker.Diagnostics);
+        var checkedSource = source ?? new Source(string.Empty);
+        var walker = new Walker(checkedSource, shape ?? Shape.Empty);
+        try
+        {
+            var type = walker.Type(expression);
+            return new CheckResult(walker.Diagnostics.Count == 0 ? type : ExprType.Error, walker.Diagnostics);
+        }
+        catch (WorkExceeded)
+        {
+            return new CheckResult(ExprType.Error, [TypeErrors.TooMuchWork(checkedSource, expression, WorkLimit)]);
+        }
     }
+
+    private sealed class WorkExceeded : Exception;
 
     private sealed class Walker(Source source, IShape shape)
     {
         private readonly List<Dictionary<string, ExprType>> _scopes = [];
+        private int _work;
 
         public List<Diagnostic> Diagnostics { get; } = [];
 
@@ -118,29 +132,50 @@ public static class Checker
             var macro = loop.Macro.Function;
             var range = Type(loop.Range);
             var item = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
-
-            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
             var arguments = loop.Macro.Arguments;
-            var result = macro switch
+
+            if (macro is "all" or "exists" or "exists_one" or "filter" && arguments.Count == 2)
             {
-                "all" or "exists" or "exists_one" or "filter" => Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!),
-                "map" when arguments.Count == 3 => Condition(arguments[1], macro, MacroRules.Result(macro, item, Type(arguments[2]))!),
-                // Stryker disable once String : without this arm the general loop check gives the same list type
-                "map" => MacroRules.Result(macro, item, Type(arguments[1]))!,
-                _ => Loop(loop),
-            };
-            _scopes.RemoveAt(_scopes.Count - 1);
-            return result;
+                _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
+                var condition = Condition(arguments[1], macro, MacroRules.Result(macro, item, null)!);
+                _scopes.RemoveAt(_scopes.Count - 1);
+                return condition;
+            }
+
+            if (macro == "map" && arguments.Count == 3)
+            {
+                _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
+                var transform = Type(arguments[2]);
+                var condition = Condition(arguments[1], macro, MacroRules.Result(macro, item, transform)!);
+                _scopes.RemoveAt(_scopes.Count - 1);
+                return condition;
+            }
+
+            if (macro == "map" && arguments.Count == 2)
+            {
+                _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
+                var transform = Type(arguments[1]);
+                _scopes.RemoveAt(_scopes.Count - 1);
+                return MacroRules.Result(macro, item, transform)!;
+            }
+
+            return Loop(loop, item);
         }
 
         /// <summary>A comprehension built in code rather than by a macro: checked node by node.</summary>
-        private ExprType Loop(ComprehensionExpr loop)
+        private ExprType Loop(ComprehensionExpr loop, ExprType item)
         {
             var accumulator = Type(loop.Initial);
-            _scopes.Add(new(StringComparer.Ordinal) { [loop.Accumulator] = accumulator });
+            var accumulatorScope = new Dictionary<string, ExprType>(StringComparer.Ordinal) { [loop.Accumulator] = accumulator };
+            var variableScope = new Dictionary<string, ExprType>(StringComparer.Ordinal) { [loop.Variable] = item };
+            _scopes.Add(variableScope);
+            _scopes.Add(accumulatorScope);
             Bool(loop.Condition, "the loop condition");
             var step = Type(loop.Step);
-            _scopes[_scopes.Count - 1][loop.Accumulator] = Types.Join(accumulator, step);
+            accumulatorScope[loop.Accumulator] = Types.Join(accumulator, step);
+            _scopes.RemoveAt(_scopes.Count - 1);
+            _scopes.RemoveAt(_scopes.Count - 1);
+            _scopes.Add(accumulatorScope);
             var result = Type(loop.Result);
             _scopes.RemoveAt(_scopes.Count - 1);
             return result;
@@ -349,6 +384,11 @@ public static class Checker
             }
 
             _scopes.Add(scope);
+            if (++_work > WorkLimit)
+            {
+                throw new WorkExceeded();
+            }
+
             var before = Diagnostics.Count;
             var body = Type(lambda.Body);
             var clean = Diagnostics.Count == before;

@@ -154,4 +154,25 @@ public sealed class Lambdas
     [Fact]
     public void Nested_lambdas_are_bounded_as_brackets_are()
         => Assert.Equal("PM0109", Spec.Parse(string.Concat(Enumerable.Repeat("f(x => ", 300)) + "1").Diagnostics[0].Code);
+
+    [Fact]
+    public void Speculative_lambda_overloads_share_one_work_limit()
+    {
+        var shape = Shape.Empty
+            .WithFunction(new FunctionOverload("f", null, [ExprType.FunctionOf(ExprType.Int, ExprType.Int)], ExprType.Int))
+            .WithFunction(new FunctionOverload("f", null, [ExprType.FunctionOf(ExprType.String, ExprType.Int)], ExprType.Int));
+        var body = "false";
+        for (var i = 0; i < 24; i++)
+        {
+            body = $"f(x => {body})";
+        }
+
+        var result = Checker.Check(Spec.Parse(body), shape);
+        Assert.False(result.Succeeded);
+        Assert.Equal(ExprType.Error, result.Type);
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal(
+            $"PM0215 checking took more than {Checker.WorkLimit} steps; it does too much work to finish",
+            diagnostic.ToString());
+    }
 }

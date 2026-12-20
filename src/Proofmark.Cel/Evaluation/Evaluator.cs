@@ -110,17 +110,26 @@ public static class Evaluator
                 return range as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", "a list or a map", range);
             }
 
+            var stopOnError = loop.Macro.Function is "exists_one" or "filter" or "map";
             var accumulator = Value(loop.Initial);
             foreach (var item in items)
             {
                 Spend(1);
                 _scope.Add(new(loop.Variable, item));
                 _scope.Add(new(loop.Accumulator, accumulator));
-                var go = Value(loop.Condition) is not BoolValue { Truth: false };
+                var condition = Value(loop.Condition);
+                if (condition is not BoolValue truth)
+                {
+                    _scope.RemoveAt(_scope.Count - 1);
+                    _scope.RemoveAt(_scope.Count - 1);
+                    return condition as ErrorValue ?? Errors.Needs($"{loop.Macro.Function}()", "a bool condition", condition);
+                }
+
+                var go = truth.Truth;
                 accumulator = go ? Value(loop.Step) : accumulator;
                 _scope.RemoveAt(_scope.Count - 1);
                 _scope.RemoveAt(_scope.Count - 1);
-                if (!go)
+                if (!go || (stopOnError && accumulator is ErrorValue))
                 {
                     break;
                 }

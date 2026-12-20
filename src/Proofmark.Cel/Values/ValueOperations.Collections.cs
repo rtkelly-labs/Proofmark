@@ -123,17 +123,21 @@ public static partial class ValueOperations
 
     /// <summary>
     /// Translates RE2's ASCII-only shorthand classes (<c>\d</c>, <c>\D</c>, <c>\w</c>, <c>\W</c>, <c>\s</c>, <c>\S</c>)
-    /// into explicit ASCII ranges so .NET's Unicode character-class defaults match CEL's RE2 semantics.
+    /// into explicit ASCII ranges so .NET's Unicode character-class defaults match CEL's RE2 semantics, and
+    /// translates <c>$</c> outside multiline mode to <c>\z</c> so it requires the end of the text, not before a
+    /// final newline.
     /// </summary>
     private static string ToRe2Pattern(string pattern)
     {
-        if (pattern.IndexOf("\\", StringComparison.Ordinal) < 0)
+        if (pattern.IndexOf("\\", StringComparison.Ordinal) < 0 && pattern.IndexOf("$", StringComparison.Ordinal) < 0)
         {
             return pattern;
         }
 
         var result = new StringBuilder(pattern.Length);
         var inClass = false;
+        var multiline = false;
+        var scopes = new Stack<bool>();
         for (var i = 0; i < pattern.Length; i++)
         {
             var c = pattern[i];
@@ -162,7 +166,18 @@ public static partial class ValueOperations
                 continue;
             }
 
-            if (c == '[' && !inClass)
+            if (inClass)
+            {
+                if (c == ']')
+                {
+                    inClass = false;
+                }
+
+                _ = result.Append(c);
+                continue;
+            }
+
+            if (c == '[')
             {
                 inClass = true;
                 _ = result.Append('[');
@@ -179,15 +194,106 @@ public static partial class ValueOperations
                 continue;
             }
 
-            if (c == ']')
+            if (c == '(')
             {
-                inClass = false;
+                if (TryFlags(pattern, i, multiline, out var consumed, out var nextMultiline))
+                {
+                    if (pattern[i + consumed - 1] == ')')
+                    {
+                        multiline = nextMultiline;
+                    }
+                    else
+                    {
+                        scopes.Push(multiline);
+                        multiline = nextMultiline;
+                    }
+
+                    _ = result.Append(pattern, i, consumed);
+                    i += consumed - 1;
+                    continue;
+                }
+
+                scopes.Push(multiline);
+                _ = result.Append('(');
+                continue;
+            }
+
+            if (c == ')')
+            {
+                if (scopes.Count > 0)
+                {
+                    multiline = scopes.Pop();
+                }
+
+                _ = result.Append(')');
+                continue;
+            }
+
+            if (c == '$')
+            {
+                _ = result.Append(multiline ? "$" : "\\z");
+                continue;
             }
 
             _ = result.Append(c);
         }
 
         return result.ToString();
+    }
+
+    private static bool TryFlags(string pattern, int open, bool multiline, out int consumed, out bool nextMultiline)
+    {
+        consumed = 0;
+        nextMultiline = multiline;
+        var i = open + 1;
+        if (i >= pattern.Length || pattern[i] != '?')
+        {
+            return false;
+        }
+
+        i++;
+        var start = i;
+        var enable = false;
+        var disable = false;
+        var dash = false;
+        while (i < pattern.Length && (char.IsLetter(pattern[i]) || pattern[i] == '-'))
+        {
+            if (pattern[i] == '-')
+            {
+                dash = true;
+            }
+            else if (pattern[i] == 'm')
+            {
+                if (dash)
+                {
+                    disable = true;
+                }
+                else
+                {
+                    enable = true;
+                }
+            }
+
+            i++;
+        }
+
+        if (i == start || i >= pattern.Length || pattern[i] is not (')' or ':'))
+        {
+            return false;
+        }
+
+        if (enable)
+        {
+            nextMultiline = true;
+        }
+
+        if (disable)
+        {
+            nextMultiline = false;
+        }
+
+        consumed = i - open + 1;
+        return true;
     }
 
     /// <summary>How long a pattern may run.</summary>

@@ -20,6 +20,7 @@ public sealed class Diagnostic
     private readonly string _line;
     private readonly int _lineColumn;
     private readonly Func<string, string> _message;
+    // _line is already the bounded window, so a diagnostic keeps no copy of a whole source line.
 
     /// <summary>A diagnostic about a span of a source. Other Proofmark layers (scenarios, claims, the generator) make their own.</summary>
     /// <param name="code">The stable code, such as <c>PM0103</c>.</param>
@@ -47,7 +48,7 @@ public sealed class Diagnostic
         Span = span;
         Position = source.Locate(span.Start);
         Related = related is { } place ? source.Locate(place.Start) : null;
-        (_line, _lineColumn) = source.LineAt(span.Start);
+        (_line, _lineColumn) = source.Window(span.Start, EchoLimit);
         _message = message;
         Message = message(Related?.ToString() ?? string.Empty);
     }
@@ -85,26 +86,9 @@ public sealed class Diagnostic
     /// and a caret under the fault followed by the message.
     /// </summary>
     /// <returns>Three lines, joined with <c>\n</c>.</returns>
-    public string Render()
-    {
-        var (shown, caret) = Window(_line, _lineColumn);
-        return new StringBuilder()
-            .Append("error ").Append(Code).Append(" at ").Append(Position.ToString()).Append('\n')
-            .Append(shown).Append('\n')
-            .Append(' ', caret).Append("^ ").Append(Message)
-            .ToString();
-    }
-
-    /// <summary>At most <see cref="EchoLimit"/> characters of a line, chosen to keep the caret in view.</summary>
-    private static (string Shown, int Caret) Window(string line, int column)
-    {
-        // Stryker disable once Equality : a line of exactly the limit windows from its start, which shows it whole
-        if (line.Length <= EchoLimit)
-        {
-            return (line, column);
-        }
-
-        var start = Math.Max(0, Math.Min(column - (EchoLimit / 2), line.Length - EchoLimit));
-        return (line.Substring(start, EchoLimit), column - start);
-    }
+    public string Render() => new StringBuilder()
+        .Append("error ").Append(Code).Append(" at ").Append(Position.ToString()).Append('\n')
+        .Append(_line).Append('\n')
+        .Append(' ', _lineColumn).Append("^ ").Append(Message)
+        .ToString();
 }

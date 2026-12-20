@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Proofmark.Values;
 
 public static partial class ValueOperations
@@ -42,19 +44,151 @@ public static partial class ValueOperations
     public static Value GreaterOrEqual(Value left, Value right) => Ordered(left, right, ">=", static order => order >= 0);
 
     /// <summary>Whether two values are equal by the language's <c>==</c>; callers have already turned errors away.</summary>
-    internal static bool Same(Value left, Value right)
+    internal static bool Same(Value left, Value right) => Same(left, right, null);
+
+    private static bool Same(Value left, Value right, Dictionary<Pair, bool>? memo)
     {
         if (Numeric(left) && Numeric(right))
         {
             return NumberOrder(left, right) == 0;
         }
 
-        return (left, right) switch
+        if (left is ListValue a && right is ListValue b)
         {
-            (ListValue a, ListValue b) => a.Items.Count == b.Items.Count && a.Items.Zip(b.Items, Same).All(static same => same),
-            (MapValue a, MapValue b) => a.Count == b.Count && a.Entries.All(e => b.TryGet(e.Key, out var v) && Same(e.Value, v)),
-            _ => left.Equals(right),
-        };
+            return SameList(a, b, memo);
+        }
+
+        if (left is MapValue ma && right is MapValue mb)
+        {
+            return SameMap(ma, mb, memo);
+        }
+
+        return left.Equals(right);
+    }
+
+    private static bool SameList(ListValue left, ListValue right, Dictionary<Pair, bool>? memo)
+    {
+        if (left.Items.Count != right.Items.Count)
+        {
+            return false;
+        }
+
+        if (memo is null && !HasContainer(left.Items))
+        {
+            for (var i = 0; i < left.Items.Count; i++)
+            {
+                if (!Same(left.Items[i], right.Items[i], null))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        memo ??= new Dictionary<Pair, bool>(PairComparer.Instance);
+        var pair = new Pair(left, right);
+        if (memo.TryGetValue(pair, out var known))
+        {
+            return known;
+        }
+
+        var same = true;
+        for (var i = 0; i < left.Items.Count; i++)
+        {
+            if (!Same(left.Items[i], right.Items[i], memo))
+            {
+                same = false;
+                break;
+            }
+        }
+
+        memo[pair] = same;
+        return same;
+    }
+
+    private static bool SameMap(MapValue left, MapValue right, Dictionary<Pair, bool>? memo)
+    {
+        if (left.Count != right.Count)
+        {
+            return false;
+        }
+
+        if (memo is null && !HasContainer(left.Entries))
+        {
+            foreach (var entry in left.Entries)
+            {
+                if (!right.TryGet(entry.Key, out var value) || !Same(entry.Value, value, null))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        memo ??= new Dictionary<Pair, bool>(PairComparer.Instance);
+        var pair = new Pair(left, right);
+        if (memo.TryGetValue(pair, out var known))
+        {
+            return known;
+        }
+
+        var same = true;
+        foreach (var entry in left.Entries)
+        {
+            if (!right.TryGet(entry.Key, out var value) || !Same(entry.Value, value, memo))
+            {
+                same = false;
+                break;
+            }
+        }
+
+        memo[pair] = same;
+        return same;
+    }
+
+    private static bool HasContainer(IReadOnlyList<Value> items)
+    {
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i] is ListValue or MapValue)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasContainer(IReadOnlyList<KeyValuePair<Value, Value>> entries)
+    {
+        for (var i = 0; i < entries.Count; i++)
+        {
+            if (entries[i].Value is ListValue or MapValue)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private readonly struct Pair(Value left, Value right)
+    {
+        public Value Left { get; } = left;
+
+        public Value Right { get; } = right;
+    }
+
+    private sealed class PairComparer : IEqualityComparer<Pair>
+    {
+        public static readonly PairComparer Instance = new();
+
+        public bool Equals(Pair x, Pair y) => ReferenceEquals(x.Left, y.Left) & ReferenceEquals(x.Right, y.Right);
+
+        public int GetHashCode(Pair obj)
+            => unchecked((RuntimeHelpers.GetHashCode(obj.Left) * 397) ^ RuntimeHelpers.GetHashCode(obj.Right));
     }
 
     private static Value Ordered(Value left, Value right, string op, Func<int, bool> holds)

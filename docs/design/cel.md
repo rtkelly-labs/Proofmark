@@ -30,6 +30,8 @@ Type checking separates pure rule tables from symbol resolution:
 - `Checker` composes those rules with an `IShape` to resolve names and report `PM02xx` diagnostics before evaluation.
   Numeric literals of different kinds never mix statically (`1 + 1.0`, `1 == 1.0`), even though runtime equality
   compares numeric values heterogeneously.
+- Speculative lambda overload trials share one checker-wide work limit of 100,000 lambda-body checks; passing it
+  reports `PM0215` rather than spending unbounded work on nested overloads.
 
 ## Evaluation and Bounds
 
