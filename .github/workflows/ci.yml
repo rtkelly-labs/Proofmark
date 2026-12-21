@@ -2,11 +2,11 @@ name: ci
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   # Only a pull request on main runs CI. A stacked one runs when its branch is rebased onto main and pushed; a
   # retarget alone does not run it.
   pull_request:
-    branches: [ main ]
+    branches: [main]
   merge_group:
   workflow_dispatch:
 
@@ -61,7 +61,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@9d8a533a733fc9a49a25f0ed004c33df12dd833d
+    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@82e63278d2b1a35955fd4f1ba8280e192f84b665
     with:
       solution: Proofmark.slnx
       shards: '[{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"}]'
@@ -89,7 +89,7 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: '10.0.x' # runtime for the net10.0 test target
+          dotnet-version: "10.0.x" # runtime for the net10.0 test target
 
       - name: Cache NuGet packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -126,7 +126,7 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Publish and run the NativeAOT smoke check on net10.0 and net11.0
         run: dotnet run eng/build.cs -- --target=AotSmoke --ci=true
@@ -150,7 +150,7 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Run every suite under each culture
         run: dotnet run eng/build.cs -- --target=Cultures --ci=true
@@ -183,7 +183,7 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Suites with coverage, held to the bar (Cake)
         run: |
@@ -213,6 +213,9 @@ jobs:
       - name: Check file names (ls-lint)
         uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
 
+      - name: Check tracked file formatting
+        uses: rtkelly-labs/foundations/.github/actions/format@82e63278d2b1a35955fd4f1ba8280e192f84b665
+
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
@@ -223,9 +226,9 @@ jobs:
   docs:
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@9d8a533a733fc9a49a25f0ed004c33df12dd833d
+    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@82e63278d2b1a35955fd4f1ba8280e192f84b665
     with:
-      foundations-ref: 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+      foundations-ref: 82e63278d2b1a35955fd4f1ba8280e192f84b665
       strict: true
 
   # The one required gate: foundations conformance, then every job above passed or was skipped. New jobs go in its
@@ -233,7 +236,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, frameworks, packed, smoke, cultures, lint, docs ]
+    needs: [changes, dotnet, frameworks, packed, smoke, cultures, lint, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

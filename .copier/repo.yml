@@ -2,7 +2,7 @@
 _commit: 9d8a533
 _src_path: gh:rtkelly-labs/foundations
 ci_workflow: false
-foundations_sha: 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+foundations_sha: 82e63278d2b1a35955fd4f1ba8280e192f84b665
 guardrails_mode: report
 project_name: Proofmark
 repo_owner: rtkelly-labs

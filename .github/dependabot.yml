@@ -13,6 +13,6 @@ updates:
       - dependency-name: "rtkelly-labs/foundations*"
     groups:
       github-actions:
-        patterns: [ "*" ]
+        patterns: ["*"]
     commit-message:
       prefix: ci

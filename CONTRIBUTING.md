@@ -41,6 +41,14 @@ We follow a strict, modern GitHub workflow across our repositories:
      dotnet run eng/build.cs -- --target=AotSmoke
      dotnet run eng/build.cs -- --target=TestPacked
      ```
+   - After Paket restore, run the Foundations formatter from the repository root with Node.js 22+ and npm.
+     Use `--write` to fix tracked files or `--check` to reproduce CI. Git attributes exclude generated files,
+     regression inputs and snapshots.
+     ```bash
+     tool=paket-files/build/github.com/rtkelly-labs/foundations/.github/actions/format
+     npm ci --prefix "$tool" --ignore-scripts --no-audit --no-fund
+     node "$tool/format.mjs" --write
+     ```
    - The `eng/build.cs` targets run on net10.0, so they need the .NET 10 runtime next to the .NET 11 SDK.
    - Coverage must stay at 100% line and branch; [AGENTS.md](AGENTS.md) has the command CI runs.
 

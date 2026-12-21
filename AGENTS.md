@@ -56,6 +56,9 @@ dotnet tool restore && dotnet paket restore
 dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/git-restore.cs -- --manifest git-pins.json
 dotnet build src/Proofmark.Cel/Proofmark.Cel.csproj -c Release -m:2
 dotnet restore Proofmark.slnx && dotnet format Proofmark.slnx --no-restore --verify-no-changes
+tool=paket-files/build/github.com/rtkelly-labs/foundations/.github/actions/format
+npm ci --prefix "$tool" --ignore-scripts --no-audit --no-fund
+node "$tool/format.mjs" --check  # --write fixes tracked JSON, YAML and text files
 dotnet test --project tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj -c Release --framework net11.0 \
   --coverlet --coverlet-output-format json --coverlet-include '[Proofmark.Cel]*'
 dotnet run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- TestResults/coverage.*.json

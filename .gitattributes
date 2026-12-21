@@ -1,0 +1,5 @@
+# Keep generated configuration, vendor files and position-sensitive regression inputs byte-for-byte.
+.copier/** -repo-format
+.paket/** -repo-format
+tests/Proofmark.Regression.Tests/Cases/** -repo-format
+*.verified.txt -repo-format
