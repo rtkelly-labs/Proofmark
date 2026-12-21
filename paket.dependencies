@@ -27,4 +27,4 @@ nuget TngTech.ArchUnitNET = 0.13.5
 nuget CsCheck = 5.0.2
 
 group Build
-  git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+  git https://github.com/rtkelly-labs/foundations.git 0029a11fcf526865f208c14dcea4669b32cd54fc
