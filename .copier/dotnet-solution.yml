@@ -3,7 +3,7 @@ _commit: 9d8a533
 _src_path: gh:rtkelly-labs/foundations
 coverage_floor: 100
 dotnet_sdk_version: 11.0.100
-foundations_sha: 82e63278d2b1a35955fd4f1ba8280e192f84b665
+foundations_sha: 0029a11fcf526865f208c14dcea4669b32cd54fc
 is_packable: true
 paket_version: 12.0.0
 project_name: Proofmark

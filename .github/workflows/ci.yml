@@ -61,7 +61,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@82e63278d2b1a35955fd4f1ba8280e192f84b665
+    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@0029a11fcf526865f208c14dcea4669b32cd54fc
     with:
       solution: Proofmark.slnx
       shards: '[{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"}]'
@@ -214,7 +214,7 @@ jobs:
         uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
 
       - name: Check tracked file formatting
-        uses: rtkelly-labs/foundations/.github/actions/format@82e63278d2b1a35955fd4f1ba8280e192f84b665
+        uses: rtkelly-labs/foundations/.github/actions/format@0029a11fcf526865f208c14dcea4669b32cd54fc
 
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -226,9 +226,9 @@ jobs:
   docs:
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@82e63278d2b1a35955fd4f1ba8280e192f84b665
+    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@0029a11fcf526865f208c14dcea4669b32cd54fc
     with:
-      foundations-ref: 82e63278d2b1a35955fd4f1ba8280e192f84b665
+      foundations-ref: 0029a11fcf526865f208c14dcea4669b32cd54fc
       strict: true
 
   # The one required gate: foundations conformance, then every job above passed or was skipped. New jobs go in its
