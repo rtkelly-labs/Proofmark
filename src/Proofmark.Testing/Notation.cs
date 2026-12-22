@@ -17,7 +17,7 @@ namespace Proofmark.Testing;
 /// {"a": 1}             ──▶ {"a": 1}
 /// 1..12                ──▶ [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 2 more]
 /// </code>
-/// Any other value is written by its own <c>ToString()</c>.
+/// A lazy sequence is read only as far as it is shown, so its cut ends <c>, and more</c> with no number. Any other value is written by its own <c>ToString()</c>.
 /// </summary>
 public static class Notation
 {
@@ -35,9 +35,9 @@ public static class Notation
         string text => Quote(text),
         char c => "'" + c + "'",
         bool b => b ? "true" : "false",
-        IDictionary map => Items("{", Entries(map).Select(e => Describe(e.Key) + ": " + Describe(e.Value)), "}"),
+        IDictionary map => Items("{", Entries(map), e => Describe(e.Key) + ": " + Describe(e.Value), map.Count, "}"),
         ITuple tuple => "(" + string.Join(", ", Enumerable.Range(0, tuple.Length).Select(i => Describe(tuple[i]))) + ")",
-        IEnumerable items => Items("[", items.Cast<object?>().Select(Describe), "]"),
+        IEnumerable items => Items("[", items.Cast<object?>(), Describe, (items as ICollection)?.Count, "]"),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? "",
     };
@@ -72,10 +72,11 @@ public static class Notation
         return cut ? quoted + $"… ({text.Length} characters)" : quoted;
     }
 
-    private static string Items(string open, IEnumerable<string> items, string close)
+    // Read no further than one item past the limit: a claim can give a sequence that never ends.
+    private static string Items<T>(string open, IEnumerable<T> items, Func<T, string> describe, int? count, string close)
     {
-        var all = items.ToList();
-        var cut = all.Count > MaxItems;
-        return open + string.Join(", ", cut ? all.Take(MaxItems) : all) + (cut ? $", and {all.Count - MaxItems} more" : "") + close;
+        var read = items.Take(MaxItems + 1).ToList();
+        var more = read.Count <= MaxItems ? "" : count is { } all ? $", and {all - MaxItems} more" : ", and more";
+        return open + string.Join(", ", read.Take(MaxItems).Select(describe)) + more + close;
     }
 }

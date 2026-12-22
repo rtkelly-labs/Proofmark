@@ -99,6 +99,24 @@ public sealed class Verdicts
     public void Values_are_written_in_claim_notation(object? value, string written) =>
         Assert.Equal(written, Notation.Describe(value));
 
+    [Fact]
+    public void A_sequence_that_never_ends_is_read_only_as_far_as_it_is_shown()
+    {
+        var read = 0;
+        IEnumerable<int> Endless()
+        {
+            while (read < 1000)
+            {
+                yield return ++read;
+            }
+
+            throw new InvalidOperationException("read too far");
+        }
+
+        Assert.Equal("[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and more]", Notation.Describe(Endless()));
+        Assert.Equal(11, read);
+    }
+
     private sealed class Money(int amount)
     {
         public override string ToString() => $"Money({amount})";
