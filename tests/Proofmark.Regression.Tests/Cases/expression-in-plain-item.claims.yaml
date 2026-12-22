@@ -1,0 +1,4 @@
+# guards: an expression error inside a plain YAML item lands at the core's code, on the YAML line and column
+# expect: PM0103 at expression-in-plain-item.claims.yaml:4:8
+add:
+  - 1 + ── add(a) ──▶ 3

@@ -1,0 +1,4 @@
+# guards: a claim-line refusal inside a YAML item lands at the second '──'
+# expect: PM0620 at two-operations.claims.yaml:4:15
+add:
+  - a ── f(a) ── g() ──▶ 1

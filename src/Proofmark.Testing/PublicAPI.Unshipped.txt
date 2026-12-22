@@ -1,0 +1,51 @@
+#nullable enable
+const Proofmark.Testing.Notation.MaxItems = 10 -> int
+const Proofmark.Testing.Notation.MaxText = 60 -> int
+override Proofmark.Testing.RecordedCall.ToString() -> string!
+Proofmark.Testing.CallLog
+Proofmark.Testing.CallLog.CallLog() -> void
+Proofmark.Testing.CallLog.Calls.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.RecordedCall!>!
+Proofmark.Testing.CallLog.CallsTo(string! name) -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.RecordedCall!>!
+Proofmark.Testing.CallLog.Record(string! name, object?[]! arguments) -> Proofmark.Testing.RecordedCall!
+Proofmark.Testing.CallLog.WasCalled(string! name) -> bool
+Proofmark.Testing.ClaimFailedException
+Proofmark.Testing.ClaimFailedException.ClaimFailedException(string! code, string! message, System.Exception? inner = null) -> void
+Proofmark.Testing.ClaimFailedException.Code.get -> string!
+Proofmark.Testing.Notation
+Proofmark.Testing.RecordedCall
+Proofmark.Testing.RecordedCall.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
+Proofmark.Testing.RecordedCall.ArgumentText.get -> string!
+Proofmark.Testing.RecordedCall.Matches(object?[]! arguments) -> bool
+Proofmark.Testing.RecordedCall.Name.get -> string!
+Proofmark.Testing.Verdict
+static Proofmark.Testing.Notation.Describe(object? value) -> string!
+static Proofmark.Testing.Verdict.DidNotRun(string! claim, Proofmark.Testing.CallLog! log, string! name) -> void
+static Proofmark.Testing.Verdict.DidNotThrow(string! claim) -> void
+static Proofmark.Testing.Verdict.Gave(string! claim, object? actual) -> void
+static Proofmark.Testing.Verdict.NotCalled(Proofmark.Testing.CallLog! log, string! name) -> void
+static Proofmark.Testing.Verdict.Threw(string! claim, System.Exception! thrown) -> void
+Proofmark.Testing.Gherkin.ScenarioVerdict
+static Proofmark.Testing.Gherkin.ScenarioVerdict.DoesNotHold(string! predicate, params (string! Name, object? Value)[]! subject) -> void
+static Proofmark.Testing.Gherkin.ScenarioVerdict.SetupGave(string! given, object? actual) -> void
+static Proofmark.Testing.Gherkin.ScenarioVerdict.SetupThrew(string! given, System.Exception! thrown) -> void
+override Proofmark.Testing.Fakes.FakeCall.ToString() -> string!
+Proofmark.Testing.Fakes.FakeCall
+Proofmark.Testing.Fakes.FakeCall.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
+Proofmark.Testing.Fakes.FakeCall.Member.get -> string!
+Proofmark.Testing.Fakes.FakeCondition
+Proofmark.Testing.Fakes.FakeCondition.FakeCondition(string! member, string! text) -> void
+Proofmark.Testing.Fakes.FakeCondition.Member.get -> string!
+Proofmark.Testing.Fakes.FakeCondition.Text.get -> string!
+Proofmark.Testing.Fakes.FakeRecord
+Proofmark.Testing.Fakes.FakeRecord.Calls.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.Fakes.FakeCall!>!
+Proofmark.Testing.Fakes.FakeRecord.Conditions.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Testing.Fakes.FakeCondition!>!
+Proofmark.Testing.Fakes.FakeRecord.FakeRecord(string! name, params Proofmark.Testing.Fakes.FakeCondition![]! conditions) -> void
+Proofmark.Testing.Fakes.FakeRecord.Name.get -> string!
+Proofmark.Testing.Fakes.FakeRecord.NotCalled(string! member) -> void
+Proofmark.Testing.Fakes.FakeRecord.Record(string! member, params object?[]! arguments) -> Proofmark.Testing.Fakes.FakeCall!
+Proofmark.Testing.Fakes.FakeRecord.RecordGet(string! property) -> Proofmark.Testing.Fakes.FakeCall!
+Proofmark.Testing.Fakes.FakeRecord.RecordSet(string! property, object? value) -> Proofmark.Testing.Fakes.FakeCall!
+Proofmark.Testing.Fakes.FakeRecord.Uncovered(Proofmark.Testing.Fakes.FakeCall! call) -> Proofmark.Testing.ClaimFailedException!
+Proofmark.Testing.Fakes.FakeRecord.Verify() -> void
+Proofmark.Testing.Wiring.ProofmarkWiringAttribute
+Proofmark.Testing.Wiring.ProofmarkWiringAttribute.ProofmarkWiringAttribute() -> void

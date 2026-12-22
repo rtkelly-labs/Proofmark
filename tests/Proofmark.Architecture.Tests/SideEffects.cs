@@ -17,6 +17,11 @@ public sealed class SideEffects
     {
         ["Proofmark.Hosting.FragmentWriter.NewLine"] = "Builds a fragment's text and source map by appending lines.",
         ["Proofmark.Hosting.FragmentWriter.Write"] = "Builds a fragment's text and source map by appending runs.",
+        ["Proofmark.Testing.CallLog.Record"] = "Records each call a generated stand-in received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.Record"] = "Records each call a generated fake received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.RecordGet"] = "Records each property read a generated fake received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.RecordSet"] = "Records each property assignment a generated fake received.",
+        ["Proofmark.Testing.Fakes.FakeRecord.Uncovered"] = "Remembers the first uncovered call for Verify.",
     };
 
     private static readonly HashSet<string> Mutators = new(StringComparer.Ordinal)

@@ -20,7 +20,11 @@ internal static class Src
 
     public static readonly Assembly Hosting = Assembly.Load("Proofmark.Hosting");
 
-    public static readonly Assembly[] All = [Cel, Scenarios, Hosting];
+    public static readonly Assembly Testing = Assembly.Load("Proofmark.Testing");
+
+    public static readonly Assembly Generator = Assembly.Load("Proofmark.Generator");
+
+    public static readonly Assembly[] All = [Cel, Scenarios, Hosting, Testing, Generator];
 
     public static readonly LoadedArchitecture Loaded = new ArchUnitNET.Loader.ArchLoader().LoadAssemblies(All).Build();
 

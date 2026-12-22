@@ -66,8 +66,10 @@ jobs:
       solution: Proofmark.slnx
       shards: >-
         [{"shard": "core", "projects": "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj"},
-         {"shard": "hosting", "projects": "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj"}]
-      test-args: --framework net11.0 --coverlet-include [Proofmark.Cel]* --coverlet-include [Proofmark.Scenarios]* --coverlet-include [Proofmark.Hosting]*
+         {"shard": "generator", "projects": "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj"},
+         {"shard": "hosting", "projects": "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj"},
+         {"shard": "regression", "projects": "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj"}]
+      test-args: --framework net11.0 --coverlet-include [Proofmark.Cel]* --coverlet-include [Proofmark.Scenarios]* --coverlet-include [Proofmark.Generator]* --coverlet-include [Proofmark.Testing]* --coverlet-include [Proofmark.Hosting]*
 
   # Packs Proofmark, then runs the suites and the NativeAOT smoke app against the packed package on both TFMs.
   packed:

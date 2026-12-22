@@ -1,9 +1,10 @@
 using Proofmark.Evaluation;
 using Proofmark.Expressions;
+using Proofmark.Testing;
 using Proofmark.Values;
 
-// Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL), check, the composed rules, print,
-// bounded evaluation, the value operations, and one rendered diagnostic. The exit code is the result; Console.WriteLine is a banned API.
+// Exercises each AOT-safe entry point under NativeAOT: lex, parse (strict CEL and the spec surface), check, the composed
+// rules, print, bounded evaluation, the value operations, and one rendered diagnostic. The exit code is the result; Console.WriteLine is a banned API.
 var failures = new List<string>();
 
 void Expect(bool holds, string what)
@@ -67,6 +68,45 @@ Expect(
     Proofmark.Scenarios.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
     back == "cart ── Place(cart) ──▶ Ok(1)    given f() == 1",
     "layout conversion");
+
+// Proofmark.Testing: a stand-in records a call, and a (f not called) note fails with its whole message.
+var log = new CallLog();
+_ = log.Record("f", [1, "a", new List<int> { 2, 3 }, (4, "b")]);
+try
+{
+    Verdict.NotCalled(log, "f");
+    failures.Add("not called: Verdict.NotCalled passed for a stand-in that was called");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0502 f was called once, with (1, \"a\", [2, 3], (4, \"b\")); the claim says it was not called", "not called");
+}
+
+// Proofmark.Testing.Gherkin: a failed Given setup and a failed Then predicate throw their whole messages.
+try
+{
+    Proofmark.Testing.Gherkin.ScenarioVerdict.SetupGave("createPet(NewPet(name: \"Rex\")) ──▶ Created", "Conflict");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0701 setup failed: Given createPet(NewPet(name: \"Rex\")) ──▶ Created gave \"Conflict\"", "setup failed");
+}
+
+try
+{
+    Proofmark.Testing.Gherkin.ScenarioVerdict.DoesNotHold("response.total > 0", ("total", -5));
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0702 Then response.total > 0 does not hold: total is -5", "predicate failed");
+}
+
+// Proofmark.Testing.Fakes: a fake shaped as the generator writes one answers, fails an uncovered call, and checks
+// not called.
+if (Proofmark.AotSmoke.FakesSmoke.Run() is { } fakeFailure)
+{
+    failures.Add(fakeFailure);
+}
 
 // Proofmark.Hosting: a host reads a document through the catalogue, and locations map back to it.
 if (HostingSmoke.Run() is { } hostingFailure)
