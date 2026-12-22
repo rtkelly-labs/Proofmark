@@ -27,6 +27,9 @@ internal sealed class ClaimLineReader(
 
     private const string NotCalled = " not called";
 
+    /// <summary>How many unclosed quotes a line may have before the rest of its quotes are read as lone characters too.</summary>
+    private const int MostUnclosed = 100;
+
     /// <summary>The characters the lexer skips between tokens.</summary>
     private static readonly char[] Spaces = [' ', '\t', '\n', '\r', '\f'];
 
@@ -42,7 +45,7 @@ internal sealed class ClaimLineReader(
     /// <returns>The tokens, ending with <see cref="TokenKind.End"/>.</returns>
     public static IReadOnlyList<Token> Split(string text)
     {
-        while (true)
+        for (var found = 1; ; found++)
         {
             var lexed = Lexer.Tokenize(new Source(text));
             var unclosed = lexed.Diagnostics.FirstOrDefault(static d => d.Code == "PM0102");
@@ -51,9 +54,14 @@ internal sealed class ClaimLineReader(
                 return lexed.Tokens;
             }
 
-            var chars = text.ToCharArray();
-            chars[unclosed.Span.Start] = '`';
-            text = new string(chars);
+            var start = unclosed.Span.Start;
+            var rest = text.Substring(start + 1);
+            if (found == MostUnclosed)
+            {
+                rest = rest.Replace('\'', '`').Replace('"', '`');
+            }
+
+            text = $"{text.Substring(0, start)}`{rest}";
         }
     }
 
@@ -345,6 +353,7 @@ internal sealed class ClaimLineReader(
         List<ClaimInput> inputs = [];
         var depth = 0;
         var from = 0;
+        var fromToken = 0;
         // Stryker disable once Equality : the token at the end is the arrow, never a comma
         for (var i = 0; _tokens[i].Span.Start < end; i++)
         {
@@ -356,8 +365,9 @@ internal sealed class ClaimLineReader(
                     return [];
                 }
 
-                inputs.Add(Input(from, _tokens[i].Span.Start));
+                inputs.Add(Input(fromToken, from, _tokens[i].Span.Start));
                 from = _tokens[i].Span.End;
+                fromToken = i + 1;
             }
 
             depth = Nest(depth, _tokens[i].Kind);
@@ -365,21 +375,18 @@ internal sealed class ClaimLineReader(
 
         if (!IsBlank(from, end))
         {
-            inputs.Add(Input(from, end));
+            inputs.Add(Input(fromToken, from, end));
         }
 
         return inputs;
     }
 
-    /// <summary>An input from <paramref name="from"/> up to <paramref name="to"/>: <c>seed: 10</c> or a value.</summary>
-    private ClaimInput Input(int from, int to)
+    /// <summary>
+    /// An input from <paramref name="from"/> up to <paramref name="to"/>, its first token at <paramref name="first"/>:
+    /// <c>seed: 10</c> or a value. The caller gives the token, so a line of many inputs is read once, not once per input.
+    /// </summary>
+    private ClaimInput Input(int first, int from, int to)
     {
-        var first = 0;
-        while (_tokens[first].Span.Start < from)
-        {
-            first++;
-        }
-
         var name = _tokens[first];
         var colon = _tokens[first + 1];
         return name.Kind == TokenKind.Identifier && colon.Kind == TokenKind.Colon && !IsBlank(colon.Span.End, to)
