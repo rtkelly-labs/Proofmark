@@ -47,4 +47,4 @@ group Generator
   nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 group Build
-  git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+  git https://github.com/rtkelly-labs/foundations.git 472926686c0fa85c508d09f5d7bde50c9fff29c4

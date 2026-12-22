@@ -38,11 +38,13 @@ internal static class GherkinTraits
     }
 
     /// <summary>
-    /// One tag as a trait. The name and value split at the first colon, when there is text on both sides of it.
-    /// <para><c>@smoke ──▶ Category=smoke</c></para>
-    /// <para><c>@owner:payments ──▶ owner=payments</c></para>
-    /// <para><c>@issue:PM:12 ──▶ issue=PM:12</c></para>
-    /// <para><c>@:odd ──▶ Category=:odd</c></para>
+    /// One tag as a trait, splitting name and value at the first colon when text appears on both sides.
+    /// <code>
+    /// @smoke ──▶ Category=smoke
+    /// @owner:payments ──▶ owner=payments
+    /// @issue:PM:12 ──▶ issue=PM:12
+    /// @:odd ──▶ Category=:odd
+    /// </code>
     /// </summary>
     /// <param name="tag">The tag, with or without its leading <c>@</c>.</param>
     internal static TestTrait FromTag(string tag)

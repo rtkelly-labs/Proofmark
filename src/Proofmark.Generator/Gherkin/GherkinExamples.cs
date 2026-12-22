@@ -51,11 +51,12 @@ internal static class GherkinExamples
     }
 
     /// <summary>
-    /// The candidate closest to what was written, if it is near enough to be a slip: at most one edit for a short
-    /// name, and a third of its length for a longer one. Case differences cost nothing, and a tie goes to the
-    /// candidate listed first.
-    /// <para><c>Declned, [Approved, Declined] ──▶ Declined</c></para>
-    /// <para><c>Refunded, [Approved, Declined] ──▶ none</c></para>
+    /// The closest candidate within edit budget (max 1 edit for short names, 1/3 length for longer ones); case is free
+    /// and ties go to the first candidate listed.
+    /// <code>
+    /// Declned, [Approved, Declined] ──▶ Declined
+    /// Refunded, [Approved, Declined] ──▶ none
+    /// </code>
     /// </summary>
     /// <param name="written">The name as written.</param>
     /// <param name="candidates">The names the use accepts.</param>

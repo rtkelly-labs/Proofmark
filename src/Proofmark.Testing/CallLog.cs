@@ -5,18 +5,13 @@ using System.Runtime.CompilerServices;
 namespace Proofmark.Testing;
 
 /// <summary>
-/// The calls a test's stand-ins received, in order. A generated stand-in (<c>f</c>, <c>g</c>, a parameter name, a
-/// fake's member) records each call here, so the claim can check <c>f(1) runs</c> and <c>(g not called)</c>.
+/// Thread-safe, snapshot-readable log of calls received by generated stand-ins in order.
+/// Arguments are passed as an array (never <c>params</c>) so an array argument stays a single argument.
 /// <code>
 /// log.Record("f", [1]); log.Record("g", ["a", 2]) ── CallsTo("f") ──▶ [f(1)]
 /// log.Record("f", [1])                            ── WasCalled("g") ──▶ false
+/// log.Record("f", [new[] { "a", "b" }])           ──▶ f(["a", "b"])
 /// </code>
-/// Arguments are always passed as an array, never as <c>params</c>: an argument that is itself an array (or null)
-/// must stay one argument.
-/// <code>
-/// log.Record("f", [new[] { "a", "b" }]) ──▶ f(["a", "b"])
-/// </code>
-/// Stand-ins may be called from many tasks at once: recording is safe, and every read is a snapshot.
 /// </summary>
 public sealed class CallLog
 {
