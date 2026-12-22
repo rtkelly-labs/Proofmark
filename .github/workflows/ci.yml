@@ -61,7 +61,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@9d8a533a733fc9a49a25f0ed004c33df12dd833d
+    uses: rtkelly-labs/foundations/.github/workflows/dotnet-ci.yml@472926686c0fa85c508d09f5d7bde50c9fff29c4
     with:
       solution: Proofmark.slnx
       shards: >-
@@ -227,9 +227,9 @@ jobs:
   docs:
     permissions:
       contents: read
-    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@9d8a533a733fc9a49a25f0ed004c33df12dd833d
+    uses: rtkelly-labs/foundations/.github/workflows/docs.yml@472926686c0fa85c508d09f5d7bde50c9fff29c4
     with:
-      foundations-ref: 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+      foundations-ref: 472926686c0fa85c508d09f5d7bde50c9fff29c4
       strict: true
 
   # The one required gate: foundations conformance, then every job above passed or was skipped. New jobs go in its

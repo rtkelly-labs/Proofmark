@@ -27,11 +27,9 @@ public sealed record ScenarioParseResult
 }
 
 /// <summary>
-/// Reads a <c>.feature</c> text into claims. Every step is an expression: <c>Given</c> a condition or a prior call,
-/// <c>When</c> the one call under test, <c>Then</c> its outcome, then <c>And x not called</c> notes. And, But and
-/// <c>*</c> continue the step before. Background steps come first in each scenario's Given, except a named one,
-/// <c>Given (big = Limit() == 100)</c>, which is a definition a scenario applies with <c>Given big</c>. The scenario's
-/// description lines are its prose notes, after its checked ones.
+/// Reads a <c>.feature</c> text into claims: <c>Given</c> conditions/prior calls, one <c>When</c> call under test,
+/// <c>Then</c> outcomes, <c>And x not called</c> notes and scenario description notes. Background steps prepend each
+/// scenario's Given, except named definitions (<c>Given (big = ...)</c>) applied explicitly with <c>Given big</c>.
 /// </summary>
 public static class ScenarioParser
 {
