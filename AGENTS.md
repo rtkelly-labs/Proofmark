@@ -21,16 +21,22 @@ one-line, machine-checked claims about software behaviour.
 Proofmark is built in layers over one expression tree:
 
 - **Proofmark.Cel** (`src/Proofmark.Cel`) — strict CEL for .NET: lexer, parser, printer, checker,
-  composed rules and bounded evaluator, targeting `netstandard2.0;net10.0;net11.0` (NativeAOT- and
-  trim-safe). Conformance-tested against `cel-expr/cel-conformance`, restored via `git-pins.json`.
-- **Error catalogue** (`docs/errors.md`) — every `PMxxxx` code is checked by `Catalogue` in the test suite.
+  composed rules and bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe).
+  Conformance-tested against `cel-expr/cel-conformance` via `git-pins.json`.
+- **Proofmark.Scenarios** (`src/Proofmark.Scenarios`) — Gherkin parser (conformance-tested against
+  `cucumber/gherkin` via `git-pins.json`), one-line claim parser, bidirectional claim/Gherkin printer
+  and `SpecParser` (`netstandard2.0;net10.0;net11.0`).
+- **Proofmark.Hosting** (`src/Proofmark.Hosting`) — host plugin contract, `HostCatalog` and source-mapped
+  `FragmentWriter` (`netstandard2.0;net10.0;net11.0`).
+- **Error catalogue** (`docs/errors.md`) — every `PMxxxx` code is checked by the test suites.
 
 ## Repository layout
 
-- `src/Proofmark.Cel/Proofmark.Cel.csproj` — strict CEL core library (`netstandard2.0;net10.0;net11.0`),
-  NativeAOT- and trim-friendly (`IsAotCompatible`, `IsTrimmable`), with package validation, `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.Cel.Tests/` — xUnit v3 tests (unit, CsCheck laws, conformance, allocation budgets);
-  `tests/Proofmark.Architecture.Tests/` — ArchUnitNET + Cecil IL guards (sealed public types, immutability, static state, snapshots, side effects);
+- `src/Proofmark.Cel/`, `src/Proofmark.Scenarios/`, `src/Proofmark.Hosting/` — packable libraries
+  (`netstandard2.0;net10.0;net11.0`), NativeAOT- and trim-friendly (`IsAotCompatible`, `IsTrimmable`),
+  with package validation, `.snupkg` and PublicAPI tracking.
+- `tests/Proofmark.Cel.Tests/`, `tests/Proofmark.Scenarios.Tests/`, `tests/Proofmark.Hosting.Tests/` — xUnit v3 suites;
+  `tests/Proofmark.Architecture.Tests/` — ArchUnitNET + Cecil IL guards;
   `tests/Proofmark.AotSmoke/` — NativeAOT smoke console app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and `0.0.0-dev`;
@@ -66,7 +72,7 @@ dotnet run eng/build.cs -- --target=TestPacked
 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` and `docs.yml` (strict), runs `packed`,
 `smoke`, `cultures` and `frameworks` (`net10.0`, `netstandard2.0`) through `eng/build.cs`, and gates in `ci`.
-`IL2026` and `IL3050` are errors. Coverage is 100% line and branch on `[Proofmark.Cel]*`.
+`IL2026` and `IL3050` are errors. Coverage is 100% line and branch across all `src/` assemblies.
 
 ## Build and release rules
 

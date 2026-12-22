@@ -3,5 +3,9 @@
   <!-- The architecture suite: public value shape, static state, side effects and collection snapshots, read from the
        built src assemblies with ArchUnitNET (their IL) and reflection. It reaches no internals: what it inspects it
        reads, so it needs no InternalsVisibleTo grant. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
+  </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
