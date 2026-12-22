@@ -43,6 +43,19 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```
    - The `eng/build.cs` targets run on net10.0, so they need the .NET 10 runtime next to the .NET 11 SDK.
    - Coverage must stay at 100% line and branch; [AGENTS.md](AGENTS.md) has the command CI runs.
+   - A regression is one file in `tests/Proofmark.Regression.Tests/Cases/` with `expect:` lines; review and commit
+     the `.received.txt` it produces as its `.verified.txt`. Suites run in a seeded order: CI passes the run number as
+     `--seed`, `--seed N` repeats an order, and `--report-trx` records the seed of a run.
+     `dotnet run eng/build.cs -- --target=Cultures` reruns the suites under tr-TR and de-DE.
+   - `dotnet run eng/build.cs -- --target=Skeleton` packs Proofmark.Testing and builds `tests/Skeleton` (a library and
+     its test project) against the package: a claim passes, an altered one fails at its doc line, an unbindable one
+     fails the build with a PM code.
+   - Hand-written source never uses `#pragma`. Generated output is the one exception: a claim whose C# uses an obsolete
+     member is reported once as PM0528 at its doc line, and the generator wraps that claim's body alone in
+     `#pragma warning disable`/`restore` for exactly the codes it reported (CS0612, CS0618). Any other warning reaches
+     the user unchanged.
+   - Allocation budgets (`AllocationBudgets.cs` in each suite) and the generator's caching tests are part of the
+     suites. A change meant to cost more raises its budget in the same commit and says why.
 
 4. **Pull Requests**:
    - Fill out the PR template completely with linked issues and verification steps.

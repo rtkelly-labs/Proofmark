@@ -75,15 +75,15 @@ public sealed partial class Catalogue
         return directory;
     }
 
-    [GeneratedRegex("\"(PM05[1-9]\\d|PM06\\d\\d)\"")]
+    [GeneratedRegex("\"(PM051\\d|PM06\\d\\d)\"")]
     private static partial Regex UsedCode();
 
-    [GeneratedRegex("^(?:PM05[1-9]\\d|PM06\\d\\d)$")]
+    [GeneratedRegex("^(?:PM051\\d|PM06\\d\\d)$")]
     private static partial Regex OwnCode();
 
     [GeneratedRegex("^\\| (PM\\d{4}) \\|", RegexOptions.Multiline)]
     private static partial Regex CodeRow();
 
-    [GeneratedRegex("^\\| (?:PM05[1-9]\\d|PM06\\d\\d) \\| `([^`]+)`", RegexOptions.Multiline)]
+    [GeneratedRegex("^\\| (?:PM051\\d|PM06\\d\\d) \\| `([^`]+)`", RegexOptions.Multiline)]
     private static partial Regex ExampleRow();
 }

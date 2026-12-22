@@ -25,6 +25,12 @@ count only with spaces around them, since `1--2` is CEL. The Unicode `──` an
   expressions are strict CEL plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`),
   read by `SpecParser` into the same tree.
 
+CEL's typing, operator and macro rules are small composable helpers: the checker composes them with a shape. The
+generator binds a doc claim to the member it documents, resolving names only from lambda parameters, the block's
+definitions, the member and classes registered with `[assembly: ProofmarkFunctions(typeof(...))]`. It lowers the
+claim to C#, leaving generics, overloads and extension methods to C#, and emits an xUnit v3 test. A claim that
+can't bind is a PM052x at its doc line, never a compiler error.
+
 ## One syntax tree, three evaluators by trust
 
 | Evaluator | Trust level | What it does |
@@ -32,6 +38,15 @@ count only with spaces around them, since `1--2` is CEL. The Unicode `──` an
 | **Reflective** | Trusted code | Binds .NET methods. |
 | **Data** | Data only | Evaluates over JSON values. |
 | **Closed** | Untrusted input | Runs host functions only, always terminates. |
+
+## Packages
+
+| Package | What it is |
+|---|---|
+| `Proofmark.Cel` | strict CEL: tree, lexer, parser, checker and rules, values, bounded evaluator |
+| `Proofmark.Scenarios` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
+| `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
+| `Proofmark.Testing` | the claim generator and its runtime: install it in a test project, add `<ProofmarkDocProject Include="..\Lib\Lib.csproj" />` beside the `ProjectReference`, and Lib's doc claims run as tests |
 
 ## Consumers
 

@@ -101,6 +101,27 @@ catch (ClaimFailedException failure)
     Expect(failure.Message == "PM0502 f was called once, with (1, \"a\", [2, 3], (4, \"b\")); the claim says it was not called", "not called");
 }
 
+// Proofmark.Testing claims: a generated test's checks, the equality contract and CEL's functions. The calls here
+// complete synchronously, so each task's outcome is read without awaiting.
+Expect(ClaimCheck.Of(() => Task.FromResult(5L)).Gives("2, 3 ── Add() ──▶ 5", () => 5).IsCompletedSuccessfully, "gives");
+var ran = new CallLog();
+Expect(ClaimCheck.Runs("Ok(1) -- Switch(onOk) --> onOk(1) runs", ran, "onOk", [1], () => ran.Record("onOk", [1])).IsCompletedSuccessfully, "runs");
+Expect(ClaimEquality.Equal(new List<int> { 1, 2 }, new List<long> { 1, 2 }) && ClaimEquality.Equal(Cel.Map(("a", 1)), new Dictionary<string, double> { ["a"] = 1.0 }), "claim equality");
+ClaimProjections.Register<int[]>(items => items.ToList());
+Expect(ClaimEquality.Equal(Enumerable.Repeat(1, 1).ToArray(), Enumerable.Repeat(1, 1).ToArray()), "claim projection");
+Expect(Cel.Add(9223372036854775806L, 1L) == long.MaxValue && Cel.Divide(7UL, 2UL) == 3UL && Cel.Negate(1.5) == -1.5, "cel arithmetic");
+Expect(Cel.Compare("Z", "a") < 0 && Cel.Concat("a", "b") == "ab" && Cel.Concat(Enumerable.Repeat(1, 1), Enumerable.Repeat(2, 1)).Count == 2, "cel order and concatenation");
+Expect(Cel.Size("a😀") == 2 && Cel.In(2, new List<int> { 1, 2 }) && !Cel.And(() => throw new DivideByZeroException(), () => false), "cel functions");
+try
+{
+    _ = ClaimCheck.GivesEqual("2, 3 ── Add() ──▶ 6", () => 5, () => 6.0);
+    failures.Add("gives equal: ClaimCheck.GivesEqual passed for a claim that does not hold");
+}
+catch (ClaimFailedException failure)
+{
+    Expect(failure.Message == "PM0501 2, 3 ── Add() ──▶ 6 does not hold: it gave 5", "gives equal");
+}
+
 // Proofmark.Testing.Gherkin: a failed Given setup and a failed Then predicate throw their whole messages.
 try
 {

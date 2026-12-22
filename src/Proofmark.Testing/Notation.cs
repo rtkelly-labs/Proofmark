@@ -29,7 +29,7 @@ public static class Notation
 
     /// <summary>The value in claim notation, bounded for a message.</summary>
     /// <param name="value">The value to describe.</param>
-    public static string Describe(object? value) => value switch
+    public static string Describe(object? value) => ClaimProjections.Project(value) switch
     {
         null => "null",
         string text => Quote(text),
@@ -39,7 +39,7 @@ public static class Notation
         ITuple tuple => "(" + string.Join(", ", Enumerable.Range(0, tuple.Length).Select(i => Describe(tuple[i]))) + ")",
         IEnumerable items => Items("[", items.Cast<object?>(), Describe, (items as ICollection)?.Count, "]"),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? "",
+        var other => other.ToString() ?? "",
     };
 
     /// <summary>

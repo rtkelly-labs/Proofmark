@@ -49,3 +49,57 @@ Proofmark.Testing.Fakes.FakeRecord.Uncovered(Proofmark.Testing.Fakes.FakeCall! c
 Proofmark.Testing.Fakes.FakeRecord.Verify() -> void
 Proofmark.Testing.Wiring.ProofmarkWiringAttribute
 Proofmark.Testing.Wiring.ProofmarkWiringAttribute.ProofmarkWiringAttribute() -> void
+Proofmark.Testing.Cel
+Proofmark.Testing.ClaimCheck
+Proofmark.Testing.ClaimEquality
+Proofmark.Testing.ProofmarkFunctionsAttribute
+Proofmark.Testing.ProofmarkFunctionsAttribute.ProofmarkFunctionsAttribute(params System.Type![]! types) -> void
+Proofmark.Testing.ProofmarkFunctionsAttribute.Types.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+static Proofmark.Testing.Cel.And(System.Func<bool>! left, System.Func<bool>! right) -> bool
+static Proofmark.Testing.Cel.Compare(string! left, string! right) -> int
+static Proofmark.Testing.Cel.Concat(string! left, string! right) -> string!
+static Proofmark.Testing.Cel.Concat<T>(System.Collections.Generic.IEnumerable<T>! left, System.Collections.Generic.IEnumerable<T>! right) -> System.Collections.Generic.IReadOnlyList<T>!
+static Proofmark.Testing.Cel.Contains(string! text, string! part) -> bool
+static Proofmark.Testing.Cel.EndsWith(string! text, string! part) -> bool
+static Proofmark.Testing.Cel.In<T>(T item, System.Collections.Generic.IEnumerable<T>! items) -> bool
+static Proofmark.Testing.Cel.In<TKey, TValue>(TKey key, System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>! map) -> bool
+static Proofmark.Testing.Cel.Map<TKey, TValue>(params (TKey Key, TValue Value)[]! entries) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static Proofmark.Testing.Cel.Or(System.Func<bool>! left, System.Func<bool>! right) -> bool
+static Proofmark.Testing.Cel.Size(string! text) -> int
+static Proofmark.Testing.Cel.Size(System.Collections.IEnumerable! items) -> int
+static Proofmark.Testing.Cel.StartsWith(string! text, string! part) -> bool
+static Proofmark.Testing.ClaimCheck.GivesEqual<T, TExpected>(string! claim, System.Func<System.Threading.Tasks.Task<T>!>! actual, System.Func<TExpected>! expected) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.GivesEqual<T, TExpected>(string! claim, System.Func<System.Threading.Tasks.ValueTask<T>>! actual, System.Func<TExpected>! expected) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.GivesEqual<T, TExpected>(string! claim, System.Func<T>! actual, System.Func<TExpected>! expected) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Throws(string! claim, System.Type! exception, System.Action! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Throws<T>(string! claim, System.Type! exception, System.Func<T>! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimEquality.Equal(object? expected, object? actual) -> bool
+Proofmark.Testing.ClaimCall<T>
+Proofmark.Testing.ClaimCall<T>.Gives(string! claim, System.Func<T>! expected) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<T>! actual) -> Proofmark.Testing.ClaimCall<T>!
+static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<System.Threading.Tasks.Task<T>!>! actual) -> Proofmark.Testing.ClaimCall<T>!
+static Proofmark.Testing.ClaimCheck.Of<T>(System.Func<System.Threading.Tasks.ValueTask<T>>! actual) -> Proofmark.Testing.ClaimCall<T>!
+static Proofmark.Testing.ClaimCheck.Converts<T>(string! claim, System.Func<T>! operand, System.Func<T>! expected) -> System.Threading.Tasks.Task!
+Proofmark.Testing.ClaimProjections
+Proofmark.Testing.ProofmarkProjectionAttribute
+Proofmark.Testing.ProofmarkProjectionAttribute.ProofmarkProjectionAttribute() -> void
+static Proofmark.Testing.ClaimProjections.Project(object? value) -> object?
+static Proofmark.Testing.ClaimProjections.Register<T>(System.Func<T, object?>! projection) -> void
+static Proofmark.Testing.Cel.Add(long left, long right) -> long
+static Proofmark.Testing.Cel.Add(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Add(double left, double right) -> double
+static Proofmark.Testing.Cel.Subtract(long left, long right) -> long
+static Proofmark.Testing.Cel.Subtract(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Subtract(double left, double right) -> double
+static Proofmark.Testing.Cel.Multiply(long left, long right) -> long
+static Proofmark.Testing.Cel.Multiply(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Multiply(double left, double right) -> double
+static Proofmark.Testing.Cel.Divide(long left, long right) -> long
+static Proofmark.Testing.Cel.Divide(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Divide(double left, double right) -> double
+static Proofmark.Testing.Cel.Remainder(long left, long right) -> long
+static Proofmark.Testing.Cel.Remainder(ulong left, ulong right) -> ulong
+static Proofmark.Testing.Cel.Negate(long operand) -> long
+static Proofmark.Testing.Cel.Negate(double operand) -> double
+static Proofmark.Testing.ClaimCheck.Runs(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Action! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Runs<T>(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Func<T>! actual) -> System.Threading.Tasks.Task!

@@ -116,6 +116,42 @@ The claim-line rules `Proofmark.Scenarios` owns. Examples are one-line claims.
 | PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
 | PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
+## Claims bound to their members (PM0520–PM0528)
+
+Why a doc claim did not become a test. Each is a build error at the claim's own doc line, and the claim is left out of
+the tests, so no generated code reaches the compiler with an error (no `CSxxxx` reaches the user). Examples document
+`static int Add(int a, int b)` in `Calc`.
+
+| Code | Example | Message |
+|---|---|---|
+| PM0520 | `2, 3 -- Add() --> Sum(5)`, nothing defines `Sum` | `'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]` |
+| PM0521 | `Some(1)`, registered by `Tags` and `Others` | `'Some' is registered by Tags and Others; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]` |
+| PM0522 | `2, 3 -- Add() --> 5    given f() == 1` | `'given f() == 1' sets up a stand-in or a fake, which is not run as a test yet` |
+| PM0523 | the test project doesn't reference the library | `Lib.Calc.Add(int,int) is not in the assemblies this project references; reference the project it is documented in` |
+| PM0524 | `2, "three" -- Add() --> 5` | `'2, "three" -- Add() --> 5' does not compile against Calc.Add(int, int): Argument 2: cannot convert from 'string' to 'int'` |
+| PM0525 | `Some(5) -- Map(f) --> Some(f(5))` | `'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)` |
+| PM0526 | `[ProofmarkProjection] static object CompareAs<T>(T value)` in a registered class | `Tags.CompareAs can't be a projection: a projection is a public static method that takes one value of a closed type and returns what claims compare it as` |
+| PM0527 | `[] -- Any() --> false`, documenting `static bool Any<T>(IEnumerable<T> items)` | `'[] -- Any() --> false' never says what type [] is, so Sums.Any<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)` |
+| PM0528 | `2, 3 -- Add() --> 5`, `Add` marked `[Obsolete("use Sum")]` (a warning) | `'2, 3 -- Add() --> 5' compiles with C#'s warning CS0618: 'Calc.Add(int, int)' is obsolete: 'use Sum'` |
+
+A bare input, a tag such as `None` or an empty list `[]`, has no type of its own. When a claim doesn't compile as
+written, each bare input is cast to the closed type of its place in the documented member (`None` becomes
+`(Option<int>)(None)`, `[]` as a `Bag` receiver `(Bag)([])`); when that type has a type argument nothing in the claim
+fixes, the claim is PM0527. A claim's pure CEL (literals, operators, lists, maps, and macros over them) is typed with the Checker's rules: one CEL
+refuses keeps the Checker's PM02xx at the operator (`1, 2 -- Add() --> 1 + 1.5` is PM0202), and the rest runs as CEL
+does, ints 64-bit and checked. Names .NET types (a call, a member, a lambda's parameters) are C#'s to decide.
+Claims never say async: a plain input at a place that takes a `Task<T>` or `ValueTask<T>` is given as a completed one,
+and a lambda for a delegate that returns one is written async.
+A claim checks a stand-in at a delegate parameter of the documented member: `(f not called)` and `f(1) runs` name it
+by the parameter or by the name the claim passes. A lambda or a definition passed there records its calls; a name the
+claim never defines becomes a delegate that records its calls and returns a default (a completed task for a task),
+unless the call infers a type argument from what it returns (`Map(f)`), which only a definition can give. A note fails
+as PM0502 when the stand-in ran, and `f(1) runs` as PM0501 when no call had those arguments; a check on a name
+nothing records could never fail, so it is PM0525 (`2, 3 -- Add() --> 5    (log not called)` gives `'(log not called)'
+checks a stand-in the claim passes no lambda or name for, which is not run as a test yet`).
+A registered class's `[ProofmarkProjection]` method says how claims compare and write a type whose own
+equality doesn't (a `VoidResult` as `Unit` or its list of errors); claims never compare by reflection.
+
 ## Scenarios (PM06xx)
 
 PM060x are scenario shapes, PM061x Gherkin syntax, PM062x claim lines and PM063x outlines. In the examples, `⏎`
@@ -161,7 +197,9 @@ starts a new line.
 ## Wiring and fakes (PM08xx)
 
 PM0801 is a verdict a generated fake reports at run time (Proofmark.Testing); the rest are generator errors at the
-wiring class, method or Given. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
+wiring class, method or Given. A doc claim that names scenario names (`_orders.Place("tea", "card") --> "out of stock"
+given _inventory.Stock("tea") == 0`) is composed from the test project's one `[ProofmarkWiring]` class, with a fake
+for each unwired collaborator from its exact Givens; its PM08xx are at the claim's line. PM0802 is reserved for refusing open conditions. PM0803 and PM0804 are retired: a
 collaborator nobody names is faked, and a fake's "not called" is PM0502.
 
 | Code | Example | Message |
@@ -179,6 +217,7 @@ collaborator nobody names is faked, and a fake's "not called" is PM0502.
 | PM0814 | a fake for an interface with an indexer | `a fake for _clock can't implement IClock.this[]: it is an indexer; wire IClock instead` |
 | PM0815 | `Given _payments.Ping() == 1` for a void `Ping` | `_payments.Ping() returns nothing, so a Given can't give it a value` |
 | PM0816 | `Stock("tea") == 0` and `Stock("tea") == 5` | `_inventory.Stock("tea") is given twice, as 0 and 5; keep one` |
+| PM0817 | a wiring class the test project doesn't hold | `DeskWiring takes _clock as Shop.IClock, which this test project can't find; build the wiring class in it` |
 
 ## Hosts (PM09xx)
 
