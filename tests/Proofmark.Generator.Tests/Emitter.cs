@@ -16,7 +16,7 @@ public sealed class Emitter
 
     private static readonly TestCase Fact = new(
         "Map_1",
-        "Some(2) ── Map(x => x + 1) ──▶ Some(3)",
+        "Some(2) -- Map(x => x + 1) --> Some(3)",
         EquatableArray.Of(new TestTrait("Member", "M:Shop.Option`1.Map``1(System.Func{`0,``0})")),
         EquatableArray.Of(new TestStatement("var actual = 2 + 1;\nglobal::Xunit.Assert.Equal(3, actual);", Doc)),
         Doc);
@@ -34,7 +34,7 @@ public sealed class Emitter
             {
                 public sealed class Option_Map
                 {
-                    [global::Xunit.Fact(DisplayName = "Some(2) ── Map(x => x + 1) ──▶ Some(3)")]
+                    [global::Xunit.Fact(DisplayName = "Some(2) -- Map(x => x + 1) --> Some(3)")]
                     [global::Xunit.Trait("Member", "M:Shop.Option`1.Map``1(System.Func{`0,``0})")]
                     public void Map_1()
                     {

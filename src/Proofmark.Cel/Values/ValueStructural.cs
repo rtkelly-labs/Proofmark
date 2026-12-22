@@ -14,6 +14,28 @@ internal static class ValueStructural
         // Skip repeated pairs of containers, never individual nodes. Even a shared list can contain NaN.
         bool Match(Value a, Value b)
         {
+            while (a is OptionalValue oa)
+            {
+                if (b is not OptionalValue ob)
+                {
+                    return false;
+                }
+
+                if (oa.Inner is null || ob.Inner is null)
+                {
+                    return oa.Inner is null && ob.Inner is null;
+                }
+
+                spend?.Invoke(1);
+                a = oa.Inner;
+                b = ob.Inner;
+            }
+
+            if (b is OptionalValue)
+            {
+                return false;
+            }
+
             if (a is not (ListValue or MapValue))
             {
                 return structural ? a.Equals(b) : ValueOperations.SameScalar(a, b);
@@ -139,6 +161,8 @@ internal static class ValueStructural
 
                 memo[map] = sum;
                 return sum;
+            case OptionalValue optional:
+                return optional.Inner is null ? -1 : Hash(optional.Inner, memo);
             default:
                 return value.GetHashCode();
         }
@@ -148,7 +172,7 @@ internal static class ValueStructural
     {
         for (var i = 0; i < items.Count; i++)
         {
-            if (items[i] is ListValue or MapValue)
+            if (items[i] is ListValue or MapValue or OptionalValue)
             {
                 return true;
             }
@@ -161,7 +185,7 @@ internal static class ValueStructural
     {
         for (var i = 0; i < entries.Count; i++)
         {
-            if (entries[i].Value is ListValue or MapValue)
+            if (entries[i].Value is ListValue or MapValue or OptionalValue)
             {
                 return true;
             }

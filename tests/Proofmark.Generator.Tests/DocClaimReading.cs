@@ -99,7 +99,7 @@ public sealed class DocClaimReading
     }
 
     [Fact]
-    public void A_block_without_an_arrow_is_not_a_claim_block_but_a_gherkin_block_always_is()
+    public void A_block_without_an_arrow_or_in_another_language_is_not_a_claim_block_but_a_gherkin_block_always_is()
     {
         var member = Assert.Single(Driver.Members("""
             public class Shop
@@ -110,6 +110,8 @@ public sealed class DocClaimReading
                 /// Then response.ok
                 /// </code>
                 /// <code	lang='csharp'>a ──▶ b</code>
+                /// <code lang="mermaid">A --> B</code>
+                /// <code lang="claims">a --> b</code>
                 public void Pay() { }
 
                 /// <summary>a ──▶ b</summary>
@@ -122,7 +124,7 @@ public sealed class DocClaimReading
             """));
 
         Assert.Equal("M:Shop.Pay", member.DocId);
-        Assert.Equal(["gherkin", "csharp"], member.Blocks.Select(b => b.Lang));
+        Assert.Equal(["gherkin", "claims"], member.Blocks.Select(b => b.Lang));
         Assert.Equal(["Given _stock.Count(\"tea\") == 0", "Then response.ok"], member.Blocks[0].Lines.Select(l => l.Text));
     }
 
@@ -215,6 +217,9 @@ public sealed class DocClaimReading
     [InlineData("/// <code>a</code>\n/// <code>b ──▶ c</code>", true)]
     [InlineData("/// <code lang=\"gherkin\">\n/// Given x\n/// </code>", true)]
     [InlineData("/// <code lang=\"gherkin\">x</code>\n/// <code lang=\"gherkin\">y</code>", true)]
+    [InlineData("/// <code>a -- f(a) --> b</code>", true)]
+    [InlineData("/// <code>a -- f(a) --&gt; b</code>", true)]
+    [InlineData("/// <code>a -- f(a)</code>", false)]
     [InlineData("/// a ──▶ b", false)]
     [InlineData("/// <code>a</code>", false)]
     [InlineData("// <code>a ──▶ b</code>", false)]
@@ -226,6 +231,17 @@ public sealed class DocClaimReading
         var method = tree.GetRoot(Token).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>().Single();
 
         Assert.Equal(passes, DocReader.MayHaveClaims(method, Token));
+    }
+
+    [Theory]
+    [InlineData("/// <code>a -- f(a) --&gt; b</code>", "a -- f(a) --> b")]
+    [InlineData("/// <code>a -- f(a) --> b</code>", "a -- f(a) --> b")]
+    [InlineData("/// <code>a ── f(a) ──▶ b</code>", "a ── f(a) ──▶ b")]
+    public void A_block_holds_claims_when_a_line_has_an_outcome_arrow_in_either_spelling(string docs, string line)
+    {
+        var member = Assert.Single(Driver.Members($"public class Shop\n{{\n{docs}\npublic void Pay() {{ }}\n}}"));
+
+        Assert.Equal(line, Assert.Single(Assert.Single(member.Blocks).Lines).Text);
     }
 
     [Fact]

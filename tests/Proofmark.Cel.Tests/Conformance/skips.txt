@@ -1,347 +1,114 @@
-# Conformance cases outside Proofmark's subset (Slices/01 Core: "Does not ship").
+# Vendored conformance cases strict CEL doesn't hold yet: debt, burned down by reason.
 # <file>/<section>[/<test>], two spaces, then the reason. A whole section is listed when every case in it is out.
 # Each listed case must still fail, and each entry must match a case: delete an entry when its case starts passing.
-comparisons/eq_literal/eq_int_uint  dyn() is outside the subset
-comparisons/eq_literal/not_eq_int_uint  dyn() is outside the subset
-comparisons/eq_literal/eq_int_double  dyn() is outside the subset
-comparisons/eq_literal/not_eq_int_double  dyn() is outside the subset
-comparisons/eq_literal/eq_uint_int  dyn() is outside the subset
-comparisons/eq_literal/not_eq_uint_int  dyn() is outside the subset
-comparisons/eq_literal/eq_uint_double  dyn() is outside the subset
-comparisons/eq_literal/not_eq_uint_double  dyn() is outside the subset
-comparisons/eq_literal/not_eq_int_double_nan  dyn() is outside the subset
-comparisons/eq_literal/not_eq_double_nan_int  dyn() is outside the subset
-comparisons/eq_literal/not_eq_uint_double_nan  dyn() is outside the subset
-comparisons/eq_literal/not_eq_double_nan_uint  dyn() is outside the subset
-comparisons/eq_literal/eq_double_int  dyn() is outside the subset
-comparisons/eq_literal/not_eq_double_int  dyn() is outside the subset
-comparisons/eq_literal/eq_double_uint  dyn() is outside the subset
-comparisons/eq_literal/not_eq_double_uint  dyn() is outside the subset
-comparisons/eq_literal/eq_double_neg_zero_int  dyn() is outside the subset
-comparisons/eq_literal/eq_int_double_neg_zero  dyn() is outside the subset
-comparisons/eq_literal/eq_double_neg_zero_uint  dyn() is outside the subset
-comparisons/eq_literal/eq_uint_double_neg_zero  dyn() is outside the subset
+# A reason that starts "depends on the host: " may pass or fail.
 comparisons/eq_literal/eq_dyn_json_null  proto message literals are outside the subset
-comparisons/eq_literal/not_eq_dyn_bool_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_bytes_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_double_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_duration_null  timestamps and durations are outside the subset
-comparisons/eq_literal/not_eq_dyn_int_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_list_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_map_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_proto2_msg_null  containers are outside the subset
-comparisons/eq_literal/not_eq_dyn_proto3_msg_null  containers are outside the subset
-comparisons/eq_literal/not_eq_dyn_string_null  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_timestamp_null  timestamps and durations are outside the subset
-comparisons/eq_literal/eq_dyn_int_uint  dyn() is outside the subset
-comparisons/eq_literal/eq_dyn_int_double  dyn() is outside the subset
-comparisons/eq_literal/eq_dyn_uint_int  dyn() is outside the subset
-comparisons/eq_literal/eq_dyn_uint_double  dyn() is outside the subset
-comparisons/eq_literal/eq_dyn_double_int  dyn() is outside the subset
-comparisons/eq_literal/eq_dyn_double_uint  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_int_uint  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_int_double  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_uint_int  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_uint_double  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_double_int  dyn() is outside the subset
-comparisons/eq_literal/not_eq_dyn_double_uint  dyn() is outside the subset
+comparisons/eq_literal/not_eq_dyn_proto2_msg_null  proto message literals are outside the subset
+comparisons/eq_literal/not_eq_dyn_proto3_msg_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bool_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_bool_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_bool_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_bool_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_bool_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bytes  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bytes_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_bytes_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_bytes_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_bytes_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_bytes_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_bytes_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_double  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_double_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_double_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_double_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_double_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_double_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_double_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_float  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_float_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_float_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_float_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_float_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_float_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_float_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int32  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int32_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int32_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_int32_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_int32_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_int32_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_int32_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int64  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int64_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_int64_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_int64_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_int64_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_int64_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_int64_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_string  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_string_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_string_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_string_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_string_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_string_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_string_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint32  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint32_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint32_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_uint32_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_uint32_proto3_null  containers are outside the subset
+comparisons/eq_wrapper/eq_uint32_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_uint32_proto3_null  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint64  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint64_empty  proto message literals are outside the subset
 comparisons/eq_wrapper/eq_uint64_not_null  proto message literals are outside the subset
-comparisons/eq_wrapper/eq_uint64_proto2_null  containers are outside the subset
-comparisons/eq_wrapper/eq_uint64_proto3_null  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_missing_fields_neq  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_missing_fields_neq  containers are outside the subset
-comparisons/eq_wrapper/eq_proto_nan_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto_different_types  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_not_equal  containers are outside the subset
-comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_equal  containers are outside the subset
-comparisons/ne_literal/ne_int_double  dyn() is outside the subset
-comparisons/ne_literal/not_ne_int_double  dyn() is outside the subset
-comparisons/ne_literal/ne_int_uint  dyn() is outside the subset
-comparisons/ne_literal/not_ne_int_uint  dyn() is outside the subset
-comparisons/ne_literal/ne_uint_double  dyn() is outside the subset
-comparisons/ne_literal/not_ne_uint_double  dyn() is outside the subset
-comparisons/ne_literal/not_ne_int_double_nan  dyn() is outside the subset
-comparisons/ne_literal/ne_double_nan_int  dyn() is outside the subset
-comparisons/ne_literal/not_ne_uint_double_nan  dyn() is outside the subset
-comparisons/ne_literal/ne_double_nan_uint  dyn() is outside the subset
-comparisons/ne_literal/ne_double_int  dyn() is outside the subset
-comparisons/ne_literal/not_ne_double_int  dyn() is outside the subset
-comparisons/ne_literal/ne_double_uint  dyn() is outside the subset
-comparisons/ne_literal/not_ne_double_uint  dyn() is outside the subset
-comparisons/ne_literal/not_ne_double_neg_zero_int  dyn() is outside the subset
-comparisons/ne_literal/not_ne_int_double_neg_zero  dyn() is outside the subset
-comparisons/ne_literal/not_ne_double_neg_zero_uint  dyn() is outside the subset
-comparisons/ne_literal/not_ne_uint_double_neg_zero  dyn() is outside the subset
-comparisons/ne_literal/ne_proto2  containers are outside the subset
-comparisons/ne_literal/ne_proto3  containers are outside the subset
-comparisons/ne_literal/ne_proto2_missing_fields_neq  containers are outside the subset
-comparisons/ne_literal/ne_proto3_missing_fields_neq  containers are outside the subset
-comparisons/ne_literal/ne_proto_nan_not_equal  containers are outside the subset
-comparisons/ne_literal/ne_proto_different_types  containers are outside the subset
-comparisons/ne_literal/ne_proto2_any_unpack  containers are outside the subset
-comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  containers are outside the subset
-comparisons/ne_literal/ne_proto3_any_unpack  containers are outside the subset
-comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  containers are outside the subset
-comparisons/lt_literal/not_lt_dyn_double_neg_zero_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_double_neg_zero  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_double_neg_zero_uint  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_uint_double_neg_zero  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_double_nan_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_double_nan  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_double_nan_uint  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_uint_double_nan  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_int_uint  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_int_double  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_uint_int  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_uint_double  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_double_int  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_double_uint  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_uint  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_double  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_uint_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_uint_double  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_double_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_double_uint  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_int_big_uint  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_small_int_uint  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_big_lossy_double  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_int_big_lossy_double  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_small_double  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_int_small_lossy_double  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_uint_small_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_big_uint_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_uint_small_double  dyn() is outside the subset
-comparisons/lt_literal/lt_dyn_uint_big_double  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_big_double_uint  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_big_double_int  dyn() is outside the subset
-comparisons/lt_literal/not_lt_dyn_small_double_int  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_double_neg_zero_int  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_double_neg_zero  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_double_neg_zero_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_uint_double_neg_zero  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_double_nan_int  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_double_nan  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_double_nan_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_uint_double_nan  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_int_uint  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_int_double  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_uint_int  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_uint_double  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_double_int  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_double_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_double  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_uint_int  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_uint_double  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_double_int  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_double_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_big_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_small_int_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_big_double  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_int_small_lossy_double  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_int_small_lossy_double_greater  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_uint_small_int  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_big_uint_int  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_uint_small_double  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_uint_big_double  dyn() is outside the subset
-comparisons/gt_literal/gt_dyn_big_double_uint  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_big_double_int  dyn() is outside the subset
-comparisons/gt_literal/not_gt_dyn_small_double_int  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_double_neg_zero_int  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_int_double_neg_zero  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_double_neg_zero_uint  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_uint_double_neg_zero  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_double_nan_int  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_int_double_nan  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_double_nan_uint  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_uint_double_nan  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_int_uint  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_int_double  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_uint_int  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_uint_double  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_double_int  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_double_uint  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_int_uint  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_int_double  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_uint_int  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_uint_double  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_double_int  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_double_uint  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_int_big_uint  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_small_int_uint  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_int_big_double  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_int_small_lossy_double  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_int_small_lossy_double_less  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_uint_small_int  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_big_uint_int  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_uint_small_double  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_uint_big_double  dyn() is outside the subset
-comparisons/lte_literal/not_lte_dyn_big_double_uint  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_big_double_int  dyn() is outside the subset
-comparisons/lte_literal/lte_dyn_small_double_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_double_neg_zero_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_int_double_neg_zero  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_double_neg_zero_uint  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_uint_double_neg_zero  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_double_nan_int  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_int_double_nan  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_double_nan_uint  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_uint_double_nan  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_int_uint  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_int_double  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_uint_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_uint_double  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_double_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_double_uint  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_int_uint  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_int_double  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_uint_int  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_uint_double  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_double_int  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_double_uint  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_int_big_uint  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_small_int_uint  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_int_big_lossy_double  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_int_big_double  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_int_small_lossy_double_equal  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_int_small_lossy_double_greater  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_uint_small_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_big_uint_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_uint_small_double  dyn() is outside the subset
-comparisons/gte_literal/not_gte_dyn_uint_big_double  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_big_double_uint  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_big_double_int  dyn() is outside the subset
-comparisons/gte_literal/gte_dyn_small_double_int  dyn() is outside the subset
-comparisons/in_map_literal/nan_not_in_map  dyn() is outside the subset
-comparisons/in_map_literal/neg_zero_in_map_int_key  dyn() is outside the subset
-comparisons/in_map_literal/neg_zero_in_map_uint_key  dyn() is outside the subset
-conversions/dyn  dyn() is outside the subset
-conversions/int/timestamp  timestamps and durations are outside the subset
-conversions/type/bool  type values and type() are outside the subset
-conversions/type/bool_denotation  type values and type() are outside the subset
-conversions/type/int  type values and type() are outside the subset
-conversions/type/int_denotation  type values and type() are outside the subset
-conversions/type/eq_same  type values and type() are outside the subset
-conversions/type/uint  type values and type() are outside the subset
-conversions/type/uint_denotation  type values and type() are outside the subset
-conversions/type/double  type values and type() are outside the subset
-conversions/type/double_denotation  type values and type() are outside the subset
-conversions/type/null_type  type values and type() are outside the subset
-conversions/type/null_type_denotation  type values and type() are outside the subset
-conversions/type/string  type values and type() are outside the subset
-conversions/type/string_denotation  type values and type() are outside the subset
-conversions/type/bytes  type values and type() are outside the subset
-conversions/type/bytes_denotation  type values and type() are outside the subset
-conversions/type/list  type values and type() are outside the subset
-conversions/type/list_denotation  type values and type() are outside the subset
-conversions/type/lists_monomorphic  type values and type() are outside the subset
-conversions/type/map  type values and type() are outside the subset
-conversions/type/map_denotation  type values and type() are outside the subset
-conversions/type/map_monomorphic  type values and type() are outside the subset
-conversions/type/eq_diff  type values and type() are outside the subset
-conversions/type/neq_same  type values and type() are outside the subset
-conversions/type/neq_diff  type values and type() are outside the subset
-conversions/type/meta  type values and type() are outside the subset
-conversions/type/type  type values and type() are outside the subset
-conversions/type/type_denotation  type values and type() are outside the subset
-conversions/type/type_type  type values and type() are outside the subset
-conversions/identity/duration  timestamps and durations are outside the subset
-conversions/identity/timestamp  timestamps and durations are outside the subset
-fields/map_fields/map_no_such_key_or_false  dyn() is outside the subset
-fields/map_fields/map_no_such_key_or_true  dyn() is outside the subset
-fields/map_fields/map_no_such_key_and_false  dyn() is outside the subset
-fields/map_fields/map_no_such_key_and_true  dyn() is outside the subset
-fields/map_fields/map_bad_key_type  dyn() is outside the subset
-fields/map_fields/map_bad_key_type_or_false  dyn() is outside the subset
-fields/map_fields/map_bad_key_type_or_true  dyn() is outside the subset
-fields/map_fields/map_bad_key_type_and_false  dyn() is outside the subset
-fields/map_fields/map_bad_key_type_and_true  dyn() is outside the subset
-fields/map_fields/map_field_select_no_such_key_or_false  dyn() is outside the subset
-fields/map_fields/map_field_select_no_such_key_or_true  dyn() is outside the subset
-fields/map_fields/map_field_select_no_such_key_and_false  dyn() is outside the subset
-fields/map_fields/map_field_select_no_such_key_and_true  dyn() is outside the subset
-fields/quoted_map_fields  backtick-quoted field names are outside the subset
-fields/qualified_identifier_resolution/list_field_select_unsupported  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/qualified_ident  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/map_field_select  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/qualified_identifier_resolution_unchecked  dotted names resolved by namespace are outside the subset (containers)
-fields/qualified_identifier_resolution/ident_with_longest_prefix_check  dotted names resolved by namespace are outside the subset (containers)
-lists/index/zero_based_double  dyn() is outside the subset
-lists/index/zero_based_double_error  dyn() is outside the subset
-lists/index/zero_based_uint  dyn() is outside the subset
-lists/index/index_out_of_bounds_or_false  dyn() is outside the subset
-lists/index/index_out_of_bounds_or_true  dyn() is outside the subset
-lists/index/index_out_of_bounds_and_false  dyn() is outside the subset
-lists/index/index_out_of_bounds_and_true  dyn() is outside the subset
-lists/index/bad_index_type  dyn() is outside the subset
-lists/index/bad_index_type_or_false  dyn() is outside the subset
-lists/index/bad_index_type_or_true  dyn() is outside the subset
-lists/index/bad_index_type_and_false  dyn() is outside the subset
-lists/index/bad_index_type_and_true  dyn() is outside the subset
-lists/in/double_in_ints  dyn() is outside the subset
-lists/in/uint_in_ints  dyn() is outside the subset
-lists/in/int_in_doubles  dyn() is outside the subset
-lists/in/uint_in_doubles  dyn() is outside the subset
-lists/in/int_in_uints  dyn() is outside the subset
-lists/in/double_in_uints  dyn() is outside the subset
-macros2/exists  two-variable comprehensions are an extension library, outside the subset
-macros2/all  two-variable comprehensions are an extension library, outside the subset
-macros2/existsOne  two-variable comprehensions are an extension library, outside the subset
-macros2/transformList  two-variable comprehensions are an extension library, outside the subset
-macros2/transformMap  two-variable comprehensions are an extension library, outside the subset
-parse/nest/message_literal  containers are outside the subset
-parse/repeat/select  containers are outside the subset
-parse/repeat/message_literal  containers are outside the subset
-parse/whitespace  dotted names resolved by namespace are outside the subset (containers)
-parse/comments  dotted names resolved by namespace are outside the subset (containers)
-parse/struct_field_names  containers are outside the subset
+comparisons/eq_wrapper/eq_uint64_proto2_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_uint64_proto3_null  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_missing_fields_neq  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_missing_fields_neq  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto_nan_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto_different_types  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto2_any_unpack_bytewise_fallback_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_not_equal  proto message literals are outside the subset
+comparisons/eq_wrapper/eq_proto3_any_unpack_bytewise_fallback_equal  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2_missing_fields_neq  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3_missing_fields_neq  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto_nan_not_equal  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto_different_types  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2_any_unpack  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto2_any_unpack_bytewise_fallback  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3_any_unpack  proto message literals are outside the subset
+comparisons/ne_literal/ne_proto3_any_unpack_bytewise_fallback  proto message literals are outside the subset
+optionals/optionals/has_optional_ofNonZeroValue_struct_optional_ofNonZeroValue_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/optional_ofNonZeroValue_struct_optional_ofNonZeroValue_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/struct_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/struct_optional_ofNonZeroValue_map_optindex_field  proto message literals are outside the subset
+optionals/optionals/struct_map_optindex_field_nested  proto message literals are outside the subset
+optionals/optionals/struct_list_optindex_field  proto message literals are outside the subset
+optionals/optionals/empty_struct_optindex_hasValue  proto message literals are outside the subset
+optionals/optionals/optional_empty_struct_optindex_hasValue  proto message literals are outside the subset
+optionals/optionals/struct_optindex_value  proto message literals are outside the subset
+optionals/optionals/optional_struct_optindex_value  proto message literals are outside the subset
+optionals/optionals/optional_struct_optindex_index_value  proto message literals are outside the subset
+parse/nest/message_literal  proto message literals are outside the subset
+parse/repeat/select  proto message literals are outside the subset
+parse/repeat/message_literal  proto message literals are outside the subset
+parse/whitespace  proto message literals are outside the subset
+parse/comments  proto message literals are outside the subset
+parse/struct_field_names  proto message literals are outside the subset
+timestamps/timestamp_selectors_tz/getDayOfMonth_name_pos  depends on the host: US/Central is a legacy zone alias that Ubuntu's tzdata no longer carries
+timestamps/timestamp_selectors_tz/getDayOfYear  depends on the host: US/Central is a legacy zone alias that Ubuntu's tzdata no longer carries
+type_deductions/complex_initializers/struct  proto message literals are outside the subset
+type_deductions/field_access  proto message literals are outside the subset
+type_deductions/functions/function_result_type  declares functions, which the harness doesn't read into a shape
+type_deductions/flexible_type_parameter_assignment/comprehension_type_var_aliasing  proto message literals are outside the subset
+type_deductions/flexible_type_parameter_assignment/overload_type_var_aliasing  proto message literals are outside the subset
+type_deductions/flexible_type_parameter_assignment/list_parameters_do_not_unify  proto message literals are outside the subset
+type_deductions/wrappers  proto message literals are outside the subset
+type_deductions/type_parameters  declares functions, which the harness doesn't read into a shape
+type_deductions/legacy_nullable_types/null_assignable_to_message_parameter_candidate  proto message literals are outside the subset
+type_deductions/legacy_nullable_types/null_assignable_to_duration_parameter_candidate  proto message literals are outside the subset
+type_deductions/legacy_nullable_types/null_assignable_to_timestamp_parameter_candidate  proto message literals are outside the subset
+type_deductions/type_parameters_in_type_type/type_param_in_type_type_int  declares functions, which the harness doesn't read into a shape
+type_deductions/type_parameters_in_type_type/type_param_in_type_type_string  declares functions, which the harness doesn't read into a shape
+type_deductions/type_parameters_in_type_type/composite_type_param_in_type_type  declares functions, which the harness doesn't read into a shape
+type_deductions/type_parameters_in_type_type/nested_type_param_in_type_type  declares functions, which the harness doesn't read into a shape
+type_deductions/dyn_type_parameter_unification/type_param_in_type_type_dyn_arg  declares functions, which the harness doesn't read into a shape
+type_deductions/dyn_type_parameter_unification/dyn_upcast_preserves_bound_type_param  an equality doesn't bind an open type: in CEL, xs == [1] makes an empty literal's xs a list of ints; the checker leaves it open
+type_deductions/dyn_type_parameter_unification/dyn_list_join_preserves_bound_type_param  an equality doesn't bind an open type: in CEL, xs == [1] makes an empty literal's xs a list of ints; the checker leaves it open
+type_deductions/any  proto message literals are outside the subset

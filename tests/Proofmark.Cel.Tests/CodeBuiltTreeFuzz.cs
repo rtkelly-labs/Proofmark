@@ -10,6 +10,8 @@ public sealed class CodeBuiltTreeFuzz
 {
     private static readonly string[] Names = ["", "x", "y", "@r", "p", "size"];
 
+    private static readonly string[] Fields = ["x", "y", "p", "size", "a-b"];
+
     private static readonly string[] Functions =
     [
         "", "f", "size", "any", "all", "exists", "exists_one", "filter", "map", "sum",
@@ -31,6 +33,8 @@ public sealed class CodeBuiltTreeFuzz
 
     private static readonly Gen<string> AnyName = Gen.OneOf(Names.Select(Gen.Const).ToArray());
 
+    private static readonly Gen<string> AnyField = Gen.OneOf(Fields.Select(Gen.Const).ToArray());
+
     private static readonly Gen<string> AnyFunction = Gen.OneOf(Functions.Select(Gen.Const).ToArray());
 
     private static readonly Gen<Expr> Trees = Gen.Recursive<Expr>((depth, tree) =>
@@ -47,7 +51,7 @@ public sealed class CodeBuiltTreeFuzz
             (Expr)new CallExpr(null, function, args, names: names));
         var receiver = Gen.Select(tree, AnyFunction, tree.Array[0, 2], static (target, function, args) =>
             (Expr)new CallExpr(target, function, args));
-        var select = Gen.Select(tree, AnyName, Gen.Bool, static (operand, field, test) =>
+        var select = Gen.Select(tree, AnyField, Gen.Bool, static (operand, field, test) =>
             (Expr)new SelectExpr(operand, field, test));
         var list = tree.Array[0, 3].Select(static items => (Expr)new ListExpr(items));
         var map = tree.Array[0, 2].Select(static items => (Expr)new MapExpr(items.Select(static item => new MapEntry(item, item)).ToArray()));

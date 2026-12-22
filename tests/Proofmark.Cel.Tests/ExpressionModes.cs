@@ -28,7 +28,7 @@ public sealed class ExpressionModes
         .WithFunction(new FunctionOverload("Later", null, [ExprType.FunctionOf(ExprType.ParameterOf("T"))], ExprType.ParameterOf("T")));
 
     private static readonly Gen<string> Pieces = Gen.OneOf(
-        new[] { "x", "1", "'a'", " ", "+", "(", ")", ",", ":", "=>", "()", "f(", "xs.all(", "a:", "x =>", "() =>", "[", "]", "{", "}", ".", "?", "&&", "=" }
+        new[] { "x", "1", "'a'", " ", "+", "(", ")", ",", ":", "=>", "()", "f(", "xs.all(", "a:", "x =>", "() =>", "[", "]", "{", "}", ".", "?", ".?", "[?", "&&", "=" }
             .Select(Gen.Const).ToArray());
 
     private static readonly Dictionary<string, Value> Values = new(StringComparer.Ordinal)
@@ -56,6 +56,8 @@ public sealed class ExpressionModes
         { Mode.Shared, "has(m.a) && m.a == 1", false, "true : bool" },
         { Mode.Shared, "m['a'] in [1, 2]", false, "true : bool" },
         { Mode.Shared, "'tea'.contains('e') ? 'yes' : 'no'", false, "\"yes\" : string" },
+        { Mode.Shared, "[?m.?a, ?m[?'b']].map(x, x * 2)", false, "[2] : list(int)" },
+        { Mode.Shared, "{?'a': m.?a.optMap(x, x + 1)}", false, "{\"a\": 2} : map(string, int)" },
         { Mode.Shared, "NewPet('Rex', 3)", false, "error(PM0313 there is no function 'NewPet') : string" },
         { Mode.Shared, "1 + 'a'", false, "PM0202 '+' can't add an int and a string; convert one with int() or string()" },
         { Mode.Shared, "(1 + 2", false, "PM0104 '(' at 1:1 is never closed; expected ')'" },

@@ -21,7 +21,7 @@ public sealed record ClaimDefinition(ClaimText Name, ClaimText Value) : IClaimLi
     public Position Location => Name.Position;
 }
 
-/// <summary>A line with no top-level <c>──▶</c> that is not a definition: prose for the reader.</summary>
+/// <summary>A line with no top-level <c>--&gt;</c> that is not a definition: prose for the reader.</summary>
 public sealed record ClaimProse : IClaimLine
 {
     internal ClaimProse(ClaimText text)
@@ -73,9 +73,11 @@ public sealed record ClaimBlockResult
 }
 
 /// <summary>
-/// Reads one-line claims: <c>inputs ── operation ──▶ outcome    given …    (x not called)    prose</c>. A claim splits
-/// on the top-level <c>──</c> and <c>──▶</c>, outside brackets and string literals; after <c>──▶</c>, a run of four or
-/// more spaces starts the next part, and <c>given</c> can repeat. Spaces before the arrows only align a table.
+/// Reads one-line claims: <c>inputs -- operation --&gt; outcome    given …    (x not called)    prose</c>. A claim splits
+/// on the top-level <c>--</c> and <c>--&gt;</c>, outside brackets and string literals; each needs white space on both
+/// sides, since <c>1--2</c> is CEL. The Unicode <c>──</c> and <c>──▶</c> are read too. After the outcome arrow, a run
+/// of four or more spaces starts the next part, and <c>given</c> can repeat. Spaces before the arrows only align a
+/// table.
 /// </summary>
 public static class ClaimParser
 {
@@ -83,7 +85,7 @@ public static class ClaimParser
     /// <param name="text">The line, with any XML escaping already decoded.</param>
     /// <param name="start">The host position of <paramref name="text"/>'s first character.</param>
     /// <returns>
-    /// <c>"Some(2) ── Map(x => x + 1) ──▶ Some(3)" ──▶ a claim</c>;
+    /// <c>"Some(2) -- Map(x => x + 1) --&gt; Some(3)" ──▶ a claim</c>;
     /// <c>"(f = x => x)" ──▶ a definition</c>; <c>"every failure kept" ──▶ prose</c>.
     /// </returns>
     public static ClaimLineResult ParseLine(string text, Position start)

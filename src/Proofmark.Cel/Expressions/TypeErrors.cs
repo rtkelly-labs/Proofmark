@@ -20,6 +20,9 @@ internal static class TypeErrors
     public const string MacroBool = "PM0213";
     public const string BadNegation = "PM0214";
     public const string WorkLimitReached = "PM0215";
+    public const string NeedsOptional = "PM0216";
+    public const string OptionalMacroRange = "PM0217";
+    public const string FlatMapTransform = "PM0218";
 
     private const int ListLimit = 10;
 
@@ -62,6 +65,18 @@ internal static class TypeErrors
 
     public static Diagnostic Fieldless(Source source, SelectExpr select, ExprType operand)
         => new(NoFields, $"'.{Quoting.Bounded(select.Field)}' needs a map, but got {operand.Describe()}", source, select.Span);
+
+    public static Diagnostic OptionalFieldless(Source source, CallExpr select, string field, ExprType operand)
+        => new(NoFields, $"'.?{Quoting.Bounded(field)}' needs a map, but got {operand.Describe()}", source, select.Span);
+
+    public static Diagnostic NotOptional(Source source, Expr value, ExprType type)
+        => new(NeedsOptional, $"'?' marks an optional element, so it needs an optional, but this one is {type.Describe()}; drop the '?', or write optional.of(x)", source, value.Span);
+
+    public static Diagnostic OptionalRange(Source source, Expr range, string macro, ExprType type)
+        => new(OptionalMacroRange, $"{macro}() works on an optional, but got {type.Describe()}", source, range.Span);
+
+    public static Diagnostic FlatTransform(Source source, Expr transform, ExprType type)
+        => new(FlatMapTransform, $"optFlatMap() needs a transform that gives an optional, but it gives {type.Describe()}; use optMap() for a plain value", source, transform.Span);
 
     public static Diagnostic Index(Source source, CallExpr call, ExprType container, ExprType index) => new(BadIndex, container.Kind switch
     {

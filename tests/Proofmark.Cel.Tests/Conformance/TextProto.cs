@@ -209,6 +209,8 @@ internal static class Proto
             ("null_value", _) => Values.Value.Null,
             ("list_value", TextMessage l) => List(l),
             ("map_value", TextMessage m) => Map(m),
+            ("type_value", byte[] t) => Values.Value.Type(Encoding.UTF8.GetString(t)),
+            ("object_value", TextMessage o) => Object(o),
             _ => null,
         };
     }
@@ -230,6 +232,36 @@ internal static class Proto
             ("map_type", TextMessage m) => Type(m.One<TextMessage>("key_type")!) is { } k && Type(m.One<TextMessage>("value_type")!) is { } v
                 ? Expressions.ExprType.MapOf(k, v)
                 : null,
+            ("type", TextMessage t) => Type(t) is { } d ? Expressions.ExprType.TypeOf(d) : null,
+            ("message_type", byte[] m) => Encoding.UTF8.GetString(m) switch
+            {
+                "google.protobuf.Timestamp" => Expressions.ExprType.Timestamp,
+                "google.protobuf.Duration" => Expressions.ExprType.Duration,
+                _ => null,
+            },
+            ("abstract_type", TextMessage a) when a.Text("name") == "optional_type" && a.All<TextMessage>("parameter_types").ToList() is [var p]
+                => Type(p) is { } o ? Expressions.ExprType.OptionalOf(o) : null,
+            ("well_known", "TIMESTAMP") => Expressions.ExprType.Timestamp,
+            ("well_known", "DURATION") => Expressions.ExprType.Duration,
+            _ => null,
+        };
+    }
+
+    // A timestamp or a duration, as google.protobuf messages; any other message is outside the subset.
+    private static Values.Value? Object(TextMessage any)
+    {
+        var (type, value) = any.Fields.Single();
+        if (value is not TextMessage time)
+        {
+            return null;
+        }
+
+        var seconds = time.One<string>("seconds") is { } s ? long.Parse(s, CultureInfo.InvariantCulture) : 0;
+        var nanos = time.One<string>("nanos") is { } n ? int.Parse(n, CultureInfo.InvariantCulture) : 0;
+        return type switch
+        {
+            "[type.googleapis.com/google.protobuf.Timestamp]" => Values.Value.Timestamp(seconds, nanos),
+            "[type.googleapis.com/google.protobuf.Duration]" => Values.Value.Duration(seconds, nanos),
             _ => null,
         };
     }

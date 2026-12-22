@@ -131,6 +131,46 @@ public sealed class StepExpressions
         Assert.Contains("PM0631 'a' names an Examples column; write <a> for the column, or rename the column", result.Diagnostics.Select(d => d.ToString()));
     }
 
+    [Theory]
+    [InlineData("When [1] ── [1].transformList(i, x, x + 1)\n    Then 1", "x", "1")]
+    [InlineData("When {} ── {}.transformMap(k, v, v)\n    Then 1", "k | v", "1 | 2")]
+    [InlineData("When {} ── {}.existsOne(k, v, true)\n    Then true", "k | v", "1 | 2")]
+    [InlineData("When {} ── {}.all(k, v, true)\n    Then true", "k | v", "1 | 2")]
+    [InlineData("When {} ── {}.exists(k, v, true)\n    Then true", "k | v", "1 | 2")]
+    [InlineData("When [true] ── [true].all(x, x)\n    Then true", "x", "1")]
+    [InlineData("When optional.of(1) ── optional.of(1).optMap(v, v + 1)\n    Then 1", "v", "1")]
+    [InlineData("When optional.of(1) ── optional.of(1).optFlatMap(v, optional.of(v))\n    Then 1", "v", "1")]
+    [InlineData("When m ── m.?x\n    Then 1", "x", "1")]
+    public void New_macro_variables_and_optional_fields_are_not_columns(string steps, string columns, string cells)
+    {
+        var text = $"Feature: f\n  Scenario Outline: s\n    {steps}\n    Examples:\n      | {columns} |\n      | {cells} |\n";
+
+        var result = ScenarioParser.Parse(text, TestContext.Current.CancellationToken);
+
+        Assert.Empty(result.Diagnostics);
+        _ = Assert.Single(result.Claims);
+    }
+
+    [Fact]
+    public void A_two_variable_macro_needs_a_name_as_its_second_variable()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    When [1] ── [1].transformList(x, 1)\n    Then 1\n    Examples:\n      | a |\n      | 1 |\n";
+
+        var result = ScenarioParser.Parse(Feature, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["PM0401"], result.Diagnostics.Select(d => d.Code));
+    }
+
+    [Fact]
+    public void A_question_mark_outside_a_field_does_not_hide_a_column()
+    {
+        const string Feature = "Feature: f\n  Scenario Outline: s\n    When f([?x])\n    Then 1\n    Examples:\n      | x |\n      | 1 |\n";
+
+        var error = Assert.Single(ScenarioParser.Parse(Feature, TestContext.Current.CancellationToken).Diagnostics);
+
+        Assert.Equal("PM0631 'x' names an Examples column; write <x> for the column, or rename the column", error.ToString());
+    }
+
     [Fact]
     public void Outside_an_outline_angle_brackets_are_comparisons()
     {

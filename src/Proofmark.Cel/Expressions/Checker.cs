@@ -1,3 +1,5 @@
+using Proofmark.Values;
+
 namespace Proofmark.Expressions;
 
 /// <summary>The inferred type and any diagnostics from parsing or type checking.</summary>
@@ -36,9 +38,19 @@ public static class Checker
     /// <param name="parsed">The parse result.</param>
     /// <param name="shape">The variable types and function signatures in scope.</param>
     /// <returns>The checked type, or the diagnostics.</returns>
-    public static CheckResult Check(ParseResult parsed, IShape shape)
+    public static CheckResult Check(ParseResult parsed, IShape shape) => Check(parsed, shape, string.Empty);
+
+    /// <summary>
+    /// Checks a parsed expression whose names resolve in a container, as CEL resolves them: in <c>com.example</c> the
+    /// name <c>y</c> is the variable <c>com.example.y</c> if declared, otherwise <c>com.y</c>, otherwise <c>y</c>.
+    /// </summary>
+    /// <param name="parsed">The parse result.</param>
+    /// <param name="shape">The variable types and function signatures in scope; contained variables use full names.</param>
+    /// <param name="container">The dotted namespace names resolve in; empty for none.</param>
+    /// <returns>The checked type, or the diagnostics.</returns>
+    public static CheckResult Check(ParseResult parsed, IShape shape, string container)
         => parsed?.Expression is { } expression
-            ? Check(expression, parsed.Source, shape)
+            ? Check(expression, parsed.Source, shape, container)
             : new CheckResult(ExprType.Error, parsed?.Diagnostics ?? []);
 
     /// <summary>Checks a tree whose spans point into a source.</summary>
@@ -46,13 +58,15 @@ public static class Checker
     /// <param name="source">The text the tree's spans point into.</param>
     /// <param name="shape">The variable types and function signatures in scope.</param>
     /// <returns>The checked type, or the diagnostics.</returns>
-    public static CheckResult Check(Expr expression, Source source, IShape shape)
+    public static CheckResult Check(Expr expression, Source source, IShape shape) => Check(expression, source, shape, string.Empty);
+
+    private static CheckResult Check(Expr expression, Source source, IShape shape, string container)
     {
         var checkedSource = source ?? new Source(string.Empty);
-        var walker = new Walker(checkedSource, shape ?? Shape.Empty);
+        var walker = new Walker(checkedSource, shape ?? Shape.Empty, container ?? string.Empty);
         try
         {
-            var type = walker.Type(expression);
+            var type = Types.Settled(walker.Type(expression));
             return new CheckResult(walker.Diagnostics.Count == 0 ? type : ExprType.Error, walker.Diagnostics);
         }
         catch (WorkExceeded)
@@ -63,7 +77,7 @@ public static class Checker
 
     private sealed class WorkExceeded : Exception;
 
-    private sealed class Walker(Source source, IShape shape)
+    private sealed class Walker(Source source, IShape shape, string container)
     {
         private readonly List<Dictionary<string, ExprType>> _scopes = [];
         private int _work;
@@ -82,9 +96,46 @@ public static class Checker
             _ => Report(TypeErrors.Lambda(source, expression.Span)),
         };
 
+        // Whether the shape declares any dotted name; without one (or a container) no selection can name a variable.
+        private bool? _dotted;
+
+        /// <summary>
+        /// The type of the variable or type a dotted selection names (see <see cref="QualifiedNames"/>), or <c>null</c>.
+        /// The name is spelled only when a container, a dotted variable or a dotted type name could match it.
+        /// </summary>
+        private ExprType? Qualified(SelectExpr select)
+        {
+            if (QualifiedNames.Root(select) is not { } root || Local(root)
+                || !(container.Length > 0 || Denotations.StartsDotted(root) || (_dotted ??= QualifiedNames.AnyDotted(shape.VariableNames))))
+            {
+                return null;
+            }
+
+            var name = QualifiedNames.Of(select, root);
+            return QualifiedNames.Resolve(name, container, shape.Variable) ?? (Denotations.Of(name) is { } denoted ? ExprType.TypeOf(denoted) : null);
+        }
+
+        private bool Local(string name)
+        {
+            if (QualifiedNames.Rooted(name))
+            {
+                return false;
+            }
+
+            foreach (var scope in _scopes)
+            {
+                if (scope.ContainsKey(name))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private ExprType Name(IdentifierExpr identifier)
         {
-            for (var i = _scopes.Count - 1; i >= 0; i--)
+            for (var i = _scopes.Count - 1; i >= 0 && !QualifiedNames.Rooted(identifier.Name); i--)
             {
                 if (_scopes[i].TryGetValue(identifier.Name, out var bound))
                 {
@@ -92,18 +143,40 @@ public static class Checker
                 }
             }
 
-            return shape.Variable(identifier.Name) ?? Report(TypeErrors.Undeclared(source, identifier, shape.VariableNames));
+            var declared = container.Length == 0 && !QualifiedNames.Rooted(identifier.Name)
+                ? shape.Variable(identifier.Name)
+                : QualifiedNames.Resolve(identifier.Name, container, shape.Variable);
+            return declared ?? (Denotations.Of(identifier.Name) is { } denoted ? ExprType.TypeOf(denoted) : null) ?? Report(TypeErrors.Undeclared(source, identifier, shape.VariableNames));
         }
 
         private ExprType Select(SelectExpr select)
         {
+            if (Qualified(select) is { } named)
+            {
+                return named;
+            }
+
             var operand = Type(select.Operand);
             var field = TypeRules.Field(operand) ?? Report(TypeErrors.Fieldless(source, select, operand));
             return select.IsTest && field.Kind != TypeKind.Error ? ExprType.Bool : field;
         }
 
         private ExprType List(ListExpr list)
-            => TypeRules.List([.. list.Elements.Select(Type)]);
+        {
+            var elements = new List<ExprType>(list.Elements.Count);
+            for (var i = 0; i < list.Elements.Count; i++)
+            {
+                var element = Type(list.Elements[i]);
+                elements.Add(list.IsOptional(i) ? Unwrapped(list.Elements[i], element) : element);
+            }
+
+            // An empty literal's element type stays open until something constrains it, as in CEL: [] + [1] is a list of ints.
+            return elements.Count == 0 ? ExprType.ListOf(ExprType.Open) : TypeRules.List(elements);
+        }
+
+        /// <summary>The type an optional element or entry value holds: <c>[?x]</c> needs <c>x</c> to be an optional.</summary>
+        private ExprType Unwrapped(Expr optional, ExprType type)
+            => TypeRules.Unwrapped(type) ?? Report(TypeErrors.NotOptional(source, optional, type));
 
         private ExprType Map(MapExpr map)
         {
@@ -118,40 +191,82 @@ public static class Checker
                 }
 
                 keys.Add(k);
-                values.Add(Type(entry.Value));
+                var value = Type(entry.Value);
+                values.Add(entry.IsOptional ? Unwrapped(entry.Value, value) : value);
             }
 
-            return TypeRules.Map(keys, values);
+            return keys.Count == 0 ? ExprType.MapOf(ExprType.Open, ExprType.Open) : TypeRules.Map(keys, values);
         }
 
         private ExprType Comprehension(ComprehensionExpr loop)
         {
             var macro = loop.Macro.Function;
             var range = Type(loop.Range);
-            var item = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
+            if (loop.IsMacroExpansion && Optionals.IsMacro(macro))
+            {
+                return OptionalMacro(loop, range);
+            }
+
+            var two = loop.Variable2.Length > 0;
+            var scope = new Dictionary<string, ExprType>(StringComparer.Ordinal);
+            if (two)
+            {
+                var (key, value) = MacroRules.Pair(range) ?? (Report(TypeErrors.Range(source, loop.Range, macro, range)), ExprType.Error);
+                scope[loop.Variable] = key;
+                scope[loop.Variable2] = value;
+            }
+            else
+            {
+                scope[loop.Variable] = MacroRules.Item(range) ?? Report(TypeErrors.Range(source, loop.Range, macro, range));
+            }
+
+            var item = scope[loop.Variable];
             if (!loop.IsMacroExpansion)
             {
-                return Loop(loop, item);
+                return Loop(loop, scope);
             }
 
+            _scopes.Add(scope);
+
+            // The macro's own arguments, after its variables: a condition, a transform, or a filter and a transform.
             var arguments = loop.Macro.Arguments;
-            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = item });
-            var transform = macro == "map" ? Type(arguments[arguments.Count - 1]) : null;
-            var result = MacroRules.Result(macro, item, transform)!;
-            if (macro != "map" || arguments.Count == 3)
+            var first = two ? 2 : 1;
+            var result = macro switch
             {
-                result = Condition(arguments[1], macro, result);
-            }
-
+                "all" or "exists" or "exists_one" or "existsOne" or "filter" => Condition(arguments[first], macro, MacroRules.Result(macro, item, null)!),
+                "map" or "transformList" or "transformMap" when arguments.Count == first + 2
+                    => Condition(arguments[first], macro, MacroRules.Result(macro, item, Type(arguments[first + 1]))!),
+                // Stryker disable once String : without this arm the general loop check gives the same list type
+                "map" or "transformList" or "transformMap" => MacroRules.Result(macro, item, Type(arguments[first]))!,
+                _ => Loop(loop, scope),
+            };
             _scopes.RemoveAt(_scopes.Count - 1);
             return result;
         }
 
-        private ExprType Loop(ComprehensionExpr loop, ExprType item)
+        /// <summary><c>o.optMap(v, t)</c> or <c>o.optFlatMap(v, t)</c>: <c>v</c> is the optional's value while <c>t</c> is checked.</summary>
+        private ExprType OptionalMacro(ComprehensionExpr loop, ExprType range)
+        {
+            var macro = loop.Macro.Function;
+            var value = TypeRules.Unwrapped(range) ?? Report(TypeErrors.OptionalRange(source, loop.Range, macro, range));
+            _scopes.Add(new(StringComparer.Ordinal) { [loop.Variable] = value });
+            var transform = Type(loop.Macro.Arguments[1]);
+            _scopes.RemoveAt(_scopes.Count - 1);
+            if (value.Kind == TypeKind.Error || transform.Kind == TypeKind.Error)
+            {
+                return ExprType.Error;
+            }
+
+            return macro == "optFlatMap" && TypeRules.Unwrapped(transform) is null
+                ? Report(TypeErrors.FlatTransform(source, loop.Macro.Arguments[1], transform))
+                : MacroRules.Result(macro, value, transform)!;
+        }
+
+        /// <summary>A comprehension built in code rather than by a macro: checked node by node.</summary>
+        private ExprType Loop(ComprehensionExpr loop, Dictionary<string, ExprType> variableScope)
         {
             var accumulator = Type(loop.Initial);
             var accumulatorScope = new Dictionary<string, ExprType>(StringComparer.Ordinal) { [loop.Accumulator] = accumulator };
-            var variableScope = new Dictionary<string, ExprType>(StringComparer.Ordinal) { [loop.Variable] = item };
             _scopes.Add(variableScope);
             _scopes.Add(accumulatorScope);
             Bool(loop.Condition, "the loop condition");
@@ -183,6 +298,11 @@ public static class Checker
 
         private ExprType Call(CallExpr call)
         {
+            if (Optionals.Qualified(call) is { } qualified)
+            {
+                return Call(qualified);
+            }
+
             var args = call.Arguments;
 
             // An operator is one only as the parser builds it: no receiver and no named arguments.
@@ -202,6 +322,9 @@ public static class Checker
                     return Branches(call, Type(args[1]), Type(args[2]));
                 case Operators.Equal or Operators.NotEqual when plain && args.Count == 2:
                     return Equality(call, Type(args[0]), Type(args[1]));
+                case Operators.OptionalSelect when plain && args.Count == 2 && args[1] is ConstantExpr { Value: StringValue field }:
+                    var operand = Type(args[0]);
+                    return TypeRules.OptionalField(operand) ?? Report(TypeErrors.OptionalFieldless(source, call, field.Text, operand));
             }
 
             var target = call.Target is null ? null : Type(call.Target);
@@ -273,7 +396,7 @@ public static class Checker
             return call.Function switch
             {
                 Operators.Negate => TypeErrors.Negate(source, call, types[0]!),
-                Operators.Index => TypeErrors.Index(source, call, types[0]!, types[1]!),
+                Operators.Index or Operators.OptionalIndex => TypeErrors.Index(source, call, types[0]!, types[1]!),
                 _ => symbol is null ? null : TypeErrors.Binary(source, call, symbol, types[0]!, types[1]!),
             };
         }
@@ -339,7 +462,8 @@ public static class Checker
                 }
             }
 
-            return Types.Substitute(overload.Result, bindings);
+            // A parameter nothing bound (optional.none()'s) stays open while the walk goes on, and is settled at the end.
+            return Types.Substitute(overload.Result, bindings, open: true);
         }
 
         // A failed candidate must not leak diagnostics into the overload that wins.

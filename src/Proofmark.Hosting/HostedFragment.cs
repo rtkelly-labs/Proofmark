@@ -4,7 +4,7 @@ namespace Proofmark.Hosting;
 public enum FragmentKind
 {
     /// <summary>
-    /// One-line claims, one per line: <c>Some(2) ── Map(x => x + 1) ──▶ Some(3)</c>.
+    /// One-line claims, one per line: <c>Some(2) -- Map(x => x + 1) --&gt; Some(3)</c>.
     /// </summary>
     Claims,
 

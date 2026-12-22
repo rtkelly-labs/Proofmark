@@ -9,22 +9,22 @@ namespace Proofmark.Generator.Tests;
 /// </summary>
 public sealed class Verdicts
 {
-    private const string Claim = "Some(2) ── Map(x => x + 1) ──▶ Some(4)";
+    private const string Claim = "Some(2) -- Map(x => x + 1) --> Some(4)";
 
     private static string Message(Action fail) => Assert.Throws<ClaimFailedException>(fail).Message;
 
     [Fact]
     public void A_value_that_does_not_hold_says_what_it_gave() =>
-        Assert.Equal("PM0501 Some(2) ── Map(x => x + 1) ──▶ Some(4) does not hold: it gave [3]", Message(() => Verdict.Gave(Claim, new List<int> { 3 })));
+        Assert.Equal("PM0501 Some(2) -- Map(x => x + 1) --> Some(4) does not hold: it gave [3]", Message(() => Verdict.Gave(Claim, new List<int> { 3 })));
 
     [Fact]
     public void A_call_that_threw_says_what_it_threw()
     {
         var thrown = new InvalidOperationException("sold out");
 
-        var failure = Assert.Throws<ClaimFailedException>(() => Verdict.Threw("[] ── First() ──▶ 1", thrown));
+        var failure = Assert.Throws<ClaimFailedException>(() => Verdict.Threw("[] -- First() --> 1", thrown));
 
-        Assert.Equal("PM0501 [] ── First() ──▶ 1 does not hold: it threw InvalidOperationException: sold out", failure.Message);
+        Assert.Equal("PM0501 [] -- First() --> 1 does not hold: it threw InvalidOperationException: sold out", failure.Message);
         Assert.Same(thrown, failure.InnerException);
         Assert.Equal("PM0501", failure.Code);
         Assert.Equal("thrown", Assert.Throws<ArgumentNullException>(() => Verdict.Threw(Claim, null!)).ParamName);
@@ -32,13 +32,13 @@ public sealed class Verdicts
 
     [Fact]
     public void A_throws_claim_that_returned_says_it_threw_nothing() =>
-        Assert.Equal("PM0501 null ── Some() ──▶ throws ArgumentNullException does not hold: it threw nothing",
-            Message(() => Verdict.DidNotThrow("null ── Some() ──▶ throws ArgumentNullException")));
+        Assert.Equal("PM0501 null -- Some() --> throws ArgumentNullException does not hold: it threw nothing",
+            Message(() => Verdict.DidNotThrow("null -- Some() --> throws ArgumentNullException")));
 
     [Fact]
     public void A_runs_claim_says_how_the_stand_in_was_called()
     {
-        const string Runs = "Ok 1 ── Switch(f, g) ──▶ f(1) runs";
+        const string Runs = "Ok 1 -- Switch(f, g) --> f(1) runs";
         var log = new CallLog();
         Assert.Equal($"PM0501 {Runs} does not hold: f was not called", Message(() => Verdict.DidNotRun(Runs, log, "f")));
 

@@ -27,8 +27,9 @@ run as tests, PM08xx wiring and fakes (Proofmark.Generator and Proofmark.Testing
 | PM0111 | `for x in xs` | `'for' is reserved: Proofmark has no loops; use all(), exists(), map() or filter()` |
 | PM0112 | `a.1` | `expected a field name after '.', but found '1'` |
 | PM0113 | `Msg{a: 1}` | `Proofmark has no message construction; write a map, as in {"name": value}` |
-| PM0114 | `.a` | `a name can't start with '.'; Proofmark has no namespaces` |
+| PM0114 | `. + 1` | `expected a name after a leading '.', as in .a, but found '+'` |
 | PM0115 | `1e999` | `1e999 is out of the double range` |
+| PM0116 | `a.?b()` | `'.?b' selects an optional field and can't be called; call it as .b(), or call a function of the optional, as in .?b.orValue(x)` |
 
 ## Types (PM02xx)
 
@@ -49,6 +50,9 @@ run as tests, PM08xx wiring and fakes (Proofmark.Generator and Proofmark.Testing
 | PM0213 | `[1].all(x, x)` | `all() needs a bool condition, but it is an int` |
 | PM0214 | `-'a'` | `'-' can't negate a string` |
 | PM0215 | `f(x => f(x => false))` with recursive overloads | `checking took more than 100000 steps; it does too much work to finish` |
+| PM0216 | `[?1]` | `'?' marks an optional element, so it needs an optional, but this one is an int; drop the '?', or write optional.of(x)` |
+| PM0217 | `[1].optMap(x, x)` | `optMap() works on an optional, but got a list of ints` |
+| PM0218 | `optional.of(1).optFlatMap(x, x)` | `optFlatMap() needs a transform that gives an optional, but it gives an int; use optMap() for a plain value` |
 
 ## Runtime (PM03xx)
 
@@ -75,6 +79,7 @@ Runtime errors are values. `Evaluator.Evaluate` defaults to a million steps. See
 | PM0316 | `(1).a` unchecked | `'.a' needs a map, but got an int` |
 | PM0317 | a tree built in code 251 levels deep | `the expression nests more than 250 levels deep` |
 | PM0318 | `xs.all(x, xs.all(y, true))` over 1,001 items | `the evaluation took more than 1000000 steps; it does too much work to finish` |
+| PM0319 | `optional.none().value()` | `optional.none() has no value; test it with hasValue(), or give a default with orValue()` |
 
 ## Macros, named arguments and lambdas (PM04xx)
 
@@ -83,7 +88,7 @@ Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands
 
 | Code | Example | Message |
 |---|---|---|
-| PM0401 | `xs.all(x)` | `all() takes a variable name and a condition, as in xs.all(x, x > 0)` |
+| PM0401 | `xs.all(x)` | `all() takes a variable name and a condition, as in xs.all(x, x > 0), or two names and a condition, as in m.all(k, v, v > 0)` |
 | PM0402 | `has(a)` | `has() takes a field selection, as in has(order.discount)` |
 | PM0403 | `f(a: 1, 2)` | `a positional argument can't follow the named argument 'a'; name it too, or move it before 'a'` |
 | PM0404 | `f(a: 1, a: 2)` | `the call names the argument 'a' twice; pass each argument once` |
@@ -91,6 +96,7 @@ Strict CEL (`Proofmark.Cel`'s `Parser`) refuses each of them, wherever it stands
 | PM0408 | `f((a, a) => a)` | `the lambda names 'a' twice; give each parameter its own name` |
 | PM0409 | `f(a: 1)` in strict CEL | `named arguments aren't CEL; pass 'a' by position` |
 | PM0410 | `f(() => 1)` in strict CEL | `lambdas aren't CEL; loop with a macro, as in xs.map(x, x + 1)` |
+| PM0411 | `m.all(k, k, true)` | `all() names 'k' twice; give each variable its own name` |
 
 ## Claims run as tests (PM0501–PM0502)
 
@@ -98,7 +104,7 @@ The verdicts a generated test reports when its claim does not hold (Proofmark.Te
 
 | Code | Example | Message |
 |---|---|---|
-| PM0501 | `Some(2) ── Map(x => x + 1) ──▶ Some(4)` gives `Some(3)` | `Some(2) ── Map(x => x + 1) ──▶ Some(4) does not hold: it gave Some(3)` |
+| PM0501 | `Some(2) -- Map(x => x + 1) --> Some(4)` gives `Some(3)` | `Some(2) -- Map(x => x + 1) --> Some(4) does not hold: it gave Some(3)` |
 | PM0502 | `(f not called)`, but `f(1)` ran | `f was called once, with (1); the claim says it was not called` |
 
 ## Claim text (PM0510–PM0511)
@@ -107,8 +113,8 @@ The claim-line rules `Proofmark.Scenarios` owns. Examples are one-line claims.
 
 | Code | Example | Message |
 |---|---|---|
-| PM0510 | `f() ──▶ None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
-| PM0511 | `await f(1) ──▶ 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
+| PM0510 | `f() --> None    (log(1) runs)` | `notes are prose or (x not called); move 'log(1) runs' to the outcome` |
+| PM0511 | `await f(1) --> 1` | `Proofmark has no async: tasks are awaited for you; write f(1)` |
 
 ## Scenarios (PM06xx)
 
@@ -120,7 +126,7 @@ starts a new line.
 | PM0601 | `When f()⏎When g()` | `a scenario has one call under test; move setup calls into Given` |
 | PM0602 | `Given the card is declined` | `'the card is declined' is not an expression; Proofmark steps are expressions, e.g. _payments.Charge(card, amount) == Err(Declined)` |
 | PM0603 | `When Answer(<step>)` with columns `answer`, `result` | `'<step>' has no Examples column; the columns are: answer, result` |
-| PM0604 | a scenario with `Given a() == 1` only | `the scenario has no When; a scenario has one call under test, e.g. When cart, card ── _orders.Place(cart, card)` |
+| PM0604 | a scenario with `Given a() == 1` only | `the scenario has no When; a scenario has one call under test, e.g. When cart, card -- _orders.Place(cart, card)` |
 | PM0605 | a scenario with `When f()` only | `the scenario has no Then; say what the call gives, e.g. Then Ok(1)` |
 | PM0606 | `When f()⏎Given a() == 1` | `a Given can't come after the When; a scenario reads Given, When, Then` |
 | PM0607 | `And a() == 1` as the first step | `'And' continues the step before it, but there is none; start with Given, When or Then` |
@@ -131,13 +137,13 @@ starts a new line.
 | PM0612 | `\| a \|⏎\| b \| c \|` | `this row has 2 cells, but the table's first row has 1 cell; every row needs the same number of cells` |
 | PM0613 | `@a b` | `'@a b' is not a tag: a tag can't contain whitespace` |
 | PM0614 | `# language: fr` | `'fr' is not a supported language; Proofmark reads English Gherkin only` |
-| PM0620 | `a ── f(a) ── g() ──▶ 1` | `a claim has one call under test, but this one has 2 '──'; chain the calls in one operation, or move setup into a given` |
-| PM0621 | `a ── ──▶ 1` | `the claim has no operation; write inputs ── operation ──▶ expected` |
-| PM0622 | `f() ──▶` | `the claim has nothing after '──▶'; write the expected outcome` |
-| PM0623 | `f() ──▶ 1    given` | `'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)` |
-| PM0624 | `a, , b ── f() ──▶ 1` | `an input is missing before this comma; write inputs as a, b ── operation` |
-| PM0625 | `f() ──▶ 1    given g() ──▶` | `a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created` |
-| PM0626 | `When f() ──▶ 1` | `a When has no outcome; move '──▶' and what follows into a Then step` |
+| PM0620 | `a -- f(a) -- g() --> 1` | `a claim has one call under test, but this one has 2 '--'; chain the calls in one operation, or move setup into a given` |
+| PM0621 | `a -- --> 1` | `the claim has no operation; write inputs -- operation --> expected` |
+| PM0622 | `f() -->` | `the claim has nothing after '-->'; write the expected outcome` |
+| PM0623 | `f() --> 1    given` | `'given' needs a condition, e.g. given _payments.Charge(card, amount) == Err(Declined)` |
+| PM0624 | `a, , b -- f() --> 1` | `an input is missing before this comma; write inputs as a, b -- operation` |
+| PM0625 | `f() --> 1    given g() -->` | `a prior call needs a call and its outcome, e.g. given createPet(pet) --> Created` |
+| PM0626 | `When f() --> 1` | `a When has no outcome; move '-->' and what follows into a Then step` |
 | PM0627 | `Then` with nothing after it | `the step is empty; write an expression after 'Then'` |
 | PM0628 | `(d = f() == 1)⏎(d = f() == 2)` in one block | `'d' is already defined at 1:2; give each definition its own name` |
 | PM0630 | an Examples column `the result` | `'the result' is not a name; an Examples column is a name, e.g. answer` |
@@ -147,7 +153,7 @@ starts a new line.
 
 | Code | Example | Message |
 |---|---|---|
-| PM0701 | `Given createPet(NewPet("Rex")) ──▶ Created` gives `Conflict` | `setup failed: Given createPet(NewPet("Rex")) ──▶ Created gave Conflict` |
+| PM0701 | `Given createPet(NewPet("Rex")) --> Created` gives `Conflict` | `setup failed: Given createPet(NewPet("Rex")) --> Created gave Conflict` |
 | PM0702 | `Then response.total > 0` with total -5 | `Then response.total > 0 does not hold: total is -5` |
 | PM0703 | Examples cell `Err(Declned)` | `Examples row 2, 'answer': Err(Declned) is not a value of IPayments.Charge's result; did you mean Declined?` |
 | PM0704 | a Scenario Outline whose `Examples:` has a header row only | `the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario` |
