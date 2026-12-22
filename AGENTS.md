@@ -29,8 +29,9 @@ Proofmark is built in layers over one expression tree:
 - **Proofmark.Hosting** (`src/Proofmark.Hosting`) — host plugin contract, `HostCatalog` and source-mapped
   `FragmentWriter` (`netstandard2.0;net10.0;net11.0`).
 - **Proofmark.Generator & Proofmark.Testing** (`src/Proofmark.Generator`, `src/Proofmark.Testing`) — incremental
-  Roslyn source generator (`netstandard2.0`) emitting xUnit v3 tests and fakes, plus the NativeAOT-safe runtime
-  verdict & call-recording helpers (`net10.0;net11.0`).
+  Roslyn source generator (`netstandard2.0`), which reads doc claims but writes no tests yet (its xUnit v3, fake and
+  wiring emitters are tested on their own), plus the NativeAOT-safe runtime verdict and call-recording helpers
+  (`net10.0;net11.0`).
 - **Error catalogue** (`docs/errors.md`) — every `PMxxxx` code is checked by the test suites.
 
 ## Repository layout

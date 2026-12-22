@@ -158,6 +158,21 @@ public sealed class Emitter
     [InlineData("a\nb\rc\td\0e", "\"a\\nb\\rc\\td\\0e\"")]
     [InlineData("bell\a", "\"bell\\u0007\"")]
     [InlineData("──▶", "\"──▶\"")]
+    [InlineData("a\u0085b\u2028c\u2029d", "\"a\\u0085b\\u2028c\\u2029d\"")] // C# ends a line at each of these
+    [InlineData("\U0001F600\u0378", "\"\\ud83d\\ude00\\u0378\"")]
+    [InlineData("a\u202eb\u200bc", "\"a\\u202eb\\u200bc\"")] // text that reads otherwise than it runs
     public void Strings_become_escaped_literals(string value, string literal) =>
         Assert.Equal(literal, XunitV3Emitter.Literal(value));
+
+    [Theory]
+    [InlineData(@"C:\src\Shop.cs", "#line 3 \"C:\\src\\Shop.cs\"\n")]
+    [InlineData("/src/a\"b.cs", "#line 3\n")]
+    [InlineData("/src/a\nb.cs", "#line 3\n")]
+    [InlineData("/src/a\u2028b.cs", "#line 3\n")]
+    public void A_line_directive_takes_the_path_as_written_or_names_no_file(string path, string directive)
+    {
+        var test = new TestCase("Plus", "Plus", EquatableArray<TestTrait>.Empty, Yield(new SourceSpot(path, 3, 1)), Doc);
+
+        Assert.Contains(directive, new XunitV3Emitter().Emit(new TestClass("T", "C", EquatableArray.Of(test))), StringComparison.Ordinal);
+    }
 }

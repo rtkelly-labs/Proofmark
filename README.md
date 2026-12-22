@@ -31,10 +31,11 @@ about software behaviour: a small expression language plus an engine.
 
 ## Status
 
-All five core libraries are live: `Proofmark.Cel`, `Proofmark.Scenarios`, `Proofmark.Hosting`,
-`Proofmark.Generator` and `Proofmark.Testing`, with design notes ([docs/design/cel.md](docs/design/cel.md)),
-error catalogue ([docs/errors.md](docs/errors.md)), regression traces, architecture guards and NativeAOT
-smoke checks. Build settings, analyzers and CI come from the shared
+`Proofmark.Cel`, `Proofmark.Scenarios`, `Proofmark.Hosting` and `Proofmark.Testing` are live, with design notes
+([docs/design/cel.md](docs/design/cel.md)), error catalogue ([docs/errors.md](docs/errors.md)), regression traces,
+architecture guards and NativeAOT smoke checks. `Proofmark.Generator` reads the claims in doc comments but **does not
+generate tests yet**: a claim in your code is not checked, and no warning says so. It is not published as a package.
+Build settings, analyzers and CI come from the shared
 [foundations](https://github.com/rtkelly-labs/foundations) baseline, pinned by commit.
 
 ## Build

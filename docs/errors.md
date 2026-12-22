@@ -6,8 +6,9 @@ then a hint after a semicolon when the fix is known; a rendered diagnostic adds 
 most 60 characters of it) and a caret. A message that names another position (PM0102, PM0104, PM0105 for a
 missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host maps it into its document as it maps the caret.
 
-Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (slice 1); PM05xx claims and the
-generator, PM06xx scenarios, PM07xx Gherkin scenarios run as tests, PM08xx wiring and fakes, PM09xx hosts.
+Ranges: PM01xx syntax, PM02xx types, PM03xx runtime, PM04xx macros, named arguments and lambdas (Proofmark.Cel); PM0501–PM0502
+claim verdicts (Proofmark.Testing), PM0510–PM0511 claim text, PM06xx scenarios (Proofmark.Scenarios); PM07xx Gherkin scenarios
+run as tests, PM08xx wiring and fakes (Proofmark.Generator and Proofmark.Testing); PM09xx hosts (Proofmark.Hosting).
 
 ## Syntax (PM01xx)
 
@@ -102,7 +103,7 @@ The verdicts a generated test reports when its claim does not hold (Proofmark.Te
 
 ## Claim text (PM0510–PM0511)
 
-The claim-line rules slice 2 owns; the rest of PM05xx belongs to the generator. Examples are one-line claims.
+The claim-line rules `Proofmark.Scenarios` owns. Examples are one-line claims.
 
 | Code | Example | Message |
 |---|---|---|
@@ -169,7 +170,7 @@ collaborator nobody names is faked, and a fake's "not called" is PM0502.
 | PM0811 | `store` is an `IPayments` in one method, an `IInventory` in another | `_store means IPayments in Orders and IInventory in Payments; rename one` |
 | PM0812 | a Given on `_payments`, which `Payments()` wires | `_payments is wired by OrdersWiring.Payments, so a Given can't fake it; remove the Given, or the wiring method so it is faked` |
 | PM0813 | `_shipping` in a scenario, not in the wiring | `_shipping is not in OrdersWiring; its names are _orders, _payments and _audit` |
-| PM0814 | a fake for an interface with a property | `a fake for _clock can't implement IClock.Now: it is a property; wire IClock instead` |
+| PM0814 | a fake for an interface with an indexer | `a fake for _clock can't implement IClock.this[]: it is an indexer; wire IClock instead` |
 | PM0815 | `Given _payments.Ping() == 1` for a void `Ping` | `_payments.Ping() returns nothing, so a Given can't give it a value` |
 | PM0816 | `Stock("tea") == 0` and `Stock("tea") == 5` | `_inventory.Stock("tea") is given twice, as 0 and 5; keep one` |
 

@@ -99,10 +99,20 @@ internal sealed class XunitV3Emitter : ITestEmitter
         : ", Traits = { " + string.Join(", ", row.Traits.GroupBy(t => t.Name).Select(g =>
             "{ " + Literal(g.Key) + ", new() { " + string.Join(", ", g.Select(t => Literal(t.Value))) + " } }")) + " }";
 
-    private static string LineDirective(SourceSpot spot) =>
-        string.Format(CultureInfo.InvariantCulture, "#line {0} {1}\n", spot.Line, Literal(spot.Path));
+    // #line takes its file name as written, between quotes, with no escapes: a path that holds a quote or a line break
+    // can't be written there, so its lines keep their line numbers and map to no file.
+    private static string LineDirective(SourceSpot spot) => Mappable(spot.Path)
+        ? string.Format(CultureInfo.InvariantCulture, "#line {0} \"{1}\"\n", spot.Line, spot.Path)
+        : string.Format(CultureInfo.InvariantCulture, "#line {0}\n", spot.Line);
 
-    /// <summary>A C# string literal for <paramref name="value"/>.</summary>
+    /// <summary>Whether <paramref name="path"/> can be a <c>#line</c> file name: no quote and nothing C# reads as a line break.</summary>
+    internal static bool Mappable(string path) => path.IndexOfAny(['"', '\r', '\n', '\u0085', '\u2028', '\u2029']) < 0;
+
+    /// <summary>
+    /// A C# string literal for <paramref name="value"/>. A control, format, line or paragraph separator, surrogate or
+    /// unassigned character is a <c>\u</c> escape, so no line separator ends the literal early, no bidirectional or
+    /// invisible character changes how the generated code reads, and the file encodes the value exactly.
+    /// </summary>
     internal static string Literal(string value)
     {
         var text = new StringBuilder("\"");
@@ -116,11 +126,15 @@ internal sealed class XunitV3Emitter : ITestEmitter
                 '\r' => text.Append("\\r"),
                 '\t' => text.Append("\\t"),
                 '\0' => text.Append("\\0"),
-                _ when char.IsControl(c) => text.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture)),
+                _ when Escaped(c) => text.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture)),
                 _ => text.Append(c),
             };
         }
 
         return text.Append('"').ToString();
     }
+
+    /// <summary>Whether <see cref="Literal"/> writes <paramref name="c"/> as an escape.</summary>
+    internal static bool Escaped(char c) => CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.Control or UnicodeCategory.Format
+        or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned;
 }
