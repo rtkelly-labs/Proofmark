@@ -283,6 +283,45 @@ public sealed class LayoutConversion
         Assert.Equal(claims.Select(Meaning.Of), ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims.Select(Meaning.Of));
     }
 
+    /// <summary>In a Background, the definition would become what the other claim's plain <c>ready</c> means.</summary>
+    [Fact]
+    public void A_definition_whose_name_another_claim_uses_plainly_stays_inline()
+    {
+        Claim[] claims = [Assert.IsType<Claim>(Parsed("f() ──▶ 1    given (ready = Check())")), Assert.IsType<Claim>(Parsed("g() ──▶ 2    given ready"))];
+
+        Assert.True(ClaimPrinter.TryPrintFeature("Clash", claims, out var feature));
+
+        Assert.DoesNotContain("Background", feature, StringComparison.Ordinal);
+        Assert.Equal(claims.Select(Meaning.Of), ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims.Select(Meaning.Of));
+    }
+
+    /// <summary>A Background has no Examples, so a definition that reads a column can't move there.</summary>
+    [Fact]
+    public void A_definition_that_reads_an_Examples_column_stays_in_its_outline()
+    {
+        const string Outline = "Feature: f\n  Scenario Outline: s\n    Given (ready = Check(<x>))\n    And (set = Limit() < 10)\n" +
+            "    When Run(<x>)\n    Then 1\n\n    Examples:\n      | x |\n      | 1 |\n";
+        var claims = ScenarioParser.Parse(Outline, TestContext.Current.CancellationToken).Claims;
+
+        Assert.True(ClaimPrinter.TryPrintFeature("f", claims, out var feature));
+
+        Assert.Contains("Background:\n    Given (set = Limit() < 10)\n\n", feature, StringComparison.Ordinal);
+        Assert.Equal(Meaning.Of(Assert.Single(claims)), Meaning.Of(Assert.Single(ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims)));
+    }
+
+    [Fact]
+    public void A_given_named_after_a_lambda_reads_back_in_either_layout()
+    {
+        var block = ClaimParser.ParseBlock("(inc = x => x + 1)\nf() ──▶ 1    given inc", new Position(1, 1), TestContext.Current.CancellationToken);
+        var claim = Assert.Single(block.Claims);
+
+        Assert.True(ClaimPrinter.TryPrintLine(claim, out var line));
+        Assert.True(ClaimPrinter.TryPrintFeature("f", [claim], out var feature));
+
+        Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.IsType<Claim>(Parsed(line))));
+        Assert.Equal(Meaning.Of(claim), Meaning.Of(Assert.Single(ScenarioParser.Parse(feature, TestContext.Current.CancellationToken).Claims)));
+    }
+
     [Fact]
     public void A_name_given_two_values_in_one_feature_stays_inline()
     {
