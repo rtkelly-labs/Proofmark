@@ -82,7 +82,8 @@ public static class ClaimPrinter
     /// <param name="feature">The feature, or empty when a claim can't be printed as a scenario.</param>
     /// <returns>
     /// <see langword="false"/> when <see cref="TryPrintScenario(Claim, out string)"/> refuses one of the claims. A named
-    /// Given with one value in every claim is printed once, in a Background, and named in each scenario that uses it.
+    /// Given with one value in every claim is printed once, in a Background, and named in each scenario that uses it,
+    /// unless a scenario would then read differently.
     /// </returns>
     public static bool TryPrintFeature(string title, IEnumerable<Claim> claims, out string feature)
     {
@@ -178,14 +179,30 @@ public static class ClaimPrinter
             ? defined.Contains(name) ? name : $"({name} = {given.Text.Text})"
             : given.Text.Text;
 
-    /// <summary>The named Givens that have one value across <paramref name="claims"/>, in the order first met.</summary>
+    /// <summary>
+    /// The named Givens a Background can hold for every one of <paramref name="claims"/>, in the order first met: those
+    /// with one value, whose name no claim uses for something else, and that read no Examples column, which a Background
+    /// has none of.
+    /// </summary>
     private static List<GivenCondition> Definitions(List<Claim> claims)
     {
-        var named = claims.SelectMany(static claim => claim.Given.OfType<GivenCondition>()).Where(static given => given.Name is not null).ToList();
-        return [.. named
+        var conditions = claims.SelectMany(static claim => claim.Given.OfType<GivenCondition>()).ToList();
+        var bare = new HashSet<string>(conditions.Where(static given => given.Name is null).Select(static given => given.Text.Text), StringComparer.Ordinal);
+        var perRow = new HashSet<string>(claims.SelectMany(PerRow), StringComparer.Ordinal);
+        return [.. conditions
+            .Where(given => given.Name is { } name && !bare.Contains(name) && !perRow.Contains(name))
             .GroupBy(static given => given.Name!, StringComparer.Ordinal)
             .Where(static group => group.Select(static given => given.Text.Text).Distinct(StringComparer.Ordinal).Count() == 1)
             .Select(static group => group.First())];
+    }
+
+    /// <summary>The names of the claim's Givens that read an Examples column: <c>(ready = Check(&lt;x&gt;))</c> ──▶ <c>ready</c>.</summary>
+    private static IEnumerable<string> PerRow(Claim claim)
+    {
+        var columns = claim.Examples.SelectMany(static examples => examples.Columns).Select(static column => $"<{column}>").ToList();
+        return claim.Given.OfType<GivenCondition>()
+            .Where(given => given.Name is not null && columns.Exists(column => Strings.Contains(given.Text.Text, column)))
+            .Select(static given => given.Name!);
     }
 
     private static string When(ClaimWhen when) =>

@@ -314,7 +314,7 @@ internal sealed class ClaimLineReader(
         if (arrow is null)
         {
             given.Add(Named(part.FirstToken, last - 1) is { } named
-                ? new GivenCondition(Expression(named.From, named.To), named.Name.Text)
+                ? new GivenCondition(Read(Located(named.From, named.To), definition: true), named.Name.Text)
                 : new GivenCondition(Read(whole), null));
             return;
         }
