@@ -17,7 +17,7 @@ nuget coverlet.MTP ~> 10.1 lowest_matching: false
 
 // Repo-specific dependencies below (never touched by foundations).
 
-// Public API tracking: every public API change appears in a PublicAPI diff.
+// Public API tracking (src/Proofmark): every public API change appears in a PublicAPI diff.
 nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
 // Architecture rules (tests/Proofmark.Architecture.Tests): public value shape, static state and snapshots, read from IL.
@@ -31,6 +31,8 @@ nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
 
 // Pipeline-trace snapshots (tests/Proofmark.Regression.Tests). 33.8 is the last release on xunit.v3 4.0.3.
 nuget Verify.XunitV3 = 33.8.0
+// Coverage-guided fuzzing of the parsers (tests/Proofmark.Fuzz), run by .github/workflows/fuzz.yml on Linux.
+nuget SharpFuzz = 2.3.0
 
 // The source generator (src/Proofmark.Generator) is a netstandard2.0 compiler component. Roslyn 4.14 is the oldest
 // compiler it supports (the .NET 9.0.300 SDK); a newer one would refuse to load in older SDKs.
@@ -48,3 +50,16 @@ group Generator
 
 group Build
   git https://github.com/rtkelly-labs/foundations.git 9d8a533a733fc9a49a25f0ed004c33df12dd833d
+
+// Benchmarks (benchmarks/Proofmark.Benchmarks), run in benchmarks.yml, never in the PR gate. Their own group, so the
+// Main group the suites restore doesn't move; Roslyn stays the version the generator is built against.
+group Benchmarks
+  source https://api.nuget.org/v3/index.json
+  storage: none
+  strategy: min
+  lowest_matching: true
+  framework: net11.0
+
+  nuget BenchmarkDotNet = 0.15.8
+  nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
+  nuget Microsoft.CodeAnalysis.BannedApiAnalyzers = 5.6.0

@@ -265,6 +265,83 @@ Task("CoverageFrameworks")
         RunDotNet($"run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/coverage-floor.cs -- {string.Join(" ", reports.Select(r => $"\"{r}\""))}");
     });
 
+// Benchmarks (benchmarks.yml): the BenchmarkDotNet suites, in-process. --smoke=true runs each benchmark once.
+//   dotnet run eng/build.cs -- --target=Benchmarks --smoke=true --filter=*Generator*
+Task("Benchmarks")
+    .Does(() =>
+    {
+        RunDotNet("tool restore");
+        RunDotNet("paket restore");
+        if (System.IO.File.Exists("git-pins.json"))
+        {
+            RunDotNet("run paket-files/build/github.com/rtkelly-labs/foundations/dotnet/scripts/git-restore.cs -- --manifest git-pins.json");
+        }
+
+        var smoke = Argument("smoke", false) ? " --smoke" : "";
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "benchmarks"));
+        RunDotNet($"run --project benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj --configuration {configuration} -- "
+            + $"--filter \"{Argument("filter", "*")}\" --artifacts \"{output}\"{smoke}");
+    });
+
+// Mutation: Stryker.NET (MTP runner) over one src assembly, from the config beside the suite that owns it. Never with
+// --since: it misreads git worktrees. Run by .github/workflows/mutation.yml on a schedule or on demand, never on PRs.
+//   dotnet run eng/build.cs -- --target=Mutation --assembly=Proofmark.Scenarios
+Task("Mutation")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var assembly = Argument<string>("assembly");
+        var (suite, config) = assembly switch
+        {
+            "Proofmark.Cel" => ("Proofmark.Cel.Tests", "stryker-config.json"),
+            "Proofmark.Scenarios" => ("Proofmark.Scenarios.Tests", "stryker-config.json"),
+            "Proofmark.Hosting" => ("Proofmark.Hosting.Tests", "stryker-config.json"),
+            "Proofmark.Generator" => ("Proofmark.Generator.Tests", "stryker-generator.json"),
+            "Proofmark.Testing" => ("Proofmark.Generator.Tests", "stryker-testing.json"),
+            _ => throw new ArgumentException($"No mutation config for '{assembly}'."),
+        };
+        var output = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "mutation", assembly));
+        CleanDirectory(output);
+        var exit = StartProcess("dotnet", new ProcessSettings
+        {
+            Arguments = $"stryker --config-file {config} --output \"{output}\" --skip-version-check",
+            WorkingDirectory = $"tests/{suite}",
+        });
+        if (exit != 0)
+        {
+            throw new InvalidOperationException($"Stryker failed on {assembly} with exit code {exit}");
+        }
+
+        var report = System.IO.Path.Combine(output, "reports", "mutation-report.json");
+        var mutants = JsonNode.Parse(System.IO.File.ReadAllText(report))!["files"]!.AsObject()
+            .SelectMany(f => f.Value!["mutants"]!.AsArray().Select(m => (File: f.Key, Mutant: m!)))
+            .ToList();
+        int Count(string status) => mutants.Count(m => m.Mutant["status"]!.GetValue<string>() == status);
+        var (killed, timeout, survived, noCoverage) = (Count("Killed"), Count("Timeout"), Count("Survived"), Count("NoCoverage"));
+        var valid = killed + timeout + survived + noCoverage;
+        if (killed + timeout + survived == 0)
+        {
+            throw new InvalidOperationException($"Stryker tested no mutants of {assembly}; see {report}.");
+        }
+
+        var score = 100.0 * (killed + timeout) / valid;
+        bool IsStatic(JsonNode m) => m["static"]?.GetValue<bool>() == true;
+        bool Is(JsonNode m, params string[] statuses) => statuses.Contains(m["status"]!.GetValue<string>());
+        var dynamicValid = mutants.Count(m => !IsStatic(m.Mutant) && Is(m.Mutant, "Killed", "Timeout", "Survived", "NoCoverage"));
+        var dynamicDetected = mutants.Count(m => !IsStatic(m.Mutant) && Is(m.Mutant, "Killed", "Timeout"));
+        var staticSurvived = mutants.Count(m => IsStatic(m.Mutant) && Is(m.Mutant, "Survived"));
+        var dynamicScore = dynamicValid == 0 ? 100.0 : 100.0 * dynamicDetected / dynamicValid;
+        var survivors = mutants
+            .Where(m => m.Mutant["status"]!.GetValue<string>() is "Survived" or "NoCoverage")
+            .Select(m => $"{m.Mutant["status"]}{(IsStatic(m.Mutant) ? " (static)" : "")} {System.IO.Path.GetRelativePath(".", m.File)}:{m.Mutant["location"]!["start"]!["line"]} {m.Mutant["mutatorName"]}: {m.Mutant["replacement"]}")
+            .ToList();
+        System.IO.File.WriteAllLines(System.IO.Path.Combine(output, "survivors.txt"), survivors);
+        survivors.ForEach(Console.WriteLine);
+        AppendTo("GITHUB_STEP_SUMMARY", string.Create(CultureInfo.InvariantCulture,
+            $"| Assembly | Score | Score without static | Killed | Timeout | Survived (static) | No coverage | Ignored | Compile error |\n|---|---|---|---|---|---|---|---|---|\n| {assembly} | {score:F2}% | {dynamicScore:F2}% | {killed} | {timeout} | {survived} ({staticSurvived}) | {noCoverage} | {Count("Ignored")} | {Count("CompileError")} |\n"));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{assembly}: mutation score {score:F2}%, {dynamicScore:F2}% without static mutants ({killed} killed, {timeout} timeout, {survived} survived of which {staticSurvived} static, {noCoverage} no coverage)"));
+    });
+
 // Release targets, run by .github/workflows/release.yml in its read-only jobs:
 //   ReleasePlan            validate PACKAGES (e.g. "Proofmark.Cel=0.1.0", or JSON {"Proofmark.Cel":"0.1.0"}) against
 //                          .github/release-packages.json, nuget.org and the tags; write plan_json to $GITHUB_OUTPUT

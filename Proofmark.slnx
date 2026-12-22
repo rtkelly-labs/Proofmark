@@ -6,6 +6,9 @@
     <Project Path="src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <Project Path="src/Proofmark.Testing/Proofmark.Testing.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Proofmark.Benchmarks/Proofmark.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj" />
     <Project Path="tests/Proofmark.Scenarios.Tests/Proofmark.Scenarios.Tests.csproj" />
@@ -14,5 +17,6 @@
     <Project Path="tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj" />
     <Project Path="tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj" />
     <Project Path="tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj" />
+    <Project Path="tests/Proofmark.Fuzz/Proofmark.Fuzz.csproj" />
   </Folder>
 </Solution>

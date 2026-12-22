@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BenchmarkDotNet suites for the parsers, the evaluator and the claim generator, over the repository's own corpora.
+       benchmarks.yml runs them; the PR gate runs only the allocation and caching budgets in the test suites. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Proofmark.Cel/Proofmark.Cel.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The conformance suite's schema-less text-format reader, to pull the expressions out of its test files. -->
+    <Compile Include="../../tests/Proofmark.Cel.Tests/Conformance/TextProto.cs" Link="Corpus/TextProto.cs" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>
