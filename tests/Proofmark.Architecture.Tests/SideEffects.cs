@@ -22,6 +22,7 @@ public sealed class SideEffects
         ["Proofmark.Testing.Fakes.FakeRecord.RecordGet"] = "Records each property read a generated fake received.",
         ["Proofmark.Testing.Fakes.FakeRecord.RecordSet"] = "Records each property assignment a generated fake received.",
         ["Proofmark.Testing.Fakes.FakeRecord.Uncovered"] = "Remembers the first uncovered call for Verify.",
+        ["Proofmark.Testing.ClaimProjections.Register"] = "Registers projections for generated test assemblies.",
     };
 
     private static readonly HashSet<string> Mutators = new(StringComparer.Ordinal)

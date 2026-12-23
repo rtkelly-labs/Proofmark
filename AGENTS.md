@@ -38,7 +38,8 @@ Proofmark is built in layers over one expression tree:
 ## Repository layout
 
 - `src/Proofmark.Cel/`, `src/Proofmark.Scenarios/`, `src/Proofmark.Hosting/`, `src/Proofmark.Generator/`,
-  `src/Proofmark.Testing/` — core libraries with package validation, `.snupkg` and PublicAPI tracking.
+  `src/Proofmark.Testing/` — core libraries (`Proofmark.Generator` packs into `Proofmark.Testing`, proved by
+  `tests/Skeleton/`), with package validation, `.snupkg` and PublicAPI tracking.
 - `tests/Proofmark.{Cel,Scenarios,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
   (unit, CsCheck laws, Verify traces, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
@@ -81,9 +82,10 @@ CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` and `docs.yml
 
 - Versions are chosen at release time, never committed: source builds are `0.0.0-dev`; `.github/workflows/release.yml`
   takes a manual map of packages and versions (dry run by default) and tags `<package>/v<version>`.
-- Public API changes are tracked in `src/Proofmark.Cel/PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`.
+  Add a new package to `.github/release-packages.json`.
+- Public API changes are tracked in each `src/` project's `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`.
-- Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; never `#pragma`.
+- Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; hand-written source never uses `#pragma`.
 
 ## Working rules
 

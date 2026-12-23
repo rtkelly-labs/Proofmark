@@ -28,6 +28,12 @@ internal sealed record TestCase(string Name, string DisplayName, EquatableArray<
 
     /// <summary>Whether <see cref="Body"/> awaits; only then is the test method <c>async</c>.</summary>
     public bool IsAsync { get; init; }
+
+    /// <summary>
+    /// The C# warnings the body gives that the binder already reported at the claim (PM0528): disabled around the
+    /// body, and only there, so the user sees each one once, in claim terms.
+    /// </summary>
+    public EquatableArray<string> Silenced { get; init; } = EquatableArray<string>.Empty;
 }
 
 /// <summary>
@@ -68,7 +74,14 @@ internal sealed record TestRow(string DisplayName, EquatableArray<string> Argume
 /// <param name="Namespace">The namespace of the generated class.</param>
 /// <param name="Name">The class name, a C# identifier.</param>
 /// <param name="Cases">The tests, in source order.</param>
-internal sealed record TestClass(string Namespace, string Name, EquatableArray<TestCase> Cases);
+internal sealed record TestClass(string Namespace, string Name, EquatableArray<TestCase> Cases)
+{
+    /// <summary>Namespaces the class's code names types from without qualifying them. Empty by default.</summary>
+    public EquatableArray<string> Usings { get; init; } = EquatableArray<string>.Empty;
+
+    /// <summary>Whether the file enables nullable annotations; doc claims carry none, so theirs is disabled.</summary>
+    public bool NullableEnabled { get; init; } = true;
+}
 
 /// <summary>Writes test classes as source for one test framework.</summary>
 internal interface ITestEmitter

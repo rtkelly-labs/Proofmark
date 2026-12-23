@@ -1,0 +1,277 @@
+using Microsoft.CodeAnalysis;
+using Proofmark.Generator.DocClaims;
+using Proofmark.Generator.Model;
+
+namespace Proofmark.Generator.Binding;
+
+/// <summary>
+/// What a claim's names can mean, read from the compilation once per run: the classes registered with
+/// <c>[assembly: ProofmarkFunctions(typeof(...))]</c> and their public static members. Nothing else is in scope beyond
+/// the documented member itself, so no name binds by accident.
+/// <code>
+/// [assembly: ProofmarkFunctions(typeof(ResultTags))], ResultTags.Some&lt;T&gt;(T value) ──▶ "Some" means global::Lib.ResultTags.Some
+/// </code>
+/// </summary>
+internal sealed class ClaimScope
+{
+    /// <summary>The registration attribute's metadata name.</summary>
+    public const string Attribute = "Proofmark.Testing.ProofmarkFunctionsAttribute";
+
+    /// <summary>The projection attribute's metadata name.</summary>
+    public const string ProjectionAttribute = "Proofmark.Testing.ProofmarkProjectionAttribute";
+
+    private readonly Dictionary<string, List<Registered>> _names;
+
+    private ClaimScope(Dictionary<string, List<Registered>> names, List<Projection> projections, List<ClaimDiagnostic> problems)
+    {
+        _names = names;
+        Projections = projections;
+        Problems = problems;
+    }
+
+    /// <summary>The registered classes' <c>[ProofmarkProjection]</c> methods, each a static method of one closed parameter.</summary>
+    public IReadOnlyList<Projection> Projections { get; }
+
+    /// <summary>A PM0526 for each projection method of another shape.</summary>
+    public IReadOnlyList<ClaimDiagnostic> Problems { get; }
+
+    /// <summary>The registrations of <paramref name="compilation"/>'s own assembly.</summary>
+    public static ClaimScope Of(Compilation compilation)
+    {
+        var names = new Dictionary<string, List<Registered>>(StringComparer.Ordinal);
+        var registrations = compilation.Assembly.GetAttributes()
+            .Where(attribute => attribute.AttributeClass?.ToDisplayString() == Attribute)
+            .ToList();
+        var types = registrations
+            .SelectMany(attribute => attribute.ConstructorArguments)
+            .SelectMany(argument => argument.Kind == TypedConstantKind.Array ? argument.Values : [argument])
+            .Select(argument => argument.Value)
+            .OfType<INamedTypeSymbol>()
+            .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)
+            .ToList();
+        foreach (var type in types)
+        {
+            var members = type.GetMembers()
+                .Where(member => member is IMethodSymbol { MethodKind: MethodKind.Ordinary } or IPropertySymbol or IFieldSymbol)
+                .Where(member => member is { IsStatic: true, DeclaredAccessibility: Accessibility.Public, CanBeReferencedByName: true });
+            foreach (var group in members.GroupBy(member => member.Name, StringComparer.Ordinal))
+            {
+                var value = group.FirstOrDefault(member => member is IPropertySymbol or IFieldSymbol);
+                var registered = new Registered(
+                    Display(type),
+                    group.Key,
+                    IsMethod: group.Any(member => member is IMethodSymbol),
+                    IsValue: value is not null || group.Any(member => member is IMethodSymbol { Parameters.Length: 0 }),
+                    ValueIsCall: value is null);
+                if (!names.TryGetValue(group.Key, out var list))
+                {
+                    names[group.Key] = list = [];
+                }
+
+                list.Add(registered);
+            }
+        }
+
+        var projections = new List<Projection>();
+        var problems = new List<ClaimDiagnostic>();
+        foreach (var method in types.SelectMany(type => type.GetMembers()).OfType<IMethodSymbol>()
+            .Where(method => method.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == ProjectionAttribute)))
+        {
+            if (method is { IsStatic: true, DeclaredAccessibility: Accessibility.Public, IsGenericMethod: false, ReturnsVoid: false, Parameters.Length: 1 }
+                && method.Parameters[0] is { RefKind: RefKind.None, Type: var parameter } && !parameter.IsRefLikeType)
+            {
+                projections.Add(new Projection(Display(parameter), $"{Display(method.ContainingType)}.{method.Name}"));
+            }
+            else
+            {
+                var at = (method.Locations.FirstOrDefault(location => location.IsInSource)
+                    ?? registrations[0].ApplicationSyntaxReference!.GetSyntax().GetLocation()).GetLineSpan();
+                problems.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.BadProjection,
+                    $"{method.ContainingType.Name}.{method.Name} can't be a projection: a projection is a public static method that takes one value of a closed type and returns what claims compare it as",
+                    new SourceSpot(at.Path, at.StartLinePosition.Line + 1, at.StartLinePosition.Character + 1)));
+            }
+        }
+
+        return new ClaimScope(names, projections, problems);
+    }
+
+    /// <summary>The registered members called <paramref name="name"/>, one per class: none, one, or an ambiguity.</summary>
+    public IReadOnlyList<Registered> Find(string name) => _names.TryGetValue(name, out var list) ? list : [];
+
+    /// <summary>A type as generated code names it: <c>global::Lib.ResultTags</c>.</summary>
+    public static string Display(ITypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+}
+
+/// <summary>
+/// What a bare input becomes in a place of a closed type: a tag or <c>[]</c> cast to it,
+/// <c>((global::Lib.Option&lt;int&gt;)(None))</c>, which C# can target-type where it can't infer.
+/// </summary>
+/// <param name="Cast">The type, as a cast names it.</param>
+internal sealed record BareInput(string Cast)
+{
+    /// <summary>The bare input for a place of <paramref name="type"/>; null when the type is open.</summary>
+    public static BareInput? Of(ITypeSymbol type) => Open(type) ? null : new BareInput(ClaimScope.Display(type));
+
+    /// <summary>Whether the type has a type parameter in it, which generated code can't name.</summary>
+    internal static bool Open(ITypeSymbol type) => type switch
+    {
+        ITypeParameterSymbol => true,
+        IArrayTypeSymbol array => Open(array.ElementType),
+        _ => type is INamedTypeSymbol named && named.TypeArguments.Any(Open),
+    };
+}
+
+/// <summary>How a delegate returns: nothing, a value, a task, or a task of a value.</summary>
+internal enum DelegateReturn
+{
+    /// <summary>It returns nothing.</summary>
+    Void,
+
+    /// <summary>It returns a value.</summary>
+    Value,
+
+    /// <summary>It returns a <c>Task</c> or <c>ValueTask</c> of no value.</summary>
+    Task,
+
+    /// <summary>It returns a <c>Task&lt;T&gt;</c> or <c>ValueTask&lt;T&gt;</c>.</summary>
+    TaskOfValue,
+}
+
+/// <summary>
+/// A parameter of the documented member whose type is a delegate, which a claim's lambda or stand-in stands in for.
+/// Claims never say async: a lambda for a delegate that returns a task of a value is written as an async lambda, and a
+/// name the claim never defines becomes a delegate that records its calls and returns a default, completed if a task.
+/// </summary>
+/// <param name="Arity">How many parameters the delegate takes.</param>
+/// <param name="Returns">How it returns.</param>
+/// <param name="Settled">
+/// Whether its result type is known without it: false when the result has a type argument the call infers from what
+/// the delegate returns (<c>Map(f)</c>), which only a definition in the claim can fix.
+/// </param>
+/// <param name="Types">Each of its parameters' types, as a cast names them; null for one with a type parameter in it.</param>
+internal sealed record DelegateSlot(int Arity, DelegateReturn Returns, bool Settled, IReadOnlyList<string?> Types)
+{
+    /// <summary>The slot for a parameter of <paramref name="method"/> of <paramref name="type"/>; null when it is not a delegate.</summary>
+    public static DelegateSlot? Of(ITypeSymbol type, IMethodSymbol method)
+    {
+        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Delegate, DelegateInvokeMethod: { } invoke })
+        {
+            return null;
+        }
+
+        var types = invoke.Parameters.Select(p => BareInput.Open(p.Type) ? null : ClaimScope.Display(p.Type)).ToList();
+        var returns = invoke.ReturnsVoid
+            ? DelegateReturn.Void
+            : Awaited(invoke.ReturnType) switch
+            {
+                0 => DelegateReturn.Task,
+                1 => DelegateReturn.TaskOfValue,
+                _ => DelegateReturn.Value,
+            };
+        return new DelegateSlot(invoke.Parameters.Length, returns, !Names(invoke.ReturnType, method), types);
+    }
+
+    /// <summary>A <c>Task</c> or <c>ValueTask</c>'s number of type arguments (0 or 1); -1 for any other type.</summary>
+    internal static int Awaited(ITypeSymbol type) =>
+        type is INamedTypeSymbol { Name: "Task" or "ValueTask", Arity: 0 or 1 } named
+        && named.ContainingNamespace.ToDisplayString() == "System.Threading.Tasks"
+            ? named.Arity
+            : -1;
+
+    /// <summary>Whether <paramref name="type"/> has one of <paramref name="method"/>'s own type parameters in it.</summary>
+    private static bool Names(ITypeSymbol type, IMethodSymbol method) => type switch
+    {
+        ITypeParameterSymbol parameter => SymbolEqualityComparer.Default.Equals(parameter.DeclaringMethod, method),
+        IArrayTypeSymbol array => Names(array.ElementType, method),
+        INamedTypeSymbol named => named.TypeArguments.Any(argument => Names(argument, method)),
+        _ => false,
+    };
+}
+
+/// <summary>A projection: the type it projects and the method, as generated code names them.</summary>
+/// <param name="Type">The projected type: <c>global::Resultful.VoidResult</c>.</param>
+/// <param name="Method">The method: <c>global::Corpus.ResultfulTags.CompareAs</c>.</param>
+internal sealed record Projection(string Type, string Method);
+
+/// <summary>A registered member: its class, its name, and how a claim can use it.</summary>
+/// <param name="Type">The registered class: <c>global::Lib.ResultTags</c>.</param>
+/// <param name="Name">The member's name.</param>
+/// <param name="IsMethod">Whether it is a method, called with arguments.</param>
+/// <param name="IsValue">Whether a bare name means it: a property, a field, or a method with no parameters.</param>
+/// <param name="ValueIsCall">Whether the bare name is a call, <c>None()</c>, because no property or field has it.</param>
+internal sealed record Registered(string Type, string Name, bool IsMethod, bool IsValue, bool ValueIsCall);
+
+/// <summary>
+/// The member a claim block documents, as values: how a claim's call reaches it. A claim with inputs calls it with
+/// them; a static or extension method takes them in parameter order, an instance member on the first.
+/// </summary>
+/// <param name="Type">The containing type as generated code names it.</param>
+/// <param name="Name">The member's name: <c>Add</c>; a constructor's is its type's.</param>
+/// <param name="Kind">What the member is.</param>
+/// <param name="IsStatic">Whether it is static (an extension method is).</param>
+/// <param name="IsExtension">Whether it is an extension method.</param>
+/// <param name="Parameters">Its parameter names, in order.</param>
+/// <param name="Namespace">The containing type's namespace, for its extension methods.</param>
+/// <param name="DocId">Its documentation ID.</param>
+/// <param name="Display">How messages name it: <c>Calc.Add(int, int)</c>.</param>
+internal sealed record DocTarget(
+    string Type,
+    string Name,
+    DocMemberKind Kind,
+    bool IsStatic,
+    bool IsExtension,
+    IReadOnlyList<string> Parameters,
+    string Namespace,
+    string DocId,
+    string Display)
+{
+    /// <summary>Whether it is a user-defined conversion operator, whose claims convert their operand: <c>"SAVE10" --&gt; Some("SAVE10")</c>.</summary>
+    public bool IsConversion { get; init; }
+
+    /// <summary>
+    /// The type a bare input takes in each place (the receiver first for an instance member, then each parameter), as
+    /// a cast; null where the type has a type argument the claim would have to fix.
+    /// </summary>
+    public IReadOnlyList<BareInput?> Places { get; init; } = [];
+
+    /// <summary>
+    /// How a plain input reaches each place whose type is a task of a value, as claims never say async: the call that
+    /// makes a completed one (<c>global::System.Threading.Tasks.Task.FromResult</c>); null for any other place. Such a
+    /// place's <see cref="Places"/> entry is its value's type.
+    /// </summary>
+    public IReadOnlyList<string?> Lifts { get; init; } = [];
+
+    /// <summary>Each parameter's delegate slot, in order; null for a parameter that is not a delegate.</summary>
+    public IReadOnlyList<DelegateSlot?> Delegates { get; init; } = [];
+
+    /// <summary>The receiver of an instance method, then each parameter's type.</summary>
+    private static IEnumerable<ITypeSymbol> PlaceTypes(IMethodSymbol method) =>
+        (method.IsStatic ? [] : new[] { (ITypeSymbol)method.ContainingType }).Concat(method.Parameters.Select(p => p.Type));
+
+    /// <summary>The value type of a <c>Task&lt;T&gt;</c> or <c>ValueTask&lt;T&gt;</c>; null for any other type.</summary>
+    private static ITypeSymbol? Awaited(ITypeSymbol type) =>
+        DelegateSlot.Awaited(type) == 1 ? ((INamedTypeSymbol)type).TypeArguments[0] : null;
+
+    /// <summary>The target for <paramref name="symbol"/>.</summary>
+    public static DocTarget Of(ISymbol symbol, DocMemberKind kind, string name) => new(
+        ClaimScope.Display(symbol.ContainingType),
+        name,
+        kind,
+        symbol.IsStatic,
+        symbol is IMethodSymbol { IsExtensionMethod: true },
+        symbol is IMethodSymbol method ? [.. method.Parameters.Select(p => p.Name)] : [],
+        symbol.ContainingNamespace.IsGlobalNamespace ? "" : symbol.ContainingNamespace.ToDisplayString(),
+        symbol.GetDocumentationCommentId()!,
+        symbol.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat))
+    {
+        IsConversion = symbol is IMethodSymbol { MethodKind: MethodKind.Conversion },
+        Places = symbol is IMethodSymbol invoked
+            ? [.. PlaceTypes(invoked).Select(type => BareInput.Of(Awaited(type) ?? type))]
+            : symbol.IsStatic ? [] : [BareInput.Of(symbol.ContainingType)],
+        Lifts = symbol is IMethodSymbol lifted
+            ? [.. PlaceTypes(lifted).Select(type => Awaited(type) is null ? null : $"global::System.Threading.Tasks.{type.Name}.FromResult")]
+            : [],
+        Delegates = symbol is IMethodSymbol owner ? [.. owner.Parameters.Select(p => DelegateSlot.Of(p.Type, owner))] : [],
+    };
+}

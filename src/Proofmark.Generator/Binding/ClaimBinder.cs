@@ -1,0 +1,612 @@
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Expressions;
+using Proofmark.Generator.DocClaims;
+using Proofmark.Generator.Emit;
+using Proofmark.Generator.Model;
+using Proofmark.Generator.Wiring;
+using Proofmark.Scenarios;
+
+namespace Proofmark.Generator.Binding;
+
+/// <summary>
+/// Binds doc claims to the members they document and writes each as an xUnit v3 test: one class per member, one test
+/// per claim line. A claim that does not parse keeps its parser's code; a name nothing defines, or a form not run yet,
+/// is a PM052x; and the tests are compiled once against the real compilation, so a claim C# can't compile (a type it
+/// can't infer, an argument that doesn't fit) is PM0524 at the claim's line and is left out. The compiler never sees a
+/// generated line that fails, so no <c>CSxxxx</c> reaches the user.
+/// <code>
+/// /// 2, 3 -- Add() --> 5   on static int Add(int a, int b)
+///   ──▶ [Fact] async Task Line_12() { await ClaimCheck.Of(() => Calc.Add(2, 3)).Gives("2, 3 -- Add() --> 5", () => 5); }
+/// </code>
+/// </summary>
+internal static class ClaimBinder
+{
+    /// <summary>The namespace generated tests live in.</summary>
+    public const string Namespace = "Proofmark.Claims";
+
+    private const string Check = "global::Proofmark.Testing.ClaimCheck.";
+
+    /// <summary>
+    /// What C# says when nothing types a bare input: no type arguments inferred (CS0411), no member on the tag itself
+    /// (CS1061, CS1929), no type for an empty array (CS0826).
+    /// </summary>
+    private static readonly HashSet<string> Unfixed = new(StringComparer.Ordinal) { "CS0411", "CS1061", "CS1929", "CS0826" };
+
+    /// <summary>
+    /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
+    /// files were forwarded (by key). Nothing is generated when the project has no xUnit v3 or no Proofmark.Testing:
+    /// the tests could not compile there.
+    /// </summary>
+    public static BindResult Bind(
+        Compilation compilation,
+        IReadOnlyList<DocMember> own,
+        IReadOnlyList<LibraryMember> library,
+        IReadOnlyList<WiringModel> wirings,
+        CancellationToken cancellationToken)
+    {
+        if (compilation.GetTypeByMetadataName("Xunit.FactAttribute") is null || compilation.GetTypeByMetadataName("Proofmark.Testing.ClaimCheck") is null)
+        {
+            return BindResult.Empty;
+        }
+
+        var scope = ClaimScope.Of(compilation);
+        var diagnostics = new List<ClaimDiagnostic>();
+        var bound = new List<(TestClass Class, DocTarget Target)>();
+        var members = own.Select(member => (member, DocumentationCommentId.GetFirstSymbolForDeclarationId(member.DocId, compilation), (MemberKey?)null))
+            .Concat(library.Select(lib => (lib.Member, Resolve(lib.Key, compilation), (MemberKey?)lib.Key)))
+            .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
+            .ThenBy(m => m.Item1.Spot.Line);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Pending(compilation, wirings);
+        foreach (var diagnostic in wirings.SelectMany(wiring => wiring.Diagnostics))
+        {
+            diagnostics.Add(ClaimWiring.From(diagnostic));
+        }
+        foreach (var (member, symbol, key) in members)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (member.Kind == DocMemberKind.Type)
+            {
+                continue;
+            }
+
+            // Only a library member can be missing: an own member was read from this compilation.
+            if (symbol is null)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.NoMember,
+                    $"{key!.Display} is not in the assemblies this project references; reference the project it is documented in",
+                    member.Spot));
+                continue;
+            }
+
+            var target = DocTarget.Of(symbol, member.Kind, member.Name);
+            var cases = Cases(member, target, scope, diagnostics, pending, cancellationToken);
+            if (cases.Count > 0)
+            {
+                bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
+                {
+                    Usings = EquatableArray.From(Usings(target)),
+                    NullableEnabled = false,
+                }, target));
+            }
+        }
+
+        foreach (var problem in scope.Problems)
+        {
+            diagnostics.Add(problem);
+        }
+
+        var result = Compile(compilation, bound, diagnostics, pending, cancellationToken);
+        return scope.Projections.Count == 0
+            ? result
+            : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(scope.Projections))]) };
+    }
+
+    /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
+    internal static ISymbol? Resolve(MemberKey key, Compilation compilation)
+    {
+        var type = compilation.GetTypeByMetadataName(key.Type);
+        var candidates = type?.GetMembers(key.Name).Where(member => Fits(member, key)).ToList() ?? [];
+        return candidates.Count == 1 ? candidates[0] : null;
+    }
+
+    private static bool Fits(ISymbol member, MemberKey key) => member is IMethodSymbol method
+        ? key.Kind != DocMemberKind.Property
+            && method.TypeParameters.Length == key.Arity
+            && method.Parameters.Length == key.Parameters.Count
+            && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters)
+        : key.Kind == DocMemberKind.Property && member is IPropertySymbol;
+
+    private static List<TestCase> Cases(
+        DocMember member,
+        DocTarget target,
+        ClaimScope scope,
+        List<ClaimDiagnostic> diagnostics,
+        Pending pending,
+        CancellationToken cancellationToken)
+    {
+        var cases = new List<TestCase>();
+        foreach (var block in member.Blocks.Where(block => block.Lang != DocText.Gherkin))
+        {
+            var text = string.Join("\n", block.Lines.Select(line => line.Text));
+            var parsed = ClaimParser.ParseBlock(text, new Position(1, 1), cancellationToken);
+            var refused = new HashSet<int>();
+            foreach (var diagnostic in parsed.Diagnostics)
+            {
+                _ = refused.Add(diagnostic.Position.Line);
+                diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, diagnostic.Message, Spot(block, diagnostic.Position)));
+            }
+
+            var definitions = parsed.Lines.OfType<ClaimDefinition>()
+                .Where(definition => definition.Value.Expression is not null)
+                .GroupBy(definition => definition.Name.Text, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
+            foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
+            {
+                if (Case(claim, block, text, target, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
+                {
+                    cases.Add(test);
+                }
+            }
+        }
+
+        return cases;
+    }
+
+    private static TestCase? Case(
+        Claim claim,
+        DocBlock block,
+        string text,
+        DocTarget target,
+        ClaimScope scope,
+        IReadOnlyDictionary<string, ClaimText> definitions,
+        List<ClaimDiagnostic> diagnostics,
+        Pending pending,
+        CancellationToken cancellationToken)
+    {
+        var spot = Spot(block, claim.Location);
+        var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
+        string? NotYet(string id, string message)
+        {
+            diagnostics.Add(new ClaimDiagnostic(id, message, spot));
+            return null;
+        }
+
+        // A claim that names scenario names is composed from the project's wiring, with fakes from its Givens. Any other
+        // Given sets up a stand-in, which nothing generates yet: run without it, the claim would test something else.
+        var names = ClaimWiring.Names(claim);
+        var wired = names.Count > 0 && pending.Wirings.Count == 1;
+        var lowering = new ClaimLowering(scope, target, definitions);
+        var setup = wired
+            ? ClaimWiring.Compose(claim, names, pending.Wirings[0], pending.Compilation, lowering, spot, pending.Fakes.Count, diagnostics, cancellationToken)
+            : null;
+
+        // The stand-ins the claim checks that no fake does: each (f not called) note, and what a 'runs' outcome names.
+        var notes = claim.Notes.OfType<NotCalledNote>().Where(note => setup?.Checked.Contains(note) != true).ToList();
+        var standIns = notes.Select(note => note.Callee.Text)
+            .Concat(claim.Then[0] is ThenRuns named && named.Call.Expression is CallExpr { Target: null } ran ? [ran.Function] : [])
+            .ToList();
+        lowering.Checked = standIns;
+        string? untyped = null;
+        string? refused = null;
+        var code = claim.Then[0] switch
+        {
+            _ when names.Count > 0 && pending.Wirings.Count > 1 => NotYet(ClaimDiagnostics.NotRunYet, $"the claim names {names[0]}, and {pending.Wirings.Count} classes are [ProofmarkWiring]; keep one"),
+            _ when wired && setup is null => null,
+            _ when !wired && claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
+            ThenRuns runs => Runs(lowering, claim, runs, printed, out refused),
+            ThenThrows throws => Throws(lowering, claim, throws, printed),
+            var outcome => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
+        };
+
+        // A check on a stand-in that nothing records could never fail, so the claim is not run until one does.
+        if (refused is not null)
+        {
+            code = NotYet(ClaimDiagnostics.StandIn, refused);
+        }
+
+        if (code is not null && notes.FirstOrDefault(note => lowering.Recorded(note.Callee.Text) is null) is { } open)
+        {
+            code = NotYet(ClaimDiagnostics.StandIn, $"'({open.Callee.Text} not called)' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet");
+        }
+
+        // The test's call log, and each note's check after the call.
+        var before = lowering.Records ? $"var {ClaimLowering.Calls} = new global::Proofmark.Testing.CallLog();\n" : "";
+        var after = string.Concat(notes
+            .Select(note => lowering.Recorded(note.Callee.Text))
+            .Select(key => $"global::Proofmark.Testing.Verdict.NotCalled({ClaimLowering.Calls}, {XunitV3Emitter.Literal(key ?? "")});\n"));
+        if (code is not null)
+        {
+            // What the compile check tries next when C# refuses this: the value compared as any type, then each with
+            // the bare inputs given their places' types.
+            var alternatives = new List<string>();
+            if (untyped is not null)
+            {
+                alternatives.Add(Wrap(untyped, setup, before, after));
+            }
+
+            var cast = new ClaimLowering(scope, target, definitions) { CastsBare = true, Checked = standIns };
+            cast.Scenario(names);
+            var castUntyped = default(string);
+            var castCode = claim.Then[0] switch
+            {
+                ThenRuns castRuns => Runs(cast, claim, castRuns, printed, out _),
+                ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
+                var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
+            };
+            // The cast lowering differs only in its bare inputs, so it lowers whenever the first did.
+            if (castCode != code)
+            {
+                alternatives.Add(Wrap(castCode!, setup, before, after));
+                if (castUntyped is not null)
+                {
+                    alternatives.Add(Wrap(castUntyped, setup, before, after));
+                }
+            }
+
+            code = Wrap(code, setup, before, after);
+            pending.Alternatives[spot] = new Queue<string>(alternatives);
+
+            if (setup is not null)
+            {
+                pending.Fakes[spot] = setup.Fakes;
+            }
+
+            if (claim.When.Inputs.FirstOrDefault(input => ReferenceEquals(input.Value.Expression, lowering.OpenBare)) is { } bare)
+            {
+                pending.Bare[spot] = bare.Value.Text;
+            }
+        }
+
+        if (code is null)
+        {
+            if (lowering.Failure is { } failure)
+            {
+                diagnostics.Add(new ClaimDiagnostic(failure.Id, failure.Message, Spot(block, text, failure.Offset)));
+            }
+
+            return null;
+        }
+
+        return new TestCase($"Line_{spot.Line}", printed, EquatableArray.Of(new TestTrait("Member", target.DocId)), EquatableArray.Of(new TestStatement(code, spot), new TestStatement("}", spot)), spot)
+        {
+            IsAsync = true,
+        };
+    }
+
+    /// <summary>
+    /// The check that the call gives the claim's value, as the call's type: <c>Of</c> fixes the type from the call alone.
+    /// A claim on a conversion operator with no inputs converts its operand instead (<c>Converts</c>), as the operator
+    /// documents. The same check comparing values of any two types (<c>GivesEqual</c>) is kept aside, for when C# can't
+    /// give the claim's value the call's type.
+    /// </summary>
+    private static string? Gives(ClaimLowering lowering, Claim claim, ClaimText expected, string printed, bool conversion, out string? untyped)
+    {
+        untyped = null;
+        if (lowering.Call(claim.When.Inputs, claim.When.Operation) is not { } call || lowering.Expected(expected) is not { } value)
+        {
+            return null;
+        }
+
+        untyped = $"await {Check}GivesEqual({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});";
+        return conversion && claim.When.Inputs.Count == 0
+            ? $"await {Check}Converts({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
+            : $"await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
+    }
+
+    /// <summary>
+    /// The check in a checked block, after the composition and the call log (<paramref name="before"/>), and before
+    /// the checks that end the claim: the fakes' and each note's (<paramref name="after"/>).
+    /// </summary>
+    private static string Wrap(string check, ClaimSetup? setup, string before, string after) =>
+        $"checked\n{{\n{Indent(before + setup?.Before)}    {check}{(setup is null && after.Length == 0 ? "" : "\n" + Indent(setup?.After + after).TrimEnd('\n'))}";
+
+    /// <summary>
+    /// The check that the call runs a stand-in with the claim's arguments: <c>f(1) runs</c> passes when the stand-in the
+    /// claim passes for <c>f</c> recorded a call with <c>(1)</c>. When the call lowers and the outcome names no recorded
+    /// stand-in, a check could never fail, so <c>refused</c> says why the claim is not run.
+    /// </summary>
+    private static string? Runs(ClaimLowering lowering, Claim claim, ThenRuns runs, string printed, out string? refused)
+    {
+        refused = null;
+        if (lowering.Call(claim.When.Inputs, claim.When.Operation) is not { } call)
+        {
+            return null;
+        }
+
+        if (runs.Call.Expression is not CallExpr { Target: null } ran || ran.Names.Count > 0)
+        {
+            refused = $"'{runs.Text.Text}' is not a stand-in called with its arguments in order, such as f(1) runs";
+            return null;
+        }
+
+        if (lowering.Recorded(ran.Function) is not { } key)
+        {
+            refused = $"'{runs.Text.Text}' checks a stand-in the claim passes no lambda or name for, which is not run as a test yet";
+            return null;
+        }
+
+        return lowering.RunArguments(ran.Function, ran.Arguments, runs.Call.Span.Start) is { } arguments
+            ? $"await {Check}Runs({XunitV3Emitter.Literal(printed)}, {ClaimLowering.Calls}, {XunitV3Emitter.Literal(key)}, {arguments}, () => {call});"
+            : null;
+    }
+
+    private static string Indent(string lines) =>
+        string.Concat(lines.Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
+
+    private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
+            ? $"await {Check}Throws({XunitV3Emitter.Literal(printed)}, typeof({throws.Exception.Text}), () => {call});"
+            : null;
+
+    /// <summary>
+    /// Compiles the tests against the compilation, and leaves out each one that does not compile: its claim gets
+    /// PM0524 at its line, with what C# said, and every other test is kept. A claim's value is first given the call's
+    /// type (<c>ClaimCheck.Of(call).Gives</c>), so a value C# converts implicitly compares as the call's type; a claim whose value
+    /// C# can't give that type is checked again comparing any two types (<c>ClaimCheck.GivesEqual</c>).
+    /// </summary>
+    private static BindResult Compile(
+        Compilation compilation,
+        List<(TestClass Class, DocTarget Target)> bound,
+        List<ClaimDiagnostic> diagnostics,
+        Pending pending,
+        CancellationToken cancellationToken)
+    {
+        var emitter = new XunitV3Emitter();
+        var options = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
+        var classes = bound.Select(b => b.Class).ToList();
+        var (texts, failures, warnings) = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
+        bool Next(TestCase test) => pending.Alternatives.TryGetValue(test.Spot, out var next) && next.Count > 0;
+        for (var retried = Retried(); retried.Count > 0; retried = Retried())
+        {
+            // Each claim C# refused moves to its next alternative, and only the classes that hold one are checked again.
+            var again = retried.Select(i => classes[i] with
+            {
+                Cases = EquatableArray.From(classes[i].Cases.Select(c => failures[i].ContainsKey(c) && Next(c)
+                    ? c with { Body = EquatableArray.From([c.Body[0] with { Code = pending.Alternatives[c.Spot].Dequeue() }, .. c.Body.Skip(1)]) }
+                    : c).ToList()),
+            }).ToList();
+            var (againTexts, againFailures, againWarnings) = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
+            for (var r = 0; r < retried.Count; r++)
+            {
+                (classes[retried[r]], texts[retried[r]], failures[retried[r]], warnings[retried[r]]) = (again[r], againTexts[r], againFailures[r], againWarnings[r]);
+            }
+        }
+
+        List<int> Retried() => [.. Enumerable.Range(0, classes.Count).Where(i => failures[i].Keys.Any(Next))];
+
+        var sources = new List<GeneratedTest>();
+        for (var i = 0; i < classes.Count; i++)
+        {
+            var (testClass, failed, target) = (classes[i], failures[i], bound[i].Target);
+            foreach (var test in testClass.Cases.Where(failed.ContainsKey))
+            {
+                // C# infers no type argument from a bare tag or [], so a claim whose only clue was one is refused for
+                // that, in claim terms; any other error is C#'s own.
+                diagnostics.Add(Unfixed.Contains(failed[test].Id) && pending.Bare.TryGetValue(test.Spot, out var bare)
+                    ? new ClaimDiagnostic(
+                        ClaimDiagnostics.UnfixedType,
+                        $"'{test.DisplayName}' never says what type {bare} is, so {target.Display} has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
+                        test.Spot)
+                    : new ClaimDiagnostic(
+                        ClaimDiagnostics.DoesNotBind,
+                        $"'{test.DisplayName}' does not compile against {target.Display}: {failed[test].Message}",
+                        test.Spot));
+            }
+
+            // A claim that compiles with a warning the binder maps is reported once, at the claim, and that warning is
+            // disabled around its body alone.
+            var kept = testClass.Cases.Where(c => !failed.ContainsKey(c)).Select(c => Warned(c, warnings[i], diagnostics)).ToList();
+            if (kept.Count > 0)
+            {
+                var keptClass = testClass with { Cases = EquatableArray.From(kept) };
+                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 && warnings[i].Count == 0 ? texts[i] : Text(keptClass, emitter, pending, []).Text));
+            }
+        }
+
+        return new BindResult(EquatableArray.From(sources), EquatableArray.From(diagnostics));
+    }
+
+    /// <summary>The claim, its mapped warnings each reported as a PM0528 at the claim and silenced in its body.</summary>
+    private static TestCase Warned(TestCase test, Dictionary<TestCase, List<(string Id, string Message)>> warnings, List<ClaimDiagnostic> diagnostics)
+    {
+        if (!warnings.TryGetValue(test, out var warned))
+        {
+            return test;
+        }
+
+        foreach (var (id, message) in warned)
+        {
+            diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.CompilesWithWarning, $"'{test.DisplayName}' compiles with C#'s warning {id}: {message}", test.Spot));
+        }
+
+        return test with { Silenced = EquatableArray.From(warned.Select(warning => warning.Id).ToList()) };
+    }
+
+    /// <summary>
+    /// The C# warnings a claim's body can give that the binder maps to the claim: a member marked obsolete (CS0612,
+    /// CS0618). Claims are emitted with nullable annotations off, so no CS86xx arises in one. Any other warning is C#'s
+    /// own, and reaches the user as it is.
+    /// </summary>
+    private static readonly HashSet<string> Mapped = new(StringComparer.Ordinal) { "CS0612", "CS0618" };
+
+    /// <summary>
+    /// Each class's source, the claims in it that don't compile, each with the first error C# gives, and the claims that
+    /// compile with mapped warnings, each code once.
+    /// </summary>
+    private static (List<string> Texts, List<Dictionary<TestCase, (string Id, string Message)>> Failures, List<Dictionary<TestCase, List<(string Id, string Message)>>> Warnings) CompileCheck(
+        Compilation compilation,
+        List<TestClass> classes,
+        XunitV3Emitter emitter,
+        Pending pending,
+        CSharpParseOptions options,
+        CancellationToken cancellationToken)
+    {
+        var regions = classes.Select(_ => new List<(int Start, int End, TestCase Case)>()).ToList();
+        var texts = classes.Select((c, i) => Text(c, emitter, pending, regions[i]).Text).ToList();
+        var trees = classes.Select((c, i) => CSharpSyntaxTree.ParseText(texts[i], options, path: Hint(c), encoding: Encoding.UTF8, cancellationToken: cancellationToken)).ToList();
+        var checking = compilation.AddSyntaxTrees(trees);
+        var failures = new List<Dictionary<TestCase, (string Id, string Message)>>();
+        var warnings = new List<Dictionary<TestCase, List<(string Id, string Message)>>>();
+        for (var i = 0; i < classes.Count; i++)
+        {
+            var failed = new Dictionary<TestCase, (string Id, string Message)>();
+            var warned = new Dictionary<TestCase, List<(string Id, string Message)>>();
+
+            // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
+            // code and message: a claim's PM0524 names the same error on every build.
+            var all = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
+                .OrderBy(d => d.Location.SourceSpan.Start)
+                .ThenBy(d => d.Id, StringComparer.Ordinal)
+                .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal)
+                .ToList();
+            foreach (var warning in all.Where(d => d.Severity == DiagnosticSeverity.Warning && Mapped.Contains(d.Id)))
+            {
+                // Only a warning in a claim's own body, at its doc line; a fake's text is the generator's.
+                var at = warning.Location.GetMappedLineSpan();
+                if (classes[i].Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1) is { } test)
+                {
+                    var list = warned.TryGetValue(test, out var known) ? known : warned[test] = [];
+                    if (!list.Any(seen => seen.Id == warning.Id))
+                    {
+                        list.Add((warning.Id, warning.GetMessage(System.Globalization.CultureInfo.InvariantCulture)));
+                    }
+                }
+            }
+
+            foreach (var error in all.Where(d => d.Severity == DiagnosticSeverity.Error))
+            {
+                // An error in a claim's code maps to its doc line; one in a fake it generated is in that fake's text.
+                var at = error.Location.GetMappedLineSpan();
+                var start = error.Location.SourceSpan.Start;
+                var test = classes[i].Cases.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1)
+                    ?? regions[i].FirstOrDefault(region => start >= region.Start && start < region.End).Case;
+                if (test is not null && !failed.ContainsKey(test))
+                {
+                    failed[test] = (error.Id, error.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+                }
+            }
+
+            failures.Add(failed);
+            warnings.Add(warned);
+        }
+
+        return (texts, failures, warnings);
+    }
+
+    /// <summary>The class's source, then each of its claims' fakes, whose places in the text are added to <paramref name="regions"/>.</summary>
+    private static (string Text, int Length) Text(TestClass testClass, XunitV3Emitter emitter, Pending pending, List<(int Start, int End, TestCase Case)> regions)
+    {
+        var text = new StringBuilder(emitter.Emit(testClass));
+        foreach (var test in testClass.Cases)
+        {
+            foreach (var fake in pending.Fakes.TryGetValue(test.Spot, out var fakes) ? fakes : [])
+            {
+                regions.Add((text.Length, text.Length + fake.Length, test));
+                _ = text.Append(fake);
+            }
+        }
+
+        return (text.ToString(), text.Length);
+    }
+
+    /// <summary>
+    /// Registers each projection when the test assembly loads, before any test compares a value. A lambda, so a
+    /// projection that returns a value type is boxed.
+    /// </summary>
+    private static string Projections(IReadOnlyList<Projection> projections) =>
+        "// <auto-generated/>\n#nullable disable\n\nnamespace " + Namespace + "\n{\n    internal static class ClaimProjectionsRegistration\n    {\n"
+        + "        [global::System.Runtime.CompilerServices.ModuleInitializer]\n        internal static void Register()\n        {\n"
+        + string.Concat(projections.Select(projection =>
+            $"            global::Proofmark.Testing.ClaimProjections.Register<{projection.Type}>(value => {projection.Method}(value));\n"))
+        + "        }\n    }\n}\n";
+
+    private static string Hint(TestClass testClass) => $"{testClass.Namespace}.{testClass.Name}.g.cs";
+
+    private static IEnumerable<string> Usings(DocTarget target) =>
+        target.Namespace.Length == 0 ? ["System"] : ["System", target.Namespace];
+
+    /// <summary>A class name for the member's tests, unique in the run: <c>Calc_Add_Claims</c>, then <c>Calc_Add_Claims2</c>.</summary>
+    private static string ClassName(DocTarget target, HashSet<string> taken)
+    {
+        var type = target.Type.Replace("global::", "");
+        type = type.Substring(type.LastIndexOf('.') + 1);
+        var stem = Identifier($"{type}_{target.Name}") + "_Claims";
+        var name = stem;
+        for (var n = 2; !taken.Add(name); n++)
+        {
+            name = stem + n;
+        }
+
+        return name;
+    }
+
+    private static string Identifier(string text)
+    {
+        var name = new StringBuilder();
+        foreach (var c in text)
+        {
+            _ = name.Append(char.IsLetterOrDigit(c) ? c : '_');
+        }
+
+        return name.ToString();
+    }
+
+    /// <summary>Where a block position is in the source: its doc line, and the column the decoded text maps back to.</summary>
+    private static SourceSpot Spot(DocBlock block, Position position)
+    {
+        var line = block.Lines[Math.Min(position.Line, block.Lines.Count) - 1];
+        return line.Spot with { Column = line.SourceColumn(position.Column - 1) };
+    }
+
+    /// <summary>Where an offset into the block's joined text is in the source.</summary>
+    private static SourceSpot Spot(DocBlock block, string text, int offset)
+    {
+        var line = 1;
+        var start = 0;
+        for (var i = 0; i < offset && i < text.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                line++;
+                start = i + 1;
+            }
+        }
+
+        return Spot(block, new Position(line, offset - start + 1));
+    }
+}
+
+/// <summary>A generated test file: its hint name and its source.</summary>
+/// <param name="Hint">The hint name, unique in the run.</param>
+/// <param name="Source">The C# source.</param>
+internal sealed record GeneratedTest(string Hint, string Source);
+
+/// <summary>
+/// What binding keeps aside for the compile check: the compilation and its wirings, each claim's check comparing any
+/// two values, and the fakes each claim generated, by the claim's place.
+/// </summary>
+internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel> wirings)
+{
+    public Compilation Compilation { get; } = compilation;
+
+    public IReadOnlyList<WiringModel> Wirings { get; } = wirings;
+
+    public Dictionary<SourceSpot, Queue<string>> Alternatives { get; } = [];
+
+    public Dictionary<SourceSpot, IReadOnlyList<string>> Fakes { get; } = [];
+
+    public Dictionary<SourceSpot, string> Bare { get; } = [];
+}
+
+/// <summary>What binding a compilation's claims produced: the test files, and a diagnostic for every claim left out.</summary>
+/// <param name="Tests">The generated test files.</param>
+/// <param name="Diagnostics">Every diagnostic, in member order.</param>
+internal sealed record BindResult(EquatableArray<GeneratedTest> Tests, EquatableArray<ClaimDiagnostic> Diagnostics)
+{
+    /// <summary>Nothing generated, nothing reported.</summary>
+    public static BindResult Empty { get; } = new(EquatableArray<GeneratedTest>.Empty, EquatableArray<ClaimDiagnostic>.Empty);
+}
