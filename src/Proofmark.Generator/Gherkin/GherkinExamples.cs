@@ -9,9 +9,6 @@ namespace Proofmark.Generator.Gherkin;
 /// </summary>
 internal static class GherkinExamples
 {
-    /// <summary>The most characters of one cell a name or message quotes.</summary>
-    internal const int MaxQuoted = 60;
-
     /// <summary>The <c>PM0704</c> message for an Outline whose Examples have a header but no rows.</summary>
     internal const string NoRows = "PM0704 the outline has Examples but no rows, so it never runs; add a row under the header, or make it a Scenario";
 
@@ -28,7 +25,7 @@ internal static class GherkinExamples
         var name = new StringBuilder(scenario).Append(" [row ").Append(row.ToString(CultureInfo.InvariantCulture));
         for (var i = 0; i < cells.Count; i++)
         {
-            _ = name.Append(i == 0 ? ": " : ", ").Append(columns[i]).Append(" = ").Append(Quote(cells[i]));
+            _ = name.Append(i == 0 ? ": " : ", ").Append(columns[i]).Append(" = ").Append(Excerpt.Of(cells[i]));
         }
 
         return name.Append(']').ToString();
@@ -46,7 +43,7 @@ internal static class GherkinExamples
     internal static string CellMismatch(int row, string column, string cell, string expected, string? suggestion)
     {
         var message = "PM0703 Examples row " + row.ToString(CultureInfo.InvariantCulture) + ", '" + column + "': "
-            + Quote(cell) + " is not " + expected;
+            + Excerpt.Of(cell) + " is not " + expected;
         return suggestion is null ? message : message + "; did you mean " + suggestion + "?";
     }
 
@@ -112,12 +109,4 @@ internal static class GherkinExamples
 
         return d[a.Length][b.Length];
     }
-
-    /// <summary>
-    /// A cell as quoted in a name or message, cut to <see cref="MaxQuoted" /> characters.
-    /// <para><c>Err(Declined) ──▶ Err(Declined)</c></para>
-    /// <para><c>61 × 'a' ──▶ 60 × 'a' + "…"</c></para>
-    /// </summary>
-    internal static string Quote(string cell) =>
-        cell.Length <= MaxQuoted ? cell : cell.Substring(0, MaxQuoted) + "…";
 }

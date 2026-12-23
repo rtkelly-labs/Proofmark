@@ -1,0 +1,5 @@
+<Project>
+  <!-- Proofmark's own doc claims, run as a user runs theirs: this project installs the packed Proofmark.Cel and
+       Proofmark.Testing and imports nothing from the repository (foundations, Paket, analyzers). eng/build.cs, target
+       DocTests, copies this folder out of the repository and runs it. -->
+</Project>

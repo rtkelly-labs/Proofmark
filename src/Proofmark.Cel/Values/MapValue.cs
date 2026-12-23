@@ -8,14 +8,26 @@ namespace Proofmark.Values;
 /// </summary>
 public sealed class MapValue : Value
 {
-    private readonly System.Collections.ObjectModel.ReadOnlyCollection<KeyValuePair<Value, Value>> _entries;
+    private readonly Prefix<KeyValuePair<Value, Value>> _entries;
+
+    /// <summary>Each key's index in the entries' buffer; a key at or past <see cref="Count"/> is a later map's.</summary>
     private readonly Dictionary<MapKey, int> _lookup;
 
-    private MapValue(List<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, int> lookup)
+    /// <summary>A map over <paramref name="entries"/>, whose weight and depth its builder counts as it adds each entry.</summary>
+    private MapValue(Prefix<KeyValuePair<Value, Value>> entries, Dictionary<MapKey, int> lookup, long weight, int depth)
     {
-        _entries = entries.AsReadOnly();
+        _entries = entries;
         _lookup = lookup;
+        Weight = weight;
+        Depth = depth;
     }
+
+    /// <summary>A map's weight with one more entry.</summary>
+    private static long With(long weight, Value key, Value value) => Sum(Sum(weight, key.Weight), value.Weight);
+
+    internal override long Weight { get; }
+
+    internal override int Depth { get; }
 
     /// <inheritdoc/>
     public override ValueKind Kind => ValueKind.Map;
@@ -35,10 +47,10 @@ public sealed class MapValue : Value
 
     internal bool TryGet(Value key, bool exact, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Value? value)
     {
-        if (MapKey.TryLookup(key, out var lookup) && _lookup.TryGetValue(lookup, out var index)
-            && (!exact || _entries[index].Key.Kind == key.Kind))
+        if (MapKey.TryLookup(key, out var lookup) && _lookup.TryGetValue(lookup, out var at) && at < Count
+            && (!exact || _entries[at].Key.Kind == key.Kind))
         {
-            value = _entries[index].Value;
+            value = _entries[at].Value;
             return true;
         }
 
@@ -57,6 +69,8 @@ public sealed class MapValue : Value
     {
         var list = new List<KeyValuePair<Value, Value>>();
         var lookup = new Dictionary<MapKey, int>();
+        var weight = 1L;
+        var depth = 1;
         foreach (var entry in entries)
         {
             var key = entry.Key ?? Null;
@@ -83,9 +97,55 @@ public sealed class MapValue : Value
 
             lookup.Add(mapKey, list.Count);
             list.Add(new KeyValuePair<Value, Value>(key, value));
+            weight = With(weight, key, value);
+            depth = Math.Max(depth, value.Depth + 1);
         }
 
-        return new MapValue(list, lookup);
+        return Nested(new MapValue(new Prefix<KeyValuePair<Value, Value>>(list, null), lookup, weight, depth));
+    }
+
+    /// <summary>
+    /// This map with one more entry, as <c>transformMap</c> builds its result, for an evaluation run that passes the same
+    /// <paramref name="owner"/> each time. When this map is the whole of a buffer that run owns, the entry is appended
+    /// to the buffer and its index shared, so a loop of inserts copies each entry once; otherwise the entries are
+    /// copied. A key that is an error, of the wrong type or already in the map gives the error <see cref="Create"/> does.
+    /// </summary>
+    internal Value Insert(Value key, Value value, object owner)
+    {
+        if (key is ErrorValue)
+        {
+            return key;
+        }
+
+        if (!MapKey.TryCreate(key, out var mapKey))
+        {
+            return Errors.MapKeyType(key);
+        }
+
+        if (_lookup.TryGetValue(mapKey, out var at) && at < Count)
+        {
+            return Errors.RepeatedKey(key);
+        }
+
+        if (_entries.IsWholeFor(owner))
+        {
+            _lookup[mapKey] = Count;
+            _entries.Buffer.Add(new KeyValuePair<Value, Value>(key, value));
+            return Nested(new MapValue(new Prefix<KeyValuePair<Value, Value>>(_entries.Buffer, owner), _lookup, With(Weight, key, value), Math.Max(Depth, value.Depth + 1)));
+        }
+
+        var entries = new List<KeyValuePair<Value, Value>>(Count + 1);
+        var lookup = new Dictionary<MapKey, int>(Count + 1);
+        for (var i = 0; i < Count; i++)
+        {
+            entries.Add(_entries[i]);
+            _ = MapKey.TryCreate(_entries[i].Key, out var existing);
+            lookup.Add(existing, i);
+        }
+
+        lookup.Add(mapKey, Count);
+        entries.Add(new KeyValuePair<Value, Value>(key, value));
+        return Nested(new MapValue(new Prefix<KeyValuePair<Value, Value>>(entries, owner), lookup, With(Weight, key, value), Math.Max(Depth, value.Depth + 1)));
     }
 
     internal override void Write(StringBuilder text)

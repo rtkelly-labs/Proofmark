@@ -19,14 +19,25 @@
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
+  <!-- PublicApiAnalyzers comes from paket.references, and its targets add PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt
+       as AdditionalFiles (here, and in each src project that has them); every public API change shows up as a diff of
+       PublicAPI.Unshipped.txt in review. -->
+  <ItemGroup>
+    <!-- The capabilities strict CEL never reaches (files, network, processes, clock, randomness): a use is RS0030. -->
+    <AdditionalFiles Include="BannedSymbols.txt" />
+  </ItemGroup>
   <ItemGroup>
     <!-- The spec surface's front end (Proofmark.Scenarios.SpecParser) reads the spec forms over the shared grammar through
          the internal Parser.Parse(source, spec, definition), so Proofmark.Cel exports no syntax beyond CEL. The two
          packages are released together (coupled_with in .github/release-packages.json). -->
     <InternalsVisibleTo Include="Proofmark.Scenarios" />
-    <!-- The suites and the AOT smoke app reach internals: the spec mode, depths and the catalogues. -->
+    <!-- The suite reaches internals: the spec mode, depths and the catalogues. The AOT smoke app uses
+         only the public API, as a consumer does (tests/Proofmark.Architecture.Tests holds the grants to this list). -->
     <InternalsVisibleTo Include="Proofmark.Cel.Tests" />
-    <InternalsVisibleTo Include="Proofmark.AotSmoke" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
+  <ItemGroup>
+    <!-- One convention for quoting text in messages, shared by the assemblies that can't see each other's internals. -->
+    <Compile Include="../Shared/Excerpt.cs" Link="Shared/Excerpt.cs" />
+  </ItemGroup>
 </Project>

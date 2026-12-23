@@ -84,10 +84,11 @@ internal static class Quoting
     {
         var text = new StringBuilder(61);
         WriteBounded(value, text, 61);
-        return text.Length > 60 ? text.ToString(0, 57) + "..." : text.ToString();
+        return text.Length > 60 ? text.ToString(0, 59) + "…" : text.ToString();
     }
 
-    public static string Bounded(string text) => text.Length <= 60 ? text : text.Substring(0, 57) + "...";
+    /// <summary>At most 60 characters of a text, ending with an ellipsis when cut (<see cref="Excerpt"/>).</summary>
+    public static string Bounded(string text) => Excerpt.Of(text);
 
     private static void WriteBounded(Value value, StringBuilder text, int cap)
     {

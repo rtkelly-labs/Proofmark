@@ -188,7 +188,7 @@ public sealed class ParseErrors
     [Fact]
     public void Quoted_input_is_bounded_to_sixty_characters()
         => Assert.Equal(
-            "PM0105 expected the end of the expression, but found '" + new string('b', 57) + "...'",
+            "PM0105 expected the end of the expression, but found '" + new string('b', 59) + "…'",
             Parser.Parse("a " + new string('b', 100)).Diagnostics[0].ToString());
 
     [Theory]

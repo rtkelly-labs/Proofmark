@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Scenarios;
@@ -318,7 +319,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0510",
-                $"notes are prose or (x not called); move '{Strings.Quote(inner)}' to the outcome",
+                $"notes are prose or (x not called); move '{Excerpt.Of(inner)}' to the outcome",
                 part.Start,
                 part.End);
             return;
@@ -421,7 +422,8 @@ internal sealed class ClaimLineReader(
 
     /// <summary>
     /// An input from <paramref name="from"/> up to <paramref name="to"/>, its first token at <paramref name="first"/>:
-    /// <c>seed: 10</c> or a value. The caller gives the token, so a line of many inputs is read once, not once per input.
+    /// <c>seed: 10</c> or a value. The caller gives the token, so a line of many inputs is read once, not once per input
+    /// (security finding GEN-5).
     /// </summary>
     private ClaimInput Input(int first, int from, int to)
     {
@@ -527,7 +529,7 @@ internal sealed class ClaimLineReader(
     /// Whether <paramref name="c"/> can sit beside an ASCII arrow: white space, or a Unicode arrow's character, so
     /// <c>a ──-- f()</c> has two arrows and no operation starts with <c>-- </c> that a printed line would split.
     /// </summary>
-    private static bool IsEdge(char c) => IsSpace(c) || Array.IndexOf(UnicodeArrowCharacters, c) >= 0;
+    internal static bool IsEdge(char c) => IsSpace(c) || Array.IndexOf(UnicodeArrowCharacters, c) >= 0;
 
     /// <summary>Whether the lexer skips <paramref name="c"/> between tokens.</summary>
     private static bool IsSpace(char c) => Array.IndexOf(Spaces, c) >= 0;

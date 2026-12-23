@@ -12,10 +12,6 @@ internal static class FakeText
     internal static string Arguments(IReadOnlyList<object?> arguments) =>
         "(" + string.Join(", ", arguments.Select(Notation.Describe)) + ")";
 
-    /// <summary>Text over 60 characters ──▶ its first 59 and <c>…</c></summary>
-    internal static string Bounded(string text) =>
-        text.Length <= Notation.MaxText ? text : string.Concat(text.AsSpan(0, Notation.MaxText - 1), "…");
-
     /// <summary><c>1</c> ──▶ <c>once</c>, <c>2</c> ──▶ <c>twice</c>, <c>3</c> ──▶ <c>3 times</c></summary>
     internal static string Times(int count) => count switch
     {

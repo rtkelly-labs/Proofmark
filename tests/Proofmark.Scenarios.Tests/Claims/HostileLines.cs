@@ -4,16 +4,16 @@ using Xunit;
 namespace Proofmark.Scenarios.Tests.Claims;
 
 /// <summary>
-/// A doc comment is text a pull request controls, read on every build: reading a claim line costs time linear in its
-/// length, however it is shaped.
+/// A doc comment is text a pull request or a referenced library controls, read on every build (docs/security.md,
+/// surface 2): reading a claim line costs time linear in its length, however it is shaped.
 /// </summary>
 public sealed class HostileLines
 {
     [Fact(Timeout = 30_000)]
     public async Task A_line_of_many_inputs_is_read_once()
     {
-        // Each input once searched the line's tokens from the start, so 200,000 inputs took 37 s.
-        var line = string.Join(", ", Enumerable.Repeat("1", 200_000)) + " ── Add() ──▶ 1";
+        // Security finding GEN-5: each input searched the line's tokens from the start, so 200,000 inputs took 37 s.
+        var line = string.Join(", ", Enumerable.Repeat("1", 200_000)) + " -- Add() --> 1";
 
         await Task.Yield();
         var read = ClaimParser.ParseBlock(line, new Position(1, 1), TestContext.Current.CancellationToken);

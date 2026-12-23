@@ -9,13 +9,10 @@
     <Description>Generates xUnit v3 tests from Proofmark claims in XML doc comments.</Description>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
-    <!-- Not packed yet: how the generator ships (its own package, or beside Proofmark.Testing) is still open. -->
+    <!-- Not a package of its own: Proofmark.Testing packs this assembly, with Proofmark.Scenarios and Proofmark.Cel, in
+         analyzers/dotnet/cs. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-  <ItemGroup>
-    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
-    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
-  </ItemGroup>
   <ItemGroup>
     <!-- Claims and Gherkin are read with slice 2's parsers, which bring the core. Private: the compiler loads them from
          the generator's own folder, so they never become a dependency of the consumer's project. -->
@@ -26,4 +23,8 @@
     <InternalsVisibleTo Include="Proofmark.Regression.Tests" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
+  <ItemGroup>
+    <!-- One convention for quoting text in messages, shared by the assemblies that can't see each other's internals. -->
+    <Compile Include="../Shared/Excerpt.cs" Link="Shared/Excerpt.cs" />
+  </ItemGroup>
 </Project>

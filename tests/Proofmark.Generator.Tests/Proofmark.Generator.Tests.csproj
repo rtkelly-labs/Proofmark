@@ -8,5 +8,8 @@
     <!-- The Gherkin suites parse features themselves; the generator's own reference is private. -->
     <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Dogfood/*.txt;Dogfood/Self/*.claims" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>
