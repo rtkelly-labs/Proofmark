@@ -399,7 +399,8 @@ public sealed class ComprehensionExpr : Expr
 }
 
 /// <summary>
-/// A lambda such as <c>x => x + 1</c> in a call argument or definition. The strict parser rejects lambdas.
+/// A lambda, <c>x => x + 1</c>, <c>(a, b) => a + b</c> or <c>() => Ok</c>. Strict CEL has none: only the spec surface
+/// (Proofmark.Claims) reads one, as a call argument or as a definition's value; the tree holds it so both share one IR.
 /// </summary>
 /// <param name="parameters">The parameter names.</param>
 /// <param name="body">The body.</param>

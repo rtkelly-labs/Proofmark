@@ -20,7 +20,7 @@ internal static class DocReader
     /// </summary>
     public static bool MayHaveClaims(SyntaxNode node, CancellationToken cancellationToken)
     {
-        if (node is not (BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax or BaseTypeDeclarationSyntax))
+        if (node is not (BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax or BaseTypeDeclarationSyntax or BaseFieldDeclarationSyntax or EnumMemberDeclarationSyntax))
         {
             return false;
         }
@@ -51,7 +51,8 @@ internal static class DocReader
     public static DocSite? Bind(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken) =>
         // A member of broken code sits in a type the compiler made up to recover (<invalid-global-code>), which generated
         // code can't name. The null check is defensive: no declaration this filter passes is known to lack a symbol.
-        model.GetDeclaredSymbol(node, cancellationToken) is { ContainingType: not { IsImplicitlyDeclared: true } } symbol
+        // A field declaration declares its variables; the first one's documentation is the declaration's.
+        model.GetDeclaredSymbol(node is BaseFieldDeclarationSyntax field ? field.Declaration.Variables[0] : node, cancellationToken) is { ContainingType: not { IsImplicitlyDeclared: true } } symbol
             // A declared method, property or type always has an ID; only symbols such as locals and labels lack one.
             ? new DocSite(node, symbol.GetDocumentationCommentId()!, Kind(symbol), Name(symbol))
             : null;
@@ -67,7 +68,7 @@ internal static class DocReader
         var leading = node.GetLeadingTrivia();
         var start = leading.FullSpan.Start;
         var blocks = new List<DocBlock>();
-        foreach (var (lang, lines) in DocText.CodeBlocks(DocText.ContentLines(DocComments(source, leading, start))))
+        foreach (var (lang, lines, closed) in DocText.CodeBlocks(DocText.ContentLines(DocComments(source, leading, start))))
         {
             var docLines = lines
                 .Select(line => Line(source, node.SyntaxTree.FilePath, start, line.Text, line.Offset))
@@ -76,7 +77,7 @@ internal static class DocReader
             // A block in another language (csharp, mermaid) is code to show, even when it has an arrow such as A --> B.
             if (lang == DocText.Gherkin || ((lang is null or DocText.Claims) && docLines.Any(line => DocText.Arrows.Any(line.Text.Contains))))
             {
-                blocks.Add(new DocBlock(lang, EquatableArray.From(docLines)));
+                blocks.Add(new DocBlock(lang, EquatableArray.From(docLines)) { Unclosed = !closed });
             }
         }
 
@@ -167,12 +168,20 @@ internal static class DocReader
     private static DocMemberKind Kind(ISymbol symbol) => symbol switch
     {
         INamedTypeSymbol => DocMemberKind.Type,
+        IPropertySymbol { IsIndexer: true } => DocMemberKind.Indexer,
         IPropertySymbol => DocMemberKind.Property,
+        IEventSymbol => DocMemberKind.Event,
+        IFieldSymbol => DocMemberKind.Field,
+        IMethodSymbol { MethodKind: MethodKind.Destructor } => DocMemberKind.Finalizer,
         IMethodSymbol { MethodKind: MethodKind.Constructor or MethodKind.StaticConstructor } => DocMemberKind.Constructor,
         IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator or MethodKind.Conversion } => DocMemberKind.Operator,
         _ => DocMemberKind.Method,
     };
 
-    private static string Name(ISymbol symbol) =>
-        symbol is IMethodSymbol { MethodKind: MethodKind.Constructor or MethodKind.StaticConstructor } ? symbol.ContainingType.Name : symbol.Name;
+    private static string Name(ISymbol symbol) => symbol switch
+    {
+        IMethodSymbol { MethodKind: MethodKind.Constructor or MethodKind.StaticConstructor } => symbol.ContainingType.Name,
+        IMethodSymbol { MethodKind: MethodKind.Destructor } => $"~{symbol.ContainingType.Name}",
+        _ => symbol.Name,
+    };
 }

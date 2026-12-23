@@ -31,6 +31,9 @@ nuget Microsoft.CodeAnalysis.CSharp = 4.14.0
 
 // Pipeline-trace snapshots (tests/Proofmark.Regression.Tests). 33.8 is the last release on xunit.v3 4.0.3.
 nuget Verify.XunitV3 = 33.8.0
+// Docs sample highlighting (tests/Proofmark.Generator.Tests/Docs): tokenizes every claims and gherkin block with
+// editors/textmate's grammars, so a sample the grammar can't scope fails.
+nuget TextMateSharp = 3.0.2
 
 // The source generator (src/Proofmark.Generator) is a netstandard2.0 compiler component. Roslyn 4.14 is the oldest
 // compiler it supports (the .NET 9.0.300 SDK); a newer one would refuse to load in older SDKs.

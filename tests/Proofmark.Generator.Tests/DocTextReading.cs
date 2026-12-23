@@ -48,8 +48,13 @@ public sealed class DocTextReading
         Assert.Equal(lang, Assert.Single(DocText.CodeBlocks(DocText.ContentLines("/// " + text))).Lang);
 
     [Fact]
-    public void An_unclosed_block_is_dropped() =>
-        Assert.Empty(DocText.CodeBlocks(DocText.ContentLines("/// <code>\n/// a ──▶ b\n")));
+    public void An_unclosed_block_runs_to_the_last_line_and_says_it_never_closes()
+    {
+        var block = Assert.Single(DocText.CodeBlocks(DocText.ContentLines("/// <code>\n/// a ──▶ b\n")));
+
+        Assert.False(block.Closed);
+        Assert.Equal(["", " a ──▶ b", ""], block.Lines.Select(static line => line.Text));
+    }
 
     [Theory]
     [InlineData("<code lang=\"gherkin\">a</code>", "gherkin")]

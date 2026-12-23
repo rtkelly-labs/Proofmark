@@ -116,17 +116,9 @@ public static class ClaimCheck
         ArgumentNullException.ThrowIfNull(actual);
         try
         {
-            switch (actual())
-            {
-                case Task task:
-                    await task.ConfigureAwait(false);
-                    break;
-                case ValueTask task:
-                    await task.ConfigureAwait(false);
-                    break;
-            }
+            await Completion(actual).ConfigureAwait(false);
         }
-        catch (Exception thrown)
+        catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
             if (exception.IsInstanceOfType(thrown))
             {
@@ -156,6 +148,75 @@ public static class ClaimCheck
     }
 
     /// <summary>
+    /// Checks a bare <c>runs</c> outcome: the call completes without throwing, whatever it gives; a task it returns is
+    /// awaited.
+    /// <code>
+    /// "1" -- Split() --> runs     ──▶ passes
+    /// "x" -- Parse() --> runs     ──▶ PM0501 … does not hold: it threw FormatException: …
+    /// </code>
+    /// </summary>
+    /// <typeparam name="T">What the call returns; a task is awaited.</typeparam>
+    /// <param name="claim">The claim line, as written.</param>
+    /// <param name="actual">The call under test.</param>
+    /// <returns>A task that fails with PM0501 when the call throws.</returns>
+    [StackTraceHidden]
+    public static async Task Completes<T>(string claim, Func<T> actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        try
+        {
+            await Completion(actual).ConfigureAwait(false);
+        }
+        catch (Exception thrown) when (thrown is not ClaimFailedException)
+        {
+            throw Verdict.ThrewFailure(claim, thrown);
+        }
+    }
+
+    /// <summary>Checks a bare <c>runs</c> outcome of a call that returns nothing: see <see cref="Completes{T}"/>.</summary>
+    /// <param name="claim">The claim line, as written.</param>
+    /// <param name="actual">The call under test.</param>
+    /// <returns>A task that fails with PM0501 when the call throws.</returns>
+    [StackTraceHidden]
+    public static Task Completes(string claim, Action actual)
+    {
+        ArgumentNullException.ThrowIfNull(actual);
+        return Completes(claim, () =>
+        {
+            actual();
+            return 0;
+        });
+    }
+
+    /// <summary>
+    /// The receiver of a claim on an override or interface implementation, checked to be of the type that declares it, so
+    /// the claim runs the documented member: a receiver typed as the base or interface may hold another override.
+    /// <code>
+    /// Other.F, Base.Make() -- F() --> 5, Make() gives an Other    ──▶ the Other
+    /// Other.F, Base.Make() -- F() --> 5, Make() gives a Derived   ──▶ PM0531 ran Derived.F, not Other.F: the receiver was a Derived
+    /// </code>
+    /// A null receiver is passed on, for the call to throw as it would.
+    /// </summary>
+    /// <typeparam name="T">The receiver's type, as the claim's call sees it.</typeparam>
+    /// <param name="receiver">The receiver.</param>
+    /// <param name="runs">Whether a receiver is of the declaring type: a type test, <c>r =&gt; r is Other</c>.</param>
+    /// <param name="type">The declaring type's name, for the message.</param>
+    /// <param name="member">The documented member's name, for the message.</param>
+    /// <returns><paramref name="receiver"/>.</returns>
+    [StackTraceHidden]
+    public static T Dispatches<T>(T receiver, Func<object?, bool> runs, string type, string member)
+    {
+        ArgumentNullException.ThrowIfNull(runs);
+        if (receiver is null || runs(receiver))
+        {
+            return receiver;
+        }
+
+        var ran = receiver.GetType().Name;
+        throw new ClaimFailedException("PM0531", $"ran {ran}.{member}, not {type}.{member}: the receiver was a {ran}");
+    }
+
+    /// <summary>
     /// Checks a <c>name(…) runs</c> outcome: runs <paramref name="actual"/>, awaiting a task it returns, then passes when
     /// <paramref name="calls"/> holds a call to <paramref name="name"/> with <paramref name="arguments"/>.
     /// <code>
@@ -177,15 +238,7 @@ public static class ClaimCheck
         ArgumentNullException.ThrowIfNull(actual);
         try
         {
-            switch (actual())
-            {
-                case Task task:
-                    await task.ConfigureAwait(false);
-                    break;
-                case ValueTask task:
-                    await task.ConfigureAwait(false);
-                    break;
-            }
+            await Completion(actual).ConfigureAwait(false);
         }
         catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
@@ -231,6 +284,7 @@ public static class ClaimCheck
     [StackTraceHidden]
     private static T Run<T>(string claim, Func<T> actual)
     {
+        var calling = ClaimTiming.Calling();
         try
         {
             return actual();
@@ -239,11 +293,16 @@ public static class ClaimCheck
         {
             throw Verdict.ThrewFailure(claim, thrown);
         }
+        finally
+        {
+            ClaimTiming.Called(calling);
+        }
     }
 
     [StackTraceHidden]
     private static async Task<T> RunAsync<T>(string claim, Func<Task<T>> actual)
     {
+        var calling = ClaimTiming.Calling();
         try
         {
             return await actual().ConfigureAwait(false);
@@ -251,6 +310,33 @@ public static class ClaimCheck
         catch (Exception thrown) when (thrown is not ClaimFailedException)
         {
             throw Verdict.ThrewFailure(claim, thrown);
+        }
+        finally
+        {
+            ClaimTiming.Called(calling);
+        }
+    }
+
+    /// <summary>Runs the call and awaits a task it returns, timed as the claim's call however it ends.</summary>
+    [StackTraceHidden]
+    private static async Task Completion<T>(Func<T> actual)
+    {
+        var calling = ClaimTiming.Calling();
+        try
+        {
+            switch (actual())
+            {
+                case Task task:
+                    await task.ConfigureAwait(false);
+                    break;
+                case ValueTask task:
+                    await task.ConfigureAwait(false);
+                    break;
+            }
+        }
+        finally
+        {
+            ClaimTiming.Called(calling);
         }
     }
 }

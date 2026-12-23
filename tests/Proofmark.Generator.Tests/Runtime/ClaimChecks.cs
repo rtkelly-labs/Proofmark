@@ -149,6 +149,57 @@ public sealed class ClaimChecks
     }
 
     [Fact]
+    public async Task A_dispatched_receiver_passes_when_of_the_declaring_type_or_null_and_fails_past_a_claimed_throw()
+    {
+        Assert.Equal("text", ClaimCheck.Dispatches("text", static r => r is string, "String", "Trim"));
+        Assert.Null(ClaimCheck.Dispatches((object?)null, static r => r is string, "String", "Trim"));
+        Assert.Equal(
+            "PM0531 ran Int32.Trim, not String.Trim: the receiver was a Int32",
+            Assert.Throws<ClaimFailedException>(() => ClaimCheck.Dispatches((object)5, static r => r is string, "String", "Trim")).Message);
+        Assert.Equal(
+            "PM0531 ran Int32.Trim, not String.Trim: the receiver was a Int32",
+            await Fails(() => ClaimCheck.Throws(Claim, typeof(Exception), () => ClaimCheck.Dispatches((object)5, static r => r is string, "String", "Trim"))));
+        Assert.Equal("runs", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Dispatches(5, null!, "String", "Trim")).ParamName);
+    }
+
+    [Fact]
+    public void A_pattern_matches_its_tagged_tuple_or_with_only_holes_its_result_type()
+    {
+        var any = ClaimPattern.Any;
+        Assert.True(ClaimEquality.Equal(any, null));
+        Assert.True(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), ("Ok", 1)));
+        Assert.True(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, 1L), ("Ok", 1)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, 2L), ("Ok", 1)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), ("Fail", 1)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), ("Ok", 1, 2)));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), (1, 2)));
+        Assert.True(ClaimEquality.Equal(ClaimPattern.Tag("Ok", static a => a is int, any), 5));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", static a => a is int, any), "5"));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", static a => a is int, 5L), 5));
+        Assert.False(ClaimEquality.Equal(ClaimPattern.Tag("Ok", null, any), 5));
+        List<object> pattern = [any, 2L];
+        List<int> items = [1, 2];
+        Assert.True(ClaimEquality.Equal(pattern, items));
+        Assert.Equal("name", Assert.Throws<ArgumentNullException>(() => ClaimPattern.Tag(null!, null, any)).ParamName);
+        Assert.Equal("arguments", Assert.Throws<ArgumentNullException>(() => ClaimPattern.Tag("Ok", null, null!)).ParamName);
+    }
+
+    [Fact]
+    public async Task A_call_completes_whatever_it_gives_or_fails_with_what_it_threw()
+    {
+        await ClaimCheck.Completes(Claim, () => 5);
+        await ClaimCheck.Completes(Claim, () => Task.CompletedTask);
+        await ClaimCheck.Completes(Claim, () => ValueTask.CompletedTask);
+        await ClaimCheck.Completes(Claim, () => { });
+        Assert.Equal(
+            "PM0501 2, 3 ── Add() ──▶ 5 does not hold: it threw FormatException: bad",
+            await Fails(() => ClaimCheck.Completes<int>(Claim, () => throw new FormatException("bad"))));
+        Assert.Equal(
+            "PM0531 ran Int32.Trim, not String.Trim: the receiver was a Int32",
+            await Fails(() => ClaimCheck.Completes(Claim, () => ClaimCheck.Dispatches((object)5, static r => r is string, "String", "Trim"))));
+    }
+
+    [Fact]
     public async Task Null_arguments_are_refused()
     {
         Assert.Equal("actual", Assert.Throws<ArgumentNullException>(() => ClaimCheck.Of((Func<int>)null!)).ParamName);
@@ -160,6 +211,8 @@ public sealed class ClaimChecks
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, (Func<ValueTask<int>>)null!, () => 5))).ParamName);
         Assert.Equal("expected", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.GivesEqual(Claim, () => 5, (Func<int>)null!))).ParamName);
         Assert.Equal("exception", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, null!, () => 5))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Completes<int>(Claim, null!))).ParamName);
+        Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Completes(Claim, (Action)null!))).ParamName);
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws<int>(Claim, typeof(Exception), null!))).ParamName);
         Assert.Equal("actual", (await Assert.ThrowsAsync<ArgumentNullException>(() => ClaimCheck.Throws(Claim, typeof(Exception), (Action)null!))).ParamName);
     }
@@ -167,6 +220,10 @@ public sealed class ClaimChecks
     [Fact]
     public void Registration_names_its_classes() =>
         Assert.Equal([typeof(Cel), typeof(ClaimCheck)], new ProofmarkFunctionsAttribute(typeof(Cel), typeof(ClaimCheck)).Types);
+
+    [Fact]
+    public void An_import_names_its_namespaces() =>
+        Assert.Equal(["NodaTime", "NodaTime.Text"], new ProofmarkNamespaceAttribute("NodaTime", "NodaTime.Text").Namespaces);
 
     [Fact]
     public void Cel_logic_decides_when_either_side_does_even_if_the_other_fails()

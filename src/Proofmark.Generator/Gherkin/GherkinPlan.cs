@@ -1,7 +1,7 @@
+using Proofmark.Claims;
+using Proofmark.Claims.Gherkin;
 using Proofmark.Expressions;
 using Proofmark.Generator.Emit;
-using Proofmark.Scenarios;
-using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Generator.Gherkin;
 

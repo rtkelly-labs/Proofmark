@@ -1,5 +1,5 @@
 using System.Text;
-using Proofmark.Scenarios;
+using Proofmark.Claims;
 
 namespace Proofmark.Generator.DocClaims;
 
@@ -90,16 +90,17 @@ internal static class DocText
 
     /// <summary>
     /// The <c>&lt;code&gt;</c> blocks among <paramref name="lines"/>: for each, its <c>lang</c> attribute and its inner
-    /// lines with their offsets. A block that never closes is dropped.
+    /// lines with their offsets, and whether it closes. A block that never closes runs to the last line.
     /// <code>
-    /// ["&lt;code&gt;", "a ──▶ b", "&lt;/code&gt;"]           ──▶ [(null, ["a ──▶ b"])]
-    /// ["&lt;code lang=\"gherkin\"&gt;", "Given x", "&lt;/code&gt;"] ──▶ [("gherkin", ["Given x"])]
-    /// ["&lt;code&gt;a ──▶ b&lt;/code&gt;"]                   ──▶ [(null, ["a ──▶ b"])]
+    /// ["&lt;code&gt;", "a ──▶ b", "&lt;/code&gt;"]           ──▶ [(null, ["a ──▶ b"], true)]
+    /// ["&lt;code lang=\"gherkin\"&gt;", "Given x", "&lt;/code&gt;"] ──▶ [("gherkin", ["Given x"], true)]
+    /// ["&lt;code&gt;a ──▶ b&lt;/code&gt;"]                   ──▶ [(null, ["a ──▶ b"], true)]
+    /// ["&lt;code&gt;", "a ──▶ b"]                         ──▶ [(null, ["a ──▶ b"], false)]
     /// </code>
     /// </summary>
-    public static List<(string? Lang, List<(string Text, int Offset)> Lines)> CodeBlocks(List<(string Text, int Offset)> lines)
+    public static List<(string? Lang, List<(string Text, int Offset)> Lines, bool Closed)> CodeBlocks(List<(string Text, int Offset)> lines)
     {
-        var blocks = new List<(string?, List<(string, int)>)>();
+        var blocks = new List<(string?, List<(string, int)>, bool)>();
         string? lang = null;
         List<(string, int)>? open = null;
         foreach (var (text, offset) in lines)
@@ -130,12 +131,17 @@ internal static class DocText
                         break;
                     }
 
-                    blocks.Add((lang, open));
+                    blocks.Add((lang, open, true));
                     open = null;
                     // Stryker disable once String : skipping no characters finds the same next tag, since "</code>" holds no "<code"
                     from = end + "</code>".Length;
                 }
             }
+        }
+
+        if (open is not null)
+        {
+            blocks.Add((lang, open, false));
         }
 
         return blocks;

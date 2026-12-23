@@ -70,6 +70,155 @@ public sealed class LibrarySources
         """;
 
     [Fact]
+    public void An_operator_is_keyed_by_its_metadata_name_and_a_member_no_claim_documents_by_its_kind()
+    {
+        const string Operators = """
+            namespace Lib;
+
+            public struct V
+            {
+                /// <code>a ──▶ b</code>
+                public static V operator +(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator +(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator -(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator -(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator *(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator /(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator %(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator &(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator |(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator ^(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator <<(V a, int b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator >>(V a, int b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator >>>(V a, int b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator ==(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator !=(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator <(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator >(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator <=(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator >=(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator !(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator ~(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator ++(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator --(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator true(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator false(V a) => a;
+
+                /// <code>a ──▶ b</code>
+                public static V operator checked +(V a, V b) => a;
+
+                /// <code>a ──▶ b</code>
+                public int this[int i] => i;
+
+                /// <code>a ──▶ b</code>
+                public event System.Action E { add { } remove { } }
+
+                /// <code>a ──▶ b</code>
+                public event System.Action F;
+
+                /// <code>a ──▶ b</code>
+                public int Size;
+
+                /// <code>a ──▶ b</code>
+                ~V() { }
+            }
+
+            public enum Colour
+            {
+                /// <code>a ──▶ b</code>
+                Red,
+            }
+            """;
+
+        var members = DocSource.Read("/lib/V.cs", SourceText.From(Operators), TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            [
+                "op_Addition",
+                "op_UnaryPlus",
+                "op_Subtraction",
+                "op_UnaryNegation",
+                "op_Multiply",
+                "op_Division",
+                "op_Modulus",
+                "op_BitwiseAnd",
+                "op_BitwiseOr",
+                "op_ExclusiveOr",
+                "op_LeftShift",
+                "op_RightShift",
+                "op_UnsignedRightShift",
+                "op_Equality",
+                "op_Inequality",
+                "op_LessThan",
+                "op_GreaterThan",
+                "op_LessThanOrEqual",
+                "op_GreaterThanOrEqual",
+                "op_LogicalNot",
+                "op_OnesComplement",
+                "op_Increment",
+                "op_Decrement",
+                "op_True",
+                "op_False",
+                "op_CheckedAddition",
+                "Indexer this[]",
+                "Event E",
+                "Event F",
+                "Field Size",
+                "Finalizer ~V",
+                "Field Red",
+            ],
+            members.Where(static m => m.Key.Kind != DocMemberKind.Type).Select(static m => m.Key.Kind == DocMemberKind.Operator ? m.Key.Name : $"{m.Key.Kind} {m.Key.Name}"));
+    }
+
+    [Fact]
     public void Each_documented_member_is_keyed_by_its_declaration()
     {
         var members = DocSource.Read("/lib/Box.cs", SourceText.From(Source), TestContext.Current.CancellationToken);
@@ -78,9 +227,11 @@ public sealed class LibrarySources
             [
                 "Type Outer.Inner.Box`1.Box() Box",
                 "Constructor Outer.Inner.Box`1..ctor(Int32,string) Box",
-                "Operator Outer.Inner.Box`1.op_Implicit(T) op_Implicit",
-                "Operator Outer.Inner.Box`1.op_Explicit(Box<T>) op_Explicit",
+                "Operator Outer.Inner.Box`1.op_Implicit(T)~Box<T> op_Implicit",
+                "Operator Outer.Inner.Box`1.op_Explicit(Box<T>)~int op_Explicit",
                 "Property Outer.Inner.Box`1.Count() Count",
+                "Indexer Outer.Inner.Box`1.this[]() this[]",
+                "Operator Outer.Inner.Box`1.op_Addition(Box<T>,Box<T>) op_Addition",
                 "Method Outer.Inner.Box`1.Map``1(Func<T,TOut>) Map",
                 "Method Outer.Inner.Box`1+Nested.Twice(int,int[]) Twice extension",
                 "Type Outer.Inner.Colour.Colour() Colour",
@@ -89,6 +240,7 @@ public sealed class LibrarySources
             ],
             members.Select(static m => $"{m.Key.Kind} {m.Key} {m.Key.ClaimName}{(m.Key.IsExtension ? " extension" : "")}"));
         Assert.Equal("Outer.Inner.Box`1..ctor(Int32, string)", members[1].Key.Display);
+        Assert.Equal("Outer.Inner.Box`1.op_Explicit(Box<T>) to int", members[3].Key.Display);
         Assert.Equal(new Proofmark.Generator.Model.SourceSpot("/lib/Box.cs", 13, 13), members[1].Member.Spot);
     }
 

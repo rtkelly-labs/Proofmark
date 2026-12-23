@@ -15,8 +15,10 @@ public sealed class TypeShape
     /// </summary>
     private static readonly Dictionary<string, string[]> Friends = new(StringComparer.Ordinal)
     {
-        ["Proofmark.Cel"] = ["Proofmark.Cel.Tests", "Proofmark.Scenarios"],
-        ["Proofmark.Scenarios"] = ["Proofmark.Generator", "Proofmark.Scenarios.Tests"],
+        // Claims reads the spec forms through the internal Parser.Parse(source, spec, definition); the two release together.
+        ["Proofmark.Cel"] = ["Proofmark.Cel.Tests", "Proofmark.Claims"],
+        // The generator reads the claim arrows; it ships the Claims build beside itself.
+        ["Proofmark.Claims"] = ["Proofmark.Claims.Tests", "Proofmark.Generator"],
         ["Proofmark.Hosting"] = ["Proofmark.Hosting.Tests"],
         ["Proofmark.Testing"] = [],
         ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Regression.Tests"],

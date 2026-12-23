@@ -6,7 +6,7 @@ using Xunit;
 namespace Proofmark.Cel.Tests;
 
 /// <summary>
-/// Every code slice 1 defines is listed once in docs/errors.md, every listed PM01–PM04 code is defined, every code
+/// Every code slice 1 defines is listed once in docs/12-errors.md, every listed PM01–PM04 code is defined, every code
 /// is pinned by a scenario in this suite's sources, no public entry point throws for any catalogue input, and each
 /// row's Example gives exactly its Message: the catalogue is a spec that runs (Spec/Sweep/Dogfooding, L2).
 /// </summary>
@@ -29,7 +29,7 @@ public sealed partial class Catalogue
     [Fact]
     public void Every_code_is_documented_once_and_every_documented_core_code_is_defined()
     {
-        var documented = CodeRow().Matches(File.ReadAllText(Path.Combine(Root, "docs", "errors.md"))).Select(static m => m.Groups[1].Value).ToList();
+        var documented = CodeRow().Matches(File.ReadAllText(Path.Combine(Root, "docs", "12-errors.md"))).Select(static m => m.Groups[1].Value).ToList();
         Assert.Equal(documented.Count, documented.Distinct(StringComparer.Ordinal).Count());
         var core = documented.Where(static c => CorePattern().IsMatch(c)).Order(StringComparer.Ordinal).ToList();
         Assert.Equal(Defined(), core);
@@ -45,7 +45,7 @@ public sealed partial class Catalogue
     [Fact]
     public void No_public_entry_point_throws_for_any_catalogue_input()
     {
-        var examples = ExampleRow().Matches(File.ReadAllText(Path.Combine(Root, "docs", "errors.md"))).Select(static m => m.Groups[1].Value).ToList();
+        var examples = ExampleRow().Matches(File.ReadAllText(Path.Combine(Root, "docs", "12-errors.md"))).Select(static m => m.Groups[1].Value).ToList();
         Assert.NotEmpty(examples);
         foreach (var example in examples)
         {
@@ -84,10 +84,10 @@ public sealed partial class Catalogue
         ["PM0311"] = "the message names its pattern as '…' and the limit is a second of wall clock; pinned with a 1 ms limit in ValueOperations.cs",
     };
 
-    /// <summary>The PM01–PM04 rows of docs/errors.md: code, Example cell and Message, as written.</summary>
+    /// <summary>The PM01–PM04 rows of docs/12-errors.md: code, Example cell and Message, as written.</summary>
     internal static List<(string Code, string Example, string Message)> Rows() =>
     [
-        .. CoreRow().Matches(File.ReadAllText(Path.Combine(Root, "docs", "errors.md")))
+        .. CoreRow().Matches(File.ReadAllText(Path.Combine(Root, "docs", "12-errors.md")))
             .Select(static m => (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value)),
     ];
 
@@ -138,7 +138,7 @@ public sealed partial class Catalogue
         "a tree built in code 251 levels deep" => (null, ""),
         _ => ExampleCell().Match(example) is { Success: true } cell
             ? (cell.Groups[1].Value, cell.Groups[2].Value)
-            : throw new InvalidOperationException($"docs/errors.md: no way to run the Example '{example}'"),
+            : throw new InvalidOperationException($"docs/12-errors.md: no way to run the Example '{example}'"),
     };
 
     /// <summary>A tree 251 levels deep, which the parser could never give.</summary>

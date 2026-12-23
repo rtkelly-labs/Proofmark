@@ -28,7 +28,13 @@ public sealed class ParseResult
     public bool Succeeded => Expression is not null;
 }
 
-/// <summary>Parses strict CEL expressions, expands macros and reports syntax errors as diagnostics.</summary>
+/// <summary>
+/// A hand-written precedence-climbing parser for strict CEL, with CEL's grammar and precedence, from lowest to highest:
+/// <c>?:</c>, <c>||</c>, <c>&amp;&amp;</c>, relations (<c>== != &lt; &lt;= &gt; &gt;= in</c>), <c>+ -</c>,
+/// <c>* / %</c>, unary <c>! -</c>, then member access, indexing and calls. Macros expand into comprehensions.
+/// It never throws: bad input gives a diagnostic. It reads CEL and nothing more: the spec surface's named arguments
+/// and lambdas are refused, and Proofmark.Claims reads them over the same tree.
+/// </summary>
 /// <example>
 /// <code>
 /// Parser.Parse("1 + 2 * 3").Expression.ToString()   ──▶ "1 + 2 * 3"
@@ -69,7 +75,14 @@ public static class Parser
     /// <returns>The parse result with the tree or diagnostics that use the host position.</returns>
     public static ParseResult Parse(Source source) => Parse(source, spec: false, definition: false);
 
-    // Only the spec parser admits named arguments and lambdas. A definition can itself be a lambda.
+    /// <summary>
+    /// Parses a text, reading the <see cref="SpecForm"/>s too when <paramref name="spec"/> is set. Only the spec surface's
+    /// front end, in Proofmark.Claims, asks for them; a <paramref name="definition"/> value may be a lambda as a whole.
+    /// </summary>
+    /// <param name="source">The expression text and its host position.</param>
+    /// <param name="spec">Whether to read the spec surface's forms, which strict CEL refuses.</param>
+    /// <param name="definition">Whether the text is a named definition's value, which may be a lambda (spec only).</param>
+    /// <returns>The tree, or the diagnostics.</returns>
     internal static ParseResult Parse(Source source, bool spec, bool definition)
     {
         source ??= new Source(string.Empty);

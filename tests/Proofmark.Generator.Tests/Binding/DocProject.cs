@@ -21,6 +21,15 @@ internal sealed class DocProject
 
     public const string ClaimsPath = "/tests/claims/lib.claims";
 
+    private readonly List<KeyValuePair<string, string>> _globals = [];
+
+    /// <summary>The project with a build property the generator can see, as a CompilerVisibleProperty is: build_property.Name.</summary>
+    public DocProject With(string property, string value)
+    {
+        _globals.Add(new($"build_property.{property}", value));
+        return this;
+    }
+
     private static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
     internal static readonly Lazy<ImmutableArray<MetadataReference>> Platform = new(() =>
@@ -31,34 +40,44 @@ internal sealed class DocProject
         MetadataReference.CreateFromFile(typeof(Xunit.FactAttribute).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Xunit.TheoryDataRow).Assembly.Location),
         MetadataReference.CreateFromFile(typeof(Proofmark.Testing.ClaimCheck).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Proofmark.Expressions.Parser).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(Proofmark.Hosting.HostCatalog).Assembly.Location),
     ]);
 
-    private DocProject(Compilation library, MetadataReference reference, string libSource)
+    private DocProject(Compilation library, MetadataReference reference, IReadOnlyList<(string Path, string Text)> sources)
     {
         Library = library;
         LibraryReference = reference;
-        LibSource = libSource;
+        Sources = sources;
     }
 
     public Compilation Library { get; }
 
     public MetadataReference LibraryReference { get; }
 
-    public string LibSource { get; }
+    /// <summary>The library's source files, each forwarded to the generator as <c>&lt;ProofmarkDocProject&gt;</c> forwards it.</summary>
+    public IReadOnlyList<(string Path, string Text)> Sources { get; }
 
     /// <summary>A library from <paramref name="libSource"/>, which must compile.</summary>
-    public static DocProject Of(string libSource)
+    public static DocProject Of(string libSource) => Of([(LibPath, libSource)]);
+
+    /// <summary>A library from several source files, by path, which must compile together.</summary>
+    public static DocProject Of(IReadOnlyList<(string Path, string Text)> sources)
     {
-        var library = CSharpCompilation.Create(
-            "Lib",
-            [CSharpSyntaxTree.ParseText(libSource, Parse, LibPath)],
-            Platform.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var library = Compile(sources);
         using var image = new MemoryStream();
         var emitted = library.Emit(image);
         Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics));
-        return new DocProject(library, MetadataReference.CreateFromImage(image.ToArray()), libSource);
+        return new DocProject(library, MetadataReference.CreateFromImage(image.ToArray()), sources);
     }
+
+    /// <summary>The library's compilation over <paramref name="sources"/>, emitted or not.</summary>
+    public static CSharpCompilation Compile(IReadOnlyList<(string Path, string Text)> sources) =>
+        CSharpCompilation.Create(
+            "Lib",
+            sources.Select(static s => CSharpSyntaxTree.ParseText(s.Text, Parse, s.Path, System.Text.Encoding.UTF8)),
+            Platform.Value,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
     /// <summary>Runs the generator over a test project holding <paramref name="testSources"/>.</summary>
     public Generated Generate(params string[] testSources) => Generate(referenced: true, testSources);
@@ -78,12 +97,12 @@ internal sealed class DocProject
             testSources.Select((source, i) => CSharpSyntaxTree.ParseText(source, Parse, $"/tests/Test{i}.cs", System.Text.Encoding.UTF8)),
             referenced ? [.. Platform.Value, LibraryReference] : Platform.Value,
             options);
-        var additional = new Text(LibPath, LibSource);
+        AdditionalText[] additional = [.. Sources.Select(static s => new Text(s.Path, s.Text))];
         var driver = CSharpGeneratorDriver.Create(
             [new ClaimGenerator().AsSourceGenerator()],
-            [additional],
+            additional,
             Parse,
-            new Options(additional));
+            new Options(additional) { Globals = [.. _globals] });
         var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
         return new Generated(this, ran.GetRunResult(), output);
     }
@@ -104,7 +123,7 @@ internal sealed class DocProject
             [new ClaimGenerator().AsSourceGenerator()],
             [additional],
             Parse,
-            new Options(ClaimsFile.Metadata, additional));
+            new Options(ClaimsFile.Metadata, additional) { Globals = [.. _globals] });
         var ran = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out _, TestContext.Current.CancellationToken);
         return new Generated(this, ran.GetRunResult(), output);
     }
@@ -132,7 +151,10 @@ internal sealed class DocProject
         {
         }
 
-        public override AnalyzerConfigOptions GlobalOptions => None;
+        /// <summary>The build properties the project makes visible to the generator.</summary>
+        public KeyValuePair<string, string>[] Globals { get; init; } = [];
+
+        public override AnalyzerConfigOptions GlobalOptions => new Values(Globals);
 
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => None;
 

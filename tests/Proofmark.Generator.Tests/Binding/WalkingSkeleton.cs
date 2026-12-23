@@ -56,8 +56,9 @@ public sealed class WalkingSkeleton
     }
 
     /// <summary>
-    /// A claim on a conversion operator converts its operand, as the operator documents; a claim with inputs calls as any
-    /// other does, and a claim on an ordinary member has its type fixed by the call alone, so an unconverted value does
+    /// A claim on a conversion operator converts its operand, as the operator documents; a claim with inputs that never
+    /// applies it runs another member, which is PM0531, and a claim on an ordinary member has its type fixed by the call
+    /// alone, so an unconverted value does
     /// not hold.
     /// </summary>
     [Fact]
@@ -89,11 +90,16 @@ public sealed class WalkingSkeleton
             """;
         var generated = DocProject.Of(Meters).Generate("[assembly: Proofmark.Testing.ProofmarkFunctions(typeof(Lib.Units))]");
 
-        Assert.Empty(generated.Diagnostics);
+        Assert.Equal(
+            [
+                $"PM0531 {DocProject.LibPath}(8,9): '{Printed("3 ── CompareTo(3) ──▶ 0")}' runs int.CompareTo(int), not Meters.implicit operator Meters(int): a claim on an operator runs it; write it as the operator applied to operands of the types it takes",
+                $"PM0531 {DocProject.LibPath}(14,9): '{Printed("3 ──▶ M(3)")}' never calls Meters.Same(): a claim exercises its documented member; write it as a call of Same",
+            ],
+            generated.Diagnostics);
         var outcomes = await generated.RunTests();
         Assert.Null(outcomes["Meters_op_Implicit_Claims.Line_7"]);
-        Assert.Null(outcomes["Meters_op_Implicit_Claims.Line_8"]);
-        Assert.Equal($"PM0501 {Printed("3 ──▶ M(3)")} does not hold: it gave 3", outcomes["Meters_Same_Claims.Line_14"]!.Message);
+        Assert.False(outcomes.ContainsKey("Meters_op_Implicit_Claims.Line_8"));
+        Assert.False(outcomes.ContainsKey("Meters_Same_Claims.Line_14"));
     }
 
     [Fact]
@@ -195,5 +201,5 @@ public sealed class WalkingSkeleton
 
     /// <summary>A claim line as the printer writes it, so these tests follow the canonical notation.</summary>
     internal static string Printed(string line) =>
-        Scenarios.ClaimPrinter.TryPrintLine((Scenarios.Claim)Scenarios.ClaimParser.ParseLine(line, new(1, 1)).Line!, out var printed) ? printed : line;
+        Claims.ClaimPrinter.TryPrintLine((Claims.Claim)Claims.ClaimParser.ParseLine(line, new(1, 1)).Line!, out var printed) ? printed : line;
 }

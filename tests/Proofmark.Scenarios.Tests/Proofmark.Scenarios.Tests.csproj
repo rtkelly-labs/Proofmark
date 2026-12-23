@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Packages come from paket.references; target frameworks from tests/Directory.Build.props. -->
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\Proofmark.Scenarios\Proofmark.Scenarios.csproj" />
-  </ItemGroup>
-  <Import Project="..\..\.paket\Paket.Restore.targets" />
-</Project>

@@ -2,6 +2,10 @@ using Proofmark.Expressions;
 
 namespace Proofmark.Cel.Tests;
 
+/// <summary>
+/// The spec surface's reading of a text, through the internal mode Proofmark.Claims.SpecParser forwards to: these
+/// suites pin the spec forms where the grammar lives, and Proofmark.Claims.Tests pins the public front end.
+/// </summary>
 internal static class Spec
 {
     public static ParseResult Parse(string text) => Parse(new Source(text));

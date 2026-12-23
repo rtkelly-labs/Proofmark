@@ -1,20 +1,22 @@
+using System.Diagnostics;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Proofmark.Claims;
+using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.Binding;
 
 /// <summary>
 /// Binds doc claims to the members they document and writes each as an xUnit v3 test: one class per member, one test
 /// per claim line. A claim that does not parse keeps its parser's code; a name nothing defines, or a form not run yet,
-/// is a PM052x; and the tests are compiled once against the real compilation, so a claim C# can't compile (a type it
+/// is a PM052x or PM053x; and the tests are compiled once against the real compilation, so a claim C# can't compile (a type it
 /// can't infer, an argument that doesn't fit) is PM0524 at the claim's line and is left out. The compiler never sees a
 /// generated line that fails, so no <c>CSxxxx</c> reaches the user.
 /// <code>
@@ -39,6 +41,7 @@ internal static class ClaimBinder
         IReadOnlyList<DocMember> own,
         IReadOnlyList<LibraryMember> library,
         IReadOnlyList<WiringModel> wirings,
+        bool timed,
         CancellationToken cancellationToken)
     {
         if (compilation.GetTypeByMetadataName("Xunit.FactAttribute") is null || compilation.GetTypeByMetadataName("Proofmark.Testing.ClaimCheck") is null)
@@ -48,13 +51,16 @@ internal static class ClaimBinder
 
         var scope = ClaimScope.Of(compilation);
         var diagnostics = new List<ClaimDiagnostic>();
+
+        // A .claims header that names a member gives one member per member its claims call, each with its own ID.
+        own = [.. own.SelectMany(member => ClaimsHeader.Names(member.DocId) ? HeaderMembers.Expand(member, compilation, diagnostics) : [member])];
         var bound = new List<(TestClass Class, DocTarget Target)>();
         var members = own.Select(member => (member, DocumentationCommentId.GetFirstSymbolForDeclarationId(member.DocId, compilation), (MemberKey?)null))
             .Concat(library.Select(lib => (lib.Member, Resolve(lib.Key, compilation), (MemberKey?)lib.Key)))
             .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
             .ThenBy(m => m.Item1.Spot.Line);
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Pending(compilation, wirings) { Generics = scope.Generics };
+        var pending = new Pending(compilation, wirings) { Generics = scope.Generics, Timed = timed };
         foreach (var diagnostic in wirings.SelectMany(wiring => wiring.Diagnostics))
         {
             diagnostics.Add(ClaimWiring.From(diagnostic));
@@ -64,6 +70,16 @@ internal static class ClaimBinder
             cancellationToken.ThrowIfCancellationRequested();
             if (member.Kind == DocMemberKind.Type)
             {
+                continue;
+            }
+
+            // A member no claim form documents would get tests that never touch it, so its claims are reported, not run.
+            if (Unclaimed(member.Kind) is { } noun)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.Unclaimed,
+                    $"'{member.Name}' is {noun}, and a claim documents a method, constructor, operator or property, so its claims are not run; move them to one",
+                    member.Spot));
                 continue;
             }
 
@@ -81,7 +97,12 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
-            var cases = Cases(member, target, symbol, scope, diagnostics, pending, cancellationToken);
+            var started = Stopwatch.GetTimestamp();
+            var cases = Cases(member, target, symbol, scope.Importing(member.Imports), diagnostics, pending, cancellationToken);
+            if (timed)
+            {
+                diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.Timing, $"claims bound in {Microseconds(started)} µs (measured when last bound)", member.Spot));
+            }
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
@@ -106,19 +127,50 @@ internal static class ClaimBinder
             : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(projections))]) };
     }
 
+    /// <summary>
+    /// The whole microseconds since <paramref name="started"/>, for PM0539, whose fixed form a profiler reads: "bound in
+    /// 812 µs (measured when last bound)". A build whose inputs did not change reports the times its binding measured.
+    /// </summary>
+    private static string Microseconds(long started) =>
+        ((Stopwatch.GetTimestamp() - started) * 1_000_000 / Stopwatch.Frequency).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string? Unclaimed(DocMemberKind kind) => kind switch
+    {
+        DocMemberKind.Indexer => "an indexer",
+        DocMemberKind.Event => "an event",
+        DocMemberKind.Field => "a field",
+        DocMemberKind.Finalizer => "a finalizer",
+        _ => null,
+    };
+
     /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
     internal static ISymbol? Resolve(MemberKey key, Compilation compilation)
     {
         var type = compilation.GetTypeByMetadataName(key.Type);
         var candidates = type?.GetMembers(key.Name).Where(member => Fits(member, key)).ToList() ?? [];
+        if (candidates.Count == 0 && type is not null)
+        {
+            // An explicit interface implementation (int IShape.G()) is named for its interface's member.
+            candidates = [.. type.GetMembers().Where(member => Implements(member) == key.Name && Fits(member, key))];
+        }
+
         return candidates.Count == 1 ? candidates[0] : null;
     }
+
+    /// <summary>The name of the interface member <paramref name="member"/> explicitly implements; null when it implements none.</summary>
+    private static string? Implements(ISymbol member) => member switch
+    {
+        IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } method => method.ExplicitInterfaceImplementations[0].Name,
+        IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 } property => property.ExplicitInterfaceImplementations[0].Name,
+        _ => null,
+    };
 
     private static bool Fits(ISymbol member, MemberKey key) => member is IMethodSymbol method
         ? key.Kind != DocMemberKind.Property
             && method.TypeParameters.Length == key.Arity
             && method.Parameters.Length == key.Parameters.Count
             && method.Parameters.Select(p => MemberKey.Normalize(p.Type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat))).SequenceEqual(key.Parameters)
+            && (key.Returns.Length == 0 || MemberKey.Normalize(method.ReturnType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)) == key.Returns)
         : key.Kind == DocMemberKind.Property && member is IPropertySymbol;
 
     private static List<TestCase> Cases(
@@ -131,26 +183,103 @@ internal static class ClaimBinder
         CancellationToken cancellationToken)
     {
         var cases = new List<TestCase>();
-        foreach (var block in member.Blocks.Where(block => block.Lang != DocText.Gherkin))
+        var ordinal = 0;
+        foreach (var block in member.Blocks)
         {
+            ordinal++;
+            // A block that never closes runs to the comment's end, prose and all, so none of it is read as claims.
+            if (block.Unclosed)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.UnclosedBlock,
+                    "this <code> block has claims but never closes, so they are not run; end it with </code>",
+                    block.Lines[0].Spot));
+                continue;
+            }
+
+            if (block.Lang == DocText.Gherkin)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.NotRunYet,
+                    "a Gherkin block in a doc comment is not run as a test yet; write its scenarios as claims to run them",
+                    block.Lines[0].Spot));
+                continue;
+            }
+
             var text = string.Join("\n", block.Lines.Select(line => line.Text));
             var parsed = ClaimParser.ParseBlock(text, new Position(1, 1), cancellationToken);
             var refused = new HashSet<int>();
             foreach (var diagnostic in parsed.Diagnostics)
             {
                 _ = refused.Add(diagnostic.Position.Line);
-                diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, diagnostic.Message, Spot(block, diagnostic.Position)));
+                // A position the message names, the first of two definitions, is the source's too, never the block's.
+                var message = diagnostic.MessageWith(place => Spot(block, place).Place);
+                diagnostics.Add(new ClaimDiagnostic(diagnostic.Code, message, Spot(block, diagnostic.Position)));
             }
 
-            var definitions = parsed.Lines.OfType<ClaimDefinition>()
+            var all = parsed.Lines.OfType<ClaimDefinition>().ToList();
+            var definitions = all
                 .Where(definition => definition.Value.Expression is not null)
                 .GroupBy(definition => definition.Name.Text, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
-            foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
+            var defined = new BlockDefinitions(
+                definitions,
+                [.. all.Where(definition => definition.Value.Expression is null || ClaimSteps.Refusal(definition.Value.Expression) is not null).Select(definition => definition.Name.Text)],
+                all.GroupBy(definition => definition.Name.Text, StringComparer.Ordinal).ToDictionary(group => group.Key, group => Spot(block, group.First().Name.Position).Line, StringComparer.Ordinal));
+            // Each definition reports its own refusal at its line, once, whatever the claims that use it fail on first.
+            foreach (var definition in definitions.Values)
             {
-                if (Case(claim, block, text, target, symbol, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
+                // A step with a '_' has no value to lower alone; one with a '_' a step can't have is refused at it.
+                if (ClaimSteps.Refusal(definition.Expression!) is { } wrong)
                 {
-                    cases.Add(test);
+                    diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.NotRunYet, wrong, Spot(block, text, definition.Span.Start)));
+                    continue;
+                }
+
+                if (ClaimSteps.Holed(definition.Expression!))
+                {
+                    continue;
+                }
+
+                var alone = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused };
+                if (alone.Untyped(definition.Expression!, definition.Span.Start) is null && alone.Failure is { } failure
+                    && failure.Offset >= definition.Span.Start && failure.Offset < definition.Span.End)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(failure.Id, failure.Message, Spot(block, text, failure.Offset)));
+                }
+            }
+
+            // A claim's key is its source, its block's ordinal and its own, the same wherever the source is built:
+            // M:Lib.Calc.Add(System.Int32,System.Int32)#1.2, or claims/lib.claims#3.1, a file's header being its block.
+            var source = member.Source.Length > 0 ? member.Source : $"{target.DocId}#{ordinal}";
+            for (var index = 0; index < parsed.Claims.Count; index++)
+            {
+                var claim = parsed.Claims[index];
+                if (refused.Contains(claim.Location.Line))
+                {
+                    continue;
+                }
+
+                // A step the operation names is applied: its call, the input at its first place or its '_'.
+                var applied = ClaimSteps.Apply(claim, definitions, (call, at) => call.Function == target.Name && at < target.Parameters.Count ? target.Parameters[at] : null, out var step, out var misapplied);
+                if (misapplied is not null)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.NotRunYet, misapplied, Spot(block, claim.Location)));
+                    continue;
+                }
+
+                var started = Stopwatch.GetTimestamp();
+                var made = Case(applied, block, text, target, symbol, scope, defined, diagnostics, pending, claim, step, cancellationToken);
+                if (pending.Timed)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(ClaimDiagnostics.Timing, $"bound in {Microseconds(started)} µs (measured when last bound)", Spot(block, claim.Location)));
+                }
+
+                if (made is { } test)
+                {
+                    var place = block.Lines[claim.Location.Line - 1].Ordinal;
+                    var key = $"{source}.{(place > 0 ? place : index + 1)}";
+                    cases.Add(test with { Traits = EquatableArray.From([.. test.Traits, new TestTrait("Claim", key)]), Timed = key });
                 }
             }
         }
@@ -165,13 +294,17 @@ internal static class ClaimBinder
         DocTarget target,
         ISymbol symbol,
         ClaimScope scope,
-        IReadOnlyDictionary<string, ClaimText> definitions,
+        BlockDefinitions defined,
         List<ClaimDiagnostic> diagnostics,
         Pending pending,
+        Claim written,
+        string? step,
         CancellationToken cancellationToken)
     {
         var spot = Spot(block, claim.Location);
-        var printed = ClaimPrinter.TryPrintLine(claim, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
+        var printed = ClaimPrinter.TryPrintLine(written, out var line) ? line : block.Lines[claim.Location.Line - 1].Text;
+        // A claim that applies a step says which call the step is, in what its check reports: (batch3 is Batch(3)).
+        var said = step is null ? printed : $"{printed} ({step})";
         string? NotYet(string id, string message)
         {
             diagnostics.Add(new ClaimDiagnostic(id, message, spot));
@@ -182,7 +315,8 @@ internal static class ClaimBinder
         // Given sets up a stand-in, which nothing generates yet: run without it, the claim would test something else.
         var names = ClaimWiring.Names(claim);
         var wired = names.Count > 0 && pending.Wirings.Count == 1;
-        var lowering = new ClaimLowering(scope, target, definitions);
+        var definitions = defined.Definitions;
+        var lowering = new ClaimLowering(scope, target, definitions) { Refused = defined.Refused, Gives = ClaimTyping.ResultOf(symbol), Notes = Prose(claim) };
         var setup = wired
             ? ClaimWiring.Compose(claim, names, pending.Wirings[0], pending.Compilation, lowering, spot, pending.Composed, diagnostics, cancellationToken)
             : null;
@@ -200,9 +334,10 @@ internal static class ClaimBinder
             _ when names.Count > 0 && pending.Wirings.Count > 1 => NotYet(ClaimDiagnostics.NotRunYet, $"the claim names {names[0]}, and {pending.Wirings.Count} classes are [ProofmarkWiring]; keep one"),
             _ when wired && setup is null => null,
             _ when !wired && claim.Given.Count > 0 => NotYet(ClaimDiagnostics.NotRunYet, $"'given {claim.Given[0].Text.Text}' sets up a stand-in or a fake, which is not run as a test yet"),
-            ThenRuns runs => Runs(lowering, claim, runs, printed, out refused),
-            ThenThrows throws => Throws(lowering, claim, throws, printed),
-            var outcome => Gives(lowering, claim, outcome.Text, printed, target.IsConversion, out untyped),
+            ThenRuns runs => Runs(lowering, claim, runs, said, out refused),
+            ThenThrows throws => Throws(lowering, claim, throws, said),
+            var outcome when lowering.Completes(outcome.Text) => Completes(lowering, claim, said),
+            var outcome => Gives(lowering, claim, outcome.Text, said, target.IsConversion, out untyped),
         };
 
         // A check on a stand-in that nothing records could never fail, so the claim is not run until one does.
@@ -236,6 +371,7 @@ internal static class ClaimBinder
             var typing = new ClaimTyping(pending.Compilation, scope, symbol);
             var cast = new ClaimLowering(scope, target, definitions, typing)
             {
+                Notes = Prose(claim),
                 CastsBare = true,
                 Checked = standIns,
                 Outcome = claim.Then[0] is ThenValue value ? value.Text.Expression : null,
@@ -244,9 +380,10 @@ internal static class ClaimBinder
             var castUntyped = default(string);
             var castCode = claim.Then[0] switch
             {
-                ThenRuns castRuns => Runs(cast, claim, castRuns, printed, out _),
-                ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
-                var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
+                ThenRuns castRuns => Runs(cast, claim, castRuns, said, out _),
+                ThenThrows castThrows => Throws(cast, claim, castThrows, said),
+                var outcome when cast.Completes(outcome.Text) => Completes(cast, claim, said),
+                var outcome => Gives(cast, claim, outcome.Text, said, target.IsConversion, out castUntyped),
             };
             // A claim that never says one of a generic documented member's type parameters can't be pinned to it, and as
             // written C# can bind another overload of the name: it is PM0527, in claim terms, and nothing is invented.
@@ -281,24 +418,37 @@ internal static class ClaimBinder
                 }
             }
 
-            // A pinned claim on an overloaded member, or on a conversion a cast may not apply, is checked for the member
-            // its call binds once it compiles (PM0531).
-            var checks = cast.Pinned && !typing.Vague && (typing.Overloaded || target.IsConversion);
+            // A claim C# can bind to another member is checked for the member its call binds once it compiles (PM0531):
+            // one on an overloaded member, an extension method a receiver's own member of the name hides, a generic
+            // member whose type arguments C# infers, or a conversion a cast may not apply, and any claim on an operator,
+            // whose operands pick it.
+            var checks = (cast.Pinned && (typing.Overloaded || target.IsExtension || typing.Vague || target.IsConversion))
+                || target.Kind is DocMemberKind.Operator or DocMemberKind.Property;
             code = bodies[0];
             var (projected, asks) = scope.Generics.Count == 0 ? ([], false) : Projected(typing, cast.Outcome, scope.Generics);
             pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString())
             {
                 Projected = projected,
                 Asks = asks,
-                Pins = checks ? target.DocId : null,
+                Pins = target.DocId,
+                Named = target.Name,
+                Exact = checks,
             };
-            pending.Pins |= checks;
             pending.Composed += setup is null ? 0 : 1;
         }
 
         if (code is null)
         {
-            if (lowering.Failure is { } failure)
+            // A claim a definition's refusal failed says so, naming it. The definition reported its own refusal at its line
+            // (Cases), once, however many claims use it; lowering stops at its first failure, so that refusal is the claim's.
+            if (lowering.RefusedDefinition is { } name)
+            {
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.RefusedDefinition,
+                    $"'{printed}' uses {name}, whose definition at line {defined.Lines[name]} is refused, so the claim is not run; fix the definition",
+                    spot));
+            }
+            else if (lowering.Failure is { } failure)
             {
                 diagnostics.Add(new ClaimDiagnostic(failure.Id, failure.Message, Spot(block, text, failure.Offset)));
             }
@@ -327,6 +477,14 @@ internal static class ClaimBinder
         }
 
         untyped = $"await {Check}GivesEqual({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});";
+
+        // An outcome with holes is a pattern, of no type the call's can be: it is only matched, as any value.
+        if (lowering.Patterned)
+        {
+            (var patterned, untyped) = (untyped, null);
+            return patterned;
+        }
+
         return conversion && claim.When.Inputs.Count == 0
             ? $"await {Check}Converts({XunitV3Emitter.Literal(printed)}, () => {call}, () => {value});"
             : $"await {Check}Of(() => {call}).Gives({XunitV3Emitter.Literal(printed)}, () => {value});";
@@ -371,6 +529,12 @@ internal static class ClaimBinder
 
     private static string Indent(string lines) =>
         string.Concat(lines.Split('\n').Where(line => line.Length > 0).Select(line => "    " + line + "\n"));
+
+    /// <summary>The check that the call completes, for a bare <c>runs</c> outcome: whatever it gives, a void call too.</summary>
+    private static string? Completes(ClaimLowering lowering, Claim claim, string printed) =>
+        lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call
+            ? $"await {Check}Completes({XunitV3Emitter.Literal(printed)}, () => {call});"
+            : null;
 
     private static string? Throws(ClaimLowering lowering, Claim claim, ThenThrows throws, string printed) =>
         lowering.Call(claim.When.Inputs, claim.When.Operation) is { } call && lowering.ExceptionType(throws.Exception) is { } exception
@@ -434,8 +598,14 @@ internal static class ClaimBinder
                 {
                     diagnostics.Add(new ClaimDiagnostic(
                         ClaimDiagnostics.Unpinned,
-                        failed[test].Message.Length == 0
+                        !pending.Claims[test.Spot].Exact
+                            ? $"'{test.DisplayName}' {(failed[test].Message.Length == 0 ? "never calls" : $"calls {failed[test].Message}, never")} {target.Display}: a claim exercises its documented member; write it as a call of {target.Name}"
+                            : failed[test].Message.Length == 0
                             ? $"'{test.DisplayName}' applies no conversion, not {target.Display}: its value is already what the operator gives; give a value of the type the operator takes"
+                            : target.Kind == DocMemberKind.Property
+                            ? $"'{test.DisplayName}' reads {failed[test].Message}, never {target.Display}: a claim on a property reads it; write it as the property of a value, such as x -- {target.Name}"
+                            : target.Kind == DocMemberKind.Operator
+                            ? $"'{test.DisplayName}' runs {failed[test].Message}, not {target.Display}: a claim on an operator runs it; write it as the operator applied to operands of the types it takes"
                             : $"'{test.DisplayName}' calls {failed[test].Message}, not {target.Display}: C# picks that overload for these arguments whatever types the call writes; give arguments only {target.Display} takes",
                         test.Spot));
                     continue;
@@ -541,13 +711,14 @@ internal static class ClaimBinder
     }
 
     /// <summary>
-    /// Each claim of the class pinned to an overloaded member that compiled but whose checked call C# binds to another
-    /// member, failed as PM0531 with that member: an overload whose parameters, its type arguments written, are no less
-    /// specific for the arguments, which no cast can make C# pass over.
+    /// Each claim of the class that compiled but never exercises its documented member, failed as PM0531 with what it
+    /// calls instead: one that calls another member (Sum under Add), or, where C# can bind another member as written, one
+    /// whose checked call binds another overload, whose parameters, its type arguments written, are no less specific
+    /// for the arguments, which no cast can make C# pass over.
     /// </summary>
     private static void Unpinned(SemanticModel model, TestClass testClass, Dictionary<TestCase, (string Id, string Message)> failed, Pending pending, CancellationToken cancellationToken)
     {
-        var pinned = testClass.Cases.Where(test => !failed.ContainsKey(test) && pending.Claims[test.Spot].Pins is not null).ToList();
+        var pinned = testClass.Cases.Where(test => !failed.ContainsKey(test)).ToList();
         // A pinned claim's first check is its call's; its body is one expression, the call.
         foreach (var call in model.SyntaxTree.GetRoot(cancellationToken).DescendantNodes().OfType<InvocationExpressionSyntax>())
         {
@@ -566,17 +737,95 @@ internal static class ClaimBinder
                 body = parenthesized.Expression;
             }
 
-            var called = model.GetSymbolInfo(body, cancellationToken).Symbol?.OriginalDefinition;
-            if (called is null)
+            // The bound member as constructed (IComparable<Circle>.CompareTo) finds its implementation; its definition names it.
+            var bound = model.GetSymbolInfo(body, cancellationToken).Symbol;
+            var called = bound?.OriginalDefinition;
+            var pins = pending.Claims[test.Spot].Pins;
+            var documented = new Lazy<ISymbol?>(() => Documented(pins, model.Compilation));
+            if (pins.StartsWith("P:", StringComparison.Ordinal) || !pending.Claims[test.Spot].Exact)
+            {
+                // A claim exercises its documented member somewhere in its call (Date.Min.PlusDays(1) reads Min); one that
+                // never does (Sum(a, b) under Add, Other.Add(a, b) under Day.Add) passes without it.
+                // The call itself is usually the member; otherwise only a name spelled as the member, a construction or an
+                // element access can bind it, so only those are bound.
+                var named = pending.Claims[test.Spot].Named;
+                if (!Exercises(bound, pins, documented) && !body.DescendantNodesAndSelf()
+                    .Where(node => node is BaseObjectCreationExpressionSyntax or ElementAccessExpressionSyntax || (node is SimpleNameSyntax name && name.Identifier.ValueText == named))
+                    .Any(node => Exercises(model.GetSymbolInfo(node, cancellationToken).Symbol, pins, documented)))
+                {
+                    failed[test] = (ClaimDiagnostics.Unpinned, called?.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
+                        ?? (pending.Claims[test.Spot].Exact ? body.ToString() : ""));
+                }
+            }
+            else if (called is null)
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, "");
             }
-            else if (called.GetDocumentationCommentId() != pending.Claims[test.Spot].Pins)
+            else if (!Exercises(bound, pins, documented))
             {
                 failed[test] = (ClaimDiagnostics.Unpinned, called.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
             }
         }
     }
+
+    /// <summary>
+    /// Whether a call of <paramref name="called"/> exercises the member documented as <paramref name="pins"/>: it is that
+    /// member, or one C# dispatches between it and: an override along the chain, or an interface member and its
+    /// implementation, either way round (a claim on Base.F calling Derived.F, or on an explicit IShape.G calling IShape.G).
+    /// </summary>
+    private static bool Exercises(ISymbol? called, string pins, Lazy<ISymbol?> documentedSymbol)
+    {
+        // Only a member is exercised: a name that binds a type or a namespace (Day in new Day(3)) never is.
+        if (called is not (IMethodSymbol or IPropertySymbol or IFieldSymbol))
+        {
+            return false;
+        }
+
+        for (var member = called; member is not null; member = Overridden(member))
+        {
+            if (member.OriginalDefinition.GetDocumentationCommentId() == pins
+                || member.ContainingType.AllInterfaces.SelectMany(face => face.GetMembers())
+                    .Any(face => face.OriginalDefinition.GetDocumentationCommentId() == pins
+                        && SymbolEqualityComparer.Default.Equals(member.ContainingType.FindImplementationForInterfaceMember(face)?.OriginalDefinition, member.OriginalDefinition)))
+            {
+                return true;
+            }
+        }
+
+        // The documented member overrides or implements what the claim calls: a receiver typed as the base or interface.
+        var documented = documentedSymbol.Value;
+        if (documented is not null && called.ContainingType.TypeKind == Microsoft.CodeAnalysis.TypeKind.Interface)
+        {
+            return SymbolEqualityComparer.Default.Equals(documented.ContainingType.FindImplementationForInterfaceMember(called), documented);
+        }
+
+        for (var member = documented; member is not null; member = Overridden(member))
+        {
+            if (SymbolEqualityComparer.Default.Equals(member.OriginalDefinition, called.OriginalDefinition))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The member a doc ID names. Roslyn can't read back a generic explicit implementation's ID
+    /// (<c>M:Lib.Circle.System#IComparable{Lib#Circle}#CompareTo(Lib.Circle)</c>), so its type's members are searched; the
+    /// type's own ID, everything before the member's name, always reads back, as the member came from this compilation.
+    /// </summary>
+    private static ISymbol? Documented(string pins, Compilation compilation) =>
+        DocumentationCommentId.GetFirstSymbolForDeclarationId(pins, compilation)
+            ?? ((INamespaceOrTypeSymbol)DocumentationCommentId.GetFirstSymbolForDeclarationId("T:" + pins.Substring(2, pins.Split('(')[0].LastIndexOf('.') - 2), compilation)!)
+                .GetMembers().FirstOrDefault(member => member.GetDocumentationCommentId() == pins);
+
+    private static ISymbol? Overridden(ISymbol member) => member switch
+    {
+        IMethodSymbol method => method.OverriddenMethod,
+        IPropertySymbol property => property.OverriddenProperty,
+        _ => null,
+    };
 
     private static void Collect(ITypeSymbol type, IReadOnlyList<GenericProjection> generics, List<Projection> into)
     {
@@ -676,6 +925,7 @@ internal static class ClaimBinder
                 if (test is not null && !failed.ContainsKey(test))
                 {
                     failed[test] = (error.Id, error.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+                    Placed(trees[i], error, test, pending);
                 }
             }
 
@@ -684,15 +934,66 @@ internal static class ClaimBinder
                 Closed(model, classes[i], failed, pending, cancellationToken);
             }
 
-            if (pending.Pins)
-            {
-                Unpinned(model, classes[i], failed, pending, cancellationToken);
-            }
+            Unpinned(model, classes[i], failed, pending, cancellationToken);
 
             checks.Add(new ClassCheck(classes[i], texts[i], failed, warned));
         }
 
         return checks;
+    }
+
+    /// <summary>The errors C# gives a double where a place needs another number type: an argument, a conversion, an assignment.</summary>
+    private static readonly HashSet<string> Narrowed = new(StringComparer.Ordinal) { "CS1503", "CS0030", "CS0266", "CS0664" };
+
+    /// <summary>A conversion C# refuses to one of .NET's own number types, which takes no fractional literal.</summary>
+    private static readonly System.Text.RegularExpressions.Regex BuiltInNumber = new(
+        "to '(sbyte|byte|short|ushort|int|uint|long|ulong|char|double|nint|nuint)\\??'", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    /// <summary>
+    /// A number literal takes its place's type: when C# refuses the one fractional literal an error points at, as a
+    /// double where a decimal or a float goes, the claim is tried next with that literal written for the place
+    /// (<c>Money(2.5)</c> as <c>Money(2.5m)</c>), from the claim's own digits, one literal at a time. A literal the place
+    /// can't hold exactly, out of its range or past its precision, is left as it is, and C#'s error names the place.
+    /// </summary>
+    private static void Placed(SyntaxTree tree, Microsoft.CodeAnalysis.Diagnostic error, TestCase test, Pending pending)
+    {
+        var message = error.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+        var literals = Narrowed.Contains(error.Id)
+            ? tree.GetRoot().FindNode(error.Location.SourceSpan).DescendantNodesAndSelf()
+                .OfType<LiteralExpressionSyntax>().Where(literal => literal.Token.Value is double).ToList()
+            : [];
+        // C# names a decimal or float place; a conversion to a type of the claim's own (Money from 2.5) is tried as a
+        // decimal, and one to another of .NET's numbers (5.0 at an int) is not a place a fractional literal fits.
+        var suffix = message.Contains("to 'float'") ? "f"
+            : message.Contains("to 'decimal'") || (error.Id is "CS0030" or "CS0266" && !BuiltInNumber.IsMatch(message)) ? "m"
+            : null;
+        if (suffix is null || literals.Count != 1 || !Holds(literals[0].Token.Text, suffix))
+        {
+            return;
+        }
+
+        // The literal's place among the body's literals of the same text, found again in the body's code.
+        var literal = literals[0].Token;
+        var method = literals[0].Ancestors().OfType<MethodDeclarationSyntax>().First();
+        var before = method.DescendantTokens().Count(token => token.Text == literal.Text && token.SpanStart < literal.SpanStart);
+        var candidates = pending.Claims[test.Spot];
+        var code = test.Body[0].Code;
+        var at = System.Text.RegularExpressions.Regex.Matches(code, $@"(?<![\w.]){System.Text.RegularExpressions.Regex.Escape(literal.Text)}(?![\w.])")[before].Index + literal.Text.Length;
+        var next = candidates.Bodies.ToList().IndexOf(code) + 1;
+        pending.Claims[test.Spot] = candidates with { Bodies = [.. candidates.Bodies.Take(next), code.Insert(at, suffix), .. candidates.Bodies.Skip(next)] };
+    }
+
+    /// <summary>
+    /// Whether a fractional literal's digits fit a decimal (<c>m</c>: in range, at most 28 significant digits) or a float
+    /// (<c>f</c>: its shortest float form the same digits).
+    /// </summary>
+    private static bool Holds(string digits, string suffix)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var mantissa = digits.Split('e', 'E')[0].Replace(".", "").TrimStart('0');
+        return suffix == "m"
+            ? decimal.TryParse(digits, System.Globalization.NumberStyles.Float, invariant, out _) && mantissa.Length <= 28
+            : float.Parse(digits, invariant).ToString("R", invariant) == double.Parse(digits, invariant).ToString("R", invariant);
     }
 
     /// <summary>The class's source, then each of its claims' fakes, whose places in the text are added to <paramref name="regions"/>.</summary>
@@ -754,6 +1055,9 @@ internal static class ClaimBinder
     }
 
     /// <summary>Where a block position is in the source: its doc line, and the column the decoded text maps back to.</summary>
+    /// <summary>A claim's prose notes, as written.</summary>
+    private static IReadOnlyList<string> Prose(Claim claim) => [.. claim.Notes.OfType<ProseNote>().Select(note => note.Text.Text)];
+
     private static SourceSpot Spot(DocBlock block, Position position)
     {
         var line = block.Lines[Math.Min(position.Line, block.Lines.Count) - 1];
@@ -799,15 +1103,21 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
     /// <summary>The generic projections, each registered for the closed types of it the kept claims compare.</summary>
     public IReadOnlyList<GenericProjection> Generics { get; init; } = [];
 
+    /// <summary>Whether each claim reports how long it took to bind, PM0539: the build set ProofmarkTimings=true.</summary>
+    public bool Timed { get; init; }
+
     /// <summary>Each closed type of a generic projection's type a kept claim compares, with the projection.</summary>
     public List<Projection> Projected { get; } = [];
 
     /// <summary>How many claims composed a wiring so far, which numbers their fakes.</summary>
     public int Composed { get; set; }
-
-    /// <summary>Whether a claim is pinned to an overloaded member, so the compile check checks what its calls bind.</summary>
-    public bool Pins { get; set; }
 }
+
+/// <summary>A block's definitions: those that parsed, the names of those that did not, and each name's doc line.</summary>
+/// <param name="Definitions">The definitions that parsed, by name; the first of a name.</param>
+/// <param name="Refused">The names of the definitions that did not parse.</param>
+/// <param name="Lines">The doc line of each name's first definition.</param>
+internal sealed record BlockDefinitions(IReadOnlyDictionary<string, ClaimText> Definitions, IReadOnlyCollection<string> Refused, IReadOnlyDictionary<string, int> Lines);
 
 /// <summary>
 /// What the compile check can try for one claim: the bodies its test can take, in the order they are tried (as the
@@ -825,8 +1135,17 @@ internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyLi
     /// <summary>Whether its typing leaves open a result that names a projected type, for the compile check to ask C#.</summary>
     public bool Asks { get; init; }
 
-    /// <summary>The doc ID of the overloaded member the claim is pinned to, whose bound call the compile check checks; null for none.</summary>
-    public string? Pins { get; init; }
+    /// <summary>The doc ID of the claim's documented member, which its checked call must exercise.</summary>
+    public string Pins { get; init; } = "";
+
+    /// <summary>The member's name in a claim, so the check binds only the names that could call it.</summary>
+    public string Named { get; init; } = "";
+
+    /// <summary>
+    /// Whether the checked call itself must bind the member (an overload, an extension, a generic member, a conversion or
+    /// an operator, which C# can bind to another member as written), rather than only use it somewhere.
+    /// </summary>
+    public bool Exact { get; init; }
 }
 
 /// <summary>

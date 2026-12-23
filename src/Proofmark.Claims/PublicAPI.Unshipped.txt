@@ -1,0 +1,531 @@
+#nullable enable
+Proofmark.Claims.Claim
+Proofmark.Claims.Claim.<Clone>$() -> Proofmark.Claims.Claim!
+Proofmark.Claims.Claim.Claim(Proofmark.Claims.ClaimOrigin! Origin, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimGiven!>! Given, Proofmark.Claims.ClaimWhen! When, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimOutcome!>! Then, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimNote!>! Notes, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimExamples!>! Examples) -> void
+Proofmark.Claims.Claim.Deconstruct(out Proofmark.Claims.ClaimOrigin! Origin, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimGiven!>! Given, out Proofmark.Claims.ClaimWhen! When, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimOutcome!>! Then, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimNote!>! Notes, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimExamples!>! Examples) -> void
+Proofmark.Claims.Claim.Equals(Proofmark.Claims.Claim? other) -> bool
+Proofmark.Claims.Claim.Examples.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimExamples!>!
+Proofmark.Claims.Claim.Examples.init -> void
+Proofmark.Claims.Claim.Given.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimGiven!>!
+Proofmark.Claims.Claim.Given.init -> void
+Proofmark.Claims.Claim.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Claim.Notes.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimNote!>!
+Proofmark.Claims.Claim.Notes.init -> void
+Proofmark.Claims.Claim.Origin.get -> Proofmark.Claims.ClaimOrigin!
+Proofmark.Claims.Claim.Origin.init -> void
+Proofmark.Claims.Claim.Then.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimOutcome!>!
+Proofmark.Claims.Claim.Then.init -> void
+Proofmark.Claims.Claim.When.get -> Proofmark.Claims.ClaimWhen!
+Proofmark.Claims.Claim.When.init -> void
+Proofmark.Claims.ClaimBlockResult
+Proofmark.Claims.ClaimBlockResult.<Clone>$() -> Proofmark.Claims.ClaimBlockResult!
+Proofmark.Claims.ClaimBlockResult.Claims.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Claim!>!
+Proofmark.Claims.ClaimBlockResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Claims.ClaimBlockResult.Equals(Proofmark.Claims.ClaimBlockResult? other) -> bool
+Proofmark.Claims.ClaimBlockResult.Lines.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.IClaimLine!>!
+Proofmark.Claims.ClaimDefinition
+Proofmark.Claims.ClaimDefinition.<Clone>$() -> Proofmark.Claims.ClaimDefinition!
+Proofmark.Claims.ClaimDefinition.ClaimDefinition(Proofmark.Claims.ClaimText! Name, Proofmark.Claims.ClaimText! Value) -> void
+Proofmark.Claims.ClaimDefinition.Deconstruct(out Proofmark.Claims.ClaimText! Name, out Proofmark.Claims.ClaimText! Value) -> void
+Proofmark.Claims.ClaimDefinition.Equals(Proofmark.Claims.ClaimDefinition? other) -> bool
+Proofmark.Claims.ClaimDefinition.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.ClaimDefinition.Name.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ClaimDefinition.Name.init -> void
+Proofmark.Claims.ClaimDefinition.Value.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ClaimDefinition.Value.init -> void
+Proofmark.Claims.ClaimExamples
+Proofmark.Claims.ClaimExamples.<Clone>$() -> Proofmark.Claims.ClaimExamples!
+Proofmark.Claims.ClaimExamples.ClaimExamples(Proofmark.Expressions.Position Location, string! Name, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! Tags, System.Collections.Generic.IReadOnlyList<string!>! Columns, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimText!>!>! Rows) -> void
+Proofmark.Claims.ClaimExamples.Columns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Proofmark.Claims.ClaimExamples.Columns.init -> void
+Proofmark.Claims.ClaimExamples.Deconstruct(out Proofmark.Expressions.Position Location, out string! Name, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! Tags, out System.Collections.Generic.IReadOnlyList<string!>! Columns, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimText!>!>! Rows) -> void
+Proofmark.Claims.ClaimExamples.Equals(Proofmark.Claims.ClaimExamples? other) -> bool
+Proofmark.Claims.ClaimExamples.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.ClaimExamples.Location.init -> void
+Proofmark.Claims.ClaimExamples.Name.get -> string!
+Proofmark.Claims.ClaimExamples.Name.init -> void
+Proofmark.Claims.ClaimExamples.Rows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimText!>!>!
+Proofmark.Claims.ClaimExamples.Rows.init -> void
+Proofmark.Claims.ClaimExamples.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.ClaimExamples.Tags.init -> void
+Proofmark.Claims.ClaimInput
+Proofmark.Claims.ClaimInput.<Clone>$() -> Proofmark.Claims.ClaimInput!
+Proofmark.Claims.ClaimInput.ClaimInput(Proofmark.Claims.ClaimText? Name, Proofmark.Claims.ClaimText! Value) -> void
+Proofmark.Claims.ClaimInput.Deconstruct(out Proofmark.Claims.ClaimText? Name, out Proofmark.Claims.ClaimText! Value) -> void
+Proofmark.Claims.ClaimInput.Equals(Proofmark.Claims.ClaimInput? other) -> bool
+Proofmark.Claims.ClaimInput.Name.get -> Proofmark.Claims.ClaimText?
+Proofmark.Claims.ClaimInput.Name.init -> void
+Proofmark.Claims.ClaimInput.Value.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ClaimInput.Value.init -> void
+Proofmark.Claims.ClaimLineResult
+Proofmark.Claims.ClaimLineResult.<Clone>$() -> Proofmark.Claims.ClaimLineResult!
+Proofmark.Claims.ClaimLineResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Claims.ClaimLineResult.Equals(Proofmark.Claims.ClaimLineResult? other) -> bool
+Proofmark.Claims.ClaimLineResult.Line.get -> Proofmark.Claims.IClaimLine?
+Proofmark.Claims.ClaimOrigin
+Proofmark.Claims.ClaimOrigin.<Clone>$() -> Proofmark.Claims.ClaimOrigin!
+Proofmark.Claims.ClaimOrigin.ClaimOrigin(Proofmark.Expressions.Position Location, string? Feature, string? Rule, string? Scenario, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! FeatureTags, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! RuleTags, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! ScenarioTags) -> void
+Proofmark.Claims.ClaimOrigin.Deconstruct(out Proofmark.Expressions.Position Location, out string? Feature, out string? Rule, out string? Scenario, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! FeatureTags, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! RuleTags, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>! ScenarioTags) -> void
+Proofmark.Claims.ClaimOrigin.Equals(Proofmark.Claims.ClaimOrigin? other) -> bool
+Proofmark.Claims.ClaimOrigin.Feature.get -> string?
+Proofmark.Claims.ClaimOrigin.Feature.init -> void
+Proofmark.Claims.ClaimOrigin.FeatureTags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.ClaimOrigin.FeatureTags.init -> void
+Proofmark.Claims.ClaimOrigin.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.ClaimOrigin.Location.init -> void
+Proofmark.Claims.ClaimOrigin.Rule.get -> string?
+Proofmark.Claims.ClaimOrigin.Rule.init -> void
+Proofmark.Claims.ClaimOrigin.RuleTags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.ClaimOrigin.RuleTags.init -> void
+Proofmark.Claims.ClaimOrigin.Scenario.get -> string?
+Proofmark.Claims.ClaimOrigin.Scenario.init -> void
+Proofmark.Claims.ClaimOrigin.ScenarioTags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.ClaimOrigin.ScenarioTags.init -> void
+Proofmark.Claims.ClaimParser
+Proofmark.Claims.ClaimPrinter
+Proofmark.Claims.ClaimProse
+Proofmark.Claims.ClaimProse.<Clone>$() -> Proofmark.Claims.ClaimProse!
+Proofmark.Claims.ClaimProse.Equals(Proofmark.Claims.ClaimProse? other) -> bool
+Proofmark.Claims.ClaimProse.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.ClaimProse.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ClaimText
+Proofmark.Claims.ClaimText.<Clone>$() -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ClaimText.ClaimText(string! Text, Proofmark.Expressions.Span Span, Proofmark.Expressions.Position Position, Proofmark.Expressions.Expr? Expression) -> void
+Proofmark.Claims.ClaimText.Deconstruct(out string! Text, out Proofmark.Expressions.Span Span, out Proofmark.Expressions.Position Position, out Proofmark.Expressions.Expr? Expression) -> void
+Proofmark.Claims.ClaimText.Equals(Proofmark.Claims.ClaimText? other) -> bool
+Proofmark.Claims.ClaimText.Expression.get -> Proofmark.Expressions.Expr?
+Proofmark.Claims.ClaimText.Expression.init -> void
+Proofmark.Claims.ClaimText.Position.get -> Proofmark.Expressions.Position
+Proofmark.Claims.ClaimText.Position.init -> void
+Proofmark.Claims.ClaimText.Span.get -> Proofmark.Expressions.Span
+Proofmark.Claims.ClaimText.Span.init -> void
+Proofmark.Claims.ClaimText.Text.get -> string!
+Proofmark.Claims.ClaimText.Text.init -> void
+Proofmark.Claims.ClaimWhen
+Proofmark.Claims.ClaimWhen.<Clone>$() -> Proofmark.Claims.ClaimWhen!
+Proofmark.Claims.ClaimWhen.ClaimWhen(System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimInput!>! Inputs, Proofmark.Claims.ClaimText! Operation) -> void
+Proofmark.Claims.ClaimWhen.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimInput!>! Inputs, out Proofmark.Claims.ClaimText! Operation) -> void
+Proofmark.Claims.ClaimWhen.Equals(Proofmark.Claims.ClaimWhen? other) -> bool
+Proofmark.Claims.ClaimWhen.Inputs.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.ClaimInput!>!
+Proofmark.Claims.ClaimWhen.Inputs.init -> void
+Proofmark.Claims.ClaimWhen.Operation.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ClaimWhen.Operation.init -> void
+Proofmark.Claims.Gherkin.Background
+Proofmark.Claims.Gherkin.Background.<Clone>$() -> Proofmark.Claims.Gherkin.Background!
+Proofmark.Claims.Gherkin.Background.Description.get -> string!
+Proofmark.Claims.Gherkin.Background.Equals(Proofmark.Claims.Gherkin.Background? other) -> bool
+Proofmark.Claims.Gherkin.Background.Keyword.get -> string!
+Proofmark.Claims.Gherkin.Background.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Background.Name.get -> string!
+Proofmark.Claims.Gherkin.Background.Steps.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Step!>!
+Proofmark.Claims.Gherkin.Comment
+Proofmark.Claims.Gherkin.Comment.<Clone>$() -> Proofmark.Claims.Gherkin.Comment!
+Proofmark.Claims.Gherkin.Comment.Equals(Proofmark.Claims.Gherkin.Comment? other) -> bool
+Proofmark.Claims.Gherkin.Comment.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Comment.Text.get -> string!
+Proofmark.Claims.Gherkin.DataTable
+Proofmark.Claims.Gherkin.DataTable.<Clone>$() -> Proofmark.Claims.Gherkin.DataTable!
+Proofmark.Claims.Gherkin.DataTable.Equals(Proofmark.Claims.Gherkin.DataTable? other) -> bool
+Proofmark.Claims.Gherkin.DataTable.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.DataTable.Rows.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.TableRow!>!
+Proofmark.Claims.Gherkin.DocString
+Proofmark.Claims.Gherkin.DocString.<Clone>$() -> Proofmark.Claims.Gherkin.DocString!
+Proofmark.Claims.Gherkin.DocString.Content.get -> string!
+Proofmark.Claims.Gherkin.DocString.Delimiter.get -> string!
+Proofmark.Claims.Gherkin.DocString.Equals(Proofmark.Claims.Gherkin.DocString? other) -> bool
+Proofmark.Claims.Gherkin.DocString.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.DocString.MediaType.get -> string?
+Proofmark.Claims.Gherkin.Examples
+Proofmark.Claims.Gherkin.Examples.<Clone>$() -> Proofmark.Claims.Gherkin.Examples!
+Proofmark.Claims.Gherkin.Examples.Description.get -> string!
+Proofmark.Claims.Gherkin.Examples.Equals(Proofmark.Claims.Gherkin.Examples? other) -> bool
+Proofmark.Claims.Gherkin.Examples.Keyword.get -> string!
+Proofmark.Claims.Gherkin.Examples.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Examples.Name.get -> string!
+Proofmark.Claims.Gherkin.Examples.TableBody.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.TableRow!>!
+Proofmark.Claims.Gherkin.Examples.TableHeader.get -> Proofmark.Claims.Gherkin.TableRow?
+Proofmark.Claims.Gherkin.Examples.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.Gherkin.Feature
+Proofmark.Claims.Gherkin.Feature.<Clone>$() -> Proofmark.Claims.Gherkin.Feature!
+Proofmark.Claims.Gherkin.Feature.Children.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.IFeatureChild!>!
+Proofmark.Claims.Gherkin.Feature.Description.get -> string!
+Proofmark.Claims.Gherkin.Feature.Equals(Proofmark.Claims.Gherkin.Feature? other) -> bool
+Proofmark.Claims.Gherkin.Feature.Keyword.get -> string!
+Proofmark.Claims.Gherkin.Feature.Language.get -> string!
+Proofmark.Claims.Gherkin.Feature.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Feature.Name.get -> string!
+Proofmark.Claims.Gherkin.Feature.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.Gherkin.GherkinDocument
+Proofmark.Claims.Gherkin.GherkinDocument.<Clone>$() -> Proofmark.Claims.Gherkin.GherkinDocument!
+Proofmark.Claims.Gherkin.GherkinDocument.Comments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Comment!>!
+Proofmark.Claims.Gherkin.GherkinDocument.Equals(Proofmark.Claims.Gherkin.GherkinDocument? other) -> bool
+Proofmark.Claims.Gherkin.GherkinDocument.Feature.get -> Proofmark.Claims.Gherkin.Feature?
+Proofmark.Claims.Gherkin.GherkinParseResult
+Proofmark.Claims.Gherkin.GherkinParseResult.<Clone>$() -> Proofmark.Claims.Gherkin.GherkinParseResult!
+Proofmark.Claims.Gherkin.GherkinParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Claims.Gherkin.GherkinParseResult.Document.get -> Proofmark.Claims.Gherkin.GherkinDocument!
+Proofmark.Claims.Gherkin.GherkinParseResult.Equals(Proofmark.Claims.Gherkin.GherkinParseResult? other) -> bool
+Proofmark.Claims.Gherkin.GherkinParser
+Proofmark.Claims.Gherkin.IFeatureChild
+Proofmark.Claims.Gherkin.IFeatureChild.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Rule
+Proofmark.Claims.Gherkin.Rule.<Clone>$() -> Proofmark.Claims.Gherkin.Rule!
+Proofmark.Claims.Gherkin.Rule.Children.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.IFeatureChild!>!
+Proofmark.Claims.Gherkin.Rule.Description.get -> string!
+Proofmark.Claims.Gherkin.Rule.Equals(Proofmark.Claims.Gherkin.Rule? other) -> bool
+Proofmark.Claims.Gherkin.Rule.Keyword.get -> string!
+Proofmark.Claims.Gherkin.Rule.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Rule.Name.get -> string!
+Proofmark.Claims.Gherkin.Rule.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.Gherkin.Scenario
+Proofmark.Claims.Gherkin.Scenario.<Clone>$() -> Proofmark.Claims.Gherkin.Scenario!
+Proofmark.Claims.Gherkin.Scenario.Description.get -> string!
+Proofmark.Claims.Gherkin.Scenario.Equals(Proofmark.Claims.Gherkin.Scenario? other) -> bool
+Proofmark.Claims.Gherkin.Scenario.Examples.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Examples!>!
+Proofmark.Claims.Gherkin.Scenario.Keyword.get -> string!
+Proofmark.Claims.Gherkin.Scenario.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Scenario.Name.get -> string!
+Proofmark.Claims.Gherkin.Scenario.Steps.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Step!>!
+Proofmark.Claims.Gherkin.Scenario.Tags.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.Tag!>!
+Proofmark.Claims.Gherkin.Step
+Proofmark.Claims.Gherkin.Step.<Clone>$() -> Proofmark.Claims.Gherkin.Step!
+Proofmark.Claims.Gherkin.Step.DataTable.get -> Proofmark.Claims.Gherkin.DataTable?
+Proofmark.Claims.Gherkin.Step.DocString.get -> Proofmark.Claims.Gherkin.DocString?
+Proofmark.Claims.Gherkin.Step.Equals(Proofmark.Claims.Gherkin.Step? other) -> bool
+Proofmark.Claims.Gherkin.Step.Keyword.get -> string!
+Proofmark.Claims.Gherkin.Step.KeywordType.get -> Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.Step.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Step.Text.get -> string!
+Proofmark.Claims.Gherkin.Step.TextLocation.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.StepKeywordType.Action = 2 -> Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.StepKeywordType.Conjunction = 4 -> Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.StepKeywordType.Context = 1 -> Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.StepKeywordType.Outcome = 3 -> Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.StepKeywordType.Unknown = 0 -> Proofmark.Claims.Gherkin.StepKeywordType
+Proofmark.Claims.Gherkin.TableCell
+Proofmark.Claims.Gherkin.TableCell.<Clone>$() -> Proofmark.Claims.Gherkin.TableCell!
+Proofmark.Claims.Gherkin.TableCell.Equals(Proofmark.Claims.Gherkin.TableCell? other) -> bool
+Proofmark.Claims.Gherkin.TableCell.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.TableCell.Value.get -> string!
+Proofmark.Claims.Gherkin.TableRow
+Proofmark.Claims.Gherkin.TableRow.<Clone>$() -> Proofmark.Claims.Gherkin.TableRow!
+Proofmark.Claims.Gherkin.TableRow.Cells.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Gherkin.TableCell!>!
+Proofmark.Claims.Gherkin.TableRow.Equals(Proofmark.Claims.Gherkin.TableRow? other) -> bool
+Proofmark.Claims.Gherkin.TableRow.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Tag
+Proofmark.Claims.Gherkin.Tag.<Clone>$() -> Proofmark.Claims.Gherkin.Tag!
+Proofmark.Claims.Gherkin.Tag.Deconstruct(out Proofmark.Expressions.Position Location, out string! Name) -> void
+Proofmark.Claims.Gherkin.Tag.Equals(Proofmark.Claims.Gherkin.Tag? other) -> bool
+Proofmark.Claims.Gherkin.Tag.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.Gherkin.Tag.Location.init -> void
+Proofmark.Claims.Gherkin.Tag.Name.get -> string!
+Proofmark.Claims.Gherkin.Tag.Name.init -> void
+Proofmark.Claims.Gherkin.Tag.Tag(Proofmark.Expressions.Position Location, string! Name) -> void
+Proofmark.Claims.GivenCondition
+Proofmark.Claims.GivenCondition.<Clone>$() -> Proofmark.Claims.GivenCondition!
+Proofmark.Claims.GivenCondition.Deconstruct(out Proofmark.Claims.ClaimText! Text, out string? Name) -> void
+Proofmark.Claims.GivenCondition.Equals(Proofmark.Claims.GivenCondition? other) -> bool
+Proofmark.Claims.GivenCondition.GivenCondition(Proofmark.Claims.ClaimText! Text, string? Name) -> void
+Proofmark.Claims.GivenCondition.Name.get -> string?
+Proofmark.Claims.GivenCondition.Name.init -> void
+Proofmark.Claims.GivenCondition.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.GivenCondition.Text.init -> void
+Proofmark.Claims.GivenPriorCall
+Proofmark.Claims.GivenPriorCall.<Clone>$() -> Proofmark.Claims.GivenPriorCall!
+Proofmark.Claims.GivenPriorCall.Call.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.GivenPriorCall.Call.init -> void
+Proofmark.Claims.GivenPriorCall.Deconstruct(out Proofmark.Claims.ClaimText! Text, out Proofmark.Claims.ClaimText! Call, out Proofmark.Claims.ClaimText! Expected) -> void
+Proofmark.Claims.GivenPriorCall.Equals(Proofmark.Claims.GivenPriorCall? other) -> bool
+Proofmark.Claims.GivenPriorCall.Expected.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.GivenPriorCall.Expected.init -> void
+Proofmark.Claims.GivenPriorCall.GivenPriorCall(Proofmark.Claims.ClaimText! Text, Proofmark.Claims.ClaimText! Call, Proofmark.Claims.ClaimText! Expected) -> void
+Proofmark.Claims.GivenPriorCall.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.GivenPriorCall.Text.init -> void
+Proofmark.Claims.Headers.ClaimTypeName
+Proofmark.Claims.Headers.ClaimTypeName.ClaimTypeName(Proofmark.Claims.Headers.ClaimTypeName! original) -> void
+Proofmark.Claims.Headers.ClaimsHeader
+Proofmark.Claims.Headers.ClaimsHeader.<Clone>$() -> Proofmark.Claims.Headers.ClaimsHeader!
+Proofmark.Claims.Headers.ClaimsHeader.ClaimsHeader(System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.HeaderSegment!>! Segments, Proofmark.Claims.Headers.HeaderOperator? Operator, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Parameters) -> void
+Proofmark.Claims.Headers.ClaimsHeader.Deconstruct(out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.HeaderSegment!>! Segments, out Proofmark.Claims.Headers.HeaderOperator? Operator, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Parameters) -> void
+Proofmark.Claims.Headers.ClaimsHeader.Equals(Proofmark.Claims.Headers.ClaimsHeader? other) -> bool
+Proofmark.Claims.Headers.ClaimsHeader.Operator.get -> Proofmark.Claims.Headers.HeaderOperator?
+Proofmark.Claims.Headers.ClaimsHeader.Operator.init -> void
+Proofmark.Claims.Headers.ClaimsHeader.Parameters.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>?
+Proofmark.Claims.Headers.ClaimsHeader.Parameters.init -> void
+Proofmark.Claims.Headers.ClaimsHeader.Segments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.HeaderSegment!>!
+Proofmark.Claims.Headers.ClaimsHeader.Segments.init -> void
+Proofmark.Claims.Headers.HeaderOperator
+Proofmark.Claims.Headers.HeaderOperator.<Clone>$() -> Proofmark.Claims.Headers.HeaderOperator!
+Proofmark.Claims.Headers.HeaderOperator.Deconstruct(out string! Token, out Proofmark.Claims.Headers.ClaimTypeName? Result) -> void
+Proofmark.Claims.Headers.HeaderOperator.Equals(Proofmark.Claims.Headers.HeaderOperator? other) -> bool
+Proofmark.Claims.Headers.HeaderOperator.HeaderOperator(string! Token, Proofmark.Claims.Headers.ClaimTypeName? Result) -> void
+Proofmark.Claims.Headers.HeaderOperator.Result.get -> Proofmark.Claims.Headers.ClaimTypeName?
+Proofmark.Claims.Headers.HeaderOperator.Result.init -> void
+Proofmark.Claims.Headers.HeaderOperator.Token.get -> string!
+Proofmark.Claims.Headers.HeaderOperator.Token.init -> void
+Proofmark.Claims.Headers.HeaderSegment
+Proofmark.Claims.Headers.HeaderSegment.<Clone>$() -> Proofmark.Claims.Headers.HeaderSegment!
+Proofmark.Claims.Headers.HeaderSegment.Arguments.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>?
+Proofmark.Claims.Headers.HeaderSegment.Arguments.init -> void
+Proofmark.Claims.Headers.HeaderSegment.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Arguments) -> void
+Proofmark.Claims.Headers.HeaderSegment.Equals(Proofmark.Claims.Headers.HeaderSegment? other) -> bool
+Proofmark.Claims.Headers.HeaderSegment.HeaderSegment(string! Name, System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Headers.ClaimTypeName!>? Arguments) -> void
+Proofmark.Claims.Headers.HeaderSegment.Name.get -> string!
+Proofmark.Claims.Headers.HeaderSegment.Name.init -> void
+Proofmark.Claims.IClaimGiven
+Proofmark.Claims.IClaimGiven.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.IClaimLine
+Proofmark.Claims.IClaimLine.Location.get -> Proofmark.Expressions.Position
+Proofmark.Claims.IClaimNote
+Proofmark.Claims.IClaimNote.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.IClaimOutcome
+Proofmark.Claims.IClaimOutcome.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.NotCalledNote
+Proofmark.Claims.NotCalledNote.<Clone>$() -> Proofmark.Claims.NotCalledNote!
+Proofmark.Claims.NotCalledNote.Callee.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.NotCalledNote.Callee.init -> void
+Proofmark.Claims.NotCalledNote.Deconstruct(out Proofmark.Claims.ClaimText! Text, out Proofmark.Claims.ClaimText! Callee) -> void
+Proofmark.Claims.NotCalledNote.Equals(Proofmark.Claims.NotCalledNote? other) -> bool
+Proofmark.Claims.NotCalledNote.NotCalledNote(Proofmark.Claims.ClaimText! Text, Proofmark.Claims.ClaimText! Callee) -> void
+Proofmark.Claims.NotCalledNote.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.NotCalledNote.Text.init -> void
+Proofmark.Claims.ProseNote
+Proofmark.Claims.ProseNote.<Clone>$() -> Proofmark.Claims.ProseNote!
+Proofmark.Claims.ProseNote.Deconstruct(out Proofmark.Claims.ClaimText! Text) -> void
+Proofmark.Claims.ProseNote.Equals(Proofmark.Claims.ProseNote? other) -> bool
+Proofmark.Claims.ProseNote.ProseNote(Proofmark.Claims.ClaimText! Text) -> void
+Proofmark.Claims.ProseNote.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ProseNote.Text.init -> void
+Proofmark.Claims.ScenarioParseResult
+Proofmark.Claims.ScenarioParseResult.<Clone>$() -> Proofmark.Claims.ScenarioParseResult!
+Proofmark.Claims.ScenarioParseResult.Claims.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Claims.Claim!>!
+Proofmark.Claims.ScenarioParseResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Diagnostic!>!
+Proofmark.Claims.ScenarioParseResult.Document.get -> Proofmark.Claims.Gherkin.GherkinDocument!
+Proofmark.Claims.ScenarioParseResult.Equals(Proofmark.Claims.ScenarioParseResult? other) -> bool
+Proofmark.Claims.ScenarioParser
+Proofmark.Claims.SpecParser
+Proofmark.Claims.ThenRuns
+Proofmark.Claims.ThenRuns.<Clone>$() -> Proofmark.Claims.ThenRuns!
+Proofmark.Claims.ThenRuns.Call.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ThenRuns.Call.init -> void
+Proofmark.Claims.ThenRuns.Deconstruct(out Proofmark.Claims.ClaimText! Text, out Proofmark.Claims.ClaimText! Call) -> void
+Proofmark.Claims.ThenRuns.Equals(Proofmark.Claims.ThenRuns? other) -> bool
+Proofmark.Claims.ThenRuns.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ThenRuns.Text.init -> void
+Proofmark.Claims.ThenRuns.ThenRuns(Proofmark.Claims.ClaimText! Text, Proofmark.Claims.ClaimText! Call) -> void
+Proofmark.Claims.ThenThrows
+Proofmark.Claims.ThenThrows.<Clone>$() -> Proofmark.Claims.ThenThrows!
+Proofmark.Claims.ThenThrows.Deconstruct(out Proofmark.Claims.ClaimText! Text, out Proofmark.Claims.ClaimText! Exception) -> void
+Proofmark.Claims.ThenThrows.Equals(Proofmark.Claims.ThenThrows? other) -> bool
+Proofmark.Claims.ThenThrows.Exception.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ThenThrows.Exception.init -> void
+Proofmark.Claims.ThenThrows.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ThenThrows.Text.init -> void
+Proofmark.Claims.ThenThrows.ThenThrows(Proofmark.Claims.ClaimText! Text, Proofmark.Claims.ClaimText! Exception) -> void
+Proofmark.Claims.ThenValue
+Proofmark.Claims.ThenValue.<Clone>$() -> Proofmark.Claims.ThenValue!
+Proofmark.Claims.ThenValue.Deconstruct(out Proofmark.Claims.ClaimText! Text) -> void
+Proofmark.Claims.ThenValue.Equals(Proofmark.Claims.ThenValue? other) -> bool
+Proofmark.Claims.ThenValue.Text.get -> Proofmark.Claims.ClaimText!
+Proofmark.Claims.ThenValue.Text.init -> void
+Proofmark.Claims.ThenValue.ThenValue(Proofmark.Claims.ClaimText! Text) -> void
+abstract Proofmark.Claims.Headers.ClaimTypeName.<Clone>$() -> Proofmark.Claims.Headers.ClaimTypeName!
+override Proofmark.Claims.Claim.Equals(object? obj) -> bool
+override Proofmark.Claims.Claim.GetHashCode() -> int
+override Proofmark.Claims.Claim.ToString() -> string!
+override Proofmark.Claims.ClaimBlockResult.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimBlockResult.GetHashCode() -> int
+override Proofmark.Claims.ClaimBlockResult.ToString() -> string!
+override Proofmark.Claims.ClaimDefinition.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimDefinition.GetHashCode() -> int
+override Proofmark.Claims.ClaimDefinition.ToString() -> string!
+override Proofmark.Claims.ClaimExamples.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimExamples.GetHashCode() -> int
+override Proofmark.Claims.ClaimExamples.ToString() -> string!
+override Proofmark.Claims.ClaimInput.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimInput.GetHashCode() -> int
+override Proofmark.Claims.ClaimInput.ToString() -> string!
+override Proofmark.Claims.ClaimLineResult.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimLineResult.GetHashCode() -> int
+override Proofmark.Claims.ClaimLineResult.ToString() -> string!
+override Proofmark.Claims.ClaimOrigin.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimOrigin.GetHashCode() -> int
+override Proofmark.Claims.ClaimOrigin.ToString() -> string!
+override Proofmark.Claims.ClaimProse.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimProse.GetHashCode() -> int
+override Proofmark.Claims.ClaimProse.ToString() -> string!
+override Proofmark.Claims.ClaimText.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimText.GetHashCode() -> int
+override Proofmark.Claims.ClaimText.ToString() -> string!
+override Proofmark.Claims.ClaimWhen.Equals(object? obj) -> bool
+override Proofmark.Claims.ClaimWhen.GetHashCode() -> int
+override Proofmark.Claims.ClaimWhen.ToString() -> string!
+override Proofmark.Claims.Gherkin.Background.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Background.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Background.ToString() -> string!
+override Proofmark.Claims.Gherkin.Comment.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Comment.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Comment.ToString() -> string!
+override Proofmark.Claims.Gherkin.DataTable.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.DataTable.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.DataTable.ToString() -> string!
+override Proofmark.Claims.Gherkin.DocString.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.DocString.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.DocString.ToString() -> string!
+override Proofmark.Claims.Gherkin.Examples.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Examples.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Examples.ToString() -> string!
+override Proofmark.Claims.Gherkin.Feature.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Feature.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Feature.ToString() -> string!
+override Proofmark.Claims.Gherkin.GherkinDocument.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.GherkinDocument.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.GherkinDocument.ToString() -> string!
+override Proofmark.Claims.Gherkin.GherkinParseResult.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.GherkinParseResult.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.GherkinParseResult.ToString() -> string!
+override Proofmark.Claims.Gherkin.Rule.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Rule.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Rule.ToString() -> string!
+override Proofmark.Claims.Gherkin.Scenario.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Scenario.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Scenario.ToString() -> string!
+override Proofmark.Claims.Gherkin.Step.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Step.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Step.ToString() -> string!
+override Proofmark.Claims.Gherkin.TableCell.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.TableCell.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.TableCell.ToString() -> string!
+override Proofmark.Claims.Gherkin.TableRow.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.TableRow.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.TableRow.ToString() -> string!
+override Proofmark.Claims.Gherkin.Tag.Equals(object? obj) -> bool
+override Proofmark.Claims.Gherkin.Tag.GetHashCode() -> int
+override Proofmark.Claims.Gherkin.Tag.ToString() -> string!
+override Proofmark.Claims.GivenCondition.Equals(object? obj) -> bool
+override Proofmark.Claims.GivenCondition.GetHashCode() -> int
+override Proofmark.Claims.GivenCondition.ToString() -> string!
+override Proofmark.Claims.GivenPriorCall.Equals(object? obj) -> bool
+override Proofmark.Claims.GivenPriorCall.GetHashCode() -> int
+override Proofmark.Claims.GivenPriorCall.ToString() -> string!
+override Proofmark.Claims.Headers.ClaimTypeName.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.ClaimTypeName.GetHashCode() -> int
+override Proofmark.Claims.Headers.ClaimsHeader.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.ClaimsHeader.GetHashCode() -> int
+override Proofmark.Claims.Headers.ClaimsHeader.ToString() -> string!
+override Proofmark.Claims.Headers.HeaderOperator.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.HeaderOperator.GetHashCode() -> int
+override Proofmark.Claims.Headers.HeaderOperator.ToString() -> string!
+override Proofmark.Claims.Headers.HeaderSegment.Equals(object? obj) -> bool
+override Proofmark.Claims.Headers.HeaderSegment.GetHashCode() -> int
+override Proofmark.Claims.Headers.HeaderSegment.ToString() -> string!
+override Proofmark.Claims.NotCalledNote.Equals(object? obj) -> bool
+override Proofmark.Claims.NotCalledNote.GetHashCode() -> int
+override Proofmark.Claims.NotCalledNote.ToString() -> string!
+override Proofmark.Claims.ProseNote.Equals(object? obj) -> bool
+override Proofmark.Claims.ProseNote.GetHashCode() -> int
+override Proofmark.Claims.ProseNote.ToString() -> string!
+override Proofmark.Claims.ScenarioParseResult.Equals(object? obj) -> bool
+override Proofmark.Claims.ScenarioParseResult.GetHashCode() -> int
+override Proofmark.Claims.ScenarioParseResult.ToString() -> string!
+override Proofmark.Claims.ThenRuns.Equals(object? obj) -> bool
+override Proofmark.Claims.ThenRuns.GetHashCode() -> int
+override Proofmark.Claims.ThenRuns.ToString() -> string!
+override Proofmark.Claims.ThenThrows.Equals(object? obj) -> bool
+override Proofmark.Claims.ThenThrows.GetHashCode() -> int
+override Proofmark.Claims.ThenThrows.ToString() -> string!
+override Proofmark.Claims.ThenValue.Equals(object? obj) -> bool
+override Proofmark.Claims.ThenValue.GetHashCode() -> int
+override Proofmark.Claims.ThenValue.ToString() -> string!
+override abstract Proofmark.Claims.Headers.ClaimTypeName.ToString() -> string!
+static Proofmark.Claims.Claim.operator !=(Proofmark.Claims.Claim? left, Proofmark.Claims.Claim? right) -> bool
+static Proofmark.Claims.Claim.operator ==(Proofmark.Claims.Claim? left, Proofmark.Claims.Claim? right) -> bool
+static Proofmark.Claims.ClaimBlockResult.operator !=(Proofmark.Claims.ClaimBlockResult? left, Proofmark.Claims.ClaimBlockResult? right) -> bool
+static Proofmark.Claims.ClaimBlockResult.operator ==(Proofmark.Claims.ClaimBlockResult? left, Proofmark.Claims.ClaimBlockResult? right) -> bool
+static Proofmark.Claims.ClaimDefinition.operator !=(Proofmark.Claims.ClaimDefinition? left, Proofmark.Claims.ClaimDefinition? right) -> bool
+static Proofmark.Claims.ClaimDefinition.operator ==(Proofmark.Claims.ClaimDefinition? left, Proofmark.Claims.ClaimDefinition? right) -> bool
+static Proofmark.Claims.ClaimExamples.operator !=(Proofmark.Claims.ClaimExamples? left, Proofmark.Claims.ClaimExamples? right) -> bool
+static Proofmark.Claims.ClaimExamples.operator ==(Proofmark.Claims.ClaimExamples? left, Proofmark.Claims.ClaimExamples? right) -> bool
+static Proofmark.Claims.ClaimInput.operator !=(Proofmark.Claims.ClaimInput? left, Proofmark.Claims.ClaimInput? right) -> bool
+static Proofmark.Claims.ClaimInput.operator ==(Proofmark.Claims.ClaimInput? left, Proofmark.Claims.ClaimInput? right) -> bool
+static Proofmark.Claims.ClaimLineResult.operator !=(Proofmark.Claims.ClaimLineResult? left, Proofmark.Claims.ClaimLineResult? right) -> bool
+static Proofmark.Claims.ClaimLineResult.operator ==(Proofmark.Claims.ClaimLineResult? left, Proofmark.Claims.ClaimLineResult? right) -> bool
+static Proofmark.Claims.ClaimOrigin.operator !=(Proofmark.Claims.ClaimOrigin? left, Proofmark.Claims.ClaimOrigin? right) -> bool
+static Proofmark.Claims.ClaimOrigin.operator ==(Proofmark.Claims.ClaimOrigin? left, Proofmark.Claims.ClaimOrigin? right) -> bool
+static Proofmark.Claims.ClaimParser.ParseBlock(string! text, Proofmark.Expressions.Position start, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Claims.ClaimBlockResult!
+static Proofmark.Claims.ClaimParser.ParseLine(string! text, Proofmark.Expressions.Position start) -> Proofmark.Claims.ClaimLineResult!
+static Proofmark.Claims.ClaimParser.Resolve(Proofmark.Claims.Claim! claim, System.Collections.Generic.IEnumerable<Proofmark.Claims.ClaimDefinition!>! definitions) -> Proofmark.Claims.Claim!
+static Proofmark.Claims.ClaimPrinter.TryPrintFeature(string! title, System.Collections.Generic.IEnumerable<Proofmark.Claims.Claim!>! claims, out string! feature) -> bool
+static Proofmark.Claims.ClaimPrinter.TryPrintLine(Proofmark.Claims.Claim! claim, out string! line) -> bool
+static Proofmark.Claims.ClaimPrinter.TryPrintScenario(Proofmark.Claims.Claim! claim, out string! scenario) -> bool
+static Proofmark.Claims.ClaimProse.operator !=(Proofmark.Claims.ClaimProse? left, Proofmark.Claims.ClaimProse? right) -> bool
+static Proofmark.Claims.ClaimProse.operator ==(Proofmark.Claims.ClaimProse? left, Proofmark.Claims.ClaimProse? right) -> bool
+static Proofmark.Claims.ClaimText.operator !=(Proofmark.Claims.ClaimText? left, Proofmark.Claims.ClaimText? right) -> bool
+static Proofmark.Claims.ClaimText.operator ==(Proofmark.Claims.ClaimText? left, Proofmark.Claims.ClaimText? right) -> bool
+static Proofmark.Claims.ClaimWhen.operator !=(Proofmark.Claims.ClaimWhen? left, Proofmark.Claims.ClaimWhen? right) -> bool
+static Proofmark.Claims.ClaimWhen.operator ==(Proofmark.Claims.ClaimWhen? left, Proofmark.Claims.ClaimWhen? right) -> bool
+static Proofmark.Claims.Gherkin.Background.operator !=(Proofmark.Claims.Gherkin.Background? left, Proofmark.Claims.Gherkin.Background? right) -> bool
+static Proofmark.Claims.Gherkin.Background.operator ==(Proofmark.Claims.Gherkin.Background? left, Proofmark.Claims.Gherkin.Background? right) -> bool
+static Proofmark.Claims.Gherkin.Comment.operator !=(Proofmark.Claims.Gherkin.Comment? left, Proofmark.Claims.Gherkin.Comment? right) -> bool
+static Proofmark.Claims.Gherkin.Comment.operator ==(Proofmark.Claims.Gherkin.Comment? left, Proofmark.Claims.Gherkin.Comment? right) -> bool
+static Proofmark.Claims.Gherkin.DataTable.operator !=(Proofmark.Claims.Gherkin.DataTable? left, Proofmark.Claims.Gherkin.DataTable? right) -> bool
+static Proofmark.Claims.Gherkin.DataTable.operator ==(Proofmark.Claims.Gherkin.DataTable? left, Proofmark.Claims.Gherkin.DataTable? right) -> bool
+static Proofmark.Claims.Gherkin.DocString.operator !=(Proofmark.Claims.Gherkin.DocString? left, Proofmark.Claims.Gherkin.DocString? right) -> bool
+static Proofmark.Claims.Gherkin.DocString.operator ==(Proofmark.Claims.Gherkin.DocString? left, Proofmark.Claims.Gherkin.DocString? right) -> bool
+static Proofmark.Claims.Gherkin.Examples.operator !=(Proofmark.Claims.Gherkin.Examples? left, Proofmark.Claims.Gherkin.Examples? right) -> bool
+static Proofmark.Claims.Gherkin.Examples.operator ==(Proofmark.Claims.Gherkin.Examples? left, Proofmark.Claims.Gherkin.Examples? right) -> bool
+static Proofmark.Claims.Gherkin.Feature.operator !=(Proofmark.Claims.Gherkin.Feature? left, Proofmark.Claims.Gherkin.Feature? right) -> bool
+static Proofmark.Claims.Gherkin.Feature.operator ==(Proofmark.Claims.Gherkin.Feature? left, Proofmark.Claims.Gherkin.Feature? right) -> bool
+static Proofmark.Claims.Gherkin.GherkinDocument.operator !=(Proofmark.Claims.Gherkin.GherkinDocument? left, Proofmark.Claims.Gherkin.GherkinDocument? right) -> bool
+static Proofmark.Claims.Gherkin.GherkinDocument.operator ==(Proofmark.Claims.Gherkin.GherkinDocument? left, Proofmark.Claims.Gherkin.GherkinDocument? right) -> bool
+static Proofmark.Claims.Gherkin.GherkinParseResult.operator !=(Proofmark.Claims.Gherkin.GherkinParseResult? left, Proofmark.Claims.Gherkin.GherkinParseResult? right) -> bool
+static Proofmark.Claims.Gherkin.GherkinParseResult.operator ==(Proofmark.Claims.Gherkin.GherkinParseResult? left, Proofmark.Claims.Gherkin.GherkinParseResult? right) -> bool
+static Proofmark.Claims.Gherkin.GherkinParser.Parse(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Claims.Gherkin.GherkinParseResult!
+static Proofmark.Claims.Gherkin.Rule.operator !=(Proofmark.Claims.Gherkin.Rule? left, Proofmark.Claims.Gherkin.Rule? right) -> bool
+static Proofmark.Claims.Gherkin.Rule.operator ==(Proofmark.Claims.Gherkin.Rule? left, Proofmark.Claims.Gherkin.Rule? right) -> bool
+static Proofmark.Claims.Gherkin.Scenario.operator !=(Proofmark.Claims.Gherkin.Scenario? left, Proofmark.Claims.Gherkin.Scenario? right) -> bool
+static Proofmark.Claims.Gherkin.Scenario.operator ==(Proofmark.Claims.Gherkin.Scenario? left, Proofmark.Claims.Gherkin.Scenario? right) -> bool
+static Proofmark.Claims.Gherkin.Step.operator !=(Proofmark.Claims.Gherkin.Step? left, Proofmark.Claims.Gherkin.Step? right) -> bool
+static Proofmark.Claims.Gherkin.Step.operator ==(Proofmark.Claims.Gherkin.Step? left, Proofmark.Claims.Gherkin.Step? right) -> bool
+static Proofmark.Claims.Gherkin.TableCell.operator !=(Proofmark.Claims.Gherkin.TableCell? left, Proofmark.Claims.Gherkin.TableCell? right) -> bool
+static Proofmark.Claims.Gherkin.TableCell.operator ==(Proofmark.Claims.Gherkin.TableCell? left, Proofmark.Claims.Gherkin.TableCell? right) -> bool
+static Proofmark.Claims.Gherkin.TableRow.operator !=(Proofmark.Claims.Gherkin.TableRow? left, Proofmark.Claims.Gherkin.TableRow? right) -> bool
+static Proofmark.Claims.Gherkin.TableRow.operator ==(Proofmark.Claims.Gherkin.TableRow? left, Proofmark.Claims.Gherkin.TableRow? right) -> bool
+static Proofmark.Claims.Gherkin.Tag.operator !=(Proofmark.Claims.Gherkin.Tag? left, Proofmark.Claims.Gherkin.Tag? right) -> bool
+static Proofmark.Claims.Gherkin.Tag.operator ==(Proofmark.Claims.Gherkin.Tag? left, Proofmark.Claims.Gherkin.Tag? right) -> bool
+static Proofmark.Claims.GivenCondition.operator !=(Proofmark.Claims.GivenCondition? left, Proofmark.Claims.GivenCondition? right) -> bool
+static Proofmark.Claims.GivenCondition.operator ==(Proofmark.Claims.GivenCondition? left, Proofmark.Claims.GivenCondition? right) -> bool
+static Proofmark.Claims.GivenPriorCall.operator !=(Proofmark.Claims.GivenPriorCall? left, Proofmark.Claims.GivenPriorCall? right) -> bool
+static Proofmark.Claims.GivenPriorCall.operator ==(Proofmark.Claims.GivenPriorCall? left, Proofmark.Claims.GivenPriorCall? right) -> bool
+static Proofmark.Claims.Headers.ClaimTypeName.Hole.get -> Proofmark.Claims.Headers.ClaimTypeName!
+static Proofmark.Claims.Headers.ClaimTypeName.Parse(string! text, out string? error) -> Proofmark.Claims.Headers.ClaimTypeName?
+static Proofmark.Claims.Headers.ClaimTypeName.operator !=(Proofmark.Claims.Headers.ClaimTypeName? left, Proofmark.Claims.Headers.ClaimTypeName? right) -> bool
+static Proofmark.Claims.Headers.ClaimTypeName.operator ==(Proofmark.Claims.Headers.ClaimTypeName? left, Proofmark.Claims.Headers.ClaimTypeName? right) -> bool
+static Proofmark.Claims.Headers.ClaimsHeader.Names(string! header) -> bool
+static Proofmark.Claims.Headers.ClaimsHeader.Parse(string! text, out string? error) -> Proofmark.Claims.Headers.ClaimsHeader?
+static Proofmark.Claims.Headers.ClaimsHeader.operator !=(Proofmark.Claims.Headers.ClaimsHeader? left, Proofmark.Claims.Headers.ClaimsHeader? right) -> bool
+static Proofmark.Claims.Headers.ClaimsHeader.operator ==(Proofmark.Claims.Headers.ClaimsHeader? left, Proofmark.Claims.Headers.ClaimsHeader? right) -> bool
+static Proofmark.Claims.Headers.HeaderOperator.operator !=(Proofmark.Claims.Headers.HeaderOperator? left, Proofmark.Claims.Headers.HeaderOperator? right) -> bool
+static Proofmark.Claims.Headers.HeaderOperator.operator ==(Proofmark.Claims.Headers.HeaderOperator? left, Proofmark.Claims.Headers.HeaderOperator? right) -> bool
+static Proofmark.Claims.Headers.HeaderSegment.operator !=(Proofmark.Claims.Headers.HeaderSegment? left, Proofmark.Claims.Headers.HeaderSegment? right) -> bool
+static Proofmark.Claims.Headers.HeaderSegment.operator ==(Proofmark.Claims.Headers.HeaderSegment? left, Proofmark.Claims.Headers.HeaderSegment? right) -> bool
+static Proofmark.Claims.NotCalledNote.operator !=(Proofmark.Claims.NotCalledNote? left, Proofmark.Claims.NotCalledNote? right) -> bool
+static Proofmark.Claims.NotCalledNote.operator ==(Proofmark.Claims.NotCalledNote? left, Proofmark.Claims.NotCalledNote? right) -> bool
+static Proofmark.Claims.ProseNote.operator !=(Proofmark.Claims.ProseNote? left, Proofmark.Claims.ProseNote? right) -> bool
+static Proofmark.Claims.ProseNote.operator ==(Proofmark.Claims.ProseNote? left, Proofmark.Claims.ProseNote? right) -> bool
+static Proofmark.Claims.ScenarioParseResult.operator !=(Proofmark.Claims.ScenarioParseResult? left, Proofmark.Claims.ScenarioParseResult? right) -> bool
+static Proofmark.Claims.ScenarioParseResult.operator ==(Proofmark.Claims.ScenarioParseResult? left, Proofmark.Claims.ScenarioParseResult? right) -> bool
+static Proofmark.Claims.ScenarioParser.Parse(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Proofmark.Claims.ScenarioParseResult!
+static Proofmark.Claims.SpecParser.Parse(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Claims.SpecParser.Parse(string! text) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Claims.SpecParser.ParseDefinitionValue(Proofmark.Expressions.Source! source) -> Proofmark.Expressions.ParseResult!
+static Proofmark.Claims.ThenRuns.operator !=(Proofmark.Claims.ThenRuns? left, Proofmark.Claims.ThenRuns? right) -> bool
+static Proofmark.Claims.ThenRuns.operator ==(Proofmark.Claims.ThenRuns? left, Proofmark.Claims.ThenRuns? right) -> bool
+static Proofmark.Claims.ThenThrows.operator !=(Proofmark.Claims.ThenThrows? left, Proofmark.Claims.ThenThrows? right) -> bool
+static Proofmark.Claims.ThenThrows.operator ==(Proofmark.Claims.ThenThrows? left, Proofmark.Claims.ThenThrows? right) -> bool
+static Proofmark.Claims.ThenValue.operator !=(Proofmark.Claims.ThenValue? left, Proofmark.Claims.ThenValue? right) -> bool
+static Proofmark.Claims.ThenValue.operator ==(Proofmark.Claims.ThenValue? left, Proofmark.Claims.ThenValue? right) -> bool
+virtual Proofmark.Claims.Headers.ClaimTypeName.EqualityContract.get -> System.Type!
+virtual Proofmark.Claims.Headers.ClaimTypeName.Equals(Proofmark.Claims.Headers.ClaimTypeName? other) -> bool
+virtual Proofmark.Claims.Headers.ClaimTypeName.PrintMembers(System.Text.StringBuilder! builder) -> bool

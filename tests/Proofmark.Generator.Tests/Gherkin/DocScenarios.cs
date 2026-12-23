@@ -1,10 +1,10 @@
+using Proofmark.Claims;
+using Proofmark.Claims.Gherkin;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Gherkin;
 using Proofmark.Generator.Model;
-using Proofmark.Scenarios;
-using Proofmark.Scenarios.Gherkin;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Gherkin;

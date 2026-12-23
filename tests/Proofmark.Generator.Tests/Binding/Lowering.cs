@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Binding;
 using Proofmark.Generator.DocClaims;
-using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Binding;
@@ -95,7 +95,7 @@ public sealed class Lowering
     [InlineData(Twice, "2 ── Twice() ──▶ 4", "global::Lib.Calc.Twice(2) ──▶ 4")]
     [InlineData(Add, "1 ── 2 + 3 ──▶ 5", "PM0522 @5: '2 + 3' after inputs is not a call; write the member the claim documents, such as Add(…)")]
     // An instance member: the first input is the receiver.
-    [InlineData(Plus, "Box(1) ── Plus(2) ──▶ 3", "PM0520 @0: 'Box' is not a definition, a lambda parameter, Box.Plus(int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]")]
+    [InlineData(Plus, "Box(1) ── Plus(2) ──▶ 3", "(new global::Lib.Box(1)).Plus(2) ──▶ 3")]
     [InlineData(Plus, "One ── Plus(2) ──▶ 3", "global::Lib.Tags.One.Plus(2) ──▶ 3")]
     [InlineData(Plus, "One, 2 ── Plus() ──▶ 3", "global::Lib.Tags.One.Plus(2) ──▶ 3")]
     [InlineData(Plus, "One ── Plus(n: 2) ──▶ 3", "global::Lib.Tags.One.Plus(n: 2) ──▶ 3")]
@@ -114,7 +114,7 @@ public sealed class Lowering
     // Constants.
     [InlineData(Add, "1, 2 ── Add() ──▶ -3", "global::Lib.Calc.Add(1, 2) ──▶ (-3)")]
     [InlineData(Add, "1, 2 ── Add() ──▶ 3u", "global::Lib.Calc.Add(1, 2) ──▶ 3UL")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ [1.0, 1.5, -2.5, 1e300]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { 1.0, 1.5, (-2.5), 1E+300 }")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ [1.0, 1.5, -2.5, 1e300]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { 1.0, 1.5, (-2.5), 1e300 }")]
     [InlineData(Add, "1, 2 ── Add() ──▶ [\"a\\n\", true, false, null, b\"ab\"]", "global::Lib.Calc.Add(1, 2) ──▶ new[] { \"a\\n\", true, false, null, new byte[] { 97, 98 } }")]
     // Operators keep CEL's meaning.
     [InlineData(Add, "1, 2 ── Add() ──▶ 1 + 2 * 3 - 4 / 2 % 3", "global::Lib.Calc.Add(1, 2) ──▶ global::Proofmark.Testing.Cel.Subtract(global::Proofmark.Testing.Cel.Add((1L), global::Proofmark.Testing.Cel.Multiply((2L), (3L))), global::Proofmark.Testing.Cel.Remainder(global::Proofmark.Testing.Cel.Divide((4L), (2L)), (3L)))")]
@@ -149,8 +149,8 @@ public sealed class Lowering
     // Registered members: a value, a call, an ambiguity.
     [InlineData(Add, "1, 2 ── Add() ──▶ One + Three + Two + Two() + Inc(1)", "global::Lib.Calc.Add(1, 2) ──▶ ((((global::Lib.Tags.One + global::Lib.Tags.Three) + global::Lib.Tags.Two()) + global::Lib.Tags.Two()) + global::Lib.Tags.Inc(1))")]
     [InlineData(Add, "1, 2 ── Add() ──▶ Inc(f)", "PM0525 @22: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ V", "PM0521 @18: 'V' is registered by Dup1 and Dup2; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]")]
-    [InlineData(Add, "1, 2 ── Add() ──▶ D(1)", "PM0521 @18: 'D' is registered by Dup1 and Dup2; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ V", "PM0521 @18: 'V' is registered by Dup1 and Dup2; write Lib.Dup1.V or Lib.Dup2.V, or register only one of them")]
+    [InlineData(Add, "1, 2 ── Add() ──▶ D(1)", "PM0521 @18: 'D' is registered by Dup1 and Dup2; write Lib.Dup1.D or Lib.Dup2.D, or register only one of them")]
     [InlineData(Add, "1, 2 ── Add() ──▶ Add(1, 2)", "global::Lib.Calc.Add(1, 2) ──▶ global::Lib.Calc.Add(1, 2)")]
     [InlineData(Plus, "f ── Plus(D(1)) ──▶ 3", "PM0525 @0: 'f' is a stand-in, which is not run as a test yet; define it in the block, such as (f = x => x + 1)")]
     [InlineData(Value, "One ── Self ──▶ 1", "global::Lib.Tags.One.Self ──▶ 1")]

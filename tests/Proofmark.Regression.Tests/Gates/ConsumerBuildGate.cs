@@ -5,14 +5,14 @@ using Xunit;
 namespace Proofmark.Regression.Tests.Gates;
 
 /// <summary>
-/// What the Proofmark.Testing package runs in a consumer's build (docs/security.md, surface 6): its MSBuild files only
+/// What the Proofmark.Testing package runs in a consumer's build (docs/16-security.md, surface 6): its MSBuild files only
 /// declare items and call the consumer's own <c>&lt;ProofmarkDocProject&gt;</c> projects. No task runs a command,
 /// downloads, writes, copies or deletes a file, and a new element must be added here, in review, before it can ship.
 /// </summary>
 public sealed partial class ConsumerBuildGate
 {
     private static readonly string[] Allowed =
-        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "AdditionalFiles", "_ProofmarkCompile",
+        ["Project", "PropertyGroup", "WarningsAsErrors", "ItemGroup", "Target", "MSBuild", "Output", "CompilerVisibleItemMetadata", "CompilerVisibleProperty", "AdditionalFiles", "_ProofmarkCompile",
             "_ProofmarkTargetFramework", "RemoveDuplicates", "_ProofmarkClaimCodes", "WarningsNotAsErrors", "EditorConfigFiles"];
 
     private static readonly string Build = Path.Combine(Repo.Root, "src", "Proofmark.Testing", "build");
@@ -57,16 +57,16 @@ public sealed partial class ConsumerBuildGate
 
     /// <summary>
     /// <c>&lt;ProofmarkClaimSeverity&gt;warning&lt;/ProofmarkClaimSeverity&gt;</c> demotes exactly the catalogue's codes a claim's own text
-    /// can cause: PM01xx, PM02xx and PM04xx (a claim's CEL), PM0510–PM0530 but PM0526 (a projection's shape, wrong for every
+    /// can cause: PM01xx, PM02xx and PM04xx (a claim's CEL), PM0510–PM0534 but PM0526 (a projection's shape, wrong for every
     /// claim) and PM06xx. The globalconfig makes each a warning and the targets keep each a warning under
     /// TreatWarningsAsErrors, so a code added to the catalogue in those ranges fails here until both lists name it.
     /// </summary>
     [Fact]
     public void Claim_severity_warning_demotes_every_code_a_claim_s_text_can_cause_and_nothing_else()
     {
-        var catalogue = CodeRow().Matches(File.ReadAllText(Path.Combine(Repo.Root, "docs", "errors.md")))
+        var catalogue = CodeRow().Matches(File.ReadAllText(Path.Combine(Repo.Root, "docs", "12-errors.md")))
             .Select(static m => m.Groups[1].Value)
-            .Where(static code => int.Parse(code[2..], System.Globalization.CultureInfo.InvariantCulture) is < 300 or (>= 400 and < 500) or (>= 510 and <= 530 and not 526) or (>= 600 and < 700))
+            .Where(static code => int.Parse(code[2..], System.Globalization.CultureInfo.InvariantCulture) is < 300 or (>= 400 and < 500) or (>= 510 and <= 534 and not 526) or (>= 600 and < 700))
             .ToList();
         var config = File.ReadAllLines(Path.Combine(Build, "ProofmarkClaims.warning.globalconfig"))
             .Where(static line => line.Length > 0 && line[0] != '#')

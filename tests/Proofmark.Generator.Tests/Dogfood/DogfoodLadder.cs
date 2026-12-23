@@ -1,6 +1,6 @@
 using System.Text;
+using Proofmark.Claims;
 using Proofmark.Expressions;
-using Proofmark.Scenarios;
 using Xunit;
 
 namespace Proofmark.Generator.Tests.Dogfood;
