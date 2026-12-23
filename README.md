@@ -47,7 +47,11 @@ its packed packages (`tests/Proofmark.DocTests`).
 | `Proofmark.Cel` | strict CEL: tree, lexer, parser, checker and rules, values, bounded evaluator |
 | `Proofmark.Scenarios` | the spec surface: `SpecParser`, claim lines and blocks, Gherkin, scenarios as claims |
 | `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
-| `Proofmark.Testing` | the claim generator and its runtime: install it in a test project, add `<ProofmarkDocProject Include="..\Lib\Lib.csproj" />` beside the `ProjectReference`, and Lib's doc claims run as tests |
+| `Proofmark.Testing` | the claim generator and its runtime: install it in a test project, add `<ProofmarkDocProject Include="..\Lib\Lib.csproj" />` beside the `ProjectReference`, and Lib's doc claims run as tests; claims about a package it doesn't own go in `.claims` files (`<ProofmarkClaimsFile>`, [docs/claims-files.md](docs/claims-files.md)) |
+
+[docs/getting-started.md](docs/getting-started.md) adopts Proofmark.Testing in a library step by step: the test
+project, central package management, running on Microsoft.Testing.Platform (and what fails on VSTest), registering a
+library's tags and projections, and `ProofmarkClaimSeverity` for adopting gradually.
 
 ## Consumers
 

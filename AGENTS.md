@@ -38,8 +38,9 @@ Proofmark is built in layers over one expression tree:
 ## Repository layout
 
 - `src/Proofmark.Cel/`, `src/Proofmark.Scenarios/`, `src/Proofmark.Hosting/`, `src/Proofmark.Generator/`,
-  `src/Proofmark.Testing/` — core libraries (`Proofmark.Generator` packs into `Proofmark.Testing`, proved by
-  `tests/Skeleton/` and `tests/Proofmark.DocTests/`), with package validation, `.snupkg` and PublicAPI tracking.
+  `src/Proofmark.Testing/` — core libraries (`Proofmark.Generator` turns doc and `.claims` file claims into xUnit v3
+  tests, packed into `Proofmark.Testing`, proved by `tests/Skeleton/`, `tests/SkeletonCpm/` and `tests/Proofmark.DocTests/`),
+  with package validation, `.snupkg` and PublicAPI tracking.
 - `tests/Proofmark.{Cel,Scenarios,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
   (unit, CsCheck laws, Verify traces, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and

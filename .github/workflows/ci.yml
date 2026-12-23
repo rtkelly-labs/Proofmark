@@ -46,9 +46,9 @@ jobs:
             echo "code=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          # docs/errors.md is a spec the catalogue tests run (Catalogue.cs), so it counts as code.
+          # docs/errors.md and docs/getting-started.md are specs tests read (Catalogue.cs, GettingStarted.cs), so they count as code.
           code_files="$(git diff --name-only "${PR_BASE}...HEAD" | grep -Ev '^(docs/|\.vscode/|skills/)|\.md$' || true)"
-          code_files="${code_files}$(git diff --name-only "${PR_BASE}...HEAD" | grep -x 'docs/errors.md' || true)"
+          code_files="${code_files}$(git diff --name-only "${PR_BASE}...HEAD" | grep -xE 'docs/(errors|getting-started)\.md' || true)"
           if [ -n "${code_files}" ]; then
             echo "code=true" >> "${GITHUB_OUTPUT}"
           else
@@ -143,7 +143,9 @@ jobs:
 
   # The walking skeleton (eng/build.cs, target Skeleton): a library and its test project installing the packed
   # Proofmark.Testing with <ProofmarkDocProject>, built and tested as a user would; its claim passes, the claim altered
-  # fails with PM0501 at its doc line, and a claim that can't bind fails the build with a PM code and no CS diagnostic.
+  # fails with PM0501 at its doc line, and a claim that can't bind fails the build with a PM code and no CS diagnostic,
+  # or warns with ProofmarkClaimSeverity=warning; the same project under central package management passes too.
+  # Then the same for a .claims file in a project that installs the packed library as a package (<ProofmarkClaimsFile>).
   skeleton:
     name: skeleton
     needs: changes

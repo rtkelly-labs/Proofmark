@@ -54,6 +54,12 @@ internal static class ClaimDiagnostics
     /// <summary>A claim whose C# compiles with a warning the binder maps to the claim: a member marked obsolete.</summary>
     public const string CompilesWithWarning = "PM0528";
 
+    /// <summary>A <c>.claims</c> file line that names no member: a type, field or event header, or a claim under no header.</summary>
+    public const string NoHeader = "PM0529";
+
+    /// <summary>A <c>.claims</c> file line that is neither a claim nor a definition: a claims file has no prose.</summary>
+    public const string NotAClaim = "PM0530";
+
     /// <summary>A claim whose call C# binds to another overload than the documented one, which no cast can pick.</summary>
     public const string Unpinned = "PM0531";
 
@@ -68,6 +74,8 @@ internal static class ClaimDiagnostics
         [BadProjection] = "A projection method has a shape that can't project",
         [UnfixedType] = "A type argument nothing in the claim fixes",
         [CompilesWithWarning] = "A claim compiles with a C# warning",
+        [NoHeader] = "A claims file line names no member",
+        [NotAClaim] = "A claims file line is not a claim",
         [Unpinned] = "A claim's call binds another overload than its member",
     };
 
