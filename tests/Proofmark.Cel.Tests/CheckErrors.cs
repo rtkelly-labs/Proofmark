@@ -312,6 +312,26 @@ public sealed class CheckErrors
             "x", new ListExpr([new ConstantExpr(Value.Of(1L)), new ConstantExpr(Value.Of(2L))]), "@r", new ConstantExpr(Value.Of(0L)),
             new CallExpr(null, Operators.NotEqual, [x, new ConstantExpr(Value.Of(1L))]), new CallExpr(null, Operators.Add, [result, x]), result, loop.Macro);
         Assert.Equal("0", Evaluation.Evaluator.Evaluate(stops, new Dictionary<string, Value>()).ToString());
+        var acc = new IdentifierExpr("@s");
+        var nested = new ComprehensionExpr(
+            "y", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@s", new ConstantExpr(Value.Of(0L)),
+            new ConstantExpr(Value.True), new CallExpr(null, Operators.Add, [acc, loop]), acc, new CallExpr(null, "sum", []));
+        Assert.Equal(ExprType.Int, Checker.Check(nested, new Source(""), Shape.Empty).Type);
+        var pairLoop = new ComprehensionExpr(
+            "k", new ListExpr([new ConstantExpr(Value.Of(1L))]), "@r", new ConstantExpr(Value.Of(0L)),
+            new ConstantExpr(Value.True), new CallExpr(null, Operators.Add, [result, new IdentifierExpr("v")]), result, new CallExpr(null, "sum", []), variable2: "v");
+        Assert.Equal(ExprType.Int, Checker.Check(pairLoop, new Source(""), Shape.Empty).Type);
+    }
+
+    [Fact]
+    public void Comprehension_scopes_shadow_and_refine_optional_macros_without_leaking()
+    {
+        var shape = Shape.Empty
+            .WithVariable("xs", ExprType.ListOf(ExprType.MapOf(ExprType.String, ExprType.Int)))
+            .WithVariable("m", ExprType.MapOf(ExprType.String, ExprType.Int));
+        Assert.Equal(ExprType.ListOf(ExprType.Bool), Checker.Check(Parser.Parse("xs.map(x, m.a == x.a)"), shape).Type);
+        Assert.Equal(ExprType.OptionalOf(ExprType.Int), Checker.Check(Parser.Parse("optional.of(1).optMap(v, v)"), Shape.Empty).Type);
+        Assert.Equal(ExprType.ListOf(ExprType.OptionalOf(ExprType.Int)), Checker.Check(Parser.Parse("[optional.of(1)].map(o, o.optMap(v, v))"), Shape.Empty).Type);
     }
 
     [Fact]
@@ -406,6 +426,14 @@ public sealed class CheckErrors
         Assert.Equal("string.contains(string) -> bool", new FunctionOverload("contains", ExprType.String, [ExprType.String], ExprType.Bool).ToString());
         Assert.Empty(shape.Functions("none"));
         Assert.Equal(ExprType.Dyn, Shape.Empty.WithVariable("a", null!).Variable("a"));
+
+        var extended = shape.WithFunction(new FunctionOverload("Add", ExprType.ListOf(ExprType.String), [ExprType.String], ExprType.Bool));
+        Assert.Equal(ExprType.Bool, Checker.Check(Parser.Parse("xs.Add('a')"), extended.WithVariable("xs", ExprType.ListOf(ExprType.String))).Type);
+        Assert.False(Checker.Check(Parser.Parse("1.Some(2)"), extended).Succeeded);
+        var mixed = Shape.Empty
+            .WithFunction(new FunctionOverload("dual", null, [], ExprType.Int))
+            .WithFunction(new FunctionOverload("dual", ExprType.Int, [], ExprType.Int));
+        Assert.Equal(ExprType.Int, Checker.Check(Parser.Parse("dual()"), mixed).Type);
     }
 
     [Fact]

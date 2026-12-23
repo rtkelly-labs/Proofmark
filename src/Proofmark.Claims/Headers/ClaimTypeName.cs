@@ -67,35 +67,22 @@ public abstract record ClaimTypeName
         }
         else
         {
-            var parts = new List<string> { first };
-            while (at < text.Length && text[at] == '.')
+            if (Parts(text, first, ref at, out error) is not { } parts)
             {
-                at++;
-                if (HeaderText.Identifier(text, ref at) is not { } part)
-                {
-                    error = $"a name is missing after '.' at column {at}";
-                    return null;
-                }
-
-                parts.Add(part);
+                return null;
             }
 
-            var arguments = new List<ClaimTypeName>();
+            ClaimTypeName[] arguments = [];
             HeaderText.Spaces(text, ref at);
             if (at < text.Length && text[at] == '[' && !Ranks(text, at, out _))
             {
                 at++;
-                do
+                if (TypeArguments(text, ref at, out error) is not { } parsed)
                 {
-                    if (Parse(text, ref at, out error) is not { } argument)
-                    {
-                        return null;
-                    }
-
-                    arguments.Add(argument);
+                    return null;
                 }
-                while (HeaderText.Take(text, ref at, ','));
 
+                arguments = parsed;
                 if (!HeaderText.Take(text, ref at, ']'))
                 {
                     error = $"']' is missing at column {at + 1} to close the type arguments";
@@ -124,6 +111,46 @@ public abstract record ClaimTypeName
                 return type;
             }
         }
+    }
+
+    /// <summary>The dotted parts of a name, starting with <paramref name="first"/>, up to the next type argument or suffix.</summary>
+    private static IReadOnlyList<string>? Parts(string text, string first, ref int at, out string? error)
+    {
+        error = null;
+        if (at >= text.Length || text[at] != '.')
+        {
+            return [first];
+        }
+
+        at++;
+        if (HeaderText.Identifier(text, ref at) is not { } part)
+        {
+            error = $"a name is missing after '.' at column {at}";
+            return null;
+        }
+
+        if (Parts(text, part, ref at, out error) is not { } rest)
+        {
+            return null;
+        }
+
+        return [first, .. rest];
+    }
+
+    /// <summary>The type arguments after <c>[</c>, separated by commas, up to the closing bracket; null on the first fault.</summary>
+    private static ClaimTypeName[]? TypeArguments(string text, ref int at, out string? error)
+    {
+        if (Parse(text, ref at, out error) is not { } argument)
+        {
+            return null;
+        }
+
+        if (!HeaderText.Take(text, ref at, ','))
+        {
+            return [argument];
+        }
+
+        return TypeArguments(text, ref at, out error) is { } rest ? [argument, .. rest] : null;
     }
 
     /// <summary>Whether an array's brackets, <c>[]</c> or <c>[,]</c>, start at <paramref name="at"/>, and how many commas they hold.</summary>

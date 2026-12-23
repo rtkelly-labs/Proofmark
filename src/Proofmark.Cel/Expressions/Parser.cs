@@ -86,19 +86,31 @@ public static class Parser
     internal static ParseResult Parse(Source source, bool spec, bool definition)
     {
         source ??= new Source(string.Empty);
-        var lexed = Lexer.Tokenize(source);
-        if (lexed.Diagnostics.Count > 0)
-        {
-            return new ParseResult(source, null, lexed.Diagnostics);
-        }
-
+        var tokens = new PooledBuffer<Token>(Math.Min((source.Text.Length / 2) + 2, 64));
         try
         {
-            return new ParseResult(source, new Reader(source, lexed.Tokens, spec, spec && definition).Whole(), []);
+            var diagnostics = Lexer.Tokenize(source, ref tokens);
+            if (diagnostics.Count > 0)
+            {
+                return new ParseResult(source, null, diagnostics);
+            }
+
+            try
+            {
+#if NET
+                return new ParseResult(source, new Reader(source, tokens.AsSpan(), spec, spec && definition).Whole(), []);
+#else
+                return new ParseResult(source, new Reader(source, tokens.ToReadOnlyList(), spec, spec && definition).Whole(), []);
+#endif
+            }
+            catch (Refusal refusal)
+            {
+                return new ParseResult(source, null, [refusal.Diagnostic]);
+            }
         }
-        catch (Refusal refusal)
+        finally
         {
-            return new ParseResult(source, null, [refusal.Diagnostic]);
+            tokens.Dispose();
         }
     }
 
@@ -107,18 +119,46 @@ public static class Parser
         public Diagnostic Diagnostic { get; } = diagnostic;
     }
 
-    private sealed class Reader(Source source, IReadOnlyList<Token> tokens, bool spec, bool definition)
+    /// <summary>
+    /// Reads tokens into a tree: strict CEL, or with the spec surface's forms, where a definition value may be a
+    /// lambda as a whole.
+    /// </summary>
+    private ref struct Reader
     {
+#if NET
+        private readonly ReadOnlySpan<Token> _tokens;
+
+        public Reader(Source source, ReadOnlySpan<Token> tokens, bool spec, bool definition)
+        {
+            _source = source;
+            _tokens = tokens;
+            _spec = spec;
+            _definition = definition;
+        }
+#else
+        private readonly IReadOnlyList<Token> _tokens;
+
+        public Reader(Source source, IReadOnlyList<Token> tokens, bool spec, bool definition)
+        {
+            _source = source;
+            _tokens = tokens;
+            _spec = spec;
+            _definition = definition;
+        }
+#endif
+        private readonly Source _source;
+        private readonly bool _spec;
+        private readonly bool _definition;
         private int _at;
         private int _depth;
 
-        private Token Current => tokens[_at];
+        private readonly Token Current => _tokens[_at];
 
-        private Token Previous => tokens[Math.Max(0, _at - 1)];
+        private readonly Token Previous => _tokens[Math.Max(0, _at - 1)];
 
         public Expr Whole()
         {
-            var expression = definition && LambdaAhead() ? Lambda(SpecForm.DefinitionLambda) : Expression();
+            var expression = _definition && LambdaAhead() ? Lambda(SpecForm.DefinitionLambda) : Expression();
             return Current.Kind == TokenKind.End ? expression : throw Unexpected("the end of the expression");
         }
 
@@ -136,7 +176,7 @@ public static class Parser
             var whenTrue = Binary(0);
             if (Current.Kind != TokenKind.Colon)
             {
-                throw Unexpected(SyntaxErrors.Colon(source, question, Current));
+                throw Unexpected(SyntaxErrors.Colon(_source, question, Current));
             }
 
             _ = Take();
@@ -187,7 +227,7 @@ public static class Parser
             Enter();
             var op = Take();
             Expr result;
-            if (op.Kind == TokenKind.Minus && Current.Kind is TokenKind.IntLiteral or TokenKind.DoubleLiteral && !IsPostfix(tokens[_at + 1].Kind))
+            if (op.Kind == TokenKind.Minus && Current.Kind is TokenKind.IntLiteral or TokenKind.DoubleLiteral && !IsPostfix(_tokens[_at + 1].Kind))
             {
                 var literal = Take();
                 result = new ConstantExpr(Negative(literal), Span.Cover(op.Span, literal.Span));
@@ -206,7 +246,7 @@ public static class Parser
         private static bool IsPostfix(TokenKind kind) => kind is TokenKind.Dot or TokenKind.OpenBracket or TokenKind.OpenParen;
 
         // Parse the sign with the magnitude so long.MinValue is representable.
-        private Value Negative(Token literal)
+        private readonly Value Negative(Token literal)
         {
             if (literal.Literal is IntValue i)
             {
@@ -223,7 +263,7 @@ public static class Parser
             var style = hex ? NumberStyles.AllowHexSpecifier : NumberStyles.None;
             return ulong.TryParse(digits, style, CultureInfo.InvariantCulture, out var magnitude) && magnitude == 9223372036854775808UL
                 ? Value.Of(long.MinValue)
-                : throw new Refusal(SyntaxErrors.IntTooLarge(source, literal, "int", "9223372036854775807"));
+                : throw new Refusal(SyntaxErrors.IntTooLarge(_source, literal, "int", "9223372036854775807"));
         }
 
         private Expr Postfix(Expr operand)
@@ -232,13 +272,13 @@ public static class Parser
             {
                 switch (Current.Kind)
                 {
-                    case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Question:
+                    case TokenKind.Dot when _tokens[_at + 1].Kind == TokenKind.Question:
                         _ = Take();
                         _ = Take();
                         var field = FieldName();
                         if (Current.Kind == TokenKind.OpenParen)
                         {
-                            throw Refused(SyntaxErrors.OptionalCall(source, field));
+                            throw Refused(SyntaxErrors.OptionalCall(_source, field));
                         }
 
                         var name = new ConstantExpr(Value.Of(field.Text), field.Span);
@@ -274,9 +314,9 @@ public static class Parser
         }
 
         /// <summary>A field name, plain or in backticks; a backticked name can't be called.</summary>
-        private Token FieldName() => Current.Kind == TokenKind.Identifier || (Current.Kind == TokenKind.QuotedName && tokens[_at + 1].Kind != TokenKind.OpenParen)
+        private Token FieldName() => Current.Kind == TokenKind.Identifier || (Current.Kind == TokenKind.QuotedName && _tokens[_at + 1].Kind != TokenKind.OpenParen)
             ? Take()
-            : throw Refused(SyntaxErrors.Field(source, Current));
+            : throw Refused(SyntaxErrors.Field(_source, Current));
 
         private Expr Primary()
         {
@@ -284,7 +324,7 @@ public static class Parser
             switch (token.Kind)
             {
                 case TokenKind.IntLiteral when token.Literal is null:
-                    throw new Refusal(SyntaxErrors.IntTooLarge(source, token, "int", "9223372036854775807"));
+                    throw new Refusal(SyntaxErrors.IntTooLarge(_source, token, "int", "9223372036854775807"));
                 case TokenKind.IntLiteral or TokenKind.UintLiteral or TokenKind.DoubleLiteral or TokenKind.StringLiteral
                     or TokenKind.BytesLiteral or TokenKind.True or TokenKind.False or TokenKind.Null:
                     _ = Take();
@@ -305,13 +345,13 @@ public static class Parser
                     return List(Take());
                 case TokenKind.OpenBrace:
                     var brace = Take();
-                    var entries = Items(brace, TokenKind.CloseBrace, "}", Entry);
+                    var entries = MapEntries(brace);
                     return Made(new MapExpr(entries, Span.Cover(brace.Span, Previous.Span)), brace);
-                case TokenKind.Dot when tokens[_at + 1].Kind == TokenKind.Identifier:
+                case TokenKind.Dot when _tokens[_at + 1].Kind == TokenKind.Identifier:
                     _ = Take();
                     return Name(token);
                 case TokenKind.Dot:
-                    throw Refused(SyntaxErrors.Dot(source, tokens[_at + 1]));
+                    throw Refused(SyntaxErrors.Dot(_source, _tokens[_at + 1]));
                 default:
                     throw Missing();
             }
@@ -323,10 +363,10 @@ public static class Parser
             var token = Current;
             if (ReservedWords.Contains(token.Text))
             {
-                throw Refused(SyntaxErrors.ReservedWord(source, token));
+                throw Refused(SyntaxErrors.ReservedWord(_source, token));
             }
 
-            if (tokens[_at + 1].Kind == TokenKind.Arrow)
+            if (_tokens[_at + 1].Kind == TokenKind.Arrow)
             {
                 throw Refused(MisplacedLambda());
             }
@@ -340,7 +380,7 @@ public static class Parser
                     // Functions have no namespaces here, so '.f(x)' calls the root f, as f(x) does.
                     return Made(GlobalCall(token, arguments, names, Span.Cover((dot ?? token).Span, Previous.Span)), token);
                 case TokenKind.OpenBrace:
-                    throw Refused(SyntaxErrors.Message(source, Current));
+                    throw Refused(SyntaxErrors.Message(_source, Current));
                 default:
                     return dot is { } root
                         ? new IdentifierExpr("." + token.Text, Span.Cover(root.Span, token.Span))
@@ -403,13 +443,13 @@ public static class Parser
             var values = new List<Expr>();
             var names = new List<string>();
             Token? named = null;
-            foreach (var (name, value) in Items(open, TokenKind.CloseParen, ")", Argument))
+            foreach (var (name, value) in ArgumentItems(open))
             {
                 if (name is { } given)
                 {
                     if (names.Contains(given.Text, StringComparer.Ordinal))
                     {
-                        throw Refused(SyntaxErrors.NamedTwice(source, given));
+                        throw Refused(SyntaxErrors.NamedTwice(_source, given));
                     }
 
                     names.Add(given.Text);
@@ -417,7 +457,7 @@ public static class Parser
                 }
                 else if (named is { } last)
                 {
-                    throw Refused(SyntaxErrors.Positional(source, value.Span, last.Text));
+                    throw Refused(SyntaxErrors.Positional(_source, value.Span, last.Text));
                 }
 
                 values.Add(value);
@@ -429,21 +469,23 @@ public static class Parser
         private (Token? Name, Expr Value) Argument()
         {
             Token? name = null;
-            if (Current.Kind == TokenKind.Identifier && tokens[_at + 1].Kind == TokenKind.Colon)
+            if (Current.Kind == TokenKind.Identifier && _tokens[_at + 1].Kind == TokenKind.Colon)
             {
                 name = Admit(SpecForm.NamedArgument, Take());
                 _ = Take();
             }
 
-            var zero = Current.Kind == TokenKind.OpenParen && tokens[_at + 1].Kind == TokenKind.CloseParen;
+            var zero = Current.Kind == TokenKind.OpenParen && _tokens[_at + 1].Kind == TokenKind.CloseParen;
             return (name, LambdaAhead() ? Lambda(zero ? SpecForm.ZeroArgumentLambda : SpecForm.Lambda) : Expression());
         }
 
-        private Token Admit(SpecForm form, Token at) => spec
+        /// <summary>A spec surface form the reader has found: read on in spec mode, refused in strict CEL.</summary>
+        private readonly Token Admit(SpecForm form, Token at) => _spec
             ? at
-            : throw Refused(form == SpecForm.NamedArgument ? SyntaxErrors.NamedArgument(source, at) : SyntaxErrors.StrictLambda(source, LambdaSpan()));
+            : throw Refused(form == SpecForm.NamedArgument ? SyntaxErrors.NamedArgument(_source, at) : SyntaxErrors.StrictLambda(_source, LambdaSpan()));
 
-        private Diagnostic MisplacedLambda() => spec ? SyntaxErrors.Lambda(source, LambdaSpan()) : SyntaxErrors.StrictLambda(source, LambdaSpan());
+        /// <summary>A lambda where none may stand: strict CEL has no lambdas, and the _spec surface takes one only as an argument or a definition.</summary>
+        private readonly Diagnostic MisplacedLambda() => _spec ? SyntaxErrors.Lambda(_source, LambdaSpan()) : SyntaxErrors.StrictLambda(_source, LambdaSpan());
 
         private LambdaExpr Lambda(SpecForm form)
         {
@@ -461,7 +503,7 @@ public static class Parser
                     var name = Take();
                     if (names.Contains(name.Text, StringComparer.Ordinal))
                     {
-                        throw Refused(SyntaxErrors.LambdaName(source, name));
+                        throw Refused(SyntaxErrors.LambdaName(_source, name));
                     }
 
                     names.Add(name.Text);
@@ -480,13 +522,13 @@ public static class Parser
         }
 
         // Stryker disable once Equality : a lambda's arrow is never the first token
-        private bool LambdaAhead() => LambdaEnd() >= 0;
+        private readonly bool LambdaAhead() => LambdaEnd() >= 0;
 
-        private int LambdaEnd()
+        private readonly int LambdaEnd()
         {
             if (Current.Kind == TokenKind.Identifier)
             {
-                return tokens[_at + 1].Kind == TokenKind.Arrow ? _at + 1 : -1;
+                return _tokens[_at + 1].Kind == TokenKind.Arrow ? _at + 1 : -1;
             }
 
             if (Current.Kind != TokenKind.OpenParen)
@@ -495,19 +537,19 @@ public static class Parser
             }
 
             var i = _at + 1;
-            if (tokens[i].Kind == TokenKind.CloseParen)
+            if (_tokens[i].Kind == TokenKind.CloseParen)
             {
-                return tokens[i + 1].Kind == TokenKind.Arrow ? i + 1 : -1;
+                return _tokens[i + 1].Kind == TokenKind.Arrow ? i + 1 : -1;
             }
 
-            while (tokens[i].Kind == TokenKind.Identifier)
+            while (_tokens[i].Kind == TokenKind.Identifier)
             {
-                if (tokens[i + 1].Kind == TokenKind.CloseParen)
+                if (_tokens[i + 1].Kind == TokenKind.CloseParen)
                 {
-                    return tokens[i + 2].Kind == TokenKind.Arrow ? i + 2 : -1;
+                    return _tokens[i + 2].Kind == TokenKind.Arrow ? i + 2 : -1;
                 }
 
-                if (tokens[i + 1].Kind != TokenKind.Comma)
+                if (_tokens[i + 1].Kind != TokenKind.Comma)
                 {
                     return -1;
                 }
@@ -518,14 +560,14 @@ public static class Parser
             return -1;
         }
 
-        private Span LambdaSpan() => Span.Cover(Current.Span, tokens[LambdaEnd()].Span);
+        private readonly Span LambdaSpan() => Span.Cover(Current.Span, _tokens[LambdaEnd()].Span);
 
-        private List<T> Items<T>(Token open, TokenKind close, string closeText, Func<T> item)
+        private List<MapEntry> MapEntries(Token open)
         {
-            var items = new List<T>();
-            while (Current.Kind != close)
+            var items = new List<MapEntry>();
+            while (Current.Kind != TokenKind.CloseBrace)
             {
-                items.Add(item());
+                items.Add(Entry());
                 if (Current.Kind != TokenKind.Comma)
                 {
                     break;
@@ -534,7 +576,25 @@ public static class Parser
                 _ = Take();
             }
 
-            Close(open, close, closeText);
+            Close(open, TokenKind.CloseBrace, "}");
+            return items;
+        }
+
+        private List<(Token? Name, Expr Value)> ArgumentItems(Token open)
+        {
+            var items = new List<(Token? Name, Expr Value)>();
+            while (Current.Kind != TokenKind.CloseParen)
+            {
+                items.Add(Argument());
+                if (Current.Kind != TokenKind.Comma)
+                {
+                    break;
+                }
+
+                _ = Take();
+            }
+
+            Close(open, TokenKind.CloseParen, ")");
             return items;
         }
 
@@ -547,11 +607,11 @@ public static class Parser
             }
 
             throw Current.Kind == TokenKind.End
-                ? Refused(SyntaxErrors.Never(source, open, closeText))
+                ? Refused(SyntaxErrors.Never(_source, open, closeText))
                 : Unexpected(listed ? $"',' or '{closeText}'" : $"'{closeText}'");
         }
 
-        private Expr GlobalCall(Token name, List<Expr> arguments, List<string> names, Span span)
+        private readonly Expr GlobalCall(Token name, List<Expr> arguments, List<string> names, Span span)
         {
             if (!string.Equals(name.Text, "has", StringComparison.Ordinal))
             {
@@ -560,13 +620,13 @@ public static class Parser
 
             return names.Count == 0 && arguments.Count == 1 && arguments[0] is SelectExpr { IsTest: false } select
                 ? new SelectExpr(select.Operand, select.Field, true, span)
-                : throw Refused(SyntaxErrors.Has(source, span));
+                : throw Refused(SyntaxErrors.Has(_source, span));
         }
 
         // A macro variable is a plain name: '.x' names the root, which a variable can't be.
         private static bool IsVariable(Expr argument) => argument is IdentifierExpr { Name: var name } && !QualifiedNames.Rooted(name);
 
-        private Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
+        private readonly Expr ReceiverCall(Expr target, string name, List<Expr> arguments, List<string> names, Span span)
         {
             var call = new CallExpr(target, name, arguments, span, names);
             if (Optionals.IsMacro(name))
@@ -587,14 +647,14 @@ public static class Parser
             var shaped = bodies == 1 || (bodies == 2 && name is "map" or "transformList" or "transformMap");
             if (!shaped || names.Count > 0 || !IsVariable(arguments[0]) || (two && !IsVariable(arguments[1])))
             {
-                throw Refused(SyntaxErrors.Macro(source, span, name));
+                throw Refused(SyntaxErrors.Macro(_source, span, name));
             }
 
             var variable = (IdentifierExpr)arguments[0];
             var second = two ? ((IdentifierExpr)arguments[1]).Name : string.Empty;
             if (string.Equals(second, variable.Name, StringComparison.Ordinal))
             {
-                throw Refused(SyntaxErrors.MacroNames(source, arguments[1].Span, name, second));
+                throw Refused(SyntaxErrors.MacroNames(_source, arguments[1].Span, name, second));
             }
 
             var result = new IdentifierExpr(Accumulator, span);
@@ -632,12 +692,12 @@ public static class Parser
         /// has one, binding <paramref name="call"/>'s variable to it. <c>optMap</c> gives <c>optional.of(t)</c>,
         /// <c>optFlatMap</c> gives <c>t</c> (itself an optional); either gives <c>optional.none()</c> when there is no value.
         /// </summary>
-        private ComprehensionExpr OptionalMacro(Expr target, CallExpr call)
+        private readonly ComprehensionExpr OptionalMacro(Expr target, CallExpr call)
         {
             var span = call.Span;
             if (call.Arguments.Count != 2 || call.Names.Count > 0 || !IsVariable(call.Arguments[0]))
             {
-                throw Refused(SyntaxErrors.Macro(source, span, call.Function));
+                throw Refused(SyntaxErrors.Macro(_source, span, call.Function));
             }
 
             var transform = call.Arguments[1];
@@ -660,41 +720,42 @@ public static class Parser
         {
             if (++_depth > SyntaxErrors.DepthLimit)
             {
-                throw Refused(SyntaxErrors.Deep(source, Current));
+                throw Refused(SyntaxErrors.Deep(_source, Current));
             }
         }
 
         // Even shallow parsing can build a deep tree from a long chain of operators.
-        private T Made<T>(T node, Token at)
+        private readonly T Made<T>(T node, Token at)
             where T : Expr
-            => node.Depth > SyntaxErrors.DepthLimit ? throw Refused(SyntaxErrors.Deep(source, at)) : node;
+            => node.Depth > SyntaxErrors.DepthLimit ? throw Refused(SyntaxErrors.Deep(_source, at)) : node;
 
-        private Token Take() => tokens[_at++];
+        private Token Take() => _tokens[_at++];
 
         private static Refusal Refused(Diagnostic diagnostic) => new(diagnostic);
 
-        private Refusal Missing()
+        private readonly Refusal Missing()
         {
             var token = Current;
             return token.Kind switch
             {
-                TokenKind.Unknown => Refused(SyntaxErrors.Character(source, token)),
-                TokenKind.Assign => Refused(SyntaxErrors.Assign(source, token)),
-                _ when _at == 0 => Refused(SyntaxErrors.Value(source, token)),
-                _ => Refused(SyntaxErrors.Value(source, Previous, token)),
+                TokenKind.Unknown => Refused(SyntaxErrors.Character(_source, token)),
+                TokenKind.Assign => Refused(SyntaxErrors.Assign(_source, token)),
+                _ when _at == 0 => Refused(SyntaxErrors.Value(_source, token)),
+                _ => Refused(SyntaxErrors.Value(_source, Previous, token)),
             };
         }
 
-        private Refusal Unexpected(string what) => Unexpected(SyntaxErrors.Want(source, what, Current));
+        /// <summary>Something else was needed here.</summary>
+        private readonly Refusal Unexpected(string what) => Unexpected(SyntaxErrors.Want(_source, what, Current));
 
-        private Refusal Unexpected(Diagnostic wanted)
+        private readonly Refusal Unexpected(Diagnostic wanted)
         {
             var token = Current;
             return token.Kind switch
             {
-                TokenKind.Unknown => Refused(SyntaxErrors.Character(source, token)),
-                TokenKind.Assign => Refused(SyntaxErrors.Assign(source, token)),
-                TokenKind.Identifier when ReservedWords.Contains(token.Text) => Refused(SyntaxErrors.ReservedWord(source, token)),
+                TokenKind.Unknown => Refused(SyntaxErrors.Character(_source, token)),
+                TokenKind.Assign => Refused(SyntaxErrors.Assign(_source, token)),
+                TokenKind.Identifier when ReservedWords.Contains(token.Text) => Refused(SyntaxErrors.ReservedWord(_source, token)),
                 _ => Refused(wanted),
             };
         }

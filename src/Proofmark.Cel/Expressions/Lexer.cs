@@ -19,9 +19,35 @@ public static class Lexer
     /// <returns>The tokens, ending with <see cref="TokenKind.End"/>, and any faults in literals.</returns>
     public static LexResult Tokenize(Source source)
     {
-        var scanner = new Scanner(source ?? new Source(string.Empty));
-        scanner.Run();
-        return new LexResult(scanner.Tokens, scanner.Diagnostics);
+        var actual = source ?? new Source(string.Empty);
+        var tokens = new PooledBuffer<Token>(Math.Min((actual.Text.Length / 2) + 2, 64));
+        try
+        {
+            var diagnostics = Tokenize(actual, ref tokens);
+#if NET
+            return new LexResult(tokens.ToArray(), diagnostics);
+#else
+            return new LexResult(tokens.ToReadOnlyList(), diagnostics);
+#endif
+        }
+        finally
+        {
+            tokens.Dispose();
+        }
+    }
+
+    internal static IReadOnlyList<Diagnostic> Tokenize(Source source, ref PooledBuffer<Token> tokens)
+    {
+        var scanner = new Scanner(source);
+        while (true)
+        {
+            var token = scanner.NextToken();
+            tokens.Add(token);
+            if (token.Kind == TokenKind.End)
+            {
+                return scanner.Diagnostics;
+            }
+        }
     }
 
     /// <summary>Whether a character can be part of a backtick-quoted field name.</summary>
@@ -55,25 +81,14 @@ public static class Lexer
         private readonly string _text = source.Text;
         private int _at;
 
-        // A token is about two characters on average, so this mostly avoids regrowing the list; capped, so a long
-        // string or comment, which is one token or none, doesn't reserve a slot per two characters.
-        public List<Token> Tokens { get; } = new(Math.Min((source.Text.Length / 2) + 2, 64));
-
         public List<Diagnostic> Diagnostics { get; } = [];
 
-        public void Run()
+        public Token NextToken()
         {
-            while (true)
-            {
-                SkipTrivia();
-                if (_at >= _text.Length)
-                {
-                    Tokens.Add(new Token(TokenKind.End, new Span(_at, _at), string.Empty, null));
-                    return;
-                }
-
-                Tokens.Add(Next());
-            }
+            SkipTrivia();
+            return _at >= _text.Length
+                ? new Token(TokenKind.End, new Span(_at, _at), string.Empty, null)
+                : Next();
         }
 
         private void SkipTrivia()

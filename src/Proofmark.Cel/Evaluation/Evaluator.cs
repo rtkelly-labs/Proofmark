@@ -127,7 +127,7 @@ public static class Evaluator
             IdentifierExpr i => Name(i.Name),
             SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
             SelectExpr s => Qualified(s) ?? ValueOperations.Select(Value(s.Operand), s.Field),
-            ListExpr l when l.OptionalIndices.Count == 0 => Built(Values.Value.List(l.Elements.Select(Value).ToList())),
+            ListExpr l when l.OptionalIndices.Count == 0 => Built(Values.Value.ListOwned(ListValues(l))),
             ListExpr l => List(l),
             MapExpr m => Map(m),
             ComprehensionExpr c => Loop(c),
@@ -135,10 +135,22 @@ public static class Evaluator
             _ => Errors.NoFunction("=>"),
         };
 
+        private Value[] ListValues(ListExpr list)
+        {
+            var items = new Value[list.Elements.Count];
+            for (var i = 0; i < items.Length; i++)
+            {
+                items[i] = Value(list.Elements[i]);
+            }
+
+            return items;
+        }
+
         /// <summary>A list with optional elements, <c>[?x]</c>: each adds its value, or nothing when it has none.</summary>
         private Value List(ListExpr list)
         {
-            var items = new List<Value>(list.Elements.Count);
+            var items = new Value[list.Elements.Count];
+            var count = 0;
             for (var i = 0; i < list.Elements.Count; i++)
             {
                 var item = Value(list.Elements[i]);
@@ -152,16 +164,22 @@ public static class Evaluator
                     item = unwrapped;
                 }
 
-                items.Add(item);
+                items[count++] = item;
             }
 
-            return Built(Values.Value.List(items));
+            if (count != items.Length)
+            {
+                Array.Resize(ref items, count);
+            }
+
+            return Built(Values.Value.ListOwned(items));
         }
 
         /// <summary>A map, whose optional entries, <c>{?k: x}</c>, add their value, or nothing when it has none.</summary>
         private Value Map(MapExpr map)
         {
-            var entries = new List<KeyValuePair<Value, Value>>(map.Entries.Count);
+            var entries = new KeyValuePair<Value, Value>[map.Entries.Count];
+            var count = 0;
             foreach (var entry in map.Entries)
             {
                 var key = Value(entry.Key);
@@ -176,10 +194,15 @@ public static class Evaluator
                     value = unwrapped;
                 }
 
-                entries.Add(new(key, value));
+                entries[count++] = new(key, value);
             }
 
-            return Built(Values.Value.Map(entries));
+            if (count != entries.Length)
+            {
+                Array.Resize(ref entries, count);
+            }
+
+            return Built(Values.Value.MapOwned(entries));
         }
 
         /// <summary>
@@ -327,9 +350,27 @@ public static class Evaluator
             {
                 // An optional's fallback is only worked out when it is needed, as in cel-go.
                 case "or" when call.Target is not null && call.Names.Count == 0 && args.Count == 1:
-                    return ValueOperations.Or(Value(call.Target), () => Value(args[0]));
+                    var optional = Value(call.Target);
+                    if (optional is OptionalValue { HasValue: true })
+                    {
+                        return optional;
+                    }
+
+                    if (optional is OptionalValue)
+                    {
+                        var chosen = Value(args[0]);
+                        return chosen is OptionalValue or ErrorValue ? chosen : Errors.Needs("or()", "an optional", chosen);
+                    }
+
+                    return optional as ErrorValue ?? Errors.Needs("or()", "an optional", optional);
                 case "orValue" when call.Target is not null && call.Names.Count == 0 && args.Count == 1:
-                    return ValueOperations.OrValue(Value(call.Target), () => Value(args[0]));
+                    var maybe = Value(call.Target);
+                    if (maybe is OptionalValue value)
+                    {
+                        return value.Inner ?? Value(args[0]);
+                    }
+
+                    return maybe as ErrorValue ?? Errors.Needs("orValue()", "an optional", maybe);
                 case Operators.And when plain && args.Count == 2:
                     var left = Value(args[0]);
                     return left is BoolValue { Truth: false } ? left : ValueOperations.And(left, Value(args[1]));
@@ -337,10 +378,17 @@ public static class Evaluator
                     var first = Value(args[0]);
                     return first is BoolValue { Truth: true } ? first : ValueOperations.Or(first, Value(args[1]));
                 case Operators.Conditional when plain && args.Count == 3:
-                    return ValueOperations.Conditional(Value(args[0]), () => Value(args[1]), () => Value(args[2]));
+                    var condition = Value(args[0]);
+                    return condition switch
+                    {
+                        ErrorValue => condition,
+                        BoolValue { Truth: true } => Value(args[1]),
+                        BoolValue => Value(args[2]),
+                        _ => Errors.Needs("'?'", "a bool condition", condition),
+                    };
             }
 
-            if (call.Names.Count > 0 || args.Any(static a => a is LambdaExpr))
+            if (call.Names.Count > 0 || HasLambda(args))
             {
                 return Errors.NoFunction(call.Function);
             }
@@ -354,26 +402,83 @@ public static class Evaluator
                 return Built(built);
             }
 
-            var target = call.Target is null ? null : Value(call.Target);
-            var values = args.Select(Value).ToList();
-            if (call.Function == Operators.Add && target is null && values.Count == 2)
+            if (call.Function == Operators.Add && plain && args.Count == 2)
             {
-                // Charge before joining so a rejected join never allocates its result; a loop of joins still pays
-                // as if it copied, keeping the logical step limit independent of the buffer reuse below.
-                Spend((values[0], values[1]) switch
+                var leftValue = Value(args[0]);
+                if (args[1] is ListExpr { Elements.Count: 1, OptionalIndices.Count: 0 } single && leftValue is ListValue head)
+                {
+                    Spend(1);
+                    var item = Value(single.Elements[0]);
+                    if (item is ErrorValue)
+                    {
+                        return item;
+                    }
+
+                    if (item.Depth >= SyntaxErrors.DepthLimit)
+                    {
+                        return Errors.DeepValue(SyntaxErrors.DepthLimit);
+                    }
+
+                    // Charge before appending so a rejected join never allocates its result; a loop of joins still pays
+                    // as if it copied, keeping the logical step limit independent of the buffer reuse below.
+                    Spend((long)head.Items.Count + 1);
+                    return Built(head.Append(item, _owner));
+                }
+
+                var rightValue = Value(args[1]);
+                // Charge before joining so a rejected join never allocates its result.
+                Spend((leftValue, rightValue) switch
                 {
                     (ListValue a, ListValue b) => (long)a.Items.Count + b.Items.Count,
                     (StringValue a, StringValue b) => (long)a.Text.Length + b.Text.Length,
                     (BytesValue a, BytesValue b) => (long)a.Length + b.Length,
                     _ => 0,
                 });
+                var sum = leftValue is ListValue leftList && rightValue is ListValue rightList
+                    ? leftList.Join(rightList, _owner)
+                    : Functions.Apply(Operators.Add, null, leftValue, rightValue);
+                return Built(sum);
             }
 
-            // Two lists join into a buffer this run owns, so a loop of joins (map, filter) appends rather than copies.
-            var result = call.Function == Operators.Add && target is null && values.Count == 2 && values[0] is ListValue head && values[1] is ListValue tail
-                ? head.Join(tail, _owner)
-                : Apply(call.Function, target, values);
-            return call.Function == Operators.Add ? Built(result) : result;
+            var target = call.Target is null ? null : Value(call.Target);
+            Value result;
+            if (args.Count == 2)
+            {
+                result = Apply(call.Function, target, Value(args[0]), Value(args[1]));
+            }
+            else if (args.Count == 1)
+            {
+                result = Apply(call.Function, target, Value(args[0]));
+            }
+            else if (args.Count == 0)
+            {
+                result = Apply(call.Function, target);
+            }
+            else
+            {
+                var values = new List<Value>(args.Count);
+                for (var i = 0; i < args.Count; i++)
+                {
+                    values.Add(Value(args[i]));
+                }
+
+                result = Apply(call.Function, target, values);
+            }
+
+            return result;
+        }
+
+        private static bool HasLambda(IReadOnlyList<Expr> args)
+        {
+            for (var i = 0; i < args.Count; i++)
+            {
+                if (args[i] is LambdaExpr)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -387,37 +492,104 @@ public static class Evaluator
             Operators.Add, "dyn", "type", Optionals.Of, Optionals.OfNonZeroValue, Operators.OptionalSelect, "hasValue", "value",
         };
 
-        private Value Apply(string function, Value? target, List<Value> values)
+        private Value Apply(string function, Value? target)
         {
-            switch (function, target, values.Count)
-            {
-                case ("matches", { } text, 1):
-                    return Matches(text, values[0]);
-                case ("matches", null, 2):
-                    return Matches(values[0], values[1]);
-                default:
-                    Charge(function, target, values);
-                    return Functions.Apply(function, target, values);
-            }
+            Charge(function, target);
+            return Functions.Apply(function, target);
         }
 
-        /// <summary>What <see cref="Apply"/> charges a function other than <c>matches</c>; operators always have their operands.</summary>
-        private void Charge(string function, Value? target, List<Value> values)
+        private Value Apply(string function, Value? target, Value first)
         {
-            // Kept under seven labels, so the compiler writes no hash table with branches no input can reach.
+            if (function == "matches" && target is { } text)
+            {
+                return Matches(text, first);
+            }
+
+            Charge(function, target, first);
+            return Functions.Apply(function, target, first);
+        }
+
+        private Value Apply(string function, Value? target, Value first, Value second)
+        {
+            if (function == "matches" && target is null)
+            {
+                return Matches(first, second);
+            }
+
+            Charge(function, target, first, second);
+            return Functions.Apply(function, target, first, second);
+        }
+
+        private Value Apply(string function, Value? target, List<Value> values)
+        {
+            Charge(function, target, values);
+            return Functions.Apply(function, target, values);
+        }
+
+        /// <summary>What <see cref="Apply(string, Value?, List{Value})"/> charges a function other than <c>matches</c>; operators always have their operands.</summary>
+        private void Charge(string function, Value? target)
+        {
+            if (function == "size" && target is not StringValue)
+            {
+                return;
+            }
+
+            if (Fixed.Contains(function))
+            {
+                return;
+            }
+
+            Spend((target?.Weight ?? 1) - 1);
+        }
+
+        private void Charge(string function, Value? target, Value first)
+        {
+            if (function == "size" && target is not StringValue && first is not StringValue)
+            {
+                return;
+            }
+
+            if (Fixed.Contains(function))
+            {
+                return;
+            }
+
+            Spend((target?.Weight ?? 1) - 1);
+            Spend(first.Weight - 1);
+        }
+
+        private void Charge(string function, Value? target, Value first, Value second)
+        {
             switch (function)
             {
-                case Operators.Equal or Operators.NotEqual when values.Count == 2:
-                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
+                case Operators.Equal or Operators.NotEqual:
+                    Spend(Math.Min(first.Weight, second.Weight) - 1);
                     return;
-                case Operators.In when values.Count == 2:
-                    Spend((values[1] is ListValue ? values[1] : values[0]).Weight - 1);
+                case Operators.In:
+                    Spend((second is ListValue ? second : first).Weight - 1);
                     return;
-                case Operators.Index or Operators.OptionalIndex when values.Count == 2:
-                    Spend(values[1].Weight - 1);
+                case Operators.Index or Operators.OptionalIndex:
+                    Spend(second.Weight - 1);
                     return;
-                case "size" when !values.Append(target).Any(static value => value is StringValue):
+                case "size" when target is not StringValue && first is not StringValue && second is not StringValue:
                     return;
+            }
+
+            if (Fixed.Contains(function))
+            {
+                return;
+            }
+
+            Spend((target?.Weight ?? 1) - 1);
+            Spend(first.Weight - 1);
+            Spend(second.Weight - 1);
+        }
+
+        private void Charge(string function, Value? target, List<Value> values)
+        {
+            if (function == "size" && !HasString(target, values))
+            {
+                return;
             }
 
             if (Fixed.Contains(function))
@@ -430,6 +602,24 @@ public static class Evaluator
             {
                 Spend(value.Weight - 1);
             }
+        }
+
+        private static bool HasString(Value? target, List<Value> values)
+        {
+            if (target is StringValue)
+            {
+                return true;
+            }
+
+            for (var i = 0; i < values.Count; i++)
+            {
+                if (values[i] is StringValue)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

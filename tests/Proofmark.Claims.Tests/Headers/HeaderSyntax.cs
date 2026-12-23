@@ -83,6 +83,7 @@ public sealed class HeaderSyntax
     [InlineData("Lib.Calc.Count[_", "']' is missing at column 17")]
     [InlineData("Lib.Calc.Add(Func[int)", "']' is missing at column 22 to close the type arguments")]
     [InlineData("Lib.Calc.Add(System.)", "a name is missing after '.' at column 20")]
+    [InlineData("Lib.Calc.Add(int,)", "')' at column 18 begins no type; write a type name or _")]
     public void A_header_that_is_no_name_says_why(string text, string message)
     {
         Assert.Null(ClaimsHeader.Parse(text, out var error));
@@ -94,6 +95,8 @@ public sealed class HeaderSyntax
     [InlineData("[int]", "'[' at column 1 begins no type; write a type name or _")]
     [InlineData("Func[, int]", "',' at column 6 begins no type; write a type name or _")]
     [InlineData("System.", "a name is missing after '.' at column 7")]
+    [InlineData("System.Local.", "a name is missing after '.' at column 13")]
+    [InlineData("Func[int,]", "']' at column 10 begins no type; write a type name or _")]
     [InlineData("List[int", "']' is missing at column 9 to close the type arguments")]
     [InlineData("int)", "')' follows the type")]
     public void A_type_name_that_is_no_type_says_why(string text, string message)

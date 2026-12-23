@@ -5,9 +5,9 @@ namespace Proofmark.Values;
 /// end, and only through a view that is the whole of it, for the evaluation run that owns it (<see cref="Owner"/>), so
 /// every view keeps its own items. Lists and maps built by a loop of joins or inserts share one buffer this way.
 /// </summary>
-internal sealed class Prefix<T>(List<T> buffer, object? owner) : IReadOnlyList<T>
+internal sealed class Prefix<T>(IList<T> buffer, object? owner) : IReadOnlyList<T>
 {
-    public List<T> Buffer { get; } = buffer;
+    public IList<T> Buffer { get; } = buffer;
 
     /// <summary>The run that may append, or <c>null</c> when none may.</summary>
     public object? Owner { get; } = owner;

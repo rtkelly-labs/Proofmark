@@ -1,4 +1,6 @@
+#if !NET
 using System.Globalization;
+#endif
 using System.Text;
 
 namespace Proofmark.Values;
@@ -229,6 +231,93 @@ internal static class Time
         return negative ? -total : total;
     }
 
+#if NET
+    /// <summary><c>2009-02-13T23:31:30Z</c>, with as many fraction digits as it needs, up to nine.</summary>
+    public static string Format(TimestampValue timestamp)
+    {
+        var seconds = timestamp.Seconds;
+        var days = FloorDiv(seconds, 86_400);
+        var (year, month, day) = CivilFromDays(days);
+        var time = seconds - (days * 86_400);
+        Span<char> text = stackalloc char[64];
+        var at = 0;
+        at = WriteDigits(text, at, year, 4);
+        text[at++] = '-';
+        at = WriteDigits(text, at, month, 2);
+        text[at++] = '-';
+        at = WriteDigits(text, at, day, 2);
+        text[at++] = 'T';
+        at = WriteDigits(text, at, time / 3_600, 2);
+        text[at++] = ':';
+        at = WriteDigits(text, at, time / 60 % 60, 2);
+        text[at++] = ':';
+        at = WriteDigits(text, at, time % 60, 2);
+        at = WriteFraction(text, at, timestamp.Nanos);
+        text[at++] = 'Z';
+        return new string(text[..at]);
+    }
+
+    /// <summary><c>1000000s</c>, <c>-1.5s</c>: seconds with as many fraction digits as they need, up to nine.</summary>
+    public static string Format(DurationValue duration)
+    {
+        Span<char> text = stackalloc char[64];
+        var at = 0;
+        if (duration.Total < 0)
+        {
+            text[at++] = '-';
+        }
+        at = WriteNumber(text, at, Math.Abs(duration.Seconds));
+        at = WriteFraction(text, at, Math.Abs(duration.Nanos));
+        text[at++] = 's';
+        return new string(text[..at]);
+    }
+
+    private static int WriteDigits(Span<char> text, int at, long value, int width)
+    {
+        for (var i = at + width - 1; i >= at; i--)
+        {
+            text[i] = (char)('0' + (int)(value % 10));
+            value /= 10;
+        }
+        return at + width;
+    }
+
+    private static int WriteNumber(Span<char> text, int at, long value)
+    {
+        var start = at;
+        do
+        {
+            text[at++] = (char)('0' + (int)(value % 10));
+            value /= 10;
+        }
+        while (value > 0);
+        for (int left = start, right = at - 1; left < right; left++, right--)
+        {
+            (text[left], text[right]) = (text[right], text[left]);
+        }
+        return at;
+    }
+
+    private static int WriteFraction(Span<char> text, int at, int nanos)
+    {
+        if (nanos == 0)
+        {
+            return at;
+        }
+        text[at++] = '.';
+        var divisor = 100_000_000;
+        while (divisor > 0)
+        {
+            text[at++] = (char)('0' + ((nanos / divisor) % 10));
+            divisor /= 10;
+        }
+        while (text[at - 1] == '0')
+        {
+            at--;
+        }
+        return at;
+    }
+#else
     /// <summary><c>2009-02-13T23:31:30Z</c>, with as many fraction digits as it needs, up to nine.</summary>
     public static string Format(TimestampValue timestamp)
     {
@@ -252,6 +341,10 @@ internal static class Time
             .Append(Math.Abs(duration.Seconds).ToString(CultureInfo.InvariantCulture));
         return Fraction(text, Math.Abs(duration.Nanos)).Append('s').ToString();
     }
+
+    private static StringBuilder Fraction(StringBuilder text, int nanos)
+        => nanos == 0 ? text : text.Append('.').Append(nanos.ToString("000000000", CultureInfo.InvariantCulture).TrimEnd('0'));
+#endif
 
     /// <summary>
     /// The offset in seconds of a time zone at an instant: <c>UTC</c>, a fixed offset (<c>+11:00</c>, <c>-02:30</c>,
@@ -306,9 +399,6 @@ internal static class Time
             ? sign * ((hours * 3_600L) + (minutes * 60L))
             : null;
     }
-
-    private static StringBuilder Fraction(StringBuilder text, int nanos)
-        => nanos == 0 ? text : text.Append('.').Append(nanos.ToString("000000000", CultureInfo.InvariantCulture).TrimEnd('0'));
 
     private static int? Digits(string text, ref int at, int count)
     {

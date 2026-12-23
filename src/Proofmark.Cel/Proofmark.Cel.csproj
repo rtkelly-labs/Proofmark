@@ -39,5 +39,6 @@
   <ItemGroup>
     <!-- One convention for quoting text in messages, shared by the assemblies that can't see each other's internals. -->
     <Compile Include="../Shared/Excerpt.cs" Link="Shared/Excerpt.cs" />
+    <Compile Include="../Shared/PooledBuffer.cs" Link="Shared/PooledBuffer.cs" />
   </ItemGroup>
 </Project>
