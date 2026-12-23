@@ -31,7 +31,7 @@ public sealed class Measure
     [Fact]
     public async Task The_complexity_report_s_own_numbers_come_out_again()
     {
-        var resultful = Path.Combine(Repository, "tests", "Proofmark.Generator.Tests", "Parity", "resultful.claims");
+        var resultful = Path.Combine(Repository, "realpackages", "Resultful", "resultful.claims");
         var measured = new Dictionary<string, JsonElement>
         {
             ["MoreLINQ"] = await Json([Path.Combine(Data, "MoreLINQ"), "--docs", Docs("MoreLinq.xml"), .. Helpers]),
