@@ -6,7 +6,8 @@
     <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
     <!-- The Gherkin suites parse features themselves; the generator's own reference is private. -->
-    <ProjectReference Include="../../src/Proofmark.Scenarios/Proofmark.Scenarios.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Claims/Proofmark.Claims.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Dogfood/*.txt;Dogfood/Self/*.claims" CopyToOutputDirectory="PreserveNewest" />

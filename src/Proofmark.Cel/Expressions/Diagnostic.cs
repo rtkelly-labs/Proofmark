@@ -51,7 +51,7 @@ public sealed class Diagnostic
         Message = message(Related?.ToString() ?? string.Empty);
     }
 
-    /// <summary>The stable code, such as <c>PM0103</c>.</summary>
+    /// <summary>The stable code, such as <c>PM0103</c>; each code is listed in <c>docs/12-errors.md</c>.</summary>
     public string Code { get; }
 
     /// <summary>The sentence that says what was expected and what was found, without the code.</summary>

@@ -1,8 +1,8 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis.CSharp;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Emit;
-using Proofmark.Scenarios;
 using Proofmark.Values;
 using ITypeSymbol = Microsoft.CodeAnalysis.ITypeSymbol;
 using SymbolEqualityComparer = Microsoft.CodeAnalysis.SymbolEqualityComparer;
@@ -34,12 +34,18 @@ internal sealed class ClaimLowering
 
     private readonly List<string> _parameters = [];
     private readonly HashSet<string> _scenario = new(StringComparer.Ordinal);
-    private readonly List<(Expr Input, BareInput Place)> _bare = [];
+    private List<(Expr Input, BareInput Place)> _bare = [];
     private readonly HashSet<string> _expanding = new(StringComparer.Ordinal);
     private readonly ClaimScope scope;
     private readonly DocTarget target;
     private readonly IReadOnlyDictionary<string, ClaimText> definitions;
     private readonly List<(Expr Root, int Offset)> _roots = [];
+
+    // Each piece's own text, where the claim gives one: a fractional literal is written from it, never through a double.
+    private readonly Dictionary<Expr, string> _texts = new(ClaimTypes.ByReference.Instance);
+
+    /// <summary>Each input computed at a place of a number type, which it is written in: <c>1 + 1</c> at an int adds ints.</summary>
+    private readonly Dictionary<Expr, BareInput> _numbers = new(ClaimTypes.ByReference.Instance);
     private readonly ClaimTypes _types = new();
     private readonly Dictionary<Expr, int> _slots = new(ClaimTypes.ByReference.Instance);
     private readonly Dictionary<string, string> _recorded = new(StringComparer.Ordinal);
@@ -48,14 +54,54 @@ internal sealed class ClaimLowering
     private readonly Dictionary<Expr, (ITypeSymbol Type, bool Spread)> _pinned = new(ClaimTypes.ByReference.Instance);
     private readonly ClaimTyping? _typing;
 
+    // The outcome's holes (_ where it means any value) and the calls that hold one, which match rather than compare.
+    private readonly HashSet<Expr> _holes = new(ClaimTypes.ByReference.Instance);
+    private readonly HashSet<Expr> _tags = new(ClaimTypes.ByReference.Instance);
+
+    /// <summary>The claim's prose notes, as written: a definition among them, <c>(two = 2)</c>, is named when its name is used.</summary>
+    public IReadOnlyList<string> Notes { get; init; } = [];
+
+    /// <summary>Whether <paramref name="note"/> is written as a definition of <paramref name="name"/>: <c>(two = 2)</c>.</summary>
+    private static bool Defines(string note, string name) =>
+        note.Length > name.Length + 2 && note[0] == '(' && note.Substring(1).TrimStart().StartsWith(name, StringComparison.Ordinal)
+        && note.Substring(1).TrimStart().Substring(name.Length).TrimStart().StartsWith("=", StringComparison.Ordinal);
+
+    /// <summary>
+    /// What the documented member gives, which a number outcome takes when no typing does: 2.5 at a decimal property
+    /// is 2.5m in every body, the first included, so it compares as a decimal.
+    /// </summary>
+    public Microsoft.CodeAnalysis.ITypeSymbol? Gives { get; init; }
+
+    // The claim's own call, whose receiver alone is checked to run the documented member: a call of the name in an
+    // input or the outcome is another value, whatever it runs.
+    private Expr? _operation;
+
+    /// <summary>The hole a claim's outcome writes where any value will do: <c>Fail(_)</c>.</summary>
+    private const string Hole = "_";
+
     /// <summary>The local a generated test's stand-ins record their calls into.</summary>
     public const string Calls = "__calls";
+
+    /// <summary>
+    /// Whether <paramref name="outcome"/> is a bare <c>runs</c>, which claims only that the call completes: <c>"1" --
+    /// Split() --&gt; runs</c>. A block's definition named runs is its value instead.
+    /// </summary>
+    public bool Completes(ClaimText outcome) => outcome.Expression is IdentifierExpr { Name: "runs" } && !definitions.ContainsKey("runs");
+
+    /// <summary>Whether the outcome has holes, so it matches what the call gave as a pattern of any type.</summary>
+    public bool Patterned => _holes.Count > 0;
 
     /// <summary>
     /// The stand-ins the claim checks, by the names its notes and its outcome give them (<c>(f not called)</c>,
     /// <c>f(1) runs</c>): a lambda the claim passes at a parameter of one of these names records its calls.
     /// </summary>
     public IReadOnlyCollection<string> Checked { get; set; } = [];
+
+    /// <summary>The names of the block's definitions that did not parse, which a claim can't use.</summary>
+    public IReadOnlyCollection<string> Refused { get; init; } = [];
+
+    /// <summary>The definition whose refusal failed the claim, the innermost when one uses another; null for none.</summary>
+    public string? RefusedDefinition { get; private set; }
 
     /// <summary>
     /// The name a stand-in the claim names records its calls under (a parameter of the documented member, or a name
@@ -77,10 +123,11 @@ internal sealed class ClaimLowering
         this.target = target;
         this.definitions = definitions;
         _typing = typing;
+        _ = typing?.Definitions = definitions;
         _ = typing?.IsWide = _types.IsWide;
         foreach (var definition in definitions.Values)
         {
-            Root((definition.Expression!, definition.Span.Start));
+            Root(definition);
         }
     }
 
@@ -106,13 +153,46 @@ internal sealed class ClaimLowering
         _types.Infer(piece.Root);
     }
 
+    /// <summary>A piece of the claim as written, whose literals are written from its text.</summary>
+    private void Root(ClaimText piece)
+    {
+        _texts[piece.Expression!] = piece.Text;
+        Root((piece.Expression!, piece.Span.Start));
+    }
+
     /// <summary>The scenario names the claim's composition defines as locals: <c>_orders</c>.</summary>
     public void Scenario(IEnumerable<string> names) => _scenario.UnionWith(names);
 
     /// <summary>What the claim says the call gives, which is compared as any value: see <see cref="Untyped(Expr)"/>.</summary>
     public string? Expected(ClaimText text)
     {
-        return Untyped(text.Expression!, text.Span.Start);
+        // A bare hole claims nothing of the value; a claim that the call only completes says runs.
+        if (text.Expression is IdentifierExpr { Name: Hole } bare)
+        {
+            Root((bare, text.Span.Start));
+            return Fail(ClaimDiagnostics.NotRunYet, "'--> _' says nothing about what the call gives; write --> runs to claim only that it completes", bare);
+        }
+
+        _ = Holes(text.Expression!);
+
+        // A number outcome takes the type of what the member gives, so it compares as one: 2.5 at a decimal property or
+        // operator is 2.5m, its own digits, never through a double, and 2.5f at a float; a conversion's whole number is
+        // cast to its result, which is exact.
+        _texts[text.Expression!] = text.Text;
+        var value = Untyped(text.Expression!, text.Span.Start);
+        if (text.Expression is not ConstantExpr { Value: IntValue or UintValue or DoubleValue } constant
+            || (_typing?.Result ?? Gives) is not { SpecialType: >= Microsoft.CodeAnalysis.SpecialType.System_SByte and <= Microsoft.CodeAnalysis.SpecialType.System_Double } result)
+        {
+            return value;
+        }
+
+        return (constant.Value, result.SpecialType) switch
+        {
+            (DoubleValue, Microsoft.CodeAnalysis.SpecialType.System_Decimal) => Suffixed(value!, "m"),
+            (DoubleValue, Microsoft.CodeAnalysis.SpecialType.System_Single) => Suffixed(value!, "f"),
+            _ when target.IsConversion => $"(({ClaimScope.Display(result)})({value}))",
+            _ => value,
+        };
     }
 
     /// <summary>
@@ -126,6 +206,197 @@ internal sealed class ClaimLowering
         return Untyped(expression);
     }
 
+    /// <summary>
+    /// Finds the holes in an outcome where one may stand, a list's item, a map's value or a call's argument, and the
+    /// calls that hold one, nested at any depth: <c>Ok([_, Some(_)])</c>. Whether <paramref name="expression"/> holds one.
+    /// </summary>
+    private bool Holes(Expr expression)
+    {
+        IEnumerable<Expr> places = expression switch
+        {
+            ListExpr list => list.Elements,
+            MapExpr map => map.Entries.Select(entry => entry.Value),
+            CallExpr { Target: null } call when SyntaxFacts.IsValidIdentifier(call.Function) => call.Arguments,
+            _ => [],
+        };
+        var holds = false;
+        foreach (var place in places)
+        {
+            holds |= place is IdentifierExpr { Name: Hole } ? _holes.Add(place) : Holes(place);
+        }
+
+        if (holds && expression is CallExpr tag)
+        {
+            _ = _tags.Add(tag);
+        }
+
+        return holds;
+    }
+
+    /// <summary>
+    /// A call with holes, as the pattern it is (<c>Fail(_)</c>): it matches a value projected as the tagged tuple
+    /// <c>("Fail", x)</c>, or, when every argument is a hole, any value of the function's one result type. Holes and
+    /// values together need the tuple, so a result type with no projection refuses them.
+    /// </summary>
+    private string? Tag(CallExpr call)
+    {
+        var name = call.Function;
+        var found = scope.Find(name).Where(r => r.IsMethod).ToList();
+        if (found.Count > 1)
+        {
+            return Registered(name, call, call);
+        }
+
+        var returns = found.Count == 1 ? found[0].Returns : TypeNamed(name) ?? "";
+        if (found.Count == 0 && returns.Length == 0 && name != target.Name)
+        {
+            return Unknown(name, call);
+        }
+
+        if (call.Names.Count > 0)
+        {
+            return Fail(ClaimDiagnostics.NotRunYet, $"'{name}(…)' with holes takes its arguments in order; write them without names", call);
+        }
+
+        var holesOnly = call.Arguments.All(_holes.Contains);
+        if (!holesOnly && returns.Length > 0 && !scope.Projections.Any(projection => projection.Type == returns))
+        {
+            return Fail(
+                ClaimDiagnostics.NotRunYet,
+                $"'{name}(…)' with holes and values matches a value projected as (\"{name}\", …), and {Short(returns)} has no projection; write every argument as _, or project {Short(returns)} as a tagged tuple",
+                call);
+        }
+
+        var arguments = new List<string>();
+        foreach (var argument in call.Arguments)
+        {
+            if (Lower(argument) is not { } lowered)
+            {
+                return null;
+            }
+
+            arguments.Add(lowered);
+        }
+
+        var isResult = holesOnly && returns.Length > 0 ? $"static a => a is {returns}" : "null";
+        return $"{Testing}ClaimPattern.Tag(\"{name}\", {isResult}, {string.Join(", ", arguments)})";
+    }
+
+    /// <summary>Whether <paramref name="owner"/>.<paramref name="function"/> names the documented static method or constructor.</summary>
+    private bool Documented(Expr owner, string function)
+    {
+        if (function != target.Name)
+        {
+            return false;
+        }
+
+        if (target.Kind == DocClaims.DocMemberKind.Constructor)
+        {
+            return Parts(owner) is { } parts && FullType([.. parts, function]) == target.Type;
+        }
+
+        return target.Kind == DocClaims.DocMemberKind.Method && target.IsStatic
+            && ((owner is IdentifierExpr named && named.Name == target.TypeName) || (Parts(owner) is { } typed && FullType(typed) == target.Type));
+    }
+
+    /// <summary>The type all of a dotted name's parts name, when one assembly defines it; null otherwise.</summary>
+    private string? FullType(List<string> parts) =>
+        scope.Qualified(parts) is { } found && found.Taken == parts.Count && found.Assemblies.Count == 1 ? found.Type : null;
+
+    /// <summary>
+    /// The parts of a chain of plain names (<c>NodaTime.Text.LocalDatePattern</c>) whose first part nothing in the claim's
+    /// scope names: no lambda parameter, definition, registered function or type the claim names bare. Null otherwise.
+    /// </summary>
+    private List<string>? Parts(Expr expression)
+    {
+        var parts = new List<string>();
+        var part = expression;
+        while (part is SelectExpr select && !select.IsTest && SyntaxFacts.IsValidIdentifier(select.Field))
+        {
+            parts.Add(select.Field);
+            part = select.Operand;
+        }
+
+        if (part is not IdentifierExpr root || _parameters.Contains(root.Name) || _scenario.Contains(root.Name) || definitions.ContainsKey(root.Name)
+            || scope.Find(root.Name).Count > 0 || TypeNamed(root.Name) is not null)
+        {
+            return null;
+        }
+
+        parts.Add(root.Name);
+        parts.Reverse();
+        return parts;
+    }
+
+    /// <summary>
+    /// A dotted name whose leading parts name a public type (<c>NodaTime.Duration.Zero</c>, <c>NodaTime.LocalDate(2010, 6,
+    /// 19)</c>, <c>NodaTime.LocalDate.Add(a, b)</c>), written through that type; false when it names none, so it lowers as
+    /// a selection or a call on a value. The longest prefix that names a type wins, as CEL's selections resolve.
+    /// </summary>
+    private bool Qualified(Expr expression, out string? text)
+    {
+        text = null;
+        var call = expression as CallExpr;
+        var parts = Parts(call?.Target ?? expression);
+        if (parts is null)
+        {
+            return false;
+        }
+
+        if (call is not null)
+        {
+            parts.Add(call.Function);
+        }
+
+        var found = scope.Qualified(parts);
+        if (found is null && scope.Namespace(parts) is var space && space > 0)
+        {
+            // A namespace, or one written with a name it holds no type of, says so, not that its first part is unknown.
+            var named = string.Join(".", parts.Take(space));
+            text = Fail(
+                ClaimDiagnostics.UnknownName,
+                space == parts.Count
+                    ? $"'{named}' is a namespace, not a value; write a type of it, such as {named}.Name"
+                    : $"'{named}.{parts[space]}' is not a public type of the namespace {named}",
+                expression);
+            return true;
+        }
+
+        // A name that is all type is a value only when it is constructed.
+        if (found is null || (call is null && found.Taken == parts.Count))
+        {
+            return false;
+        }
+
+        if (found.Assemblies.Count > 1)
+        {
+            text = Fail(
+                ClaimDiagnostics.Ambiguous,
+                $"'{string.Join(".", parts.Take(found.Taken))}' is defined by {string.Join(" and ", found.Assemblies)}; reference only one of them",
+                expression);
+            return true;
+        }
+
+        var members = string.Concat(parts.Skip(found.Taken).Select(part => "." + Escape(part)));
+        if (call is null)
+        {
+            text = found.Type + members;
+            return true;
+        }
+
+        // The documented constructor or member, written qualified, takes its arguments at its parameters.
+        var constructs = found.Taken == parts.Count;
+        var member = constructs ? target.Type : found.Taken == parts.Count - 1 ? $"{found.Type}.{call.Function}" : "";
+        if (member == (target.Kind == DocClaims.DocMemberKind.Constructor ? target.Type : $"{target.Type}.{target.Name}"))
+        {
+            Mark(call);
+        }
+
+        var arguments = Arguments(call);
+        text = arguments is null ? null : constructs ? $"new {found.Type}({arguments})" : $"{found.Type}{members}({arguments})";
+        return true;
+    }
+
     private string? Untyped(Expr expression) =>
         expression is ListExpr list && list.Elements.Count == 0 ? "global::System.Array.Empty<object>()" : Lower(expression);
 
@@ -134,11 +405,19 @@ internal sealed class ClaimLowering
     {
         foreach (var input in inputs)
         {
-            Root((input.Value.Expression!, input.Value.Span.Start));
+            Root(input.Value);
         }
 
-        Root((operationText.Expression!, operationText.Span.Start));
-        var operation = operationText.Expression!;
+        Root(operationText);
+        var operation = _operation = operationText.Expression!;
+        // The documented static method or constructor called through its own type (Span.FromDays(2), or qualified,
+        // Lib.Time.Span.FromDays(2)) is the documented call, pinned as FromDays(2) is: as written, C# could bind another overload.
+        if (operation is CallExpr qualified && qualified.Target is { } owner && Documented(owner, qualified.Function))
+        {
+            operation = new CallExpr(null, qualified.Function, qualified.Arguments, qualified.Span, qualified.Names);
+            Root((operation, operationText.Span.Start));
+        }
+
         // The documented static method written as the claim's own call, `Fail("no") --> …`, takes its arguments as
         // inputs, so they are typed and the call pinned like any other.
         var documented = operation is CallExpr { Target: null } own && own.Function == target.Name && target.IsStatic && target.Kind == DocClaims.DocMemberKind.Method;
@@ -179,6 +458,7 @@ internal sealed class ClaimLowering
         if (name == target.Name)
         {
             Place(positional);
+            Number(positional.Concat(callPositional).ToList());
             Mark(positional.Skip(1).Concat(callPositional).ToList(), named.Concat(callNamed));
             Type(positional.Concat(callPositional).ToList());
         }
@@ -192,8 +472,8 @@ internal sealed class ClaimLowering
 
         // A name without parentheses is a property: `Some(1) -- IsSome --> true`.
         return operation is IdentifierExpr
-            ? $"{Receiver(receiver)}.{Escape(name)}"
-            : $"{Receiver(receiver)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
+            ? $"{Dispatches(receiver, name, operation)}.{Escape(name)}"
+            : $"{Dispatches(receiver, name, operation)}.{Escape(name)}{(name == target.Name ? _typing?.Arguments : null)}({rest})";
     }
 
     /// <summary>
@@ -221,6 +501,7 @@ internal sealed class ClaimLowering
     /// </summary>
     private void Place(List<Expr> inputs)
     {
+        Number(inputs);
         for (var index = 0; index < inputs.Count && index < target.Places.Count; index++)
         {
             if (index < target.Lifts.Count && target.Lifts[index] is { } lift)
@@ -365,13 +646,7 @@ internal sealed class ClaimLowering
     /// </summary>
     private string? Typed(Expr expression, ITypeSymbol type)
     {
-        for (var i = _bare.Count - 1; i >= 0; i--)
-        {
-            if (ReferenceEquals(_bare[i].Input, expression))
-            {
-                _bare.RemoveAt(i);
-            }
-        }
+        _bare = [.. _bare.Where(entry => !ReferenceEquals(entry.Input, expression))];
         // The claim lowered once already without the typing, so each piece of it lowers again.
         if (expression is ListExpr { Elements.Count: > 0 } list && _typing!.Element(type) is { } element)
         {
@@ -403,6 +678,117 @@ internal sealed class ClaimLowering
         var own = _typing!.TypeOf(expression);
         var value = Lower(expression)!;
         return own is null || _typing.Fits(type, own) ? $"(({ClaimScope.Display(type)})({value}))" : value;
+    }
+
+    /// <summary>
+    /// Marks each argument of the documented member computed at a place of a number type (the receiver first for an
+    /// instance member), to be written in it: the claim's inputs and the call's own arguments alike.
+    /// </summary>
+    private void Number(List<Expr> arguments)
+    {
+        for (var index = 0; index < arguments.Count && index < target.Places.Count; index++)
+        {
+            if (target.Places[index] is { } numbered && numbered.Number.Length > 0 && Computed(arguments[index], numbered.Many))
+            {
+                _numbers[arguments[index]] = numbered;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the input is computed in a type CEL chooses (its ints 64-bit) where the place takes a .NET number: arithmetic
+    /// or a choice at one number, a list or a map or filter at many.
+    /// </summary>
+    private bool Computed(Expr input, bool many) => many
+        ? input is ListExpr { Elements.Count: > 0 } || input is ComprehensionExpr { Macro.Function: "map" or "filter" }
+        : input is CallExpr { Function: Operators.Conditional } || (input is CallExpr call && Numeric(call) && Arithmetic(call.Function) is not null);
+
+    /// <summary>The C# operator of CEL arithmetic; null for any other function. Only numbers reach it at a number place.</summary>
+    private static string? Arithmetic(string function) => function switch
+    {
+        Operators.Add => "+",
+        Operators.Subtract => "-",
+        Operators.Multiply => "*",
+        Operators.Divide => "/",
+        Operators.Remainder => "%",
+        Operators.Negate => "-",
+        _ => null,
+    };
+
+    /// <summary>
+    /// The input written in the place's number type <paramref name="number"/>, as the host would write it: its literals
+    /// with the type's suffix (<c>0.1m</c>), its arithmetic in the type (checked, as the test is, so an overflow is the
+    /// host's), a list as an array of it, a map or filter giving one; anything else as it lowers.
+    /// </summary>
+    private string? Numbered(Expr expression, string number, bool many)
+    {
+        switch (expression)
+        {
+            case ListExpr { Elements.Count: > 0 } list when many:
+                var items = list.Elements.Select(item => Numbered(item, number, many: false)).ToList();
+                return items.Any(item => item is null) ? null : $"new {number}[] {{ {string.Join(", ", items)} }}";
+            case ComprehensionExpr { Macro: var macro } when many && macro.Function is "map" or "filter":
+                return Mapped(macro, number);
+            case ConstantExpr { Value: IntValue } constant when !many:
+                return Suffixed(Constant(constant.Value), number switch
+                {
+                    "long" => "L",
+                    "ulong" => "UL",
+                    "uint" => "U",
+                    "decimal" => "m",
+                    "float" => "f",
+                    "double" => "d",
+                    _ => "",
+                });
+            case ConstantExpr { Value: DoubleValue fraction } constant when !many:
+                var written = Fractional(constant, fraction.Number);
+                return number switch
+                {
+                    "decimal" => Suffixed(written, "m"),
+                    "float" => Suffixed(written, "f"),
+                    _ => written,
+                };
+            case CallExpr { Function: Operators.Conditional } choice when !many:
+                return Lower(choice.Arguments[0]) is { } condition && Numbered(choice.Arguments[1], number, many) is { } whenTrue
+                    && Numbered(choice.Arguments[2], number, many) is { } whenFalse
+                    ? $"({condition} ? {whenTrue} : {whenFalse})"
+                    : null;
+            case CallExpr call when !many && Arithmetic(call.Function) is { } op:
+                var operands = call.Arguments.Select(operand => Numbered(operand, number, many)).ToList();
+                if (operands.Any(operand => operand is null))
+                {
+                    return null;
+                }
+
+                var value = operands.Count == 1 ? $"({op}{operands[0]})" : $"({operands[0]} {op} {operands[1]})";
+                // C# computes a short or a byte as an int, so the result is cast back, checked as the test is.
+                return number is "sbyte" or "byte" or "short" or "ushort" ? $"(({number}){value})" : value;
+            default:
+                return Lower(expression);
+        }
+    }
+
+    /// <summary>A map or filter at many numbers: a filter's list and a map's result in the number type, as an array.</summary>
+    private string? Mapped(CallExpr macro, string number)
+    {
+        var variable = (IdentifierExpr)macro.Arguments[0];
+        var filter = macro.Function == "filter";
+        // A filter keeps its list's items, so they are the place's numbers; a map's are too when they're int literals,
+        // which CEL would make 64-bit: [1, 2].map(x, x * 10) at an int[] maps ints.
+        var numbered = filter || macro.Target is ListExpr { Elements.Count: > 0 } literal && literal.Elements.All(item => item is ConstantExpr { Value: IntValue });
+        var items = numbered ? Numbered(macro.Target!, number, many: true) : Lower(macro.Target!);
+        _parameters.Add(variable.Name);
+        var kept = filter || macro.Arguments.Count == 3 ? Lower(macro.Arguments[1]) : "";
+        var result = filter ? "" : Numbered(macro.Arguments[macro.Arguments.Count - 1], number, many: false);
+        _parameters.RemoveAt(_parameters.Count - 1);
+        if (items is null || kept is null || result is null)
+        {
+            return null;
+        }
+
+        var v = Escape(variable.Name);
+        var source = kept.Length == 0 ? items : $"{Linq}Where({items}, {v} => {kept})";
+        return filter ? $"{Linq}ToArray({source})" : $"{Linq}ToArray({Linq}Select({source}, {v} => {result}))";
     }
 
     /// <summary>Whether the input has no type of its own: <c>[]</c>, or a name that isn't a scenario name or a definition.</summary>
@@ -445,6 +831,12 @@ internal sealed class ClaimLowering
             return Typed(expression, typed);
         }
 
+        if (_numbers.TryGetValue(expression, out var numbered))
+        {
+            _ = _numbers.Remove(expression);
+            return Numbered(expression, numbered.Number, numbered.Many);
+        }
+
         var bare = _bare.FirstOrDefault(entry => ReferenceEquals(entry.Input, expression));
         if (bare.Place is { } place)
         {
@@ -466,15 +858,26 @@ internal sealed class ClaimLowering
             return recording;
         }
 
+        if (expression is SelectExpr or CallExpr { Target: not null } && Qualified(expression, out var qualified))
+        {
+            return qualified;
+        }
+
         return expression switch
         {
             ConstantExpr constant when _types.IsWide(constant) => Wide(constant),
+            ConstantExpr { Value: DoubleValue number } constant => Fractional(constant, number.Number),
             ConstantExpr constant => Constant(constant.Value),
             IdentifierExpr identifier => Identifier(identifier),
             SelectExpr { IsTest: true } select => Fail(ClaimDiagnostics.NotRunYet, $"has({select.Operand}.{select.Field}) is not run as a test yet", select),
             SelectExpr select when !SyntaxFacts.IsValidIdentifier(select.Field) => Quoted(select),
-            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Receiver(operand)}.{Escape(select.Field)}" : null,
+            SelectExpr select => Lower(select.Operand) is { } operand ? $"{Dispatches(operand, select.Field, select)}.{Escape(select.Field)}" : null,
+            CallExpr { Function: Operators.OptionalSelect } select => Optional(select, "optional selection", "select the field plainly where it is always there"),
+            CallExpr { Function: Operators.OptionalIndex } index => Optional(index, "optional index", "index it plainly where the item is always there"),
+            CallExpr { Target: IdentifierExpr { Name: "optional" }, Function: "of" or "none" or "ofNonZeroValue" } call => Optional(call, "optional", "write the value itself"),
             CallExpr call => Call(call),
+            ListExpr list when Enumerable.Range(0, list.Elements.Count).Any(list.IsOptional) => Optional(list, "optional element", "write each element plainly"),
+            MapExpr map when map.Entries.Any(entry => entry.IsOptional) => Optional(map, "optional entry", "write each entry plainly"),
             ListExpr list => List(list),
             MapExpr map => Map(map),
             ComprehensionExpr comprehension => Macro(comprehension.Macro),
@@ -483,6 +886,13 @@ internal sealed class ClaimLowering
     }
 
     private string? Fail(string id, string message, Expr node) => Fail(id, message, node, node.Span.Start);
+
+    /// <summary>
+    /// CEL's optionals (<c>m.?a</c>, <c>m[?k]</c>, <c>optional.of(1)</c>, <c>[?x]</c>, <c>{?k: v}</c>), which have no .NET
+    /// value for a claim to give or compare, are PM0522 with the plain form to write instead.
+    /// </summary>
+    private string? Optional(Expr node, string form, string instead) =>
+        Fail(ClaimDiagnostics.NotRunYet, $"'{node}' is CEL's {form}, which is not run as a test yet; {instead}", node);
 
     /// <summary>
     /// A backtick-quoted field, <c>x.`a-b`</c>, names a map key, not a C# member: written as C# member access its text
@@ -504,9 +914,10 @@ internal sealed class ClaimLowering
             text.Expression!);
     }
 
-    private static string? TypeName(Expr expression) => expression switch
+    // A bare exception type the claim's scope names (imported, registered or the declaring type) is written as that type.
+    private string? TypeName(Expr expression) => expression switch
     {
-        IdentifierExpr identifier => Escape(identifier.Name),
+        IdentifierExpr identifier => TypeNamed(identifier.Name) ?? Escape(identifier.Name),
         SelectExpr { IsTest: false } select when SyntaxFacts.IsValidIdentifier(select.Field) && TypeName(select.Operand) is { } qualifier
             => $"{qualifier}.{Escape(select.Field)}",
         _ => null,
@@ -540,6 +951,13 @@ internal sealed class ClaimLowering
             return Escape(name);
         }
 
+        if (name == Hole)
+        {
+            return _holes.Contains(identifier)
+                ? $"((object){Testing}ClaimPattern.Any)"
+                : Fail(ClaimDiagnostics.NotRunYet, "'_' matches any value only in an outcome, as a list's item, a map's value or a call's argument, such as Fail(_)", identifier);
+        }
+
         if (definitions.TryGetValue(name, out var definition))
         {
             if (!_expanding.Add(name))
@@ -547,8 +965,15 @@ internal sealed class ClaimLowering
                 return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is defined in terms of itself", identifier);
             }
 
+            // Lowering stops at its first failure, so a definition that gives nothing failed itself, or through one it uses,
+            // which is named first.
             var lowered = Lower(definition.Expression!);
             _ = _expanding.Remove(name);
+            if (lowered is null)
+            {
+                RefusedDefinition ??= name;
+            }
+
             return lowered is null ? null
                 : lowered.Length > MaxDefinitionLength ? Fail(
                     ClaimDiagnostics.NotRunYet,
@@ -559,7 +984,8 @@ internal sealed class ClaimLowering
 
         return Registered(name, identifier, call: null) is { } found
             ? found
-            : Failure is null ? Unknown(name, identifier) : null;
+            : Failure is not null ? null
+            : TypeNamed(name) ?? Unknown(name, identifier);
     }
 
     private string? Call(CallExpr call)
@@ -578,7 +1004,7 @@ internal sealed class ClaimLowering
                 "size" when call.Names.Count == 0 && _types.IsWide(call) => $"((long){Testing}Cel.Size({receiver}))",
                 "contains" or "startsWith" or "endsWith" or "size" when call.Names.Count == 0
                     => $"{Testing}Cel.{char.ToUpperInvariant(call.Function[0])}{call.Function.Substring(1)}({receiver}{(arguments.Length > 0 ? ", " + arguments : "")})",
-                _ => $"{Receiver(receiver)}.{Escape(call.Function)}({arguments})",
+                _ => $"{Dispatches(receiver, call.Function, call)}.{Escape(call.Function)}({arguments})",
             };
         }
 
@@ -607,6 +1033,9 @@ internal sealed class ClaimLowering
             Operators.Or => Logic("Cel.Or", call),
             Operators.Negate => Lower(call.Arguments[0]) is { } negated ? $"(-{negated})" : null,
             Operators.Not => Lower(call.Arguments[0]) is { } not ? $"(!{not})" : null,
+            // A claim on a type's == or != runs that operator; any other compares as CEL does, structurally.
+            Operators.Equal when target.Name == "op_Equality" => Binary(call, "=="),
+            Operators.NotEqual when target.Name == "op_Inequality" => Binary(call, "!="),
             Operators.Equal => Helper("ClaimEquality.Equal", call),
             Operators.NotEqual => Helper("ClaimEquality.Equal", call) is { } equal ? $"(!{equal})" : null,
             Operators.In => Helper("Cel.In", call),
@@ -630,6 +1059,11 @@ internal sealed class ClaimLowering
             return Fail(ClaimDiagnostics.NotRunYet, $"'{name}' is a definition; call it as part of the member's call, such as Map({name})", call);
         }
 
+        if (_tags.Contains(call))
+        {
+            return Tag(call);
+        }
+
         if (name == target.Name)
         {
             Mark(call);
@@ -647,8 +1081,19 @@ internal sealed class ClaimLowering
 
         return Registered(name, call, call) is { } found
             ? found
-            : Failure is null ? Unknown(name, call) : null;
+            : Failure is not null ? null
+            : TypeNamed(name) is { } type ? (Arguments(call) is { } constructed ? $"new {type}({constructed})" : null)
+            : Unknown(name, call);
     }
+
+    /// <summary>
+    /// A type a claim names, as generated code names it: the documented member's declaring type, or a registered class.
+    /// Registered functions, definitions and parameters come first, so a function <c>Money(long)</c> beside the type wins.
+    /// </summary>
+    private string? TypeNamed(string name) => name == target.TypeName ? target.Type : scope.TypeNamed(name);
+
+    /// <summary>A type as a claim writes it qualified: <c>Lib.Time.Span</c> for <c>global::Lib.Time.Span</c>.</summary>
+    private static string Qualified(string type) => type.Substring("global::".Length);
 
     /// <summary>A registered member called <paramref name="name"/>: called with <paramref name="call"/>'s arguments, or as a value.</summary>
     private string? Registered(string name, Expr node, CallExpr? call)
@@ -658,7 +1103,7 @@ internal sealed class ClaimLowering
         {
             return Fail(
                 ClaimDiagnostics.Ambiguous,
-                $"'{name}' is registered by {string.Join(" and ", found.Select(r => Short(r.Type)))}; register only one of them with [assembly: ProofmarkFunctions(typeof(...))]",
+                $"'{name}' is registered by {string.Join(" and ", found.Select(r => Short(r.Type)))}; write {string.Join(" or ", found.Select(r => $"{Qualified(r.Type)}.{name}"))}, or register only one of them",
                 node);
         }
 
@@ -678,15 +1123,44 @@ internal sealed class ClaimLowering
 
     /// <summary>
     /// A name nothing in scope defines: a stand-in, or PM0520, whose hint names the types of the documented member's
-    /// assembly that define it, when some do, as the type to register.
+    /// assembly that define it, or the type it is, as the type to register; a definition the block refuses is PM0533's.
     /// </summary>
-    private string? Unknown(string name, Expr node) =>
-        char.IsLower(name[0])
-            ? Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node)
-            : Fail(
-                ClaimDiagnostics.UnknownName,
-                $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(scope.Defining(name, target.Assembly))}",
-                node);
+    private string? Unknown(string name, Expr node)
+    {
+        if (Refused.Contains(name))
+        {
+            RefusedDefinition = name;
+            return Fail(ClaimDiagnostics.RefusedDefinition, name, node);
+        }
+
+        // A definition written in the claim's tail is a note, which nothing reads: say so, never "a stand-in".
+        if (Notes.FirstOrDefault(note => Defines(note, name)) is { } noted)
+        {
+            return Fail(ClaimDiagnostics.StandIn, $"'{name}' is defined in a note, and a definition in a note isn't read: put {noted} on its own line above the claim", node);
+        }
+
+        if (char.IsLower(name[0]))
+        {
+            return Fail(ClaimDiagnostics.StandIn, $"'{name}' is a stand-in, which is not run as a test yet; define it in the block, such as ({name} = x => x + 1)", node);
+        }
+
+        // A type two imported namespaces both hold is written qualified, never picked.
+        var imported = scope.Imported(name);
+        if (imported.Count > 1)
+        {
+            return Fail(ClaimDiagnostics.Ambiguous, $"'{name}' is a type of more than one imported namespace; write {string.Join(" or ", imported)}", node);
+        }
+
+        // A type of the library nothing imports or registers, and no class defines as a function, is named as the type it is.
+        var defining = scope.Defining(name, target.Assembly);
+        var types = defining.Count == 0 ? scope.Unregistered(name, target.Assembly) : [];
+        return Fail(
+            ClaimDiagnostics.UnknownName,
+            types.Count > 0
+                ? $"'{name}' is the type {types[0].Type}, which a claim names bare only when its namespace is imported or it is registered; write it qualified, {types[0].Type}, or import its namespace with [assembly: ProofmarkNamespace(\"{types[0].Namespace}\")]"
+                : $"'{name}' is not a definition, a lambda parameter, {target.Display} or a registered function; {ToRegister(defining)}",
+            node);
+    }
 
     /// <summary>What a PM0520 says to register: the type that defines the name, or the ones that do, when there are any.</summary>
     private static string ToRegister(IReadOnlyList<string> defining) => defining.Count switch
@@ -930,7 +1404,8 @@ internal sealed class ClaimLowering
     {
         for (var index = 0; index < positional.Count; index++)
         {
-            _slots[positional[index]] = index;
+            // An argument past the last parameter is in its params array, at that parameter's slot.
+            _slots[positional[index]] = target.Spreads ? Math.Min(index, target.Parameters.Count - 1) : index;
         }
 
         foreach (var (name, value) in named.Where(n => IndexOf(target.Parameters, n.Name) >= 0))
@@ -967,6 +1442,8 @@ internal sealed class ClaimLowering
                 && _expanding.Add(name):
                 code = Recording(lambda, Checked.Contains(parameter) || Checked.Contains(name) ? name : null, slot, [name, parameter]);
                 _ = _expanding.Remove(name);
+                // A definition that does not lower is refused, as one written where it is used is (Identifier).
+                RefusedDefinition = code is null ? name : RefusedDefinition;
                 code = code is null ? null : $"({code})";
                 return true;
             case IdentifierExpr { Name: var name } when IsStandIn(name) && slot.Settled:
@@ -1023,7 +1500,8 @@ internal sealed class ClaimLowering
 
     /// <summary>Whether <paramref name="name"/> means nothing the claim or the project defines: a stand-in.</summary>
     private bool IsStandIn(string name) =>
-        char.IsLower(name[0]) && !_parameters.Contains(name) && !_scenario.Contains(name) && !definitions.ContainsKey(name) && scope.Find(name).Count == 0;
+        char.IsLower(name[0]) && !_parameters.Contains(name) && !_scenario.Contains(name) && !definitions.ContainsKey(name) && !Refused.Contains(name)
+        && scope.Find(name).Count == 0;
 
     /// <summary>
     /// The arguments a <c>name(…) runs</c> outcome names, each as the stand-in's parameter type when that is closed, so
@@ -1055,21 +1533,60 @@ internal sealed class ClaimLowering
     {
         IntValue number => number.Number < 0 ? $"({number.Number.ToString(CultureInfo.InvariantCulture)})" : number.Number.ToString(CultureInfo.InvariantCulture),
         UintValue number => number.Number.ToString(CultureInfo.InvariantCulture) + "UL",
-        DoubleValue number => Double(number.Number),
         StringValue text => XunitV3Emitter.Literal(text.Text),
         BoolValue truth => truth.Truth ? "true" : "false",
         BytesValue bytes => $"new byte[] {{ {string.Join(", ", bytes.Bytes.Select(b => b.ToString(CultureInfo.InvariantCulture)))} }}",
 
-        // A literal is one of the kinds above or null.
+        // A literal is one of the kinds above or null; a double is written from its text (Fractional).
         _ => "null",
     };
 
     /// <summary>A double literal: always finite, since CEL has no literal for NaN and refuses one too large.</summary>
+    /// <summary>
+    /// A fractional literal as the claim writes it (<c>0.1</c>), so C# reads the claim's own digits, at a double place
+    /// or, once C# says the place is a decimal or a float, with that suffix (<c>0.1m</c>); where no text is at hand,
+    /// as the double.
+    /// </summary>
+    private string Fractional(ConstantExpr constant, double number)
+    {
+        var root = _roots.First(piece => Holds(piece.Root, constant)).Root;
+        return !_texts.TryGetValue(root, out var text) ? Double(number)
+            : number < 0 ? $"({text.Substring(constant.Span.Start, constant.Span.Length)})"
+            : text.Substring(constant.Span.Start, constant.Span.Length);
+    }
+
+    /// <summary>A fractional literal with a type's suffix, inside its parentheses when negative: <c>(-2.5m)</c>.</summary>
+    private static string Suffixed(string literal, string suffix) =>
+        literal[0] == '(' ? $"{literal.Substring(0, literal.Length - 1)}{suffix})" : literal + suffix;
+
     private static string Double(double number)
     {
         var text = number.ToString("R", CultureInfo.InvariantCulture);
         text = text.IndexOfAny(['.', 'E', 'e']) < 0 ? text + ".0" : text;
         return number < 0 ? $"({text})" : text;
+    }
+
+    /// <summary>
+    /// The receiver of a call of <paramref name="name"/>: for the documented member when it is an override or an interface
+    /// implementation, checked at run time to be of its declaring type, as a receiver typed as the base or interface may
+    /// run another member, and cast to the interface an explicit implementation is reached through; else as member access
+    /// needs it.
+    /// </summary>
+    private string Dispatches(string receiver, string name, Expr node)
+    {
+        if (name != target.Name || target.Dispatched.Length == 0)
+        {
+            return Receiver(receiver);
+        }
+
+        // Only the claim's own call is checked to run the documented member; a call of the name elsewhere is a value.
+        var checkedReceiver = ReferenceEquals(node, _operation)
+            ? $"{Testing}ClaimCheck.Dispatches({receiver}, static r => r is {target.Type}, \"{target.Dispatched}\", \"{name}\")"
+            : receiver;
+
+        // An explicit implementation is reached only through its interface, wherever it is called:
+        // ((global::System.IComparable)receiver).CompareTo(…), in the claim's own call or nested in an expression.
+        return target.Through.Length > 0 ? $"(({target.Through}){checkedReceiver})" : ReferenceEquals(node, _operation) ? checkedReceiver : Receiver(receiver);
     }
 
     /// <summary>A receiver as C# member access needs it: parenthesised unless it is a plain name or call.</summary>
@@ -1079,5 +1596,5 @@ internal sealed class ClaimLowering
     internal static string Escape(string name) =>
         SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
-    private static string Short(string type) => type.Substring(type.LastIndexOf('.') + 1);
+    private static string Short(string type) => type.Substring(Math.Max(type.LastIndexOf('.'), type.LastIndexOf(':')) + 1);
 }

@@ -55,6 +55,9 @@ Proofmark.Testing.ClaimEquality
 Proofmark.Testing.ProofmarkFunctionsAttribute
 Proofmark.Testing.ProofmarkFunctionsAttribute.ProofmarkFunctionsAttribute(params System.Type![]! types) -> void
 Proofmark.Testing.ProofmarkFunctionsAttribute.Types.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+Proofmark.Testing.ProofmarkNamespaceAttribute
+Proofmark.Testing.ProofmarkNamespaceAttribute.Namespaces.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Proofmark.Testing.ProofmarkNamespaceAttribute.ProofmarkNamespaceAttribute(params string![]! namespaces) -> void
 static Proofmark.Testing.Cel.And(System.Func<bool>! left, System.Func<bool>! right) -> bool
 static Proofmark.Testing.Cel.Compare(string! left, string! right) -> int
 static Proofmark.Testing.Cel.Concat(string! left, string! right) -> string!
@@ -103,3 +106,14 @@ static Proofmark.Testing.Cel.Negate(long operand) -> long
 static Proofmark.Testing.Cel.Negate(double operand) -> double
 static Proofmark.Testing.ClaimCheck.Runs(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Action! actual) -> System.Threading.Tasks.Task!
 static Proofmark.Testing.ClaimCheck.Runs<T>(string! claim, Proofmark.Testing.CallLog! calls, string! name, object?[]! arguments, System.Func<T>! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Dispatches<T>(T receiver, System.Func<object?, bool>! runs, string! type, string! member) -> T
+Proofmark.Testing.ClaimPattern
+static Proofmark.Testing.ClaimPattern.Any.get -> Proofmark.Testing.ClaimPattern!
+static Proofmark.Testing.ClaimPattern.Tag(string! name, System.Func<object?, bool>? isResult, params object?[]! arguments) -> Proofmark.Testing.ClaimPattern!
+static Proofmark.Testing.ClaimCheck.Completes(string! claim, System.Action! actual) -> System.Threading.Tasks.Task!
+static Proofmark.Testing.ClaimCheck.Completes<T>(string! claim, System.Func<T>! actual) -> System.Threading.Tasks.Task!
+Proofmark.Testing.ClaimTiming
+Proofmark.Testing.ClaimTiming.Dispose() -> void
+const Proofmark.Testing.ClaimTiming.Variable = "PROOFMARK_TIMINGS" -> string!
+static Proofmark.Testing.ClaimTiming.Start(string! key, int line) -> Proofmark.Testing.ClaimTiming?
+static Proofmark.Testing.ClaimTiming.Start(string! key, int line, string? file) -> Proofmark.Testing.ClaimTiming?

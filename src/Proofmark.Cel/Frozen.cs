@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace Proofmark;
+namespace Proofmark.Expressions;
 
 internal static class Frozen
 {

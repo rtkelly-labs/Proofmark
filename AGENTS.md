@@ -10,11 +10,11 @@ one-line, machine-checked claims about software behaviour.
 3. **Linear History**: Maintain a strictly linear history. Rebase feature branches onto `main` before merging.
 4. **Direct Push Protection**: Direct pushes to `main` are blocked; PR mechanism required (force push allowed).
 5. **Local Temp & Worktree Directory**: All temporary files, databases, and worktrees go in `/temp/` (gitignored).
-6. **Gitignored Local TODO File**: A root `TODO.md` file MUST exist for local task tracking and be gitignored.
-7. **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
-8. **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
-9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover
-   (AOT smoke, pack, packed tests, cultures, multi-framework coverage, release); add targets there instead of standalone scripts.
+6. **Gitignored Local TODO File**: A gitignored root `TODO.md` tracks local tasks.
+7. **Auto-Merge Enabled**: PRs may enable squash auto-merge once required checks pass.
+8. **Pinned Action SHAs**: Workflows pin actions by 40-character commit SHA, never mutable tags.
+9. **Build Entry Point**: CI is foundations' reusable `dotnet-ci.yml` plus `eng/build.cs` for what it does not cover;
+   add targets there instead of standalone scripts.
 
 ## What Proofmark is
 
@@ -24,29 +24,25 @@ Proofmark is built in layers over one expression tree:
   durations, containers and two-variable macros): lexer, parser, printer, checker, composed rules and
   bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe). Conformance-tested
   against `cel-expr/cel-conformance` via `git-pins.json`.
-- **Proofmark.Scenarios** (`src/Proofmark.Scenarios`) — Gherkin parser (conformance-tested against
+- **Proofmark.Claims** (`src/Proofmark.Claims`) — Gherkin parser (conformance-tested against
   `cucumber/gherkin` via `git-pins.json`), one-line claim parser (ASCII `--` / `-->` and Unicode arrows),
   bidirectional claim/Gherkin printer and `SpecParser` (`netstandard2.0;net10.0;net11.0`).
 - **Proofmark.Hosting** (`src/Proofmark.Hosting`) — host plugin contract, `HostCatalog` and source-mapped
   `FragmentWriter` (`netstandard2.0;net10.0;net11.0`).
 - **Proofmark.Generator & Proofmark.Testing** (`src/Proofmark.Generator`, `src/Proofmark.Testing`) — incremental
-  Roslyn source generator (`netstandard2.0`), which reads doc claims but writes no tests yet (its xUnit v3, fake and
-  wiring emitters are tested on their own), plus the NativeAOT-safe runtime verdict and call-recording helpers
-  (`net10.0;net11.0`).
-- **Error catalogue** (`docs/errors.md`) — every `PMxxxx` code is checked by the test suites.
+  Roslyn source generator (`netstandard2.0`) turning doc and `.claims` file claims into xUnit v3 tests, packed into
+  `Proofmark.Testing` (`net10.0;net11.0`) with NativeAOT-safe runtime verdicts, timings and call-recording helpers.
+- **Error catalogue** (`docs/12-errors.md`) — every `PMxxxx` code is checked by the test suites.
 
 ## Repository layout
 
-- `src/Proofmark.Cel/`, `src/Proofmark.Scenarios/`, `src/Proofmark.Hosting/`, `src/Proofmark.Generator/`,
-  `src/Proofmark.Testing/` — core libraries (`Proofmark.Generator` turns doc and `.claims` file claims into xUnit v3
-  tests, packed into `Proofmark.Testing`, proved by `tests/Skeleton/`, `tests/SkeletonCpm/` and `tests/Proofmark.DocTests/`),
-  with package validation, `.snupkg` and PublicAPI tracking.
-- `tests/Proofmark.{Cel,Scenarios,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
-  (unit, CsCheck laws, Verify traces, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/` — NativeAOT smoke app.
+- `src/Proofmark.{Cel,Claims,Hosting,Generator,Testing}/` — core libraries (proved by `tests/Skeleton/`,
+  `tests/SkeletonCpm/` and `tests/Proofmark.DocTests/`), with package validation, `.snupkg` and PublicAPI tracking.
+- `tests/Proofmark.{Cel,Claims,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
+  (unit, CsCheck laws, Verify traces, docs highlighting, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and
   `Common.targets`, and hold the coverage ratchet. `src/` adds package settings and `0.0.0-dev`;
-  `tests/` imports `Common.Tests.props`, adds `tests/Shared/*.cs` (seeded order, culture check) and holds
-  `UsePackedPackage` / `ProofmarkAssets`.
+  `tests/` imports `Common.Tests.props`, adds `tests/Shared/*.cs` and holds `UsePackedPackage` / `ProofmarkAssets`.
 - `paket.dependencies` — packages and the `Build` group of foundations files (`paket-files/`, gitignored).
 - `git-pins.json` — deterministic shallow sparse checkouts (`git-deps/`, gitignored) restored by `git-restore.cs`.
 - `.copier/*.yml` — Copier answers for foundations' `repo`, `dotnet-solution` and `dotnet-library` templates.
@@ -76,7 +72,7 @@ dotnet run eng/build.cs -- --target=TestPacked
 ```
 
 CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` and `docs.yml` (strict), runs `packed`,
-`smoke`, `cultures` and `frameworks` (`net10.0`, `netstandard2.0`) through `eng/build.cs`, and gates in `ci`.
+`smoke`, `skeleton`, `dogfood`, `cultures` and `frameworks` through `eng/build.cs`, and gates in `ci`.
 `IL2026` and `IL3050` are errors. Coverage is 100% line and branch across all `src/` assemblies.
 
 ## Build and release rules
@@ -86,7 +82,7 @@ CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` and `docs.yml
   Add a new package to `.github/release-packages.json`.
 - Public API changes are tracked in each `src/` project's `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`.
 - Packages come from Paket, never `PackageReference` versions or `Directory.Packages.props`.
-- `src/Proofmark.Cel/BannedSymbols.txt` bans host access (`docs/security.md`).
+- `src/Proofmark.Cel/BannedSymbols.txt` bans host access (`docs/16-security.md`).
 - Suppress analyzer rules only in `.editorconfig` or per project, one entry per rule with its reason; hand-written source never uses `#pragma`.
 
 ## Working rules
@@ -94,5 +90,5 @@ CI (`.github/workflows/ci.yml`) calls foundations' `dotnet-ci.yml` and `docs.yml
 - Keep commits conventional (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), on a branch rebased onto `main`;
   history stays linear and PRs are squash-merged.
 - Keep scratch files, local databases and worktrees in `/temp/`, never in the tree.
-- Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful as layers are added.
+- Keep `README.md`, `AGENTS.md` and `CONTRIBUTING.md` truthful. Every docs block runs (`Docs/DocExamples`).
 - Run builds and tests one project at a time with `-m:2`; the machine is shared, and GitHub CI runs the full set.

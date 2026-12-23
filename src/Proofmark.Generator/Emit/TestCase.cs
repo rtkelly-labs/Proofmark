@@ -30,6 +30,12 @@ internal sealed record TestCase(string Name, string DisplayName, EquatableArray<
     public bool IsAsync { get; init; }
 
     /// <summary>
+    /// The claim's key, which the test times itself under when <c>PROOFMARK_TIMINGS</c> names a file
+    /// (<c>ClaimTiming.Start</c>); empty for a test that isn't one claim's.
+    /// </summary>
+    public string Timed { get; init; } = "";
+
+    /// <summary>
     /// The C# warnings the body gives that the binder already reported at the claim (PM0528): disabled around the
     /// body, and only there, so the user sees each one once, in claim terms.
     /// </summary>

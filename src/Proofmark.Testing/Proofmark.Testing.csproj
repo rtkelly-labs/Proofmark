@@ -28,7 +28,7 @@
     <_ProofmarkGenerator>$(MSBuildThisFileDirectory)../Proofmark.Generator/bin/$(Configuration)/netstandard2.0/</_ProofmarkGenerator>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(_ProofmarkGenerator)Proofmark.Generator.dll;$(_ProofmarkGenerator)Proofmark.Scenarios.dll;$(_ProofmarkGenerator)Proofmark.Cel.dll"
+    <None Include="$(_ProofmarkGenerator)Proofmark.Generator.dll;$(_ProofmarkGenerator)Proofmark.Claims.dll;$(_ProofmarkGenerator)Proofmark.Cel.dll"
           Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     <None Include="build/Proofmark.Testing.targets;build/ProofmarkDocProject.targets;build/ProofmarkClaims.warning.globalconfig" Pack="true" PackagePath="build" />
   </ItemGroup>

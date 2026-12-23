@@ -70,7 +70,11 @@ public sealed class DocClaimReading
     [InlineData("public Shop() { }", "M:Shop.#ctor", "Constructor", "Shop")]
     [InlineData("static Shop() { }", "M:Shop.#cctor", "Constructor", "Shop")]
     [InlineData("public int Count => 0;", "P:Shop.Count", "Property", "Count")]
-    [InlineData("public int this[int i] => i;", "P:Shop.Item(System.Int32)", "Property", "this[]")]
+    [InlineData("public int this[int i] => i;", "P:Shop.Item(System.Int32)", "Indexer", "this[]")]
+    [InlineData("public event System.Action E { add { } remove { } }", "E:Shop.E", "Event", "E")]
+    [InlineData("public event System.Action F;", "E:Shop.F", "Event", "F")]
+    [InlineData("public int Size;", "F:Shop.Size", "Field", "Size")]
+    [InlineData("~Shop() { }", "M:Shop.Finalize", "Finalizer", "~Shop")]
     [InlineData("public static Shop operator +(Shop a, Shop b) => a;", "M:Shop.op_Addition(Shop,Shop)", "Operator", "op_Addition")]
     [InlineData("public static implicit operator int(Shop a) => 0;", "M:Shop.op_Implicit(Shop)~System.Int32", "Operator", "op_Implicit")]
     [InlineData("public static void Pay() { }", "M:Shop.Pay", "Method", "Pay")]
@@ -204,9 +208,6 @@ public sealed class DocClaimReading
 
                 /// <summary>No code.</summary> ──▶
                 public void Cancel() { }
-
-                /// <code>a ──▶ b</code>
-                private int field;
             }
             """));
     }

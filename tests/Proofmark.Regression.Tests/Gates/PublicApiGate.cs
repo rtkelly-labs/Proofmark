@@ -17,9 +17,9 @@ namespace Proofmark.Regression.Tests.Gates;
 /// </summary>
 public sealed partial class PublicApiGate
 {
-    private static readonly string[] Assemblies = ["Proofmark.Cel", "Proofmark.Scenarios", "Proofmark.Hosting", "Proofmark.Testing", "Proofmark.Generator"];
+    private static readonly string[] Assemblies = ["Proofmark.Cel", "Proofmark.Claims", "Proofmark.Hosting", "Proofmark.Testing", "Proofmark.Generator"];
 
-    private static readonly string[] Suites = ["Proofmark.Cel.Tests", "Proofmark.Scenarios.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Regression.Tests"];
+    private static readonly string[] Suites = ["Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Regression.Tests"];
 
     private static readonly Lazy<IReadOnlyList<MetadataReference>> References = new(LoadReferences);
 
@@ -283,7 +283,8 @@ public sealed partial class PublicApiGate
             References.Value,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
-    /// <summary>The framework, then every assembly beside this suite (the src assemblies, xUnit, CsCheck, Verify, Roslyn).</summary>
+    /// <summary>The framework, then every assembly beside this suite (the src assemblies, xUnit, CsCheck, Verify, Roslyn, and TextMateSharp for
+    /// Generator.Tests' docs highlighting).</summary>
     private static List<MetadataReference> LoadReferences()
     {
         var paths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

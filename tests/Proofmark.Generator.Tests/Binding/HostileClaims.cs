@@ -12,7 +12,7 @@ namespace Proofmark.Generator.Tests.Binding;
 /// Claim text is untrusted: a pull request or a referenced library's doc comments can put any text in front of the
 /// generator, and what it writes is compiled and run in CI. Every fragment of a claim reaches the generated C# as a
 /// string literal, a C# name checked as one, or code lowered from the parsed tree, never as the claim's own text
-/// (docs/security.md, surface 1). Each row below wrote code from the claim's text before its fix.
+/// (docs/16-security.md, surface 1). Each row below wrote code from the claim's text before its fix.
 /// </summary>
 public sealed class HostileClaims
 {
@@ -65,7 +65,7 @@ public sealed class HostileClaims
     public void A_claim_is_code_and_may_call_any_member_of_a_value_it_names()
     {
         // Not a defence: claims call .NET members, so a claim can reach reflection like any test can. What the generator
-        // promises is that the test calls only what the claim's text names (docs/security.md, "not defended").
+        // promises is that the test calls only what the claim's text names (docs/16-security.md, "not defended").
         var generated = DocProject.Of(Calc("2, 3 ── Add() ──▶ \"ab\".GetType().Assembly.GetName().Name.Length > 0")).Generate();
 
         Assert.Empty(generated.Diagnostics);

@@ -1,11 +1,11 @@
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Proofmark.Claims;
 using Proofmark.Expressions;
 using Proofmark.Generator.Emit;
 using Proofmark.Generator.Fakes;
 using Proofmark.Generator.Model;
 using Proofmark.Generator.Wiring;
-using Proofmark.Scenarios;
 
 namespace Proofmark.Generator.Binding;
 
@@ -139,7 +139,7 @@ internal static class ClaimWiring
             var output = FakeEmitter.Emit(new FakeSpec(ClaimBinder.Namespace, type, step.Name, shape, EquatableArray.From(answers)));
             if (output.Source is null)
             {
-                diagnostics.Add(From(output.Diagnostics[0]));
+                diagnostics.Add(From(output.Diagnostics[0], spot));
                 return null;
             }
 
@@ -162,9 +162,11 @@ internal static class ClaimWiring
         return new ClaimSetup(plan.Emit(wiring, name => fakeTypes[name]).Replace("\r\n", "\n"), after.ToString(), fakes, checkedNotes);
     }
 
-    /// <summary>A wiring or fake diagnostic, at its place, as the binder reports it.</summary>
-    public static ClaimDiagnostic From(WiringDiagnostic diagnostic) =>
-        new(diagnostic.Id, diagnostic.Message, new SourceSpot(diagnostic.Spot!.Path, diagnostic.Spot.Lines.Start.Line + 1, diagnostic.Spot.Lines.Start.Character + 1));
+    /// <summary>A fake member in a referenced assembly has no source. Point at the claim that needs the fake.</summary>
+    public static ClaimDiagnostic From(WiringDiagnostic diagnostic, SourceSpot? claim = null) =>
+        new(diagnostic.Id, diagnostic.Message, diagnostic.Spot is { } spot
+            ? new SourceSpot(spot.Path, spot.Lines.Start.Line + 1, spot.Lines.Start.Character + 1)
+            : claim!);
 
     /// <summary><c>_inventory.Stock("tea") == 0</c>, or <c>_clock.Now == noon</c>; null for any other Given.</summary>
     private static Condition? Exact(GivenCondition given)

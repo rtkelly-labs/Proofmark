@@ -1,5 +1,5 @@
+M:Proofmark.Claims.ClaimExamples.#ctor(Proofmark.Expressions.Position,System.String,System.Collections.Generic.IReadOnlyList{Proofmark.Claims.Gherkin.Tag},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.Collections.Generic.IReadOnlyList{Proofmark.Claims.ClaimText}})
 M:Proofmark.Expressions.Token.#ctor
 M:Proofmark.Generator.ClaimGenerator.Initialize(Microsoft.CodeAnalysis.IncrementalGeneratorInitializationContext)
 M:Proofmark.Hosting.IHost.Read(Proofmark.Hosting.HostDocument,System.Threading.CancellationToken)
-M:Proofmark.Scenarios.ClaimExamples.#ctor(Proofmark.Expressions.Position,System.String,System.Collections.Generic.IReadOnlyList{Proofmark.Scenarios.Gherkin.Tag},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.Collections.Generic.IReadOnlyList{Proofmark.Scenarios.ClaimText}})
 M:Proofmark.Testing.Wiring.ProofmarkWiringAttribute.#ctor

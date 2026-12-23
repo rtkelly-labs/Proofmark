@@ -35,10 +35,11 @@ public sealed class ClaimGenerator : IIncrementalGenerator
             .Combine(LibraryMembers(context).Collect())
             .Combine(Wirings(context).Collect())
             .Combine(context.CompilationProvider)
-            .Select(static (input, cancellationToken) => Bind(input.Right, input.Left.Left.Left.Left, input.Left.Left.Left.Right, input.Left.Left.Right, input.Left.Right, cancellationToken))
+            .Combine(context.AnalyzerConfigOptionsProvider.Select(static (options, _) => Timed(options.GlobalOptions)))
+            .Select(static (input, cancellationToken) => Bind(input.Left.Right, input.Left.Left.Left.Left.Left, input.Left.Left.Left.Left.Right, input.Left.Left.Left.Right, input.Left.Left.Right, input.Right, cancellationToken))
             .WithTrackingName(TrackingNames.Bind);
         // An implementation output: the IDE never runs binding on a keystroke (it measured about 300 ms on Resultful's
-        // corpus), so the tests and their PM052x appear when the project builds.
+        // corpus), so the tests and their PM052x and PM053x appear when the project builds.
         context.RegisterImplementationSourceOutput(bound, static (output, result) =>
         {
             foreach (var diagnostic in result.Diagnostics)
@@ -55,7 +56,7 @@ public sealed class ClaimGenerator : IIncrementalGenerator
 
     /// <summary>
     /// Binds the own members and each <c>.claims</c> file's together, in one call, so the tests are compiled and named
-    /// once; a file's PM0529 and PM0530 come first, at its lines.
+    /// once; a file's PM0529, PM0530 and PM0520 for an import that names no namespace come first, at its lines.
     /// </summary>
     private static BindResult Bind(
         Compilation compilation,
@@ -63,14 +64,21 @@ public sealed class ClaimGenerator : IIncrementalGenerator
         System.Collections.Immutable.ImmutableArray<ClaimsFileRead> files,
         System.Collections.Immutable.ImmutableArray<LibraryMember> library,
         System.Collections.Immutable.ImmutableArray<WiringModel> wirings,
+        bool timed,
         CancellationToken cancellationToken)
     {
-        var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, cancellationToken);
+        var result = ClaimBinder.Bind(compilation, [.. own, .. files.SelectMany(static file => file.Members)], library, wirings, timed, cancellationToken);
         var problems = files.SelectMany(static file => file.Problems)
             .Select(static problem => new ClaimDiagnostic(
                 problem.Kind == ClaimsFileProblemKind.NotAClaim ? ClaimDiagnostics.NotAClaim : ClaimDiagnostics.NoHeader,
                 problem.Message,
                 problem.Spot))
+            .Concat(files.SelectMany(static file => file.Imports)
+                .Where(import => !ClaimScope.IsNamespace(compilation, import.Namespace))
+                .Select(static import => new ClaimDiagnostic(
+                    ClaimDiagnostics.UnknownName,
+                    $"'using {import.Namespace}' names no namespace of the project or the assemblies it references",
+                    import.Spot)))
             .ToList();
         return problems.Count == 0 ? result : result with { Diagnostics = EquatableArray.From([.. problems, .. result.Diagnostics]) };
     }
@@ -85,9 +93,25 @@ public sealed class ClaimGenerator : IIncrementalGenerator
             .Where(static pair => pair.Right.GetOptions(pair.Left).TryGetValue(ClaimsFile.Metadata, out var value)
                 && string.Equals(value, "true", System.StringComparison.OrdinalIgnoreCase))
             .Select(static (pair, cancellationToken) => pair.Left.GetText(cancellationToken) is { } text
-                ? ClaimsFile.Read(pair.Left.Path, text, cancellationToken)
+                ? ClaimsFile.Read(pair.Left.Path, text, cancellationToken, Relative(pair.Left.Path, pair.Right.GlobalOptions))
                 : ClaimsFileRead.Empty)
             .WithTrackingName(TrackingNames.ClaimsFiles);
+
+    /// <summary>Whether the build asked each claim to report how long it took to bind (PM0539): ProofmarkTimings=true.</summary>
+    internal static bool Timed(Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions options) =>
+        options.TryGetValue("build_property.ProofmarkTimings", out var value) && string.Equals(value, "true", System.StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The file relative to the project, which a claim's key names so it is the same wherever the project is built;
+    /// null when the build names no project directory or the file is outside it.
+    /// </summary>
+    internal static string? Relative(string path, Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptions options)
+    {
+        var root = options.TryGetValue("build_property.MSBuildProjectDirectory", out var project) ? project.TrimEnd('/', '\\') : "";
+        return root.Length > 0 && path.Length > root.Length + 1 && path.StartsWith(root, System.StringComparison.Ordinal) && path[root.Length] is '/' or '\\'
+            ? path.Substring(root.Length + 1)
+            : null;
+    }
 
     /// <summary>Each <c>[ProofmarkWiring]</c> class, read into an equatable model that holds no symbol.</summary>
     internal static IncrementalValuesProvider<WiringModel> Wirings(IncrementalGeneratorInitializationContext context) =>
