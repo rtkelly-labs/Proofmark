@@ -37,7 +37,7 @@ public sealed partial class SampleLadder
         foreach (var diagnostic in opened.Run.Diagnostics)
         {
             var span = diagnostic.Location.GetLineSpan();
-            codes.TryAdd((span.Path, span.StartLinePosition.Line + 1), $"{diagnostic.Id} {diagnostic.GetMessage(CultureInfo.InvariantCulture)}");
+            _ = codes.TryAdd((span.Path, span.StartLinePosition.Line + 1), $"{diagnostic.Id} {diagnostic.GetMessage(CultureInfo.InvariantCulture)}");
         }
 
         var verdicts = lines.ToDictionary(static l => l, l => codes.TryGetValue((l.Path, l.Number), out var code) ? code : Outcome(l, outcomes));
@@ -145,7 +145,7 @@ public sealed partial class SampleLadder
         foreach (var diagnostic in generated.Run.Diagnostics)
         {
             var span = diagnostic.Location.GetLineSpan();
-            refusals.TryAdd((span.Path, span.StartLinePosition.Line + 1), $"{diagnostic.Id} {diagnostic.GetMessage(CultureInfo.InvariantCulture)}");
+            _ = refusals.TryAdd((span.Path, span.StartLinePosition.Line + 1), $"{diagnostic.Id} {diagnostic.GetMessage(CultureInfo.InvariantCulture)}");
         }
 
         var outcomes = await generated.RunTests();
