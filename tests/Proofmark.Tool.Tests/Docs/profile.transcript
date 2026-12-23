@@ -1,0 +1,12 @@
+# proofmark profile, run by Transcripts.cs in Docs/examples; docs/17-cli.md shows excerpts.
+
+# Each claim's mean times over the runs, slowest first, with the test runs standing in.
+# the tests time claims/calc.claims#1.1 41 12 3 | claims/calc.claims#1.2 38 11 4 | claims/parse.claims#1.1 230 18 4 | claims/parse.claims#1.2 950 40 5
+$ proofmark profile Lib.Tests --top 3
+claim                            runs  parse µs  call µs  check µs  total µs
+Lib.Tests/claims/parse.claims:5     1       2.0    950.0      40.0     992.0
+Lib.Tests/claims/parse.claims:4     1       2.0    230.0      18.0     250.0
+Lib.Tests/claims/calc.claims:3      1       2.0     41.0      12.0      55.0
+the 3 slowest of 4 claims; in all, call 1.3 ms, check 0.1 ms per run
+Lib.Tests/Lib.Tests.csproj: 4 claims timed over 1 run on net11.0
+# exit 0

@@ -1,0 +1,17 @@
+# proofmark optimise, run by Transcripts.cs in Docs/examples; docs/17-cli.md shows excerpts.
+
+# A project: each rewrite whose line binds the same is listed, and nothing is written without --write.
+# the builds bind each line the same
+$ proofmark optimise Lib.Tests/claims/parse.claims
+Lib.Tests/claims/parse.claims:3: R3 writes 'Lib.Calc.Parse' for 'Lib.Calc.Parse(string)'
+Lib.Tests/claims/parse.claims:4: R2 drops 'Calc.'
+Lib.Tests/claims/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.'
+3 lines bind the same when rewritten (--write applies them); 0 not rewritten
+# exit 0
+
+# No build: the rewrites are listed, unproven; R3 lists a spelling only where --docs narrow it to one overload.
+$ proofmark optimise Lib.Tests/claims/parse.claims --no-build
+Lib.Tests/claims/parse.claims:4: R2 drops 'Calc.': not proven (--no-build)
+Lib.Tests/claims/parse.claims:5: R2 drops 'Calc.', R1 drops 'Lib.Text.': not proven (--no-build)
+0 lines bind the same when rewritten; 2 not rewritten
+# exit 0

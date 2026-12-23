@@ -1,0 +1,10 @@
+line	claims	written	needed	noise	type_noise	ns_noise	unruled	gdepth	overloads	same_count	form
+4	1	2	3	1	0	1	1	0	2	2	typed holes, 1 of 1 params
+6	3	2	1	2	1	1	0	0	3	3	typed holes, 1 of 2 params
+11	2	2	0	3	2	1	0	0	2	2	generic arity [_](...)
+14	2	1	0	2	1	1	0	0	2	1	holes (_, ...)
+17	1	0	0	1	0	1	0	0	1	1	name
+20	2	6	0	7	6	1	0	1	1	1	name
+23	1	1	0	2	1	1	1	0	1	1	name
+27	5	3	2	2	1	1	0	0	3	3	typed holes, 2 of 3 params
+33	2	0	0	1	0	1	0	0	1	1	name

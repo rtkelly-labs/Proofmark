@@ -1,0 +1,15 @@
+{root}/Lib.Tests/claims/calc.claims(4,23): warning PM0520: 'Twice' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net10.0]
+{root}/Lib/Calc.cs(8,27): warning PM0520: 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net10.0]
+{root}/Lib.Tests/claims/calc.claims(4,23): warning PM0520: 'Twice' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net11.0]
+{root}/Lib/Calc.cs(8,27): warning PM0520: 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net11.0]
+
+Build succeeded.
+
+{root}/Lib.Tests/claims/calc.claims(4,23): warning PM0520: 'Twice' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net10.0]
+{root}/Lib/Calc.cs(8,27): warning PM0520: 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net10.0]
+{root}/Lib.Tests/claims/calc.claims(4,23): warning PM0520: 'Twice' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net11.0]
+{root}/Lib/Calc.cs(8,27): warning PM0520: 'Sum' is not a definition, a lambda parameter, Calc.Add(int, int) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))] [{root}/Lib.Tests/Lib.Tests.csproj::TargetFramework=net11.0]
+    4 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.21

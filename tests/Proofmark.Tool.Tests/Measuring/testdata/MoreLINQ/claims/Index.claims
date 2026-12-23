@@ -1,0 +1,10 @@
+# MoreLINQ's Index, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+M:MoreLinq.MoreEnumerable.Index``1(System.Collections.Generic.IEnumerable{``0})
+# test IndexTest.cs:34 IndexSequence
+    ["one", "two", "three"] -- Index() --> [KeyValuePair.Create(0, "one"), KeyValuePair.Create(1, "two"), KeyValuePair.Create(2, "three")]
+
+M:MoreLinq.MoreEnumerable.Index``1(System.Collections.Generic.IEnumerable{``0},System.Int32)
+# test IndexTest.cs:47 IndexSequenceStartIndex
+    ["one", "two", "three"] -- Index(10) --> [KeyValuePair.Create(10, "one"), KeyValuePair.Create(11, "two"), KeyValuePair.Create(12, "three")]

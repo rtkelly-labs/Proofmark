@@ -1,0 +1,5 @@
+using Lib.Text
+
+Lib.Calc.Parse(string)
+    Calc.Parse("1") --> 1
+    Calc.Parse("x") --> throws Lib.Text.BadInput

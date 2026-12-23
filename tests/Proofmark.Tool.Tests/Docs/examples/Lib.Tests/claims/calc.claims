@@ -1,0 +1,4 @@
+# Lib's arithmetic, claimed from outside.
+Lib.Calc.Add
+    1, 2 -- Add() --> 3
+    1, 2 -- Add() --> Twice(3)

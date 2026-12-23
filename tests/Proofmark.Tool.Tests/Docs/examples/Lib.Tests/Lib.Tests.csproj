@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- docs/17-cli.md's example project: Binding/testdata/sdk11-warnings.txt is its real build output. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+    <ProofmarkClaimsFile Include="claims/*.claims" />
+  </ItemGroup>
+</Project>
