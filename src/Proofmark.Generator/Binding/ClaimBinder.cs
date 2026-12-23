@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Proofmark.Expressions;
 using Proofmark.Generator.DocClaims;
 using Proofmark.Generator.Emit;
@@ -29,12 +30,6 @@ internal static class ClaimBinder
     private const string Check = "global::Proofmark.Testing.ClaimCheck.";
 
     /// <summary>
-    /// What C# says when nothing types a bare input: no type arguments inferred (CS0411), no member on the tag itself
-    /// (CS1061, CS1929), no type for an empty array (CS0826).
-    /// </summary>
-    private static readonly HashSet<string> Unfixed = new(StringComparer.Ordinal) { "CS0411", "CS1061", "CS1929", "CS0826" };
-
-    /// <summary>
     /// Binds every member: those documented in the compilation's own source (by doc ID) and those of a library whose
     /// files were forwarded (by key). Nothing is generated when the project has no xUnit v3 or no Proofmark.Testing:
     /// the tests could not compile there.
@@ -59,7 +54,7 @@ internal static class ClaimBinder
             .OrderBy(m => m.Item1.Spot.Path, StringComparer.Ordinal)
             .ThenBy(m => m.Item1.Spot.Line);
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Pending(compilation, wirings);
+        var pending = new Pending(compilation, wirings) { Generics = scope.Generics };
         foreach (var diagnostic in wirings.SelectMany(wiring => wiring.Diagnostics))
         {
             diagnostics.Add(ClaimWiring.From(diagnostic));
@@ -83,7 +78,7 @@ internal static class ClaimBinder
             }
 
             var target = DocTarget.Of(symbol, member.Kind, member.Name);
-            var cases = Cases(member, target, scope, diagnostics, pending, cancellationToken);
+            var cases = Cases(member, target, symbol, scope, diagnostics, pending, cancellationToken);
             if (cases.Count > 0)
             {
                 bound.Add((new TestClass(Namespace, ClassName(target, names), EquatableArray.From(cases))
@@ -99,10 +94,13 @@ internal static class ClaimBinder
             diagnostics.Add(problem);
         }
 
+        // A generic projection is registered for each closed type of it the kept claims compare; a closed projection
+        // is registered after them, so it is the one a type it names is compared through.
         var result = Compile(compilation, bound, diagnostics, pending, cancellationToken);
-        return scope.Projections.Count == 0
+        var projections = pending.Projected.Distinct().OrderBy(projection => projection.Type, StringComparer.Ordinal).Concat(scope.Projections).ToList();
+        return projections.Count == 0
             ? result
-            : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(scope.Projections))]) };
+            : result with { Tests = EquatableArray.From([.. result.Tests, new GeneratedTest($"{Namespace}.Projections.g.cs", Projections(projections))]) };
     }
 
     /// <summary>A library member, found by what its declaration says; null when the library has none, or several, like it.</summary>
@@ -123,6 +121,7 @@ internal static class ClaimBinder
     private static List<TestCase> Cases(
         DocMember member,
         DocTarget target,
+        ISymbol symbol,
         ClaimScope scope,
         List<ClaimDiagnostic> diagnostics,
         Pending pending,
@@ -146,7 +145,7 @@ internal static class ClaimBinder
                 .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
             foreach (var claim in parsed.Claims.Where(claim => !refused.Contains(claim.Location.Line)))
             {
-                if (Case(claim, block, text, target, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
+                if (Case(claim, block, text, target, symbol, scope, definitions, diagnostics, pending, cancellationToken) is { } test)
                 {
                     cases.Add(test);
                 }
@@ -161,6 +160,7 @@ internal static class ClaimBinder
         DocBlock block,
         string text,
         DocTarget target,
+        ISymbol symbol,
         ClaimScope scope,
         IReadOnlyDictionary<string, ClaimText> definitions,
         List<ClaimDiagnostic> diagnostics,
@@ -228,7 +228,15 @@ internal static class ClaimBinder
                 bodies.Add(Wrap(untyped, setup, before, after));
             }
 
-            var cast = new ClaimLowering(scope, target, definitions) { CastsBare = true, Checked = standIns };
+            // Then each again with the bare inputs given their places' types, and the tags typed from the claim's typed
+            // inputs and outcome (ClaimTyping).
+            var typing = new ClaimTyping(pending.Compilation, scope, symbol);
+            var cast = new ClaimLowering(scope, target, definitions, typing)
+            {
+                CastsBare = true,
+                Checked = standIns,
+                Outcome = claim.Then[0] is ThenValue value ? value.Text.Expression : null,
+            };
             cast.Scenario(names);
             var castUntyped = default(string);
             var castCode = claim.Then[0] switch
@@ -237,8 +245,31 @@ internal static class ClaimBinder
                 ThenThrows castThrows => Throws(cast, claim, castThrows, printed),
                 var outcome => Gives(cast, claim, outcome.Text, printed, target.IsConversion, out castUntyped),
             };
-            // The cast lowering differs only in its bare inputs, so it lowers whenever the first did.
-            if (castCode != code)
+            // A claim that never says one of a generic documented member's type parameters can't be pinned to it, and as
+            // written C# can bind another overload of the name: it is PM0527, in claim terms, and nothing is invented.
+            var unstated = typing.Open;
+            if (cast.Pinned && unstated.Count > 0)
+            {
+                var them = unstated.Count == 1 ? "it" : "them";
+                var nor = cast.OpenBare is { } bare ? $", nor does {bare}," : ",";
+                diagnostics.Add(new ClaimDiagnostic(
+                    ClaimDiagnostics.UnfixedType,
+                    $"'{printed}' never says what {string.Join(" or ", unstated)} is{nor} so {target.Display} has nothing to take {them} from; give an input, a lambda's result or the outcome a value of that type",
+                    spot));
+                return null;
+            }
+
+            // A claim on a generic, overloaded or conversion member whose typing names every type parameter (any it
+            // didn't is PM0527 above) is pinned to it: only the typed bodies, which write its type arguments, type its
+            // tags and cast its arguments, are tried, as the claim as written can bind another overload of the name.
+            if (cast.Pinned && !typing.Vague && (typing.Generic || typing.Overloaded || target.IsConversion))
+            {
+                bodies.Clear();
+            }
+
+            // The cast lowering differs only in its bare inputs, so it lowers whenever the first did. A tag it leaves open
+            // it can't type either, and the claim is PM0527 when its own bodies fail, so it adds no bodies to try.
+            if ((castCode != code || bodies.Count == 0) && cast.OpenBare is null)
             {
                 bodies.Add(Wrap(castCode!, setup, before, after));
                 if (castUntyped is not null)
@@ -247,9 +278,18 @@ internal static class ClaimBinder
                 }
             }
 
+            // A pinned claim on an overloaded member, or on a conversion a cast may not apply, is checked for the member
+            // its call binds once it compiles (PM0531).
+            var checks = cast.Pinned && !typing.Vague && (typing.Overloaded || target.IsConversion);
             code = bodies[0];
-            var bare = claim.When.Inputs.FirstOrDefault(input => ReferenceEquals(input.Value.Expression, lowering.OpenBare));
-            pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], bare?.Value.Text);
+            var (projected, asks) = scope.Generics.Count == 0 ? ([], false) : Projected(typing, cast.Outcome, scope.Generics);
+            pending.Claims[spot] = new ClaimCandidates(bodies, setup?.Fakes ?? [], cast.OpenBare?.ToString())
+            {
+                Projected = projected,
+                Asks = asks,
+                Pins = checks ? target.DocId : null,
+            };
+            pending.Pins |= checks;
             pending.Composed += setup is null ? 0 : 1;
         }
 
@@ -352,8 +392,8 @@ internal static class ClaimBinder
         var classes = bound.Select(b => b.Class).ToList();
         var checks = CompileCheck(compilation, classes, emitter, pending, options, cancellationToken);
 
-        // Each claim's place in its candidates: a claim C# refuses moves to its next body, and only the classes that
-        // hold one are checked again, so a claim that compiled is never disturbed by its siblings' retries.
+        // Each claim's place in its candidates: a claim C# refuses moves to its next body, and only those claims are
+        // checked again, each in a class of the retried alone, so a claim that compiled is never checked twice.
         var attempts = new Dictionary<SourceSpot, int>();
         int Attempt(TestCase test) => attempts.TryGetValue(test.Spot, out var attempt) ? attempt : 0;
         bool Retries(TestCase test) => Attempt(test) + 1 < pending.Claims[test.Spot].Bodies.Count;
@@ -367,12 +407,12 @@ internal static class ClaimBinder
         {
             var again = retried.Select(i => checks[i].Class with
             {
-                Cases = EquatableArray.From(checks[i].Class.Cases.Select(c => checks[i].Failures.ContainsKey(c) && Retries(c) ? Next(c) : c).ToList()),
+                Cases = EquatableArray.From(checks[i].Class.Cases.Where(c => checks[i].Failures.ContainsKey(c) && Retries(c)).Select(Next).ToList()),
             }).ToList();
             var rechecked = CompileCheck(compilation, again, emitter, pending, options, cancellationToken);
             for (var r = 0; r < retried.Count; r++)
             {
-                checks[retried[r]] = rechecked[r];
+                checks[retried[r]] = Merged(checks[retried[r]], rechecked[r]);
             }
         }
 
@@ -384,9 +424,21 @@ internal static class ClaimBinder
             var (testClass, failed, warned, target) = (checks[i].Class, checks[i].Failures, checks[i].Warnings, bound[i].Target);
             foreach (var test in testClass.Cases.Where(failed.ContainsKey))
             {
-                // C# infers no type argument from a bare tag or [], so a claim whose only clue was one is refused for
-                // that, in claim terms; any other error is C#'s own.
-                diagnostics.Add(Unfixed.Contains(failed[test].Id) && pending.Claims[test.Spot].OpenBare is { } bare
+                // A tag or [] whose place stays open after the claim's typed inputs and outcome fix what they can can't
+                // be written as C#, whatever C# says first, so the claim is refused for that, in claim terms; any other
+                // claim's error is C#'s own.
+                if (failed[test].Id == ClaimDiagnostics.Unpinned)
+                {
+                    diagnostics.Add(new ClaimDiagnostic(
+                        ClaimDiagnostics.Unpinned,
+                        failed[test].Message.Length == 0
+                            ? $"'{test.DisplayName}' applies no conversion, not {target.Display}: its value is already what the operator gives; give a value of the type the operator takes"
+                            : $"'{test.DisplayName}' calls {failed[test].Message}, not {target.Display}: C# picks that overload for these arguments whatever types the call writes; give arguments only {target.Display} takes",
+                        test.Spot));
+                    continue;
+                }
+
+                diagnostics.Add(pending.Claims[test.Spot].OpenBare is { } bare
                     ? new ClaimDiagnostic(
                         ClaimDiagnostics.UnfixedType,
                         $"'{test.DisplayName}' never says what type {bare} is, so {target.Display} has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
@@ -399,15 +451,149 @@ internal static class ClaimBinder
 
             // A claim that compiles with a warning the binder maps is reported once, at the claim, and that warning is
             // disabled around its body alone.
+            foreach (var test in testClass.Cases)
+            {
+                foreach (var projection in failed.ContainsKey(test) ? [] : pending.Claims[test.Spot].Projected)
+                {
+                    pending.Projected.Add(projection);
+                }
+            }
+
             var kept = testClass.Cases.Where(c => !failed.ContainsKey(c)).Select(c => Warned(c, warned, diagnostics)).ToList();
             if (kept.Count > 0)
             {
                 var keptClass = testClass with { Cases = EquatableArray.From(kept) };
-                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 && warned.Count == 0 ? checks[i].Text : Text(keptClass, emitter, pending, []).Text));
+                sources.Add(new GeneratedTest(Hint(keptClass), failed.Count == 0 && warned.Count == 0 && checks[i].Text is { } checkedText ? checkedText : Text(keptClass, emitter, pending, []).Text));
             }
         }
 
         return new BindResult(EquatableArray.From(sources), EquatableArray.From(diagnostics));
+    }
+
+    /// <summary>
+    /// The class with its retried claims, checked alone in <paramref name="retried"/>, in their places: what C# said of
+    /// each replaces what it said of that claim before, and the class's source is written again at the end.
+    /// </summary>
+    private static ClassCheck Merged(ClassCheck check, ClassCheck retried)
+    {
+        var again = retried.Class.Cases.ToDictionary(test => test.Spot);
+        bool Kept(TestCase test) => !again.ContainsKey(test.Spot);
+        return new ClassCheck(
+            check.Class with { Cases = EquatableArray.From(check.Class.Cases.Select(test => again.TryGetValue(test.Spot, out var next) ? next : test).ToList()) },
+            null,
+            check.Failures.Where(failure => Kept(failure.Key)).Concat(retried.Failures).ToDictionary(failure => failure.Key, failure => failure.Value),
+            check.Warnings.Where(warning => Kept(warning.Key)).Concat(retried.Warnings).ToDictionary(warning => warning.Key, warning => warning.Value));
+    }
+
+    /// <summary>
+    /// The closed types of the generic projections' types a claim compares, as far as the claim's typing closes them:
+    /// the documented member's result, awaited, and the outcome's type, and each type within one (a type argument, an
+    /// array's elements).
+    /// </summary>
+    private static (List<Projection> Projected, bool Asks) Projected(ClaimTyping typing, Expr? outcome, IReadOnlyList<GenericProjection> generics)
+    {
+        var projected = new List<Projection>();
+        var returned = typing.Result is { } result ? ClaimTyping.Awaited(result) ?? result : null;
+        var closed = returned is null ? null : typing.Closed(returned);
+        foreach (var type in new[] { closed, outcome is null ? null : typing.TypeOf(outcome) }.OfType<ITypeSymbol>())
+        {
+            Collect(type, generics, projected);
+        }
+
+        // A result the typing leaves open that names a projected type is C#'s to close: the compile check asks it.
+        var open = new List<Projection>();
+        if (returned is not null && closed is null)
+        {
+            Collect(returned, generics, open);
+        }
+
+        return (projected, open.Count > 0);
+    }
+
+    /// <summary>
+    /// The closed types of the generic projections' types each claim of the class that compiled compares, when its
+    /// typing left them open: each type a ClaimCheck call is given (Of's, GivesEqual's two), and each type within one.
+    /// </summary>
+    private static void Closed(SemanticModel model, TestClass testClass, Dictionary<TestCase, (string Id, string Message)> failed, Pending pending, CancellationToken cancellationToken)
+    {
+        var asked = testClass.Cases.Where(test => !failed.ContainsKey(test) && pending.Claims[test.Spot].Asks).ToList();
+        if (asked.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var call in model.SyntaxTree.GetRoot(cancellationToken).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>())
+        {
+            var at = call.GetLocation().GetMappedLineSpan();
+            if (call.Expression is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax { Expression: var on } && $"{on}." == Check
+                && asked.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1) is { } test
+                && model.GetSymbolInfo(call, cancellationToken).Symbol is IMethodSymbol check)
+            {
+                foreach (var argument in check.TypeArguments)
+                {
+                    Collect(argument, pending.Generics, pending.Projected);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Each claim of the class pinned to an overloaded member that compiled but whose checked call C# binds to another
+    /// member, failed as PM0531 with that member: an overload whose parameters, its type arguments written, are no less
+    /// specific for the arguments, which no cast can make C# pass over.
+    /// </summary>
+    private static void Unpinned(SemanticModel model, TestClass testClass, Dictionary<TestCase, (string Id, string Message)> failed, Pending pending, CancellationToken cancellationToken)
+    {
+        var pinned = testClass.Cases.Where(test => !failed.ContainsKey(test) && pending.Claims[test.Spot].Pins is not null).ToList();
+        // A pinned claim's first check is its call's; its body is one expression, the call.
+        foreach (var call in model.SyntaxTree.GetRoot(cancellationToken).DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            var at = call.GetLocation().GetMappedLineSpan();
+            var test = pinned.FirstOrDefault(c => c.Spot.Path == at.Path && c.Spot.Line == at.StartLinePosition.Line + 1);
+            if (test is null || call.Expression is not MemberAccessExpressionSyntax { Expression: var on } || $"{on}." != Check)
+            {
+                continue;
+            }
+
+            // The member the call binds, written as a call or a cast (a cast binds the conversion it applies, or none).
+            _ = pinned.Remove(test);
+            var body = call.ArgumentList.Arguments.Select(argument => argument.Expression).OfType<LambdaExpressionSyntax>().First().ExpressionBody!;
+            while (body is ParenthesizedExpressionSyntax parenthesized)
+            {
+                body = parenthesized.Expression;
+            }
+
+            var called = model.GetSymbolInfo(body, cancellationToken).Symbol?.OriginalDefinition;
+            if (called is null)
+            {
+                failed[test] = (ClaimDiagnostics.Unpinned, "");
+            }
+            else if (called.GetDocumentationCommentId() != pending.Claims[test.Spot].Pins)
+            {
+                failed[test] = (ClaimDiagnostics.Unpinned, called.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat));
+            }
+        }
+    }
+
+    private static void Collect(ITypeSymbol type, IReadOnlyList<GenericProjection> generics, List<Projection> into)
+    {
+        if (type is IArrayTypeSymbol array)
+        {
+            Collect(array.ElementType, generics, into);
+        }
+        else if (type is INamedTypeSymbol named)
+        {
+            if (generics.FirstOrDefault(generic => SymbolEqualityComparer.Default.Equals(generic.Definition, named.OriginalDefinition)) is { } projection)
+            {
+                // Its type arguments written out: a closed projection of the same name would be C#'s pick for the type.
+                into.Add(new Projection(ClaimScope.Display(named), $"{projection.Method}<{string.Join(", ", named.TypeArguments.Select(ClaimScope.Display))}>"));
+            }
+
+            foreach (var argument in named.TypeArguments)
+            {
+                Collect(argument, generics, into);
+            }
+        }
     }
 
     /// <summary>The claim, its mapped warnings each reported as a PM0528 at the claim and silenced in its body.</summary>
@@ -457,7 +643,8 @@ internal static class ClaimBinder
 
             // C# reports a claim's errors in no fixed order when they share a place, so the first is chosen by place,
             // code and message: a claim's PM0524 names the same error on every build.
-            var all = checking.GetSemanticModel(trees[i]).GetDiagnostics(cancellationToken: cancellationToken)
+            var model = checking.GetSemanticModel(trees[i]);
+            var all = model.GetDiagnostics(cancellationToken: cancellationToken)
                 .OrderBy(d => d.Location.SourceSpan.Start)
                 .ThenBy(d => d.Id, StringComparer.Ordinal)
                 .ThenBy(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal)
@@ -487,6 +674,16 @@ internal static class ClaimBinder
                 {
                     failed[test] = (error.Id, error.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
                 }
+            }
+
+            if (pending.Generics.Count > 0)
+            {
+                Closed(model, classes[i], failed, pending, cancellationToken);
+            }
+
+            if (pending.Pins)
+            {
+                Unpinned(model, classes[i], failed, pending, cancellationToken);
             }
 
             checks.Add(new ClassCheck(classes[i], texts[i], failed, warned));
@@ -596,8 +793,17 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
     /// <summary>Each claim that lowered, by its place: what the compile check tries for it. Every bound test has one.</summary>
     public Dictionary<SourceSpot, ClaimCandidates> Claims { get; } = [];
 
+    /// <summary>The generic projections, each registered for the closed types of it the kept claims compare.</summary>
+    public IReadOnlyList<GenericProjection> Generics { get; init; } = [];
+
+    /// <summary>Each closed type of a generic projection's type a kept claim compares, with the projection.</summary>
+    public List<Projection> Projected { get; } = [];
+
     /// <summary>How many claims composed a wiring so far, which numbers their fakes.</summary>
     public int Composed { get; set; }
+
+    /// <summary>Whether a claim is pinned to an overloaded member, so the compile check checks what its calls bind.</summary>
+    public bool Pins { get; set; }
 }
 
 /// <summary>
@@ -608,12 +814,25 @@ internal sealed class Pending(Compilation compilation, IReadOnlyList<WiringModel
 /// <param name="Bodies">The test's bodies, the first tried first; never empty.</param>
 /// <param name="Fakes">Each fake's source.</param>
 /// <param name="OpenBare">The bare input whose place has a type argument the claim never fixes; null for none.</param>
-internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyList<string> Fakes, string? OpenBare);
+internal sealed record ClaimCandidates(IReadOnlyList<string> Bodies, IReadOnlyList<string> Fakes, string? OpenBare)
+{
+    /// <summary>The closed types of the generic projections' types the claim compares, as its typing closes them.</summary>
+    public IReadOnlyList<Projection> Projected { get; init; } = [];
 
-/// <summary>One class compiled: its tests as checked, its source, the claims C# refused, and those it warned on.</summary>
+    /// <summary>Whether its typing leaves open a result that names a projected type, for the compile check to ask C#.</summary>
+    public bool Asks { get; init; }
+
+    /// <summary>The doc ID of the overloaded member the claim is pinned to, whose bound call the compile check checks; null for none.</summary>
+    public string? Pins { get; init; }
+}
+
+/// <summary>
+/// One class compiled: its tests as checked, its source (null once some of its claims were checked again alone), the
+/// claims C# refused, and those it warned on.
+/// </summary>
 internal sealed record ClassCheck(
     TestClass Class,
-    string Text,
+    string? Text,
     Dictionary<TestCase, (string Id, string Message)> Failures,
     Dictionary<TestCase, List<(string Id, string Message)>> Warnings);
 

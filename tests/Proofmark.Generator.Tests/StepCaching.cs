@@ -187,4 +187,14 @@ public sealed class StepCaching
         Assert.True(at >= 0, find);
         return compilation.ReplaceSyntaxTree(tree, tree.WithChangedText(text.WithChanges(new TextChange(new TextSpan(at, find.Length), replace))));
     }
+
+    [Fact]
+    public void Binding_is_a_step_of_its_own()
+    {
+        var driver = Driver.Create().RunGenerators(Driver.Compile(Shop, Cart, Plain), Token);
+
+        var bound = Assert.Single(Driver.Outputs(driver, TrackingNames.Bind));
+        _ = Assert.IsType<Proofmark.Generator.Binding.BindResult>(bound.Value);
+        Assert.Equal(IncrementalStepRunReason.New, bound.Reason);
+    }
 }

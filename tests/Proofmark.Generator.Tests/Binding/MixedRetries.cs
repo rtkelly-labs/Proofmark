@@ -54,13 +54,13 @@ public sealed class MixedRetries
 
         Assert.Equal(
             [
-                $"PM0527 {DocProject.LibPath}(14,9): '{WalkingSkeleton.Printed("M(1), [] -- Pick() --> 1")}' never says what type [] is, so Meters.Pick<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)",
+                $"PM0527 {DocProject.LibPath}(14,9): '{WalkingSkeleton.Printed("M(1), [] -- Pick() --> 1")}' never says what T is, nor does [], so Meters.Pick<T>(IEnumerable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type",
                 $"PM0528 {DocProject.LibPath}(15,9): '{WalkingSkeleton.Printed("M(1) -- Pick([Old(5)]) --> 2")}' compiles with C#'s warning CS0618: 'Tags.Old(int)' is obsolete: 'use New'",
             ],
             generated.Diagnostics);
         var sources = string.Concat(generated.Sources.Values);
-        Assert.Contains("global::Tests.Tags.M(1).Pick(new[] { 5 })", sources, StringComparison.Ordinal);
-        Assert.Contains("((global::Lib.Meters)(global::Tests.Tags.Zero)).Pick(new[] { 5 })", sources, StringComparison.Ordinal);
+        Assert.Contains("global::Tests.Tags.M(1).Pick<int>(new[] { 5 })", sources, StringComparison.Ordinal);
+        Assert.Contains("((global::Lib.Meters)(global::Tests.Tags.Zero)).Pick<int>(new[] { 5 })", sources, StringComparison.Ordinal);
         var outcomes = await generated.RunTests();
         Assert.Equal(
             [("Meters_Pick_Claims.Line_12", null), ("Meters_Pick_Claims.Line_13", null), ("Meters_Pick_Claims.Line_15", null)],
