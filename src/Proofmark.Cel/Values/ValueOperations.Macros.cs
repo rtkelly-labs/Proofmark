@@ -102,6 +102,13 @@ public static partial class ValueOperations
         _ => null,
     };
 
+    /// <summary>
+    /// <c>transformMap</c>'s step: the map with one more entry. The keys come from the map looped over, so they are
+    /// already keys and never repeat; an error in the value is the result.
+    /// </summary>
+    internal static Value Insert(Value map, Value key, Value value)
+        => Failed(map, value) ?? MapValue.Create([.. ((MapValue)map).Entries, new KeyValuePair<Value, Value>(key, value)]);
+
     private static Value Fail(Value range, string macro) => range as ErrorValue ?? Errors.Needs(macro, "a list or a map", range);
 
     private static Value Quantify(Value range, Func<Value, Value> predicate, bool absorbing, string macro)

@@ -20,12 +20,13 @@ one-line, machine-checked claims about software behaviour.
 
 Proofmark is built in layers over one expression tree:
 
-- **Proofmark.Cel** (`src/Proofmark.Cel`) — strict CEL for .NET: lexer, parser, printer, checker,
-  composed rules and bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe).
-  Conformance-tested against `cel-expr/cel-conformance` via `git-pins.json`.
+- **Proofmark.Cel** (`src/Proofmark.Cel`) — strict CEL for .NET (including optionals, timestamps,
+  durations, containers and two-variable macros): lexer, parser, printer, checker, composed rules and
+  bounded evaluator (`netstandard2.0;net10.0;net11.0`, NativeAOT- and trim-safe). Conformance-tested
+  against `cel-expr/cel-conformance` via `git-pins.json`.
 - **Proofmark.Scenarios** (`src/Proofmark.Scenarios`) — Gherkin parser (conformance-tested against
-  `cucumber/gherkin` via `git-pins.json`), one-line claim parser, bidirectional claim/Gherkin printer
-  and `SpecParser` (`netstandard2.0;net10.0;net11.0`).
+  `cucumber/gherkin` via `git-pins.json`), one-line claim parser (ASCII `--` / `-->` and Unicode arrows),
+  bidirectional claim/Gherkin printer and `SpecParser` (`netstandard2.0;net10.0;net11.0`).
 - **Proofmark.Hosting** (`src/Proofmark.Hosting`) — host plugin contract, `HostCatalog` and source-mapped
   `FragmentWriter` (`netstandard2.0;net10.0;net11.0`).
 - **Proofmark.Generator & Proofmark.Testing** (`src/Proofmark.Generator`, `src/Proofmark.Testing`) — incremental

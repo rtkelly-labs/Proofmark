@@ -19,7 +19,9 @@ internal static class SyntaxErrors
     public const string Construction = "PM0113";
     public const string LeadingDot = "PM0114";
     public const string DoubleRange = "PM0115";
+    public const string OptionalCalled = "PM0116";
     public const string MacroShape = "PM0401";
+    public const string MacroNameRepeat = "PM0411";
     public const string HasShape = "PM0402";
     public const string PositionalAfterNamed = "PM0403";
     public const string NameRepeat = "PM0404";
@@ -88,14 +90,25 @@ internal static class SyntaxErrors
     public static Diagnostic Message(Source source, Token brace)
         => new(Construction, "Proofmark has no message construction; write a map, as in {\"name\": value}", source, brace.Span);
 
-    public static Diagnostic Dot(Source source, Token dot)
-        => new(LeadingDot, "a name can't start with '.'; Proofmark has no namespaces", source, dot.Span);
+    public static Diagnostic OptionalCall(Source source, Token field)
+        => new(OptionalCalled, $"'.?{Quoting.Bounded(field.Text)}' selects an optional field and can't be called; call it as .{Quoting.Bounded(field.Text)}(), or call a function of the optional, as in .?{Quoting.Bounded(field.Text)}.orValue(x)", source, field.Span);
+
+    public static Diagnostic Dot(Source source, Token found)
+        => new(LeadingDot, $"expected a name after a leading '.', as in .a, but {Found(found)}", source, found.Span);
 
     public static Diagnostic Macro(Source source, Span span, string macro) => new(MacroShape, macro switch
     {
         "map" => "map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform",
+        "all" or "exists" => $"{macro}() takes a variable name and a condition, as in xs.{macro}(x, x > 0), or two names and a condition, as in m.{macro}(k, v, v > 0)",
+        "existsOne" => "existsOne() takes two variable names and a condition, as in m.existsOne(k, v, v > 0)",
+        "transformList" or "transformMap" => $"{macro}() takes two variable names and a transform, as in xs.{macro}(i, x, x * i), or two names, a filter and a transform",
+        "optMap" => "optMap() takes a variable name and a transform, as in m.?key.optMap(v, v + 1)",
+        "optFlatMap" => "optFlatMap() takes a variable name and a transform that gives an optional, as in m.?key.optFlatMap(v, v.?sub)",
         _ => $"{macro}() takes a variable name and a condition, as in xs.{macro}(x, x > 0)",
     }, source, span);
+
+    public static Diagnostic MacroNames(Source source, Span span, string macro, string name)
+        => new(MacroNameRepeat, $"{macro}() names '{name}' twice; give each variable its own name", source, span);
 
     public static Diagnostic Has(Source source, Span span)
         => new(HasShape, "has() takes a field selection, as in has(order.discount)", source, span);

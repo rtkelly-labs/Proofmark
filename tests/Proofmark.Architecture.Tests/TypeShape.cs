@@ -16,7 +16,7 @@ public sealed class TypeShape
     private static readonly Dictionary<string, string[]> Friends = new(StringComparer.Ordinal)
     {
         ["Proofmark.Cel"] = ["Proofmark.AotSmoke", "Proofmark.Cel.Tests", "Proofmark.Scenarios"],
-        ["Proofmark.Scenarios"] = ["Proofmark.Scenarios.Tests"],
+        ["Proofmark.Scenarios"] = ["Proofmark.Generator", "Proofmark.Scenarios.Tests"],
         ["Proofmark.Hosting"] = ["Proofmark.Hosting.Tests"],
         ["Proofmark.Testing"] = [],
         ["Proofmark.Generator"] = ["Proofmark.Generator.Tests", "Proofmark.Regression.Tests"],

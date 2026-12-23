@@ -3,7 +3,10 @@ namespace Proofmark.Values;
 /// <summary>Applies CEL operations directly to values. These calls have no evaluation step budget.</summary>
 public static partial class ValueOperations
 {
-    /// <summary>Addition: ints and uints (an overflow is an error), doubles, and concatenation of strings, bytes and lists.</summary>
+    /// <summary>
+    /// Addition: ints and uints (an overflow is an error), doubles, concatenation of strings, bytes and lists, and a
+    /// duration added to a timestamp or a duration (a result out of range is an error).
+    /// </summary>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <returns><c>1 + 2 ──▶ 3</c>, <c>"a" + "b" ──▶ "ab"</c>, <c>[1] + [2] ──▶ [1, 2]</c>, <c>9223372036854775807 + 1 ──▶ error</c>.</returns>
@@ -29,10 +32,16 @@ public static partial class ValueOperations
         (StringValue a, StringValue b) => Value.Of(a.Text + b.Text),
         (BytesValue a, BytesValue b) => Value.OfBytes(a.Bytes.Concat(b.Bytes)),
         (ListValue a, ListValue b) => new ListValue([.. a.Items, .. b.Items]),
+        (TimestampValue a, DurationValue b) => Time.Timestamp(a.Total + b.Total),
+        (DurationValue a, TimestampValue b) => Time.Timestamp(a.Total + b.Total),
+        (DurationValue a, DurationValue b) => Time.Duration(a.Total + b.Total),
         _ => Errors.Binary("+", left, right),
     };
 
-    /// <summary>Subtraction of ints, uints and doubles; an int or uint result out of range is an error.</summary>
+    /// <summary>
+    /// Subtraction of ints, uints and doubles (an int or uint result out of range is an error), of a duration from a
+    /// timestamp or a duration, and of one timestamp from another, which gives a duration.
+    /// </summary>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <returns><c>3 - 5 ──▶ -2</c>, <c>0u - 1u ──▶ error</c>.</returns>
@@ -41,6 +50,9 @@ public static partial class ValueOperations
         (IntValue a, IntValue b) => Checked(a.Number, b.Number, "-", static (x, y) => checked(x - y)),
         (UintValue a, UintValue b) => Checked(a.Number, b.Number, "-", static (x, y) => checked(x - y)),
         (DoubleValue a, DoubleValue b) => Value.Of(a.Number - b.Number),
+        (TimestampValue a, DurationValue b) => Time.Timestamp(a.Total - b.Total),
+        (TimestampValue a, TimestampValue b) => Time.Duration(a.Total - b.Total),
+        (DurationValue a, DurationValue b) => Time.Duration(a.Total - b.Total),
         _ => Errors.Binary("-", left, right),
     };
 

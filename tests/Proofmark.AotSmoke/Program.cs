@@ -37,6 +37,24 @@ Expect(MacroRules.Item(ExprType.ListOf(ExprType.String))?.Equals(ExprType.String
 Expect(
     Evaluator.Evaluate(Parser.Parse("items.all(x, items.all(y, true))").Expression!, bindings, 10) is ErrorValue { Code: "PM0318" },
     "step limit");
+var contained = Parser.Parse("y == .y");
+var names = Shape.Empty.WithVariable("y", ExprType.Int).WithVariable("com.y", ExprType.Int);
+Expect(Checker.Check(contained, names, "com").Type.Equals(ExprType.Bool), "check in a container");
+Expect(
+    Evaluator.Evaluate(contained.Expression!, new Dictionary<string, Value>(StringComparer.Ordinal) { ["y"] = Value.Of(1L), ["com.y"] = Value.Of(2L) }, 100, "com").Equals(Value.False),
+    "evaluate in a container");
+Expect(Evaluator.Evaluate(Parser.Parse("dyn(1) == 1.0").Expression!, bindings).Equals(Value.True), "dyn");
+Expect(Evaluator.Evaluate(Parser.Parse("type([1]) == list && type(int) == type").Expression!, bindings).Equals(Value.True), "type values");
+Expect(Evaluator.Evaluate(Parser.Parse("{'content-type': 1}.`content-type`").Expression!, bindings).Equals(Value.Of(1L)), "backtick field");
+Expect(Evaluator.Evaluate(Parser.Parse("{'a': 1}.transformMap(k, v, v + 1) == {'a': 2} && [5].exists(i, v, i == 0)").Expression!, bindings).Equals(Value.True), "two-variable macros");
+Expect(Evaluator.Evaluate(Parser.Parse("timestamp('2009-02-13T23:31:30Z') + duration('1h') > timestamp(0) && timestamp(0).getHours('Asia/Kathmandu') == 5 && type(duration('1s')) == google.protobuf.Duration").Expression!, bindings).Equals(Value.True), "timestamps and durations");
+var optionals = Parser.Parse("[?{'a': 1}.?a, ?optional.none()].map(x, x + 1)[?0].optMap(y, y * 2).orValue(0) == 4 && type(optional.none()) == optional_type");
+Expect(Checker.Check(optionals, Shape.Empty).Type.Equals(ExprType.Bool), "check optionals");
+Expect(Evaluator.Evaluate(optionals.Expression!, bindings).Equals(Value.True), "optionals");
+Expect(
+    ValueOperations.OrValue(ValueOperations.OptionalIndex(Value.OptionalOf(bindings["items"]), Value.Of(5L)), static () => Value.Of(0L)).Equals(Value.Of(0L))
+        && TypeRules.OptionalField(ExprType.MapOf(ExprType.String, ExprType.Int))?.Equals(ExprType.OptionalOf(ExprType.Int)) == true,
+    "optional value operations and type rules");
 
 // Proofmark.Scenarios: the spec surface reads what strict CEL refuses.
 Expect(Proofmark.Scenarios.SpecParser.Parse("Map(items, x => x + 1)").Expression is CallExpr { Arguments: [_, LambdaExpr] }, "spec lambda");
@@ -56,17 +74,18 @@ Expect(
     "text, a '# language:' line, tags, 'Feature:', a comment or a blank line",
     "gherkin error");
 
-// Proofmark.Scenarios: a claim line and its scenario give the same claim, and each prints in the other layout.
+// Proofmark.Scenarios: a claim line and its scenario give the same claim, and each prints in the other layout. The
+// line is read in Unicode and the block in ASCII; both print in ASCII.
 var line = Proofmark.Scenarios.ClaimParser.ParseLine("cart ── Place(cart) ──▶ Ok(1)    given f() == 1", new Position(1, 1));
 Expect(line.Line is Proofmark.Scenarios.Claim { Then.Count: 1 } && line.Diagnostics.Count == 0, "claim line");
-var block = Proofmark.Scenarios.ClaimParser.ParseBlock("(d = f() == 1)\ncart ── Place(cart) ──▶ Ok(1)    given d", new Position(1, 1));
+var block = Proofmark.Scenarios.ClaimParser.ParseBlock("(d = f() == 1)\ncart -- Place(cart) --> Ok(1)    given d", new Position(1, 1));
 Expect(block.Claims.Count == 1 && block.Claims[0].Given[0] is Proofmark.Scenarios.GivenCondition { Name: "d" }, "claim block");
 var printed = Proofmark.Scenarios.ClaimPrinter.TryPrintFeature("Pay", [(Proofmark.Scenarios.Claim)line.Line!], out var feature);
 var scenarios = Proofmark.Scenarios.ScenarioParser.Parse(feature);
 Expect(printed && scenarios.Claims.Count == 1 && scenarios.Claims[0].When.Operation.Text == "Place(cart)", "scenario");
 Expect(
     Proofmark.Scenarios.ClaimPrinter.TryPrintLine(scenarios.Claims[0], out var back) &&
-    back == "cart ── Place(cart) ──▶ Ok(1)    given f() == 1",
+    back == "cart -- Place(cart) --> Ok(1)    given f() == 1",
     "layout conversion");
 
 // Proofmark.Testing: a stand-in records a call, and a (f not called) note fails with its whole message.

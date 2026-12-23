@@ -43,6 +43,18 @@ public enum TypeKind
 
     /// <summary>The type of an expression that already failed to check; it raises no further diagnostics.</summary>
     Error,
+
+    /// <summary>The type of a type value: <c>type(int)</c> for <c>int</c> or <c>type(1)</c>.</summary>
+    Type,
+
+    /// <summary><c>google.protobuf.Timestamp</c>: a point in time.</summary>
+    Timestamp,
+
+    /// <summary><c>google.protobuf.Duration</c>: a span of time.</summary>
+    Duration,
+
+    /// <summary><c>optional_type(T)</c>: a value of <c>T</c> or none, from CEL's optional types.</summary>
+    Optional,
 }
 
 /// <summary>A type, as the checker sees it.</summary>
@@ -88,6 +100,19 @@ public sealed class ExprType : IEquatable<ExprType>
     /// <summary>The type of an expression that already failed to check.</summary>
     public static ExprType Error { get; } = new(TypeKind.Error);
 
+    /// <summary><c>google.protobuf.Timestamp</c>.</summary>
+    public static ExprType Timestamp { get; } = new(TypeKind.Timestamp);
+
+    /// <summary><c>google.protobuf.Duration</c>.</summary>
+    public static ExprType Duration { get; } = new(TypeKind.Duration);
+
+    /// <summary>
+    /// The type of something not yet constrained, such as what <c>optional.none()</c> holds: it fits anything, as
+    /// <c>dyn</c> does, but where it meets another type it takes that type (<c>[optional.none(), optional.of(1)]</c> is a
+    /// list of <c>optional_type(int)</c>). The checker settles what is left of it to <c>dyn</c>, so no caller sees it.
+    /// </summary>
+    internal static ExprType Open { get; } = new(TypeKind.Dyn, "?");
+
     /// <summary>What kind of type this is.</summary>
     public TypeKind Kind { get; }
 
@@ -110,6 +135,16 @@ public sealed class ExprType : IEquatable<ExprType>
     /// <param name="value">The value type.</param>
     /// <returns><c>map(key, value)</c>.</returns>
     public static ExprType MapOf(ExprType key, ExprType value) => new(TypeKind.Map, null, [key ?? Dyn, value ?? Dyn]);
+
+    /// <summary>The type of a type value, such as <c>int</c> or <c>type(x)</c>.</summary>
+    /// <param name="type">The type the value denotes.</param>
+    /// <returns><c>type(type)</c>; any two such types may be compared with <c>==</c>.</returns>
+    public static ExprType TypeOf(ExprType type) => new(TypeKind.Type, null, [type ?? Dyn]);
+
+    /// <summary>An optional of a type, from CEL's optional types: what <c>optional.of(x)</c> and <c>m.?key</c> give.</summary>
+    /// <param name="type">The type of the value it may hold.</param>
+    /// <returns><c>optional_type(type)</c>.</returns>
+    public static ExprType OptionalOf(ExprType type) => new(TypeKind.Optional, null, [type ?? Dyn]);
 
     /// <summary>A function, which a lambda argument can stand for.</summary>
     /// <param name="result">The result type.</param>
@@ -155,6 +190,12 @@ public sealed class ExprType : IEquatable<ExprType>
             case TypeKind.Parameter:
                 _ = text.Append(Name);
                 break;
+            case TypeKind.Type:
+                _ = text.Append("type(").Append(Arguments[0]).Append(')');
+                break;
+            case TypeKind.Optional:
+                _ = text.Append("optional_type(").Append(Arguments[0]).Append(')');
+                break;
             default:
                 _ = text.Append(Keyword());
                 break;
@@ -177,6 +218,10 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.Map => "a map",
         TypeKind.Function => "a function",
         TypeKind.Parameter => "a value",
+        TypeKind.Type => "a type",
+        TypeKind.Timestamp => "a timestamp",
+        TypeKind.Duration => "a duration",
+        TypeKind.Optional => "an optional",
         _ => "an error",
     };
 
@@ -197,8 +242,13 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.List => "lists",
         TypeKind.Map => "maps",
         TypeKind.Function => "functions",
+        TypeKind.Type => "types",
+        TypeKind.Timestamp => "timestamps",
+        TypeKind.Duration => "durations",
+        TypeKind.Optional => "optionals",
         _ => Keyword() + "s",
     };
+
 
     private string Keyword() => Kind switch
     {
@@ -210,6 +260,8 @@ public sealed class ExprType : IEquatable<ExprType>
         TypeKind.Double => "double",
         TypeKind.String => "string",
         TypeKind.Bytes => "bytes",
+        TypeKind.Timestamp => "google.protobuf.Timestamp",
+        TypeKind.Duration => "google.protobuf.Duration",
         _ => "error",
     };
 }

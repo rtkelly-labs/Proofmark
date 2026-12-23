@@ -10,7 +10,7 @@ public sealed class GrammarInventory
     public void Token_kinds_are_exactly_these() => Assert.Equal(
         "End Unknown Identifier IntLiteral UintLiteral DoubleLiteral StringLiteral BytesLiteral True False Null In Plus Minus Star Slash Percent Bang "
         + "EqualEqual BangEqual Less LessEqual Greater GreaterEqual AndAnd OrOr Question Colon Dot Comma OpenParen CloseParen OpenBracket "
-        + "CloseBracket OpenBrace CloseBrace Arrow Assign",
+        + "CloseBracket OpenBrace CloseBrace Arrow Assign QuotedName",
         string.Join(" ", Enum.GetNames<TokenKind>()));
 
     [Fact]
@@ -19,11 +19,11 @@ public sealed class GrammarInventory
 
     [Fact]
     public void Value_kinds_are_exactly_these()
-        => Assert.Equal("Null Bool Int Uint Double String Bytes List Map Error", string.Join(" ", Enum.GetNames<ValueKind>()));
+        => Assert.Equal("Null Bool Int Uint Double String Bytes List Map Error Type Timestamp Duration Optional", string.Join(" ", Enum.GetNames<ValueKind>()));
 
     [Fact]
     public void Type_kinds_are_exactly_these()
-        => Assert.Equal("Dyn Null Bool Int Uint Double String Bytes List Map Function Parameter Error", string.Join(" ", Enum.GetNames<TypeKind>()));
+        => Assert.Equal("Dyn Null Bool Int Uint Double String Bytes List Map Function Parameter Error Type Timestamp Duration Optional", string.Join(" ", Enum.GetNames<TypeKind>()));
 
     [Fact]
     public void Spec_surface_additions_are_exactly_these_each_refused_by_strict_cel()
@@ -43,6 +43,30 @@ public sealed class GrammarInventory
             Assert.True((definition ? Spec.ParseDefinitionValue(source) : Spec.Parse(source)).Succeeded, text);
             Assert.Equal(strict, Parser.Parse(source).Diagnostics[0].ToString());
         }
+    }
+
+    /// <summary>
+    /// CEL's optional types are CEL, not spec forms (Decision Log, 2026-12-17): strict CEL reads each, the spec surface
+    /// reads it to the same tree, and no token or <see cref="SpecForm"/> was added for them.
+    /// </summary>
+    [Theory]
+    [InlineData("a.?b", "_?._")]
+    [InlineData("a[?k]", "_[?_]")]
+    [InlineData("[?x]", "[?x]")]
+    [InlineData("{?k: v}", "{?k: v}")]
+    [InlineData("o.optMap(v, v)", "optMap")]
+    [InlineData("o.optFlatMap(v, v)", "optFlatMap")]
+    public void Optional_syntax_is_cel_and_no_spec_form(string text, string form)
+    {
+        var strict = Parser.Parse(text).Expression;
+        Assert.NotNull(strict);
+        Assert.Equal(strict, Spec.Parse(text).Expression);
+        Assert.Contains(form, strict switch
+        {
+            CallExpr call => call.Function,
+            ComprehensionExpr loop => loop.Macro.Function,
+            _ => strict.ToString(),
+        }, StringComparison.Ordinal);
     }
 
     [Fact]

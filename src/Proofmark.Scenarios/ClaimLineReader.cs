@@ -5,7 +5,8 @@ namespace Proofmark.Scenarios;
 
 /// <summary>
 /// Splits one line into the parts of a claim, using slice 1's lexer so arrows inside string literals and brackets
-/// don't count. The arrows <c>─</c> and <c>▶</c> are characters the lexer doesn't know; it gives each one an
+/// don't count. An ASCII arrow is minus tokens (and a greater-than) joined, with white space around it; the Unicode
+/// <c>─</c> and <c>▶</c> are characters the lexer doesn't know, so it gives each one an
 /// <see cref="TokenKind.Unknown"/> token and reads on.
 /// </summary>
 /// <param name="text">The line.</param>
@@ -32,6 +33,9 @@ internal sealed class ClaimLineReader(
 
     /// <summary>The characters the lexer skips between tokens.</summary>
     private static readonly char[] Spaces = [' ', '\t', '\n', '\r', '\f'];
+
+    /// <summary>The characters of the Unicode arrows, <c>─</c> and <c>▶</c>.</summary>
+    private static readonly char[] UnicodeArrowCharacters = ClaimArrows.UnicodeOutcome.ToCharArray();
 
     private readonly string _parsed = parsed ?? text;
 
@@ -65,7 +69,7 @@ internal sealed class ClaimLineReader(
         }
     }
 
-    /// <summary>A When step: <c>inputs ── operation</c>, or the operation alone.</summary>
+    /// <summary>A When step: <c>inputs -- operation</c>, or the operation alone.</summary>
     public ClaimWhen? ReadWhen()
     {
         var arrows = Arrows(0, _tokens.Count - 1);
@@ -73,7 +77,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0626",
-                "a When has no outcome; move '──▶' and what follows into a Then step",
+                $"a When has no outcome; move '{ClaimArrows.Outcome}' and what follows into a Then step",
                 outcome.Start,
                 outcome.End);
             return null;
@@ -83,7 +87,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0620",
-                $"a claim has one call under test, but this one has {arrows.Count} '──'; " +
+                $"a claim has one call under test, but this one has {arrows.Count} '{ClaimArrows.Call}'; " +
                 "chain the calls in one operation, or move setup into a given",
                 arrows[1].Start,
                 arrows[1].End);
@@ -99,7 +103,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0621",
-                "the claim has no operation; write inputs ── operation ──▶ expected",
+                $"the claim has no operation; write inputs {ClaimArrows.Call} operation {ClaimArrows.Outcome} expected",
                 arrows[0].Start,
                 arrows[0].End);
             return null;
@@ -108,7 +112,7 @@ internal sealed class ClaimLineReader(
         return new ClaimWhen(EquatableList.Of(Inputs(arrows[0].Start)), Expression(arrows[0].End, text.Length));
     }
 
-    /// <summary>A Given step: a condition, or a prior call <c>call ──▶ outcome</c>.</summary>
+    /// <summary>A Given step: a condition, or a prior call <c>call --&gt; outcome</c>.</summary>
     public IClaimGiven? ReadGiven()
     {
         List<IClaimGiven> given = [];
@@ -148,7 +152,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0620",
-                $"a claim has one call under test, but this one has {calls.Count} '──'; " +
+                $"a claim has one call under test, but this one has {calls.Count} '{ClaimArrows.Call}'; " +
                 "chain the calls in one operation, or move setup into a given",
                 calls[1].Start,
                 calls[1].End);
@@ -160,7 +164,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0621",
-                "the claim has no operation; write inputs ── operation ──▶ expected",
+                $"the claim has no operation; write inputs {ClaimArrows.Call} operation {ClaimArrows.Outcome} expected",
                 arrow.Start,
                 arrow.End);
             return null;
@@ -169,7 +173,7 @@ internal sealed class ClaimLineReader(
         var parts = Parts(arrow.Token + 1);
         if (IsBlank(parts[0].Start, parts[0].End))
         {
-            Refuse("PM0622", "the claim has nothing after '──▶'; write the expected outcome", arrow.Start, arrow.End);
+            Refuse("PM0622", $"the claim has nothing after '{ClaimArrows.Outcome}'; write the expected outcome", arrow.Start, arrow.End);
             return null;
         }
 
@@ -199,7 +203,10 @@ internal sealed class ClaimLineReader(
             EquatableList<ClaimExamples>.Empty);
     }
 
-    /// <summary>The top-level <c>──</c> and <c>──▶</c> among tokens <paramref name="from"/> up to <paramref name="to"/>.</summary>
+    /// <summary>
+    /// The top-level arrows among tokens <paramref name="from"/> up to <paramref name="to"/>, in either spelling (see
+    /// <see cref="ClaimArrows"/>).
+    /// </summary>
     private List<Arrow> Arrows(int from, int to)
     {
         List<Arrow> arrows = [];
@@ -207,20 +214,51 @@ internal sealed class ClaimLineReader(
         for (var i = from; i < to; i++)
         {
             depth = Nest(depth, _tokens[i].Kind);
-            if (depth == 0 && Is(i, "─") && Is(i + 1, "─") && Joined(i, i + 1))
+            if (depth == 0 && (UnicodeArrow(i) ?? AsciiArrow(i)) is { } arrow)
             {
-                var outcome = Is(i + 2, "▶") && Joined(i + 1, i + 2);
-                var last = outcome ? i + 2 : i + 1;
-                arrows.Add(new Arrow(_tokens[i].Span.Start, _tokens[last].Span.End, outcome, last));
-                i = last;
+                arrows.Add(arrow);
+                i = arrow.Token;
             }
         }
 
         return arrows;
     }
 
+    /// <summary><c>──</c> or <c>──▶</c> from the token at <paramref name="i"/>, its characters joined.</summary>
+    private Arrow? UnicodeArrow(int i)
+    {
+        if (!Is(i, "─") || !Is(i + 1, "─") || !Joined(i, i + 1))
+        {
+            return null;
+        }
+
+        var outcome = Is(i + 2, "▶") && Joined(i + 1, i + 2);
+        return Spanning(i, outcome ? i + 2 : i + 1, outcome);
+    }
+
     /// <summary>
-    /// The parts after <c>──▶</c>: the outcome, then each note or given, split where four or more spaces separate two
+    /// <c>--</c> or <c>--&gt;</c> from the token at <paramref name="i"/>, its characters joined and white space (or the
+    /// line's edge) on both sides, so <c>1--2</c> stays CEL. The sides are read in the text as written, not with an
+    /// outline's placeholders blanked.
+    /// </summary>
+    private Arrow? AsciiArrow(int i)
+    {
+        if (!IsKind(i, TokenKind.Minus) || !IsKind(i + 1, TokenKind.Minus) || !Joined(i, i + 1))
+        {
+            return null;
+        }
+
+        var outcome = IsKind(i + 2, TokenKind.Greater) && Joined(i + 1, i + 2);
+        var arrow = Spanning(i, outcome ? i + 2 : i + 1, outcome);
+        return (arrow.Start == 0 || IsEdge(text[arrow.Start - 1])) && (arrow.End == text.Length || IsEdge(text[arrow.End]))
+            ? arrow
+            : null;
+    }
+
+    private Arrow Spanning(int first, int last, bool outcome) => new(_tokens[first].Span.Start, _tokens[last].Span.End, outcome, last);
+
+    /// <summary>
+    /// The parts after <c>--&gt;</c>: the outcome, then each note or given, split where four or more spaces separate two
     /// top-level tokens.
     /// </summary>
     private List<(int Start, int End, int FirstToken)> Parts(int firstToken)
@@ -323,7 +361,7 @@ internal sealed class ClaimLineReader(
         {
             Refuse(
                 "PM0625",
-                "a prior call needs a call and its outcome, e.g. given createPet(pet) ──▶ Created",
+                $"a prior call needs a call and its outcome, e.g. given createPet(pet) {ClaimArrows.Outcome} Created",
                 arrow.Start,
                 arrow.End);
             return;
@@ -347,7 +385,7 @@ internal sealed class ClaimLineReader(
             : new ThenValue(Read(whole));
     }
 
-    /// <summary>The inputs before <c>──</c>, split at top-level commas.</summary>
+    /// <summary>The inputs before <c>--</c>, split at top-level commas.</summary>
     private List<ClaimInput> Inputs(int end)
     {
         List<ClaimInput> inputs = [];
@@ -361,7 +399,7 @@ internal sealed class ClaimLineReader(
             {
                 if (IsBlank(from, _tokens[i].Span.Start))
                 {
-                    Refuse("PM0624", "an input is missing before this comma; write inputs as a, b ── operation", _tokens[i].Span.Start, _tokens[i].Span.End);
+                    Refuse("PM0624", $"an input is missing before this comma; write inputs as a, b {ClaimArrows.Call} operation", _tokens[i].Span.Start, _tokens[i].Span.End);
                     return [];
                 }
 
@@ -475,10 +513,21 @@ internal sealed class ClaimLineReader(
     private void Refuse(string code, string message, int from, int to) =>
         diagnostics.Add(new Diagnostic(code, message, new Source(text, start.Line, start.Column), new Span(from, to)));
 
-    private bool Is(int index, string unknown) =>
-        index < _tokens.Count && _tokens[index].Kind == TokenKind.Unknown && _tokens[index].Text == unknown;
+    private bool Is(int index, string unknown) => IsKind(index, TokenKind.Unknown) && _tokens[index].Text == unknown;
+
+    /// <summary>
+    /// Whether the token at <paramref name="index"/> is of <paramref name="kind"/>. An arrow's next token is read only
+    /// after a token that is not <see cref="TokenKind.End"/>, so the index is always inside the list.
+    /// </summary>
+    private bool IsKind(int index, TokenKind kind) => _tokens[index].Kind == kind;
 
     private bool Joined(int left, int right) => _tokens[left].Span.End == _tokens[right].Span.Start;
+
+    /// <summary>
+    /// Whether <paramref name="c"/> can sit beside an ASCII arrow: white space, or a Unicode arrow's character, so
+    /// <c>a ──-- f()</c> has two arrows and no operation starts with <c>-- </c> that a printed line would split.
+    /// </summary>
+    private static bool IsEdge(char c) => IsSpace(c) || Array.IndexOf(UnicodeArrowCharacters, c) >= 0;
 
     /// <summary>Whether the lexer skips <paramref name="c"/> between tokens.</summary>
     private static bool IsSpace(char c) => Array.IndexOf(Spaces, c) >= 0;
@@ -491,6 +540,6 @@ internal sealed class ClaimLineReader(
         _ => depth,
     };
 
-    /// <summary>A top-level arrow: <c>──</c>, or <c>──▶</c> when <see cref="Outcome"/>.</summary>
+    /// <summary>A top-level arrow: <c>--</c>, or <c>--&gt;</c> when <see cref="Outcome"/>.</summary>
     private sealed record Arrow(int Start, int End, bool Outcome, int Token);
 }

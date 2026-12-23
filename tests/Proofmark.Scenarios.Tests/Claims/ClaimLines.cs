@@ -28,6 +28,45 @@ public sealed class ClaimLines
     public void A_claim_splits_on_its_top_level_arrows(string line, string shape) => Assert.Equal(shape, ShapeOf(line));
 
     [Theory]
+    [InlineData("Some(2) -- Map(x => x + 1) --> Some(3)", "when Some(2) ── Map(x => x + 1)  then Some(3)")]
+    [InlineData("1--2 --> -1", "when 1 - -2  then -1")]
+    [InlineData("x -- f(x) --> 1--2", "when x ── f(x)  then 1 - -2")]
+    [InlineData("-- Parse(\"1\") --> Ok(1)", "when Parse(\"1\")  then Ok(1)")]
+    [InlineData("a\t--\tf(a)\t-->\t1", "when a ── f(a)  then 1")]
+    [InlineData("a --- f(a) --> 1", "when a - --f(a)  then 1")]
+    [InlineData("a--f(a) --> 1", "when a - -f(a)  then 1")]
+    [InlineData("a ── f(a) --> 1", "when a ── f(a)  then 1")]
+    [InlineData("a -- f(a) ──▶ 1", "when a ── f(a)  then 1")]
+    [InlineData("f(x -- y) --> 1", "when f(x - -y)  then 1")]
+    [InlineData("f(\"a -- b --> c\") --> 1", "when f(\"a -- b --> c\")  then 1")]
+    [InlineData("a -- f(a) --> Conflict    given create(a) --> Created", "given create(a) ──▶ Created  when a ── f(a)  then Conflict")]
+    [InlineData("a -- f(a) --> 1    given g(a) == 1--2", "given g(a) == 1 - -2  when a ── f(a)  then 1")]
+    public void An_ASCII_arrow_counts_only_with_white_space_on_both_sides(string line, string shape) =>
+        Assert.Equal(shape, ShapeOf(line));
+
+    [Theory]
+    [InlineData("a.?b -- f(a.?b) --> [?x, 1]", "when a.?b ── f(a.?b)  then [?x, 1]")]
+    [InlineData("{?k: v} ── Get(m[?k]) ──▶ optional.of(1)", "when {?k: v} ── Get(m[?k])  then optional.of(1)")]
+    [InlineData("m[?k]--1 --> {?\"k\": v}", "when m[?k] - -1  then {?\"k\": v}")]
+    [InlineData("[?a -- b] --> 1", "when [?a - -b]  then 1")]
+    [InlineData("m[?a -- b] --> 1", "when m[?a - -b]  then 1")]
+    [InlineData("{?k: a -- b} --> 1", "when {?k: a - -b}  then 1")]
+    [InlineData("x -- f([?a --> b]) --> 1", "when x ── ?f([?a --> b])  then 1")]
+    [InlineData("a.?b -- f(a) --> 1    given g(a.?b) --> [?y]", "given g(a.?b) ──▶ [?y]  when a.?b ── f(a)  then 1")]
+    public void Optional_selections_elements_and_entries_leave_the_arrows_alone(string line, string shape) =>
+        Assert.Equal(shape, ShapeOf(line));
+
+    [Theory]
+    [InlineData("a -- f(a) ---> 1")]
+    [InlineData("a -- f(a)-->1")]
+    [InlineData("a -- f(a) -->= 1")]
+    [InlineData("a -- f(a) --▶ 1")]
+    [InlineData("a -- f(a) -- > 1")]
+    [InlineData("f(x --> y)")]
+    public void ASCII_dashes_without_white_space_around_them_are_no_outcome(string line) =>
+        Assert.IsType<ClaimProse>(ClaimParser.ParseLine(line, new Position(1, 1)).Line);
+
+    [Theory]
     [InlineData("a ── f(a) ──▶ Ok(1)    given g(a) == 1", "given g(a) == 1  when a ── f(a)  then Ok(1)")]
     [InlineData("a ── f(a) ──▶ Ok(1)    given g(a) == 1    given h() == 2", "given g(a) == 1 & h() == 2  when a ── f(a)  then Ok(1)")]
     [InlineData("a ── f(a) ──▶ Conflict    given create(a) ──▶ Created", "given create(a) ──▶ Created  when a ── f(a)  then Conflict")]

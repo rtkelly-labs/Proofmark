@@ -38,8 +38,8 @@ public sealed class CheckErrors
     [InlineData("size(1, 2)", "PM0204 size() can't take (an int, an int); it takes a string, bytes, a list or a map")]
     [InlineData("s.contains(1)", "PM0204 contains() on a string can't take an int; it takes a string")]
     [InlineData("n.contains('a')", "PM0204 contains() on an int can't take a string; it takes a string")]
-    [InlineData("int(true)", "PM0204 int() can't take a bool; it takes an int, a uint, a double or a string")]
-    [InlineData("int()", "PM0204 int() can't take nothing; it takes an int, a uint, a double or a string")]
+    [InlineData("int(true)", "PM0204 int() can't take a bool; it takes an int, a uint, a double, a string or a timestamp")]
+    [InlineData("int()", "PM0204 int() can't take nothing; it takes an int, a uint, a double, a string or a timestamp")]
     [InlineData("1 && true", "PM0205 the left side of '&&' must be a bool, but it is an int")]
     [InlineData("true || 's'", "PM0205 the right side of '||' must be a bool, but it is a string")]
     [InlineData("!1", "PM0205 the operand of '!' must be a bool, but it is an int")]
@@ -86,7 +86,7 @@ public sealed class CheckErrors
     [InlineData("xs + [1]", "list(int)")]
     [InlineData("[] + [1]", "list(int)")]
     [InlineData("[1, 'a']", "list(dyn)")]
-    [InlineData("[[1], []]", "list(list(dyn))")]
+    [InlineData("[[1], []]", "list(list(int))")]
     [InlineData("[j, 1]", "list(dyn)")]
     [InlineData("[1, j]", "list(dyn)")]
     [InlineData("[[1], ['a'], [2]]", "list(list(dyn))")]
@@ -96,7 +96,7 @@ public sealed class CheckErrors
     [InlineData("(true ? j : 1) == 'a'", "bool")]
     [InlineData("{'a': 1}", "map(string, int)")]
     [InlineData("{'a': 1, 2: 's'}", "map(dyn, dyn)")]
-    [InlineData("{'a': [1], 'b': []}", "map(string, list(dyn))")]
+    [InlineData("{'a': [1], 'b': []}", "map(string, list(int))")]
     [InlineData("{}", "map(dyn, dyn)")]
     [InlineData("1 < 1.5", "bool")]
     [InlineData("u < n", "bool")]
@@ -144,6 +144,7 @@ public sealed class CheckErrors
         Scenario.Rejected("true ? x : 1", "PM0201 'x' isn't declared; nothing is declared here");
         Scenario.Rejected("size(x) + 'a'", "PM0201 'x' isn't declared; nothing is declared here");
         Scenario.Rejected("(x == 1) + 'a'", "PM0201 'x' isn't declared; nothing is declared here");
+        Scenario.Rejected("x.size()", "PM0201 'x' isn't declared; nothing is declared here");
     }
 
     [Fact]
@@ -229,7 +230,7 @@ public sealed class CheckErrors
         Assert.Equal("PM0203 an int has no function '_&&_'", Check(new CallExpr(C(Value.Of(1L)), Operators.And, [C(Value.True), C(Value.True)])));
         Assert.Equal("PM0203 there is no function '!_'", Check(new CallExpr(null, Operators.Not, [C(Value.True), C(Value.True)])));
         Assert.Equal("PM0203 an int has no function '_+_'", Check(new CallExpr(C(Value.Of(1L)), Operators.Add, [C(Value.Of(1L)), C(Value.Of("a"))])));
-        Assert.Equal("PM0204 _[_]() can't take an int; it takes (a list, an int), (a list, a uint) or (a map, a value)", Check(new CallExpr(null, Operators.Index, [C(Value.Of(1L))])));
+        Assert.Equal("PM0204 _[_]() can't take an int; it takes (a list, an int), (a list, a uint), (a map, a value), (an optional, an int) or (an optional, a value)", Check(new CallExpr(null, Operators.Index, [C(Value.Of(1L))])));
         Assert.Equal("PM0204 -_() can't take (an int, an int); it takes an int or a double", Check(new CallExpr(null, Operators.Negate, [C(Value.Of(1L)), C(Value.Of(1L))])));
         Assert.Equal("PM0203 there is no function '_?_:_'", Check(new CallExpr(null, Operators.Conditional, [C(Value.True)])));
         Assert.Equal("PM0203 there is no function '_==_'", Check(new CallExpr(null, Operators.Equal, [C(Value.True)])));

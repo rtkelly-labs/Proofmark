@@ -24,6 +24,32 @@ public static class Lexer
         return new LexResult(scanner.Tokens, scanner.Diagnostics);
     }
 
+    /// <summary>Whether a character can be part of a backtick-quoted field name.</summary>
+    internal static bool IsQuotable(char c) => c is '_' or '.' or '-' or '/' or ' ' || IsLetter(c) || IsDigit(c);
+
+    /// <summary>Whether a field name can be written without backticks: a name that is no keyword.</summary>
+    internal static bool IsPlainName(string name)
+    {
+        if (name.Length == 0 || !(name[0] == '_' || IsLetter(name[0])) || name is "true" or "false" or "null" or "in")
+        {
+            return false;
+        }
+
+        foreach (var c in name)
+        {
+            if (!(c == '_' || IsLetter(c) || IsDigit(c)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsDigit(char c) => c is >= '0' and <= '9';
+
+    private static bool IsLetter(char c) => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z');
+
     private sealed class Scanner(Source source)
     {
         private readonly string _text = source.Text;
@@ -90,7 +116,29 @@ public static class Lexer
                 return Word();
             }
 
-            return Operator();
+            return c == '`' && QuotedName() is { } quoted ? quoted : Operator();
+        }
+
+        /// <summary>
+        /// A backtick-quoted field name, as CEL writes one: letters, digits, <c>_ . - /</c> and spaces, at least one, between
+        /// backticks; <c>null</c> when what follows the backtick isn't one, so the backtick is an unknown character.
+        /// </summary>
+        private Token? QuotedName()
+        {
+            var start = _at;
+            var end = start + 1;
+            while (end < _text.Length && IsQuotable(_text[end]))
+            {
+                end++;
+            }
+
+            if (end == start + 1 || end >= _text.Length || _text[end] != '`')
+            {
+                return null;
+            }
+
+            _at = end + 1;
+            return new Token(TokenKind.QuotedName, new Span(start, _at), _text.Substring(start + 1, end - start - 1), null);
         }
 
         private Token Word()
@@ -385,8 +433,6 @@ public static class Lexer
         private static bool IsDigit(char c) => c is >= '0' and <= '9';
 
         private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
-
-        private static bool IsLetter(char c) => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z');
 
         private char Peek(int ahead) => _at + ahead < _text.Length ? _text[_at + ahead] : '\0';
     }

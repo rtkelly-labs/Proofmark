@@ -7,13 +7,23 @@
 Proofmark is a .NET library, written in C# and called from C#, for one-line, machine-checked claims
 about software behaviour: a small expression language plus an engine.
 
-## Layers
+```text
+Ok(1) -- Map(x => x + 1) --> Ok(2)
+size(items) <= 10 && items.all(i, i > 0)
+```
 
-1. **Expressions** — a [C# implementation of a CEL subset](docs/public-api.md) with no CEL runtime dependency.
-2. **Opt-in Extensions** — lambdas (`x => x + 1`), tagged values (`Ok 1`, `Some 5`, `None`),
-   arrow transitions (`pending ──▶ paid`) and quantities (`30s`, `2KB`).
-3. **Claims** — `input ── Call(args) ──▶ expected`, for example
-   `Ok 1 ── Map(x => x + 1) ──▶ Ok 2`, with stand-in functions that record calls.
+Claim arrows are ASCII: `--` before the call, `-->` before the outcome; a ligature font draws them as arrows. They
+count only with spaces around them, since `1--2` is CEL. The Unicode `──` and `──▶` are read too.
+
+## Two front ends over one expression tree
+
+- **Strict CEL** (`Proofmark.Cel`): a hand-written port of CEL, with its optional types (`m.?key.orValue(0)`) but
+  without proto messages or cel-go's other extension libraries, proven against the pinned cel-conformance suite (each case it skips listed with a reason) and frozen to CEL. It parses, prints, type-checks against a declared shape and evaluates
+  with no side effects: a bounded run that gives a value or an error value. It reads no syntax beyond CEL, so
+  `f(a: 1)` and `xs.Map(x => x + 1)` are refused with exact diagnostics. NativeAOT- and trim-safe.
+- **The spec surface** (`Proofmark.Scenarios`): one-line claims, `.claims` blocks and Gherkin scenarios, whose
+  expressions are strict CEL plus named arguments (`NewPet(name: "Rex")`) and lambdas (`x => x + 1`, `() => Ok`),
+  read by `SpecParser` into the same tree.
 
 ## One syntax tree, three evaluators by trust
 

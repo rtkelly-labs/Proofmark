@@ -42,7 +42,7 @@ public sealed class Arguments
     [InlineData("f(a: 1, b: 2, a: 3)", "PM0404 the call names the argument 'a' twice; pass each argument once")]
     [InlineData("f(a: )", "PM0103 expected a value after ':', but found ')'")]
     [InlineData("f(a:", "PM0103 expected a value after ':', but the expression ended")]
-    [InlineData("xs.all(x, by: x)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0)")]
+    [InlineData("xs.all(x, by: x)", "PM0401 all() takes a variable name and a condition, as in xs.all(x, x > 0), or two names and a condition, as in m.all(k, v, v > 0)")]
     [InlineData("xs.map(x, by: x)", "PM0401 map() takes a variable name and a transform, as in xs.map(x, x * 2), or a name, a filter and a transform")]
     [InlineData("has(field: a.b)", "PM0402 has() takes a field selection, as in has(order.discount)")]
     public void Are_refused_out_of_order_twice_or_on_a_macro(string expression, string diagnostic) => SpecScenario.Refused(expression, diagnostic);
@@ -116,7 +116,7 @@ public sealed class Arguments
             $"PM0203 there is no function '{c.Function}'",
             Assert.Single(Checker.Check(c, new Source(string.Empty), Shape.Empty).Diagnostics).ToString()));
         Assert.Equal(
-            "PM0204 _+_() can't take (an int, b: an int); it takes (an int, an int), (a uint, a uint), (a double, a double), (a string, a string), (bytes, bytes) or (a list, a list)",
+            "PM0204 _+_() can't take (an int, b: an int); it takes (an int, an int), (a uint, a uint), (a double, a double), (a string, a string), (bytes, bytes), (a list, a list), (a timestamp, a duration), (a duration, a timestamp) or (a duration, a duration)",
             Checker.Check(new CallExpr(null, Operators.Add, [one, one], names: ["b"]), new Source(string.Empty), Shape.Empty).Diagnostics[0].ToString());
         Assert.All(calls, static c => Assert.Equal(
             $"error(PM0313 there is no function '{c.Function}')",

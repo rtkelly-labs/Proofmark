@@ -105,7 +105,7 @@ static Proofmark.Expressions.Lexer.Tokenize(Proofmark.Expressions.Source! source
 Proofmark.Expressions.ListExpr
 Proofmark.Expressions.ListExpr.Elements.get -> System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>!
 override Proofmark.Expressions.ListExpr.Kind.get -> Proofmark.Expressions.ExprKind
-Proofmark.Expressions.ListExpr.ListExpr(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>! elements, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span)) -> void
+Proofmark.Expressions.ListExpr.ListExpr(System.Collections.Generic.IReadOnlyList<Proofmark.Expressions.Expr!>! elements, Proofmark.Expressions.Span span = default(Proofmark.Expressions.Span), System.Collections.Generic.IReadOnlyList<int>? optionalIndices = null) -> void
 Proofmark.Expressions.MapEntry
 Proofmark.Expressions.MapEntry.<Clone>$() -> Proofmark.Expressions.MapEntry!
 Proofmark.Expressions.MapEntry.Deconstruct(out Proofmark.Expressions.Expr! Key, out Proofmark.Expressions.Expr! Value) -> void
@@ -414,3 +414,66 @@ Proofmark.Evaluation.Evaluator
 const Proofmark.Evaluation.Evaluator.DefaultStepLimit = 1000000 -> long
 static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings) -> Proofmark.Values.Value!
 static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit) -> Proofmark.Values.Value!
+static Proofmark.Expressions.Checker.Check(Proofmark.Expressions.ParseResult! parsed, Proofmark.Expressions.IShape! shape, string! container) -> Proofmark.Expressions.CheckResult!
+static Proofmark.Evaluation.Evaluator.Evaluate(Proofmark.Expressions.Expr! expression, System.Collections.Generic.IReadOnlyDictionary<string!, Proofmark.Values.Value!>! bindings, long stepLimit, string! container) -> Proofmark.Values.Value!
+Proofmark.Expressions.TypeKind.Type = 13 -> Proofmark.Expressions.TypeKind
+static Proofmark.Expressions.ExprType.TypeOf(Proofmark.Expressions.ExprType! type) -> Proofmark.Expressions.ExprType!
+Proofmark.Values.ValueKind.Type = 10 -> Proofmark.Values.ValueKind
+static Proofmark.Values.Value.Type(string! name) -> Proofmark.Values.TypeValue!
+Proofmark.Values.TypeValue
+Proofmark.Values.TypeValue.Name.get -> string!
+override Proofmark.Values.TypeValue.Kind.get -> Proofmark.Values.ValueKind
+override Proofmark.Values.TypeValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.TypeValue.GetHashCode() -> int
+static Proofmark.Values.ValueOperations.TypeOf(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+Proofmark.Expressions.TokenKind.QuotedName = 38 -> Proofmark.Expressions.TokenKind
+Proofmark.Expressions.ComprehensionExpr.Variable2.get -> string!
+static Proofmark.Expressions.MacroRules.Pair(Proofmark.Expressions.ExprType! range) -> (Proofmark.Expressions.ExprType! Key, Proofmark.Expressions.ExprType! Value)?
+Proofmark.Expressions.TypeKind.Duration = 15 -> Proofmark.Expressions.TypeKind
+Proofmark.Expressions.TypeKind.Timestamp = 14 -> Proofmark.Expressions.TypeKind
+Proofmark.Values.DurationValue
+Proofmark.Values.DurationValue.Nanos.get -> int
+Proofmark.Values.DurationValue.Seconds.get -> long
+Proofmark.Values.TimestampValue
+Proofmark.Values.TimestampValue.Nanos.get -> int
+Proofmark.Values.TimestampValue.Seconds.get -> long
+Proofmark.Values.ValueKind.Duration = 12 -> Proofmark.Values.ValueKind
+Proofmark.Values.ValueKind.Timestamp = 11 -> Proofmark.Values.ValueKind
+override Proofmark.Values.DurationValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.DurationValue.GetHashCode() -> int
+override Proofmark.Values.DurationValue.Kind.get -> Proofmark.Values.ValueKind
+override Proofmark.Values.TimestampValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.TimestampValue.GetHashCode() -> int
+override Proofmark.Values.TimestampValue.Kind.get -> Proofmark.Values.ValueKind
+static Proofmark.Expressions.ExprType.Duration.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Expressions.ExprType.Timestamp.get -> Proofmark.Expressions.ExprType!
+static Proofmark.Values.Value.Duration(long seconds, int nanos) -> Proofmark.Values.Value!
+static Proofmark.Values.Value.Timestamp(long seconds, int nanos) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToDuration(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ToTimestamp(Proofmark.Values.Value! operand) -> Proofmark.Values.Value!
+Proofmark.Expressions.ListExpr.OptionalIndices.get -> System.Collections.Generic.IReadOnlyList<int>!
+Proofmark.Expressions.ListExpr.IsOptional(int index) -> bool
+Proofmark.Expressions.MapEntry.IsOptional.get -> bool
+Proofmark.Expressions.MapEntry.IsOptional.init -> void
+const Proofmark.Expressions.Operators.OptionalSelect = "_?._" -> string!
+const Proofmark.Expressions.Operators.OptionalIndex = "_[?_]" -> string!
+static Proofmark.Expressions.ExprType.OptionalOf(Proofmark.Expressions.ExprType! type) -> Proofmark.Expressions.ExprType!
+Proofmark.Expressions.TypeKind.Optional = 16 -> Proofmark.Expressions.TypeKind
+static Proofmark.Expressions.TypeRules.OptionalField(Proofmark.Expressions.ExprType! operand) -> Proofmark.Expressions.ExprType?
+static Proofmark.Expressions.TypeRules.Unwrapped(Proofmark.Expressions.ExprType! optional) -> Proofmark.Expressions.ExprType?
+static Proofmark.Values.Value.OptionalNone.get -> Proofmark.Values.OptionalValue!
+static Proofmark.Values.Value.OptionalOf(Proofmark.Values.Value! value) -> Proofmark.Values.Value!
+Proofmark.Values.OptionalValue
+override Proofmark.Values.OptionalValue.Kind.get -> Proofmark.Values.ValueKind
+Proofmark.Values.OptionalValue.Inner.get -> Proofmark.Values.Value?
+Proofmark.Values.OptionalValue.HasValue.get -> bool
+override Proofmark.Values.OptionalValue.Equals(Proofmark.Values.Value? other) -> bool
+override Proofmark.Values.OptionalValue.GetHashCode() -> int
+Proofmark.Values.ValueKind.Optional = 13 -> Proofmark.Values.ValueKind
+static Proofmark.Values.ValueOperations.OfNonZeroValue(Proofmark.Values.Value! value) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.HasValue(Proofmark.Values.Value! optional) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.ValueOf(Proofmark.Values.Value! optional) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.Or(Proofmark.Values.Value! optional, System.Func<Proofmark.Values.Value!>! other) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.OrValue(Proofmark.Values.Value! optional, System.Func<Proofmark.Values.Value!>! fallback) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.OptionalSelect(Proofmark.Values.Value! operand, string! field) -> Proofmark.Values.Value!
+static Proofmark.Values.ValueOperations.OptionalIndex(Proofmark.Values.Value! container, Proofmark.Values.Value! index) -> Proofmark.Values.Value!
