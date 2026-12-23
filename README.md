@@ -42,14 +42,6 @@ claim to C#, leaving generics, overloads and extension methods to C#, and emits 
 can't bind is a PM052x or PM053x at its doc line, never a compiler error. Proofmark.Cel's own doc claims run this way, against
 its packed packages (`tests/Proofmark.DocTests`).
 
-## One syntax tree, three evaluators by trust
-
-| Evaluator | Trust level | What it does |
-|:--|:--|:--|
-| **Reflective** | Trusted code | Binds .NET methods. |
-| **Data** | Data only | Evaluates over JSON values. |
-| **Closed** | Untrusted input | Runs host functions only, always terminates. |
-
 ## Samples
 
 [samples/](samples/README.md) holds small libraries whose doc claims run through the packed `Proofmark.Testing`, as
