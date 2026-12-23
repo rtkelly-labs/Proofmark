@@ -1,0 +1,375 @@
+# NodaTime's ZonedDateTime, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
+# (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+NodaTime.ZonedDateTime.Date
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Date --> LocalDate(2012, 2, 10)
+
+NodaTime.ZonedDateTime.TimeOfDay
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- TimeOfDay --> LocalTime.FromHourMinuteSecondNanosecond(8, 9, 10, 123456789)
+
+NodaTime.ZonedDateTime.Era
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Era --> Era.Common
+
+NodaTime.ZonedDateTime.Year
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Year --> 2012
+
+NodaTime.ZonedDateTime.YearOfEra
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- YearOfEra --> 2012
+
+NodaTime.ZonedDateTime.Month
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Month --> 2
+
+NodaTime.ZonedDateTime.Day
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Day --> 10
+
+NodaTime.ZonedDateTime.DayOfWeek
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- DayOfWeek --> IsoDayOfWeek.Friday
+
+NodaTime.ZonedDateTime.DayOfYear
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- DayOfYear --> 41
+
+NodaTime.ZonedDateTime.ClockHourOfHalfDay
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- ClockHourOfHalfDay --> 8
+
+NodaTime.ZonedDateTime.Hour
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Hour --> 8
+
+NodaTime.ZonedDateTime.Minute
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Minute --> 9
+
+NodaTime.ZonedDateTime.Second
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Second --> 10
+
+NodaTime.ZonedDateTime.Millisecond
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- Millisecond --> 123
+
+NodaTime.ZonedDateTime.TickOfSecond
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- TickOfSecond --> 1234567
+
+NodaTime.ZonedDateTime.TickOfDay
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- TickOfDay --> 8 * NodaConstants.TicksPerHour + 9 * NodaConstants.TicksPerMinute + 10 * NodaConstants.TicksPerSecond + 1234567
+
+NodaTime.ZonedDateTime.NanosecondOfDay
+# test ZonedDateTimeTest.cs:31 SimpleProperties
+    (value = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2012, 2, 10, 8, 9, 10).PlusNanoseconds(123456789)))
+    value -- NanosecondOfDay --> 8 * NodaConstants.NanosecondsPerHour + 9 * NodaConstants.NanosecondsPerMinute + 10 * NodaConstants.NanosecondsPerSecond + 123456789
+
+NodaTime.ZonedDateTime.LocalDateTime
+# test ZonedDateTimeTest.cs:145 WithZone
+    (fallBackZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 4, 3))
+    ZonedDateTime(Instant.FromUtc(2012, 2, 4, 12, 35), SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)).LocalDateTime --> LocalDateTime(2012, 2, 4, 16, 35, 0)
+# test ZonedDateTimeTest.cs:334 Equality
+    fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First().LocalDateTime --> fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).Last().LocalDateTime
+# test ZonedDateTimeTest.cs:419 DefaultConstructor
+    ZonedDateTime() -- LocalDateTime --> LocalDateTime(1, 1, 1, 0, 0)
+
+NodaTime.ZonedDateTime.Offset
+# test ZonedDateTimeTest.cs:334 Equality
+    (fallBackZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 4, 3))
+    fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First().Offset != fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).Last().Offset --> true
+# test ZonedDateTimeTest.cs:419 DefaultConstructor
+    ZonedDateTime() -- Offset --> Offset.Zero
+
+NodaTime.ZonedDateTime.Zone
+# test ZonedDateTimeTest.cs:419 DefaultConstructor
+    ZonedDateTime() -- Zone --> DateTimeZone.Utc
+
+NodaTime.ZonedDateTime.Add
+# test ZonedDateTimeTest.cs:62 Add_AroundTimeZoneTransition
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    ZonedDateTime.Add(before, Duration.FromDays(1)).ToOffsetDateTime() --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)).ToOffsetDateTime()
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    ZonedDateTime.Add(before, Duration.FromDays(1)).ToOffsetDateTime() --> (before + Duration.FromDays(1)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.operator +
+# test ZonedDateTimeTest.cs:62 Add_AroundTimeZoneTransition
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before + Duration.FromDays(1) --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0))
+
+NodaTime.ZonedDateTime.Plus
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.Plus(Duration.FromDays(1)).ToOffsetDateTime() --> (before + Duration.FromDays(1)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.PlusHours
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.PlusHours(3).ToOffsetDateTime() --> (before + Duration.FromHours(3)).ToOffsetDateTime()
+    before.PlusHours(-3).ToOffsetDateTime() --> (before + Duration.FromHours(-3)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.PlusMinutes
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.PlusMinutes(23).ToOffsetDateTime() --> (before + Duration.FromMinutes(23)).ToOffsetDateTime()
+    before.PlusMinutes(-23).ToOffsetDateTime() --> (before + Duration.FromMinutes(-23)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.PlusSeconds
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.PlusSeconds(321).ToOffsetDateTime() --> (before + Duration.FromSeconds(321)).ToOffsetDateTime()
+    before.PlusSeconds(-321).ToOffsetDateTime() --> (before + Duration.FromSeconds(-321)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.PlusMilliseconds
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.PlusMilliseconds(40000).ToOffsetDateTime() --> (before + Duration.FromMilliseconds(40000)).ToOffsetDateTime()
+    before.PlusMilliseconds(-40000).ToOffsetDateTime() --> (before + Duration.FromMilliseconds(-40000)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.PlusTicks
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.PlusTicks(5432112345).ToOffsetDateTime() --> (before + Duration.FromTicks(5432112345)).ToOffsetDateTime()
+    before.PlusTicks(-5432112345).ToOffsetDateTime() --> (before + Duration.FromTicks(-5432112345)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.PlusNanoseconds
+# test ZonedDateTimeTest.cs:76 Add_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (before = sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)))
+    before.PlusNanoseconds(12345).ToOffsetDateTime() --> (before + Duration.FromNanoseconds(12345)).ToOffsetDateTime()
+    before.PlusNanoseconds(-12345).ToOffsetDateTime() --> (before + Duration.FromNanoseconds(-12345)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.Subtract(ZonedDateTime, Duration)
+# test ZonedDateTimeTest.cs:109 Subtract_AroundTimeZoneTransition
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (after = sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)))
+    ZonedDateTime.Subtract(after, Duration.FromDays(1)).ToOffsetDateTime() --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0)).ToOffsetDateTime()
+# test ZonedDateTimeTest.cs:123 SubtractDuration_MethodEquivalents
+    ZonedDateTime.Subtract(after, Duration.FromDays(1)).ToOffsetDateTime() --> (after - Duration.FromDays(1)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.operator -(ZonedDateTime, Duration)
+# test ZonedDateTimeTest.cs:109 Subtract_AroundTimeZoneTransition
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (after = sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)))
+    after - Duration.FromDays(1) --> sampleZone.AtStrictly(LocalDateTime(2011, 6, 12, 15, 0))
+
+NodaTime.ZonedDateTime.Minus(Duration)
+# test ZonedDateTimeTest.cs:123 SubtractDuration_MethodEquivalents
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (after = sampleZone.AtStrictly(LocalDateTime(2011, 6, 13, 16, 0)))
+    after.Minus(Duration.FromDays(1)).ToOffsetDateTime() --> (after - Duration.FromDays(1)).ToOffsetDateTime()
+
+NodaTime.ZonedDateTime.operator -(ZonedDateTime, ZonedDateTime)
+# test ZonedDateTimeTest.cs:131 Subtraction_ZonedDateTime
+    (start = LocalDateTime(2014, 8, 14, 5, 51).InUtc())
+    (end = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2014, 8, 14, 18, 0)))
+    end - start --> Duration.FromHours(8) + Duration.FromMinutes(9)
+
+NodaTime.ZonedDateTime.Minus(ZonedDateTime)
+# test ZonedDateTimeTest.cs:131 Subtraction_ZonedDateTime
+    (start = LocalDateTime(2014, 8, 14, 5, 51).InUtc())
+    (end = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2014, 8, 14, 18, 0)))
+    end -- Minus(start) --> Duration.FromHours(8) + Duration.FromMinutes(9)
+
+NodaTime.ZonedDateTime.Subtract(ZonedDateTime, ZonedDateTime)
+# test ZonedDateTimeTest.cs:131 Subtraction_ZonedDateTime
+    (start = LocalDateTime(2014, 8, 14, 5, 51).InUtc())
+    (end = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4).AtStrictly(LocalDateTime(2014, 8, 14, 18, 0)))
+    ZonedDateTime.Subtract(end, start) --> Duration.FromHours(8) + Duration.FromMinutes(9)
+
+NodaTime.ZonedDateTime.WithZone
+# test ZonedDateTimeTest.cs:145 WithZone
+    (zoned = ZonedDateTime(Instant.FromUtc(2012, 2, 4, 12, 35), SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)))
+    (newZone = SingleTransitionDateTimeZone(Instant.FromUtc(2000, 1, 1, 0, 0), -7, -8))
+    zoned.WithZone(newZone).LocalDateTime --> LocalDateTime(2012, 2, 4, 4, 35, 0)
+    zoned.WithZone(newZone).ToInstant() --> Instant.FromUtc(2012, 2, 4, 12, 35)
+
+NodaTime.ZonedDateTime.IsDaylightSavingTime
+# test ZonedDateTimeTest.cs:159 IsDaylightSavings
+    (london = DateTimeZoneProviders.Tzdb["Europe/London"])
+    (winter = (Instant.FromUtc(2014, 3, 30, 1, 0) - Duration.Epsilon).InZone(london))
+    winter -- IsDaylightSavingTime() --> false
+    Instant.FromUtc(2014, 3, 30, 1, 0).InZone(london) -- IsDaylightSavingTime() --> true
+
+NodaTime.ZonedDateTime.FromDateTimeOffset
+# test ZonedDateTimeTest.cs:172 FromDateTimeOffset
+    ZonedDateTime.FromDateTimeOffset(DateTimeOffset(2011, 3, 5, 1, 0, 0, TimeSpan.FromHours(3))) --> DateTimeZone.ForOffset(Offset.FromHours(3)).AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0))
+
+NodaTime.ZonedDateTime.ToDateTimeOffset
+# test ZonedDateTimeTest.cs:182 ToDateTimeOffset
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (ldt = LocalDateTime(2017, 1, 9, 21, 45, 20))
+    (beforeYearOne = LocalDate(1, 1, 1).PlusDays(-1).AtMidnight().InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+    (yearZero = LocalDateTime(0, 12, 31, 23, 30).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))))
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)) -- ToDateTimeOffset() --> DateTimeOffset(2011, 3, 5, 1, 0, 0, TimeSpan.FromHours(3))
+# test ZonedDateTimeTest.cs:191 ToDateTimeOffset_JulianCalendar
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0, CalendarSystem.Julian)) -- ToDateTimeOffset() --> DateTimeOffset(2011, 3, 5, 1, 0, 0, 0, JulianCalendar(), TimeSpan.FromHours(3))
+# test ZonedDateTimeTest.cs:206 ToDateTimeOffset_TruncatedOffset
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(20)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(20)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(0).Add(TimeSpan.FromMinutes(30))
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-20)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-20)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(-1).Add(TimeSpan.FromMinutes(-30))
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(55)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(0, 30).Plus(Offset.FromSeconds(55)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(0).Add(TimeSpan.FromMinutes(30))
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-55)))).ToDateTimeOffset().DateTime --> DateTime(2017, 1, 9, 21, 45, 20, DateTimeKind.Unspecified)
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHoursAndMinutes(-1, -30).Plus(Offset.FromSeconds(-55)))).ToDateTimeOffset().Offset --> TimeSpan.FromHours(-1).Add(TimeSpan.FromMinutes(-30))
+# test ZonedDateTimeTest.cs:222 ToDateTimeOffset_OffsetOutOfRange
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-15))) -- ToDateTimeOffset() --> throws InvalidOperationException
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(15))) -- ToDateTimeOffset() --> throws InvalidOperationException
+# test ZonedDateTimeTest.cs:234 ToDateTimeOffset_OffsetEdgeOfRange
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-14))).ToDateTimeOffset().Offset.TotalHours --> -14.0
+    ldt.InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(14))).ToDateTimeOffset().Offset.TotalHours --> 14.0
+# test ZonedDateTimeTest.cs:244 ToBclTypes_DateOutOfRange
+    beforeYearOne -- ToDateTimeOffset() --> throws InvalidOperationException
+# test ZonedDateTimeTest.cs:259 ToBclTypes_TruncateNanosTowardStartOfTime
+    LocalDateTime(100, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeOffset() --> DateTimeOffset(100, 1, 1, 13, 15, 55, TimeSpan.FromHours(1)).AddTicks(NodaConstants.TicksPerSecond - 1)
+    LocalDateTime(1900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeOffset() --> DateTimeOffset(1900, 1, 1, 13, 15, 55, TimeSpan.FromHours(1)).AddTicks(NodaConstants.TicksPerSecond - 1)
+    LocalDateTime(2900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeOffset() --> DateTimeOffset(2900, 1, 1, 13, 15, 55, TimeSpan.FromHours(1)).AddTicks(NodaConstants.TicksPerSecond - 1)
+# test ZonedDateTimeTest.cs:287 ToDateTimeUtc_InRangeAfterUtcAdjustment
+    yearZero -- ToDateTimeOffset() --> throws InvalidOperationException
+
+NodaTime.ZonedDateTime.ToDateTimeUtc
+# test ZonedDateTimeTest.cs:244 ToBclTypes_DateOutOfRange
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (beforeYearOne = LocalDate(1, 1, 1).PlusDays(-1).AtMidnight().InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+    beforeYearOne -- ToDateTimeUtc() --> throws InvalidOperationException
+# test ZonedDateTimeTest.cs:259 ToBclTypes_TruncateNanosTowardStartOfTime
+    LocalDateTime(100, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeUtc() --> DateTime(100, 1, 1, 12, 15, 55, DateTimeKind.Utc).AddTicks(NodaConstants.TicksPerSecond - 1)
+    LocalDateTime(1900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeUtc() --> DateTime(1900, 1, 1, 12, 15, 55, DateTimeKind.Utc).AddTicks(NodaConstants.TicksPerSecond - 1)
+    LocalDateTime(2900, 1, 1, 13, 15, 55).PlusNanoseconds(NodaConstants.NanosecondsPerSecond - 1).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))) -- ToDateTimeUtc() --> DateTime(2900, 1, 1, 12, 15, 55, DateTimeKind.Utc).AddTicks(NodaConstants.TicksPerSecond - 1)
+# test ZonedDateTimeTest.cs:275 ToDateTimeUtc
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)) -- ToDateTimeUtc() --> DateTime(2011, 3, 4, 22, 0, 0, DateTimeKind.Utc)
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)).ToDateTimeUtc().Kind --> DateTimeKind.Utc
+# test ZonedDateTimeTest.cs:287 ToDateTimeUtc_InRangeAfterUtcAdjustment
+    LocalDateTime(0, 12, 31, 23, 30).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))) -- ToDateTimeUtc() --> DateTime(1, 1, 1, 0, 30, 0, DateTimeKind.Utc)
+
+NodaTime.ZonedDateTime.ToDateTimeUnspecified
+# test ZonedDateTimeTest.cs:244 ToBclTypes_DateOutOfRange
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (beforeYearOne = LocalDate(1, 1, 1).PlusDays(-1).AtMidnight().InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(1))))
+    beforeYearOne -- ToDateTimeUnspecified() --> throws InvalidOperationException
+# test ZonedDateTimeTest.cs:287 ToDateTimeUtc_InRangeAfterUtcAdjustment
+    LocalDateTime(0, 12, 31, 23, 30).InZoneStrictly(DateTimeZone.ForOffset(Offset.FromHours(-1))) -- ToDateTimeUnspecified() --> throws InvalidOperationException
+# test ZonedDateTimeTest.cs:300 ToDateTimeUnspecified
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)) -- ToDateTimeUnspecified() --> DateTime(2011, 3, 5, 1, 0, 0, DateTimeKind.Unspecified)
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0)).ToDateTimeUnspecified().Kind --> DateTimeKind.Unspecified
+# test ZonedDateTimeTest.cs:311 ToDateTimeUnspecified_JulianCalendar
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0, CalendarSystem.Julian)) -- ToDateTimeUnspecified() --> DateTime(2011, 3, 5, 1, 0, 0, 0, JulianCalendar(), DateTimeKind.Unspecified)
+    sampleZone.AtStrictly(LocalDateTime(2011, 3, 5, 1, 0, 0, CalendarSystem.Julian)).ToDateTimeUnspecified().Kind --> DateTimeKind.Unspecified
+
+NodaTime.ZonedDateTime.ToOffsetDateTime
+# test ZonedDateTimeTest.cs:324 ToOffsetDateTime
+    (sampleZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4))
+    (earlyLocal = LocalDateTime(1911, 3, 5, 1, 0, 0))
+    sampleZone.AtStrictly(earlyLocal).ToOffsetDateTime().LocalDateTime --> earlyLocal
+    sampleZone.AtStrictly(earlyLocal).ToOffsetDateTime().Offset --> sampleZone.EarlyInterval.WallOffset
+
+NodaTime.ZonedDateTime.Equals(ZonedDateTime)
+# test ZonedDateTimeTest.cs:334 Equality
+    (fallBackZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 4, 3))
+    fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First() -- Equals(Instant.FromUtc(2011, 6, 12, 21, 30).InUtc()) --> false
+
+NodaTime.ZonedDateTime.operator ==
+# test ZonedDateTimeTest.cs:334 Equality
+    (fallBackZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 4, 3))
+    fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First() == Instant.FromUtc(2011, 6, 12, 21, 30).InUtc() --> false
+
+NodaTime.ZonedDateTime.operator !=
+# test ZonedDateTimeTest.cs:334 Equality
+    (fallBackZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 4, 3))
+    fallBackZone.MapLocal(LocalDateTime(2011, 6, 13, 1, 30)).First() != Instant.FromUtc(2011, 6, 12, 21, 30).InUtc() --> true
+
+NodaTime.ZonedDateTime(_, _)
+# test ZonedDateTimeTest.cs:362 Constructor_ArgumentValidation
+    ZonedDateTime(Instant.FromUnixTimeTicks(1000), null) --> throws ArgumentNullException
+
+NodaTime.ZonedDateTime(Instant, DateTimeZone, CalendarSystem)
+# test ZonedDateTimeTest.cs:362 Constructor_ArgumentValidation
+    ZonedDateTime(Instant.FromUnixTimeTicks(1000), null, CalendarSystem.Iso) --> throws ArgumentNullException
+    ZonedDateTime(Instant.FromUnixTimeTicks(1000), SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4), null) --> throws ArgumentNullException
+
+NodaTime.ZonedDateTime(LocalDateTime, DateTimeZone, Offset)
+# test ZonedDateTimeTest.cs:370 Construct_FromLocal_ValidUnambiguousOffset
+    (fallBackZone = SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 4, 3))
+    ZonedDateTime(LocalDateTime(2000, 1, 2, 3, 4, 5), fallBackZone, fallBackZone.EarlyInterval.WallOffset).ToOffsetDateTime() --> LocalDateTime(2000, 1, 2, 3, 4, 5).InZoneStrictly(fallBackZone).ToOffsetDateTime()
+# test ZonedDateTimeTest.cs:380 Construct_FromLocal_ValidEarlierOffset
+    ZonedDateTime(LocalDateTime(2011, 6, 13, 1, 30), fallBackZone, fallBackZone.EarlyInterval.WallOffset).ToOffsetDateTime() --> LocalDateTime(2011, 6, 13, 1, 30).InZone(fallBackZone, Resolvers.CreateMappingResolver(Resolvers.ReturnEarlier, Resolvers.ThrowWhenSkipped)).ToOffsetDateTime()
+# test ZonedDateTimeTest.cs:393 Construct_FromLocal_ValidLaterOffset
+    ZonedDateTime(LocalDateTime(2011, 6, 13, 1, 30), fallBackZone, fallBackZone.LateInterval.WallOffset).ToOffsetDateTime() --> LocalDateTime(2011, 6, 13, 1, 30).InZone(fallBackZone, Resolvers.CreateMappingResolver(Resolvers.ReturnLater, Resolvers.ThrowWhenSkipped)).ToOffsetDateTime()
+# test ZonedDateTimeTest.cs:406 Construct_FromLocal_InvalidOffset
+    ZonedDateTime(LocalDateTime(2000, 1, 1, 0, 0, 0), fallBackZone, fallBackZone.LateInterval.WallOffset) --> throws ArgumentException
+
+NodaTime.ZonedDateTime.ToString
+# test ZonedDateTimeTest.cs:480 ZonedDateTime_ToString
+    LocalDateTime(2013, 7, 23, 13, 5, 20).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)) -- ToString() --> "2013-07-23T13:05:20 Single (+04)"
+
+NodaTime.ZonedDateTime.ToString
+# test ZonedDateTimeTest.cs:488 ZonedDateTime_ToString_WithFormat
+    LocalDateTime(2013, 7, 23, 13, 5, 20).InZoneStrictly(SingleTransitionDateTimeZone(Instant.FromUtc(2011, 6, 12, 22, 0), 3, 4)) -- ToString("uuuu/MM/dd HH:mm:ss z", CultureInfo.InvariantCulture) --> "2013/07/23 13:05:20 Single"
+
+NodaTime.ZonedDateTime.Comparer.Local
+# test ZonedDateTimeTest.cs:496 LocalComparer
+    (london = DateTimeZoneProviders.Tzdb["Europe/London"])
+    (losAngeles = DateTimeZoneProviders.Tzdb["America/Los_Angeles"])
+    (londonEvening = LocalDateTime(2014, 7, 9, 20, 32).InZoneStrictly(london))
+    (losAngelesAfternoon = LocalDateTime(2014, 7, 9, 14, 0).InZoneStrictly(losAngeles))
+    (londonAfternoon = LocalDateTime(2014, 7, 9, 14, 0).InZoneStrictly(london))
+    (londonPersian = LocalDateTime(2014, 7, 9, 20, 32).WithCalendar(CalendarSystem.PersianSimple).InZoneStrictly(london))
+    ZonedDateTime.Comparer.Local.Compare(losAngelesAfternoon, londonAfternoon) --> 0
+    ZonedDateTime.Comparer.Local.Compare(londonEvening, losAngelesAfternoon) > 0 --> true
+    ZonedDateTime.Comparer.Local.Compare(losAngelesAfternoon, londonEvening) < 0 --> true
+    ZonedDateTime.Comparer.Local.Compare(londonPersian, londonEvening) --> throws ArgumentException
+    ZonedDateTime.Comparer.Local.Equals(londonPersian, londonEvening) --> false
+    ZonedDateTime.Comparer.Local.GetHashCode(londonPersian) != ZonedDateTime.Comparer.Local.GetHashCode(londonEvening) --> true
+    ZonedDateTime.Comparer.Local.Equals(londonAfternoon, londonEvening) --> false
+    ZonedDateTime.Comparer.Local.GetHashCode(londonAfternoon) != ZonedDateTime.Comparer.Local.GetHashCode(londonEvening) --> true
+    ZonedDateTime.Comparer.Local.Equals(londonAfternoon, losAngelesAfternoon) --> true
+    ZonedDateTime.Comparer.Local.GetHashCode(londonAfternoon) --> ZonedDateTime.Comparer.Local.GetHashCode(losAngelesAfternoon)
+
+NodaTime.ZonedDateTime.Comparer.Instant
+# test ZonedDateTimeTest.cs:524 InstantComparer
+    (london = DateTimeZoneProviders.Tzdb["Europe/London"])
+    (losAngeles = DateTimeZoneProviders.Tzdb["America/Los_Angeles"])
+    (londonEvening = LocalDateTime(2014, 7, 9, 20, 32).InZoneStrictly(london))
+    (losAngelesAfternoon = LocalDateTime(2014, 7, 9, 14, 0).InZoneStrictly(losAngeles))
+    (losAngelesLunchtime = LocalDateTime(2014, 7, 9, 12, 32).InZoneStrictly(losAngeles))
+    (londonPersian = LocalDateTime(2014, 7, 9, 20, 32).WithCalendar(CalendarSystem.PersianSimple).InZoneStrictly(london))
+    ZonedDateTime.Comparer.Instant.Compare(londonEvening, losAngelesLunchtime) --> 0
+    ZonedDateTime.Comparer.Instant.Compare(losAngelesAfternoon, londonEvening) > 0 --> true
+    ZonedDateTime.Comparer.Instant.Compare(londonEvening, losAngelesAfternoon) < 0 --> true
+    ZonedDateTime.Comparer.Instant.Compare(londonPersian, londonEvening) --> 0
+    ZonedDateTime.Comparer.Instant.Equals(londonPersian, londonEvening) --> true
+    ZonedDateTime.Comparer.Instant.GetHashCode(londonPersian) --> ZonedDateTime.Comparer.Instant.GetHashCode(londonEvening)
+    ZonedDateTime.Comparer.Instant.Equals(losAngelesLunchtime, londonEvening) --> true
+    ZonedDateTime.Comparer.Instant.GetHashCode(losAngelesLunchtime) --> ZonedDateTime.Comparer.Instant.GetHashCode(londonEvening)
+    ZonedDateTime.Comparer.Instant.Equals(losAngelesAfternoon, londonEvening) --> false
+    ZonedDateTime.Comparer.Instant.GetHashCode(losAngelesAfternoon) != ZonedDateTime.Comparer.Instant.GetHashCode(londonEvening) --> true

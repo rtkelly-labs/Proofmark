@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/Resultful/Resultful.git",
+  "commit": "6d710101961a5965778bce87db4d6e12532ab8ef",
+  "project": "src/Resultful/Resultful.csproj",
+  "rewrite": {
+    "from": "realpackages/Resultful/resultful.raw.claims",
+    "to": "realpackages/Resultful/resultful.claims",
+    "lines": 1216
+  }
+}

@@ -1,0 +1,358 @@
+# NodaTime's LocalDateTimePattern, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated row for row
+# (realpackages/NodaTime/README.md). A '# test' line names the data row the claims under it come from; a
+# 'message:' note is the message the row expects, which the claim does not check yet.
+
+NodaTime.Text.LocalDateTimePattern.CreateWithInvariantCulture
+# test Text/LocalDateTimePatternTest.cs:37 InvalidPatternData[0]
+    LocalDateTimePattern.CreateWithInvariantCulture("") --> throws NodaTime.Text.InvalidPatternException    message: "The format string is empty."
+# test Text/LocalDateTimePatternTest.cs:38 InvalidPatternData[1]
+    LocalDateTimePattern.CreateWithInvariantCulture("a") --> throws NodaTime.Text.InvalidPatternException    message: "The standard format \"a\" is not valid for the NodaTime.LocalDateTime type. If the pattern was intended to be a custom format, escape it with a percent sign: \"%a\"."
+# test Text/LocalDateTimePatternTest.cs:39 InvalidPatternData[2]
+    LocalDateTimePattern.CreateWithInvariantCulture("dd MM uuuu HH:MM:SS") --> throws NodaTime.Text.InvalidPatternException    message: "The field \"M\" is specified multiple times in the pattern."
+# test Text/LocalDateTimePatternTest.cs:41 InvalidPatternData[3]
+    LocalDateTimePattern.CreateWithInvariantCulture("dd MM uuuu HH:mm:ss gg") --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be used without the \"year of era\" specifier."
+# test Text/LocalDateTimePatternTest.cs:43 InvalidPatternData[4]
+    LocalDateTimePattern.CreateWithInvariantCulture("dd MM yyyy HH:mm:ss gg c") --> throws NodaTime.Text.InvalidPatternException    message: "The era specifier cannot be specified in the same pattern as the calendar specifier."
+# test Text/LocalDateTimePatternTest.cs:45 InvalidPatternData[5]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu MM dd <") --> throws NodaTime.Text.InvalidPatternException    message: "The character < is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+# test Text/LocalDateTimePatternTest.cs:47 InvalidPatternData[6]
+    LocalDateTimePattern.CreateWithInvariantCulture("l<uuuu MM dd HH:mm>") --> throws NodaTime.Text.InvalidPatternException    message: "The type of embedded pattern is not supported for this type."
+# test Text/LocalDateTimePatternTest.cs:49 InvalidPatternData[7]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<<D>>") --> throws NodaTime.Text.InvalidPatternException    message: "The character < is not a format specifier for this pattern type, and should be quoted to act as a literal. Note that each type of pattern has its own set of valid format specifiers."
+
+NodaTime.Text.LocalDateTimePattern.Parse
+# test Text/LocalDateTimePatternTest.cs:53 ParseFailureData[0]
+    LocalDateTimePattern.CreateWithInvariantCulture("dd MM uuuu HH:mm:ss") -- Parse("Complete mismatch") --> Fail("The value string does not match the required number from the format string \"dd\".")
+# test Text/LocalDateTimePatternTest.cs:54 ParseFailureData[1]
+    LocalDateTimePattern.CreateWithInvariantCulture("(c)") -- Parse("(xxx)") --> Fail("The specified calendar id is not recognized.")
+# test Text/LocalDateTimePatternTest.cs:56 ParseFailureData[2]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd") -- Parse("2017-02-30") --> Fail("The day 30 is out of range in month 2 of year 2017.")
+# test Text/LocalDateTimePatternTest.cs:57 ParseFailureData[3]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss") -- Parse("2011-10-19 24:00:05") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/LocalDateTimePatternTest.cs:58 ParseFailureData[4]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss") -- Parse("2011-10-19 24:01:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/LocalDateTimePatternTest.cs:59 ParseFailureData[5]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm") -- Parse("2011-10-19 24:01") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/LocalDateTimePatternTest.cs:60 ParseFailureData[6]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm").WithTemplateValue(LocalDateTime(1970, 1, 1, 0, 0, 5)) -- Parse("2011-10-19 24:00") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/LocalDateTimePatternTest.cs:61 ParseFailureData[7]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH").WithTemplateValue(LocalDateTime(1970, 1, 1, 0, 5, 0)) -- Parse("2011-10-19 24") --> Fail("24 is only valid as an hour number when the units smaller than hours are all 0.")
+# test Text/LocalDateTimePatternTest.cs:62 ParseFailureData[8]
+    LocalDateTimePattern.CreateWithInvariantCulture("s") -- Parse("-9999-12-31T23:59:59") --> Fail("The value -9999 is out of range for the field 'u' in the NodaTime.LocalDateTime type.")
+# test Text/LocalDateTimePatternTest.cs:63 ParseFailureData[9]
+    LocalDateTimePattern.CreateWithInvariantCulture("s") -- Parse("9999-12-31T24:00:00") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
+# test Text/LocalDateTimePatternTest.cs:64 ParseFailureData[10]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm (c)") -- Parse("9998-12-31T24:00 (Julian)") --> Fail("Value is out of the legal range for the NodaTime.LocalDateTime type.")
+# test Text/LocalDateTimePatternTest.cs:68 ParseOnlyData[0]
+    LocalDateTimePattern.CreateWithInvariantCulture("dd MM uuuu").WithTemplateValue(LocalDateTime(2000, 1, 1, 16, 5, 20)) -- Parse("19 10 2011") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20))
+# test Text/LocalDateTimePatternTest.cs:69 ParseOnlyData[1]
+    LocalDateTimePattern.CreateWithInvariantCulture("HH:mm:ss").WithTemplateValue(LocalDateTime(2011, 10, 19, 0, 0, 0)) -- Parse("16:05:20") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20))
+# test Text/LocalDateTimePatternTest.cs:71 ParseOnlyData[2]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;fff") -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352))
+# test Text/LocalDateTimePatternTest.cs:72 ParseOnlyData[3]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF") -- Parse("2011-10-19 16:05:20,352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352))
+# test Text/LocalDateTimePatternTest.cs:75 ParseOnlyData[4]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss") -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:76 ParseOnlyData[5]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss").WithTemplateValue(LocalDateTime(1970, 1, 1, 0, 5, 0)) -- Parse("2011-10-19 24:00:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:77 ParseOnlyData[6]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm") -- Parse("2011-10-19 24:00") --> Ok(LocalDateTime(2011, 10, 20, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:78 ParseOnlyData[7]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH") -- Parse("2011-10-19 24") --> Ok(LocalDateTime(2011, 10, 20, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:80 ParseOnlyData[8]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm") -- Parse("9998-12-31 24:00") --> Ok(LocalDateTime(9999, 1, 1, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:81 ParseOnlyData[9]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm") -- Parse("9999-12-30 24:00") --> Ok(LocalDateTime(9999, 12, 31, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:103 FormatAndParseData[4]
+    LocalDateTimePattern.CreateWithInvariantCulture("o").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15T13:45:30.0900000") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90))
+# test Text/LocalDateTimePatternTest.cs:104 FormatAndParseData[5]
+    LocalDateTimePattern.CreateWithInvariantCulture("O").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15T13:45:30.0900000") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90))
+# test Text/LocalDateTimePatternTest.cs:105 FormatAndParseData[6]
+    LocalDateTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15T13:45:30.090000000 (ISO)") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90))
+# test Text/LocalDateTimePatternTest.cs:106 FormatAndParseData[7]
+    LocalDateTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1976-06-19T21:13:34.123456789 (Coptic)") --> Ok(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789))
+# test Text/LocalDateTimePatternTest.cs:109 FormatAndParseData[8]
+    LocalDateTimePattern.CreateWithInvariantCulture("s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15T13:45:30") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30))
+# test Text/LocalDateTimePatternTest.cs:111 FormatAndParseData[9]
+    LocalDateTimePattern.CreateWithInvariantCulture("S").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15T13:45:30.09") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90))
+# test Text/LocalDateTimePatternTest.cs:112 FormatAndParseData[10]
+    LocalDateTimePattern.CreateWithInvariantCulture("S").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15T13:45:30") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30))
+# test Text/LocalDateTimePatternTest.cs:131 FormatAndParseData[24]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("2009-06-15(ISO)T13:45:30.09") --> Ok(LocalDateTime(2009, 6, 15, 13, 45, 30, 90))
+# test Text/LocalDateTimePatternTest.cs:133 FormatAndParseData[26]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Parse("1976-06-19CCopticT21:13:34.123456789") --> Ok(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789))
+# test Text/LocalDateTimePatternTest.cs:139 FormatAndParseData[28]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;fff") -- Parse("2011-10-19 16:05:20.352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352))
+# test Text/LocalDateTimePatternTest.cs:140 FormatAndParseData[29]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF") -- Parse("2011-10-19 16:05:20.352") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352))
+# test Text/LocalDateTimePatternTest.cs:141 FormatAndParseData[30]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF 'end'") -- Parse("2011-10-19 16:05:20.352 end") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20, 352))
+# test Text/LocalDateTimePatternTest.cs:142 FormatAndParseData[31]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF 'end'") -- Parse("2011-10-19 16:05:20 end") --> Ok(LocalDateTime(2011, 10, 19, 16, 5, 20))
+# test Text/LocalDateTimePatternTest.cs:155 FormatAndParseData[37]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss") -- Parse("2012-01-31T17:36:45") --> Ok(LocalDateTime(2012, 1, 31, 17, 36, 45))
+# test Text/LocalDateTimePatternTest.cs:158 FormatAndParseData[38]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<uuuu*MM*dd>'X'lt<HH_mm_ss>") -- Parse("2015*10*24X11_55_30") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 0))
+# test Text/LocalDateTimePatternTest.cs:159 FormatAndParseData[39]
+    LocalDateTimePattern.CreateWithInvariantCulture("lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>") -- Parse("11_55_30Y2015*10*24") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 0))
+# test Text/LocalDateTimePatternTest.cs:160 FormatAndParseData[40]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<d>'X'lt<HH_mm_ss>") -- Parse("10/24/2015X11_55_30") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 0))
+# test Text/LocalDateTimePatternTest.cs:161 FormatAndParseData[41]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<uuuu*MM*dd>'X'lt<T>") -- Parse("2015*10*24X11:55:30") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 0))
+# test Text/LocalDateTimePatternTest.cs:164 FormatAndParseData[42]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<D> lt<r>") -- Parse("Saturday, 24 October 2015 11:55:30.09") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 30, 90))
+# test Text/LocalDateTimePatternTest.cs:165 FormatAndParseData[43]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<d> lt<t>") -- Parse("10/24/2015 11:55") --> Ok(LocalDateTime(2015, 10, 24, 11, 55, 0))
+
+NodaTime.Text.LocalDateTimePattern.Format
+# test Text/LocalDateTimePatternTest.cs:86 FormatOnlyData[0]
+    LocalDateTimePattern.CreateWithInvariantCulture("ddd uuuu") -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20)) --> "Wed 2011"
+# test Text/LocalDateTimePatternTest.cs:88 FormatOnlyData[1]
+    LocalDateTimePattern.CreateWithInvariantCulture("o") -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34).PlusNanoseconds(123456789)) --> "1976-06-19T21:13:34.1234567"
+# test Text/LocalDateTimePatternTest.cs:89 FormatOnlyData[2]
+    LocalDateTimePattern.CreateWithInvariantCulture("O") -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34).PlusNanoseconds(123456789)) --> "1976-06-19T21:13:34.1234567"
+# test Text/LocalDateTimePatternTest.cs:103 FormatAndParseData[4]
+    LocalDateTimePattern.CreateWithInvariantCulture("o").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90)) --> "2009-06-15T13:45:30.0900000"
+# test Text/LocalDateTimePatternTest.cs:104 FormatAndParseData[5]
+    LocalDateTimePattern.CreateWithInvariantCulture("O").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90)) --> "2009-06-15T13:45:30.0900000"
+# test Text/LocalDateTimePatternTest.cs:105 FormatAndParseData[6]
+    LocalDateTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90)) --> "2009-06-15T13:45:30.090000000 (ISO)"
+# test Text/LocalDateTimePatternTest.cs:106 FormatAndParseData[7]
+    LocalDateTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789)) --> "1976-06-19T21:13:34.123456789 (Coptic)"
+# test Text/LocalDateTimePatternTest.cs:109 FormatAndParseData[8]
+    LocalDateTimePattern.CreateWithInvariantCulture("s").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30)) --> "2009-06-15T13:45:30"
+# test Text/LocalDateTimePatternTest.cs:111 FormatAndParseData[9]
+    LocalDateTimePattern.CreateWithInvariantCulture("S").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90)) --> "2009-06-15T13:45:30.09"
+# test Text/LocalDateTimePatternTest.cs:112 FormatAndParseData[10]
+    LocalDateTimePattern.CreateWithInvariantCulture("S").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30)) --> "2009-06-15T13:45:30"
+# test Text/LocalDateTimePatternTest.cs:131 FormatAndParseData[24]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(2009, 6, 15, 13, 45, 30, 90)) --> "2009-06-15(ISO)T13:45:30.09"
+# test Text/LocalDateTimePatternTest.cs:133 FormatAndParseData[26]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")) -- Format(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789)) --> "1976-06-19CCopticT21:13:34.123456789"
+# test Text/LocalDateTimePatternTest.cs:139 FormatAndParseData[28]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;fff") -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352)) --> "2011-10-19 16:05:20.352"
+# test Text/LocalDateTimePatternTest.cs:140 FormatAndParseData[29]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF") -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352)) --> "2011-10-19 16:05:20.352"
+# test Text/LocalDateTimePatternTest.cs:141 FormatAndParseData[30]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF 'end'") -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20, 352)) --> "2011-10-19 16:05:20.352 end"
+# test Text/LocalDateTimePatternTest.cs:142 FormatAndParseData[31]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF 'end'") -- Format(LocalDateTime(2011, 10, 19, 16, 5, 20)) --> "2011-10-19 16:05:20 end"
+# test Text/LocalDateTimePatternTest.cs:155 FormatAndParseData[37]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss") -- Format(LocalDateTime(2012, 1, 31, 17, 36, 45)) --> "2012-01-31T17:36:45"
+# test Text/LocalDateTimePatternTest.cs:158 FormatAndParseData[38]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<uuuu*MM*dd>'X'lt<HH_mm_ss>") -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 0)) --> "2015*10*24X11_55_30"
+# test Text/LocalDateTimePatternTest.cs:159 FormatAndParseData[39]
+    LocalDateTimePattern.CreateWithInvariantCulture("lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>") -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 0)) --> "11_55_30Y2015*10*24"
+# test Text/LocalDateTimePatternTest.cs:160 FormatAndParseData[40]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<d>'X'lt<HH_mm_ss>") -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 0)) --> "10/24/2015X11_55_30"
+# test Text/LocalDateTimePatternTest.cs:161 FormatAndParseData[41]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<uuuu*MM*dd>'X'lt<T>") -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 0)) --> "2015*10*24X11:55:30"
+# test Text/LocalDateTimePatternTest.cs:164 FormatAndParseData[42]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<D> lt<r>") -- Format(LocalDateTime(2015, 10, 24, 11, 55, 30, 90)) --> "Saturday, 24 October 2015 11:55:30.09"
+# test Text/LocalDateTimePatternTest.cs:165 FormatAndParseData[43]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<d> lt<t>") -- Format(LocalDateTime(2015, 10, 24, 11, 55, 0)) --> "10/24/2015 11:55"
+
+NodaTime.Text.LocalDateTimePattern.AppendFormat
+# test Text/LocalDateTimePatternTest.cs:86 FormatOnlyData[0]
+    LocalDateTimePattern.CreateWithInvariantCulture("ddd uuuu").AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20), StringBuilder("x")).ToString() --> "xWed 2011"
+# test Text/LocalDateTimePatternTest.cs:88 FormatOnlyData[1]
+    LocalDateTimePattern.CreateWithInvariantCulture("o").AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34).PlusNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1976-06-19T21:13:34.1234567"
+# test Text/LocalDateTimePatternTest.cs:89 FormatOnlyData[2]
+    LocalDateTimePattern.CreateWithInvariantCulture("O").AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34).PlusNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1976-06-19T21:13:34.1234567"
+# test Text/LocalDateTimePatternTest.cs:103 FormatAndParseData[4]
+    LocalDateTimePattern.CreateWithInvariantCulture("o").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90), StringBuilder("x")).ToString() --> "x2009-06-15T13:45:30.0900000"
+# test Text/LocalDateTimePatternTest.cs:104 FormatAndParseData[5]
+    LocalDateTimePattern.CreateWithInvariantCulture("O").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90), StringBuilder("x")).ToString() --> "x2009-06-15T13:45:30.0900000"
+# test Text/LocalDateTimePatternTest.cs:105 FormatAndParseData[6]
+    LocalDateTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90), StringBuilder("x")).ToString() --> "x2009-06-15T13:45:30.090000000 (ISO)"
+# test Text/LocalDateTimePatternTest.cs:106 FormatAndParseData[7]
+    LocalDateTimePattern.CreateWithInvariantCulture("r").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1976-06-19T21:13:34.123456789 (Coptic)"
+# test Text/LocalDateTimePatternTest.cs:109 FormatAndParseData[8]
+    LocalDateTimePattern.CreateWithInvariantCulture("s").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30), StringBuilder("x")).ToString() --> "x2009-06-15T13:45:30"
+# test Text/LocalDateTimePatternTest.cs:111 FormatAndParseData[9]
+    LocalDateTimePattern.CreateWithInvariantCulture("S").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90), StringBuilder("x")).ToString() --> "x2009-06-15T13:45:30.09"
+# test Text/LocalDateTimePatternTest.cs:112 FormatAndParseData[10]
+    LocalDateTimePattern.CreateWithInvariantCulture("S").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30), StringBuilder("x")).ToString() --> "x2009-06-15T13:45:30"
+# test Text/LocalDateTimePatternTest.cs:131 FormatAndParseData[24]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd(c)'T'HH:mm:ss.FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(2009, 6, 15, 13, 45, 30, 90), StringBuilder("x")).ToString() --> "x2009-06-15(ISO)T13:45:30.09"
+# test Text/LocalDateTimePatternTest.cs:133 FormatAndParseData[26]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd'C'c'T'HH:mm:ss.FFFFFFFFF").WithCulture(CultureInfo.GetCultureInfo("en-US")).AppendFormat(LocalDateTime(1976, 6, 19, 21, 13, 34, CalendarSystem.Coptic).PlusNanoseconds(123456789), StringBuilder("x")).ToString() --> "x1976-06-19CCopticT21:13:34.123456789"
+# test Text/LocalDateTimePatternTest.cs:139 FormatAndParseData[28]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;fff").AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352"
+# test Text/LocalDateTimePatternTest.cs:140 FormatAndParseData[29]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF").AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352"
+# test Text/LocalDateTimePatternTest.cs:141 FormatAndParseData[30]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF 'end'").AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20, 352), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20.352 end"
+# test Text/LocalDateTimePatternTest.cs:142 FormatAndParseData[31]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-dd HH:mm:ss;FFF 'end'").AppendFormat(LocalDateTime(2011, 10, 19, 16, 5, 20), StringBuilder("x")).ToString() --> "x2011-10-19 16:05:20 end"
+# test Text/LocalDateTimePatternTest.cs:155 FormatAndParseData[37]
+    LocalDateTimePattern.CreateWithInvariantCulture("uuuu-MM-ddTHH:mm:ss").AppendFormat(LocalDateTime(2012, 1, 31, 17, 36, 45), StringBuilder("x")).ToString() --> "x2012-01-31T17:36:45"
+# test Text/LocalDateTimePatternTest.cs:158 FormatAndParseData[38]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<uuuu*MM*dd>'X'lt<HH_mm_ss>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 0), StringBuilder("x")).ToString() --> "x2015*10*24X11_55_30"
+# test Text/LocalDateTimePatternTest.cs:159 FormatAndParseData[39]
+    LocalDateTimePattern.CreateWithInvariantCulture("lt<HH_mm_ss>'Y'ld<uuuu*MM*dd>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 0), StringBuilder("x")).ToString() --> "x11_55_30Y2015*10*24"
+# test Text/LocalDateTimePatternTest.cs:160 FormatAndParseData[40]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<d>'X'lt<HH_mm_ss>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 0), StringBuilder("x")).ToString() --> "x10/24/2015X11_55_30"
+# test Text/LocalDateTimePatternTest.cs:161 FormatAndParseData[41]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<uuuu*MM*dd>'X'lt<T>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 0), StringBuilder("x")).ToString() --> "x2015*10*24X11:55:30"
+# test Text/LocalDateTimePatternTest.cs:164 FormatAndParseData[42]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<D> lt<r>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 30, 90), StringBuilder("x")).ToString() --> "xSaturday, 24 October 2015 11:55:30.09"
+# test Text/LocalDateTimePatternTest.cs:165 FormatAndParseData[43]
+    LocalDateTimePattern.CreateWithInvariantCulture("ld<d> lt<t>").AppendFormat(LocalDateTime(2015, 10, 24, 11, 55, 0), StringBuilder("x")).ToString() --> "x10/24/2015 11:55"
+
+# The [Test] methods beside the data rows.
+NodaTime.Text.LocalDateTimePattern.WithCalendar
+# test Text/LocalDateTimePatternTest.cs:172 WithCalendar
+    LocalDateTimePattern.GeneralIso.WithCalendar(CalendarSystem.Coptic).Parse("0284-08-29T12:34:56").Value --> LocalDateTime(284, 8, 29, 12, 34, 56, CalendarSystem.Coptic)
+
+NodaTime.Text.LocalDateTimePattern.WithTwoDigitYearMax
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(0, "00-01-01T00:00:00", 2000)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("00-01-01T00:00:00").Value.Year --> 2000
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(0, "01-01-01T00:00:00", 1901)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(0).Parse("01-01-01T00:00:00").Value.Year --> 1901
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(50, "49-01-01T00:00:00", 2049)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("49-01-01T00:00:00").Value.Year --> 2049
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(50, "50-01-01T00:00:00", 2050)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("50-01-01T00:00:00").Value.Year --> 2050
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(50, "51-01-01T00:00:00", 1951)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(50).Parse("51-01-01T00:00:00").Value.Year --> 1951
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(99, "00-01-01T00:00:00", 2000)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("00-01-01T00:00:00").Value.Year --> 2000
+# test Text/LocalDateTimePatternTest.cs:206 WithTwoDigitYearMax(99, "99-01-01T00:00:00", 2099)
+    LocalDateTimePattern.CreateWithInvariantCulture("yy-MM-dd'T'HH:mm:ss").WithTwoDigitYearMax(99).Parse("99-01-01T00:00:00").Value.Year --> 2099
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(-1)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(-1) --> throws ArgumentOutOfRangeException
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(100)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(100) --> throws ArgumentOutOfRangeException
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(int.MinValue)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(-2147483648) --> throws ArgumentOutOfRangeException
+# test Text/LocalDateTimePatternTest.cs:218 WithTwoDigitYearMax_Invalid(int.MaxValue)
+    LocalDateTimePattern.ExtendedIso -- WithTwoDigitYearMax(2147483647) --> throws ArgumentOutOfRangeException
+
+NodaTime.Text.LocalDateTimePattern.Parse
+# test Text/LocalDateTimePatternTest.cs:196 ParseNull
+    LocalDateTimePattern.ExtendedIso.Parse(null).Success --> false
+    LocalDateTimePattern.ExtendedIso.Parse(null).GetValueOrThrow() --> throws ArgumentNullException
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("1992-01-25T00")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T00") --> Ok(LocalDateTime(1992, 1, 25, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("-1000-12-31T23")
+    LocalDateTimePattern.DateHourIso -- Parse("-1000-12-31T23") --> Ok(LocalDateTime(-1000, 12, 31, 23, 0))
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("9999-12-31T05")
+    LocalDateTimePattern.DateHourIso -- Parse("9999-12-31T05") --> Ok(LocalDateTime(9999, 12, 31, 5, 0))
+# test Text/LocalDateTimePatternTest.cs:281 DateHourIso_2400
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T24") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("10000-01-01T05")
+    LocalDateTimePattern.DateHourIso -- Parse("10000-01-01T05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1999-13-01T05")
+    LocalDateTimePattern.DateHourIso -- Parse("1999-13-01T05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1999-09-31T05")
+    LocalDateTimePattern.DateHourIso -- Parse("1999-09-31T05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T-05")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T-05") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T05:00")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T5")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T5") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:296 DateHourIso_Invalid("1992-01-25T99")
+    LocalDateTimePattern.DateHourIso -- Parse("1992-01-25T99") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T00:31")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T00:31") --> Ok(LocalDateTime(1992, 1, 25, 0, 31))
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T23:10")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T23:10") --> Ok(LocalDateTime(1992, 1, 25, 23, 10))
+# test Text/LocalDateTimePatternTest.cs:317 DateHourMinuteIso_2400
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T24:00") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("10000-01-01T05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("10000-01-01T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1999-13-01T05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1999-13-01T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1999-09-31T05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1999-09-31T05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T-05:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T-05:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T5:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T5:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T24:01")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T24:01") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T99:00")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T99:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T10:60")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T10:60") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:334 DateHourMinuteIso_Invalid("1992-01-25T10:70")
+    LocalDateTimePattern.DateHourMinuteIso -- Parse("1992-01-25T10:70") --> Fail(_)
+
+NodaTime.Text.LocalDateTimePattern.Format
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("1992-01-25T00")
+    LocalDateTimePattern.DateHourIso -- Format(LocalDateTime(1992, 1, 25, 0, 0)) --> "1992-01-25T00"
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("-1000-12-31T23")
+    LocalDateTimePattern.DateHourIso -- Format(LocalDateTime(-1000, 12, 31, 23, 0)) --> "-1000-12-31T23"
+# test Text/LocalDateTimePatternTest.cs:268 DateHourIso_Roundtrip("9999-12-31T05")
+    LocalDateTimePattern.DateHourIso -- Format(LocalDateTime(9999, 12, 31, 5, 0)) --> "9999-12-31T05"
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T00:31")
+    LocalDateTimePattern.DateHourMinuteIso -- Format(LocalDateTime(1992, 1, 25, 0, 31)) --> "1992-01-25T00:31"
+# test Text/LocalDateTimePatternTest.cs:305 DateHourMinuteIso_Roundtrip("1992-01-25T23:10")
+    LocalDateTimePattern.DateHourMinuteIso -- Format(LocalDateTime(1992, 1, 25, 23, 10)) --> "1992-01-25T23:10"
+
+NodaTime.Text.IPattern[_].Parse
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("03", "03:00", "03:00:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T03") --> Ok(LocalDateTime(1992, 1, 25, 3, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T03:00") --> Ok(LocalDateTime(1992, 1, 25, 3, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T03:00:00") --> Ok(LocalDateTime(1992, 1, 25, 3, 0))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12", "12:00", "12:00:00", "12:00:00.000000", "12:00:00.000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:00") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:00.000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:00.000000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:01", "12:01:00", "12:01:00.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:01") --> Ok(LocalDateTime(1992, 1, 25, 12, 1))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:01:00") --> Ok(LocalDateTime(1992, 1, 25, 12, 1))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:01:00.000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 1))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01", "12:00:01.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123", "12:00:01.123000", "12:00:01.123000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1, 123))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1, 123))
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123000000") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1, 123))
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123456789")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:00:01.123456789") --> Ok(LocalDateTime(1992, 1, 25, 12, 0, 1).PlusNanoseconds(123456789))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00:00") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00:00.000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00:00.000") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:370 VarablePrecision_2400("1992-01-25T24:00:00.000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T24:00:00.000000000") --> Ok(LocalDateTime(1992, 1, 26, 0, 0))
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-32")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-32") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("10:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("10:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-32T10:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-32T10:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-13-25T10:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-13-25T10:00") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T25:61")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T25:61") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T12:23:45.0000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T12:23:45.0000000000") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T05:63")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T05:63") --> Fail(_)
+# test Text/LocalDateTimePatternTest.cs:386 VariablePrecision_Invalid("1992-01-25T05:00:63")
+    LocalDateTimePattern.VariablePrecisionIso -- Parse("1992-01-25T05:00:63") --> Fail(_)
+
+NodaTime.Text.IPattern[_].Format
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("03", "03:00", "03:00:00")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 3, 0)) --> "1992-01-25T03"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12", "12:00", "12:00:00", "12:00:00.000000", "12:00:00.000000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0)) --> "1992-01-25T12"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:01", "12:01:00", "12:01:00.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 1)) --> "1992-01-25T12:01"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01", "12:00:01.000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0, 1)) --> "1992-01-25T12:00:01"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123", "12:00:01.123000", "12:00:01.123000000")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0, 1, 123)) --> "1992-01-25T12:00:01.123"
+# test Text/LocalDateTimePatternTest.cs:347 VariablePrecision_Valid("12:00:01.123456789")
+    LocalDateTimePattern.VariablePrecisionIso -- Format(LocalDateTime(1992, 1, 25, 12, 0, 1).PlusNanoseconds(123456789)) --> "1992-01-25T12:00:01.123456789"

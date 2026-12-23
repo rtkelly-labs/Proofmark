@@ -1,0 +1,7 @@
+# NodaTime's CalendarSystem, claimed from outside: NodaTime.Test's NUnit tests at a0daa7b, translated line for line
+# (realpackages/NodaTime/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+NodaTime.CalendarSystem.IsLeapYear
+# test PeriodTest.cs:323 BetweenLocalDateTimes_OnLeapYearIslamic
+    CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Civil) -- IsLeapYear(2) --> true
+    CalendarSystem.GetIslamicCalendar(IslamicLeapYearPattern.Base15, IslamicEpoch.Civil) -- IsLeapYear(3) --> false

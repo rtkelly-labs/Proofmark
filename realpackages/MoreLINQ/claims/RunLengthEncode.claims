@@ -1,0 +1,16 @@
+# MoreLINQ's RunLengthEncode, claimed from outside: MoreLinq.Test's NUnit tests at v4.4.0 (6d97c3b), translated line for line
+# (realpackages/MoreLINQ/README.md). A '# test' line names the NUnit test the claims under it come from.
+
+MoreLinq.MoreEnumerable.RunLengthEncode
+# test RunLengthEncodeTest.cs:44 TestRunLengthEncodeEmptySequence
+    [] -- RunLengthEncode() --> []
+
+MoreLinq.MoreEnumerable.RunLengthEncode
+# test RunLengthEncodeTest.cs:56 TestRunLengthEncodeCustomComparer
+    ["a", "A", "a", "b", "b", "B", "B"] -- RunLengthEncode(StringComparer.InvariantCultureIgnoreCase) --> [KeyValuePair.Create("a", 3), KeyValuePair.Create("b", 4)]
+
+MoreLinq.MoreEnumerable.RunLengthEncode
+# test RunLengthEncodeTest.cs:75 TestRunLengthEncodeResults
+    [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6] -- RunLengthEncode() --> [KeyValuePair.Create(1, 1), KeyValuePair.Create(2, 2), KeyValuePair.Create(3, 3), KeyValuePair.Create(4, 4), KeyValuePair.Create(5, 5), KeyValuePair.Create(6, 6)]
+# test RunLengthEncodeTest.cs:88 TestRunLengthEncodeNoRuns
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] -- RunLengthEncode() --> [KeyValuePair.Create(1, 1), KeyValuePair.Create(2, 1), KeyValuePair.Create(3, 1), KeyValuePair.Create(4, 1), KeyValuePair.Create(5, 1), KeyValuePair.Create(6, 1), KeyValuePair.Create(7, 1), KeyValuePair.Create(8, 1), KeyValuePair.Create(9, 1), KeyValuePair.Create(10, 1)]
