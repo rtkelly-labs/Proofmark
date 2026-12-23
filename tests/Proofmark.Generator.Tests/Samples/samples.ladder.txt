@@ -2,18 +2,19 @@
 # the code it gets once opened; an altered claim has its outcome changed (SampleMutation).
 
 claim lines                                    120
-… passing                                      110
-… refused (pending blocks)                      10
+… passing                                      112
+… refused (pending blocks)                       8
 … failing as written                             0
-passing claims altered                         110
-… failing with PM0501                          110
+passing claims altered                         112
+… failing with PM0501                          112
 … failing otherwise                              0
+… refused by the engine                          0
 … still passing                                  0
 passing claims with no alteration                0
 
 sample                claims    pass  refused  refused by code
 Orders                    18      18        0  
-Money                     21      14        7  PM0501 1, silent 6
+Money                     21      16        5  PM0524 5
 Slugs                     14      14        0  
 Retry                     15      15        0  
 Durations                 11      11        0  
@@ -80,9 +81,15 @@ Money/Money.cs: public static Money Gbp(long pounds, long pence = 0) => new((pou
 Money/Money.cs: public static Money Gbp(long pounds, long pence = 0) => new((pounds * 100) + pence, "GBP");
     0, 5 -- Gbp() --> Pence(5)
     PM0501 0, 5 -- Gbp() --> Pence(6) does not hold: it gave GBP 0.05
+Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency
+    Gbp(1, 50) + Gbp(2, 25) --> Gbp(3, 75)
+    PM0501 Gbp(1, 50) + Gbp(2, 25) --> Gbp(4, 75) does not hold: it gave GBP 3.75
 Money/Money.cs: public static implicit operator Money(int pence) => Pence(pence);
     250 --> Pence(250)
     PM0501 250 --> Pence(251) does not hold: it gave GBP 2.50
+Money/Money.cs: public static explicit operator double(Money money) => money.Minor / 100.0;
+    Gbp(3, 75) --> 3.75
+    PM0501 Gbp(3, 75) --> 4.75 does not hold: it gave 3.75
 Money/Money.cs: public static Money Sum(params Money[] amounts) => amounts.Length > 0
     [Gbp(1, 50), Gbp(2, 25)] -- Sum() --> Gbp(3, 75)
     PM0501 [Gbp(1, 50), Gbp(2, 25)] -- Sum() --> Gbp(4, 75) does not hold: it gave GBP 3.75
@@ -354,15 +361,27 @@ Linq/Seq.cs: public static IEnumerable<TOut> Lazily<T, TOut>(IEnumerable<T> item
     [1, 2, 3] -- Lazily(twice) --> [2, 4, 6]
     PM0501 [1, 2, 3] -- Lazily(twice) --> [3, 4, 6] does not hold: it gave [2, 4, 6]
 
-## refused: PM0501 (2)
-Money/Money.cs: public static explicit operator double(Money money) => money.Minor / 100.0; (pending)
-    Gbp(3, 75) --> 3.75
-    PM0501 Gbp(3, 75) --> 3.75 does not hold: it gave GBP 3.75
+## refused: PM0501 (1)
 Linq/Seq.cs: public static IEnumerable<TOut> Lazily<T, TOut>(IEnumerable<T> items, Func<T, TOut> map) => items.Select(map); (pending)
     [1, 2, 3] -- Lazily(twice) --> twice(3) runs
     PM0501 [1, 2, 3] -- Lazily(twice) --> twice(3) runs does not hold: twice was not called
 
-## refused: PM0524 (1)
+## refused: PM0524 (6)
+Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
+    Gbp(1, 50), Gbp(2, 25) -- op_Addition() --> Gbp(3, 75)
+    PM0524 'Gbp(1, 50), Gbp(2, 25) -- op_Addition() --> Gbp(3, 75)' does not compile against Money.operator +(Money, Money): 'Money.operator +(Money, Money)': cannot explicitly call operator or accessor
+Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
+    Gbp(1), Usd(1) -- op_Addition() --> throws InvalidOperationException
+    PM0524 'Gbp(1), Usd(1) -- op_Addition() --> throws InvalidOperationException' does not compile against Money.operator +(Money, Money): 'Money.operator +(Money, Money)': cannot explicitly call operator or accessor
+Money/Money.cs: public static Money operator *(Money a, int times) => a with { Minor = a.Minor * times }; (pending)
+    Gbp(1, 25), 3 -- op_Multiply() --> Gbp(3, 75)
+    PM0524 'Gbp(1, 25), 3 -- op_Multiply() --> Gbp(3, 75)' does not compile against Money.operator *(Money, int): 'Money.operator *(Money, int)': cannot explicitly call operator or accessor
+Money/Money.cs: public static bool operator <(Money a, Money b) => a.Minor < b.Minor; (pending)
+    Gbp(1), Gbp(2) -- op_LessThan() --> true
+    PM0524 'Gbp(1), Gbp(2) -- op_LessThan() --> true' does not compile against Money.operator <(Money, Money): 'Money.operator <(Money, Money)': cannot explicitly call operator or accessor
+Money/Money.cs: public static bool operator <(Money a, Money b) => a.Minor < b.Minor; (pending)
+    Gbp(2), Gbp(1) -- op_LessThan() --> false
+    PM0524 'Gbp(2), Gbp(1) -- op_LessThan() --> false' does not compile against Money.operator <(Money, Money): 'Money.operator <(Money, Money)': cannot explicitly call operator or accessor
 Linq/Seq.cs: public static Dictionary<TKey, int> CountBy<T, TKey>(IEnumerable<T> items, Func<T, TKey> key) (pending)
     ["apple", "avocado", "banana"] -- CountBy(s => s.substring(0, 1)) --> {"a": 2, "b": 1}
     PM0524 '["apple", "avocado", "banana"] -- CountBy(s => s.substring(0, 1)) --> {"a": 2, "b": 1}' does not compile against Seq.CountBy<T, TKey>(IEnumerable<T>, Func<T, TKey>): 'string' does not contain a definition for 'substring' and no accessible extension method 'substring' accepting a first argument of type 'string' could be found (are you missing a using directive or an assembly reference?)
@@ -370,24 +389,4 @@ Linq/Seq.cs: public static Dictionary<TKey, int> CountBy<T, TKey>(IEnumerable<T>
 ## refused: PM0527 (1)
 Linq/Seq.cs: public static T First<T>(IEnumerable<T> items) => items.First(); (pending)
     [] -- First() --> throws InvalidOperationException
-    PM0527 '[] -- First() --> throws InvalidOperationException' never says what type [] is, so Seq.First<T>(IEnumerable<T>) has nothing to take its type arguments from; give the input a value of the type it means, such as [1] or Some(1)
-
-## refused: silent (6)
-Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
-    Gbp(1, 50), Gbp(2, 25) -- op_Addition() --> Gbp(3, 75)
-    silent: no test and no PM code
-Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
-    Gbp(1, 50) + Gbp(2, 25) --> Gbp(3, 75)
-    silent: no test and no PM code
-Money/Money.cs: public static Money operator +(Money a, Money b) => a.Currency == b.Currency (pending)
-    Gbp(1), Usd(1) -- op_Addition() --> throws InvalidOperationException
-    silent: no test and no PM code
-Money/Money.cs: public static Money operator *(Money a, int times) => a with { Minor = a.Minor * times }; (pending)
-    Gbp(1, 25), 3 -- op_Multiply() --> Gbp(3, 75)
-    silent: no test and no PM code
-Money/Money.cs: public static bool operator <(Money a, Money b) => a.Minor < b.Minor; (pending)
-    Gbp(1), Gbp(2) -- op_LessThan() --> true
-    silent: no test and no PM code
-Money/Money.cs: public static bool operator <(Money a, Money b) => a.Minor < b.Minor; (pending)
-    Gbp(2), Gbp(1) -- op_LessThan() --> false
-    silent: no test and no PM code
+    PM0527 '[] -- First() --> throws InvalidOperationException' never says what T is, nor does [], so Seq.First<T>(IEnumerable<T>) has nothing to take it from; give an input, a lambda's result or the outcome a value of that type

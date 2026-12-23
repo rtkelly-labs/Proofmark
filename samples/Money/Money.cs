@@ -19,9 +19,11 @@ public readonly record struct Money(long Minor, string Currency)
     public static Money Usd(long dollars, long cents = 0) => new((dollars * 100) + cents, "USD");
 
     /// <summary>Adds two amounts of one currency; adding two currencies is refused, never converted.</summary>
+    /// <code>
+    /// Gbp(1, 50) + Gbp(2, 25) --> Gbp(3, 75)
+    /// </code>
     /// <code lang="pending">
     /// Gbp(1, 50), Gbp(2, 25) -- op_Addition() --> Gbp(3, 75)
-    /// Gbp(1, 50) + Gbp(2, 25) --> Gbp(3, 75)
     /// Gbp(1), Usd(1) -- op_Addition() --> throws InvalidOperationException
     /// </code>
     public static Money operator +(Money a, Money b) => a.Currency == b.Currency
@@ -51,7 +53,7 @@ public readonly record struct Money(long Minor, string Currency)
     public static implicit operator Money(int pence) => Pence(pence);
 
     /// <summary>The amount in major units, for display; the currency is dropped.</summary>
-    /// <code lang="pending">
+    /// <code>
     /// Gbp(3, 75) --> 3.75
     /// </code>
     public static explicit operator double(Money money) => money.Minor / 100.0;
