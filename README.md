@@ -50,6 +50,15 @@ its packed packages (`tests/Proofmark.DocTests`).
 | **Data** | Data only | Evaluates over JSON values. |
 | **Closed** | Untrusted input | Runs host functions only, always terminates. |
 
+## Samples
+
+[samples/](samples/README.md) holds small libraries whose doc claims run through the packed `Proofmark.Testing`, as
+yours would: [Orders](samples/Orders/README.md) (a lifecycle with refusals), [Money](samples/Money/README.md)
+(a value type), [Slugs](samples/Slugs/README.md) (strings), [Retry](samples/Retry/README.md) (backoff and
+stand-ins, async included), [Durations](samples/Durations/README.md) (a parser returning a result) and
+[Linq](samples/Linq/README.md) (System.Linq checked against CEL's macros). A claim the engine can't run yet stays in
+the doc in a pending block, counted with its code in the samples' scoreboard.
+
 ## Packages
 
 | Package | What it is |

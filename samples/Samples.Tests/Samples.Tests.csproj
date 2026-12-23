@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The samples' tests: one package, and one <ProofmarkDocProject> per sample. eng/build.cs, target Samples, passes
+       the freshly packed Proofmark.Testing's version. Tags.cs registers the vocabulary the claims use. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orders\Orders.csproj" />
+    <ProjectReference Include="..\Money\Money.csproj" />
+    <ProjectReference Include="..\Slugs\Slugs.csproj" />
+    <ProjectReference Include="..\Retry\Retry.csproj" />
+    <ProjectReference Include="..\Durations\Durations.csproj" />
+    <ProjectReference Include="..\Linq\Linq.csproj" />
+    <ProofmarkDocProject Include="..\Orders\Orders.csproj" />
+    <ProofmarkDocProject Include="..\Money\Money.csproj" />
+    <ProofmarkDocProject Include="..\Slugs\Slugs.csproj" />
+    <ProofmarkDocProject Include="..\Retry\Retry.csproj" />
+    <ProofmarkDocProject Include="..\Durations\Durations.csproj" />
+    <ProofmarkDocProject Include="..\Linq\Linq.csproj" />
+  </ItemGroup>
+</Project>
