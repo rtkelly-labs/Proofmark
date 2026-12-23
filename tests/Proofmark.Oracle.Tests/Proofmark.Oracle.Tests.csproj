@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Thin xUnit runners and Roslyn compilation harness for the internal grammar oracle. Packages come from
+       paket.references; target frameworks and the Proofmark.Cel reference from tests/Directory.Build.props. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Proofmark.Oracle/Proofmark.Oracle.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Claims/Proofmark.Claims.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Proofmark.Generator.Tests/Binding/DocProject.cs" Link="Binding/DocProject.cs" />
+    <None Include="Options.json;Verification.claims" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

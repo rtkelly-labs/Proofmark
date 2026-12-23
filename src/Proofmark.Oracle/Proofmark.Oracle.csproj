@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Internal test oracle: Farkle builds the grammar tables and the production parsers are compared against it.
+       Never packed. Targets net10.0 and net11.0 from src/Directory.Build.props. -->
+  <PropertyGroup>
+    <AssemblyName>Proofmark.Oracle</AssemblyName>
+    <RootNamespace>Proofmark.Oracle</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <!-- CA1064: Refused is an internal flow signal between the parser simulation and its reductions, not a public exception type. -->
+    <NoWarn>$(NoWarn);CA1064</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Proofmark.Cel/Proofmark.Cel.csproj" />
+    <ProjectReference Include="../Proofmark.Claims/Proofmark.Claims.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Oracle.Tests" />
+  </ItemGroup>
+  <!-- Paket adds its PackageReference items in its restore target, so drop Farkle's bundled source generator here:
+       its generated Production.cs would add an untested line to coverage. -->
+  <Target Name="ExcludeFarkleAnalyzer" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Identity)').EndsWith('Farkle.Analyzers.dll', System.StringComparison.Ordinal))" />
+    </ItemGroup>
+  </Target>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

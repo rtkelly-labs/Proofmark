@@ -6,6 +6,7 @@
        reaches no internals: what it inspects it reads, so it needs no InternalsVisibleTo grant. -->
   <ItemGroup>
     <ProjectReference Include="../../src/Proofmark.Claims/Proofmark.Claims.csproj" />
+    <ProjectReference Include="../../src/Proofmark.Oracle/Proofmark.Oracle.csproj" />
     <ProjectReference Include="../../src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
     <ProjectReference Include="../../src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <ProjectReference Include="../../src/Proofmark.Testing/Proofmark.Testing.csproj" />

@@ -21,6 +21,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Generator.Tests" />
     <InternalsVisibleTo Include="Proofmark.Regression.Tests" />
+    <InternalsVisibleTo Include="Proofmark.Oracle.Tests" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
   <ItemGroup>

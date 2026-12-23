@@ -20,6 +20,10 @@ nuget coverlet.MTP ~> 10.1 lowest_matching: false
 // Public API tracking: every public API change appears in a PublicAPI diff.
 nuget Microsoft.CodeAnalysis.PublicApiAnalyzers = 5.6.0
 
+// Grammar tables for the internal test oracle (src/Proofmark.Oracle, not packed).
+nuget Farkle = 7.1.1
+nuget Gherkin = 43.1.1
+
 // Architecture rules (tests/Proofmark.Architecture.Tests): public value shape, static state and snapshots, read from IL.
 nuget TngTech.ArchUnitNET = 0.13.5
 

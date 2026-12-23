@@ -121,6 +121,24 @@ internal static class LayerMap
                 "Proofmark.Values.Value",
             ],
         },
+        // The internal test oracle: it reads the engine and claims, and no package or src project reads it.
+        new("Proofmark.Oracle", 2, ["Proofmark.Oracle.**"])
+        {
+            MayReference = [Engine, "Proofmark.Claims"],
+            Foreign = ["Farkle", "Gherkin", "Cucumber"],
+            Seam =
+            [
+                "Proofmark.Expressions.CallExpr", "Proofmark.Expressions.ComprehensionExpr",
+                "Proofmark.Expressions.ConstantExpr", "Proofmark.Expressions.Diagnostic",
+                "Proofmark.Expressions.Expr", "Proofmark.Expressions.IdentifierExpr", "Proofmark.Expressions.LambdaExpr",
+                "Proofmark.Expressions.LexResult", "Proofmark.Expressions.Lexer", "Proofmark.Expressions.ListExpr",
+                "Proofmark.Expressions.MapEntry", "Proofmark.Expressions.MapExpr", "Proofmark.Expressions.ParseResult",
+                "Proofmark.Expressions.Parser", "Proofmark.Expressions.Position", "Proofmark.Expressions.SelectExpr",
+                "Proofmark.Expressions.Source", "Proofmark.Expressions.Span", "Proofmark.Expressions.Token",
+                "Proofmark.Expressions.TokenKind", "Proofmark.Values.DoubleValue", "Proofmark.Values.IntValue",
+                "Proofmark.Values.Value", "Proofmark.Values.ValueKind",
+            ],
+        },
         new("Proofmark.Tool", 3, ["Proofmark.Tool.**", "Proofmark"])
         {
             // The CLI reads claims through Claims and uses no engine type of its own; it never holds a compilation.

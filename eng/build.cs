@@ -358,6 +358,7 @@ Task("Cultures")
         {
             "tests/Proofmark.Cel.Tests/Proofmark.Cel.Tests.csproj",
             "tests/Proofmark.Claims.Tests/Proofmark.Claims.Tests.csproj",
+            "tests/Proofmark.Oracle.Tests/Proofmark.Oracle.Tests.csproj",
             "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
             "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
             "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj",
@@ -396,11 +397,13 @@ Task("CoverageFrameworks")
         var framework = Argument<string>("coverage-framework");
         var assets = Argument("assets", "");
         var netStandard = assets == "netstandard2.0";
-        // Proofmark.Testing has no netstandard2.0 build; the netstandard2.0 run leaves it out.
+        // Proofmark.Testing and Proofmark.Oracle have no netstandard2.0 build; the netstandard2.0 run leaves them out.
         var assemblies = netStandard
             ? new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Hosting" }
-            : new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting" };
-        var suites = new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" };
+            : new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting", "Proofmark.Oracle" };
+        var suites = netStandard
+            ? new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" }
+            : new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Oracle.Tests" };
         var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
         CleanDirectory(results);
         var props = (netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "") + " -p:ContinuousIntegrationBuild=false";
