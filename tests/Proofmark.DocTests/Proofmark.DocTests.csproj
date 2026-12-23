@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Proofmark.Cel's doc claims as tests (Spec/Sweep/Dogfooding, L1). eng/build.cs passes the freshly packed packages'
+       version and the full path of src/Proofmark.Cel/Proofmark.Cel.csproj, whose sources hold the claims; the code under
+       test is the packed Proofmark.Cel. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageReference Include="Proofmark.Cel" Version="$(ProofmarkPackageVersion)" />
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProofmarkDocProject Include="$(ProofmarkCelProject)" />
+  </ItemGroup>
+</Project>

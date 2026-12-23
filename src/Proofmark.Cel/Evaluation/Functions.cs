@@ -3,11 +3,15 @@ using Proofmark.Values;
 
 namespace Proofmark.Evaluation;
 
+/// <summary>
+/// The built-in functions and operators by name, over evaluated values. <c>matches</c> is the evaluator's own, which
+/// holds a run's patterns to one time limit.
+/// </summary>
 internal static class Functions
 {
-    public static Value Apply(string function, Value? target, IReadOnlyList<Value> args, Action<long> spend) => (function, target, args.Count) switch
+    public static Value Apply(string function, Value? target, IReadOnlyList<Value> args) => (function, target, args.Count) switch
     {
-        (Operators.Add, null, 2) => ValueOperations.Add(args[0], args[1], spend),
+        (Operators.Add, null, 2) => ValueOperations.Add(args[0], args[1]),
         (Operators.Subtract, null, 2) => ValueOperations.Subtract(args[0], args[1]),
         (Operators.Multiply, null, 2) => ValueOperations.Multiply(args[0], args[1]),
         (Operators.Divide, null, 2) => ValueOperations.Divide(args[0], args[1]),
@@ -15,21 +19,19 @@ internal static class Functions
         (Operators.Negate, null, 1) => ValueOperations.Negate(args[0]),
         (Operators.Not, null, 1) => ValueOperations.Not(args[0]),
         (Operators.NotStrictlyFalse, null, 1) => ValueOperations.NotStrictlyFalse(args[0]),
-        (Operators.Equal, null, 2) => ValueOperations.Compare(args[0], args[1], negate: false, spend),
-        (Operators.NotEqual, null, 2) => ValueOperations.Compare(args[0], args[1], negate: true, spend),
+        (Operators.Equal, null, 2) => ValueOperations.Equal(args[0], args[1]),
+        (Operators.NotEqual, null, 2) => ValueOperations.NotEqual(args[0], args[1]),
         (Operators.Less, null, 2) => ValueOperations.Less(args[0], args[1]),
         (Operators.LessOrEqual, null, 2) => ValueOperations.LessOrEqual(args[0], args[1]),
         (Operators.Greater, null, 2) => ValueOperations.Greater(args[0], args[1]),
         (Operators.GreaterOrEqual, null, 2) => ValueOperations.GreaterOrEqual(args[0], args[1]),
         (Operators.Index, null, 2) => ValueOperations.Index(args[0], args[1]),
-        (Operators.In, null, 2) => ValueOperations.In(args[0], args[1], spend),
+        (Operators.In, null, 2) => ValueOperations.In(args[0], args[1]),
         ("size", null, 1) => ValueOperations.Size(args[0]),
         ("size", { } t, 0) => ValueOperations.Size(t),
         ("contains", { } t, 1) => ValueOperations.Contains(t, args[0]),
         ("startsWith", { } t, 1) => ValueOperations.StartsWith(t, args[0]),
         ("endsWith", { } t, 1) => ValueOperations.EndsWith(t, args[0]),
-        ("matches", { } t, 1) => ValueOperations.Matches(t, args[0]),
-        ("matches", null, 2) => ValueOperations.Matches(args[0], args[1]),
         ("int", null, 1) => ValueOperations.ToInt(args[0]),
         ("uint", null, 1) => ValueOperations.ToUint(args[0]),
         ("double", null, 1) => ValueOperations.ToDouble(args[0]),

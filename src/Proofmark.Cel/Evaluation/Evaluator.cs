@@ -1,9 +1,21 @@
+using System.Diagnostics;
 using Proofmark.Expressions;
 using Proofmark.Values;
 
 namespace Proofmark.Evaluation;
 
-/// <summary>Evaluates an expression with the supplied bindings. Runtime failures return an <see cref="ErrorValue"/>.</summary>
+/// <summary>
+/// Runs a strict CEL tree over the value operations, with no side effects. The result is a value or an error value
+/// (<c>Value | Error</c>): a fault such as <c>1 / 0</c> is an <see cref="ErrorValue"/>, not an exception. Evaluation is
+/// bounded: a tree built in code that nests deeper than the parser allows (PM0317), or a run past its step limit
+/// (PM0318), stops with an error. A step is a node evaluated or a loop turn, and <c>+</c> on lists, strings and bytes
+/// costs one more per element it builds, so repeated joins count their copying (a run appends a loop's joins to one
+/// buffer, but is charged as if it copied). An operation that walks a value
+/// (<c>==</c>, <c>!=</c>, <c>in</c> on a list, <c>contains</c>, <c>startsWith</c>, <c>endsWith</c>, <c>matches</c>) costs a step for
+/// each item and character it may visit, and a list or map the run builds may hold no more than the step limit, counting
+/// what it shares: <c>[a, a]</c> holds <c>a</c> twice. So the work a run does, and the size of what it gives back, stay
+/// within its limit even for untrusted text. All the run's patterns share one second (PM0311).
+/// </summary>
 /// <example>
 /// <code>
 /// Evaluator.Evaluate(Parser.Parse("[1, 2, 3].map(x, x * 2)").Expression!, bindings)  ──▶ [2, 4, 6]
@@ -52,14 +64,25 @@ public static class Evaluator
             return Errors.Deep(SyntaxErrors.DepthLimit);
         }
 
+        return Evaluate(expression, bindings, stepLimit, container, ValueOperations.PatternTimeout);
+    }
+
+    /// <summary>As the public overload, with the time all the run's patterns may take together; tests shorten it.</summary>
+    internal static Value Evaluate(Expr expression, IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container, TimeSpan patternTime)
+    {
         try
         {
-            return new Run(bindings ?? Empty, stepLimit, container ?? string.Empty).Value(expression);
+            return new Run(bindings ?? Empty, stepLimit, container ?? string.Empty, patternTime).Value(expression);
         }
         catch (Spent)
         {
             // The whole run stops: an error caught by || or && part way would make the answer depend on the limit.
             return Errors.Steps(stepLimit);
+        }
+        catch (Slow slow)
+        {
+            // Likewise for time: a run whose patterns took their second stops, whatever an operator would absorb.
+            return slow.Error;
         }
     }
 
@@ -67,14 +90,23 @@ public static class Evaluator
 
     private sealed class Spent : Exception;
 
-    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container)
+    /// <summary>Why a run stopped: its patterns took their time. Private, and always caught by <see cref="Evaluate(Expr, IReadOnlyDictionary{string, Value}, long, string, TimeSpan)"/>.</summary>
+    private sealed class Slow(ErrorValue error) : Exception
+    {
+        public ErrorValue Error { get; } = error;
+    }
+
+    private sealed class Run(IReadOnlyDictionary<string, Value> bindings, long stepLimit, string container, TimeSpan patternTime)
     {
         private readonly List<KeyValuePair<string, Value>> _scope = [];
-        private Action<long>? _spend;
+        /// <summary>Marks the list buffers this run may append to (<see cref="ListValue.Join"/>); no other run has it.</summary>
+        private readonly object _owner = new();
         private long _steps;
+        private TimeSpan _patternTime = patternTime;
 
         private void Spend(long steps)
         {
+            // Compared before adding, so a weight near long.MaxValue can't overflow the count back under the limit.
             if (steps > stepLimit - _steps)
             {
                 throw new Spent();
@@ -95,7 +127,7 @@ public static class Evaluator
             IdentifierExpr i => Name(i.Name),
             SelectExpr { IsTest: true } s => ValueOperations.Has(Value(s.Operand), s.Field),
             SelectExpr s => Qualified(s) ?? ValueOperations.Select(Value(s.Operand), s.Field),
-            ListExpr l when l.OptionalIndices.Count == 0 => Values.Value.List(l.Elements.Select(Value).ToList()),
+            ListExpr l when l.OptionalIndices.Count == 0 => Built(Values.Value.List(l.Elements.Select(Value).ToList())),
             ListExpr l => List(l),
             MapExpr m => Map(m),
             ComprehensionExpr c => Loop(c),
@@ -123,7 +155,7 @@ public static class Evaluator
                 items.Add(item);
             }
 
-            return Values.Value.List(items);
+            return Built(Values.Value.List(items));
         }
 
         /// <summary>A map, whose optional entries, <c>{?k: x}</c>, add their value, or nothing when it has none.</summary>
@@ -147,8 +179,15 @@ public static class Evaluator
                 entries.Add(new(key, value));
             }
 
-            return Values.Value.Map(entries);
+            return Built(Values.Value.Map(entries));
         }
+
+        /// <summary>
+        /// A value the run built, which may hold no more than the step limit: sharing lets a few steps build
+        /// <c>[a, a]</c> of <c>[a, a]</c>…, whose weight doubles each time, and anything that walked it would run unbounded.
+        /// </summary>
+        private Value Built(Value value)
+            => value.Weight > stepLimit ? throw new Spent() : value;
 
         /// <summary>The value bound to the dotted name a selection spells (see <see cref="QualifiedNames"/>), or <c>null</c>.</summary>
         /// <remarks>Without a container or a dotted binding no selection can name a variable, so it costs nothing then.</remarks>
@@ -308,15 +347,109 @@ public static class Evaluator
 
             if (call.Function == Parser.MapInsert && plain && args.Count == 3)
             {
-                // transformMap's step: the running map, copied with one more entry, so it is charged like a join.
-                var built = ValueOperations.Insert(Value(args[0]), Value(args[1]), Value(args[2]));
+                // transformMap's step: the running map with one more entry, appended to a buffer this run owns but
+                // charged for every entry as if copied, like a join.
+                var built = ValueOperations.Insert(Value(args[0]), Value(args[1]), Value(args[2]), _owner);
                 Spend(built is MapValue m ? m.Count : 0);
-                return built;
+                return Built(built);
             }
 
             var target = call.Target is null ? null : Value(call.Target);
             var values = args.Select(Value).ToList();
-            return Functions.Apply(call.Function, target, values, _spend ??= Spend);
+            if (call.Function == Operators.Add && target is null && values.Count == 2)
+            {
+                // Charge before joining so a rejected join never allocates its result; a loop of joins still pays
+                // as if it copied, keeping the logical step limit independent of the buffer reuse below.
+                Spend((values[0], values[1]) switch
+                {
+                    (ListValue a, ListValue b) => (long)a.Items.Count + b.Items.Count,
+                    (StringValue a, StringValue b) => (long)a.Text.Length + b.Text.Length,
+                    (BytesValue a, BytesValue b) => (long)a.Length + b.Length,
+                    _ => 0,
+                });
+            }
+
+            // Two lists join into a buffer this run owns, so a loop of joins (map, filter) appends rather than copies.
+            var result = call.Function == Operators.Add && target is null && values.Count == 2 && values[0] is ListValue head && values[1] is ListValue tail
+                ? head.Join(tail, _owner)
+                : Apply(call.Function, target, values);
+            return call.Function == Operators.Add ? Built(result) : result;
+        }
+
+        /// <summary>
+        /// A function applied, charged for what it is given: a step for each item and character of its operands, since
+        /// it may read them all. Those that read a fixed part cost nothing more: an index (which pays for its key), the
+        /// size of a list or map, <c>dyn</c>, <c>type</c> and the optionals; <c>+</c> pays for what it builds;
+        /// <c>==</c> reads no further than the smaller side, and <c>in</c> on a map hashes only the key.
+        /// </summary>
+        private static readonly HashSet<string> Fixed = new(StringComparer.Ordinal)
+        {
+            Operators.Add, "dyn", "type", Optionals.Of, Optionals.OfNonZeroValue, Operators.OptionalSelect, "hasValue", "value",
+        };
+
+        private Value Apply(string function, Value? target, List<Value> values)
+        {
+            switch (function, target, values.Count)
+            {
+                case ("matches", { } text, 1):
+                    return Matches(text, values[0]);
+                case ("matches", null, 2):
+                    return Matches(values[0], values[1]);
+                default:
+                    Charge(function, target, values);
+                    return Functions.Apply(function, target, values);
+            }
+        }
+
+        /// <summary>What <see cref="Apply"/> charges a function other than <c>matches</c>; operators always have their operands.</summary>
+        private void Charge(string function, Value? target, List<Value> values)
+        {
+            // Kept under seven labels, so the compiler writes no hash table with branches no input can reach.
+            switch (function)
+            {
+                case Operators.Equal or Operators.NotEqual when values.Count == 2:
+                    Spend(Math.Min(values[0].Weight, values[1].Weight) - 1);
+                    return;
+                case Operators.In when values.Count == 2:
+                    Spend((values[1] is ListValue ? values[1] : values[0]).Weight - 1);
+                    return;
+                case Operators.Index or Operators.OptionalIndex when values.Count == 2:
+                    Spend(values[1].Weight - 1);
+                    return;
+                case "size" when !values.Append(target).Any(static value => value is StringValue):
+                    return;
+            }
+
+            if (Fixed.Contains(function))
+            {
+                return;
+            }
+
+            Spend((target?.Weight ?? 1) - 1);
+            foreach (var value in values)
+            {
+                Spend(value.Weight - 1);
+            }
+        }
+
+        /// <summary>
+        /// <c>matches</c>, within the time the run's patterns have left: the call that uses the last of it, or times out,
+        /// stops the run (PM0311), so a loop of slow patterns costs one second in all, not one each.
+        /// </summary>
+        private Value Matches(Value text, Value pattern)
+        {
+            if (text is not StringValue || pattern is not StringValue written)
+            {
+                // An error, or a value that isn't a string: no pattern runs.
+                return ValueOperations.Matches(text, pattern);
+            }
+
+            Spend(text.Weight - 1);
+            Spend(pattern.Weight - 1);
+            var clock = Stopwatch.StartNew();
+            var matched = ValueOperations.Matches(text, pattern, _patternTime);
+            _patternTime = matched is ErrorValue { Code: Errors.PatternTimeout } ? TimeSpan.Zero : _patternTime - clock.Elapsed;
+            return _patternTime <= TimeSpan.Zero ? throw new Slow(Errors.PatternTooSlow(written.Text)) : matched;
         }
     }
 }

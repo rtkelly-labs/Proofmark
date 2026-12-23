@@ -86,7 +86,7 @@ public sealed class ValuesFuzz
         var text = Quoting.Bounded(largeString);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(60, rendered.Length);
-        Assert.EndsWith("...", rendered, StringComparison.Ordinal);
+        Assert.EndsWith("…", rendered, StringComparison.Ordinal);
         Assert.Equal(60, text.Length);
         Assert.True(allocated < 100_000, $"bounded rendering allocated {allocated} bytes");
     }

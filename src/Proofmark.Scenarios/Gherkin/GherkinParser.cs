@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 using static Proofmark.Scenarios.Gherkin.GherkinLineKind;
 
 namespace Proofmark.Scenarios.Gherkin;
@@ -318,7 +319,7 @@ internal sealed class GherkinReader
         // Cucumber reports the language and reads the line on as a comment.
         Report(
             "PM0614",
-            $"'{Strings.Quote(language)}' is not a supported language; Proofmark reads English Gherkin only",
+            $"'{Excerpt.Of(language)}' is not a supported language; Proofmark reads English Gherkin only",
             line,
             line.Indent,
             line.Trimmed.Length);
@@ -478,7 +479,7 @@ internal sealed class GherkinReader
             }
 
             var tag = line.Text.Substring(badTag, end - badTag).Trim();
-            Report("PM0613", $"'{Strings.Quote(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length, tags: true);
+            Report("PM0613", $"'{Excerpt.Of(tag)}' is not a tag: a tag can't contain whitespace", line, badTag, tag.Length, tags: true);
         }
 
         switch (_state)
@@ -581,7 +582,7 @@ internal sealed class GherkinReader
     private void Unexpected(GherkinLineKind[] expected, GherkinLine line)
     {
         var found = line.Trimmed;
-        Report("PM0610", $"'{Strings.Quote(found)}' can't come here; expected {Describe(expected)}", line, line.Indent, found.Length);
+        Report("PM0610", $"'{Excerpt.Of(found)}' can't come here; expected {Describe(expected)}", line, line.Indent, found.Length);
         _details.Add(new GherkinErrorDetail(EquatableList.Of(expected), found));
     }
 

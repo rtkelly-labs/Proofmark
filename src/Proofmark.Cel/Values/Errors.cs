@@ -78,6 +78,9 @@ internal static class Errors
     public static ErrorValue NotWhole(Value index)
         => new(BadIndex, $"a list index must be a whole number, but it was {Quoting.Bounded(index)}");
 
+    public static ErrorValue DeepValue(int limit)
+        => new(TooDeep, $"the value nests more than {limit.ToString(CultureInfo.InvariantCulture)} levels deep");
+
     public static ErrorValue Deep(int limit)
         => new(TooDeep, $"the expression nests more than {limit.ToString(CultureInfo.InvariantCulture)} levels deep");
 

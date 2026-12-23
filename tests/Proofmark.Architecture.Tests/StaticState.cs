@@ -19,7 +19,6 @@ public sealed class StaticState
     private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal)
     {
         ["Proofmark.Testing.ClaimProjections.Projections"] = "the projections generated tests register, keyed by type",
-        ["Proofmark.Generator.Binding.ClaimDiagnostics.Descriptors"] = "caches diagnostic descriptors by code",
     };
 
     private static readonly HashSet<string> Mutators = new(StringComparer.Ordinal)

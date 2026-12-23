@@ -113,7 +113,11 @@ public static partial class ValueOperations
     public static Value EndsWith(Value text, Value suffix)
         => Text(text, suffix, "endsWith()", static (a, b) => a.EndsWith(b, StringComparison.Ordinal));
 
-    /// <summary>Searches a string using the supported subset of regular expressions. Invalid patterns and one-second timeouts return errors.</summary>
+    /// <summary>
+    /// Whether a regular expression matches anywhere in a string. A pattern that is invalid, or slower than a second, is
+    /// an error. Where the runtime has it (.NET 7 and later) the pattern runs on .NET's non-backtracking engine, which
+    /// takes time linear in the string and, like CEL's RE2, refuses backreferences, lookarounds and atomic groups.
+    /// </summary>
     /// <param name="text">The string tested.</param>
     /// <param name="pattern">The regular expression.</param>
     /// <returns><c>"tea".matches("^t.a$") ──▶ true</c>, <c>"tea".matches("(") ──▶ error</c>.</returns>
@@ -133,23 +137,26 @@ public static partial class ValueOperations
 
         try
         {
-            return TranslatePattern(p.Text) is { } translated
-                ? Value.Of(Regex.IsMatch(s.Text, translated, RegexOptions.CultureInvariant, limit))
+            return TranslatePattern(p.Text, out var usesLookaround) is { } translated
+                ? Value.Of(Regex.IsMatch(s.Text, translated, usesLookaround ? RegexOptions.CultureInvariant : PatternEngine, limit))
                 : Errors.Pattern(p.Text);
         }
         catch (RegexMatchTimeoutException)
         {
             return Errors.PatternTooSlow(p.Text);
         }
-        catch (ArgumentException)
+        catch (Exception refused) when (refused is ArgumentException or NotSupportedException)
         {
+            // The non-backtracking engine refuses what RE2 refuses (a backreference, a lookaround), and a pattern whose
+            // automaton would be too large to build, such as (a{100}){100}.
             return Errors.Pattern(p.Text);
         }
     }
 
     // Adapt ASCII classes, scalar dots and end anchors where .NET regex semantics differ.
-    private static string? TranslatePattern(string pattern)
+    private static string? TranslatePattern(string pattern, out bool usesLookaround)
     {
+        usesLookaround = false;
         if (pattern.IndexOfAny(['\\', '$', '.', '(']) < 0)
         {
             return pattern;
@@ -158,7 +165,8 @@ public static partial class ValueOperations
         var result = new StringBuilder(pattern.Length);
         var inClass = false;
         var multiline = false;
-        var scopes = new Stack<bool>();
+        var singleline = false;
+        var scopes = new Stack<(bool Multiline, bool Singleline)>();
         for (var i = 0; i < pattern.Length; i++)
         {
             var c = pattern[i];
@@ -168,6 +176,11 @@ public static partial class ValueOperations
                 if (!inClass && next is 'k' or >= '1' and <= '9')
                 {
                     return null;
+                }
+
+                if (!inClass && next is 'b' or 'B')
+                {
+                    usesLookaround = true;
                 }
 
                 var replacement = next switch
@@ -230,16 +243,18 @@ public static partial class ValueOperations
                     return null;
                 }
 
-                if (TryFlags(pattern, i, multiline, out var consumed, out var nextMultiline))
+                if (TryFlags(pattern, i, multiline, singleline, out var consumed, out var nextMultiline, out var nextSingleline))
                 {
                     if (pattern[i + consumed - 1] == ')')
                     {
                         multiline = nextMultiline;
+                        singleline = nextSingleline;
                     }
                     else
                     {
-                        scopes.Push(multiline);
+                        scopes.Push((multiline, singleline));
                         multiline = nextMultiline;
+                        singleline = nextSingleline;
                     }
 
                     _ = result.Append(pattern, i, consumed);
@@ -247,7 +262,7 @@ public static partial class ValueOperations
                     continue;
                 }
 
-                scopes.Push(multiline);
+                scopes.Push((multiline, singleline));
                 _ = result.Append('(');
                 continue;
             }
@@ -256,7 +271,7 @@ public static partial class ValueOperations
             {
                 if (scopes.Count > 0)
                 {
-                    multiline = scopes.Pop();
+                    (multiline, singleline) = scopes.Pop();
                 }
 
                 _ = result.Append(')');
@@ -265,8 +280,10 @@ public static partial class ValueOperations
 
             if (c == '.')
             {
-                // Keep a surrogate pair together under quantifiers and preserve the current single-line flag.
-                _ = result.Append(@"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|(?![\uD800-\uDFFF]).)");
+                // Keep a surrogate pair together under quantifiers without lookarounds so NonBacktracking accepts it.
+                _ = result.Append(singleline
+                    ? @"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u0000-\uD7FF\uE000-\uFFFF])"
+                    : @"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u0000-\u0009\u000B-\uD7FF\uE000-\uFFFF])");
                 continue;
             }
 
@@ -282,10 +299,11 @@ public static partial class ValueOperations
         return result.ToString();
     }
 
-    private static bool TryFlags(string pattern, int open, bool multiline, out int consumed, out bool nextMultiline)
+    private static bool TryFlags(string pattern, int open, bool multiline, bool singleline, out int consumed, out bool nextMultiline, out bool nextSingleline)
     {
         consumed = 0;
         nextMultiline = multiline;
+        nextSingleline = singleline;
         var i = open + 1;
         if (i >= pattern.Length || pattern[i] != '?')
         {
@@ -294,8 +312,10 @@ public static partial class ValueOperations
 
         i++;
         var start = i;
-        var enable = false;
-        var disable = false;
+        var enableM = false;
+        var disableM = false;
+        var enableS = false;
+        var disableS = false;
         var dash = false;
         while (i < pattern.Length && (char.IsLetter(pattern[i]) || pattern[i] == '-'))
         {
@@ -307,11 +327,22 @@ public static partial class ValueOperations
             {
                 if (dash)
                 {
-                    disable = true;
+                    disableM = true;
                 }
                 else
                 {
-                    enable = true;
+                    enableM = true;
+                }
+            }
+            else if (pattern[i] == 's')
+            {
+                if (dash)
+                {
+                    disableS = true;
+                }
+                else
+                {
+                    enableS = true;
                 }
             }
 
@@ -323,21 +354,55 @@ public static partial class ValueOperations
             return false;
         }
 
-        if (enable)
+        if (enableM)
         {
             nextMultiline = true;
         }
 
-        if (disable)
+        if (disableM)
         {
             nextMultiline = false;
+        }
+
+        if (enableS)
+        {
+            nextSingleline = true;
+        }
+
+        if (disableS)
+        {
+            nextSingleline = false;
         }
 
         consumed = i - open + 1;
         return true;
     }
 
-    private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
+    /// <summary>
+    /// The options patterns run with: <c>RegexOptions.NonBacktracking</c> (1024, which netstandard2.0 does not name)
+    /// where the runtime accepts it, so no pattern backtracks exponentially; otherwise the backtracking engine, held to
+    /// its time limit.
+    /// </summary>
+    internal static readonly RegexOptions PatternEngine = Engine(static options => _ = new Regex("a", options));
+
+    /// <summary>The non-backtracking engine if <paramref name="build"/> accepts it, else the backtracking one.</summary>
+    internal static RegexOptions Engine(Action<RegexOptions> build)
+    {
+        const RegexOptions linear = (RegexOptions)1024 | RegexOptions.CultureInvariant;
+        try
+        {
+            build(linear);
+            return linear;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // .NET Framework and .NET 6 and earlier have no such option.
+            return RegexOptions.CultureInvariant;
+        }
+    }
+
+    /// <summary>How long a pattern may run; in the evaluator, how long all of a run's patterns may run together.</summary>
+    internal static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
 
     private static Value Text(Value text, Value part, string function, Func<string, string, bool> test)
         => Failed(text, part) ?? (text, part) switch

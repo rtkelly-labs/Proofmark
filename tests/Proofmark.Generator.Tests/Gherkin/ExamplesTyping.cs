@@ -22,7 +22,7 @@ public sealed class ExamplesTyping
     [Fact]
     public void A_long_cell_is_cut_at_sixty_characters_in_a_row_name() =>
         Assert.Equal(
-            "Pay [row 1: note = " + new string('a', 60) + "…]",
+            "Pay [row 1: note = " + new string('a', 59) + "…]",
             GherkinExamples.RowDisplayName("Pay", 1, ["note"], [new string('a', 61)]));
 
     [Fact]

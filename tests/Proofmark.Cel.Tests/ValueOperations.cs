@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Proofmark.Values;
 using Xunit;
 using Ops = Proofmark.Values.ValueOperations;
@@ -274,6 +275,10 @@ public sealed class ValueOperations
     [InlineData("'tea'.matches(1)", "error(PM0305 matches() needs two strings, but got an int)")]
     [InlineData("(1).matches('a')", "error(PM0305 matches() needs two strings, but got an int)")]
     [InlineData("'a'.matches(1 / 0)", "error(PM0302 1 / 0 divides by zero)")]
+    [InlineData("'aa'.matches('(a)\\\\1')", "error(PM0310 matches() can't use \"(a)\\\\1\": it isn't a valid regular expression)")]
+    [InlineData("'ab'.matches('a(?=b)')", "error(PM0310 matches() can't use \"a(?=b)\": it isn't a valid regular expression)")]
+    [InlineData("'a'.matches('(a{100}){100}')", "error(PM0310 matches() can't use \"(a{100}){100}\": it isn't a valid regular expression)")]
+    [InlineData("('a' + 'a').matches('^(a+)+$')", "true")]
     public void Strings(string expression, string value) => Assert.Equal(value, Scenario.Runs(expression).ToString());
 
     [Fact]
@@ -291,7 +296,22 @@ public sealed class ValueOperations
     public void A_pattern_slower_than_its_limit_is_an_error()
         => Assert.Equal(
             "error(PM0311 matches() gave up on \"(a+)+$\": it took longer than a second)",
-            Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$"), TimeSpan.FromMilliseconds(1)).ToString());
+            Ops.Matches(Value.Of(new string('a', 10_000_000) + "!"), Value.Of("(a+)+$"), TimeSpan.FromTicks(1)).ToString());
+
+    [Fact]
+    public void Patterns_run_in_linear_time_so_nested_repeats_never_backtrack()
+    {
+        // (a+)+$ on 5,000 a's and a '!' backtracks exponentially; the non-backtracking engine answers at once.
+        Assert.Equal(RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, Ops.PatternEngine);
+        Assert.Equal("false", Ops.Matches(Value.Of(new string('a', 5000) + "!"), Value.Of("(a+)+$")).ToString());
+    }
+
+    [Fact]
+    public void A_runtime_without_the_linear_engine_backtracks_within_its_time_limit()
+    {
+        Assert.Equal(RegexOptions.CultureInvariant, Ops.Engine(static _ => throw new ArgumentOutOfRangeException("options")));
+        Assert.Equal(RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, Ops.Engine(static _ => { }));
+    }
 
     [Fact]
     public void Option_groups_and_invalid_patterns_translate_without_throwing()
@@ -603,12 +623,12 @@ public sealed class ValueOperations
 
         var longString = Value.Of(new string('a', 59) + "\"z");
         Assert.Equal(Quoting.Bounded(longString.ToString()), Quoting.Bounded(longString));
-        Assert.EndsWith("...", Quoting.Bounded(longString), StringComparison.Ordinal);
+        Assert.EndsWith("…", Quoting.Bounded(longString), StringComparison.Ordinal);
         var longBytes = Value.OfBytes(Enumerable.Repeat((byte)0, 40));
         Assert.Equal(Quoting.Bounded(longBytes.ToString()), Quoting.Bounded(longBytes));
         var longList = Value.List(Enumerable.Range(0, 50).Select(static i => Value.Of((long)i)));
         Assert.Equal(Quoting.Bounded(longList.ToString()), Quoting.Bounded(longList));
-        Assert.EndsWith("...", Quoting.Bounded(longList), StringComparison.Ordinal);
+        Assert.EndsWith("…", Quoting.Bounded(longList), StringComparison.Ordinal);
         var longMap = Value.Map(Enumerable.Range(0, 30).Select(static i => new KeyValuePair<Value, Value>(Value.Of((long)i), Value.Of("value"))));
         Assert.Equal(Quoting.Bounded(longMap.ToString()), Quoting.Bounded(longMap));
         var longError = Value.Error("CODE", new string('m', 70));

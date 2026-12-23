@@ -1,4 +1,5 @@
 using Proofmark.Expressions;
+using Proofmark.Scenarios.Common;
 using Proofmark.Scenarios.Gherkin;
 
 namespace Proofmark.Scenarios;
@@ -138,7 +139,7 @@ internal sealed class ScenarioBuilder(
             {
                 Refuse(
                     "PM0608",
-                    $"a Background holds Given steps only; move '{Strings.Quote(step.Keyword.Trim())} {Strings.Quote(step.Text)}' into a scenario",
+                    $"a Background holds Given steps only; move '{Excerpt.Of(step.Keyword.Trim())} {Excerpt.Of(step.Text)}' into a scenario",
                     step.Location,
                     step.Keyword.Length + step.Text.Length);
                 continue;
@@ -163,7 +164,7 @@ internal sealed class ScenarioBuilder(
                     new Source(text),
                     new Span(at, at + name.Length),
                     new Span(first.At, first.At),
-                    place => $"'{Strings.Quote(name)}' is already defined at {place}; give each definition its own name"));
+                    place => $"'{Excerpt.Of(name)}' is already defined at {place}; give each definition its own name"));
                 continue;
             }
 
@@ -406,7 +407,7 @@ internal sealed class ScenarioBuilder(
                 {
                     Refuse(
                         "PM0630",
-                        $"'{Strings.Quote(cell.Value)}' is not a name; an Examples column is a name, e.g. answer",
+                        $"'{Excerpt.Of(cell.Value)}' is not a name; an Examples column is a name, e.g. answer",
                         cell.Location,
                         Math.Max(RawLength(cell), 1));
                 }
@@ -560,7 +561,7 @@ internal sealed class ScenarioBuilder(
                 {
                     builder.Refuse(
                         "PM0603",
-                        $"'<{Strings.Quote(name)}>' has no Examples column; the columns are: {Listed(block.Columns)}",
+                        $"'<{Excerpt.Of(name)}>' has no Examples column; the columns are: {Listed(block.Columns)}",
                         new Position(step.TextLocation.Line, step.TextLocation.Column + open.Span.Start),
                         end - open.Span.Start);
                 }

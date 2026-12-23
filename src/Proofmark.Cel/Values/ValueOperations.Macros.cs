@@ -8,7 +8,7 @@ public static partial class ValueOperations
     /// </summary>
     /// <param name="range">The list or map.</param>
     /// <param name="predicate">The condition, given each item.</param>
-    /// <returns><c>[1, 2].all(x, x > 0) ──▶ true</c>, <c>[0, 1].all(x, 1 / x > 0) ──▶ false</c>.</returns>
+    /// <returns><c>[1, 2].all(x, x > 0) ──▶ true</c>, <c>[0, -1].all(x, 1 / x > 0) ──▶ false</c>.</returns>
     public static Value All(Value range, Func<Value, Value> predicate) => Quantify(range, predicate, absorbing: false, "all()");
 
     /// <summary>
@@ -86,7 +86,7 @@ public static partial class ValueOperations
             }
         }
 
-        return new ListValue(results);
+        return Value.Nested(new ListValue(results));
     }
 
     /// <summary><c>range.filter(x, p)</c>: the list of items for which the condition is <c>true</c>.</summary>
@@ -106,8 +106,8 @@ public static partial class ValueOperations
     /// <c>transformMap</c>'s step: the map with one more entry. The keys come from the map looped over, so they are
     /// already keys and never repeat; an error in the value is the result.
     /// </summary>
-    internal static Value Insert(Value map, Value key, Value value)
-        => Failed(map, value) ?? MapValue.Create([.. ((MapValue)map).Entries, new KeyValuePair<Value, Value>(key, value)]);
+    internal static Value Insert(Value map, Value key, Value value, object owner)
+        => Failed(map, value) ?? ((MapValue)map).Insert(key, value, owner);
 
     private static Value Fail(Value range, string macro) => range as ErrorValue ?? Errors.Needs(macro, "a list or a map", range);
 

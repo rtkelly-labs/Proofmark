@@ -13,6 +13,7 @@ namespace Proofmark.Generator.Tests.Binding;
 /// Binding reruns at every compilation, since an edit anywhere can change what a claim binds to; its result is
 /// equatable, so the output step, which adds the tests, reruns only when the tests change.
 /// </summary>
+[Collection(Alone.Name)]
 public sealed class BindingCosts
 {
     private const string Calc = """
@@ -144,4 +145,14 @@ public sealed class BindingCosts
         var at = text.ToString().IndexOf(find, StringComparison.Ordinal);
         return tree.WithChangedText(text.WithChanges(new TextChange(new TextSpan(at, find.Length), replace)));
     }
+}
+
+/// <summary>
+/// Classes that measure allocation run alone, after the parallel suites: Roslyn pools objects across threads, so a
+/// suite running beside a measurement drains the pools and the measured thread allocates what it would have reused.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class Alone
+{
+    public const string Name = "Measured alone";
 }
