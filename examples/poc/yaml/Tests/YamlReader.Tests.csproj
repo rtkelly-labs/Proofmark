@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <ProofmarkPackageVersion Condition="'$(ProofmarkPackageVersion)' == ''">0.0.0-dev</ProofmarkPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageReference Include="Proofmark.Testing" Version="$(ProofmarkPackageVersion)" />
+    <ProjectReference Include="../Library/YamlReader.csproj" />
+    <ProofmarkDocProject Include="../Library/YamlReader.csproj" />
+  </ItemGroup>
+</Project>
