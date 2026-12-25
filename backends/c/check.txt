@@ -1,0 +1,5 @@
+# What CI runs for the C backend, in this folder; docs/18-backends.md quotes it.
+cmake -S . -B build/check -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS=-fsanitize=address,undefined
+cmake --build build/check --parallel 2
+proofmark conform -- build/check/kit
+ctest --test-dir build/check --output-on-failure

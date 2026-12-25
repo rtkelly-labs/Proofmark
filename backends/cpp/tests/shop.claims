@@ -1,0 +1,47 @@
+# What C++ has: exception hierarchies, references, smart pointers, tuples, chrono and overloads.
+Shop.price
+    "tea" -- price() --> 250
+    "cake" -- price() --> throws NotFound
+    "cake" -- price() --> throws ShopError
+    "cake" -- price() --> throws std.exception
+    "" -- price() --> throws int
+
+Shop.recover
+    recover(() => price("cake")) --> "NotFound: cake"
+    recover(() => 5) --> "5"
+
+Shop.at
+    [1, 2], 1u -- at() --> 2
+    [1, 2], 2u -- at() --> throws std.out_of_range
+
+Shop.small
+    100 -- small() --> 101
+
+Shop.tenth
+    tenth() --> 0.1
+
+Shop.pair
+    3 -- pair() --> [3, "3"]
+
+Shop.later
+    timestamp("2024-02-28T23:59:59.5Z"), duration("1.5s") -- later() --> timestamp("2024-02-29T00:00:01Z")
+    timestamp("1969-12-31T00:00:00Z"), duration("-1.5s") -- later() --> timestamp("1969-12-30T23:59:58.5Z")
+
+Shop.bytes
+    b"\x00\xff" -- bytes() --> b"\xff\x00"
+
+Shop.open
+    "Ana" -- open() --> {"owner": "Ana", "count": 0}
+    "" -- open() --> null
+
+Cart.add
+    (cart = Cart("Ana"))
+    cart -- add(3) --> cart.count    given add(cart, 1) --> 1
+    cart -- add(3) --> 7    given Shop.fill(cart, 4) --> null
+
+Shop.fill
+    (cart = Cart("Ana"))
+    cart -- fill(4) --> runs    given Cart.add(cart, 1) --> 1
+
+Shop.newest
+    [Cart("Ana"), Cart("Bo")] -- newest() --> Cart("Bo")

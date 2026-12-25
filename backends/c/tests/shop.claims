@@ -1,0 +1,27 @@
+# What C has: error codes given names, null pointers, structs changed in place, and numbers of every width.
+Shop.price
+    "tea" -- price() --> 250
+    "cake" -- price() --> throws NotFound
+    null -- price() --> throws NotFound
+
+Shop.narrow
+    2147483647 -- narrow() --> 2147483647
+
+Shop.mean
+    [1.0, 2.0, 4.5] -- mean() --> 2.5
+    [1, 2] -- mean() --> 1.5
+
+Shop.later
+    timestamp("2024-02-28T23:59:59.5Z"), duration("1.5s") -- later() --> timestamp("2024-02-29T00:00:01Z")
+    timestamp("1969-12-31T00:00:00Z"), duration("-1s") -- later() --> timestamp("1969-12-30T23:59:59Z")
+
+Shop.latin
+    latin() --> b"caf\xe9"
+
+Shop.sort
+    [3, 1, 2] -- sort((a, b) => b - a) --> [3, 2, 1]
+    [3, 1, 2] -- sort((a, b) => a - b) --> [1, 2, 3]
+
+Cart.add
+    (cart = Cart())
+    cart -- add(3) --> cart.count    given add(cart, 1) --> 1

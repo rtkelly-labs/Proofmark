@@ -4,7 +4,7 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
-Backends for Python, JavaScript, TypeScript, Java, Go and Rust are in `backends/`.
+Backends for Python, JavaScript, TypeScript, Java, Go, Rust, C and C++ are in `backends/`.
 
 The same file runs against each of them:
 
@@ -120,6 +120,33 @@ fn main() {
 
 `object!(Cart { owner, names })` lets claims hold a type and read those fields. An `Err` is what `throws` names, by its type
 or its variant; a panic is `throws panic`; an `Option` parameter may be left out; `Rest<T>` takes the arguments left over.
+
+## C and C++
+
+Both register each member under its signature, and the program that does is the test: run it, or add it to CTest. In C a
+function of a few lines reads the arguments and gives the value:
+
+```c from backends/c/example/shop.c
+static pm_value shop_price(const pm_value *a, size_t count) {
+    (void)count;
+    return pm_int(found(pm_to_string(a[0])));
+}
+```
+
+```c from backends/c/example/shop.c
+    pm_function(shop, "Shop.price(name: string) -> int", shop_price);
+```
+
+C++ reads the types from the function itself, and an exception is what `throws` names, by its type or a base's:
+
+```cpp from backends/cpp/example/shop.cpp
+        .function("Shop.price", {"name"}, price)
+        .function("Shop.total", {"names", "discount"}, total)
+        .function("Shop.receipt", {"names", "line"}, receipt);
+    return shop.claims(argc, argv, "../example/shop.claims");
+```
+
+Both need POSIX: they do not build on Windows.
 
 ## What differs from C#
 
