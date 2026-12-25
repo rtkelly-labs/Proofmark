@@ -4,7 +4,7 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
-Backends for Python, JavaScript and TypeScript are in `backends/`.
+Backends for Python, JavaScript, TypeScript and Java are in `backends/`.
 
 The same file runs against each of them:
 
@@ -68,6 +68,22 @@ claims(test, ["../example/shop.claims"], ["example/shop.mjs"]);
 ```
 
 A whole number crosses as an `int`, so an outcome of `2.0` is written `2`. A promise is awaited.
+
+## Java
+
+Classes are found on the class path, by simple name under a `using` line or by full name. Compile the code under test
+with `-parameters`, so labelled inputs have names to match.
+
+```bash from backends/java/check.txt
+proofmark run ../example/shop.claims -- java -cp target/classes:target/test-classes proofmark.Backend
+```
+
+```java from backends/java/src/test/java/ClaimsTest.java
+    @TestFactory
+    Stream<DynamicTest> claims() {
+        return Claims.run("../example/shop.claims").stream().map(claim -> dynamicTest(claim.name(), claim::check));
+    }
+```
 
 ## What differs from C#
 
