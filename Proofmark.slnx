@@ -5,6 +5,7 @@
     <Project Path="src/Proofmark.Hosting/Proofmark.Hosting.csproj" />
     <Project Path="src/Proofmark.Generator/Proofmark.Generator.csproj" />
     <Project Path="src/Proofmark.Testing/Proofmark.Testing.csproj" />
+    <Project Path="src/Proofmark.Backends/Proofmark.Backends.csproj" />
     <Project Path="src/Proofmark.Tool/Proofmark.Tool.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -14,6 +15,8 @@
     <Project Path="tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj" />
     <Project Path="tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj" />
     <Project Path="tests/Proofmark.Architecture.Tests/Proofmark.Architecture.Tests.csproj" />
+    <Project Path="tests/Proofmark.KitBackend/Proofmark.KitBackend.csproj" />
+    <Project Path="tests/Proofmark.Backends.Tests/Proofmark.Backends.Tests.csproj" />
     <Project Path="tests/Proofmark.Tool.Tests/Proofmark.Tool.Tests.csproj" />
     <Project Path="tests/Proofmark.AotSmoke/Proofmark.AotSmoke.csproj" />
   </Folder>

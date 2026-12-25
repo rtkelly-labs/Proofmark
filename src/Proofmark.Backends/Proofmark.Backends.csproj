@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The engine for languages other than C#: it reads a claim's lines, asks a backend process to bind and call the
+       member, and checks the outcome in CEL (docs/18-backends.md). It ships inside the `proofmark` command line. -->
+  <PropertyGroup>
+    <AssemblyName>Proofmark.Backends</AssemblyName>
+    <RootNamespace>Proofmark.Backends</RootNamespace>
+    <Description>Runs Proofmark claims against code in any language, through a backend process.</Description>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <!-- Its two exceptions are how a claim stops, always caught in this assembly: not public (CA1064), and made only with
+         what a result needs (CA1032). -->
+    <NoWarn>$(NoWarn);CA1032;CA1064</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Proofmark.Claims\Proofmark.Claims.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Proofmark.Tool" />
+    <InternalsVisibleTo Include="Proofmark.Tool.Tests" />
+    <InternalsVisibleTo Include="Proofmark.Backends.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One convention for quoting text in messages, shared by the assemblies that can't see each other's internals. -->
+    <Compile Include="../Shared/Excerpt.cs" Link="Shared/Excerpt.cs" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A backend the .NET suites run as a process: the conformance kit's library, and the Lab members they need beside
+       it. Not a test suite, though Common.Tests.props marks everything under tests/. -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <!-- Its one exception is how a member throws, caught in this program and made with all it needs (CA1032). -->
+    <NoWarn>$(NoWarn);CA1032</NoWarn>
+  </PropertyGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

@@ -741,6 +741,7 @@ Task("Cultures")
             "tests/Proofmark.Generator.Tests/Proofmark.Generator.Tests.csproj",
             "tests/Proofmark.Hosting.Tests/Proofmark.Hosting.Tests.csproj",
             "tests/Proofmark.Regression.Tests/Proofmark.Regression.Tests.csproj",
+            "tests/Proofmark.Backends.Tests/Proofmark.Backends.Tests.csproj",
             "tests/Proofmark.Tool.Tests/Proofmark.Tool.Tests.csproj",
         };
         var ciProp = isCi ? " -p:ContinuousIntegrationBuild=true" : "";
@@ -780,10 +781,10 @@ Task("CoverageFrameworks")
         // Proofmark.Testing and the proofmark tool have no netstandard2.0 build; the netstandard2.0 run leaves them out.
         var assemblies = netStandard
             ? new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Hosting" }
-            : new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting", "Proofmark.Tool" };
+            : new[] { "Proofmark.Cel", "Proofmark.Claims", "Proofmark.Generator", "Proofmark.Testing", "Proofmark.Hosting", "Proofmark.Backends", "Proofmark.Tool" };
         var suites = netStandard
             ? new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests" }
-            : new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Tool.Tests" };
+            : new[] { "Proofmark.Cel.Tests", "Proofmark.Claims.Tests", "Proofmark.Generator.Tests", "Proofmark.Hosting.Tests", "Proofmark.Backends.Tests", "Proofmark.Tool.Tests" };
         var results = System.IO.Path.GetFullPath(System.IO.Path.Combine(artifactsDir, "coverage", netStandard ? "netstandard2.0" : framework));
         CleanDirectory(results);
         var props = (netStandard ? " -p:ProofmarkAssets=netstandard2.0" : "") + " -p:ContinuousIntegrationBuild=false";

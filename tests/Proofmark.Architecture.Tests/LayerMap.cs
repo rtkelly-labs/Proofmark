@@ -6,7 +6,8 @@ namespace Proofmark.Architecture.Tests;
 //   level 1  Proofmark.Claims     the claims language, on the engine's seam
 //   level 0  Proofmark.Hosting    the host seam: the BCL alone, with its own document positions
 //   level 2  Proofmark.Generator  the C# backend: Claims, the engine's seam, and Roslyn
-//   level 3  Proofmark.Tool       the native AOT CLI, when present: Cel and Claims, no Roslyn
+//   level 2  Proofmark.Backends   every other language's engine: Claims and the engine's seam, and a backend process
+//   level 3  Proofmark.Tool       the native AOT CLI, when present: Cel, Claims and Backends, no Roslyn
 //   level 3  Proofmark.Testing    the runtime of generated tests: no Proofmark assembly; its package ships the generator
 // A layer references only layers below it, so there is no cycle. Seam lists the engine types a layer may use, and an
 // entry nothing uses fails, so a seam only narrows. Foreign is what a layer takes beyond the BCL, by assembly name.
@@ -121,10 +122,29 @@ internal static class LayerMap
                 "Proofmark.Values.Value",
             ],
         },
+        new("Proofmark.Backends", 2, ["Proofmark.Backends.**", "Proofmark"])
+        {
+            MayReference = [Engine, "Proofmark.Claims"],
+            // It reads a claim's expressions and evaluates the parts that call no backend member.
+            Seam =
+            [
+                "Proofmark.Evaluation.Evaluator",
+                "Proofmark.Expressions.CallExpr", "Proofmark.Expressions.ComprehensionExpr", "Proofmark.Expressions.ConstantExpr",
+                "Proofmark.Expressions.Expr", "Proofmark.Expressions.IdentifierExpr", "Proofmark.Expressions.LambdaExpr",
+                "Proofmark.Expressions.ListExpr", "Proofmark.Expressions.MapEntry",
+                "Proofmark.Expressions.MapExpr", "Proofmark.Expressions.ParseResult", "Proofmark.Expressions.Parser", "Proofmark.Expressions.Position",
+                "Proofmark.Expressions.SelectExpr", "Proofmark.Expressions.Span",
+                "Proofmark.Values.BoolValue", "Proofmark.Values.BytesValue", "Proofmark.Values.DoubleValue",
+                "Proofmark.Values.DurationValue", "Proofmark.Values.ErrorValue", "Proofmark.Values.IntValue",
+                "Proofmark.Values.ListValue", "Proofmark.Values.MapValue", "Proofmark.Values.StringValue",
+                "Proofmark.Values.TimestampValue", "Proofmark.Values.UintValue", "Proofmark.Values.Value",
+                "Proofmark.Values.ValueOperations",
+            ],
+        },
         new("Proofmark.Tool", 3, ["Proofmark.Tool.**", "Proofmark"])
         {
             // The CLI reads claims through Claims; it never holds a compilation.
-            MayReference = [Engine, "Proofmark.Claims"],
+            MayReference = [Engine, "Proofmark.Claims", "Proofmark.Backends"],
             Optional = true,
             Seam =
             [

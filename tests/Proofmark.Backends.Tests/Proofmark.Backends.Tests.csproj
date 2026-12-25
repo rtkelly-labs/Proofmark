@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The engine for other languages: its protocol against scripted messages, and its claims against a real backend
+       process (tests/Proofmark.KitBackend). Packages come from paket.references. -->
+  <PropertyGroup>
+    <!-- A connection disposes the channel it is given, which the analyser can't see through its constructor. -->
+    <NoWarn>$(NoWarn);CA2000</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Proofmark.Backends\Proofmark.Backends.csproj" />
+    <ProjectReference Include="..\Proofmark.KitBackend\Proofmark.KitBackend.csproj" />
+  </ItemGroup>
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>

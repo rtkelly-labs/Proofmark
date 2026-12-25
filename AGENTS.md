@@ -39,6 +39,8 @@ Proofmark is built in layers over one expression tree:
 - `src/Proofmark.{Cel,Claims,Hosting,Generator,Testing}/` — core libraries (proved by `tests/Skeleton/`,
   `tests/SkeletonCpm/`, `tests/Proofmark.DocTests/`, `samples/` and `realpackages/`), with package validation, `.snupkg` and PublicAPI tracking.
 - `src/Proofmark.Tool/` — NativeAOT `proofmark` CLI (`docs/17-cli.md`), `tests/Proofmark.Tool.Tests/`.
+- `src/Proofmark.Backends/` — the engine that runs claims against other languages, inside the CLI (`docs/18-backends.md`),
+  `tests/Proofmark.Backends.Tests/` over a C# backend process, `tests/Proofmark.KitBackend/`.
 - `tests/Proofmark.{Cel,Claims,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
   (unit, CsCheck laws, Verify traces, docs highlighting, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/`.
 - `Directory.Build.props` / `.targets` — import foundations' `Common.props`, `Common.Pack.props` and

@@ -14,6 +14,7 @@ missing `:`, PM0611 and PM0628) carries it as `Diagnostic.Related`, so a host ma
 | PM06xx–PM07xx | claim lines, blocks and Gherkin | |
 | PM08xx | wiring and fakes | [Wiring](./08-wiring.md) |
 | PM09xx | hosts | [Hosts](./13-hosts.md) |
+| PM10xx | claims on other languages | [Backends](./18-backends.md) |
 
 A doc claim that does not become a test is a build error at its line. While a library adopts Proofmark,
 `<ProofmarkClaimSeverity>warning</ProofmarkClaimSeverity>` makes the codes a claim's own text can cause (PM01xx, PM02xx,
@@ -241,3 +242,19 @@ Reported by `HostCatalog` at the document's first line; a host's own reading err
 | PM0902 | two hosts read `add.claims.yaml` | `a and b each read 'add.claims.yaml'; a document has one host, so narrow what all but one of them read` |
 | PM0903 | the host throws | `the yaml-claims host failed on 'add.claims.yaml'; the fault is in the host, not in the document` |
 | PM0904 | text mapped to `other.yaml` | `the yaml-claims host mapped text to 'other.yaml' while reading 'add.claims.yaml'; a host maps text into the document it read` |
+
+## Backends (PM10xx)
+
+Reported by `proofmark run`, whose claims are run by a language's [backend](./18-backends.md). A claim that does not hold
+is PM0501, PM0502 or PM0701 as in C#, and one that stops its backend is PM1002; every other code refuses the claim.
+
+| Code | Example | Message |
+|---|---|---|
+| PM1001 | `-- pyton -m proofmark shop` | `the backend did not start: 'pyton' can't run (No such file or directory)` |
+| PM1002 | `3 -- Kit.exit() --> runs`, which ends its process | `3 -- Kit.exit() --> runs does not hold: the backend stopped: it exited with code 3` |
+| PM1003 | a backend answers `{"value":5}` | `the backend sent a value it did not encode: 5 encodes no value; a number is {"int":"5"} or {"double":"1.5"}` |
+| PM1004 | `Shop.cost`, which `shop` lacks | `the Python backend has no member 'Shop.cost'; write the name it is found by, as docs/18-backends.md lists for each language` |
+| PM1005 | `2 -- add() --> 2` for `add(a: int, b: int)` | `(2) does not fit Kit.add(a: int, b: int) -> int: 'b' is missing` |
+| PM1006 | `1, 2 -- either() --> 1` for `(int, double)` and `(double, int)` | `(1, 2) fits more than one overload of Lab.either: Lab.either(a: int, b: double) -> string or Lab.either(a: double, b: int) -> string; name the one the block documents, such as Lab.either(_, int)` |
+| PM1008 | `2, 3 -- add() --> 5 given clock.now() == 1` | `'given clock.now() == 1' sets up a stand-in or a fake, which a backend can't build; pass the value or a lambda instead` |
+| PM1009 | `-- opaque() --> opaque() + 1` | `Opaque shows no fields, so CEL can't read it; call one of its members` |
