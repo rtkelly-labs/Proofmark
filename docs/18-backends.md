@@ -4,7 +4,7 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
-Backends for Python, JavaScript, TypeScript, Java, Go, Rust, C and C++ are in `backends/`.
+Backends for Python, JavaScript, TypeScript, Java, Go, Rust, C, C++ and PHP are in `backends/`.
 
 The same file runs against each of them:
 
@@ -147,6 +147,25 @@ C++ reads the types from the function itself, and an exception is what `throws` 
 ```
 
 Both need POSIX: they do not build on Windows.
+
+## PHP
+
+The files after `proofmark-php` load the code under test; for a Composer project that is `vendor/autoload.php`.
+
+```bash from backends/php/check.txt
+proofmark run ../example/shop.claims -- php bin/proofmark-php example/shop.php
+```
+
+`Claims::run` is a PHPUnit data provider:
+
+```php from backends/php/tests/ClaimsTest.php
+    public static function shop(): array
+    {
+        return Claims::run(['../example/shop.claims'], ['example/shop.php'], dirname(__DIR__));
+    }
+```
+
+PHP has one empty array, so an empty map crosses as an empty list.
 
 ## What differs from C#
 

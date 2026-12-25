@@ -1,0 +1,5 @@
+# What CI runs for the PHP backend, in this folder; docs/18-backends.md quotes it.
+composer install --no-interaction --no-progress --quiet
+proofmark conform -- php bin/proofmark-php kit/kit.php
+proofmark run ../example/shop.claims -- php bin/proofmark-php example/shop.php
+php vendor/bin/phpunit --no-configuration tests

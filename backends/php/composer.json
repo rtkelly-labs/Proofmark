@@ -1,0 +1,10 @@
+{
+  "name": "rtkelly-labs/proofmark",
+  "description": "Runs Proofmark claims against PHP, alone or as PHPUnit tests.",
+  "license": "MIT",
+  "type": "library",
+  "require": { "php": ">=8.2" },
+  "require-dev": { "phpunit/phpunit": "^11.5" },
+  "autoload": { "psr-4": { "Proofmark\\": "src/" } },
+  "bin": ["bin/proofmark-php"]
+}

@@ -246,7 +246,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: scripting, languages: 'python,javascript,typescript' }
+          - { name: scripting, languages: 'python,javascript,typescript,php' }
           - { name: compiled, languages: 'java,go,rust,c,cpp' }
     env:
       LANGUAGES: ${{ matrix.languages }}
