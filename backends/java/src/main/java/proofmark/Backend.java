@@ -280,6 +280,12 @@ public final class Backend implements Wire.Session {
         return types;
     }
 
+    /** A type as Java writes it, by its own name and in full: an int and a long are both an int to a claim. */
+    private static List<String> spelled(Type type) {
+        var full = type.getTypeName().replace('$', '.');
+        return List.of(full.replaceAll("\\w+\\.(?=\\w)", ""), full);
+    }
+
     private static Map<String, Object> signature(Overload overload) {
         var parameters = new ArrayList<Object>();
         if (overload.receiver()) {
@@ -291,7 +297,7 @@ public final class Backend implements Wire.Session {
             for (int i = 0; i < types.length; i++) {
                 boolean variadic = executable.isVarArgs() && i == types.length - 1;
                 var type = variadic && types[i] instanceof Class<?> array ? array.getComponentType() : types[i];
-                parameters.add(Map.of("name", named[i].getName(), "type", variadic && type == types[i] ? "dyn" : Wire.spell(type), "variadic", variadic));
+                parameters.add(Map.of("name", named[i].getName(), "type", variadic && type == types[i] ? "dyn" : Wire.spell(type), "variadic", variadic, "spelled", spelled(type)));
             }
         }
         var target = overload.target();

@@ -12,15 +12,19 @@ namespace Proofmark.Tool.Running;
 /// func Price(name string)       declares Price, and Go registers "Shop.price"   ──▶ Shop.price
 /// </code>
 /// </summary>
-internal static partial class DocumentedMember
+/// <param name="Members">The member's name as the backend has it; none when the declaration and the claims share none, so
+/// they are under no member (PM0529); or each registered member it may be, when that is not one.</param>
+/// <param name="Parameters">The types its declaration takes, which pick one of its overloads; null when it lists none.</param>
+internal sealed partial record DocumentedMember(IReadOnlyList<string> Members, IReadOnlyList<IReadOnlyList<string>>? Parameters)
 {
-    /// <summary>The member's name as the backend has it; none when the declaration and the claims share none, so they are under
-    /// no member (PM0529); or each registered member it may be, when that is not one.</summary>
-    public static IReadOnlyList<string> Of(ClaimsBlockText block, CommentStyle style, Func<string, bool> has)
+    private static readonly DocumentedMember None = new([], null);
+
+    /// <summary>The member a block's claims are about.</summary>
+    public static DocumentedMember Of(ClaimsBlockText block, CommentStyle style, Func<string, bool> has)
     {
         if (!block.Bare || block.Declaration is not { } declaration)
         {
-            return [];
+            return None;
         }
 
         var words = block.Lines.SelectMany(static line => Word().Matches(line.Text)).Select(static match => match.Value).ToList();
@@ -29,11 +33,15 @@ internal static partial class DocumentedMember
         // A name before a bracket is what is declared; any other is a type or a variable, or a constant's own name.
         var declared = Name().Matches(declaration.Text)
             .OrderBy(match => match.Index + match.Length < declaration.Text.Length && declaration.Text[match.Index + match.Length] is '(' or '<' or '[' ? 0 : 1)
-            .Select(static match => match.Value.Replace("::", ".", StringComparison.Ordinal))
-            .Where(name => called.Contains(Plain(Last(name))))
-            .Distinct(StringComparer.Ordinal);
-        return declared.Select(name => style.Members is { } members ? (IReadOnlyList<string>)Registered(name, declaration, members) : [.. Found(name, declaration, has).Take(1)])
-            .FirstOrDefault(static found => found.Count > 0)?.Select(Spelled).ToList() ?? [];
+            .Select(static match => (Name: match.Value.Replace("::", ".", StringComparison.Ordinal), End: match.Index + match.Length))
+            .Where(name => called.Contains(Plain(Last(name.Name))))
+            .DistinctBy(static name => name.Name, StringComparer.Ordinal);
+        return declared.Select(name => new DocumentedMember(
+                style.Members is { } members ? Registered(name.Name, declaration, members) : [.. Found(name.Name, declaration, has).Take(1)],
+                DeclaredTypes.After(declaration.Whole, name.End)))
+            .Where(static found => found.Members.Count > 0)
+            .Select(found => found with { Members = [.. found.Members.Select(Spelled)] })
+            .FirstOrDefault(None);
 
         // As the claims write it: they may call withdraw where Go has Withdraw.
         string Spelled(string member) => words.Contains(Last(member), StringComparer.Ordinal) ? member

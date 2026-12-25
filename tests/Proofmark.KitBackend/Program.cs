@@ -75,6 +75,8 @@ internal static class Program
         ["Lab.counters"] = [("count: int -> list(Counter)", static a => new JsonArray([.. Enumerable.Range(1, (int)Whole(a[0])).Select(static n => Keep("Counter", ("count", Int(n))))]))],
         ["Lab.shelf"] = [("count: int -> map(string, Counter)", static a => Map([((JsonNode?)"first", Keep("Counter", ("count", a[0])))]))],
         ["Lab.either"] = [("a: int, b: double -> string", static _ => "first"), ("a: double, b: int -> string", static _ => "second")],
+        ["Lab.wide"] = [("x: int {int} -> string", static _ => "int"), ("x: int {long|std::int64_t} -> string", static _ => "long"), ("x: string? {std::string} -> string", static _ => "text")],
+        ["Lab.typed"] = [("x: double {number} -> string", static _ => "number"), ("x: string {string} -> string", static _ => "text"), ("*x: dyn {number | string} -> string", static _ => throw new InvalidOperationException("an implementation was called"))],
         ["Lab.pick"] = [("flag: bool, then: function() -> bool, else: function -> dyn", static a => Invoke(a[a[0]!.GetValue<bool>() ? 1 : 2]))],
         ["Lab.default"] = [("make: function() -> bool -> dyn", static a => Invoke(a[0])), ("make: function() -> bytes -> dyn", static a => Invoke(a[0]))],
         ["Lab.uint"] = [("make: function() -> uint -> dyn", static a => Invoke(a[0]))],
@@ -152,7 +154,7 @@ internal static class Program
         switch (Text(request["op"]))
         {
             case "hello":
-                return new JsonObject { ["hello"] = new JsonObject { ["protocol"] = 1, ["language"] = "Kit", ["comments"] = JsonNode.Parse("""{"files":[".kit"],"blocks":[{"open":"@example"}],"members":["Kit.add","Kit.sum","Lab.sum"]}""") } };
+                return new JsonObject { ["hello"] = new JsonObject { ["protocol"] = 1, ["language"] = "Kit", ["comments"] = JsonNode.Parse("""{"files":[".kit"],"blocks":[{"open":"@example"}],"members":["Kit.add","Kit.sum","Lab.sum","Lab.wide","Lab.wide","Lab.typed","Lab.either"]}""") } };
             case "bind":
                 var overloads = Members.GetValueOrDefault(Text(request["member"])) ?? [];
                 return new JsonObject { ["bound"] = new JsonArray([.. overloads.Select(static overload => (JsonNode)Signature(overload.Signature))]) };
@@ -168,25 +170,34 @@ internal static class Program
         }
     }
 
-    /// <summary>A signature's JSON; a result follows the last arrow, and <c>!</c> marks a parameter only a label fills.</summary>
+    /// <summary>A signature's JSON; a result follows the last arrow, <c>!</c> marks a parameter only a label
+    /// fills, <c>{long|int64_t}</c> spells a type as its language does, and a first <c>*</c> marks an implementation.</summary>
     private static JsonObject Signature(string signature)
     {
         var arrow = signature.LastIndexOf("->", StringComparison.Ordinal);
         var parameters = new JsonArray();
-        foreach (var written in Split(signature[..arrow].Trim()))
+        foreach (var each in Split(signature[..arrow].Trim().TrimStart('*')))
         {
+            var brace = each.IndexOf('{', StringComparison.Ordinal);
+            var written = brace < 0 ? each : each[..brace].Trim();
             var colon = written.IndexOf(':', StringComparison.Ordinal);
-            parameters.Add((JsonNode)new JsonObject
+            var parameter = new JsonObject
             {
                 ["name"] = written[..colon].Trim('.', '?'),
                 ["type"] = written[(colon + 1)..].Trim(' ', '!'),
                 ["optional"] = written[colon - 1] == '?',
                 ["variadic"] = written.StartsWith("...", StringComparison.Ordinal),
                 ["named"] = written[^1] == '!',
-            });
+            };
+            if (brace >= 0)
+            {
+                parameter["spelled"] = new JsonArray([.. each[(brace + 1)..^1].Split(signature[0] == '*' ? "||" : "|").Select(static type => (JsonNode)type)]);
+            }
+
+            parameters.Add((JsonNode)parameter);
         }
 
-        return new JsonObject { ["parameters"] = parameters, ["result"] = signature[(arrow + 2)..].Trim() };
+        return new JsonObject { ["parameters"] = parameters, ["result"] = signature[(arrow + 2)..].Trim(), ["implementation"] = signature[0] == '*' };
     }
 
     private static IEnumerable<string> Split(string parameters)

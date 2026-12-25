@@ -153,7 +153,11 @@ internal sealed partial record ClaimsBlockText(string Path, string Info, PlacedT
 /// <param name="Text">The declaration, to its first bracket.</param>
 /// <param name="Around">The declarations it is in, the innermost first.</param>
 /// <param name="Package">The file's package or namespace, or an empty text.</param>
-internal sealed record Declaration(string Text, IReadOnlyList<string> Around, string Package);
+internal sealed record Declaration(string Text, IReadOnlyList<string> Around, string Package)
+{
+    /// <summary>The declaration on to where its brackets close, so its parameters are all in it.</summary>
+    public string Whole { get; init; } = Text;
+}
 
 /// <summary>Finds the blocks of claims in a page or a source file, as its language's <see cref="CommentStyle"/> says.</summary>
 internal static partial class ClaimsBlocks
@@ -363,7 +367,7 @@ internal static partial class ClaimsBlocks
     private static Declaration? Above(string[] lines, int at)
     {
         var around = Around(lines, at, static line => DocstringOwner().IsMatch(line));
-        return around.Count == 0 ? null : new Declaration(around[0], around.Skip(1).ToList(), "");
+        return around.Count == 0 ? null : new Declaration(lines[around[0]].Trim(), Texts(lines, around.Skip(1)), "") { Whole = Whole(lines[around[0]].Trim(), lines, around[0] + 1) };
     }
 
     /// <summary>What stands after a comment: the first line that is no attribute, joined to its first bracket.</summary>
@@ -389,20 +393,33 @@ internal static partial class ClaimsBlocks
             text = $"{text} {lines[at++].Trim()}".Trim();
         }
 
-        return text.Length == 0 ? null : new Declaration(text, Around(lines, first, static line => Encloses().IsMatch(line)), lines.Select(static line => Package().Match(line)).FirstOrDefault(static match => match.Success)?.Groups["name"].Value.Replace('\\', '.') ?? "");
+        return text.Length == 0 ? null : new Declaration(text, Texts(lines, Around(lines, first, static line => Encloses().IsMatch(line))), lines.Select(static line => Package().Match(line)).FirstOrDefault(static match => match.Success)?.Groups["name"].Value.Replace('\\', '.') ?? "") { Whole = Whole(text, lines, at) };
     }
 
-    /// <summary>The lines above, each with less indent than the one under it, that <paramref name="matters"/> keeps.</summary>
-    private static List<string> Around(string[] lines, int at, Func<string, bool> matters)
+    /// <summary>A declaration with the lines after it to where the brackets it opens close.</summary>
+    private static string Whole(string text, string[] lines, int next)
     {
-        var found = new List<string>();
+        while (next < lines.Length && text.Count(static c => c == '(') > text.Count(static c => c == ')'))
+        {
+            text = $"{text} {lines[next++].Trim()}";
+        }
+
+        return text;
+    }
+
+    private static List<string> Texts(string[] lines, IEnumerable<int> at) => [.. at.Select(i => lines[i].Trim())];
+
+    /// <summary>Where the lines above are, each with less indent than the one under it, that <paramref name="matters"/> keeps.</summary>
+    private static List<int> Around(string[] lines, int at, Func<string, bool> matters)
+    {
+        var found = new List<int>();
         var indent = Indent(lines[at]);
         for (var i = at - 1; i >= 0 && indent > 0; i--)
         {
             if (lines[i].Trim().Length > 0 && Indent(lines[i]) < indent && matters(lines[i]))
             {
                 indent = Indent(lines[i]);
-                found.Add(lines[i].Trim());
+                found.Add(i);
             }
         }
 

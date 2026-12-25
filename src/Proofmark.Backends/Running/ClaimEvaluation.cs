@@ -368,7 +368,7 @@ internal sealed class ClaimEvaluation(BackendConnection backend, MemberNames nam
     private HostValue Call(HostMember member, IReadOnlyList<Argument> arguments)
     {
         CalledMember |= member == names.Member;
-        var fitted = ArgumentFit.Fit(member, arguments, signature => names.Considers(member, signature));
+        var fitted = ArgumentFit.Fit(member, arguments, names.Overloads(member), documented: member == names.Member);
         var parameters = fitted.Signature.Parameters;
         for (var i = 0; i < fitted.Arguments.Count; i++)
         {

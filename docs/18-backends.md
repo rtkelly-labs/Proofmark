@@ -108,6 +108,38 @@ the source file.
 - `run` and each language's test helper read these blocks. The other commands read `.claims` files and C#, and `check`
   parses a page's.
 
+## Overloads
+
+A claim in a comment runs the overload declared under it, as in C#, whichever other would take the same arguments:
+
+```java from backends/java/src/test/java/Overloads.java
+    /**
+     * The bits a long takes.
+     *
+     * {@snippet lang="claims" :
+     * 7 -- width() --> 64
+     * }
+     */
+    public static int width(final long value) {
+```
+
+In a claims file or a page, the header's types say which:
+
+```claims from backends/rust/claims/rust.claims
+Shop.width(i32)
+    7 -- width() --> 32
+Shop.width(i64)
+    7 -- width() --> 64
+```
+
+Write a type as its language does; `_` is any type, and `[ ]` holds type arguments. Without types, the arguments decide,
+and two overloads that fit alike are refused, never guessed at.
+
+- TypeScript and Python (`@typing.overload`, from 3.11) run one function for all: a comment on it is about them all.
+- Go, Rust, C and C++ have overloads when a name is registered twice. C gives its own type in braces:
+  `"Shop.width(value: int {int64_t}) -> int"`.
+- JavaScript, Ruby, PHP and Blood have none.
+
 ## Python
 
 Classes, functions and constants are found by their names in the modules after `python -m proofmark`; type annotations
@@ -359,6 +391,9 @@ A parameter may also be `optional`, `variadic` (the last one), or `named` (only 
 is its object; a constructor is bound by its type's name; a constant has no parameters. Types are `int`, `uint`, `double`,
 `bool`, `string`, `bytes`, `null`, `timestamp`, `duration`, `dyn`, `list(T)`, `map(K, V)`, `function(A, B) -> R` or an object
 type's name, with `?` after one that takes null.
+
+So that a header or a comment can pick an overload, `"spelled":["long"]` gives every name a parameter's type is declared
+by, `""` for none. The object is named `this` or `self`. An overload marked `"implementation":true` runs the others.
 
 | Value | JSON |
 |---|---|

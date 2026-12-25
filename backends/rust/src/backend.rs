@@ -252,6 +252,7 @@ fn signature(member: &Member) -> Json {
         Json::object([
             ("name", Json::text(parameter.name)),
             ("type", Json::text(&*parameter.spelled)),
+            ("spelled", Json::List(parameter.written.iter().map(|written| Json::text(&**written)).collect())),
             ("optional", Json::Bool(parameter.optional)),
             ("variadic", Json::Bool(parameter.variadic)),
         ])

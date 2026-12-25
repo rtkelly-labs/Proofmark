@@ -3,7 +3,7 @@ $ proofmark run ../example/shop.claims -- python3 -m proofmark example/shop.py
 # exit 0
 $ proofmark run transcript/broken.claims -- python3 -m proofmark example/shop.py
 transcript/broken.claims:3:5: error PM0501: "tea" -- price() --> 300 does not hold: it gave 250
-transcript/broken.claims:4:5: error PM1005: (3) does not fit Shop.price(name: string) -> int: 'name' is string, not 3
+transcript/broken.claims:4:5: error PM1005: (3) does not fit Shop.price(name: str) -> int: 'name' is str, not 3
 transcript/broken.claims:5:5: error PM1004: the Python backend has no member 'cost'; a claim here runs Shop.price
 3 claims in 1 file: 0 passed, 1 failed, 2 refused
 # exit 1

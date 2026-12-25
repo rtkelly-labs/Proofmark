@@ -7,7 +7,12 @@ namespace Proofmark.Backends.Running;
 internal sealed record ClaimsSource(string Path, IReadOnlyList<string> Usings, IReadOnlyList<ClaimsSourceBlock> Blocks);
 
 /// <summary>A member's header and the claims and definitions under it.</summary>
-internal sealed record ClaimsSourceBlock(string Header, IReadOnlyList<ClaimsSourceLine> Lines);
+internal sealed record ClaimsSourceBlock(string Header, IReadOnlyList<ClaimsSourceLine> Lines)
+{
+    /// <summary>The parameter types of the declaration its comment is on, each in every way it may be read, since only the
+    /// language knows whether <c>unsigned size</c> names its parameter; null for a claims file or a page.</summary>
+    public IReadOnlyList<IReadOnlyList<string>>? Declared { get; init; }
+}
 
 /// <summary>One claim or definition.</summary>
 /// <param name="Number">Its line in the file, from 1.</param>

@@ -89,7 +89,10 @@ func shop() *proofmark.Registry {
 		Func("Shop.Parallel", parallel).
 		Func("Shop.Try", try).
 		Func("Shop.New", newCart).
-		Func("Shop.Small", func(n int8) int8 { return n + 1 })
+		Func("Shop.Small", func(n int8) int8 { return n + 1 }).
+		Func("Shop.Width", func(value int32) int { return 32 }).
+		Func("Shop.Width", func(value int64) int { return 64 }).
+		Func("Shop.Width", func(value string) int { return len(value) })
 }
 
 func TestClaims(t *testing.T) {

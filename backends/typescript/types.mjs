@@ -75,9 +75,17 @@ export function describe(paths) {
       const type = of(parameter);
       const optional = Boolean(declared && ts.isParameter(declared) && checker.isOptionalParameter(declared));
       const item = variadic ? checker.getIndexTypeOfType(type, ts.IndexKind.Number) : optional ? checker.getNonNullableType(type) : type;
-      return { name: parameter.name, type: item ? spell(item) : "dyn", optional, variadic };
+      const spelled = [declared?.type?.getText(), item && checker.typeToString(item)].filter((written) => written !== undefined);
+      return { name: parameter.name, type: item ? spell(item) : "dyn", optional, variadic, spelled };
     });
     return { parameters: [...receiver, ...parameters], result: spell(found.getReturnType()) };
+  }
+
+  /** What runs for overloads, which TypeScript never lets a call name; none when the one signature is what runs. */
+  function implementation(signatures) {
+    const declared = signatures.map((found) => found.getDeclaration());
+    const body = declared[0]?.symbol?.declarations?.find((found) => found.body && !declared.includes(found));
+    return body ? [checker.getSignatureFromDeclaration(body)] : [];
   }
 
   return (steps, member) => {
@@ -86,7 +94,9 @@ export function describe(paths) {
       if (!type) continue;
       const receiver = member.receiver ? [{ name: "this", type: steps.at(-2) }] : [];
       const signatures = [...type.getConstructSignatures(), ...type.getCallSignatures()];
-      if (signatures.length > 0) return signatures.map((found) => signature(found, receiver));
+      if (signatures.length > 0) {
+        return [...signatures.map((found) => signature(found, receiver)), ...implementation(signatures).map((found) => ({ ...signature(found, receiver), implementation: true }))];
+      }
       if (typeof member.target !== "function" || member.receiver) return [{ parameters: receiver, result: spell(type) }];
     }
     return null;

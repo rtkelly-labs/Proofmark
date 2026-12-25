@@ -825,12 +825,18 @@ void pm_free(pm_registry *registry) {
 
 static const char *past(const char *at) { return at + strspn(at, " "); }
 
-/* A type ends at a comma or bracket outside its own brackets. */
+/* A type ends at a comma or bracket outside its own brackets, or before the braces of its spellings. */
 static const char *type_end(const char *at) {
     int depth = 0;
     for (; *at != '\0'; at++) {
         depth += (*at == '(') - (*at == ')');
         if (depth < 0 || (depth == 0 && *at == ',')) {
+            return at;
+        }
+        if (*at == '{') {
+            while (at[-1] == ' ') {
+                at--;
+            }
             return at;
         }
     }
@@ -859,6 +865,25 @@ static char *describe(const char *at) {
             quote(&out, at, length);
             put(&out, ",\"type\":");
             quote(&out, type, (size_t)(end - type));
+            if (*past(end) == '{') {
+                end = past(end) + 1;
+                if (*end == '}') {
+                    free(out.data);
+                    return NULL;
+                }
+                for (const char *spelled = ",\"spelled\":["; *end != '}'; spelled = ",") {
+                    size_t size = strcspn(end, "|}");
+                    if (size == 0 || end[size] == '\0') {
+                        free(out.data);
+                        return NULL;
+                    }
+                    put(&out, spelled);
+                    quote(&out, end, size);
+                    end += size + (end[size] == '|');
+                }
+                put(&out, "]");
+                end = past(end + 1);
+            }
             put(&out, optional ? ",\"optional\":true" : "");
             put(&out, variadic ? ",\"variadic\":true}" : "}");
             at = past(*end == ',' ? end + 1 : end);

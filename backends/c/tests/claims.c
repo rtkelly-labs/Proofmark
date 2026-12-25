@@ -85,6 +85,16 @@ static pm_value call_add(const pm_value *a, size_t count) {
     return pm_int(c->count += pm_to_int(a[1]));
 }
 
+static pm_value call_width32(const pm_value *a, size_t count) {
+    (void)a, (void)count;
+    return pm_int(32);
+}
+
+static pm_value call_width64(const pm_value *a, size_t count) {
+    (void)a, (void)count;
+    return pm_int(64);
+}
+
 int main(int argc, char **argv) {
     pm_registry *shop = pm_new();
     pm_function(shop, "Shop.price(name: string?) -> int", call_price);
@@ -93,6 +103,8 @@ int main(int argc, char **argv) {
     pm_function(shop, "Shop.later(time: timestamp, by: duration) -> timestamp", call_later);
     pm_function(shop, "Shop.latin -> bytes", call_latin);
     pm_function(shop, "Shop.sort(items: list(int), order: function(int, int) -> int) -> list(int)", call_sort);
+    pm_function(shop, "Shop.width(value: int {int|int32_t}) -> int", call_width32);
+    pm_function(shop, "Shop.width(value: int {int64_t}) -> int", call_width64);
     pm_function(shop, "Cart() -> Cart", call_cart);
     pm_function(shop, "Cart.add(this: Cart, count: int) -> int", call_add);
     return pm_claims(shop, argc, argv, "shop.claims");

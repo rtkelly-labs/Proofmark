@@ -65,8 +65,14 @@ internal static class DocSource
                 DocMemberKind.Method,
                 method.TypeParameterList?.Parameters.Count ?? 0,
                 Parameters(method.ParameterList),
-                method.ParameterList.Parameters.FirstOrDefault()?.Modifiers.Any(SyntaxKind.ThisKeyword) == true),
-            ConstructorDeclarationSyntax constructor => new MemberKey(type, ".ctor", DocMemberKind.Constructor, 0, Parameters(constructor.ParameterList), false),
+                method.ParameterList.Parameters.FirstOrDefault()?.Modifiers.Any(SyntaxKind.ThisKeyword) == true)
+            {
+                Nullables = Nullables(method.ParameterList),
+            },
+            ConstructorDeclarationSyntax constructor => new MemberKey(type, ".ctor", DocMemberKind.Constructor, 0, Parameters(constructor.ParameterList), false)
+            {
+                Nullables = Nullables(constructor.ParameterList),
+            },
             ConversionOperatorDeclarationSyntax conversion => new MemberKey(
                 type,
                 conversion.ImplicitOrExplicitKeyword.IsKind(SyntaxKind.ImplicitKeyword) ? "op_Implicit" : "op_Explicit",
@@ -155,6 +161,9 @@ internal static class DocSource
 
     private static EquatableArray<string> Parameters(ParameterListSyntax list) =>
         EquatableArray.From(list.Parameters.Select(parameter => MemberKey.Normalize(parameter.Type?.ToString() ?? "")).ToList());
+
+    private static string Nullables(ParameterListSyntax list) =>
+        string.Concat(list.Parameters.Select(parameter => parameter.Type is NullableTypeSyntax ? '?' : '_'));
 }
 
 /// <summary>A library member with claims, found in a forwarded source file, and the key that finds it in the library.</summary>
@@ -176,6 +185,10 @@ internal sealed record MemberKey(string Type, string Name, DocMemberKind Kind, i
 {
     /// <summary>A conversion's result type, as written and reduced (<c>decimal</c>); empty for any other member.</summary>
     public string Returns { get; init; } = "";
+
+    /// <summary>A <c>?</c> for each parameter whose type is written with one, which alone tells <c>F(int?)</c> from
+    /// <c>F(int)</c>, and a <c>_</c> for any other.</summary>
+    public string Nullables { get; init; } = "";
 
     /// <summary>The name a claim calls the member by: a constructor by its type's name.</summary>
     public string ClaimName => Kind == DocMemberKind.Constructor

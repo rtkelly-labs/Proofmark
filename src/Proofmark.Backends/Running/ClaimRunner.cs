@@ -39,7 +39,7 @@ internal sealed class ClaimRunner(Func<BackendConnection> connect) : IDisposable
                 var line = block.Lines[claim.Location.Line - 1];
                 if (!line.Refused)
                 {
-                    var (outcome, code, message) = Judge(claim, line.Text, source.Usings, block.Header, definitions);
+                    var (outcome, code, message) = Judge(claim, line.Text, source.Usings, block, definitions);
                     yield return new ClaimResult(source.Path, line.Number, line.Column, block.Header, line.Text, outcome, code, message);
                 }
             }
@@ -65,16 +65,16 @@ internal sealed class ClaimRunner(Func<BackendConnection> connect) : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _backend?.Dispose();
 
-    private (ClaimOutcome Outcome, string? Code, string? Message) Judge(Claim claim, string text, IReadOnlyList<string> usings, string header, IReadOnlyDictionary<string, ClaimText> definitions)
+    private (ClaimOutcome Outcome, string? Code, string? Message) Judge(Claim claim, string text, IReadOnlyList<string> usings, ClaimsSourceBlock block, IReadOnlyDictionary<string, ClaimText> definitions)
     {
         try
         {
             var backend = Backend();
-            var evaluation = new ClaimEvaluation(backend, new MemberNames(backend, usings, header), definitions);
+            var evaluation = new ClaimEvaluation(backend, new MemberNames(backend, usings, block.Header, block.Declared), definitions);
             var failure = Check(claim, text, evaluation, definitions);
             if (!evaluation.CalledMember)
             {
-                return (ClaimOutcome.Refused, "PM1004", $"the claim never calls {header}, the member it is under; move it under the member it calls");
+                return (ClaimOutcome.Refused, "PM1004", $"the claim never calls {block.Header}, the member it is under; move it under the member it calls");
             }
 
             return failure is { } failed ? (ClaimOutcome.Failed, failed.Code, failed.Message) : (ClaimOutcome.Passed, null, null);

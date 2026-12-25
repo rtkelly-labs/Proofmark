@@ -117,6 +117,56 @@ public sealed class BackendRuns : IDisposable
     }
 
     [Fact]
+    public async Task A_comments_claims_run_the_overload_under_it()
+    {
+        _ = _tool.Write("a.kit", """
+            /** @example
+             * 7 -- wide() --> "int"
+             */
+            static wide(int x) {}
+
+            /** @example
+             * 7 -- wide() --> "long"
+             */
+            static wide(
+                final long x) {}
+
+            /** @example
+             * 7 -- wide() --> "int"
+             * "a" -- wide() --> "text"
+             */
+            static wide(const std::string& x) {}
+
+            /** @example
+             * 7 -- wide() --> "int"
+             */
+            static wide(short x) {}
+
+            /** @example
+             * 7 -- wide() --> "int"
+             */
+            class wide {}
+
+            /** @example
+             * Lab.wide(long)
+             *     7 -- wide() --> "long"
+             */
+            static wide(short x) {}
+            """);
+
+        var exit = await Run("a.kit");
+
+        const string All = "Lab.wide(x: int) -> string or Lab.wide(x: long) -> string or Lab.wide(x: std::string) -> string";
+        Assert.Equal((1, $"""
+            a.kit:13:4: error PM1005: (7) does not fit Lab.wide(x: std::string) -> string: 'x' is std::string, not 7
+            a.kit:19:4: error PM1012: these claims are on wide(short), which is none of {All}; write the one they call above them, such as Lab.wide(int)
+            a.kit:24:4: error PM1006: (7) fits more than one overload of Lab.wide: {All}; name the one the block documents, such as Lab.wide(int)
+            7 claims in 1 file: 4 passed, 0 failed, 3 refused
+
+            """), (exit, _tool.Out));
+    }
+
+    [Fact]
     public async Task A_block_that_shows_claims_failing_is_held_to_it()
     {
         _ = _tool.Write("a.md", """

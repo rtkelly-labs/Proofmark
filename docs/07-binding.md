@@ -96,6 +96,10 @@ Lib.Seq.Show(long)
     Show(1) --> "long"
 ```
 
+An `int` literal is cast to any number type that holds it, so `7` runs a documented `Show(short)` beside `Show(int)`.
+Where a claim calls something else, C# picks the overload, and a number worked out picks the one its value would: with
+`Show(int)` and `Show(long)`, `Show(3 + 4)` calls the first, as `Show(7)` does, and `Show(2147483647 + 1)` the second.
+
 One whose arguments only another overload takes is PM0531:
 
 ```csharp refuses PM0531
@@ -209,7 +213,7 @@ Lib.Seq.Apply
 
 ```text
 PM0520 'Nope' is not a definition, a lambda parameter, Seq.Apply(int, Func<int, int>) or a registered function; register the class that defines it with [assembly: ProofmarkFunctions(typeof(...))]
-PM0533 'a -- Apply(x => x) --> 4' uses a, whose definition at line 205 is refused, so the claim is not run; fix the definition
+PM0533 'a -- Apply(x => x) --> 4' uses a, whose definition at line 209 is refused, so the claim is not run; fix the definition
 ```
 
 ## Members a claim can't document

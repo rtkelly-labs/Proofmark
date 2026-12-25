@@ -110,7 +110,7 @@ public sealed class ProjectedClaims
 
             /// <summary>Packs what it is given; only C# says what type that is.</summary>
             /// <code>
-            /// 1 + 1 ── Pack() ──▶ Box(1 + 1)
+            /// 2147483647 + 1 ── Pack() ──▶ Box(2147483647 + 1)
             /// </code>
             public static Box<T> Pack<T>(T item) => new([item]);
         }

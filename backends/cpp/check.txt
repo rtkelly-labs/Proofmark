@@ -5,3 +5,4 @@ proofmark conform -- build/check/kit
 ctest --test-dir build/check --output-on-failure
 proofmark run example/shop.cpp -- build/check/shop
 proofmark run example/tour.cpp --minimum 17 -- build/check/tour
+proofmark run example/overloads.cpp --minimum 4 -- build/check/overloads

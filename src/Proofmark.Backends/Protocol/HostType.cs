@@ -111,12 +111,28 @@ internal sealed record HostType(string Name, IReadOnlyList<HostType> Arguments, 
 /// <param name="Named">Whether only a label fills it, as a keyword-only parameter is in Python and Ruby.</param>
 internal sealed record HostParameter(string Name, HostType Type, bool Optional, bool Variadic, bool Named)
 {
-    /// <summary>The parameter as a message shows it: <c>a: int</c>, <c>sep?: string</c>, <c>...xs: int</c>.</summary>
-    public override string ToString() => $"{(Variadic ? "..." : "")}{Name}{(Optional ? "?" : "")}: {Type}";
+    /// <summary>The type as its language writes it, the best first: <c>long</c>, which is an <c>int</c> here as Java's
+    /// <c>int</c> is. None when the backend doesn't say.</summary>
+    public IReadOnlyList<string> Spelled { get; init; } = [];
+
+    /// <summary>The parameter as a message shows it: <c>a: long</c>, <c>sep?: string</c>, <c>...xs: int</c>.</summary>
+    public override string ToString() => $"{(Variadic ? "..." : "")}{Name}{(Optional ? "?" : "")}: {Shown}";
+
+    /// <summary>The type as a message names it: as its language does, when the backend says.</summary>
+    public string Shown => Spelled.FirstOrDefault(static type => type.Length > 0) ?? Type.ToString();
 }
 
 /// <summary>One overload of a member; a method's receiver is its first parameter.</summary>
-internal sealed record HostSignature(IReadOnlyList<HostParameter> Parameters, HostType Result);
+internal sealed record HostSignature(IReadOnlyList<HostParameter> Parameters, HostType Result)
+{
+    /// <summary>Whether it is what runs for the member's overloads and is none itself, as in TypeScript and Python: a
+    /// comment on it is about them all.</summary>
+    public bool Implementation { get; init; }
+
+    /// <summary>The parameters its declaration lists: all but the receiver, which every backend names <c>this</c> or
+    /// <c>self</c>.</summary>
+    public IReadOnlyList<HostParameter> Declared => Parameters.Count > 0 && Parameters[0].Name is "this" or "self" ? [.. Parameters.Skip(1)] : Parameters;
+}
 
 /// <summary>A member a backend found: a function, a method, a constructor or a property, and its overloads.</summary>
 internal sealed record HostMember(string Name, IReadOnlyList<HostSignature> Overloads);

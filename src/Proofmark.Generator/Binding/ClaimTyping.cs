@@ -450,6 +450,25 @@ internal sealed class ClaimTyping
         Unify(place, type, new Dictionary<ITypeParameterSymbol, ITypeSymbol>(_solved, SymbolEqualityComparer.Default));
 
     /// <summary>
+    /// Whether <paramref name="input"/> is an int literal in the range of a narrower or unsigned <paramref name="place"/>,
+    /// which C# converts implicitly though the types don't: <c>7</c> is a <c>short</c>, <c>-7</c> is no <c>uint</c>.
+    /// </summary>
+    public static bool Holds(ITypeSymbol place, Expr input)
+    {
+        var at = place.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ? ((INamedTypeSymbol)place).TypeArguments[0] : place;
+        return input is ConstantExpr { Value: IntValue { Number: var number } } && at.SpecialType switch
+        {
+            SpecialType.System_SByte => number is >= sbyte.MinValue and <= sbyte.MaxValue,
+            SpecialType.System_Byte => number is >= byte.MinValue and <= byte.MaxValue,
+            SpecialType.System_Int16 => number is >= short.MinValue and <= short.MaxValue,
+            SpecialType.System_UInt16 => number is >= ushort.MinValue and <= ushort.MaxValue,
+            SpecialType.System_UInt32 => number is >= uint.MinValue and <= uint.MaxValue,
+            SpecialType.System_UInt64 => number >= 0,
+            _ => false,
+        };
+    }
+
+    /// <summary>
     /// Whether a value of <paramref name="type"/> fits <paramref name="place"/>, learning in <paramref name="map"/> the
     /// type parameters it fixes: structurally through generic types, arrays and the collection interfaces arrays
     /// implement, and through C#'s implicit conversions for a closed place.

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Proofmark.Expressions;
+using Proofmark.Values;
 
 namespace Proofmark.Generator.Binding;
 
@@ -11,6 +12,7 @@ namespace Proofmark.Generator.Binding;
 /// typed here, and C# decides it. A pure piece CEL refuses keeps the Checker's own PM02xx.
 /// <code>
 /// 2147483647 + 1                    ──▶ int, lowered as Cel.Add(2147483647L, 1L)
+/// 3 + 4                             ──▶ int, lowered as 7, so Kind(3 + 4) calls the overload Kind(7) does
 /// ["a"].exists(x, x &lt; "b")       ──▶ x is a string, so x &lt; "b" orders ordinally
 /// Some(2).Map(x =&gt; x + 1)         ──▶ untyped: Map and x are .NET's
 /// 1 + 1.5                           ──▶ refused with the Checker's PM02xx
@@ -21,6 +23,7 @@ internal sealed class ClaimTypes
     private readonly Dictionary<Expr, ExprType> _types = new(ByReference.Instance);
     private readonly Dictionary<Expr, Diagnostic> _refusals = new(ByReference.Instance);
     private readonly HashSet<Expr> _wide = new(ByReference.Instance);
+    private readonly Dictionary<Expr, long?> _worked = new(ByReference.Instance);
     private readonly List<Dictionary<string, ExprType?>> _scopes = [];
 
     /// <summary>The node's CEL type, or null when CEL alone doesn't decide it (or refuses it).</summary>
@@ -31,6 +34,56 @@ internal sealed class ClaimTypes
     /// 64-bit value, so it meets the arithmetic's results as one type, as CEL's ints are one type.
     /// </summary>
     public bool IsWide(Expr node) => _wide.Contains(node);
+
+    /// <summary>
+    /// What int arithmetic on literals alone gives, when a C# <c>int</c> holds it: <c>3 + 4</c> is then written as <c>7</c>
+    /// is. Written 64-bit, C# would bind it to the <c>long</c> overload of a member and <c>7</c> to the <c>int</c> one.
+    /// </summary>
+    public int? Sum(Expr node) => node is CallExpr && Worked(node) is >= int.MinValue and <= int.MaxValue and var number ? (int)number : null;
+
+    /// <summary>What a literal, or arithmetic on them, gives; null for any other node, and where CEL's 64 bits overflow.</summary>
+    private long? Worked(Expr node)
+    {
+        if (node is ConstantExpr { Value: IntValue literal })
+        {
+            return literal.Number;
+        }
+
+        if (node is not CallExpr { Target: null } call || !Arithmetics.Contains(call.Function))
+        {
+            return null;
+        }
+
+        if (!_worked.TryGetValue(node, out var worked))
+        {
+            var operands = call.Arguments.Select(Worked).ToList();
+            _worked[node] = worked = operands.Contains(null) ? null : Work(call.Function, operands[0]!.Value, operands[operands.Count - 1]!.Value);
+        }
+
+        return worked;
+    }
+
+    private static long? Work(string function, long left, long right)
+    {
+        // A decimal holds the sum of any two longs; a product past it is past a long too.
+        try
+        {
+            var exact = function switch
+            {
+                Operators.Add => (decimal)left + right,
+                Operators.Subtract => (decimal)left - right,
+                Operators.Multiply => (decimal)left * right,
+                Operators.Divide => decimal.Truncate((decimal)left / right),
+                Operators.Remainder => (decimal)left % right,
+                _ => -(decimal)right,
+            };
+            return exact is >= long.MinValue and <= long.MaxValue ? (long)exact : null;
+        }
+        catch (ArithmeticException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>Why CEL refuses the pure piece rooted at <paramref name="node"/>, as the Checker says it, if it does.</summary>
     public Diagnostic? Refusal(Expr node) => _refusals.TryGetValue(node, out var refusal) ? refusal : null;
@@ -206,16 +259,19 @@ internal sealed class ClaimTypes
         }
     }
 
-    /// <summary>Whether a pure node, or one under it, is int or uint arithmetic.</summary>
-    private bool Arithmetic(Expr node) =>
-        (node is CallExpr { Function: Operators.Add or Operators.Subtract or Operators.Multiply or Operators.Divide or Operators.Remainder or Operators.Negate }
-            && Of(node)?.Kind is TypeKind.Int or TypeKind.Uint)
-        || Pure(node).Any(Arithmetic);
+    /// <summary>Whether a pure node, or one under it, is int or uint arithmetic that is not a number already.</summary>
+    private bool Arithmetic(Expr node) => Sum(node) is null
+        && ((node is CallExpr call && Arithmetics.Contains(call.Function) && Of(node)?.Kind is TypeKind.Int or TypeKind.Uint) || Pure(node).Any(Arithmetic));
+
+    private static readonly HashSet<string> Arithmetics = new(StringComparer.Ordinal)
+    {
+        Operators.Add, Operators.Subtract, Operators.Multiply, Operators.Divide, Operators.Remainder, Operators.Negate,
+    };
 
     /// <summary>Marks the int leaves of a pure piece as 64-bit.</summary>
     private void Widen(Expr node)
     {
-        if (Of(node)?.Kind is TypeKind.Int && node is ConstantExpr or CallExpr { Function: "size" })
+        if (Of(node)?.Kind is TypeKind.Int && (node is ConstantExpr or CallExpr { Function: "size" } || Sum(node) is not null))
         {
             _ = _wide.Add(node);
         }

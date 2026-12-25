@@ -255,8 +255,9 @@ is PM0501, PM0502 or PM0701 as in C#, and one that stops its backend is PM1002; 
 | PM1003 | a backend answers `{"value":5}` | `the backend sent a value it did not encode: 5 encodes no value; a number is {"int":"5"} or {"double":"1.5"}` |
 | PM1004 | `Shop.cost`, which `shop` lacks | `the Python backend has no member 'Shop.cost'; write the name it is found by, as docs/18-backends.md lists for each language` |
 | PM1005 | `2 -- add() --> 2` for `add(a: int, b: int)` | `(2) does not fit Kit.add(a: int, b: int) -> int: 'b' is missing` |
-| PM1006 | `1, 2 -- either() --> 1` for `(int, double)` and `(double, int)` | `(1, 2) fits more than one overload of Lab.either: Lab.either(a: int, b: double) -> string or Lab.either(a: double, b: int) -> string; name the one the block documents, such as Lab.either(_, int)` |
+| PM1006 | `1, 2 -- either() --> 1` for `(int, double)` and `(double, int)` | `(1, 2) fits more than one overload of Lab.either: Lab.either(a: int, b: double) -> string or Lab.either(a: double, b: int) -> string; name the one the block documents, such as Lab.either(int, double)` |
 | PM1008 | `2, 3 -- add() --> 5 given clock.now() == 1` | `'given clock.now() == 1' sets up a stand-in or a fake, which a backend can't build; pass the value or a lambda instead` |
 | PM1009 | `-- opaque() --> opaque() + 1` | `Opaque shows no fields, so CEL can't read it; call one of its members` |
 | PM1010 | a claims block in a comment or a page that never closes | `this claims block never closes, so its claims are not run: the file ends first; close it under its first line` |
 | PM1011 | a `claims fails` block with `2, 3 -- add() --> 5` | `2, 3 -- add() --> 5 holds, and its block says it fails` |
+| PM1012 | a comment on `wide(short x)`, which the backend has no such overload of | `these claims are on wide(short), which is none of Lab.wide(x: int) -> string or Lab.wide(x: long) -> string or Lab.wide(x: std::string) -> string; write the one they call above them, such as Lab.wide(int)` |

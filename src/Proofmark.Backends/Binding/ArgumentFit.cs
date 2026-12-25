@@ -1,4 +1,5 @@
 using Proofmark.Backends.Protocol;
+using Proofmark.Claims.Headers;
 using Proofmark.Values;
 using ListValue = Proofmark.Backends.Protocol.ListValue;
 using MapValue = Proofmark.Backends.Protocol.MapValue;
@@ -26,8 +27,9 @@ internal static class ArgumentFit
     private const int Converted = 2;
     private const int Unknown = 1;
 
-    /// <summary>The one overload that fits best; PM1005 when none does, PM1006 when several do equally.</summary>
-    public static FittedCall Fit(HostMember member, IReadOnlyList<Argument> arguments, Func<HostSignature, bool> considered)
+    /// <summary>The one of <paramref name="considered"/> that fits best; PM1005 when none does, PM1006 when several do equally.
+    /// <paramref name="documented"/> is whether the claim's header names the member, so it can name the overload too.</summary>
+    public static FittedCall Fit(HostMember member, IReadOnlyList<Argument> arguments, IReadOnlyList<HostSignature> considered, bool documented)
     {
         FittedCall? best = null;
         var most = -1;
@@ -36,7 +38,7 @@ internal static class ArgumentFit
         for (var i = 0; i < member.Overloads.Count; i++)
         {
             var signature = member.Overloads[i];
-            if (!considered(signature))
+            if (!considered.Any(each => ReferenceEquals(each, signature)))
             {
                 continue;
             }
@@ -57,17 +59,23 @@ internal static class ArgumentFit
 
         if (tied)
         {
-            throw new ClaimRefusedException("PM1006", $"{Written(arguments)} fits more than one overload of {member.Name}: {Shown(member, considered)}; name the one the block documents, such as {member.Name}(_, int)");
+            throw new ClaimRefusedException("PM1006", $"{Written(arguments)} fits more than one overload of {member.Name}: {Shown(member, considered)}; {(documented
+                ? $"name the one the block documents, such as {Header(member, best!.Signature)}"
+                : "only the member a block documents can be named with its types, so give it a value that one of them takes")}");
         }
 
         return best ?? throw new ClaimRefusedException("PM1005", refusal is null
-            ? $"no overload of {member.Name} is one the header names; it has {Shown(member, static _ => true)}"
+            ? $"no overload of {member.Name} is one the header names; it has {Shown(member, member.Overloads.Where(static signature => !signature.Implementation))}"
             : $"{Written(arguments)} does not fit {Shown(member, considered)}: {refusal}");
     }
 
-    /// <summary>The overloads as a message lists them: <c>Kit.add(a: int, b: int) -> int</c>.</summary>
-    public static string Shown(HostMember member, Func<HostSignature, bool> considered) =>
-        string.Join(" or ", member.Overloads.Where(considered).Select(signature => $"{member.Name}({string.Join(", ", signature.Parameters)}) -> {signature.Result}"));
+    /// <summary>Overloads as a message lists them: <c>Kit.add(a: int, b: int) -> int</c>.</summary>
+    public static string Shown(HostMember member, IEnumerable<HostSignature> overloads) =>
+        string.Join(" or ", overloads.Select(signature => $"{member.Name}({string.Join(", ", signature.Parameters)}) -> {signature.Result}"));
+
+    /// <summary>The header that names an overload, <c>Pad.of(long)</c>, with a hole for a type a header can't write.</summary>
+    public static string Header(HostMember member, HostSignature signature) =>
+        $"{member.Name}({string.Join(", ", signature.Declared.Select(static parameter => parameter.Spelled.Append(parameter.Type.ToString()).FirstOrDefault(static type => ClaimTypeName.Parse(type, out _) is not null) ?? "_"))})";
 
     private static string Written(IReadOnlyList<Argument> arguments) =>
         $"({string.Join(", ", arguments.Select(static argument => $"{(argument.Name is null ? "" : $"{argument.Name}: ")}{Excerpt.Of(argument.Value.Show())}"))})";
@@ -140,7 +148,7 @@ internal static class ArgumentFit
 
             if (Convert(value, parameter.Type) is not { } converted)
             {
-                refusal = $"'{parameter.Name}' is {parameter.Type}, not {Excerpt.Of(value.Show())}";
+                refusal = $"'{parameter.Name}' is {parameter.Shown}, not {Excerpt.Of(value.Show())}";
                 return null;
             }
 

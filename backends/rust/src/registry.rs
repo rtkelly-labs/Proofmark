@@ -1,5 +1,6 @@
 //! The members claims may name, and how each kind of Rust function is one.
 
+use std::any::type_name;
 use std::collections::HashMap;
 
 use crate::backend::guard;
@@ -9,12 +10,29 @@ use crate::value::{lend, lend_mut, Arguments, Fault, FromValue, IntoValue, Objec
 pub(crate) struct Parameter {
     pub name: &'static str,
     pub spelled: String,
+    /// The type as Rust writes it, without its paths; none for a receiver.
+    pub written: Option<String>,
     pub optional: bool,
     pub variadic: bool,
 }
 
 fn parameter<T: FromValue>(name: &'static str) -> Parameter {
-    Parameter { name, spelled: T::spell(), optional: T::OPTIONAL, variadic: T::VARIADIC }
+    Parameter { name, spelled: T::spell(), written: Some(written(type_name::<T>())), optional: T::OPTIONAL, variadic: T::VARIADIC }
+}
+
+/// A type's name without its paths: `Option<String>` for `core::option::Option<alloc::string::String>`.
+fn written(full: &str) -> String {
+    let mut short = String::new();
+    let mut word = 0;
+    for letter in full.chars() {
+        short.push(letter);
+        if short.ends_with("::") {
+            short.truncate(word);
+        } else if !letter.is_alphanumeric() && letter != '_' && letter != ':' {
+            word = short.len();
+        }
+    }
+    short
 }
 
 type Call = Box<dyn Fn(Vec<Value>) -> Result<Value, Fault>>;
@@ -72,7 +90,7 @@ impl Registry {
 }
 
 fn receiver<T: Object>(mut parameters: Vec<Parameter>) -> Vec<Parameter> {
-    parameters.insert(0, Parameter { name: "self", spelled: T::NAME.to_string(), optional: false, variadic: false });
+    parameters.insert(0, Parameter { name: "self", spelled: T::NAME.to_string(), written: None, optional: false, variadic: false });
     parameters
 }
 

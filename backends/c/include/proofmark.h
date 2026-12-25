@@ -98,6 +98,7 @@ typedef struct pm_registry pm_registry;
 
 /* Names the members claims may use. A signature is written "Kit.scale(x: double, by?: double) -> double": `?` marks a
  * parameter a claim may leave out, `...` before a last one makes it variadic, and a name given twice has two overloads.
+ * "Kit.width(x: int {long|int64_t}) -> string" also says how C writes the type, which tells it from another int's overload.
  * One that can't be read ends the program with a message. */
 pm_registry *pm_new(void);
 void pm_free(pm_registry *registry);

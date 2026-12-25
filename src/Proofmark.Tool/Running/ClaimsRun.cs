@@ -49,19 +49,20 @@ internal static class ClaimsRun
 
     private static IReadOnlyList<ClaimResult> AsWritten(ClaimRunner runner, ClaimsBlockText block, CommentStyle style, CancellationToken cancellationToken)
     {
-        var members = DocumentedMember.Of(block, style, runner.Has);
+        var (members, parameters) = DocumentedMember.Of(block, style, runner.Has);
         if (members.Count > 1)
         {
             return [new ClaimResult(block.Path, block.Lines[0].Line, block.Lines[0].Column, "", block.Lines[0].Text, ClaimOutcome.Refused, "PM1004", $"these claims may be about {string.Join(" or ", members.Order(StringComparer.Ordinal))}, so none is run; write the one they are about above them")];
         }
 
         var read = block.Read(members.Count == 1 ? members[0] : null);
-        return Results(runner, block.Path, read.Text, cancellationToken, read);
+        return Results(runner, block.Path, read.Text, cancellationToken, read, members.Count == 1 ? parameters : null);
     }
 
     /// <summary>Every result of a text, in line order; no line of it goes without one. <paramref name="placed"/>
-    /// places a block's in the file it is in.</summary>
-    public static IReadOnlyList<ClaimResult> Results(ClaimRunner runner, string path, string text, CancellationToken cancellationToken, PlacedClaims? placed = null)
+    /// places a block's in the file it is in, and <paramref name="declared"/> is what its declaration takes when its first
+    /// header is the member declared.</summary>
+    public static IReadOnlyList<ClaimResult> Results(ClaimRunner runner, string path, string text, CancellationToken cancellationToken, PlacedClaims? placed = null, IReadOnlyList<IReadOnlyList<string>>? declared = null)
     {
         var file = ClaimsText.Read(text);
         var refused = SyntaxCheck.Check(path, text, bound: true, placed);
@@ -79,7 +80,7 @@ internal static class ClaimsRun
             [.. file.Preamble.Where(static line => line.Kind == ClaimsLineKind.Using).Select(static line => line.Text["using ".Length..].Trim())],
             [.. file.Blocks.Where(block => !lines.Contains(block.Header.Number)).Select(block => new ClaimsSourceBlock(
                 block.Header.Text,
-                [.. block.Body.Select(line => new ClaimsSourceLine(Place(line).Line, Place(line).Column, line.Text, lines.Contains(line.Number)))]))]);
+                [.. block.Body.Select(line => new ClaimsSourceLine(Place(line).Line, Place(line).Column, line.Text, lines.Contains(line.Number)))]) { Declared = block == file.Blocks[0] ? declared : null })]);
         var syntax = refused.Select(diagnostic => new ClaimResult(
             path, diagnostic.Line, diagnostic.Column, members.GetValueOrDefault(At(diagnostic.Line).Number, ""), At(diagnostic.Line).Text,
             ClaimOutcome.Refused, diagnostic.Code, diagnostic.Message));

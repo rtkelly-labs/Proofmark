@@ -154,6 +154,12 @@ internal static class ClaimBinder
             candidates = [.. type.GetMembers().Where(member => Implements(member) == key.Name && Fits(member, key))];
         }
 
+        if (candidates.Count > 1)
+        {
+            candidates = [.. candidates.OfType<IMethodSymbol>().Where(method => method.Parameters.Zip(key.Nullables, static (parameter, mark) =>
+                parameter.Type.IsReferenceType || (parameter.Type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T) == (mark == '?')).All(static same => same))];
+        }
+
         return candidates.Count == 1 ? candidates[0] : null;
     }
 

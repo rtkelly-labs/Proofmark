@@ -67,6 +67,9 @@ fn main() {
         .function("Shop.small", ["n"], |n: i8| n.checked_add(1).expect("no room"))
         .function("Shop.later", ["time", "by"], |time: SystemTime, by: Duration| time + by)
         .function("Shop.bytes", ["bytes"], |bytes: Bytes| bytes.0.len())
+        .function("Shop.width", ["value"], |_: i32| 32)
+        .function("Shop.width", ["value"], |_: i64| 64)
+        .function("Shop.width", ["value"], |value: Option<String>| value.map_or(0, |text| text.len()))
         .function("Cart", ["owner"], |owner: String| Cart { owner, items: BTreeMap::new() })
         .method_mut("Cart.add", ["item", "count"], Cart::add)
         .method("Cart.each", ["visit"], Cart::each);

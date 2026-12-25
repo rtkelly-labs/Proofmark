@@ -576,7 +576,7 @@ internal sealed class ClaimLowering
             // Only a value that converts implicitly is cast: a cast would make `1.5` an int where C# refuses it. A list
             // is written as a collection expression, which converts to any collection place.
             var own = typing.TypeOf(input);
-            var fits = own is not null && typing.Fits(closed, own);
+            var fits = own is not null && (typing.Fits(closed, own) || ClaimTyping.Holds(closed, input));
             if (fits || own is null || input is ListExpr)
             {
                 _pinned[input] = (closed, Spread: !fits && input is ListExpr);
@@ -865,7 +865,8 @@ internal sealed class ClaimLowering
 
         return expression switch
         {
-            ConstantExpr constant when _types.IsWide(constant) => Wide(constant),
+            ConstantExpr { Value: IntValue number } constant when _types.IsWide(constant) => Wide(number.Number),
+            CallExpr when _types.Sum(expression) is { } sum => _types.IsWide(expression) ? Wide(sum) : Constant(Value.Of(sum)),
             ConstantExpr { Value: DoubleValue number } constant => Fractional(constant, number.Number),
             ConstantExpr constant => Constant(constant.Value),
             IdentifierExpr identifier => Identifier(identifier),
@@ -1186,7 +1187,7 @@ internal sealed class ClaimLowering
     private bool Numeric(CallExpr call) => _types.Of(call)?.Kind is TypeKind.Int or TypeKind.Uint or TypeKind.Double;
 
     /// <summary>An int literal as a 64-bit C# literal: <c>(2147483647L)</c>.</summary>
-    private static string Wide(ConstantExpr constant) => $"({((IntValue)constant.Value).Number.ToString(CultureInfo.InvariantCulture)}L)";
+    private static string Wide(long number) => $"({number.ToString(CultureInfo.InvariantCulture)}L)";
 
     /// <summary>Whether the operand is a string literal, which makes <c>+</c> CEL's string concatenation and <c>&lt;</c> its string order.</summary>
     private static bool IsString(Expr operand) => operand is ConstantExpr { Value: StringValue };

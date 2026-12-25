@@ -282,13 +282,21 @@ internal sealed class BackendConnection(IBackendChannel channel) : IDisposable
             Type(parameter, "type"),
             Flag(parameter, "optional"),
             Flag(parameter, "variadic"),
-            Flag(parameter, "named"))).ToList();
-        return new HostSignature(read, Type(overload, "result"));
+            Flag(parameter, "named"))
+        {
+            Spelled = Spelled(parameter),
+        }).ToList();
+        return new HostSignature(read, Type(overload, "result")) { Implementation = Flag(overload, "implementation") };
     }
 
     /// <summary>A type a message states; one it leaves out is not known, so it is <c>dyn</c>.</summary>
     private static HostType Type(JsonElement json, string name) =>
         Text(json, name) is not { } text ? HostType.Dyn : HostType.Parse(text) ?? throw Broken($"'{Excerpt.Of(text)}' is no type", json);
+
+    private static IReadOnlyList<string> Spelled(JsonElement parameter) =>
+        !parameter.TryGetProperty("spelled", out var spelled) ? []
+        : spelled.ValueKind == JsonValueKind.Array && spelled.EnumerateArray().All(static type => type.ValueKind == JsonValueKind.String) ? [.. spelled.EnumerateArray().Select(static type => type.GetString()!)]
+        : throw Broken("'spelled' is a list of a type's spellings", parameter);
 
     private static bool Flag(JsonElement json, string name) => json.TryGetProperty(name, out var flag) && flag.ValueKind == JsonValueKind.True;
 

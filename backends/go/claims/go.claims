@@ -36,3 +36,11 @@ Shop.New
 Shop.Small
     100 -- Small() --> 101
     127 -- Small() --> -128    Go wraps
+
+# An int32 and an int64 are both an int to a claim; a type in the header says which.
+Shop.Width(int32)
+    7 -- Width() --> 32
+Shop.Width(int64)
+    7 -- Width() --> 64
+Shop.Width
+    "tea" -- Width() --> 3

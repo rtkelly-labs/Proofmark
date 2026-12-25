@@ -388,6 +388,10 @@ func (r *Registry) signature(o overload) object {
 			spelled = r.see(taken)
 		}
 		parameters = append(parameters, object{"name": name, "type": spelled, "variadic": variadic})
+		if !o.receiver || i > 0 {
+			// As Go writes it: an int32 and an int64 are both an int to a claim.
+			parameters[len(parameters)-1].(object)["spelled"] = []any{taken.String()}
+		}
 	}
 	return object{"parameters": parameters, "result": r.result(t)}
 }

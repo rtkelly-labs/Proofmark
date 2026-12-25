@@ -76,7 +76,7 @@ public sealed class Fitting
     {
         var member = new HostMember("F", [Taking("double"), Taking("double"), Taking("int"), Taking("dyn"), Taking("string")]);
 
-        Assert.Equal(2, ArgumentFit.Fit(member, [new Argument(null, new CelValue(Value.Of(1L)))], static _ => true).Overload);
+        Assert.Equal(2, ArgumentFit.Fit(member, [new Argument(null, new CelValue(Value.Of(1L)))], member.Overloads, documented: true).Overload);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class Fitting
     {
         var member = new HostMember("F", [Taking("int"), Taking("int"), Taking("dyn")]);
 
-        Assert.Equal("PM1006", Assert.Throws<ClaimRefusedException>(() => ArgumentFit.Fit(member, [new Argument(null, new CelValue(Value.Of(1L)))], static _ => true)).Code);
+        Assert.Equal("PM1006", Assert.Throws<ClaimRefusedException>(() => ArgumentFit.Fit(member, [new Argument(null, new CelValue(Value.Of(1L)))], member.Overloads, documented: true)).Code);
     }
 
     private static HostSignature Taking(string type) => new([new HostParameter("x", HostType.Parse(type)!, false, false, false)], HostType.Dyn);

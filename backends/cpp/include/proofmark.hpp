@@ -12,9 +12,12 @@
 #ifndef PROOFMARK_HPP
 #define PROOFMARK_HPP
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <functional>
@@ -618,6 +621,16 @@ template <class T>
 struct is_optional<T, std::enable_if_t<convert<T>::optional>> : std::true_type {};
 
 template <class T>
+struct is_vector : std::false_type {};
+template <class... T>
+struct is_vector<std::vector<T...>> : std::true_type {};
+
+template <class T>
+struct is_std_optional : std::false_type {};
+template <class T>
+struct is_std_optional<std::optional<T>> : std::true_type {};
+
+template <class T>
 struct is_rest : std::false_type {};
 template <class T>
 struct is_rest<rest<T>> : std::true_type {};
@@ -655,6 +668,69 @@ taken<P> take(const pm_value* arguments, std::size_t count, std::size_t index) {
 
 using names_list = std::initializer_list<const char*>;
 
+// How C++ writes a parameter's type, by each name it may be declared with: an int and a long are both an int to a claim.
+template <class T>
+std::vector<std::string> spelled() {
+    if constexpr (std::is_same_v<T, std::string>) {
+        return {"std::string"};
+    } else if constexpr (std::is_same_v<T, const char*>) {
+        return {"const char*"};
+    } else if constexpr (std::is_integral_v<T>) {
+        std::vector<std::string> names{demangled(typeid(T).name())};
+        const std::pair<bool, const char*> aliases[] = {
+            {std::is_same_v<T, unsigned>, "unsigned"},
+            {std::is_same_v<T, std::int8_t>, "std::int8_t"},
+            {std::is_same_v<T, std::uint8_t>, "std::uint8_t"},
+            {std::is_same_v<T, std::int16_t>, "std::int16_t"},
+            {std::is_same_v<T, std::uint16_t>, "std::uint16_t"},
+            {std::is_same_v<T, std::int32_t>, "std::int32_t"},
+            {std::is_same_v<T, std::uint32_t>, "std::uint32_t"},
+            {std::is_same_v<T, std::int64_t>, "std::int64_t"},
+            {std::is_same_v<T, std::uint64_t>, "std::uint64_t"},
+            {std::is_same_v<T, std::size_t>, "std::size_t"},
+            {std::is_same_v<T, std::ptrdiff_t>, "std::ptrdiff_t"},
+        };
+        for (const auto& [same, alias] : aliases) {
+            if (same) {
+                names.emplace_back(alias);
+            }
+        }
+        return names;
+    } else if constexpr (is_object<T>::value) {
+        return {known<T>::of().name};
+    } else {
+        return {demangled(typeid(T).name())};
+    }
+}
+template <class T, template <class...> class Of, class... Rest>
+std::vector<std::string> spelled_in(const std::string& name, const Of<T, Rest...>*) {
+    std::vector<std::string> all;
+    for (const std::string& item : spelled<T>()) {
+        all.push_back(name + "<" + item + ">");
+    }
+    return all;
+}
+
+// The spellings as a signature carries them, " {long|std::int64_t}".
+template <class T>
+std::string braced() {
+    std::vector<std::string> names;
+    if constexpr (is_vector<T>::value) {
+        names = spelled_in("std::vector", static_cast<const T*>(nullptr));
+    } else if constexpr (is_std_optional<T>::value) {
+        names = spelled_in("std::optional", static_cast<const T*>(nullptr));
+    } else {
+        names = spelled<T>();
+    }
+    std::string all;
+    for (std::string name : names) {
+        // A lambda's own name has the braces that would end the list.
+        std::replace_if(name.begin(), name.end(), [](char letter) { return letter == '{' || letter == '}' || letter == '|'; }, '?');
+        all += (all.empty() ? " {" : "|") + name;
+    }
+    return all + "}";
+}
+
 template <class... A>
 std::string signature(const std::string& name, const std::string& receiver, names_list names, const std::string& result) {
     if (names.size() != sizeof...(A)) {
@@ -662,7 +738,7 @@ std::string signature(const std::string& name, const std::string& receiver, name
     }
     std::string all = receiver;
     auto next = names.begin();
-    ((all += (all.empty() ? "" : ", ") + std::string(is_rest<bare<A>>::value ? "..." : "") + *next++ + (is_optional<bare<A>>::value ? "?" : "") + ": " + convert<bare<A>>::spell()), ...);
+    ((all += (all.empty() ? "" : ", ") + std::string(is_rest<bare<A>>::value ? "..." : "") + *next++ + (is_optional<bare<A>>::value ? "?" : "") + ": " + convert<bare<A>>::spell() + braced<bare<A>>()), ...);
     return name + "(" + all + ") -> " + result;
 }
 

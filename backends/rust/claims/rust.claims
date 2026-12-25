@@ -36,3 +36,12 @@ Cart.add
 Cart.each
     (cart = Cart("Ana"))
     cart -- each(visit) --> visit("tea") runs    given Cart.add(cart, "tea", 1) --> 1
+
+# An i32 and an i64 are both an int to a claim; a type in the header says which.
+Shop.width(i32)
+    7 -- width() --> 32
+Shop.width(i64)
+    7 -- width() --> 64
+Shop.width(Option[String])
+    "tea" -- width() --> 3
+    null -- width() --> 0

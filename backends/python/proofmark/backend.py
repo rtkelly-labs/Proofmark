@@ -43,6 +43,7 @@ class _Member:
         # Python writes keyword-only parameters after the variadic one, but the protocol's variadic parameter is its last.
         parameters = sorted(parameters, key=lambda parameter: parameter.kind is parameter.VAR_POSITIONAL)
         self.target, self.parameters, self.hints, self.receiver = target, parameters, hints, receiver
+        self.overloads: list[_Member] = []
 
     def call(self, arguments: list[Any]) -> Any:
         positional, named = [], {}
@@ -102,9 +103,13 @@ class Backend:
                 return {"hello": {"protocol": PROTOCOL, "language": "Python", "comments": COMMENTS}}
             case "bind":
                 member = self._bind(request["member"])
-                return {"bound": [] if member is None else [self._signature(member)]}
+                if member is None:
+                    return {"bound": []}
+                signatures = [self._signature(overload) for overload in member.overloads or [member]]
+                return {"bound": [*signatures, {**self._signature(member), "implementation": True}] if member.overloads else signatures}
             case "call":
-                member = self._bind(request["member"])
+                bound = self._bind(request["member"])
+                member = bound.overloads[request["overload"]] if bound.overloads else bound
                 arguments = [self._decode(argument) for argument in request["arguments"]]
                 try:
                     result = member.call(arguments)
@@ -191,12 +196,19 @@ class Backend:
             if inspect.isfunction(raw) or inspect.ismethoddescriptor(raw) and not isinstance(raw, (staticmethod, classmethod)):
                 target = getattr(owner, own)
                 parameters = _parameters(target)
-                return _Member(target, [_receiver(), *parameters[1:]], _hints(target), owner)
+                member = _Member(target, [_receiver(), *parameters[1:]], _hints(target), owner)
+                member.overloads = [_Member(target, [_receiver(), *_parameters(each)[1:]], _hints(each), owner) for each in _overloads(target)]
+                return member
         found = self._find(name)
         if found is _MISSING or inspect.ismodule(found):
             return None
         if callable(found):
-            return _Member(found, _parameters(found), _hints(found.__init__ if inspect.isclass(found) else found), None)
+            own = found.__init__ if inspect.isclass(found) else found
+            # What Python fills itself, self or cls, is no parameter.
+            given = 1 if own is not found or inspect.ismethod(found) else 0
+            member = _Member(found, _parameters(found), _hints(own), None)
+            member.overloads = [_Member(found, _parameters(each)[given:], _hints(each), None) for each in _overloads(own)]
+            return member
         return _Member(lambda: found, [], {}, None)
 
     def _signature(self, member: _Member) -> dict[str, Any]:
@@ -204,7 +216,9 @@ class Backend:
         for i, parameter in enumerate(member.parameters):
             receiver = i == 0 and member.receiver is not None
             if parameter.kind is not parameter.VAR_KEYWORD:
+                spelled = {} if receiver else {"spelled": _spelled(parameter.annotation)}
                 parameters.append({
+                    **spelled,
                     "name": parameter.name,
                     "type": self._name(member.receiver) if receiver else self._type(member.hints.get(parameter.name, Any)),
                     "optional": parameter.default is not parameter.empty,
@@ -262,6 +276,19 @@ def _parameters(target: Any) -> list[inspect.Parameter]:
         # Some of CPython's own functions state no signature: they take what they are given.
         return [inspect.Parameter("arguments", inspect.Parameter.VAR_POSITIONAL)]
     return [parameter for parameter in parameters if parameter.kind is not parameter.VAR_KEYWORD]
+
+
+def _overloads(target: Any) -> list[Any]:
+    """What ``@typing.overload`` declared of a function, which Python has kept since 3.11."""
+    function = getattr(target, "__func__", target)
+    return list(typing.get_overloads(function)) if inspect.isfunction(function) and hasattr(typing, "get_overloads") else []
+
+
+def _spelled(annotation: Any) -> list[str]:
+    """An annotation as its source has it: a string may be one there, or be there for ``from __future__ import annotations``."""
+    if annotation is inspect.Parameter.empty:
+        return [""]
+    return [annotation, repr(annotation)] if isinstance(annotation, str) else [inspect.formatannotation(annotation)]
 
 
 def _hints(target: Any) -> dict[str, Any]:

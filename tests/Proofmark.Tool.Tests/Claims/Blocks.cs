@@ -209,5 +209,5 @@ public sealed class Blocks
     private static string? Member(ClaimsBlockText block, string member) =>
         Only(block, new CommentStyle([], Forms, Above: false, null), name => name == member);
 
-    private static string? Only(ClaimsBlockText block, CommentStyle style, Func<string, bool> has) => string.Join(" or ", DocumentedMember.Of(block, style, has)) is { Length: > 0 } members ? members : null;
+    private static string? Only(ClaimsBlockText block, CommentStyle style, Func<string, bool> has) => string.Join(" or ", DocumentedMember.Of(block, style, has).Members) is { Length: > 0 } members ? members : null;
 }

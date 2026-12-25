@@ -182,6 +182,8 @@ public sealed class Connecting
     [InlineData("{\"bound\":[{\"parameters\":[1]}]}", "a parameter has a 'name'")]
     [InlineData("{\"bound\":[{\"parameters\":[{}]}]}", "a parameter has a 'name'")]
     [InlineData("{\"bound\":[{\"parameters\":[{\"name\":1}]}]}", "a parameter has a 'name'")]
+    [InlineData("{\"bound\":[{\"parameters\":[{\"name\":\"a\",\"spelled\":\"long\"}]}]}", "'spelled' is a list of a type's spellings")]
+    [InlineData("{\"bound\":[{\"parameters\":[{\"name\":\"a\",\"spelled\":[1]}]}]}", "'spelled' is a list of a type's spellings")]
     [InlineData("{\"bound\":[{\"parameters\":[],\"result\":\"list(\"}]}", "'list(' is no type")]
     public void A_signature_the_protocol_has_no_place_for_is_the_backend_s_fault(string answer, string rule)
     {
