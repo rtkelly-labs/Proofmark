@@ -1,4 +1,4 @@
 # What CI runs for the Python backend, in this folder; docs/18-backends.md quotes it.
 proofmark conform -- python3 -m proofmark kit/kit.py
-proofmark run ../example/shop.claims -- python3 -m proofmark example/shop.py
-python3 -m pytest -p proofmark.pytest_plugin --rootdir . -o proofmark_modules=example/shop.py ../example/shop.claims tests
+proofmark run ../example/shop.claims example/shop.py -- python3 -m proofmark example/shop.py
+python3 -m pytest -p proofmark.pytest_plugin --rootdir . -o proofmark_modules=example/shop.py ../example/shop.claims example/shop.py tests

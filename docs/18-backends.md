@@ -25,8 +25,45 @@ Cart.add
     Cart("ada") -- add("tea").add("mug").total() --> 900
 ```
 
+A claim can also sit in the code's own documentation; see [Claims in comments and pages](#claims-in-comments-and-pages).
+
 `price => price / 2` is evaluated by Proofmark each time the member calls it, whatever language that is. `discount` and
 `print` are defined nowhere, so they stand in: they record their calls and give the default of their result type.
+
+## Claims in comments and pages
+
+`proofmark run` takes source files and Markdown pages too, and runs each `` ```claims `` block in them. A block is a
+small claims file: it names its member, as the program that serves the claims knows it.
+
+```javascript from backends/javascript/example/shop.mjs
+  /**
+   * What one item costs.
+   *
+   * ```claims
+   * Shop.price
+   *     "tea" -- price() --> 250
+   *     "hat" -- price() --> throws NotFound
+   * ```
+   */
+  static price(name) {
+```
+
+```bash from backends/javascript/check.txt
+proofmark run ../example/shop.claims example/shop.mjs -- node main.mjs example/shop.mjs
+```
+
+What stands before the opening backticks, such as ` * ` or `/// `, starts every line of the block. A line that starts
+otherwise leaves the block open, which is PM1010, and none of its claims run. A failure is reported at its line of the
+source file. A directory stands for every claims file, page and source file under it, so name one that holds one
+language.
+
+- Go: indent the whole block by a tab, as Go's code blocks are, or gofmt rewrites it.
+- Ruby: indent the whole block by two spaces, or RDoc joins its lines.
+- Java: put the block in `<pre>{@code ... }</pre>`, or Javadoc joins its lines.
+- Python: a docstring whose claims have a backslash is a raw one, `r"""`.
+- A block marked `claims fails` or `claims refuses PMxxxx` shows claims that don't hold, and is not run.
+- `run`, and each language's test helper, reads these blocks; the other commands read `.claims` files and C#, and `check`
+  parses a page's.
 
 ## Python
 
@@ -34,14 +71,14 @@ Classes, functions and constants are found by their names in the modules after `
 are the parameter types, and one that is missing takes any value.
 
 ```bash from backends/python/check.txt
-proofmark run ../example/shop.claims -- python3 -m proofmark example/shop.py
+proofmark run ../example/shop.claims example/shop.py -- python3 -m proofmark example/shop.py
 ```
 
-Under pytest, each claim of a collected `.claims` file is a test. The plugin loads with the package, and the
+Under pytest, each claim of a collected `.claims` file, or of a claims block in a `.py` file or a page, is a test. The plugin loads with the package, and the
 `proofmark_modules` setting names the modules:
 
 ```bash from backends/python/check.txt
-python3 -m pytest -p proofmark.pytest_plugin --rootdir . -o proofmark_modules=example/shop.py ../example/shop.claims tests
+python3 -m pytest -p proofmark.pytest_plugin --rootdir . -o proofmark_modules=example/shop.py ../example/shop.claims example/shop.py tests
 ```
 
 ## JavaScript and TypeScript
@@ -50,11 +87,11 @@ A module's exports are found by name. JavaScript has no parameter types, so a wr
 TypeScript backend reads the declared types, overloads included, and refuses it before the call.
 
 ```bash from backends/javascript/check.txt
-proofmark run ../example/shop.claims -- node main.mjs example/shop.mjs
+proofmark run ../example/shop.claims example/shop.mjs -- node main.mjs example/shop.mjs
 ```
 
 ```bash from backends/typescript/check.txt
-proofmark run ../example/shop.claims -- node main.mjs example/shop.ts
+proofmark run ../example/shop.claims example/shop.ts -- node main.mjs example/shop.ts
 ```
 
 `claims` makes a test of each claim with node:test's `test`, and is written to take Vitest's or Jest's as well:
@@ -74,7 +111,7 @@ Classes are found on the class path, by simple name under a `using` line or by f
 with `-parameters`, so labelled inputs have names to match.
 
 ```bash from backends/java/check.txt
-proofmark run ../example/shop.claims -- java -cp target/classes:target/test-classes proofmark.Backend
+proofmark run ../example/shop.claims src/test/java/Shop.java -- java -cp target/classes:target/test-classes proofmark.Backend
 ```
 
 ```java from backends/java/src/test/java/ClaimsTest.java
@@ -98,7 +135,7 @@ func TestClaims(t *testing.T) {
 		Func("Cart", shop.NewCart).
 		Func("Cart", func(owner string, names []string) shop.Cart { return shop.NewCart(owner, names...) }).
 		Type("Cart", shop.Cart{}),
-		"../../example/shop.claims")
+		"../../example/shop.claims", "shop.go")
 }
 ```
 
@@ -145,6 +182,12 @@ C++ reads the types from the function itself, and an exception is what `throws` 
     return shop.claims(argc, argv, "../example/shop.claims");
 ```
 
+The program is a backend too, so `run` takes the claims in its source:
+
+```bash from backends/c/check.txt
+proofmark run example/shop.c -- build/check/shop
+```
+
 Both need POSIX: they do not build on Windows.
 
 ## PHP
@@ -152,7 +195,7 @@ Both need POSIX: they do not build on Windows.
 The files after `proofmark-php` load the code under test; for a Composer project that is `vendor/autoload.php`.
 
 ```bash from backends/php/check.txt
-proofmark run ../example/shop.claims -- php bin/proofmark-php example/shop.php
+proofmark run ../example/shop.claims example/shop.php -- php bin/proofmark-php example/shop.php
 ```
 
 `Claims::run` is a PHPUnit data provider:
@@ -169,7 +212,7 @@ PHP has one empty array, so an empty map crosses as an empty list.
 ## Ruby
 
 ```bash from backends/ruby/check.txt
-proofmark run ../example/shop.claims -- ruby exe/proofmark-ruby example/shop.rb
+proofmark run ../example/shop.claims example/shop.rb -- ruby exe/proofmark-ruby example/shop.rb
 ```
 
 A function given last goes to the method as its block. `empty` also finds `empty?` and `empty!`. Under Minitest:
@@ -199,7 +242,7 @@ pub fn main() -> u8 { provide { std.sys.Host } { proofmark.generate.command(std.
 ```bash from backends/blood/check.txt
 blood run generate.main -- --namespace shop.claims -o example/claims/main.blood shop
 blood build shop.claims.main -o build/shop
-proofmark run ../example/shop.claims -- build/shop
+proofmark run ../example/shop.claims example/shop.blood -- build/shop
 ```
 
 From a test:

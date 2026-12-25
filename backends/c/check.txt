@@ -3,3 +3,4 @@ cmake -S . -B build/check -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS=-fsanitize=ad
 cmake --build build/check --parallel 2
 proofmark conform -- build/check/kit
 ctest --test-dir build/check --output-on-failure
+proofmark run example/shop.c -- build/check/shop

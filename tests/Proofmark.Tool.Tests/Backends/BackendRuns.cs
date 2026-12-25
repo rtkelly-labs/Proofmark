@@ -52,6 +52,52 @@ public sealed class BackendRuns : IDisposable
     }
 
     [Fact]
+    public async Task Claims_in_comments_and_pages_run_at_their_own_lines()
+    {
+        _ = _tool.Write("src/kit.py", """"
+            def add(a, b):
+                """Adds.
+
+                ```claims
+                Kit.add
+                    (two = 2)
+                    (two = 3)
+                    two, 3 -- add() --> 5
+                    2, 3 -- add() --> 6
+                ```
+                """
+            """");
+        _ = _tool.Write("src/open.go", "//\t```claims\n//\tKit.add\nfunc Add() {}\n");
+        _ = _tool.Write("src/plain.go", "package kit\n");
+        _ = _tool.Write("src/README.md", """
+            ```claims
+            Kit.add
+                2, 3 -- add() --> 5
+            ```
+
+            ```claims refuses PM0501
+            Kit.add
+                2, 3 -- add() --> 7
+            ```
+
+            ```claims fails
+            Kit.add
+                2, 3 -- add() --> 7
+            ```
+            """);
+
+        var exit = await Run("src");
+
+        Assert.Equal((1, """
+            src/kit.py:7:10: error PM0628: 'two' is already defined at 6:10; give each definition its own name
+            src/kit.py:9:9: error PM0501: 2, 3 -- add() --> 6 does not hold: it gave 5
+            src/open.go:1:4: error PM1010: this claims block never closes, so its claims are not run: line 3 does not start as this one does, with '//	'; close it with three backticks under its first line
+            5 claims in 3 files: 2 passed, 1 failed, 2 refused
+
+            """), (exit, _tool.Out));
+    }
+
+    [Fact]
     public async Task No_claims_at_all_exit_1()
     {
         _ = _tool.Write("a.claims", "# Nothing yet.\n");

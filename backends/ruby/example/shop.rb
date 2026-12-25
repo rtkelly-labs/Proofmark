@@ -5,6 +5,13 @@ class NotFound < StandardError; end
 module Shop
   PRICES = { "tea" => 250, "mug" => 650 }.freeze
 
+  # What one item costs.
+  #
+  #   ```claims
+  #   Shop.price
+  #       "tea" -- price() --> 250
+  #       "hat" -- price() --> throws NotFound
+  #   ```
   def self.price(name)
     PRICES.fetch(name) { raise NotFound, name }
   end

@@ -76,7 +76,7 @@ internal static class CheckCommand
         {
             foreach (var file in claims.SelectMany(ClaimsFilesOf).Distinct(StringComparer.Ordinal))
             {
-                diagnostics = [.. diagnostics, .. SyntaxCheck.Check(file, await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false), 1, bound: false)];
+                diagnostics = [.. diagnostics, .. SyntaxCheck.Check(file, await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false), bound: false)];
                 _ = parsed.Add(file);
             }
         }
@@ -85,7 +85,7 @@ internal static class CheckCommand
             // A file under no project can't be built: it is parsed. Each project is built once, for all its inputs.
             foreach (var loose in claims.Where(static input => input.Project is null))
             {
-                diagnostics = [.. diagnostics, .. SyntaxCheck.Check(loose.Path, await File.ReadAllTextAsync(loose.Path, cancellationToken).ConfigureAwait(false), 1, bound: false)];
+                diagnostics = [.. diagnostics, .. SyntaxCheck.Check(loose.Path, await File.ReadAllTextAsync(loose.Path, cancellationToken).ConfigureAwait(false), bound: false)];
                 _ = parsed.Add(loose.Path);
             }
 
@@ -128,8 +128,10 @@ internal static class CheckCommand
     /// <summary>The diagnostics of a page's claims fences, parsed; a <c>claims refuses PMxxxx</c> fence's own code is what
     /// the page expects, so it is not reported.</summary>
     private static IEnumerable<ToolDiagnostic> Fences(string path, string page) =>
-        MarkdownFences.Claims(page).SelectMany(fence => SyntaxCheck.Check(path, fence.Text, fence.FirstLine, bound: false)
-            .Where(diagnostic => !fence.Refuses.Contains(diagnostic.Code, StringComparer.Ordinal)));
+        ClaimsFences.Read(path, page).SelectMany(fence => fence.Unclosed is { } unclosed
+            ? [unclosed]
+            : SyntaxCheck.Check(path, fence.Text, bound: false, fence.FirstLine, fence.Margin.Length)
+                .Where(diagnostic => !fence.Refuses.Contains(diagnostic.Code, StringComparer.Ordinal)));
 
     /// <summary>The projects whose builds bind <paramref name="input"/>, each with the files of its diagnostics that concern
     /// the input: a project's own build concerns all of them.</summary>

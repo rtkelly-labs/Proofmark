@@ -1,4 +1,4 @@
 # What CI runs for the Java backend, in this folder; docs/18-backends.md quotes it.
 mvn --batch-mode --quiet test
 proofmark conform -- java -cp target/classes:target/test-classes proofmark.Backend
-proofmark run ../example/shop.claims -- java -cp target/classes:target/test-classes proofmark.Backend
+proofmark run ../example/shop.claims src/test/java/Shop.java -- java -cp target/classes:target/test-classes proofmark.Backend

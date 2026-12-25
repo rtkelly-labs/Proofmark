@@ -15,6 +15,13 @@ impl fmt::Display for NotFound {
     }
 }
 
+/// What one item costs.
+///
+/// ```claims
+/// Shop.price
+///     "tea" -- price() --> 250
+///     "hat" -- price() --> throws NotFound
+/// ```
 fn price(name: String) -> Result<i64, NotFound> {
     match name.as_str() {
         "tea" => Ok(250),
@@ -57,5 +64,5 @@ fn main() {
         .function("Cart", ["owner", "names"], |owner: String, names: Option<Vec<String>>| Cart { owner, names: names.unwrap_or_default() })
         .method("Cart.add", ["name"], Cart::add)
         .method("Cart.total", [], Cart::total);
-    proofmark::claims(shop, &["../example/shop.claims"]);
+    proofmark::claims(shop, &["../example/shop.claims", "example/shop.rs"]);
 }

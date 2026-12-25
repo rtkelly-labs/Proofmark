@@ -3,6 +3,15 @@ const prices: Record<string, number> = { tea: 250, mug: 650 };
 export class NotFound extends Error {}
 
 export class Shop {
+  /**
+   * What one item costs.
+   *
+   * ```claims
+   * Shop.price
+   *     "tea" -- price() --> 250
+   *     "hat" -- price() --> throws NotFound
+   * ```
+   */
   static price(name: string): number {
     if (!(name in prices)) throw new NotFound(name);
     return prices[name];

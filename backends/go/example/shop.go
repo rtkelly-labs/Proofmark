@@ -12,6 +12,12 @@ var ErrNotFound = errors.New("not found")
 var prices = map[string]int{"tea": 250, "mug": 650}
 
 // Price is what one item costs.
+//
+//	```claims
+//	Shop.price
+//	    "tea" -- price() --> 250
+//	    "hat" -- price() --> throws NotFound
+//	```
 func Price(name string) (int, error) {
 	price, ok := prices[name]
 	if !ok {

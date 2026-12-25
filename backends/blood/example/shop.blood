@@ -7,6 +7,13 @@ pub struct Shop {}
 @derive(Show)
 pub struct NotFound { pub name: str }
 
+/// What one item costs.
+///
+/// ```claims
+/// Shop.price
+///     "tea" -- price() --> 250
+///     "hat" -- price() --> throws NotFound
+/// ```
 pub fn Shop.price(name: str) -> i64 fails { NotFound } {
     match name {
         "tea" => 250,

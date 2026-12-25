@@ -16,6 +16,15 @@ static void cart_add(cart *into, const char *name) { strncpy(into->names[into->c
 
 /* What the claims call it by: each member's signature, and a function that reads its arguments and gives its value. */
 
+/**
+ * What one item costs.
+ *
+ * ```claims
+ * Shop.price
+ *     "tea" -- price() --> 250
+ *     "hat" -- price() --> throws NotFound
+ * ```
+ */
 static int found(const char *name) {
     int is = price(name);
     if (is < 0) {

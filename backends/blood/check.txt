@@ -8,5 +8,5 @@ blood build kit.claims.main -o build/kit
 blood build shop.claims.main -o build/shop
 blood build lab.claims.main -o build/lab
 proofmark conform -- build/kit
-proofmark run ../example/shop.claims -- build/shop
+proofmark run ../example/shop.claims example/shop.blood -- build/shop
 blood test

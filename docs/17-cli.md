@@ -250,6 +250,9 @@ $ proofmark run ../example/shop.claims -- python3 -m proofmark example/shop.py
 # exit 0
 ```
 
+A source file or a page is run for its `` ```claims `` blocks, as
+[Claims in comments and pages](./18-backends.md#claims-in-comments-and-pages) says.
+
 Each claim that does not pass is an error at its line, failed when it ran and refused when it can't run as written:
 
 ```bash from backends/python/transcript/run.transcript

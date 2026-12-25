@@ -1,4 +1,5 @@
-"""Collects ``.claims`` files under pytest: each claim is a test, and one that can't run fails."""
+"""Collects ``.claims`` files, and Python files and Markdown pages with a ```claims block, under pytest: each claim is a
+test, and one that can't run fails."""
 
 from __future__ import annotations
 
@@ -14,15 +15,20 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def pytest_collect_file(file_path, parent):  # noqa: ANN001, ANN201
-    if file_path.suffix == ".claims" and parent.config.getini("proofmark_modules"):
+    if parent.config.getini("proofmark_modules") and has_claims(file_path):
         return ClaimsFile.from_parent(parent, path=file_path)
     return None
+
+
+def has_claims(file_path) -> bool:  # noqa: ANN001
+    """Whether a file is all claims, or may have a block of them; the run says whether it does."""
+    return file_path.suffix == ".claims" or (file_path.suffix in {".py", ".md"} and b"```claims" in file_path.read_bytes())
 
 
 class ClaimsFile(pytest.File):
     def collect(self) -> Iterator[pytest.Item]:
         results = run([str(self.path)], self.config.getini("proofmark_modules"), str(self.config.rootpath))
-        if not results:
+        if not results and self.path.suffix == ".claims":
             raise self.CollectError(f"{self.path.name} has no claims")
         for result in results:
             yield ClaimItem.from_parent(self, name=f"{result.line}: {result.claim}", result=result)

@@ -10,6 +10,15 @@ final class Shop
 {
     private const PRICES = ['tea' => 250, 'mug' => 650];
 
+    /**
+     * What one item costs.
+     *
+     * ```claims
+     * Shop.price
+     *     "tea" -- price() --> 250
+     *     "hat" -- price() --> throws NotFound
+     * ```
+     */
     public static function price(string $name): int
     {
         return self::PRICES[$name] ?? throw new NotFound($name);

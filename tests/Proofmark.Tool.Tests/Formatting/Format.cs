@@ -255,7 +255,7 @@ public sealed class Format
                 .AppendJoin(" | ", block.Lines.Where(static line => line.Kind == ClaimsLineKind.Comment).Select(static line => line.Text).Order(StringComparer.Ordinal)).Append('\n');
         }
 
-        var codes = SyntaxCheck.Check("a.claims", file, 1, bound: false).Select(static diagnostic => diagnostic.Code).Order(StringComparer.Ordinal);
+        var codes = SyntaxCheck.Check("a.claims", file, bound: false).Select(static diagnostic => diagnostic.Code).Order(StringComparer.Ordinal);
         return meaning.AppendJoin(' ', codes).ToString();
     }
 

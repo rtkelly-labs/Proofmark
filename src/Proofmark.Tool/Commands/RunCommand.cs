@@ -23,7 +23,8 @@ internal static class RunCommand
           proofmark run claims -- python -m proofmark shop
           proofmark run claims -- node node_modules/proofmark/main.mjs shop.mjs
 
-        Paths: .claims files, or directories (every .claims file under them).
+        Paths: .claims files; source files and Markdown pages, whose ```claims blocks are run (docs/18-backends.md); or
+        directories (every such file under them).
 
         Options:
           --timeout <seconds>    The most time one call may take (default 10); a call past it fails its claim.
@@ -37,7 +38,13 @@ internal static class RunCommand
         new Dictionary<string, string>(StringComparer.Ordinal) { ["--timeout"] = "--timeout", ["--format"] = "--format" },
         Properties: false);
 
-    private static readonly string[] Kinds = [".claims"];
+    /// <summary>Claims files, Markdown pages, and the source files of each language with a backend.</summary>
+    private static readonly string[] Kinds =
+    [
+        ".claims", ".md",
+        ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx", ".java", ".go", ".rs",
+        ".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".php", ".rb", ".blood",
+    ];
 
     public static async Task<int> Run(IReadOnlyList<string> args, ToolContext context, CancellationToken cancellationToken)
     {
@@ -55,17 +62,27 @@ internal static class RunCommand
         }
 
         var results = new List<ClaimResult>();
+        var files = 0;
         using (var runner = new ClaimRunner(() => context.Backend(command, limit)))
         {
             foreach (var input in inputs)
             {
                 var text = await File.ReadAllTextAsync(input.Path, cancellationToken).ConfigureAwait(false);
-                results = [.. results, .. ClaimsRun.Results(runner, input.Path, text, cancellationToken)];
+                if (input.Extension == ".claims")
+                {
+                    files++;
+                    results = [.. results, .. ClaimsRun.Results(runner, input.Path, text, cancellationToken)];
+                }
+                else if (ClaimsFences.Read(input.Path, text).Where(static fence => !fence.Shown).ToList() is { Count: > 0 } fences)
+                {
+                    files++;
+                    results = [.. results, .. fences.SelectMany(fence => ClaimsRun.Results(runner, input.Path, fence, cancellationToken))];
+                }
             }
         }
 
         var failed = results.Count(static result => result.Outcome != ClaimOutcome.Passed);
-        var report = format == "json" ? Json(results, context) : Text(results, inputs.Count, context);
+        var report = format == "json" ? Json(results, context) : Text(results, files, context);
         await Output.Write(context, report, cancellationToken).ConfigureAwait(false);
         return failed > 0 || results.Count == 0 ? 1 : 0;
     }

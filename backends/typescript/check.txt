@@ -1,5 +1,5 @@
 # What CI runs for the TypeScript backend, in this folder; docs/18-backends.md quotes it.
 npm install --no-save --no-package-lock --no-audit --no-fund ../javascript typescript@5
 proofmark conform -- node main.mjs kit/kit.ts
-proofmark run ../example/shop.claims -- node main.mjs example/shop.ts
+proofmark run ../example/shop.claims example/shop.ts -- node main.mjs example/shop.ts
 node --test example/shop.test.mjs

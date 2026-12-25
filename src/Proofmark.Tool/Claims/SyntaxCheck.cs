@@ -16,13 +16,14 @@ internal static class SyntaxCheck
     private const string Example = "such as Calc.Add";
 
     /// <summary>The diagnostics of <paramref name="text"/>, a <c>.claims</c> file at <paramref name="path"/>, whose first line
-    /// is line <paramref name="firstLine"/> of that file; <paramref name="bound"/> marks them as a build would see them.</summary>
-    public static IReadOnlyList<ToolDiagnostic> Check(string path, string text, int firstLine, bool bound)
+    /// is line <paramref name="firstLine"/> of that file, each line after <paramref name="margin"/> characters of it;
+    /// <paramref name="bound"/> marks them as a build would see them.</summary>
+    public static IReadOnlyList<ToolDiagnostic> Check(string path, string text, bool bound, int firstLine = 1, int margin = 0)
     {
         var file = ClaimsText.Read(text);
         var found = new List<ToolDiagnostic>();
         void Report(ClaimsLine at, int column, string code, string message) =>
-            found.Add(new ToolDiagnostic(path, at.Number + firstLine - 1, column, ToolDiagnostic.Error, code, message, bound));
+            found.Add(new ToolDiagnostic(path, at.Number + firstLine - 1, column + margin, ToolDiagnostic.Error, code, message, bound));
 
         foreach (var line in file.Preamble.Where(static line => line.Kind == ClaimsLineKind.Body))
         {
@@ -63,7 +64,7 @@ internal static class SyntaxCheck
                 var message = diagnostic.MessageWith(place =>
                 {
                     var line = claims[place.Line - 1];
-                    return $"{line.Number + firstLine - 1}:{line.Column + place.Column - 1}";
+                    return $"{line.Number + firstLine - 1}:{line.Column + place.Column - 1 + margin}";
                 });
                 Report(at, at.Column + diagnostic.Position.Column - 1, diagnostic.Code, message);
             }

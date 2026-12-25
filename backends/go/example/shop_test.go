@@ -16,5 +16,5 @@ func TestClaims(t *testing.T) {
 		Func("Cart", shop.NewCart).
 		Func("Cart", func(owner string, names []string) shop.Cart { return shop.NewCart(owner, names...) }).
 		Type("Cart", shop.Cart{}),
-		"../../example/shop.claims")
+		"../../example/shop.claims", "shop.go")
 }

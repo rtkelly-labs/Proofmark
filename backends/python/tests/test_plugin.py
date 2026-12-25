@@ -47,6 +47,21 @@ def test_a_file_with_no_claims_is_an_error(shop: pytest.Pytester) -> None:
     run(shop, "# Nothing yet.\n").assert_outcomes(errors=1)
 
 
+def test_a_claims_block_in_a_docstring_or_a_page_is_collected(shop: pytest.Pytester) -> None:
+    block = '```claims\nprice\n    "tea" -- price() --> {}\n```\n'
+    shop.makepyfile(shop=SHOP + '    r"""\n' + indented(block.format(250)) + '    """\n')
+    shop.makefile(".md", readme=block.format(300))
+    # A block a string holds is no block, so the file is a plain module.
+    shop.makepyfile(test_text='def test_text():\n    assert "```claims" in "```claims"\n')
+    result = shop.runpytest_subprocess("-p", "proofmark.pytest_plugin", "-rA")
+    result.assert_outcomes(passed=2, failed=1)
+    result.stdout.fnmatch_lines(["*PM0501*it gave 250*"])
+
+
+def indented(text: str) -> str:
+    return "".join(f"    {line}\n" for line in text.splitlines())
+
+
 def test_claims_files_are_left_alone_until_modules_are_named(pytester: pytest.Pytester) -> None:
     pytester.makefile(".claims", shop="not claims")
     assert pytester.runpytest_subprocess("-p", "proofmark.pytest_plugin").ret == pytest.ExitCode.NO_TESTS_COLLECTED

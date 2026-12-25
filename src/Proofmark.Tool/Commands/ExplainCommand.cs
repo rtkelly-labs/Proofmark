@@ -140,7 +140,7 @@ internal static partial class ExplainCommand
         FactsResult? facts = !arguments.Has("--no-build") && input.Project is { } project
             ? await context.Facts.Bind(new FactsRequest(project, arguments.Value("--configuration"), arguments.Value("--framework"), arguments.Properties, new Dictionary<string, string>(StringComparer.Ordinal)), cancellationToken).ConfigureAwait(false)
             : null;
-        var diagnostics = (facts?.Diagnostics ?? SyntaxCheck.Check(input.Path, text, 1, bound: false)).Where(diagnostic => diagnostic.File == input.Path && diagnostic.Line == number);
+        var diagnostics = (facts?.Diagnostics ?? SyntaxCheck.Check(input.Path, text, bound: false)).Where(diagnostic => diagnostic.File == input.Path && diagnostic.Line == number);
 
         var parsed = line.Kind == ClaimsLineKind.Body ? ClaimParser.ParseLine(line.Text, new Position(number, line.Column)).Line : null;
         var header = line.Kind == ClaimsLineKind.Header ? line.Text : block?.Header.Text;
