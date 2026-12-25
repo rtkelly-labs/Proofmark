@@ -18,6 +18,8 @@ from typing import Any
 from .wire import ABSENT, Unfit, decode, encode
 
 PROTOCOL = 1
+# Where Python code holds claims: in a fence in a docstring, which is under what it documents.
+COMMENTS = {"files": [".py"], "above": True}
 _RECORD = "\x1e"
 _MISSING = object()
 _SCALARS = {int: "int", float: "double", bool: "bool", str: "string", bytes: "bytes", type(None): "null", datetime.datetime: "timestamp", datetime.timedelta: "duration", Any: "dyn", inspect.Parameter.empty: "dyn"}
@@ -96,7 +98,7 @@ class Backend:
     def _do(self, request: dict[str, Any]) -> dict[str, Any]:
         match request["op"]:
             case "hello":
-                return {"hello": {"protocol": PROTOCOL, "language": "Python"}}
+                return {"hello": {"protocol": PROTOCOL, "language": "Python", "comments": COMMENTS}}
             case "bind":
                 member = self._bind(request["member"])
                 return {"bound": [] if member is None else [self._signature(member)]}

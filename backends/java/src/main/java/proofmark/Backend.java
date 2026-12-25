@@ -29,6 +29,13 @@ import java.util.concurrent.CompletionStage;
  */
 public final class Backend implements Wire.Session {
     private static final int PROTOCOL = 1;
+
+    /** Where Java code holds claims: in Javadoc's own snippet. */
+    private static final Map<String, Object> COMMENTS = Map.of(
+            "files", List.of(".java"),
+            "blocks", List.of(
+                    Map.of("open", "{@snippet lang=\"claims\" :", "close", "}"),
+                    Map.of("open", "{@snippet lang=claims :", "close", "}")));
     private static final char RECORD = '\u001e';
 
     /** One overload: what is called, and whether its first argument is the object it is called on. */
@@ -96,7 +103,7 @@ public final class Backend implements Wire.Session {
     private Map<String, Object> respond(Map<String, Object> request) {
         switch ((String) request.get("op")) {
             case "hello":
-                return answer("hello", Map.of("protocol", PROTOCOL, "language", "Java"));
+                return answer("hello", Map.of("protocol", PROTOCOL, "language", "Java", "comments", COMMENTS));
             case "bind":
                 return answer("bound", bind((String) request.get("member")).stream().map(Backend::signature).toList());
             case "call":

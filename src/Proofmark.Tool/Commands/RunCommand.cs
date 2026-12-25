@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Proofmark.Backends.Protocol;
 using Proofmark.Backends.Running;
 using Proofmark.Tool.Claims;
 using Proofmark.Tool.Running;
@@ -23,8 +24,8 @@ internal static class RunCommand
           proofmark run claims -- python -m proofmark shop
           proofmark run claims -- node node_modules/proofmark/main.mjs shop.mjs
 
-        Paths: .claims files; source files and Markdown pages, whose ```claims blocks are run (docs/18-backends.md); or
-        directories (every such file under them).
+        Paths: .claims files; Markdown pages and the language's source files, whose blocks of claims are run
+        (docs/18-backends.md); or directories (every such file under them).
 
         Options:
           --timeout <seconds>    The most time one call may take (default 10); a call past it fails its claim.
@@ -38,13 +39,8 @@ internal static class RunCommand
         new Dictionary<string, string>(StringComparer.Ordinal) { ["--timeout"] = "--timeout", ["--format"] = "--format" },
         Properties: false);
 
-    /// <summary>Claims files, Markdown pages, and the source files of each language with a backend.</summary>
-    private static readonly string[] Kinds =
-    [
-        ".claims", ".md",
-        ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx", ".java", ".go", ".rs",
-        ".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".php", ".rb", ".blood",
-    ];
+    /// <summary>What every language has; a backend's own source files are in its <c>hello</c>.</summary>
+    private static readonly string[] Kinds = [".claims", ".md"];
 
     public static async Task<int> Run(IReadOnlyList<string> args, ToolContext context, CancellationToken cancellationToken)
     {
@@ -55,30 +51,46 @@ internal static class RunCommand
         var limit = Limit(arguments, ref error);
         error ??= arguments.Paths.Count == 0 ? "name at least one path" : null;
         error ??= command.Count == 0 ? "name the backend's command after --, such as -- python -m proofmark shop" : null;
-        var inputs = error is null ? Inputs.Resolve(context, arguments.Paths, Kinds, Kinds, out error) : [];
+        error ??= arguments.Paths.FirstOrDefault(path => !File.Exists(context.Full(path)) && !Directory.Exists(context.Full(path))) is { } missing ? $"{missing} is no file or directory" : null;
         if (error is not null)
         {
             return Output.Usage(context, error, Help);
         }
 
+        using var runner = new ClaimRunner(() => context.Backend(command, limit));
         var results = new List<ClaimResult>();
         var files = 0;
-        using (var runner = new ClaimRunner(() => context.Backend(command, limit)))
+        var style = CommentStyle.None;
+        try
         {
-            foreach (var input in inputs)
+            // Claims files run whatever the language; which other files hold claims is for the backend to say.
+            style = arguments.Paths.All(static path => Path.GetExtension(path) == ".claims") ? style : runner.Comments();
+        }
+        catch (ClaimRefusedException refused)
+        {
+            results.Add(new ClaimResult(context.Full(arguments.Paths[0]), 1, 1, "", "", ClaimOutcome.Refused, refused.Code, refused.Message));
+        }
+
+        string[] kinds = [.. Kinds, .. style.Files];
+        var inputs = results.Count > 0 ? [] : Inputs.Resolve(context, arguments.Paths, kinds, kinds, out error);
+        if (error is not null)
+        {
+            return Output.Usage(context, error, Help);
+        }
+
+        foreach (var input in inputs)
+        {
+            var text = await File.ReadAllTextAsync(input.Path, cancellationToken).ConfigureAwait(false);
+            if (input.Extension == ".claims")
             {
-                var text = await File.ReadAllTextAsync(input.Path, cancellationToken).ConfigureAwait(false);
-                if (input.Extension == ".claims")
-                {
-                    files++;
-                    results = [.. results, .. ClaimsRun.Results(runner, input.Path, text, cancellationToken)];
-                }
-                else if (ClaimsFences.Read(input.Path, text).Where(static fence => !fence.Shown).ToList() is { Count: > 0 } fences)
-                {
-                    files++;
-                    results = [.. results, .. fences.SelectMany(fence => ClaimsRun.Results(runner, input.Path, fence, cancellationToken))];
-                }
+                files++;
+                results = [.. results, .. ClaimsRun.Results(runner, input.Path, text, cancellationToken)];
+                continue;
             }
+
+            var blocks = (input.Extension == ".md" ? ClaimsBlocks.Page(input.Path, text) : ClaimsBlocks.Source(input.Path, text, style)).Where(static block => !block.Shown).ToList();
+            files += blocks.Count > 0 ? 1 : 0;
+            results = [.. results, .. blocks.SelectMany(block => ClaimsRun.Results(runner, block, style, cancellationToken))];
         }
 
         var failed = results.Count(static result => result.Outcome != ClaimOutcome.Passed);

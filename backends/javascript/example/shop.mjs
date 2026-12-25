@@ -6,11 +6,9 @@ export class Shop {
   /**
    * What one item costs.
    *
-   * ```claims
-   * Shop.price
-   *     "tea" -- price() --> 250
-   *     "hat" -- price() --> throws NotFound
-   * ```
+   * @example
+   * "tea" -- price() --> 250
+   * "hat" -- price() --> throws NotFound
    */
   static price(name) {
     if (!(name in prices)) throw new NotFound(name);

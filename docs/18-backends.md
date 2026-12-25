@@ -32,37 +32,56 @@ A claim can also sit in the code's own documentation; see [Claims in comments an
 
 ## Claims in comments and pages
 
-`proofmark run` takes source files and Markdown pages too, and runs each `` ```claims `` block in them. A block is a
-small claims file: it names its member, as the program that serves the claims knows it.
+`proofmark run` takes source files and Markdown pages too, and runs the blocks of claims in them. Each language keeps
+claims where its own documentation keeps examples, so its formatter and its documentation tool leave them as written:
+
+| Language | Claims stand in |
+|---|---|
+| JavaScript, TypeScript | JSDoc's `@example` |
+| Java | Javadoc's `{@snippet lang="claims" :` to `}` |
+| Go | an indented block, as gofmt writes code |
+| Ruby | YARD's `@example`, or an indented block, as RDoc reads code |
+| C, C++ | Doxygen's `@code{.claims}` to `@endcode` |
+| Python, Rust, PHP, Blood, and each of the others too | a `` ```claims `` fence |
 
 ```javascript from backends/javascript/example/shop.mjs
   /**
    * What one item costs.
    *
-   * ```claims
-   * Shop.price
-   *     "tea" -- price() --> 250
-   *     "hat" -- price() --> throws NotFound
-   * ```
+   * @example
+   * "tea" -- price() --> 250
+   * "hat" -- price() --> throws NotFound
    */
   static price(name) {
 ```
 
-```bash from backends/javascript/check.txt
-proofmark run ../example/shop.claims example/shop.mjs -- node main.mjs example/shop.mjs
+```go from backends/go/example/shop.go
+// Price is what one item costs.
+//
+//	"tea" -- price() --> 250
+//	"hat" -- price() --> throws NotFound
+func Price(name string) (int, error) {
 ```
 
-What stands before the opening backticks, such as ` * ` or `/// `, starts every line of the block. A line that starts
-otherwise leaves the block open, which is PM1010, and none of its claims run. A failure is reported at its line of the
-source file. A directory stands for every claims file, page and source file under it, so name one that holds one
-language.
+The claims are about what the comment documents: the name it declares, in the type or package it is in. A name the
+claims don't call, or one two registered members have, leaves them unrun and says so. Then, and in a page, the block
+names its member as a claims file does:
 
-- Go: indent the whole block by a tab, as Go's code blocks are, or gofmt rewrites it.
-- Ruby: indent the whole block by two spaces, or RDoc joins its lines.
-- Java: put the block in `<pre>{@code ... }</pre>`, or Javadoc joins its lines.
-- Python: a docstring whose claims have a backslash is a raw one, `r"""`.
+```claims from backends/example/shop.claims
+Shop.price
+    "tea" -- price() --> 250
+```
+
+A claim too long for a line goes on to the next while a bracket or a string is open, after an arrow, a comma, `=>` or
+`throws`, and before an arrow, `runs` or `(x not called)`, so a formatter may break it. Each result is at its own line of
+the source file.
+
+- A block that never closes is PM1010, and none of its claims run.
 - A block marked `claims fails` or `claims refuses PMxxxx` shows claims that don't hold, and is not run.
-- `run`, and each language's test helper, reads these blocks; the other commands read `.claims` files and C#, and `check`
+- An `@example` or an indented block with no `-->` is an ordinary example, and is left alone.
+- In a `/* */` comment, write a string's `*/` as `*\x2f`; in a Python docstring with a backslash, use `r"""`.
+- A directory stands for its claims files, its pages, and the source files of the backend's language.
+- `run` and each language's test helper read these blocks. The other commands read `.claims` files and C#, and `check`
   parses a page's.
 
 ## Python
@@ -74,7 +93,7 @@ are the parameter types, and one that is missing takes any value.
 proofmark run ../example/shop.claims example/shop.py -- python3 -m proofmark example/shop.py
 ```
 
-Under pytest, each claim of a collected `.claims` file, or of a claims block in a `.py` file or a page, is a test. The plugin loads with the package, and the
+Under pytest, each claim of a collected `.claims` file, or of a `` ```claims `` block in a `.py` file or a page, is a test. The plugin loads with the package, and the
 `proofmark_modules` setting names the modules:
 
 ```bash from backends/python/check.txt
@@ -283,12 +302,23 @@ passed on. It ends when its input does.
 
 | The engine asks | The backend answers |
 |---|---|
-| `{"op":"hello","protocol":1}` | `{"hello":{"protocol":1,"language":"Go"}}` |
+| `{"op":"hello","protocol":1}` | `{"hello":{"protocol":1,"language":"Go","comments":{…}}}` |
 | `{"op":"bind","member":"Kit.add"}` | `{"bound":[{"parameters":[{"name":"a","type":"int"}],"result":"int"}]}`, one entry an overload, none when there is no such member |
 | `{"op":"call","member":"Kit.add","overload":0,"arguments":[…]}` | `{"value":…}`, `{"threw":{"types":["KeyError","Exception"],"message":"…"}}`, or `{"refused":"…"}` when a value can't cross |
 | `{"op":"show","object":{"object":"o1"}}` | `{"value":…}`, the object with its fields as they are now |
 | `{"op":"equal","left":…,"right":…}` | `{"value":true}` when the language calls the two equal |
 | `{"op":"reset"}` | `{"value":null}`, once the claim's objects are forgotten |
+
+`comments` is how the language plugs in its [comments](#claims-in-comments-and-pages), and any part may be left out:
+
+```javascript from backends/javascript/backend.mjs
+const COMMENTS = { files: [".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx"], blocks: [{ open: "@example" }] };
+```
+
+`files` are its source files' extensions. A block of `blocks` is `open` with a `close`, the lines around it; `open` alone, a
+tag whose block ends at the next `@` tag; or `indent`, the space before each of its lines. The `` ```claims `` fence needs
+no entry. `above` is true when a comment is under what it documents, as a docstring is. `members` is every member's name,
+from a language that registers them.
 
 A fault of the backend's own is `{"error":"…"}`. During a call it may send
 `{"op":"invoke","function":"f1","arguments":[…]}` to call a function the claim passed. The engine answers with `value` or

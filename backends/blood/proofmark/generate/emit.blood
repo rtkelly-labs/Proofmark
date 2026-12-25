@@ -839,7 +839,7 @@ fn answer(message: std.json.Value) needs { @NEEDS@ } {
     let op = proofmark.text_at(message, "op") ?? ""
     let member = proofmark.text_at(message, "member") ?? ""
     let reply = match op {
-        "hello" => "{\"hello\":{\"protocol\":1,\"language\":\"Blood\"}}",
+        "hello" => "{\"hello\":{\"protocol\":1,\"language\":\"Blood\",\"comments\":{\"files\":[\".blood\"]}}}",
         "bind" => bind(member),
         "call" => {
             let outer = proofmark.Engine.settle(.None)

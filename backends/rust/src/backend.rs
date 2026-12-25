@@ -112,12 +112,21 @@ impl Backend {
         send(&answer);
     }
 
+    /// Where Rust code holds claims, in a fence as doctests are, and for which members.
+    fn comments(&self) -> Json {
+        let members = self.registry.members.keys().map(Json::text).collect();
+        Json::object([("files", Json::List(vec![Json::text(".rs")])), ("members", Json::List(members))])
+    }
+
     fn respond(&self, request: &Json) -> Result<Json, Fault> {
         let value = |value: Value| Ok(Json::object([("value", self.encode(value)?)]));
         let part = |name: &str| request.get(name).map_or(Ok(Value::Null), |json| self.decode(json));
         let member = || request.get("member").and_then(Json::str).and_then(|name| self.registry.members.get(name)).map_or(&[] as &[Member], Vec::as_slice);
         match request.get("op").and_then(Json::str).unwrap_or_default() {
-            "hello" => Ok(Json::object([("hello", Json::object([("protocol", Json::Number(PROTOCOL)), ("language", Json::text("Rust"))]))])),
+            "hello" => Ok(Json::object([(
+                "hello",
+                Json::object([("protocol", Json::Number(PROTOCOL)), ("language", Json::text("Rust")), ("comments", self.comments())]),
+            )])),
             "bind" => Ok(Json::object([("bound", Json::List(member().iter().map(signature).collect()))])),
             "call" => {
                 let arguments = request.get("arguments").and_then(Json::list).unwrap_or_default();

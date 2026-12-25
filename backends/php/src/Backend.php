@@ -70,7 +70,7 @@ final class Backend
     {
         switch ($request->op) {
             case 'hello':
-                return ['hello' => ['protocol' => self::PROTOCOL, 'language' => 'PHP']];
+                return ['hello' => ['protocol' => self::PROTOCOL, 'language' => 'PHP', 'comments' => ['files' => ['.php']]]];
             case 'bind':
                 $member = $this->bind($request->member);
                 return ['bound' => $member === null ? [] : [$this->signature($member)]];

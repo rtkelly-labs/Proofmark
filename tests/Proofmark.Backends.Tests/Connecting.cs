@@ -25,6 +25,46 @@ public sealed class Connecting
         Assert.Equal(["""{"op":"hello","protocol":1}"""], script.Sent);
     }
 
+    [Fact]
+    public void Hello_may_say_where_the_language_keeps_claims_in_its_comments()
+    {
+        using var backend = new BackendConnection(new Script(static _ => ["\u001e" + """{"hello":{"protocol":1,"comments":{"files":[".go",null],"blocks":[{"indent":"\t"},{"open":"@code","close":"@end"},{"close":"x"}],"above":true,"members":["A.b"]}}}"""]));
+
+        backend.Hello();
+
+        Assert.Equal([".go", ""], backend.Comments.Files);
+        Assert.Equal([CommentStyle.Fence, new(null, null, "\t"), new("@code", "@end", null)], backend.Comments.Blocks);
+        Assert.True(backend.Comments.Above);
+        Assert.Equal(["A.b"], backend.Comments.Members!);
+    }
+
+    [Theory]
+    [InlineData("""{"hello":{"protocol":1}}""")]
+    [InlineData("""{"hello":{"protocol":1,"comments":{}}}""")]
+    [InlineData("""{"hello":{"protocol":1,"comments":{"above":false}}}""")]
+    public void A_language_that_says_nothing_about_comments_has_a_fence_and_no_source_files(string hello)
+    {
+        using var backend = new BackendConnection(new Script(_ => ["\u001e" + hello]));
+
+        backend.Hello();
+
+        Assert.Empty(backend.Comments.Files);
+        Assert.Equal([CommentStyle.Fence], backend.Comments.Blocks);
+        Assert.False(backend.Comments.Above);
+        Assert.Null(backend.Comments.Members);
+    }
+
+    [Fact]
+    public void Comments_of_another_shape_are_the_backend_s_fault()
+    {
+        using var backend = new BackendConnection(new Script(static _ => ["\u001e" + """{"hello":{"protocol":1,"comments":{"files":".go"}}}"""]));
+
+        var refused = Assert.Throws<ClaimRefusedException>(backend.Hello);
+
+        Assert.Equal("PM1001", refused.Code);
+        Assert.StartsWith("the backend did not start: the backend broke the protocol: 'comments' has 'files', 'blocks', 'above' and 'members'", refused.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("\u001e{\"hello\":{\"protocol\":2}}", "the backend speaks protocol 2, not 1")]
     [InlineData("\u001e{\"hello\":{\"protocol\":\"1\"}}", "the backend speaks protocol 0, not 1")]

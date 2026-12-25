@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Proofmark.Tool.Binding;
+using Proofmark.Hosting;
 using Proofmark.Tool.Claims;
 using Proofmark.Tool.Shell;
 
@@ -128,10 +129,12 @@ internal static class CheckCommand
     /// <summary>The diagnostics of a page's claims fences, parsed; a <c>claims refuses PMxxxx</c> fence's own code is what
     /// the page expects, so it is not reported.</summary>
     private static IEnumerable<ToolDiagnostic> Fences(string path, string page) =>
-        ClaimsFences.Read(path, page).SelectMany(fence => fence.Unclosed is { } unclosed
+        ClaimsBlocks.Page(path, page).SelectMany(fence => fence.Unclosed is { } unclosed
             ? [unclosed]
-            : SyntaxCheck.Check(path, fence.Text, bound: false, fence.FirstLine, fence.Margin.Length)
+            : Checked(path, fence.Read(null))
                 .Where(diagnostic => !fence.Refuses.Contains(diagnostic.Code, StringComparer.Ordinal)));
+
+    private static IReadOnlyList<ToolDiagnostic> Checked(string path, HostedFragment fence) => SyntaxCheck.Check(path, fence.Text, bound: false, fence.Map);
 
     /// <summary>The projects whose builds bind <paramref name="input"/>, each with the files of its diagnostics that concern
     /// the input: a project's own build concerns all of them.</summary>

@@ -1,6 +1,7 @@
 using Proofmark.Claims;
 using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
+using Proofmark.Hosting;
 
 namespace Proofmark.Tool.Claims;
 
@@ -15,15 +16,20 @@ internal static class SyntaxCheck
     private const string NotAClaim = "PM0530";
     private const string Example = "such as Calc.Add";
 
-    /// <summary>The diagnostics of <paramref name="text"/>, a <c>.claims</c> file at <paramref name="path"/>, whose first line
-    /// is line <paramref name="firstLine"/> of that file, each line after <paramref name="margin"/> characters of it;
-    /// <paramref name="bound"/> marks them as a build would see them.</summary>
-    public static IReadOnlyList<ToolDiagnostic> Check(string path, string text, bool bound, int firstLine = 1, int margin = 0)
+    /// <summary>The diagnostics of <paramref name="text"/>, a <c>.claims</c> file at <paramref name="path"/>, or a block of
+    /// claims in it, which <paramref name="map"/> places; <paramref name="bound"/> marks them as a build would see
+    /// them.</summary>
+    public static IReadOnlyList<ToolDiagnostic> Check(string path, string text, bool bound, SourceMap? map = null)
     {
         var file = ClaimsText.Read(text);
         var found = new List<ToolDiagnostic>();
-        void Report(ClaimsLine at, int column, string code, string message) =>
-            found.Add(new ToolDiagnostic(path, at.Number + firstLine - 1, column + margin, ToolDiagnostic.Error, code, message, bound));
+        (int Line, int Column) Place(int line, int column) => map?.Locate(line, column) is { } place ? (place.Line, place.Column) : (line, column);
+        void Report(ClaimsLine at, int column, string code, string message)
+        {
+            var place = Place(at.Number, column);
+            found.Add(new ToolDiagnostic(path, place.Line, place.Column, ToolDiagnostic.Error, code, message, bound));
+        }
+
 
         foreach (var line in file.Preamble.Where(static line => line.Kind == ClaimsLineKind.Body))
         {
@@ -64,7 +70,8 @@ internal static class SyntaxCheck
                 var message = diagnostic.MessageWith(place =>
                 {
                     var line = claims[place.Line - 1];
-                    return $"{line.Number + firstLine - 1}:{line.Column + place.Column - 1 + margin}";
+                    var (row, column) = Place(line.Number, line.Column + place.Column - 1);
+                    return $"{row}:{column}";
                 });
                 Report(at, at.Column + diagnostic.Position.Column - 1, diagnostic.Code, message);
             }

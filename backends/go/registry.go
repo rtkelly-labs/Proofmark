@@ -18,8 +18,10 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"maps"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -137,6 +139,17 @@ func (r *Registry) find(name string) []overload {
 		}
 	}
 	return nil
+}
+
+// comments says where Go code holds claims: indented by a tab, which gofmt and godoc keep as code, and for which members.
+func (r *Registry) comments() object {
+	members := slices.Collect(maps.Keys(r.funcs))
+	for name, t := range r.types {
+		for i := range reflect.PointerTo(t).NumMethod() {
+			members = append(members, name+"."+reflect.PointerTo(t).Method(i).Name)
+		}
+	}
+	return object{"files": []string{".go"}, "blocks": []object{{"indent": "\t"}}, "members": members}
 }
 
 // exported is a name as Go exports it, so a claim may write translate for Translate.

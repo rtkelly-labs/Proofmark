@@ -43,6 +43,9 @@ internal sealed class BackendConnection(IBackendChannel channel) : IDisposable
     /// <summary>The backend's language, as it names itself.</summary>
     public string Language { get; private set; } = "";
 
+    /// <summary>Where the backend's language keeps claims in its source.</summary>
+    public CommentStyle Comments { get; private set; } = CommentStyle.None;
+
     /// <summary>Whether the backend has stopped, so nothing more can be asked of it.</summary>
     public bool Stopped { get; private set; }
 
@@ -70,6 +73,14 @@ internal sealed class BackendConnection(IBackendChannel channel) : IDisposable
         }
 
         Language = Text(answer, "language") ?? "";
+        try
+        {
+            Comments = CommentStyle.Read(answer);
+        }
+        catch (InvalidOperationException)
+        {
+            throw new ClaimRefusedException("PM1001", $"the backend did not start: {Broken("'comments' has 'files', 'blocks', 'above' and 'members'", answer).Message}");
+        }
     }
 
     /// <summary>The member a name binds to, or null when the backend has none; asked once a name.</summary>

@@ -7,6 +7,8 @@ import { isDeepStrictEqual } from "node:util";
 import { Unfit, decode, encode } from "./wire.mjs";
 
 const PROTOCOL = 1;
+// Where the code holds claims: after JSDoc's @example, as well as in a fence.
+const COMMENTS = { files: [".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx"], blocks: [{ open: "@example" }] };
 const RECORD = "\x1e";
 
 /** What a function the claim passed threw, when it was not thrown by this process. */
@@ -93,7 +95,7 @@ export class Backend {
   #do(request) {
     switch (request.op) {
       case "hello":
-        return { hello: { protocol: PROTOCOL, language: this.#language } };
+        return { hello: { protocol: PROTOCOL, language: this.#language, comments: COMMENTS } };
       case "bind":
         return { bound: this.#bind(request.member)?.signatures ?? [] };
       case "show":

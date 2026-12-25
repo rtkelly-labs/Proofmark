@@ -9,13 +9,10 @@ public final class Shop {
     /**
      * What one item costs.
      *
-     * <pre>{@code
-     * ```claims
-     * Shop.price
-     *     "tea" -- price() --> 250
-     *     "hat" -- price() --> throws NotFound
-     * ```
-     * }</pre>
+     * {@snippet lang="claims" :
+     * "tea" -- price() --> 250
+     * "hat" -- price() --> throws NotFound
+     * }
      */
     public static int price(String name) {
         if (!PRICES.containsKey(name)) {

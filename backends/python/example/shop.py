@@ -14,9 +14,8 @@ class Shop:
         """What one item costs.
 
         ```claims
-        Shop.price
-            "tea" -- price() --> 250
-            "hat" -- price() --> throws NotFound
+        "tea" -- price() --> 250
+        "hat" -- price() --> throws NotFound
         ```
         """
         if name not in PRICES:

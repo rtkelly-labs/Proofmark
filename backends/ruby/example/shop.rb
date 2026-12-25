@@ -7,11 +7,9 @@ module Shop
 
   # What one item costs.
   #
-  #   ```claims
-  #   Shop.price
-  #       "tea" -- price() --> 250
-  #       "hat" -- price() --> throws NotFound
-  #   ```
+  # @example
+  #   "tea" -- price() --> 250
+  #   "hat" -- price() --> throws NotFound
   def self.price(name)
     PRICES.fetch(name) { raise NotFound, name }
   end

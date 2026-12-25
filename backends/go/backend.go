@@ -114,7 +114,7 @@ func (b *backend) respond(request object) (answer object) {
 	}()
 	switch request["op"] {
 	case "hello":
-		return object{"hello": object{"protocol": protocol, "language": "Go"}}
+		return object{"hello": object{"protocol": protocol, "language": "Go", "comments": b.registry.comments()}}
 	case "bind":
 		signatures := []any{}
 		for _, overload := range b.bind(request["member"].(string)) {

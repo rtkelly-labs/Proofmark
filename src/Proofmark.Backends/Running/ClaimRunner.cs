@@ -46,6 +46,22 @@ internal sealed class ClaimRunner(Func<BackendConnection> connect) : IDisposable
         }
     }
 
+    /// <summary>Where the backend's language keeps claims in its source; it throws when the backend can't start.</summary>
+    public CommentStyle Comments() => Backend().Comments;
+
+    /// <summary>Whether the backend has a member: one it refuses is there, and the claim says why it can't run.</summary>
+    public bool Has(string name)
+    {
+        try
+        {
+            return Backend().Bind(name) is not null;
+        }
+        catch (ClaimRefusedException)
+        {
+            return true;
+        }
+    }
+
     /// <inheritdoc/>
     public void Dispose() => _backend?.Dispose();
 

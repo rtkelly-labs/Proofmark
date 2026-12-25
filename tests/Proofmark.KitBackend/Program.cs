@@ -152,7 +152,7 @@ internal static class Program
         switch (Text(request["op"]))
         {
             case "hello":
-                return new JsonObject { ["hello"] = new JsonObject { ["protocol"] = 1, ["language"] = "Kit" } };
+                return new JsonObject { ["hello"] = new JsonObject { ["protocol"] = 1, ["language"] = "Kit", ["comments"] = JsonNode.Parse("""{"files":[".kit"],"blocks":[{"open":"@example"}],"members":["Kit.add","Kit.sum","Lab.sum"]}""") } };
             case "bind":
                 var overloads = Members.GetValueOrDefault(Text(request["member"])) ?? [];
                 return new JsonObject { ["bound"] = new JsonArray([.. overloads.Select(static overload => (JsonNode)Signature(overload.Signature))]) };

@@ -7,6 +7,9 @@ module Proofmark
   # The Ruby backend: binds a claim's member to a method or a constant and calls it (docs/18-backends.md).
   class Backend
     PROTOCOL = 1
+
+    # Where Ruby code holds claims: after YARD's @example, or indented, which RDoc keeps as code.
+    COMMENTS = { "files" => [".rb"], "blocks" => [{ "open" => "@example" }, { "indent" => "   " }] }.freeze
     RECORD = "\x1e"
     BLOCK = %i[block block].freeze
 
@@ -63,7 +66,7 @@ module Proofmark
 
     def respond(request)
       case request["op"]
-      when "hello" then { "hello" => { "protocol" => PROTOCOL, "language" => "Ruby" } }
+      when "hello" then { "hello" => { "protocol" => PROTOCOL, "language" => "Ruby", "comments" => COMMENTS } }
       when "bind" then { "bound" => [bind(request["member"])].compact.flat_map { |member| signatures(member) } }
       when "call" then call(bind(request["member"]), request["overload"], request["arguments"].map { |argument| decode(argument) })
       when "show" then { "value" => encode(decode(request["object"])) }

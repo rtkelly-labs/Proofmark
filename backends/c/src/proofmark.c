@@ -641,7 +641,14 @@ static void respond(const pm_value *request, buffer *out) {
     if (strcmp(op, "hello") == 0) {
         put(out, "{\"hello\":{\"protocol\":1,\"language\":");
         quote(out, backend.registry->language, strlen(backend.registry->language));
-        put(out, "}}");
+        /* Doxygen reads a fence in both, or its own command; the names are the registry's. */
+        put(out, ",\"comments\":{\"files\":[\".c\",\".h\",\".cc\",\".cpp\",\".cxx\",\".hh\",\".hpp\",\".hxx\"],\"blocks\":["
+                 "{\"open\":\"@code{.claims}\",\"close\":\"@endcode\"},{\"open\":\"\\\\code{.claims}\",\"close\":\"\\\\endcode\"}],\"members\":[");
+        for (size_t i = 0; i < backend.registry->count; i++) {
+            put(out, i > 0 ? "," : "");
+            quote(out, backend.registry->members[i].name, strlen(backend.registry->members[i].name));
+        }
+        put(out, "]}}}");
     } else if (strcmp(op, "bind") == 0) {
         const char *name = text_of(part(request, "member"));
         const member *found;

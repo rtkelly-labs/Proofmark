@@ -18,9 +18,8 @@ impl fmt::Display for NotFound {
 /// What one item costs.
 ///
 /// ```claims
-/// Shop.price
-///     "tea" -- price() --> 250
-///     "hat" -- price() --> throws NotFound
+/// "tea" -- price() --> 250
+/// "hat" -- price() --> throws NotFound
 /// ```
 fn price(name: String) -> Result<i64, NotFound> {
     match name.as_str() {

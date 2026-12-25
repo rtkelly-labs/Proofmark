@@ -258,4 +258,4 @@ is PM0501, PM0502 or PM0701 as in C#, and one that stops its backend is PM1002; 
 | PM1006 | `1, 2 -- either() --> 1` for `(int, double)` and `(double, int)` | `(1, 2) fits more than one overload of Lab.either: Lab.either(a: int, b: double) -> string or Lab.either(a: double, b: int) -> string; name the one the block documents, such as Lab.either(_, int)` |
 | PM1008 | `2, 3 -- add() --> 5 given clock.now() == 1` | `'given clock.now() == 1' sets up a stand-in or a fake, which a backend can't build; pass the value or a lambda instead` |
 | PM1009 | `-- opaque() --> opaque() + 1` | `Opaque shows no fields, so CEL can't read it; call one of its members` |
-| PM1010 | a claims block in a comment or a page, with no closing backticks | `this claims block never closes, so its claims are not run: the file ends first; close it with three backticks under its first line` |
+| PM1010 | a claims block in a comment or a page that never closes | `this claims block never closes, so its claims are not run: the file ends first; close it under its first line` |

@@ -302,6 +302,19 @@ public sealed class Claiming(Claiming.Running running) : IClassFixture<Claiming.
     }
 
     [Fact]
+    public void The_runner_says_what_the_backend_has()
+    {
+        using var runner = new ClaimRunner(static () => new(new Script(static line => [
+            line.Contains("hello", StringComparison.Ordinal) ? "\u001e{\"hello\":{\"protocol\":1,\"comments\":{\"files\":[\".x\"]}}}"
+            : line.Contains("\"there\"", StringComparison.Ordinal) ? "\u001e{\"bound\":[{\"parameters\":[]}]}"
+            : line.Contains("\"refused\"", StringComparison.Ordinal) ? "\u001e{\"refused\":\"it is generic\"}"
+            : "\u001e{\"bound\":[]}"])));
+
+        Assert.Equal([".x"], runner.Comments().Files);
+        Assert.Equal((true, true, false), (runner.Has("there"), runner.Has("refused"), runner.Has("missing")));
+    }
+
+    [Fact]
     public void A_backend_that_goes_wrong_after_its_answer_is_let_go()
     {
         var scripts = new List<Script>();

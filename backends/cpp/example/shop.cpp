@@ -14,11 +14,10 @@ struct NotFound : std::runtime_error {
 
 /// What one item costs.
 ///
-/// ```claims
-/// Shop.price
-///     "tea" -- price() --> 250
-///     "hat" -- price() --> throws NotFound
-/// ```
+/// @code{.claims}
+/// "tea" -- price() --> 250
+/// "hat" -- price() --> throws NotFound
+/// @endcode
 static int price(const std::string& name) {
     static const std::map<std::string, int> prices{{"tea", 250}, {"mug", 650}};
     const auto found = prices.find(name);

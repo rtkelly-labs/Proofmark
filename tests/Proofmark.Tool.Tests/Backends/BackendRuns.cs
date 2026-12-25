@@ -54,21 +54,37 @@ public sealed class BackendRuns : IDisposable
     [Fact]
     public async Task Claims_in_comments_and_pages_run_at_their_own_lines()
     {
-        _ = _tool.Write("src/kit.py", """"
-            def add(a, b):
-                """Adds.
+        _ = _tool.Write("src/kit.kit", """
+            class Other {
+              /**
+               * Adds.
+               *
+               * @example
+               * (two = 2)
+               * (two = 3)
+               * two, 3 -- add() --> 5
+               * [2, 3, 4,
+               *  5] -- add() --> 6
+               * 2, 3 -- add()
+               *   --> 6
+               */
+              static add(a, b) {}
 
-                ```claims
-                Kit.add
-                    (two = 2)
-                    (two = 3)
-                    two, 3 -- add() --> 5
-                    2, 3 -- add() --> 6
-                ```
-                """
-            """");
-        _ = _tool.Write("src/open.go", "//\t```claims\n//\tKit.add\nfunc Add() {}\n");
-        _ = _tool.Write("src/plain.go", "package kit\n");
+              /** @example
+               * 1 -- lost() --> 2
+               */
+              static other() {}
+
+              /** @example
+               * [1] -- sum() --> 1
+               * [2] -- sum() --> 2
+               */
+              static sum(x) {}
+            }
+            """);
+        _ = _tool.Write("src/open.kit", "// ```claims\n// Kit.add\nfunc Add() {}\n");
+        _ = _tool.Write("src/plain.kit", "class Plain {}\n");
+        _ = _tool.Write("src/other.py", "# ```claims\n# never read\n# ```\n");
         _ = _tool.Write("src/README.md", """
             ```claims
             Kit.add
@@ -89,12 +105,33 @@ public sealed class BackendRuns : IDisposable
         var exit = await Run("src");
 
         Assert.Equal((1, """
-            src/kit.py:7:10: error PM0628: 'two' is already defined at 6:10; give each definition its own name
-            src/kit.py:9:9: error PM0501: 2, 3 -- add() --> 6 does not hold: it gave 5
-            src/open.go:1:4: error PM1010: this claims block never closes, so its claims are not run: line 3 does not start as this one does, with '//	'; close it with three backticks under its first line
-            5 claims in 3 files: 2 passed, 1 failed, 2 refused
+            src/kit.kit:7:7: error PM0628: 'two' is already defined at 6:7; give each definition its own name
+            src/kit.kit:9:6: error PM1005: ([2, 3, 4, 5]) does not fit Kit.add(a: int, b: int) -> int: 'b' is missing
+            src/kit.kit:11:6: error PM0501: 2, 3 -- add() --> 6 does not hold: it gave 5
+            src/kit.kit:17:6: error PM0529: '1 -- lost() --> 2' is under no member; put the member's name above it at the margin, such as Calc.Add
+            src/kit.kit:22:6: error PM1004: these claims may be about Kit.sum or Lab.sum, so none is run; write the one they are about above them
+            src/open.kit:1:4: error PM1010: this claims block never closes, so its claims are not run: line 3 does not start as this one does, with '// '; close it under its first line
+            8 claims in 3 files: 2 passed, 1 failed, 5 refused
 
             """), (exit, _tool.Out));
+    }
+
+    [Fact]
+    public async Task A_source_file_of_another_language_is_a_usage_error()
+    {
+        _ = _tool.Write("a.py", "x = 1\n");
+
+        Assert.Equal(2, await Run("a.py"));
+        Assert.Contains("a.py is no .claims, .md, .kit file", _tool.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_backend_that_can_t_start_can_t_say_which_files_have_claims()
+    {
+        _ = _tool.Write("a.kit", "class A {}\n");
+
+        Assert.Equal(1, await _tool.Run(["run", "a.kit", "--", "proofmark-no-such-backend"]));
+        Assert.StartsWith("a.kit:1:1: error PM1001: the backend did not start: ", _tool.Out, StringComparison.Ordinal);
     }
 
     [Fact]
