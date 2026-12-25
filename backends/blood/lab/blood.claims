@@ -1,0 +1,116 @@
+# What Blood alone has: error enums, `Result`, enums, refined types, options with defaults, `mut` receivers, and services.
+open
+    "door" -- open() --> "open"
+    "closed" -- open() --> throws Refusal
+    "closed" -- open() --> throws Refusal.Closed
+    "short" -- open() --> throws Refusal.Short
+    "x" -- open() --> throws lab.Refusal.Unknown
+    "spoilt" -- open() --> throws Spoilt
+    "locked" -- open() --> throws Locked
+
+parse
+    "12" -- parse() --> 12
+    "x" -- parse() --> throws Malformed
+
+read
+    "no/such/file" -- read() --> throws std.sys.IoError
+
+Status.next
+    Status.Open() -- next() --> Status.Paid(1u, "Ana")
+    Status.Paid(1u, "Bo") -- next() --> Status.Lost("Bo")
+    Status.Open() -- next().by --> "Ana"
+    Status.Lost("Bo") -- next().next().variant --> "Paid"
+
+half
+    100u -- half() --> 50u
+
+small
+    126 -- small() --> 127
+
+byte
+    255u -- byte() --> 255u
+
+LIMIT
+    LIMIT --> 18446744073709551615u
+
+least
+    least() --> -9223372036854775808
+
+third
+    1.0 -- third() --> 0.25
+
+first
+    ["a", "b"] -- first() --> "a"
+
+swap
+    [1, "a"] -- swap() --> ["a", 1]
+
+sum
+    [1u, 2u, 255u] -- sum() --> 258u
+
+size
+    b"\x00\xff" -- size() --> 2u
+
+twice
+    b"\x00" -- twice() --> b"\x00\x00"
+
+unique
+    ["a", "b", "a"] -- unique() --> 2u
+
+ordered
+    {"b": 1, "a": 2} -- ordered() --> {"a": 2, "b": 1}
+
+sorted
+    {2: true, 1: false} -- sorted() --> {1: false, 2: true}
+
+grid
+    [[1, 2], [3, 4], [5, 6]] -- grid() --> 6u
+
+maybe
+    "a" -- maybe() --> "a!"
+    null -- maybe() --> null
+
+later
+    timestamp("2024-02-28T23:59:59.5Z"), duration("1s") -- later() --> timestamp("2024-02-29T00:00:00.5Z")
+
+calm
+    calm(x => x * 10) --> 30
+    calm(x => open("closed").size()) --> throws Refusal.Closed
+
+seen
+    seen(visit) --> visit("a", Status.Open()) runs
+
+joined
+    joined(() => "a", s => s + "b") --> "ab"
+
+Cart
+    Cart("Ana").note --> null
+    Cart("Ana", {"tea": 1}, "gift").note --> "gift"
+
+Cart.add
+    (cart = Cart("Ana"))
+    cart -- add("tea", 2) --> cart.items["tea"]    given add(cart, "tea", 1) --> 1
+
+Cart.owner_name
+    (cart = Cart("Ana"))
+    cart -- owner_name() --> "Bo!"    given edit(cart, "Bo", s => s + "!") --> null
+
+Cart.merge
+    Cart("Ana", {"a": 1}) -- merge(Cart("Bo", {"b": 1, "c": 1}), Cart("Cy")) --> 3u
+
+boxed
+    1 -- boxed() --> runs
+
+Sealed.open
+    Sealed(1) -- open() --> 2
+
+convert
+    5, "eur" -- convert() --> 30
+
+greet
+    "Ana" -- greet() --> "hello Ana"
+
+cut
+    "tea" -- cut() --> "te"
+    "tea" -- cut(1u) --> "e"
+    "tea" -- cut(1u, 3u) --> "ea"

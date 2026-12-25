@@ -1,0 +1,68 @@
+namespace proofmark.generate
+
+test "a type reads as it is written" {
+    assert read_type("i64")? == named("i64")
+    assert read_type("()")? == named("()")
+    assert read_type("Map<str, Vec<shop.Cart>>")? == Type.Named { name: "Map", of: [named("str"), Type.Named { name: "Vec", of: [named("shop.Cart")] }] }
+    assert read_type("[view str]")? == Type.Slice { of: [Type.View([named("str")])], size: "" }
+    assert read_type("[u8; 4]")? == Type.Slice { of: [named("u8")], size: "4" }
+    assert read_type("(i64, str)")? == Type.Tuple([named("i64"), named("str")])
+    assert read_type("fn(i64) -> i64")? == .Pointer
+}
+
+test "a closure reads in either syntax" {
+    let one = Type.Closure { of: [named("i64"), named("str")], forwards: false }
+    assert read_type("i64 -> str")? == one
+    assert read_type("|i64| -> str")? == one
+    assert read_type("(i64) -> str fails E")? == Type.Closure { of: [named("i64"), named("str")], forwards: true }
+    assert read_type("() -> str")? == Type.Closure { of: [named("str")], forwards: false }
+    assert read_type("(mut i64, str) -> ()")? == Type.Closure { of: [named("i64"), named("str"), named("()")], forwards: false }
+}
+
+test "a signature gives its parameters, result, needs and failures" {
+    let s = read_signature("pub fn Cart.add(mut c: Cart, move name: str, f: i64 -> i64 from { f } fails E) -> view str from { c } needs { std.sys.Clock, Rates } fails { E, NotFound } requires name.len() > 0")?
+    assert !s.generic && s.forwards
+    assert s.params.len() == 3
+    assert s.params[0] == Param { name: "c", mode: .Mut, ty: named("Cart"), defaulted: false }
+    assert s.params[1].mode == .Move
+    assert s.result == Type.View([named("str")])
+    assert s.needs == ["std.sys.Clock", "Rates"]
+    assert s.fails == ["NotFound"]
+    assert read_signature("pub fn both<T: Eq>(a: T, b: T) -> bool")?.generic
+    assert read_signature("pub fn main() -> u8")?.params.is_empty()
+}
+
+test "a parameter may have a default" {
+    let s = read_signature("pub fn cut(text: str, at: [str] = [\",\", \")\"], n: u64 = f(1, 2)) -> str")?
+    assert s.params.len() == 3 && !s.params[0].defaulted && s.params[1].defaulted && s.params[2].defaulted
+}
+
+test "a struct gives its fields, their defaults and what is hidden" {
+    let d = read_definition("shop.Cart", "namespace shop;\n/// A cart.\n@derive(std.Eq, Show)\npub struct Cart {\n    /// Whose.\n    pub owner: str\n    names: Vec<str> = [\"a\", \"b\"]\n    priv n: u64 = 3 + 4,\n}")?
+    assert d.home == "shop" && d.derives == ["Eq", "Show"]
+    let .Struct(fields) = d.shape else { fail Unread { why: "no struct" } }
+    assert fields.len() == 3
+    assert fields[0] == Field { name: "owner", ty: named("str"), defaulted: false, hidden: false }
+    assert fields[1].defaulted && fields[1].name == "names"
+    assert fields[2].hidden && fields[2].defaulted
+}
+
+test "an enum gives its variants" {
+    let d = read_definition("lab.Status", "namespace lab;\npub enum Status { Open, Paid { at: u64, by: str }, Lost(str) }")?
+    let .Enum(variants) = d.shape else { fail Unread { why: "no enum" } }
+    assert variants.len() == 3
+    assert variants[0].fields.is_empty()
+    assert variants[1].fields[1].name == "by"
+    assert variants[2].fields[0].name == ""
+}
+
+test "what no claim can hold says why" {
+    assert read_definition("lab.Handle", "namespace lab;\npub linear struct Handle { n: u64 }")?.shape is .Other(_)
+    assert read_definition("lab.Pair", "namespace lab;\npub struct Pair<T> { a: T }")?.shape is .Other(_)
+    assert read_definition("lab.Percent", "namespace lab;\ntype Percent = u64 where self <= 100")?.shape is .Refined(_)
+}
+
+test "syntax it doesn't know is a failure" {
+    assert (try read_type("+")).is_err()
+    assert (try read_signature("pub const x: u64")).is_err()
+}

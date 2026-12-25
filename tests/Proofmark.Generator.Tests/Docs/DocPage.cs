@@ -27,7 +27,7 @@ internal sealed partial record DocPage(string Path, IReadOnlyList<DocBlock> Bloc
     public static readonly string[] Languages =
     [
         "claims", "gherkin", "csharp", "xml", "json", "bash", "yaml", "text",
-        "python", "javascript", "typescript", "java", "go", "rust", "c", "cpp", "php", "ruby",
+        "python", "javascript", "typescript", "java", "go", "rust", "c", "cpp", "php", "ruby", "blood",
     ];
 
     private const string Grammar = "write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)";

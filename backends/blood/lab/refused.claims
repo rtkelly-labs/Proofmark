@@ -1,0 +1,45 @@
+# What a claim can't do in Blood, and says why.
+Handle.open
+    Handle.open() --> runs
+same
+    same(1, 1) --> true
+pointer
+    pointer(x => x) --> 1
+rescue
+    rescue(() => 1) --> 1
+build
+    build(() => Status.Open()) --> Status.Open()
+missing
+    missing() --> 1
+table
+    table(1) --> 1
+Hidden
+    Hidden(1) --> runs
+Spoilt
+    Spoilt("rain") --> runs
+half
+    101u -- half() --> 50u
+byte
+    256u -- byte() --> 1u
+small
+    128 -- small() --> 1
+sum
+    [1u, 2u] -- sum() --> 3u
+cut
+    cut("tea", to: 1u) --> "t"
+Cart.add
+    Status.Open() -- add("tea", 1) --> 1
+later
+    timestamp("9999-01-01T00:00:00Z"), duration("1s") -- later() --> runs
+secret
+    secret() --> 1
+small
+    127 -- small() --> -128
+calm
+    calm(x => open("x").size() + 1u) --> 1
+tick
+    tick() --> runs
+deep
+    deep(1) --> 1u
+run
+    run(1) --> 1

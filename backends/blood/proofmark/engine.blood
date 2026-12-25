@@ -1,0 +1,71 @@
+namespace proofmark
+
+/// The proofmark engine at the other end of this process's standard streams, and the call it is waiting for.
+pub service Engine {
+    /// The engine's next message; none once the engine has gone.
+    fn next() -> Option<std.json.Value>
+    /// Sends the engine a message.
+    fn say(message: str)
+    /// Keeps the first failure of a function the claim passed, when the code under test takes one that can't fail.
+    fn note(fault: Fault)
+    /// Whether the call running has such a failure.
+    fn noted() -> bool
+    /// Ends a call: puts back the failure its caller had, and gives its own.
+    fn settle(outer: Option<Fault>) -> Option<Fault>
+}
+
+struct Session { read: std.bytes.Bytes, at: u64, fault: Option<Fault> }
+
+/// The engine that started this process.
+pub layer Engine.Live: Engine needs { std.sys.Stdio } {
+    let state: Shared<Mutex<Session>> = Shared.new_mutex(Session { read: std.bytes.Bytes.new(), at: 0, fault: .None })
+    fn next() -> Option<std.json.Value> { next_message(state) }
+    fn say(message: str) { send(message) }
+    fn note(fault: Fault) { keep_fault(state, fault) }
+    fn noted() -> bool { state.with_mutex() { mut s => s.fault.is_some() } }
+    fn settle(outer: Option<Fault>) -> Option<Fault> { swap_fault(state, outer) }
+}
+
+// The code under test may have printed without ending its line, so a message starts at its own mark. An engine
+// that has gone reads nothing, and `next` says so.
+fn send(message: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out("\u{1e}$message\n") ?? () }
+
+fn next_message(state: Shared<Mutex<Session>>) -> Option<std.json.Value> needs { std.sys.Stdio } {
+    while true {
+        if state.with_mutex({ mut s => take_line(mut s) }) is .Some(line) {
+            return .Some(std.json.decode_value_bytes(line, 1000) ?? std.json.Value.Null)
+        }
+        let more = std.bytes.Bytes.new()
+        if (std.sys.Stdio.read_in(mut more) ?? 0) == 0 { return .None }
+        state.with_mutex() { mut s => s.read.push_bytes(more) }
+    }
+    .None
+}
+
+fn take_line(mut s: Session) -> Option<Vec<u8>> {
+    let bytes = s.read.view_of()
+    let i = s.at
+    while i < bytes.len() && bytes[i] != '\n' { i += 1 }
+    if i == bytes.len() {
+        s.at = i
+        return .None
+    }
+    let line = bytes[0..i].to_vec()
+    let rest = bytes[i + 1..bytes.len()].to_vec()
+    s.read.clear()
+    s.read.push_bytes(rest)
+    s.at = 0
+    .Some(line)
+}
+
+fn keep_fault(state: Shared<Mutex<Session>>, fault: Fault) {
+    state.with_mutex() { mut s => if s.fault.is_none() { s.fault = .Some(fault.clone()) } }
+}
+
+fn swap_fault(state: Shared<Mutex<Session>>, outer: Option<Fault>) -> Option<Fault> {
+    state.with_mutex() { mut s =>
+        let own = s.fault.clone()
+        s.fault = outer.clone()
+        own
+    }
+}

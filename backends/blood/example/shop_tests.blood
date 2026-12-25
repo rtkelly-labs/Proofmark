@@ -1,0 +1,5 @@
+namespace shop
+
+test "the shop's claims hold" {
+    provide { std.sys.Host } { proofmark.claims("../example/shop.claims", ["blood", "run", "shop.claims.main"])? }
+}

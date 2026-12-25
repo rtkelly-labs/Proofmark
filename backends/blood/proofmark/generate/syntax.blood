@@ -1,0 +1,360 @@
+namespace proofmark.generate
+
+// Reads the signatures `blood map` prints and the definitions `blood show` prints: enough of Blood to know a member's
+// types.
+
+/// A word, a number, a string or a mark, and whether a line starts with it.
+@derive(Eq)
+pub struct Token { pub text: str, pub starts: bool }
+
+/// A type as it is written.
+@derive(Eq)
+pub enum Type {
+    /// A name and its arguments: `Map<str, i64>`; `()` is the name `()`.
+    Named { name: str, of: Vec<Type> }
+    /// `[T]`, or `[T; N]` with its size.
+    Slice { of: Vec<Type>, size: str }
+    /// `view T`.
+    View(Vec<Type>)
+    /// `(A, B)`.
+    Tuple(Vec<Type>)
+    /// `(A, B) -> R`, its result last, and whether it passes on what it fails with.
+    Closure { of: Vec<Type>, forwards: bool }
+    /// `fn(A) -> R`, which can capture nothing.
+    Pointer
+}
+
+/// How a function takes a parameter.
+@derive(Copy, Eq)
+pub enum Mode { Read, Mut, Move }
+
+@derive(Eq)
+pub struct Param { pub name: str, pub mode: Mode, pub ty: Type, pub defaulted: bool }
+
+/// A function's signature.
+pub struct Signature { pub generic: bool, pub params: Vec<Param>, pub result: Type, pub needs: Vec<str>, pub fails: Vec<str>, pub forwards: bool }
+
+/// A field of a struct or of an enum's variant; one written by its place has no name.
+@derive(Eq)
+pub struct Field { pub name: str, pub ty: Type, pub defaulted: bool, pub hidden: bool }
+
+pub struct Variant { pub name: str, pub fields: Vec<Field> }
+
+/// What a definition is.
+pub enum Shape {
+    Struct(Vec<Field>)
+    Enum(Vec<Variant>)
+    /// `type Percent = u64 where self <= 100`, by the type it narrows.
+    Refined(Type)
+    /// What no claim can hold, and why.
+    Other(str)
+}
+
+pub struct Definition { pub name: str, pub home: str, pub shape: Shape, pub derives: Vec<str> }
+
+/// Syntax this reader doesn't know.
+@derive(Eq, Show)
+pub struct Unread { pub why: str }
+
+struct Reader { tokens: Vec<Token>, at: u64 }
+
+fn letter(b: u8) -> bool { b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_' || b == '#' || b >= 128 }
+fn digit(b: u8) -> bool { b >= '0' && b <= '9' }
+
+/// The tokens of some Blood, without its comments.
+pub fn tokens(text: str) -> Vec<Token> {
+    let found: Vec<Token> = []
+    let starts = true
+    let i: u64 = 0
+    while i < text.len() {
+        let b = text.byte(i)
+        let from = i
+        if b == '\n' {
+            starts = true
+            i += 1
+            continue
+        }
+        if b == ' ' || b == '\t' || b == '\r' {
+            i += 1
+            continue
+        }
+        if b == '/' && i + 1 < text.len() && text.byte(i + 1) == '/' {
+            while i < text.len() && text.byte(i) != '\n' { i += 1 }
+            continue
+        }
+        if b == '"' {
+            i += 1
+            while i < text.len() && text.byte(i) != '"' { i += if text.byte(i) == '\\' { 2 } else { 1 } }
+            i += 1
+        } else if letter(b) || digit(b) {
+            while i < text.len() && (letter(text.byte(i)) || digit(text.byte(i)) || text.byte(i) == '.' && i + 1 < text.len() && letter(text.byte(i + 1))) { i += 1 }
+        } else if b == '-' && i + 1 < text.len() && text.byte(i + 1) == '>' {
+            i += 2
+        } else {
+            i += 1
+        }
+        found.push(Token { text: text[from..std.num.min(i, text.len())].clone(), starts })
+        starts = false
+    }
+    found
+}
+
+fn Reader.of(text: str) -> Reader { Reader { tokens: tokens(text), at: 0 } }
+fn Reader.is(r: Reader, text: str) -> bool { r.at < r.tokens.len() && r.tokens[r.at].text == text }
+fn Reader.done(r: Reader) -> bool { r.at >= r.tokens.len() }
+fn Reader.starts(r: Reader) -> bool { r.at < r.tokens.len() && r.tokens[r.at].starts }
+
+fn Reader.eat(mut r: Reader, text: str) -> bool {
+    let found = r.is(text)
+    if found { r.at += 1 }
+    found
+}
+
+fn Reader.next(mut r: Reader) -> str {
+    if r.done() { return "" }
+    r.at += 1
+    r.tokens[r.at - 1].text.clone()
+}
+
+fn Reader.expect(mut r: Reader, text: str) fails { Unread } {
+    if !r.eat(text) { fail Unread { why: "expected '$text', not '${r.next()}'" } }
+}
+
+fn Reader.word(mut r: Reader) -> str fails { Unread } {
+    let word = r.next()
+    if word.is_empty() || !letter(word.byte(0)) { fail Unread { why: "expected a name, not '$word'" } }
+    word
+}
+
+// Passes over a bracketed group, its opening mark already read.
+fn Reader.pass_group(mut r: Reader) {
+    let depth: u64 = 1
+    while depth > 0 && !r.done() {
+        let text = r.next()
+        if text == "(" || text == "[" || text == "{" { depth += 1 }
+        if text == ")" || text == "]" || text == "}" { depth -= 1 }
+    }
+}
+
+// Passes over `@derive(Eq, Show)` and other attributes, and gives what is derived.
+fn Reader.attributes(mut r: Reader) -> Vec<str> {
+    let derives: Vec<str> = []
+    while r.eat("@") {
+        let name = r.next()
+        if r.eat("(") {
+            let from = r.at
+            r.pass_group()
+            if name == "derive" {
+                for i in from..r.at { if letter(r.tokens[i].text.byte(0)) { derives.push(last_part(r.tokens[i].text)) } }
+            }
+        }
+    }
+    derives
+}
+
+/// What follows the last dot of a name.
+pub fn last_part(name: str) -> str {
+    let parts = name.split(".")
+    parts[parts.len() - 1].clone()
+}
+
+// `{ A, B }`, a set of names.
+fn Reader.names(mut r: Reader) -> Vec<str> fails { Unread } {
+    let found: Vec<str> = []
+    r.expect("{")?
+    while !r.eat("}") {
+        found.push(r.word()?)
+        let _ = r.eat(",")
+    }
+    found
+}
+
+fn Reader.read_type(mut r: Reader) -> Type fails { Unread } {
+    let first = r.simple_type()?
+    // `from { f }` says where a view comes from, which is nothing to a claim.
+    if r.eat("from") {
+        r.expect("{")?
+        r.pass_group()
+    }
+    if !r.eat("->") { return first }
+    let of: Vec<Type> = match first {
+        .Tuple(params) => params.clone(),
+        .Named { name, .. } if name == "()" => [],
+        _ => [first.clone()],
+    }
+    of.push(r.read_type()?)
+    Type.Closure { of, forwards: r.forwards()? }
+}
+
+// Whether `fails E` follows, which passes on what a closure fails with.
+fn Reader.forwards(mut r: Reader) -> bool fails { Unread } {
+    let at = r.at
+    if !r.eat("fails") { return false }
+    if r.is("{") {
+        r.at = at
+        return false
+    }
+    let _ = r.word()?
+    true
+}
+
+fn Reader.simple_type(mut r: Reader) -> Type fails { Unread } {
+    if r.eat("(") {
+        let of: Vec<Type> = []
+        while !r.eat(")") {
+            let _ = r.eat("mut") || r.eat("move")
+            of.push(r.read_type()?)
+            let _ = r.eat(",")
+        }
+        if of.is_empty() { return Type.Named { name: "()", of } }
+        return .Tuple(of)
+    }
+    // The older `|A, B| -> R`.
+    if r.eat("|") {
+        let of: Vec<Type> = []
+        while !r.eat("|") {
+            let _ = r.eat("mut") || r.eat("move")
+            of.push(r.read_type()?)
+            let _ = r.eat(",")
+        }
+        if of.is_empty() { return Type.Named { name: "()", of } }
+        return .Tuple(of)
+    }
+    if r.eat("[") {
+        let of = r.read_type()?
+        let size = if r.eat(";") { r.next() } else { "" }
+        r.expect("]")?
+        return Type.Slice { of: [of], size }
+    }
+    if r.eat("view") { return .View([r.simple_type()?]) }
+    let name = r.word()?
+    if name == "fn" && r.eat("(") {
+        r.pass_group()
+        if r.eat("->") { let _ = r.read_type()? }
+        return .Pointer
+    }
+    let of: Vec<Type> = []
+    if r.eat("<") {
+        while !r.eat(">") {
+            of.push(r.read_type()?)
+            let _ = r.eat(",")
+        }
+    }
+    Type.Named { name, of }
+}
+
+/// Reads one type.
+pub fn read_type(text: str) -> Type fails { Unread } {
+    let r = Reader.of(text)
+    r.read_type()?
+}
+
+/// Reads a function's signature, as `blood map --sig` prints it.
+pub fn read_signature(text: str) -> Signature fails { Unread } {
+    let r = Reader.of(text)
+    let _ = r.attributes()
+    while r.at < r.tokens.len() && !r.eat("fn") { r.at += 1 }
+    let _ = r.word()?
+    let generic = r.eat("<")
+    if generic { while !r.done() && !r.is("(") { r.at += 1 } }
+    r.expect("(")?
+    let params: Vec<Param> = []
+    while !r.eat(")") {
+        let _ = r.attributes()
+        let mode = if r.eat("mut") { Mode.Mut } else if r.eat("move") { Mode.Move } else { Mode.Read }
+        let name = r.word()?
+        r.expect(":")?
+        let ty = r.read_type()?
+        let defaulted = r.eat("=")
+        if defaulted { r.pass_value() }
+        params.push(Param { name, mode, ty, defaulted })
+        let _ = r.eat(",")
+    }
+    let result = if r.eat("->") { r.read_type()? } else { Type.Named { name: "()", of: [] } }
+    let needs: Vec<str> = []
+    let fails: Vec<str> = []
+    let forwards = false
+    while r.is("needs") || r.is("fails") {
+        if r.eat("needs") { needs = r.names()? }
+        else if r.eat("fails") { if r.is("{") { fails = r.names()? } else { fails = [r.word()?] } }
+    }
+    // A capital letter alone is a row the function passes on from a closure.
+    let own: Vec<str> = []
+    for name in fails { if name.len() == 1 { forwards = true } else { own.push(name.clone()) } }
+    Signature { generic, params, result, needs, fails: own, forwards }
+}
+
+fn Reader.fields(mut r: Reader) -> Vec<Field> fails { Unread } {
+    let found: Vec<Field> = []
+    while !r.eat("}") {
+        let _ = r.attributes()
+        let hidden = r.eat("priv")
+        if !hidden { let _ = r.eat("pub") }
+        let name = r.word()?
+        r.expect(":")?
+        let ty = r.read_type()?
+        let defaulted = r.eat("=")
+        if defaulted { r.pass_value() }
+        found.push(Field { name, ty, defaulted, hidden })
+        let _ = r.eat(",")
+    }
+    found
+}
+
+// Passes over a default's value: to a comma, a new line, or the end of the group.
+fn Reader.pass_value(mut r: Reader) {
+    let first = true
+    while !r.done() && !r.is(",") && !r.is("}") && !r.is(")") && (first || !r.starts()) {
+        first = false
+        let text = r.next()
+        if text == "(" || text == "[" || text == "{" { r.pass_group() }
+    }
+}
+
+fn Reader.variants(mut r: Reader) -> Vec<Variant> fails { Unread } {
+    let found: Vec<Variant> = []
+    while !r.eat("}") {
+        let _ = r.attributes()
+        let name = r.word()?
+        let fields: Vec<Field> = []
+        if r.eat("{") { fields = r.fields()? }
+        else if r.eat("(") {
+            while !r.eat(")") {
+                fields.push(Field { name: "", ty: r.read_type()?, defaulted: false, hidden: false })
+                let _ = r.eat(",")
+            }
+        }
+        if r.eat("=") { r.pass_value() }
+        found.push(Variant { name, fields })
+        let _ = r.eat(",")
+    }
+    found
+}
+
+/// Reads a type's definition, as `blood show` prints it: its namespace, then the code.
+pub fn read_definition(name: str, text: str) -> Definition fails { Unread } {
+    let r = Reader.of(text)
+    r.expect("namespace")?
+    let home = r.word()?
+    r.expect(";")?
+    let derives = r.attributes()
+    let _ = r.eat("pub") || r.eat("priv")
+    let _ = r.eat("copy")
+    let what = r.next()
+    let shape = if what == "linear" { Shape.Other("must be used exactly once, so a claim can't keep it") }
+        else if what == "struct" || what == "enum" {
+            let _ = r.word()?
+            if r.is("<") { Shape.Other("is generic") }
+            else {
+                r.expect("{")?
+                if what == "struct" { Shape.Struct(r.fields()?) } else { Shape.Enum(r.variants()?) }
+            }
+        }
+        else if what == "type" {
+            let _ = r.word()?
+            r.expect("=")?
+            Shape.Refined(r.read_type()?)
+        }
+        else { Shape.Other("is no struct or enum") }
+    Definition { name: name.clone(), home, shape, derives }
+}

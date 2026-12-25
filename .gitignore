@@ -57,6 +57,8 @@ git-deps/
 /backends/**/build/
 /backends/**/vendor/
 /backends/**/*.egg-info/
+# The programs proofmark.generate writes from the signatures beside them.
+/backends/blood/*/claims/
 /backends/php/composer.lock
 # PHP's executables live in bin/, which is build output everywhere else.
 !/backends/php/bin/

@@ -62,7 +62,7 @@ the doc in a pending block, counted with its code in the samples' scoreboard.
 
 The `proofmark` command line ([docs/17-cli.md](docs/17-cli.md)) checks a project's claims from a terminal or CI. It also
 runs claims against Python, JavaScript, TypeScript, Java, Go, Rust, C, C++, PHP and Ruby, through a backend in each
-([docs/18-backends.md](docs/18-backends.md)).
+([docs/18-backends.md](docs/18-backends.md)), and experimentally against Blood.
 
 [docs/02-getting-started.md](docs/02-getting-started.md) adopts Proofmark.Testing in a library step by step: the test
 project, central package management, running on Microsoft.Testing.Platform (and what fails on VSTest), registering a

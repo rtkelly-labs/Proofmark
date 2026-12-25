@@ -1,0 +1,897 @@
+namespace proofmark.generate
+
+/// Where definitions come from.
+pub service Source {
+    /// Definitions as `blood show` prints them, each by its name: `namespace shop;`, then the code.
+    fn show(names: [str]) -> Vec<(str, str)> from {}
+    /// The definitions a pattern such as `shop.*` matches, as `blood map` lists them.
+    fn list(pattern: str) -> Vec<Listed> from {}
+}
+
+/// One line of `blood map --json --sig`.
+pub struct Listed { pub name: str, pub kind: str, pub visibility: str, pub sig: str }
+
+/// What a backend is generated from.
+pub struct Request {
+    /// The namespaces claims find members in.
+    pub served: Vec<str>
+    /// The generated file's own namespace.
+    pub own: str
+    /// The layers that provide the services members need, beside the machine's.
+    pub layers: Vec<str>
+}
+
+/// Why a member can't be claimed on.
+@derive(Eq, Show)
+pub struct Refused { pub why: str }
+
+// A member's names, what the backend answers when asked for one, and the function that calls it.
+struct Member { names: Vec<str>, bound: str, call: str, why: str }
+
+struct Generator {
+    definitions: Map<str, Option<Definition>>
+    // The functions written so far, by what each is for.
+    written: Map<str, str>
+    kept: Vec<str>
+    code: str
+    members: Vec<Member>
+    texts: Map<str, str>
+    // What each namespace holds: its definitions by name, and its impls as `Show for shop.Oops`.
+    listed: Map<str, Vec<Listed>>
+    holds: Set<str>
+    provided: Vec<str>
+    needs: Vec<str>
+}
+
+// The services `std.sys.Host` provides, which every backend does.
+const HOST: [str; 13] = ["Fs", "Clock", "Process", "Net", "Unix", "Dns", "Poll", "Signals", "Env", "Stdio", "Tty", "Random", "TlsRoots"]
+const NUMBERS: [str; 10] = ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64"]
+const PLAIN: [str; 12] = ["bool", "str", "()", "Vec", "Option", "Result", "Map", "std.BTreeMap", "Set", "std.OrderedMap", "std.bytes.Bytes", "std.time.Timestamp"]
+const OURS: [str; 3] = ["std.time.Duration", "proofmark.Value", "proofmark.Rest"]
+
+fn is_map(name: str) -> bool { name == "Map" || name == "std.BTreeMap" || name == "std.OrderedMap" }
+
+fn among(names: [str], name: str) -> bool { names.any({ n => n == name }) }
+
+fn named(name: str) -> Type { Type.Named { name: name.clone(), of: [] } }
+
+fn Generator.definition(mut g: Generator, name: str) -> Option<Definition> needs { Source } {
+    if (try g.definitions.get(name)) is .Ok(known) { return known }
+    let found: Option<Definition> = .None
+    let text = g.text(name)
+    if !text.is_empty() { found = (try read_definition(name, text)).ok() }
+    g.definitions.insert(name.clone(), found.clone())
+    found
+}
+
+// A name in full: as its own namespace, then anyone, then std's prelude finds it.
+fn Generator.resolve(mut g: Generator, name: str, home: str) -> str needs { Source } {
+    let bare = if name.starts_with("std.") { name[4..name.len()].clone() } else { name.clone() }
+    if among(PLAIN, bare) { return bare }
+    if bare == "OrderedMap" || bare == "BTreeMap" { return "std.$bare" }
+    if among(PLAIN, name) || among(NUMBERS, name) || among(OURS, name) { return name.clone() }
+    if name.starts_with("std.") { return name.clone() }
+    for full in ["$home.$name", name.clone(), "std.$name"] {
+        if g.exists(full) { return full.clone() }
+    }
+    name.clone()
+}
+
+// A type with its names in full.
+fn Generator.full(mut g: Generator, t: Type, home: str) -> Type needs { Source } {
+    match t {
+        .Named { name, of } => Type.Named { name: g.resolve(name, home), of: g.all_full(of, home) },
+        .Slice { of, size } => Type.Slice { of: g.all_full(of, home), size: size.clone() },
+        .View(of) => .View(g.all_full(of, home)),
+        .Tuple(of) => .Tuple(g.all_full(of, home)),
+        .Closure { of, forwards } => Type.Closure { of: g.all_full(of, home), forwards },
+        .Pointer => .Pointer,
+    }
+}
+
+fn Generator.all_full(mut g: Generator, of: [Type], home: str) -> Vec<Type> needs { Source } {
+    let made: Vec<Type> = []
+    for t in of { made.push(g.full(t, home)) }
+    made
+}
+
+/// A type as Blood spells it.
+pub fn Type.code(t: Type) -> str {
+    match t {
+        .Named { name, of } => if of.is_empty() { name.clone() } else { "$name<${codes(of)}>" },
+        .Slice { of, size } => if size.is_empty() { "[${codes(of)}]" } else { "[${codes(of)}; $size]" },
+        .View(of) => "view ${codes(of)}",
+        .Tuple(of) => "(${codes(of)})",
+        .Closure { .. } => "a closure",
+        .Pointer => "a `fn` pointer",
+    }
+}
+
+fn codes(of: [Type]) -> str { std.text.join([t.code() for t in of], ", ") }
+
+// The type of a value of one's own, for a parameter that borrows: `Vec<T>` for `[T]`, `T` for `view T`.
+fn Type.owned(t: Type) -> Type {
+    match t {
+        .Slice { of, size } if size.is_empty() => Type.Named { name: "Vec", of: of.clone() },
+        .View(of) => of[0].owned(),
+        _ => t.clone(),
+    }
+}
+
+fn Type.name(t: Type) -> str { if t is .Named { name, .. } { name.clone() } else { "" } }
+fn Type.first(t: Type) -> Type { if t is .Named { of, .. } { of[0].clone() } else { t.clone() } }
+fn Type.is_bytes(t: Type) -> bool { t.name() == "Vec" && t.first().name() == "u8" }
+
+// The type in the protocol's spelling.
+fn Generator.spelled(mut g: Generator, t: Type) -> str needs { Source } fails { Refused } {
+    match t {
+        .Slice { .. } | .View(_) => {
+            let inner = t.owned()
+            if inner == t { return "list(${g.spelled(slice_item(t))?})" }
+            g.spelled(inner)?
+        }
+        .Tuple(_) => "list",
+        .Pointer => fail Refused { why: "takes a `fn` pointer, which can't hold a claim's function; take a closure, such as `i64 -> i64`" },
+        .Closure { of, .. } => {
+            let last = of.len() - 1
+            let params: Vec<str> = []
+            for p in of[0..last] { params.push(g.spelled(p)?) }
+            "function(${std.text.join(params, ", ")}) -> ${g.spelled(of[last])?}"
+        }
+        .Named { name, of } => {
+            if name.starts_with("i") && among(NUMBERS, name) { return "int" }
+            if name.starts_with("u") && among(NUMBERS, name) { return "uint" }
+            if name.starts_with("f") && among(NUMBERS, name) { return "double" }
+            if name == "bool" { return "bool" }
+            if name == "str" { return "string" }
+            if name == "()" { return "null" }
+            if name == "std.bytes.Bytes" || t.is_bytes() { return "bytes" }
+            if name == "std.time.Timestamp" { return "timestamp" }
+            if name == "std.time.Duration" { return "duration" }
+            if name == "proofmark.Value" { return "dyn" }
+            if name == "Vec" || name == "Set" { return "list(${g.spelled(of[0])?})" }
+            if is_map(name) { return "map(${g.spelled(of[0])?}, ${g.spelled(of[1])?})" }
+            if name == "Option" {
+                let inner = g.spelled(of[0])?
+                return if inner == "dyn" || inner == "null" || inner.ends_with("?") { inner } else { "$inner?" }
+            }
+            if name == "Result" { fail Refused { why: "uses `${t.code()}` where a claim has nothing for it; `fails` crosses" } }
+            if g.refines(name) is .Some(base) { return g.spelled(base)? }
+            let _ = g.keeps(name, of)?
+            short_name(name)
+        }
+    }
+}
+
+fn slice_item(t: Type) -> Type { if t is .Slice { of, .. } { of[0].clone() } else { t.clone() } }
+
+// The type a refined type narrows.
+fn Generator.refines(mut g: Generator, name: str) -> Option<Type> needs { Source } {
+    let .Some(d) = g.definition(name) else { return .None }
+    if d.shape is .Refined(base) { .Some(g.full(base, d.home)) } else { .None }
+}
+
+// The part of a type that has no copy to keep, if any. A single such type would stop the whole program compiling.
+fn Generator.uncopied(mut g: Generator, t: Type, home: str, mut seen: Vec<str>) -> Option<str> needs { Source } {
+    let of: Vec<Type> = []
+    let inside = home.clone()
+    match g.full(t, home) {
+        .Pointer | .Closure { .. } | .View(_) => return .Some(t.code()),
+        .Slice { of: items, .. } | .Tuple(items) => of = items,
+        .Named { name, of: arguments } => {
+            of = arguments
+            let known = among(PLAIN, name) || among(NUMBERS, name) || among(OURS, name) || is_map(name) || name == "std.Box" || name == "Box" || name == "buf"
+            if known || among(seen, name) { } else {
+                seen.push(name.clone())
+                let .Some(d) = g.definition(name) else { return .Some("`$name`") }
+                inside = d.home.clone()
+                match d.shape {
+                    .Struct(fields) => for f in fields { of.push(f.ty.clone()) },
+                    .Enum(variants) => for v in variants { for f in v.fields { of.push(f.ty.clone()) } },
+                    .Refined(_) => (),
+                    .Other(_) => return .Some("`$name`"),
+                }
+            }
+        }
+    }
+    for part in of { if g.uncopied(part, inside, mut seen) is .Some(why) { return .Some(why) } }
+    .None
+}
+
+// The place of a type whose values this process keeps.
+fn Generator.keeps(mut g: Generator, name: str, of: [Type]) -> u64 needs { Source } fails { Refused } {
+    let .Some(d) = g.definition(name) else { fail Refused { why: "uses `$name`, whose definition `blood show` doesn't give" } }
+    if d.shape is .Other(why) { fail Refused { why: "uses `$name`, which $why" } }
+    if !of.is_empty() { fail Refused { why: "uses `$name`, which is generic" } }
+    for i in 0..g.kept.len() { if g.kept[i] == name { return i } }
+    let seen: Vec<str> = []
+    if g.uncopied(named(name), d.home, mut seen) is .Some(part) { fail Refused { why: "uses `$name`, which holds $part, and a claim keeps copies" } }
+    g.kept.push(name.clone())
+    let i = g.kept.len() - 1
+    // Its fields may hold more of itself, so its place is taken before they are read.
+    let body = match d.shape {
+        .Struct(fields) => "[${g.entries(fields, "x.", d.home)}]",
+        .Enum(variants) => {
+            let arms = ""
+            for v in variants {
+                let at = "$name.${v.name}"
+                let entries = g.entries(v.fields, "", d.home)
+                let more = if entries.is_empty() { "" } else { ", $entries" }
+                arms.push("        ${pattern(at, v.fields)} => [proofmark.Entry.of(\"variant\", .Text(\"${v.name}\"))$more],\n")
+            }
+            "match x {\n$arms    }"
+        }
+        _ => "[]",
+    }
+    g.code.push("\nfn fields_$i(x: $name) -> Vec<proofmark.Entry> needs { Objects } {\n    $body\n}\n")
+    i
+}
+
+// The fields an outcome can read: the public ones whose values can cross.
+fn Generator.entries(mut g: Generator, fields: [Field], of: str, home: str) -> str needs { Source } {
+    let made: Vec<str> = []
+    for i in 0..fields.len() {
+        let f = fields[i]
+        if f.hidden { continue }
+        let ty = g.full(f.ty, home)
+        let writer = g.writer(ty) ?? continue
+        let at = if f.name.is_empty() { place(i) } else { "$of${f.name}" }
+        let name = if !f.name.is_empty() { f.name.clone() } else if fields.len() == 1 { "value" } else { "value$i" }
+        made.push("proofmark.Entry.of(\"$name\", $writer($at))")
+    }
+    std.text.join(made, ", ")
+}
+
+fn place(i: u64) -> str { "p$i" }
+
+// A struct's or a variant's fields, as a pattern binds them and as an expression builds them again.
+fn pattern(name: str, fields: [Field]) -> str {
+    if fields.is_empty() { return name.clone() }
+    if fields[0].name.is_empty() {
+        let places = [place(i) for i in 0..fields.len()]
+        return "$name(${std.text.join(places, ", ")})"
+    }
+    "$name { ${std.text.join([f.name.clone() for f in fields], ", ")} }"
+}
+
+/// A name without its namespace: `Cart.add` for `shop.Cart.add`.
+pub fn short_name(name: str) -> str {
+    let parts = name.split(".")
+    let i: u64 = 0
+    while i + 1 < parts.len() && !is_capital(parts[i]) { i += 1 }
+    std.text.join(parts[i..parts.len()].to_vec(), ".")
+}
+
+fn is_capital(s: str) -> bool { !s.is_empty() && s.byte(0) >= 'A' && s.byte(0) <= 'Z' }
+
+// A function written once for each `key`: its name, before its code is known, so that a type can hold itself.
+fn Generator.once(mut g: Generator, kind: str, key: str) -> (str, bool) {
+    let full = "$kind $key"
+    if (try g.written.get(full)) is .Ok(name) { return (name, false) }
+    let name = "${kind}_${g.written.len()}"
+    g.written.insert(full, name.clone())
+    (name, true)
+}
+
+/// Text as a Blood string.
+fn literal(text: str) -> str { proofmark.quoted(text).replace("$", "$$$$") }
+
+// The function that makes a value of type `t` of a claim's.
+fn Generator.reader(mut g: Generator, t: Type) -> str needs { Source } fails { Refused } {
+    let _ = g.spelled(t)?
+    let code = t.code()
+    let (name, first) = g.once("read", code)
+    if !first { return name }
+    let body = g.read_body(t)?
+    g.code.push("\nfn $name(v: proofmark.Value) -> $code needs { Objects } fails { proofmark.Fault } {\n    $body\n}\n")
+    name
+}
+
+fn Generator.read_body(mut g: Generator, t: Type) -> str needs { Source } fails { Refused } {
+    match t {
+        .Tuple(of) => {
+            let reads: Vec<str> = []
+            for i in 0..of.len() { reads.push("${g.reader(of[i].owned())?}(items[$i])?") }
+            "${items_of(t, of.len())}\n    (${std.text.join(reads, ", ")})"
+        }
+        .Slice { of, size } => {
+            let n = (std.num.parse_u64(size)) ?? fail Refused { why: "takes `${t.code()}`, whose size only the compiler knows" }
+            if n > 64 { fail Refused { why: "takes `${t.code()}`; an array a claim passes has up to 64 items" } }
+            let read = g.reader(of[0].owned())?
+            let reads = ["$read(items[$i])?" for i in 0..n]
+            "${items_of(t, n)}\n    [${std.text.join(reads, ", ")}]"
+        }
+        .Named { name, of } => {
+            if name == "f64" { return "v.as_double()?" }
+            if name == "f32" { return "v.as_double()?.to_f32()" }
+            if among(NUMBERS, name) {
+                let to = if name == "i64" || name == "u64" { "" } else { ".to_$name()" }
+                let wide = if to.is_empty() { "" } else if name.starts_with("i") { ".to_i64()" } else { ".to_u64()" }
+                return if name.starts_with("i") { "v.as_signed(std.$name.MIN$wide, std.$name.MAX$wide, \"$name\")?$to" } else { "v.as_unsigned(std.$name.MAX$wide, \"$name\")?$to" }
+            }
+            if name == "bool" { return "v.as_bool()?" }
+            if name == "str" { return "v.as_text()?" }
+            if name == "()" { return "()" }
+            if t.is_bytes() { return "v.as_bytes()?" }
+            if name == "std.bytes.Bytes" { return "std.bytes.Bytes.from_vec(v.as_bytes()?)" }
+            if name == "std.time.Timestamp" { return "v.as_timestamp()?" }
+            if name == "std.time.Duration" { return "v.as_duration()?" }
+            if name == "proofmark.Value" { return "v.clone()" }
+            if name == "Vec" || name == "Set" {
+                let add = if name == "Vec" { "all.push(${g.reader(of[0])?}(item)?)" } else { "let _ = all.insert(${g.reader(of[0])?}(item)?)" }
+                return "let all: ${t.code()} = $name.new()\n    for item in v.as_list()? { $add }\n    all"
+            }
+            if is_map(name) {
+                return "let all: ${t.code()} = $name.new()\n    for entry in v.as_map()? { let _ = all.insert(${g.reader(of[0])?}(entry.key)?, ${g.reader(of[1])?}(entry.value)?) }\n    all"
+            }
+            if name == "Option" { return "if v.is_none() { .None } else { .Some(${g.reader(of[0])?}(v)?) }" }
+            if g.refines(name) is .Some(base) {
+                return "$name.check(${g.reader(base)?}(v)?) ?? fail proofmark.Fault.unfit(\"$${v.show()} is no ${short_name(name)}\")"
+            }
+            let i = g.keeps(name, of)?
+            "if Objects.at(v.as_object(\"${short_name(name)}\")?) is .Some(Held.T$i(x)) { x.clone() } else { fail proofmark.Fault.unfit(\"an object of another type is no ${short_name(name)}\") }"
+        }
+        _ => fail Refused { why: "takes ${t.code()} where a claim can pass none" },
+    }
+}
+
+fn items_of(t: Type, n: u64) -> str {
+    "let items = v.as_list()?\n    if items.len() != $n { fail proofmark.Fault.unfit(\"a list of $${items.len()} is no ${t.code()}\") }"
+}
+
+// The function that makes a claim's value of one of type `t`.
+fn Generator.writer(mut g: Generator, t: Type) -> str needs { Source } fails { Refused } {
+    let _ = g.spelled(t)?
+    let held = t.owned()
+    // A list is borrowed, whatever holds it.
+    let code = if held.name() == "Vec" { "[${held.first().code()}]" } else if held is .Slice { of, .. } { "[${of[0].code()}]" } else { held.code() }
+    let (name, first) = g.once("write", code)
+    if !first { return name }
+    let body = g.write_body(held)?
+    g.code.push("\nfn $name(x: $code) -> proofmark.Value needs { Objects } {\n    $body\n}\n")
+    name
+}
+
+fn Generator.write_body(mut g: Generator, t: Type) -> str needs { Source } fails { Refused } {
+    match t {
+        .Tuple(of) => {
+            let binds = [place(i) for i in 0..of.len()]
+            let writes: Vec<str> = []
+            for i in 0..of.len() { writes.push("${g.writer(of[i])?}(p$i)") }
+            "let (${std.text.join(binds, ", ")}) = x\n    .List([${std.text.join(writes, ", ")}])"
+        }
+        .Slice { of, .. } => ".List([${g.writer(of[0])?}(item) for item in x])",
+        .Named { name, of } => {
+            if name == "f64" { return ".Double(x)" }
+            if name == "f32" { return ".Double(x.to_f64())" }
+            if name == "i64" { return ".Int(x)" }
+            if name == "u64" { return "proofmark.Value.of_unsigned(x)" }
+            if among(NUMBERS, name) { return ".Int(x.to_i64())" }
+            if name == "bool" { return ".Bool(x)" }
+            if name == "str" { return ".Text(x.clone())" }
+            if name == "()" { return ".Null" }
+            if t.is_bytes() { return ".Bytes(x.to_vec())" }
+            if name == "std.bytes.Bytes" { return ".Bytes(x.view_of().to_vec())" }
+            if name == "std.time.Timestamp" { return ".Timestamp(x)" }
+            if name == "std.time.Duration" { return ".Duration(x)" }
+            if name == "proofmark.Value" { return "x.clone()" }
+            if name == "Vec" { return ".List([${g.writer(of[0])?}(item) for item in x])" }
+            if name == "Set" { return ".List([${g.writer(of[0])?}(item) for item in x.items_view()])" }
+            if is_map(name) {
+                return "let all: Vec<proofmark.Entry> = []\n    for (key, value) in x.${if name == "std.BTreeMap" { "entries_cloned" } else { "entries" }}() { all.push(proofmark.Entry { key: ${g.writer(of[0])?}(key), value: ${g.writer(of[1])?}(value) }) }\n    .Map(all)"
+            }
+            if name == "Option" { return "if x is .Some(some) { ${g.writer(of[0])?}(some) } else { .Null }" }
+            if g.refines(name) is .Some(base) { return "let raw: ${base.code()} = x\n    ${g.writer(base)?}(raw)" }
+            let i = g.keeps(name, of)?
+            ".Object(proofmark.Object { id: Objects.keep(Held.T$i(x.clone())), name: \"${short_name(name)}\", fields: fields_$i(x) })"
+        }
+        _ => fail Refused { why: "gives ${t.code()}" },
+    }
+}
+
+// What a namespace holds, asked for once: each question starts the compiler.
+fn Generator.list(mut g: Generator, home: str) -> Vec<Listed> needs { Source } {
+    let root: str = if home.starts_with("std") { "std" } else { home.clone() }
+    if !g.listed.contains(root) {
+        let all = Source.list("$root.*")
+        for one in all { let _ = g.holds.insert(if one.kind == "impl" { short_impl(one.sig) } else { one.name.clone() }) }
+        // All but std's are read at once.
+        if root != "std" {
+            let names: Vec<str> = []
+            for one in all { if one.kind != "fn" && one.kind != "const" && one.kind != "impl" { names.push(one.name.clone()) } }
+            g.read_texts(names)
+        }
+        let _ = g.listed.insert(root.clone(), all)
+    }
+    g.listed.get(root) ?? Vec.new()
+}
+
+fn Generator.read_texts(mut g: Generator, names: [str]) needs { Source } {
+    if names.is_empty() { return () }
+    for (name, text) in Source.show(names) { let _ = g.texts.insert(name.clone(), text.clone()) }
+}
+
+// A definition's code, or nothing when there is none.
+fn Generator.text(mut g: Generator, name: str) -> str needs { Source } {
+    if !g.exists(name) { return "" }
+    if !g.texts.contains(name) { g.read_texts([name.clone()]) }
+    g.texts.get(name) ?? ""
+}
+
+fn Generator.exists(mut g: Generator, name: str) -> bool needs { Source } {
+    let short = short_name(name)
+    if short == name { return false }
+    let _ = g.list(name[0..name.len() - short.len() - 1].clone())
+    g.holds.contains(name)
+}
+
+fn Generator.implements(mut g: Generator, what: str, name: str, home: str) -> bool needs { Source } {
+    let _ = g.list(home)
+    g.holds.contains("$what for $name")
+}
+
+fn short_impl(sig: str) -> str { sig.replace("impl std.", "").replace("impl ", "") }
+
+// The function that says what an error is: each name `throws` may use for it, and its message.
+fn Generator.fault(mut g: Generator, error: str) -> str needs { Source } {
+    let (name, first) = g.once("fault", error)
+    if !first { return name }
+    let shown = "\"${short_name(error)}\""
+    let variants = ""
+    if g.definition(error) is .Some(d) {
+        if g.implements("Show", error, d.home) { shown = "\"$$e\"" }
+        if d.shape is .Enum(all) {
+            for v in all {
+                let fields = if v.fields.is_empty() { "" } else if v.fields[0].name.is_empty() { "(${std.text.join(["_" for _ in v.fields], ", ")})" } else { " { .. }" }
+                variants.push("        $error.${v.name}$fields => types.push(\"$error.${v.name}\"),\n")
+            }
+        }
+    }
+    let match_them = if variants.is_empty() { "" } else { "    match e {\n$variants    }\n" }
+    g.code.push("\nfn $name(e: $error) -> proofmark.Fault {\n    let types: Vec<str> = []\n${match_them}    types.push(\"$error\")\n    proofmark.Fault { types, message: $shown }\n}\n")
+    name
+}
+
+// The arms that turn what a member fails with into a fault, after `before`. Blood can't name a whole error among several
+// types but the last, so the others are matched by their fields and made again.
+fn Generator.arms(mut g: Generator, fails: [str], forwards: bool, before: str) -> str needs { Source } {
+    let arms = ""
+    if forwards { arms.push("proofmark.Fault { types, message } => { ${before}fail proofmark.Fault { types, message } }, ") }
+    let last = fails.len()
+    // One with a hidden field can't be made again, so it is the last.
+    for i in 0..fails.len() { if g.hides(fails[i]) { last = i } }
+    if last == fails.len() && last > 0 { last -= 1 }
+    for i in 0..fails.len() {
+        if i == last { continue }
+        let error = fails[i]
+        let shape = if g.definition(error) is .Some(d) { d.shape } else { Shape.Other("") }
+        let fault = g.fault(error)
+        match shape {
+            .Struct(fields) => {
+                let whole = if fields.is_empty() { "$error {}" } else { pattern(error, fields) }
+                arms.push("$whole => { ${before}fail $fault($whole) }, ")
+            }
+            .Enum(variants) => for v in variants {
+                let whole = pattern("$error.${v.name}", v.fields)
+                arms.push("$whole => { ${before}fail $fault($whole) }, ")
+            },
+            _ => (),
+        }
+    }
+    if last < fails.len() { arms.push("e => { ${before}fail ${g.fault(fails[last])}(e) }, ") }
+    arms
+}
+
+fn Generator.hides(mut g: Generator, error: str) -> bool needs { Source } {
+    let .Some(d) = g.definition(error) else { return true }
+    match d.shape {
+        .Struct(fields) => fields.any({ f => f.hidden }),
+        .Enum(_) => false,
+        _ => true,
+    }
+}
+
+// A closure that calls the claim's function named by the variable `at`.
+fn Generator.closure(mut g: Generator, of: [Type], forwards: bool, at: str) -> str needs { Source } fails { Refused } {
+    let last = of.len() - 1
+    let given: Vec<str> = []
+    for i in 0..last { given.push("${g.writer(of[i])?}(p$i${if of[i] is .View(_) { ".to_owned()" } else { "" }})") }
+    let binds = [place(i) for i in 0..last]
+    let result = of[last].owned()
+    let read = g.reader(result)?
+    let code = result.code()
+    let (name, first) = g.once(if forwards { "pass" } else { "ask" }, code)
+    if first && forwards {
+        g.code.push("\nfn $name(function: str, given: [proofmark.Value]) -> $code needs { @NEEDS@ } fails { proofmark.Fault } {\n    $read(invoke(function, given)?)?\n}\n")
+    } else if first {
+        // The code under test takes a function that can't fail, so it gets a stand-in, and the claim gets the failure.
+        let stand_in = g.stand_in(result)?
+        g.code.push("\nfn $name(function: str, given: [proofmark.Value]) -> $code needs { @NEEDS@ } {\n    if proofmark.Engine.noted() { return $stand_in }\n    try { $read(invoke(function, given)?)? } catch { e => {\n        proofmark.Engine.note(e)\n        $stand_in\n    } }\n}\n")
+    }
+    let more = if forwards { "?" } else { "" }
+    "{ ${std.text.join(binds, ", ")} => $name($at, [${std.text.join(given, ", ")}])$more }"
+}
+
+// A value for a function that failed to give one.
+fn Generator.stand_in(mut g: Generator, t: Type) -> str needs { Source } fails { Refused } {
+    let name = t.name()
+    if name == "()" { return "()" }
+    if name == "bool" { return "false" }
+    if name == "str" { return "\"\"" }
+    if name == "f32" || name == "f64" { return "0.0" }
+    if among(NUMBERS, name) { return "0" }
+    if name == "Option" { return ".None" }
+    if name == "Vec" || is_map(name) || name == "Set" || name == "std.bytes.Bytes" { return "$name.new()" }
+    if name == "std.time.Timestamp" || name == "std.time.Duration" { return "$name { ns: 0 }" }
+    if name == "proofmark.Value" { return ".Null" }
+    if t is .Tuple(of) {
+        let parts: Vec<str> = []
+        for part in of { parts.push(g.stand_in(part)?) }
+        return "(${std.text.join(parts, ", ")})"
+    }
+    fail Refused { why: "takes a function that gives `${t.code()}` and can't fail, and a claim's function can; let it fail, with `-> ${t.code()} fails E`" }
+}
+
+fn is_host(service: str) -> bool { service.starts_with("std.sys.") && among(HOST, last_part(service)) }
+
+// Whether something provides a service: this machine, its own default, or a layer of the request's.
+fn Generator.serves(mut g: Generator, service: str) -> bool needs { Source } {
+    if is_host(service) || among(g.provided, service) { return true }
+    let text = g.text(service)
+    let words = tokens(text)
+    for i in 0..words.len() { if words[i].text == "{" { return false } else if words[i].text == "default" { return true } }
+    false
+}
+
+// One parameter of a call, made ready.
+struct Ready { before: str, pass: str, after: str, bound: str, name: str, defaulted: bool }
+
+fn Generator.parameter(mut g: Generator, p: Param, i: u64, last: bool, ty: Type) -> Ready needs { Source } fails { Refused } {
+    let v = "given[$i]"
+    let ready = Ready { before: "", pass: "", after: "", bound: "", name: p.name.clone(), defaulted: p.defaulted }
+    let shown = ty.clone()
+    let more = ""
+    if ty.name() == "proofmark.Rest" {
+        if !last { fail Refused { why: "takes a `proofmark.Rest` before its last parameter" } }
+        shown = ty.first()
+        more = ",\"variadic\":true"
+        let read = g.reader(shown)?
+        ready.before = "let a$i: Vec<${shown.code()}> = []\n    for v in given[$i..given.len()] { a$i.push($read(v)?) }\n"
+        ready.pass = "proofmark.Rest<${shown.code()}> { items: a$i }"
+    } else if ty is .Closure { of, forwards } {
+        ready.before = "let a$i = $v.as_function()?\n"
+        ready.pass = g.closure(of, forwards, "a$i")?
+    } else {
+        let held = ty.owned()
+        ready.before = "let a$i = ${g.reader(held)?}($v)?\n"
+        ready.pass = match p.mode { .Read => "a$i", .Mut => "mut a$i", .Move => "move a$i" }
+        if p.mode == .Mut && among(g.kept, held.name()) {
+            ready.after = "Objects.put($v.as_object(\"\")?, Held.T${g.keeps(held.name(), [])?}(a$i.clone())); "
+        }
+    }
+    if p.defaulted || ty.name() == "Option" { more.push(",\"optional\":true") }
+    ready.bound = "{\"name\":${proofmark.quoted(p.name)},\"type\":${proofmark.quoted(g.spelled(shown)?)}$more}"
+    ready
+}
+
+fn bound(params: [Ready], result: str) -> str {
+    "{\"bound\":[{\"parameters\":[${std.text.join([p.bound.clone() for p in params], ",")}],\"result\":${proofmark.quoted(result)}}]}"
+}
+
+fn Generator.member(mut g: Generator, names: [str], bound: str, body: str) {
+    let (name, _) = g.once("call", names[0])
+    g.code.push("\nfn $name(given: [proofmark.Value]) -> proofmark.Value needs { @NEEDS@ } fails { proofmark.Fault } {\n$body}\n")
+    g.members.push(Member { names: names.to_vec(), bound: bound.clone(), call: name, why: "" })
+}
+
+fn Generator.refuse(mut g: Generator, names: [str], why: str) {
+    let whole = "${names[0]} $why"
+    g.members.push(Member { names: names.to_vec(), bound: "{\"refused\":${proofmark.quoted(whole)}}", call: "", why: whole })
+}
+
+// The calls of a function: one with every argument, and one for each parameter with a default that the claim may leave
+// out, as Blood leaves out the last ones only.
+fn branches(params: [Ready], at: u64, passed: Vec<str>, call: Vec<str> -> str) -> str {
+    if at == params.len() { return call(passed) }
+    let p = params[at]
+    let with = passed.clone()
+    with.push(p.pass.clone())
+    let rest = branches(params, at + 1, with, call)
+    if !p.defaulted { return "    ${p.before}$rest" }
+    "    if given[$at].given() {\n    ${p.before}$rest    } else {\n    proofmark.end(given, $at, \"${p.name}\")?\n${call(passed)}    }\n"
+}
+
+fn Generator.function(mut g: Generator, names: [str], full: str, sig: str, home: str) needs { Source } fails { Refused } {
+    let s = read_signature(sig) catch { e => fail Refused { why: "has a signature this backend can't read: ${e.why}" } }
+    if s.generic { fail Refused { why: "is generic, and a claim can't say for which types; claim on a function that calls it" } }
+    let needed: Vec<str> = []
+    for need in s.needs {
+        let service = g.resolve(need, home)
+        if !g.serves(service) { fail Refused { why: "needs `$service`, which nothing provides; generate with `--provide LAYER`" } }
+        needed.push(service)
+    }
+    let params: Vec<Ready> = []
+    for i in 0..s.params.len() {
+        let p = s.params[i]
+        params.push(g.parameter(p, i, i + 1 == s.params.len(), g.full(p.ty, home))?)
+    }
+    let result = g.full(s.result, home)
+    let fails: Vec<str> = []
+    for error in s.fails { fails.push(g.resolve(error, home)) }
+    let after = std.text.join([p.after.clone() for p in params], "")
+    // A `Result` is what the member gives or what it throws.
+    let write = ""
+    let value = result.clone()
+    if result.name() == "Result" {
+        if result is .Named { of, .. } {
+            value = of[0].clone()
+            write = "match got { .Ok(value) => ${g.writer(value)?}(value), .Err(e) => { ${after}fail ${g.fault(of[1].name())}(e) } }"
+        }
+    } else { write = "${g.writer(result)?}(got)" }
+    let arms = if fails.is_empty() && !s.forwards { "" } else { g.arms(fails, s.forwards, after) }
+    let body = branches(params, 0, [], { passed =>
+        let call = "$full(${std.text.join(passed, ", ")})"
+        let got = if arms.is_empty() { call } else { "try { $call? } catch { $arms}" }
+        // A view ends with the argument it borrows from.
+        if result is .View(_) { got.push(".to_owned()") }
+        "    let got = $got\n    let value = $write\n    ${after}value\n"
+    })
+    for service in needed { if !among(g.needs, service) { g.needs.push(service.clone()) } }
+    let spelled = g.spelled(value)?
+    g.member(names, bound(params, spelled), body)
+}
+
+// Makes a struct of its public fields, or an enum's variant of its own.
+fn Generator.make(mut g: Generator, names: [str], full: str, fields: [Field], home: str) needs { Source } fails { Refused } {
+    if fields.any({ f => f.hidden }) { fail Refused { why: "has a private field and no `new`" } }
+    let params: Vec<Ready> = []
+    let sets = ""
+    let reads = ""
+    let passed: Vec<str> = []
+    for f in fields {
+        let i = params.len()
+        let name = if f.name.is_empty() { "value$i" } else { f.name.clone() }
+        let p = g.parameter(Param { name, mode: .Read, ty: f.ty.clone(), defaulted: f.defaulted }, i, false, g.full(f.ty, home))?
+        if f.defaulted { sets.push("    if given[$i].given() {\n    ${p.before}    made.${f.name} = a$i\n    }\n") }
+        else {
+            reads.push("    ${p.before}")
+            passed.push(if f.name.is_empty() { "a$i" } else { "${f.name}: a$i" })
+        }
+        params.push(p)
+    }
+    let last = full.split(".").len() - 1
+    let variant = last > 0 && is_capital(full.split(".")[last - 1])
+    let given = std.text.join(passed, ", ")
+    let made = if variant && fields.is_empty() { full.clone() } else if !fields.is_empty() && fields[0].name.is_empty() { "$full($given)" } else { "$full { $given }" }
+    let owner = if variant { full[0..full.len() - full.split(".")[last].len() - 1].clone() } else { full.clone() }
+    let result = named(owner)
+    let write = g.writer(result)?
+    let spelled = g.spelled(result)?
+    g.member(names, bound(params, spelled), "$reads    let made: $owner = $made\n$sets    $write(made)\n")
+}
+
+fn Generator.serve(mut g: Generator, one: Listed, served: str) needs { Source } {
+    let name = one.name[served.len() + 1..one.name.len()].clone()
+    // A deeper namespace is one of its own, to be asked for.
+    if one.visibility != "pub" || name.contains(".") && !is_capital(name) || name == "main" { return }
+    let parts = name.split(".")
+    let names: Vec<str> = [name.clone(), one.name.clone()]
+    if one.kind == "const" {
+        let ty = one.sig.split_once(": ") ?? return
+        let got = try {
+            let t = g.full(read_type(ty.after.split(" = ")[0]) catch { e => fail Refused { why: "has a type this backend can't read: ${e.why}" } }, served)
+            let write = g.writer(t)?
+            let result = g.spelled(t)?
+            g.member(names, bound([], result), "    $write(${one.name})\n")
+        }
+        if got is .Err(e) { g.refuse(names, e.why) }
+        return
+    }
+    if one.kind == "fn" {
+        if parts.len() == 2 && parts[1] == "new" { names = [parts[0].clone(), "$served.${parts[0]}", name.clone(), one.name.clone()] }
+        if (try g.function(names, one.name, one.sig, served)) is .Err(e) { g.refuse(names, e.why) }
+        return
+    }
+    if one.kind != "struct" && one.kind != "enum" { return }
+    let .Some(d) = g.definition(one.name) else { return }
+    match d.shape {
+        .Struct(fields) => {
+            if g.exists("${one.name}.new") { return }
+            if (try g.make(names, one.name, fields, served)) is .Err(e) { g.refuse(names, e.why) }
+        }
+        .Enum(variants) => for v in variants {
+            let each = ["$name.${v.name}", "${one.name}.${v.name}"]
+            if (try g.make(each, each[1], v.fields, served)) is .Err(e) { g.refuse(each, e.why) }
+        },
+        .Other(why) => g.refuse(names, why),
+        .Refined(_) => (),
+    }
+}
+
+// The services a layer provides, itself or through the layers it is made of.
+fn Generator.provides(mut g: Generator, layer: str) needs { Source } {
+    let name = layer.split("(")[0]
+    let words = tokens(g.text(name))
+    let i: u64 = 0
+    while i < words.len() && words[i].text != name && words[i].text != short_name(name) { i += 1 }
+    // Past its parameters, which have types of their own.
+    let depth: u64 = 0
+    while i < words.len() && (depth > 0 || words[i].text != ":" && words[i].text != "=") {
+        if words[i].text == "(" { depth += 1 }
+        if words[i].text == ")" { depth -= 1 }
+        i += 1
+    }
+    if i + 1 >= words.len() { return }
+    if words[i].text == ":" {
+        let parts = name.split(".")
+        let home = std.text.join(parts[0..parts.len() - short_name(name).split(".").len()].to_vec(), ".")
+        g.provided.push(g.resolve(words[i + 1].text, home))
+        return
+    }
+    while i < words.len() && words[i].text != "}" {
+        if letter(words[i].text.byte(0)) { g.provides(words[i].text) }
+        i += 1
+    }
+}
+
+/// The program that serves claims about what a request names, and each member it can't serve, with why.
+pub fn generate(request: Request) -> (str, Vec<str>) needs { Source } fails { Refused } {
+    let g = Generator {
+        definitions: Map.new(), written: Map.new(), kept: [], code: "", members: [], texts: Map.new(), listed: Map.new(), holds: Set.new(), provided: [], needs: [],
+    }
+    for layer in request.layers {
+        if !g.exists(layer.split("(")[0]) { fail Refused { why: "there is no layer `$layer`" } }
+        g.provides(layer)
+    }
+    for served in request.served {
+        let all = g.list(served)
+        if all.is_empty() { fail Refused { why: "there is nothing in the namespace `$served`" } }
+        for one in all { g.serve(one, served) }
+    }
+    // Several namespaces may use a short name: the first has it, and the full names tell them apart.
+    let taken: Set<str> = Set.new()
+    let binds = ""
+    let calls = ""
+    let notes: Vec<str> = []
+    for m in g.members {
+        let free: Vec<str> = []
+        for name in m.names { if taken.insert(name.clone()) { free.push(literal(name)) } }
+        if free.is_empty() { continue }
+        let names = std.text.join(free, " | ")
+        binds.push("        $names => ${literal(m.bound)},\n")
+        if m.call.is_empty() { notes.push(m.why.clone()) }
+        else { calls.push("        $names => ${m.call}(given)?,\n") }
+    }
+    let kinds = ""
+    let shows = ""
+    let equals = ""
+    for i in 0..g.kept.len() {
+        let name = g.kept[i]
+        kinds.push("    T$i($name)\n")
+        shows.push("        .Some(Held.T$i(x)) => .Object(proofmark.Object { id, name: \"${short_name(name)}\", fields: fields_$i(x) }),\n")
+        let home = if g.definition(name) is .Some(d) { d.home } else { "" }
+        // Without `Eq` the engine compares the fields.
+        if g.implements("Eq", name, home) { equals.push("        Held.T$i(x) => if right is Held.T$i(y) { x == y } else { false },\n") }
+    }
+    if g.kept.is_empty() { kinds = "    None\n" }
+    let needs: Vec<str> = ["proofmark.Engine", "Objects"]
+    // `main` holds a service with a default by needing it.
+    let own: Vec<str> = []
+    for need in g.needs {
+        needs.push(need.clone())
+        if !is_host(need) && !among(g.provided, need) { own.push(need.clone()) }
+    }
+    let layers: Vec<str> = ["std.sys.Host"]
+    for layer in request.layers { layers.push(layer.clone()) }
+    layers.push("proofmark.Engine.Live")
+    layers.push("Objects.Live")
+    let out = PROGRAM.replace("@OWN@", request.own).replace("@DEFAULTS@", if own.is_empty() { "" } else { " needs { ${std.text.join(own, ", ")} }" }).replace("@KINDS@", kinds).replace("@SHOWS@", shows).replace("@EQUALS@", equals)
+        .replace("@BINDS@", binds).replace("@CALLS@", calls).replace("@LAYERS@", std.text.join(layers, ", "))
+    ("$out${g.code}".replace("@NEEDS@", std.text.join(needs, ", ")), notes)
+}
+
+const PROGRAM: str = r#"// Written by proofmark.generate from the signatures in the code under test; run it again when they change.
+namespace @OWN@
+
+priv enum Held {
+@KINDS@}
+
+struct Store { held: Vec<Held> }
+
+/// The objects this claim holds.
+pub service Objects {
+    fn keep(move held: Held) -> u64 from {}
+    fn at(id: u64) -> Option<Held> from {}
+    fn put(id: u64, move held: Held)
+    fn clear()
+}
+
+pub layer Objects.Live: Objects {
+    let state: Shared<Mutex<Store>> = Shared.new_mutex(Store { held: [] })
+    fn keep(move held: Held) -> u64 { store_keep(state, move held) }
+    fn at(id: u64) -> Option<Held> { store_at(state, id) }
+    fn put(id: u64, move held: Held) { store_put(state, id, move held) }
+    fn clear() { state.with_mutex() { mut s => s.held.clear() } }
+}
+
+fn store_keep(state: Shared<Mutex<Store>>, move held: Held) -> u64 {
+    state.with_mutex() { mut s =>
+        s.held.push(move held)
+        s.held.len() - 1
+    }
+}
+
+fn store_at(state: Shared<Mutex<Store>>, id: u64) -> Option<Held> {
+    state.with_mutex() { mut s => if id < s.held.len() { .Some(s.held[id].clone()) } else { .None } }
+}
+
+fn store_put(state: Shared<Mutex<Store>>, id: u64, move held: Held) {
+    state.with_mutex() { mut s => s.held[id] = move held }
+}
+
+pub fn main()@DEFAULTS@ {
+    provide { @LAYERS@ } {
+        while proofmark.Engine.next() is .Some(message) { answer(message) }
+    }
+}
+
+fn answer(message: std.json.Value) needs { @NEEDS@ } {
+    let op = proofmark.text_at(message, "op") ?? ""
+    let member = proofmark.text_at(message, "member") ?? ""
+    let reply = match op {
+        "hello" => "{\"hello\":{\"protocol\":1,\"language\":\"Blood\"}}",
+        "bind" => bind(member),
+        "call" => {
+            let outer = proofmark.Engine.settle(.None)
+            let got = try { call(member, proofmark.arguments(message)?)? }
+            let failed = proofmark.Engine.settle(outer)
+            if failed is .Some(fault) { fault.reply() } else { match got { .Ok(value) => value.reply(), .Err(fault) => fault.reply() } }
+        }
+        "show" => match try show(message) { .Ok(value) => value.reply(), .Err(fault) => fault.reply() },
+        "equal" => match try same(message) { .Ok(equal) => proofmark.Value.Bool(equal).reply(), .Err(fault) => fault.reply() },
+        "reset" => {
+            Objects.clear()
+            proofmark.Value.Null.reply()
+        }
+        _ => "{\"error\":${proofmark.quoted("there is no operation $op")}}",
+    }
+    proofmark.Engine.say(reply)
+}
+
+// Calls a function the claim passed, and answers what the engine asks meanwhile.
+fn invoke(function: str, given: [proofmark.Value]) -> proofmark.Value needs { @NEEDS@ } fails { proofmark.Fault } {
+    proofmark.Engine.say(proofmark.invocation(function, given))
+    while proofmark.Engine.next() is .Some(message) {
+        if proofmark.text_at(message, "op").is_none() { return proofmark.outcome(message)? }
+        answer(message)
+    }
+    fail proofmark.Fault.unfit("the engine has gone")
+}
+
+fn show(message: std.json.Value) -> proofmark.Value needs { Objects } fails { proofmark.Fault } {
+    let id = proofmark.item(message, "object")?.as_object("object")?
+    match Objects.at(id) {
+@SHOWS@        _ => fail proofmark.Fault.unfit("the object belongs to another claim"),
+    }
+}
+
+fn same(message: std.json.Value) -> bool needs { Objects } fails { proofmark.Fault } {
+    let .Some(left) = Objects.at(proofmark.item(message, "left")?.as_object("object")?) else { return false }
+    let .Some(right) = Objects.at(proofmark.item(message, "right")?.as_object("object")?) else { return false }
+    match left {
+@EQUALS@        _ => false,
+    }
+}
+
+fn bind(member: str) -> str {
+    match member {
+@BINDS@        _ => "{\"bound\":[]}",
+    }
+}
+
+fn call(member: str, given: [proofmark.Value]) -> proofmark.Value needs { @NEEDS@ } fails { proofmark.Fault } {
+    match member {
+@CALLS@        _ => fail proofmark.Fault.unfit("there is no member $member"),
+    }
+}
+"#

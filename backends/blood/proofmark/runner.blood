@@ -1,0 +1,27 @@
+namespace proofmark
+
+/// Claims that don't all pass, as the command line reports them.
+@derive(Eq)
+pub struct Unproved { pub report: str }
+
+impl Show for Unproved {
+    fn show(x: Self, mut s: str) { s.push(x.report) }
+}
+
+/// Runs the claims in a file or folder against a backend, from a test:
+/// `proofmark.claims("shop.claims", ["blood", "run", "shop.claims.main"])?`. The `proofmark` command line comes from
+/// the environment variable `PROOFMARK`, or from the path.
+pub fn claims(file: str, backend: [str]) needs { std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Unproved } {
+    let command = std.sys.command(std.sys.Env.var_non_empty("PROOFMARK") ?? "proofmark")
+    command.args = ["run", file.clone(), "--"]
+    for word in backend { command.args.push(word.clone()) }
+    let report = try std.sys.Process.run_status(command)
+    let why = match report {
+        .Ok(output) if output.status == std.sys.Exit.Code(0) => return (),
+        .Ok(output) => "${output.stdout}${output.stderr}",
+        .Err(e) => "proofmark can't run: $e; put it on the path, or its path in PROOFMARK",
+    }
+    // A test that fails shows what it printed, not what it failed with.
+    std.sys.Stdio.eprintln(why)
+    fail Unproved { report: why }
+}

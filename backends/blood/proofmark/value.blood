@@ -1,0 +1,155 @@
+namespace proofmark
+
+/// Any value a claim can hold. A parameter of this type takes whatever a claim gives.
+pub enum Value {
+    Null
+    Bool(bool)
+    Int(i64)
+    Uint(u64)
+    Double(f64)
+    Text(str)
+    Bytes(Vec<u8>)
+    List(Vec<Value>)
+    Map(Vec<Entry>)
+    Timestamp(std.time.Timestamp)
+    Duration(std.time.Duration)
+    /// An object the backend keeps, by its number.
+    Object(Object)
+    /// A function that stays in the engine, by the name the engine gave it.
+    Function(str)
+    /// An optional argument the claim left out.
+    Absent
+}
+
+/// One entry of a `Value.Map`, whose keys may be of any type.
+pub struct Entry { pub key: Value, pub value: Value }
+
+/// An object the backend keeps: its number, its type's name, and the fields an outcome can read.
+pub struct Object { pub id: u64, pub name: str, pub fields: Vec<Entry> }
+
+/// The last parameter of a member that takes every further argument.
+pub struct Rest<T> { pub items: Vec<T> }
+
+/// Why a call gave no value: what the member failed with, by each name `throws` may use, or with no name at all, why a
+/// value can't cross.
+@derive(Eq, Show)
+pub struct Fault { pub types: Vec<str>, pub message: str }
+
+/// A value that can't cross, and why; the claim is refused.
+pub fn Fault.unfit(why: str) -> Fault { Fault { types: [], message: why.clone() } }
+
+/// A text entry's key and its value, as an object's fields are.
+pub fn Entry.of(key: str, move value: Value) -> Entry { Entry { key: .Text(key.clone()), value } }
+
+pub fn Value.as_bool(v: Value) -> bool fails { Fault } {
+    if v is .Bool(b) { b } else { fail misfit(v, "bool") }
+}
+
+pub fn Value.as_text(v: Value) -> str fails { Fault } {
+    if v is .Text(s) { s.clone() } else { fail misfit(v, "str") }
+}
+
+pub fn Value.as_bytes(v: Value) -> Vec<u8> fails { Fault } {
+    if v is .Bytes(b) { b.clone() } else { fail misfit(v, "[u8]") }
+}
+
+// The largest number that is a claim's `int`.
+const MOST: u64 = 9_223_372_036_854_775_807
+
+/// A whole number from `low` to `high`, for a parameter of type `name`.
+pub fn Value.as_signed(v: Value, low: i64, high: i64, name: str) -> i64 fails { Fault } {
+    let n = match v {
+        .Int(n) => n,
+        .Uint(n) if n <= MOST => n.to_i64(),
+        _ => fail misfit(v, name),
+    }
+    if n < low || n > high { fail misfit(v, name) }
+    n
+}
+
+/// A whole number up to `high`, for a parameter of type `name`.
+pub fn Value.as_unsigned(v: Value, high: u64, name: str) -> u64 fails { Fault } {
+    let n = match v {
+        .Uint(n) => n,
+        .Int(n) if n >= 0 => n.to_u64(),
+        _ => fail misfit(v, name),
+    }
+    if n > high { fail misfit(v, name) }
+    n
+}
+
+pub fn Value.as_double(v: Value) -> f64 fails { Fault } {
+    match v {
+        .Double(d) => d,
+        .Int(n) => n.to_f64(),
+        .Uint(n) => n.to_f64(),
+        _ => fail misfit(v, "f64"),
+    }
+}
+
+pub fn Value.as_list(v: Value) -> Vec<Value> fails { Fault } {
+    if v is .List(items) { items.clone() } else { fail misfit(v, "Vec") }
+}
+
+pub fn Value.as_map(v: Value) -> Vec<Entry> fails { Fault } {
+    if v is .Map(entries) { entries.clone() } else { fail misfit(v, "Map") }
+}
+
+pub fn Value.as_timestamp(v: Value) -> std.time.Timestamp fails { Fault } {
+    if v is .Timestamp(t) { t } else { fail misfit(v, "std.time.Timestamp") }
+}
+
+pub fn Value.as_duration(v: Value) -> std.time.Duration fails { Fault } {
+    if v is .Duration(d) { d } else { fail misfit(v, "std.time.Duration") }
+}
+
+/// The number of an object of type `name`.
+pub fn Value.as_object(v: Value, name: str) -> u64 fails { Fault } {
+    if v is .Object(o) { o.id } else { fail misfit(v, name) }
+}
+
+/// Whether an `Option` parameter has no value.
+pub fn Value.is_none(v: Value) -> bool { v is .Null | .Absent }
+
+/// An unsigned number, as the claim's `int` when one can hold it.
+pub fn Value.of_unsigned(n: u64) -> Value {
+    if n <= MOST { .Int(n.to_i64()) } else { .Uint(n) }
+}
+
+fn misfit(v: Value, name: str) -> Fault {
+    let shown = v.show()
+    Fault.unfit("$shown is no $name in Blood")
+}
+
+/// The value as a message shows it.
+pub fn Value.show(v: Value) -> str {
+    match v {
+        .Null => "null",
+        .Bool(b) => "$b",
+        .Int(n) => "$n",
+        .Uint(n) => "${n}u",
+        .Double(d) => "$d",
+        .Text(s) => quoted(s),
+        .Timestamp(t) => std.time.format_rfc3339(t),
+        .Duration(d) => seconds(d),
+        .Object(o) => o.name.clone(),
+        .Bytes(_) => "bytes",
+        .List(_) => "a list",
+        .Map(_) => "a map",
+        .Function(_) => "a function",
+        .Absent => "nothing",
+    }
+}
+
+/// The engine's name for a function the claim passed.
+pub fn Value.as_function(v: Value) -> str fails { Fault } {
+    if v is .Function(f) { f.clone() } else { fail misfit(v, "closure") }
+}
+
+/// Whether the claim gave an argument.
+pub fn Value.given(v: Value) -> bool { !(v is .Absent) }
+
+/// Checks that a claim that leaves out the argument at `at` leaves out all after it too, as Blood does.
+pub fn end(given: [Value], at: u64, name: str) fails { Fault } {
+    for v in given[at..given.len()] { if v.given() { fail Fault.unfit("Blood can't leave out `$name` and pass an argument after it") } }
+}

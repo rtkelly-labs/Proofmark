@@ -1,0 +1,121 @@
+namespace proofmark.generate
+
+const USAGE: str = """
+usage: blood run generate.main -- [--provide LAYER]... [--namespace NAME] [-o FILE] NAMESPACE...
+
+Writes the program that lets proofmark check claims about the members of the namespaces.
+
+  --provide LAYER    a layer that provides a service the members need, such as `shop.Rates.Fixed`
+  --namespace NAME   the namespace of the program written, `claims` unless given
+  -o FILE            where to write it, `claims/main.blood` unless given
+"""
+
+/// The definitions of the workspace this runs in, as the `blood` on the path gives them.
+pub layer Source.Compiler: Source needs { std.sys.Process, std.sys.Stdio } {
+    fn show(names: [str]) -> Vec<(str, str)> { ask_show(names) }
+    fn list(pattern: str) -> Vec<Listed> { ask_list(pattern) }
+}
+
+fn ask(args: [str]) -> str needs { std.sys.Process, std.sys.Stdio } {
+    let command = std.sys.command("blood")
+    command.args = args.to_vec()
+    let output = std.sys.Process.run_status(command) catch { e => {
+        std.sys.Stdio.eprintln("proofmark.generate: $e")
+        return ""
+    } }
+    output.stdout
+}
+
+fn ask_show(names: [str]) -> Vec<(str, str)> needs { std.sys.Process, std.sys.Stdio } {
+    let args: Vec<str> = ["--json", "show"]
+    for name in names { args.push(name.clone()) }
+    let answer = std.json.decode_value_bytes(ask(args), 100) ?? return []
+    // One name is answered by itself, several in a list.
+    if proofmark.text_at(answer, "text") is .Some(text) { return [(names[0].clone(), text)] }
+    let items = answer.get("items") ?? return []
+    let found: Vec<(str, str)> = []
+    let i: u64 = 0
+    while items.at_view(i) is .Some(one) {
+        found.push((proofmark.text_at(one, "name") ?? "", proofmark.text_at(one, "text") ?? ""))
+        i += 1
+    }
+    found
+}
+
+fn ask_list(pattern: str) -> Vec<Listed> needs { std.sys.Process, std.sys.Stdio } {
+    let answer = std.json.decode_value_bytes(ask(["map", "--json", "--sig", pattern.clone()]), 100) ?? return []
+    let all = answer.get("sigs") ?? return []
+    let found: Vec<Listed> = []
+    let i: u64 = 0
+    while all.at_view(i) is .Some(one) {
+        found.push(Listed {
+            name: proofmark.text_at(one, "name") ?? "",
+            kind: proofmark.text_at(one, "kind") ?? "",
+            visibility: proofmark.text_at(one, "visibility") ?? "",
+            sig: proofmark.text_at(one, "sig") ?? "",
+        })
+        i += 1
+    }
+    found
+}
+
+/// What the command line asks for: the request and the file, or none when it asks for help or makes no sense.
+pub fn read_arguments(args: [str]) -> Option<(Request, str)> {
+    let request = Request { served: [], own: "claims", layers: [] }
+    let file = "claims/main.blood"
+    let i: u64 = 0
+    while i < args.len() {
+        let arg = args[i]
+        i += 1
+        if !arg.starts_with("-") {
+            request.served.push(arg.clone())
+            continue
+        }
+        if i == args.len() { return .None }
+        let value = args[i].clone()
+        i += 1
+        match arg {
+            "--provide" => request.layers.push(value),
+            "--namespace" => request.own = value,
+            "-o" => file = value,
+            _ => return .None,
+        }
+    }
+    if request.served.is_empty() { .None } else { .Some((request, file)) }
+}
+
+/// Does what a command line asks, and gives the exit code. Blood runs no `main` of a package it fetches, so a project calls
+/// this from one of its own.
+pub fn command(args: [str]) -> u8 needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } {
+    let .Some((request, file)) = read_arguments(args) else {
+        std.sys.Stdio.eprintln(USAGE)
+        return 2
+    }
+    // The compiler answers for a workspace that loads, and the last program may name what has gone.
+    let before = std.sys.Fs.read(file) ?? Vec.new()
+    write(file, "namespace ${request.own}\npub fn main() {}\n") ?? return 1
+    let (program, notes) = ask_all(request) catch { e => {
+        std.sys.Stdio.eprintln("proofmark.generate: ${e.why}; `blood check` says whether the workspace loads")
+        if before.is_empty() { return 1 }
+        write(file, std.text.from_utf8(before) ?? "") ?? ()
+        return 1
+    } }
+    for note in notes { std.sys.Stdio.eprintln("not for claims: $note") }
+    write(file, program) ?? return 1
+    0
+}
+
+fn ask_all(request: Request) -> (str, Vec<str>) needs { std.sys.Process, std.sys.Stdio } fails { Refused } {
+    provide { Source.Compiler } { generate(request)? }
+}
+
+fn write(file: str, text: str) needs { std.sys.Fs, std.sys.Stdio } fails { Refused } {
+    let folder = file[0..file.rfind("/") ?? 0]
+    try {
+        std.sys.Fs.make_dir_all(if folder.is_empty() { "." } else { folder })?
+        std.sys.Fs.write(file, std.bytes.of_str(text))?
+    } catch { e => {
+        std.sys.Stdio.eprintln("proofmark.generate: $e")
+        fail Refused { why: "" }
+    } }
+}

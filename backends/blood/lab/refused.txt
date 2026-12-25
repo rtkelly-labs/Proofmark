@@ -1,0 +1,22 @@
+lab/refused.claims:3:5: error PM1009: Handle.open uses `lab.Handle`, which must be used exactly once, so a claim can't keep it
+lab/refused.claims:5:5: error PM1009: same is generic, and a claim can't say for which types; claim on a function that calls it
+lab/refused.claims:7:5: error PM1009: pointer takes a `fn` pointer, which can't hold a claim's function; take a closure, such as `i64 -> i64`
+lab/refused.claims:9:5: error PM1009: rescue uses `Result<i64, lab.Locked>` where a claim has nothing for it; `fails` crosses
+lab/refused.claims:11:5: error PM1009: build takes a function that gives `lab.Status` and can't fail, and a claim's function can; let it fail, with `-> lab.Status fails E`
+lab/refused.claims:13:5: error PM1009: missing needs `lab.Missing`, which nothing provides; generate with `--provide LAYER`
+lab/refused.claims:15:5: error PM1009: table uses `lab.Pair`, which is generic
+lab/refused.claims:17:5: error PM1009: Hidden has a private field and no `new`
+lab/refused.claims:19:5: error PM1009: Spoilt has a private field and no `new`
+lab/refused.claims:21:5: error PM1009: 101u is no Percent
+lab/refused.claims:23:5: error PM1009: 256u is no u8 in Blood
+lab/refused.claims:25:5: error PM1009: 128 is no i8 in Blood
+lab/refused.claims:27:5: error PM1009: a list of 2 is no [u8; 3]
+lab/refused.claims:29:5: error PM1009: Blood can't leave out `from` and pass an argument after it
+lab/refused.claims:31:5: error PM1009: an object of another type is no Cart
+lab/refused.claims:33:5: error PM1009: 9999-01-01T00:00:00Z is outside the years 1677 to 2262, which std.time.Timestamp holds
+lab/refused.claims:35:5: error PM1004: the Blood backend has no member 'secret'; write the name it is found by, as docs/18-backends.md lists for each language
+lab/refused.claims:37:5: error PM1002: 127 -- small() --> -128 does not hold: the backend stopped: it exited with code 101
+lab/refused.claims:39:5: error PM0501: calm(x => open("x").size() + 1u) --> 1 does not hold: it threw lab.Refusal.Unknown: Refusal.Unknown { name: x }
+lab/refused.claims:41:5: error PM1009: tick uses `lab.Tick`, which holds `std.sync.Atomic`, and a claim keeps copies
+lab/refused.claims:43:5: error PM1009: deep uses `lab.Deep`, which holds `std.sync.Atomic`, and a claim keeps copies
+lab/refused.claims:45:5: error PM1009: run uses `lab.Run`, which holds a `fn` pointer, and a claim keeps copies

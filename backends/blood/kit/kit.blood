@@ -1,0 +1,84 @@
+namespace kit
+
+// The conformance kit's library in Blood: what backends/conformance claims.
+
+@derive(Copy)
+pub struct Kit {}
+
+pub const Kit.version: str = "1.0"
+
+@derive(Copy)
+pub struct DivideByZero { pub a: i64 }
+
+impl Show for DivideByZero {
+    fn show(e: DivideByZero, mut out: str) { out.push("${e.a} / 0") }
+}
+
+pub fn Kit.echo(value: proofmark.Value) -> proofmark.Value { value.clone() }
+
+pub fn Kit.add(a: i64, b: i64) -> i64 { a + b }
+
+pub fn Kit.scale(x: f64, by: f64 = 2.0) -> f64 { x * by }
+
+pub fn Kit.join(separator: str, parts: proofmark.Rest<str>) -> str { std.text.join(parts.items, separator) }
+
+/// Blood has no overloads, so this one takes any value and tells them apart.
+pub fn Kit.describe(value: proofmark.Value) -> str { if value is .Text(_) { "string" } else { "int" } }
+
+pub fn Kit.divide(a: i64, b: i64) -> i64 fails { DivideByZero } {
+    if b == 0 { fail DivideByZero { a } }
+    a / b
+}
+
+pub fn Kit.split(text: str, separator: str = ",") -> Vec<str> { [part.clone() for part in text.split(separator)] }
+
+pub fn Kit.tally(words: [str]) -> Map<str, i64> {
+    let counts: Map<str, i64> = Map.new()
+    for word in words {
+        let seen = counts.get(word) ?? 0
+        let _ = counts.insert(word.clone(), seen + 1)
+    }
+    counts
+}
+
+pub fn Kit.apply(x: i64, f: i64 -> i64 fails E) -> i64 fails E { f(x)? }
+
+pub fn Kit.combine(x: i64, y: i64, f: (i64, i64) -> i64 fails E) -> i64 fails E { f(x, y)? }
+
+pub fn Kit.map(items: [i64], f: i64 -> i64 fails E) -> Vec<i64> fails E {
+    let made: Vec<i64> = []
+    for item in items { made.push(f(item)?) }
+    made
+}
+
+pub fn Kit.each(items: [i64], visit: i64 -> () fails E) fails E { for item in items { visit(item)? } }
+
+pub fn Kit.orElse(value: Option<i64>, fallback: () -> i64 fails E) -> i64 fails E {
+    if value is .Some(n) { n } else { fallback()? }
+}
+
+pub fn Kit.shout(text: str) -> str needs { std.sys.Stdio } {
+    std.sys.Stdio.write_out("$text\n") ?? ()
+    std.sys.Stdio.write_out(text) ?? ()
+    text.upper()
+}
+
+pub fn Kit.exit(code: u8) needs { std.sys.Process } { std.sys.Process.exit(code) }
+
+pub fn Kit.sleep(milliseconds: i64) -> i64 needs { std.sys.Clock } {
+    std.sys.Clock.sleep(std.time.millis(milliseconds))
+    milliseconds
+}
+
+@derive(Copy, Eq)
+pub struct Point { pub x: i64, pub y: i64 }
+
+pub fn Point.translate(p: Point, dx: i64, dy: i64) -> Point { Point { x: p.x + dx, y: p.y + dy } }
+
+@derive(Copy, Eq)
+pub struct Counter { pub count: i64 }
+
+pub fn Counter.increment(mut c: Counter) -> i64 {
+    c.count += 1
+    c.count
+}

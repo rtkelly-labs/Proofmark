@@ -299,6 +299,48 @@ jobs:
       - name: Conform and test each backend (Cake)
         run: dotnet run eng/build.cs -- --target=Backends --languages="${LANGUAGES}" --ci=true
 
+  # Blood's backend (backends/blood), against one pinned compiler. Blood is an early alpha that may break its own past and
+  # take its downloads away, so this job reports a failure and blocks nothing: `continue-on-error` makes it a success to `ci`.
+  blood:
+    name: blood (experimental)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    permissions:
+      contents: read
+    env:
+      BLOOD_VERSION: '0.0.23' # backends/blood/workspace.blood names it too
+      BLOOD_SHA256: 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for eng/build.cs
+
+      - name: Install Blood
+        run: |
+          archive="${RUNNER_TEMP}/blood.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --output "${archive}" \
+            "https://github.com/anomalyco/blood/releases/download/v${BLOOD_VERSION}/blood-${BLOOD_VERSION}-linux-x86_64.tar.gz"
+          echo "${BLOOD_SHA256}  ${archive}" | sha256sum --check --strict
+          mkdir "${RUNNER_TEMP}/blood"
+          tar --extract --gzip --file "${archive}" --directory "${RUNNER_TEMP}/blood"
+          "${RUNNER_TEMP}/blood/blood" --version
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Conform and test the backend (Cake)
+        run: PATH="${RUNNER_TEMP}/blood:${PATH}" dotnet run eng/build.cs -- --target=Backends --languages=blood --ci=true
+
   # Every suite again under tr-TR and de-DE (eng/build.cs, target Cultures): casing, number printing and messages.
   cultures:
     name: cultures
@@ -403,7 +445,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, dogfood, samples, backends, cultures, lint, docs ]
+    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, dogfood, samples, backends, blood, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

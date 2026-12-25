@@ -1,0 +1,4 @@
+Workspace {
+    members: ["proofmark", "generate", "kit", "lab", "example"]
+    toolchain: "0.0.23"
+}

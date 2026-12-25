@@ -1,0 +1,6 @@
+Package {
+    name: "lab"
+    version: "0.0.0"
+    entry: "lab.claims.main"
+    deps: [Dep { name: "proofmark" }]
+}

@@ -3,7 +3,7 @@
 Claims are read by one front end and checked in one CEL. A backend is the part a language adds: it finds the members
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md). Ten more languages
 have a backend in `backends/`, run by [`proofmark run`](./17-cli.md): Python, JavaScript, TypeScript, Java, Go, Rust, C,
-C++, PHP and Ruby.
+C++, PHP and Ruby. [Blood](#blood)'s is experimental.
 
 The same file runs against each of them:
 
@@ -181,6 +181,45 @@ end
 ```
 
 Ruby has no parameter types either, so a wrong argument is found by the call.
+
+## Blood
+
+This backend is experimental: Blood is an alpha whose releases may break it, so it is held to version 0.0.23, and its CI
+job reports a failure without failing the build.
+
+Blood has no reflection. A generator reads the signatures from the compiler and writes the backend as a program of the
+workspace; run it again when they change, and delete the old one first if it stops the workspace loading. It lists each
+member no claim can use, and why. The package `proofmark` holds the generator and what the program needs, and the project
+calls it from a `main` of its own:
+
+```blood from backends/blood/generate/generate.blood
+pub fn main() -> u8 { provide { std.sys.Host } { proofmark.generate.command(std.os.args()) } }
+```
+
+```bash from backends/blood/check.txt
+blood run generate.main -- --namespace shop.claims -o example/claims/main.blood shop
+blood build shop.claims.main -o build/shop
+proofmark run ../example/shop.claims -- build/shop
+```
+
+From a test:
+
+```blood from backends/blood/example/shop_tests.blood
+test "the shop's claims hold" {
+    provide { std.sys.Host } { proofmark.claims("../example/shop.claims", ["blood", "run", "shop.claims.main"])? }
+}
+```
+
+- `throws` names an error by its type or its variant. An `Err` that a member returns is thrown too.
+- A struct is made by its `new`, or else by its public fields; an enum by its variants, `Status.Open()`, and
+  `variant` reads which it is.
+- Only the last arguments can be left out, as in Blood. `proofmark.Rest<T>` takes the arguments left over, and
+  `proofmark.Value` any value.
+- `--provide LAYER` gives the members a service that has no default: `--provide lab.Rates.Fixed(2)`.
+- A function parameter should pass failures on, `i64 -> i64 fails E`. One that can't fail gets a zero or an empty value
+  when the claim's lambda throws, and the claim gets what was thrown once the member returns.
+- A trap, such as an overflow, ends the process, so `throws` can't name it, and the claim fails with PM1002.
+- Generic functions, `fn` pointers, and types that are linear or can't be copied can't be claimed on.
 
 ## What differs from C#
 

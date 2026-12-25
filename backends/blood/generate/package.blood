@@ -1,0 +1,6 @@
+Package {
+    name: "generate"
+    version: "0.0.0"
+    entry: "generate.main"
+    deps: [Dep { name: "proofmark" }]
+}

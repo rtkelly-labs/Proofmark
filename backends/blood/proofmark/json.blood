@@ -1,0 +1,215 @@
+namespace proofmark
+
+// The messages and values of docs/18-backends.md, as JSON.
+
+/// Some text as a JSON string.
+pub fn quoted(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    std.json.push_str(mut out, s)
+    out.to_str() ?? "\"\""
+}
+
+/// The JSON of a value.
+pub fn Value.json(v: Value) -> str {
+    let out = ""
+    write(mut out, v)
+    out
+}
+
+fn write(mut out: str, v: Value) {
+    match v {
+        .Null => out.push("null"),
+        .Bool(b) => out.push("$b"),
+        .Int(n) => out.push("{\"int\":\"$n\"}"),
+        .Uint(n) => out.push("{\"uint\":\"$n\"}"),
+        .Double(d) => {
+            let text = if d != d { "NaN" } else if d > std.f64.MAX { "Infinity" } else if d < -std.f64.MAX { "-Infinity" } else { "$d" }
+            out.push("{\"double\":\"$text\"}")
+        }
+        .Text(s) => out.push(quoted(s)),
+        .Bytes(b) => out.push("{\"bytes\":\"${base64(b)}\"}"),
+        .List(items) => write_items(mut out, items),
+        .Map(entries) => write_map(mut out, entries),
+        .Timestamp(t) => out.push("{\"timestamp\":\"${std.time.format_rfc3339(t)}\"}"),
+        .Duration(d) => out.push("{\"duration\":\"${seconds(d)}\"}"),
+        .Object(o) => {
+            out.push("{\"object\":\"o${o.id}\",\"type\":${quoted(o.name)}")
+            if !o.fields.is_empty() {
+                out.push(",\"view\":")
+                write_map(mut out, o.fields)
+            }
+            out.push("}")
+        }
+        .Function(f) => out.push("{\"function\":${quoted(f)}}"),
+        .Absent => out.push("{\"absent\":true}"),
+    }
+}
+
+fn base64(bytes: [u8]) -> str {
+    let out = Vec.filled<u8>(std.enc.base64_encoded_len(bytes.len(), .Standard), 0)
+    let _ = std.enc.base64_encode_into(bytes, .Standard, mut out)
+    std.text.from_utf8(out) ?? ""
+}
+
+fn write_items(mut out: str, items: [Value]) {
+    out.push("[")
+    let first = true
+    for item in items {
+        if !first { out.push(",") }
+        first = false
+        write(mut out, item)
+    }
+    out.push("]")
+}
+
+fn write_map(mut out: str, entries: [Entry]) {
+    out.push("{\"map\":[")
+    let first = true
+    for entry in entries {
+        out.push(if first { "[" } else { ",[" })
+        first = false
+        write(mut out, entry.key)
+        out.push(",")
+        write(mut out, entry.value)
+        out.push("]")
+    }
+    out.push("]}")
+}
+
+/// The value some JSON encodes.
+pub fn Value.from_json(json: std.json.Value) -> Value fails { Fault } {
+    match json {
+        .Null => .Null,
+        .Bool(b) => .Bool(b),
+        .Str(s) => .Text(s.clone()),
+        .List(_) => .List(read_items(json)?),
+        .Object { .. } => read_tagged(json)?,
+        .Number(_) => fail unread(json),
+    }
+}
+
+fn read_items(json: std.json.Value) -> Vec<Value> fails { Fault } {
+    let items: Vec<Value> = []
+    let i: u64 = 0
+    while json.at_view(i) is .Some(item) {
+        items.push(Value.from_json(item)?)
+        i += 1
+    }
+    items
+}
+
+fn read_tagged(json: std.json.Value) -> Value fails { Fault } {
+    if text_at(json, "int") is .Some(s) { return .Int(std.num.parse_i64(s) ?? fail unread(json)) }
+    if text_at(json, "uint") is .Some(s) { return .Uint(std.num.parse_u64(s) ?? fail unread(json)) }
+    if text_at(json, "double") is .Some(s) { return .Double(std.num.parse_f64(s) ?? fail unread(json)) }
+    if text_at(json, "bytes") is .Some(s) { return .Bytes(std.enc.base64_decode_vec(std.bytes.of_str(s), .Standard) ?? fail unread(json)) }
+    if text_at(json, "function") is .Some(s) { return .Function(s) }
+    if text_at(json, "timestamp") is .Some(s) {
+        return .Timestamp(std.time.parse_rfc3339(s) ?? fail Fault.unfit("$s is outside the years 1677 to 2262, which std.time.Timestamp holds"))
+    }
+    if text_at(json, "duration") is .Some(s) { return .Duration(read_seconds(s) ?? fail Fault.unfit("$s is past the 292 years std.time.Duration holds")) }
+    if text_at(json, "object") is .Some(s) {
+        let id = std.num.parse_u64(s[1..s.len()]) ?? fail unread(json)
+        return .Object(Object { id, name: "an object", fields: [] })
+    }
+    let pairs = json.get("map") ?? return .Absent
+    let entries: Vec<Entry> = []
+    let i: u64 = 0
+    while pairs.at_view(i) is .Some(pair) {
+        entries.push(Entry { key: item_at(pair, 0)?, value: item_at(pair, 1)? })
+        i += 1
+    }
+    .Map(entries)
+}
+
+fn unread(json: std.json.Value) -> Fault { Fault.unfit("$json is no value of this protocol") }
+
+/// A member of a JSON object that is text.
+pub fn text_at(json: std.json.Value, key: str) -> Option<str> {
+    let found = json.get(key) ?? std.json.Value.Null
+    found.as_str()
+}
+
+/// An item of a JSON list, as the value it encodes.
+pub fn item_at(json: std.json.Value, i: u64) -> Value fails { Fault } {
+    let item = json.at(i) ?? std.json.Value.Null
+    Value.from_json(item)?
+}
+
+const SECOND: i64 = 1_000_000_000
+
+/// A duration as seconds: `-1.5s`.
+pub fn seconds(d: std.time.Duration) -> str {
+    let ns = d.ns
+    let whole = ns / SECOND
+    let part = ns % SECOND
+    if part == 0 { return "${whole}s" }
+    let sign = if ns < 0 { "-" } else { "" }
+    let digits = "${SECOND + abs(part)}"
+    "$sign${abs(whole)}.${digits[1..10]}s"
+}
+
+fn abs(n: i64) -> i64 { if n < 0 { -n } else { n } }
+
+fn read_seconds(text: str) -> std.time.Duration fails { Malformed, std.Overflow } {
+    let negative = text.starts_with("-")
+    let from: u64 = if negative { 1 } else { 0 }
+    let body: view str = text[from..text.len() - 1]
+    let dot = body.find(".") ?? body.len()
+    let whole = std.num.parse_i64(body[0..dot])?
+    let part: i64 = 0
+    let scale = SECOND
+    let i = dot + 1
+    while i < body.len() && scale > 1 {
+        scale /= 10
+        part += (body.byte(i) - '0').to_i64() * scale
+        i += 1
+    }
+    if whole >= std.i64.MAX / SECOND { fail std.Overflow {} }
+    let ns = whole * SECOND + part
+    std.time.Duration { ns: if negative { -ns } else { ns } }
+}
+
+/// The arguments of a call.
+pub fn arguments(message: std.json.Value) -> Vec<Value> fails { Fault } {
+    read_items(message.get("arguments") ?? std.json.Value.Null)?
+}
+
+/// An argument, or none when the engine sent no more.
+pub fn argument(given: [Value], i: u64) -> Value { if i < given.len() { given[i].clone() } else { .Absent } }
+
+/// The answer that carries a value.
+pub fn Value.reply(v: Value) -> str { "{\"value\":${v.json()}}" }
+
+/// The answer that says why there is no value.
+pub fn Fault.reply(f: Fault) -> str {
+    if f.types.is_empty() { return "{\"refused\":${quoted(f.message)}}" }
+    let types = std.text.join([quoted(name) for name in f.types], ",")
+    "{\"threw\":{\"types\":[$types],\"message\":${quoted(f.message)}}}"
+}
+
+/// The request to call a function the claim passed.
+pub fn invocation(function: str, given: [Value]) -> str {
+    let items = ""
+    write_items(mut items, given)
+    "{\"op\":\"invoke\",\"function\":${quoted(function)},\"arguments\":$items}"
+}
+
+/// What a function the claim passed gave: its value, or what it threw.
+pub fn outcome(message: std.json.Value) -> Value fails { Fault } {
+    let threw = message.get("threw") ?? std.json.Value.Null
+    if threw is .Null { return item(message, "value")? }
+    let names = threw.get("types") ?? std.json.Value.Null
+    let types: Vec<str> = []
+    let i: u64 = 0
+    while names.at_view(i) is .Some(name) {
+        types.push(name.as_str() ?? "")
+        i += 1
+    }
+    fail Fault { types, message: text_at(threw, "message") ?? "" }
+}
+
+/// The value a message holds under `key`.
+pub fn item(message: std.json.Value, key: str) -> Value fails { Fault } {
+    Value.from_json(message.get(key) ?? std.json.Value.Null)?
+}

@@ -1,0 +1,18 @@
+namespace lab
+
+test "what Blood alone has crosses" {
+    provide { std.sys.Host } { proofmark.claims("lab/blood.claims", ["build/lab"])? }
+}
+
+test "what can't cross says why" {
+    provide { std.sys.Host } {
+        proofmark.claims("lab/refused.claims", ["build/lab"]) catch { e => {
+            // Without the trap's own report, whose addresses change.
+            let said: Vec<str> = []
+            for line in e.report.split("\n") { if line.starts_with("lab/") { said.push(line.clone()) } }
+            assert std.text.join(said, "\n") == std.text.trim(std.text.from_utf8(std.sys.Fs.read("lab/refused.txt")?)?)
+            return ()
+        } }
+        assert false
+    }
+}

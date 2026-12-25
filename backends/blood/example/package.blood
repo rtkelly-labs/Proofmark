@@ -1,0 +1,6 @@
+Package {
+    name: "shop"
+    version: "0.0.0"
+    entry: "shop.claims.main"
+    deps: [Dep { name: "proofmark" }]
+}

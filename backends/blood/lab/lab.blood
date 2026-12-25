@@ -1,0 +1,151 @@
+namespace lab
+
+// What Blood alone has, for blood.claims to claim, and what no claim can reach.
+
+pub const LIMIT: u64 = 18_446_744_073_709_551_615
+
+pub type Percent = u64 where self <= 100
+
+@derive(Show)
+pub enum Refusal {
+    Closed
+    Unknown { name: str }
+    Short(i64, str)
+}
+
+@derive(Show)
+pub struct Spoilt { pub by: str, priv secret: i64 }
+
+@derive(Copy)
+pub struct Locked {}
+
+impl Show for Locked {
+    fn show(x: Self, mut s: str) { s.push("it is locked") }
+}
+
+/// Fails with each kind of error.
+pub fn open(name: str) -> str fails { Refusal, Spoilt, Locked } {
+    match name {
+        "closed" => fail Refusal.Closed,
+        "short" => fail Refusal.Short(2, "two"),
+        "spoilt" => fail Spoilt { by: "rain", secret: 1 },
+        "locked" => fail Locked {},
+        "door" => "open",
+        _ => fail Refusal.Unknown { name: name.clone() },
+    }
+}
+
+pub fn parse(text: str) -> Result<i64, Malformed> {
+    let n = std.num.parse_i64(text) ?? return .Err(Malformed { at: 0 })
+    .Ok(n)
+}
+
+pub fn read(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } { std.text.from_utf8(std.sys.Fs.read(path)?) ?? "" }
+
+@derive(Eq)
+pub enum Status { Open, Paid { at: u64, by: str }, Lost(str) }
+
+pub fn Status.next(s: Status) -> Status {
+    match s {
+        .Open => Status.Paid { at: 1, by: "Ana" },
+        .Paid { by, .. } => Status.Lost(by.clone()),
+        .Lost(_) => .Open,
+    }
+}
+
+pub fn half(p: Percent) -> u64 {
+    let n: u64 = p
+    n / 2
+}
+
+pub fn small(n: i8) -> i8 { n + 1 }
+pub fn byte(n: u8) -> u64 { n.to_u64() }
+pub fn least() -> i64 { std.i64.MIN }
+pub fn third(x: f32) -> f32 { x / 4.0 }
+
+pub fn first(items: [str]) -> view str from { items } { items[0] }
+pub fn swap(pair: (i64, str)) -> (str, i64) { (pair.1.clone(), pair.0) }
+pub fn sum(rgb: [u8; 3]) -> u64 { rgb[0].to_u64() + rgb[1].to_u64() + rgb[2].to_u64() }
+pub fn size(bytes: [u8]) -> u64 { bytes.len() }
+pub fn twice(bytes: std.bytes.Bytes) -> std.bytes.Bytes {
+    let all = std.bytes.Bytes.new()
+    all.push_bytes(bytes.view_of())
+    all.push_bytes(bytes.view_of())
+    all
+}
+pub fn unique(items: Set<str>) -> u64 { items.len() }
+pub fn ordered(entries: std.OrderedMap<str, i64>) -> std.OrderedMap<str, i64> { entries.clone() }
+pub fn sorted(entries: std.BTreeMap<i64, bool>) -> std.BTreeMap<i64, bool> { entries.clone() }
+pub fn grid(rows: [Vec<i64>]) -> u64 { rows.len() * rows[0].len() }
+pub fn maybe(name: Option<str>) -> Option<str> { if name is .Some(s) { .Some("$s!") } else { .None } }
+pub fn later(t: std.time.Timestamp, by: std.time.Duration) -> std.time.Timestamp { std.time.Timestamp { ns: t.ns + by.ns } }
+
+/// Takes functions that can't fail.
+pub fn calm(f: i64 -> i64) -> i64 { f(1) + f(2) }
+pub fn seen(visit: (str, Status) -> ()) { visit("a", Status.Open) }
+pub fn joined(first: () -> str, second: str -> str) -> str { second(first()) }
+
+pub struct Cart { pub owner: str, pub items: Map<str, i64> = Map.new(), pub note: Option<str> = .None }
+
+pub fn Cart.add(mut c: Cart, item: str, count: i64) -> i64 fails { Refusal } {
+    let held = (c.items.get(item) ?? 0) + count
+    let _ = c.items.insert(item.clone(), held)
+    if held > 9 { fail Refusal.Closed }
+    held
+}
+
+pub fn Cart.edit(mut c: Cart, move owner: str, f: view str -> str fails E) fails E { c.owner = f(owner)? }
+
+pub fn Cart.owner_name(c: Cart) -> str { c.owner.clone() }
+
+pub fn Cart.merge(c: Cart, others: proofmark.Rest<Cart>) -> u64 {
+    let n = c.items.len()
+    for other in others.items { n += other.items.len() }
+    n
+}
+
+@derive(Copy)
+pub struct Sealed { priv n: i64 }
+pub fn Sealed.new(n: i64) -> Sealed { Sealed { n: n + 1 } }
+pub fn Sealed.open(move s: Sealed) -> i64 { s.n }
+
+pub service Rates { fn rate(code: str) -> i64 }
+pub layer Rates.Fixed(factor: i64): Rates { fn rate(code: str) -> i64 { factor * code.len().to_i64() } }
+pub service Greeter default Greeter.Plain { fn greet(name: str) -> str }
+pub layer Greeter.Plain: Greeter { fn greet(name: str) -> str { "hello $name" } }
+
+pub fn convert(n: i64, code: str) -> i64 needs { Rates } { n * Rates.rate(code) }
+pub fn greet(name: str) -> str needs { Greeter } { Greeter.greet(name) }
+
+pub fn cut(text: str, from: u64 = 0, to: u64 = 2) -> str { text[from..to].clone() }
+
+// None of these can be claimed on.
+pub linear struct Handle { n: u64 }
+pub fn Handle.open() -> Handle { Handle { n: 1 } }
+@derive(Copy)
+pub struct Hidden { priv n: i64 }
+pub fn same<T: Eq>(a: T, b: T) -> bool { a == b }
+pub fn pointer(f: fn(i64) -> i64) -> i64 { f(1) }
+pub fn rescue(f: () -> Result<i64, Locked>) -> i64 { if f() is .Ok(n) { n } else { -1 } }
+pub fn build(f: () -> Status) -> Status { f() }
+pub service Missing { fn n() -> i64 }
+pub fn missing() -> i64 needs { Missing } { Missing.n() }
+pub fn table(xs: Pair<i64>) -> i64 { xs.a }
+@derive(Copy)
+pub struct Pair<T> { pub a: T }
+priv fn secret() -> i64 { 1 }
+
+pub struct Boxed { pub n: Box<i64> }
+pub fn boxed(n: i64) -> Boxed { Boxed { n: Box.new(n) } }
+
+// One type with no copy leaves the others be.
+pub struct Tick { pub n: std.sync.Atomic<u64> }
+pub fn tick() -> Tick { Tick { n: std.sync.Atomic.new(1) } }
+pub struct Deep { pub ticks: Vec<Tick> }
+pub fn deep(d: Deep) -> u64 { d.ticks.len() }
+@derive(Copy)
+pub struct Run { pub f: fn(i64) -> i64 }
+pub fn run(r: Run) -> i64 {
+    let f = r.f
+    f(2)
+}

@@ -1,0 +1,37 @@
+namespace shop
+
+/// A shop's prices, in cents.
+@derive(Copy)
+pub struct Shop {}
+
+@derive(Show)
+pub struct NotFound { pub name: str }
+
+pub fn Shop.price(name: str) -> i64 fails { NotFound } {
+    match name {
+        "tea" => 250,
+        "mug" => 650,
+        _ => fail NotFound { name: name.clone() },
+    }
+}
+
+pub fn Shop.total(names: [str], discount: i64 -> i64 fails E) -> i64 fails { NotFound, E } {
+    let sum: i64 = 0
+    for name in names { sum += discount(Shop.price(name)?)? }
+    sum
+}
+
+pub fn Shop.receipt(names: [str], line: (str, i64) -> () fails E) fails { NotFound, E } {
+    for name in names { line(name, Shop.price(name)?)? }
+}
+
+@derive(Eq)
+pub struct Cart { pub owner: str, pub names: Vec<str> = [] }
+
+pub fn Cart.add(cart: Cart, name: str) -> Cart {
+    let more = cart.clone()
+    more.names.push(name.clone())
+    more
+}
+
+pub fn Cart.total(cart: Cart) -> i64 fails { NotFound } { Shop.total(cart.names) { price => price }? }

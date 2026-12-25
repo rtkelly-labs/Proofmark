@@ -1,0 +1,6 @@
+Package {
+    name: "kit"
+    version: "0.0.0"
+    entry: "kit.claims.main"
+    deps: [Dep { name: "proofmark" }]
+}

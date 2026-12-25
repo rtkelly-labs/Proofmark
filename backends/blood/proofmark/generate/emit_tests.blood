@@ -1,0 +1,58 @@
+namespace proofmark.generate
+
+// A workspace of two namespaces, as the compiler would tell of it.
+layer Source.Two: Source {
+    fn show(names: [str]) -> Vec<(str, str)> {
+        [(name.clone(), "namespace one;\n@derive(Eq)\npub struct Cup { pub size: i64 }") for name in names if name == "one.Cup"]
+    }
+    fn list(pattern: str) -> Vec<Listed> {
+        let all = [
+            Listed { name: "one.Cup", kind: "struct", visibility: "pub", sig: "pub struct Cup" },
+            Listed { name: "one.Eq_for_Cup", kind: "impl", visibility: "pub", sig: "impl Eq for one.Cup" },
+            Listed { name: "one.fill", kind: "fn", visibility: "pub", sig: "pub fn fill(cup: Cup, by: i64 = 1) -> Cup" },
+            Listed { name: "one.hidden", kind: "fn", visibility: "priv", sig: "fn one.hidden() -> i64" },
+            Listed { name: "one.deeper.fill", kind: "fn", visibility: "pub", sig: "pub fn fill() -> i64" },
+            Listed { name: "one.main", kind: "fn", visibility: "pub", sig: "pub fn main()" },
+            Listed { name: "two.fill", kind: "fn", visibility: "pub", sig: "pub fn fill() -> str" },
+            Listed { name: "two.odd", kind: "fn", visibility: "pub", sig: "pub fn odd(+) -> str" },
+        ]
+        [Listed { name: one.name.clone(), kind: one.kind.clone(), visibility: one.visibility.clone(), sig: one.sig.clone() } for one in all if "${one.name.split(".")[0]}.*" == pattern]
+    }
+}
+
+fn request(served: [str], layers: [str]) -> Request { Request { served: served.to_vec(), own: "claims", layers: layers.to_vec() } }
+
+test "the program finds members by short and full names" {
+    provide { Source.Two } {
+        let (program, notes) = generate(request(["one"], []))?
+        assert notes.is_empty()
+        assert program.contains("\"fill\" | \"one.fill\" => ")
+        assert program.contains("\"Cup\" | \"one.Cup\" => ")
+        assert !program.contains("hidden") && !program.contains("deeper") && !program.contains("one.main")
+        assert !program.contains("@")
+    }
+}
+
+test "the first namespace has a short name that two use" {
+    provide { Source.Two } {
+        let (program, notes) = generate(request(["one", "two"], []))?
+        assert program.contains("\"fill\" | \"one.fill\" => ")
+        assert program.contains("        \"two.fill\" => ")
+        assert notes == ["odd has a signature this backend can't read: expected a name, not '+'"]
+    }
+}
+
+test "a request for what isn't there says so" {
+    provide { Source.Two } {
+        assert (try generate(request(["none"], []))).err() == .Some(Refused { why: "there is nothing in the namespace `none`" })
+        assert (try generate(request(["one"], ["one.Nope.Fixed(1)"]))).err() == .Some(Refused { why: "there is no layer `one.Nope.Fixed(1)`" })
+    }
+}
+
+test "the command line gives a request and a file" {
+    let .Some((request, file)) = read_arguments(["--provide", "a.B.C", "-o", "x.blood", "--namespace", "c", "a", "b"]) else { fail Unread { why: "no request" } }
+    assert request.served == ["a", "b"] && request.layers == ["a.B.C"] && request.own == "c" && file == "x.blood"
+    assert read_arguments([]).is_none()
+    assert read_arguments(["-o"]).is_none()
+    assert read_arguments(["--what", "x", "a"]).is_none()
+}

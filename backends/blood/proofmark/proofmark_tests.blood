@@ -1,0 +1,66 @@
+namespace proofmark
+
+fn round(json: str) -> str {
+    let read = std.json.decode_value_bytes(json, 100) ?? std.json.Value.Null
+    try { Value.from_json(read)?.json() } catch { e => "refused: ${e.message}" }
+}
+
+test "each value reads back as the JSON it came from" {
+    for json in [
+        "null", "true", "\"a \\\"b\\\" \\u0000\\u001e é 🎉\"",
+        "{\"int\":\"-9223372036854775808\"}", "{\"uint\":\"18446744073709551615\"}",
+        "{\"double\":\"1.5\"}", "{\"double\":\"-0.0\"}", "{\"double\":\"NaN\"}", "{\"double\":\"Infinity\"}", "{\"double\":\"-Infinity\"}", "{\"double\":\"5e-324\"}",
+        "{\"bytes\":\"AP8=\"}", "{\"bytes\":\"\"}",
+        "[{\"int\":\"1\"},[null]]", "{\"map\":[[{\"int\":\"1\"},\"a\"],[true,[]]]}", "{\"map\":[]}",
+        "{\"timestamp\":\"1969-12-31T23:59:59.5Z\"}", "{\"timestamp\":\"2024-02-29T00:00:00Z\"}",
+        "{\"duration\":\"1.500000000s\"}", "{\"duration\":\"-0.000000001s\"}", "{\"duration\":\"-90s\"}", "{\"duration\":\"0s\"}",
+        "{\"function\":\"f1\"}", "{\"absent\":true}",
+    ] {
+        assert round(json) == json
+    }
+}
+
+test "what Blood can't hold is refused" {
+    assert round("{\"int\":\"9223372036854775808\"}").starts_with("refused: ")
+    assert round("{\"timestamp\":\"9999-01-01T00:00:00Z\"}") == "refused: 9999-01-01T00:00:00Z is outside the years 1677 to 2262, which std.time.Timestamp holds"
+    assert round("{\"duration\":\"99999999999s\"}") == "refused: 99999999999s is past the 292 years std.time.Duration holds"
+    assert round("5").starts_with("refused: ")
+}
+
+test "a duration with fewer digits is the same one" {
+    assert round("{\"duration\":\"1.5s\"}") == "{\"duration\":\"1.500000000s\"}"
+}
+
+test "a whole number fits its parameter's type or is refused" {
+    assert Value.Int(127).as_signed(-128, 127, "i8")? == 127
+    assert (try Value.Int(128).as_signed(-128, 127, "i8")) == .Err(Fault.unfit("128 is no i8 in Blood"))
+    assert (try Value.Int(-1).as_unsigned(255, "u8")) == .Err(Fault.unfit("-1 is no u8 in Blood"))
+    assert Value.of_unsigned(5).json() == "{\"int\":\"5\"}"
+    assert Value.of_unsigned(std.u64.MAX).json() == "{\"uint\":\"18446744073709551615\"}"
+}
+
+test "messages are read one at a time, however they arrive" {
+    provide { std.sys.Stdio.Capture, Engine.Live } {
+        std.sys.Stdio.Capture.feed_text("{\"op\":\"reset\"}\n{\"op\":\"he")
+        let first = Engine.next() ?? std.json.Value.Null
+        assert text_at(first, "op") == .Some("reset")
+        std.sys.Stdio.Capture.feed_text("llo\"}\n")
+        let second = Engine.next() ?? std.json.Value.Null
+        assert text_at(second, "op") == .Some("hello")
+        assert Engine.next().is_none()
+        Engine.say("{}")
+        assert std.sys.Stdio.Capture.stdout_text()? == "\u{1e}{}\n"
+    }
+}
+
+test "a call keeps its first failure apart from its caller's" {
+    provide { std.sys.Stdio.Capture, Engine.Live } {
+        Engine.note(Fault.unfit("outer"))
+        let outer = Engine.settle(.None)
+        assert !Engine.noted()
+        Engine.note(Fault.unfit("inner"))
+        Engine.note(Fault.unfit("later"))
+        assert Engine.settle(outer) == .Some(Fault.unfit("inner"))
+        assert Engine.noted()
+    }
+}
