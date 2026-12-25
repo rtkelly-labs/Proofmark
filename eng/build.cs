@@ -725,6 +725,52 @@ void Require(bool holds, string what, string output)
     }
 }
 
+// Every other language's backend (backends/<language>, docs/18-backends.md): each command of its check.txt runs in its
+// folder, `proofmark` being the tool built here. They conform it to the kit, run the shared example through it, and run
+// its own suite with the language's test runner.
+//   dotnet run eng/build.cs -- --target=Backends [--languages=python,go]
+Task("Backends")
+    .IsDependentOn("Restore")
+    .Does(() =>
+    {
+        var all = System.IO.Directory.GetFiles("backends", "check.txt", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 1 })
+            .Select(static file => System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(file)!)).Order(StringComparer.Ordinal).ToList();
+        var languages = Argument("languages", string.Join(',', all)).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (languages.Length == 0 || languages.Except(all).Any())
+        {
+            throw new InvalidOperationException($"--languages names some of {string.Join(", ", all)}, not '{string.Join(',', languages)}'");
+        }
+
+        RunDotNet($"build {ToolProject} --configuration {configuration} -m:2 --no-restore -f net11.0{(isCi ? " -p:ContinuousIntegrationBuild=true" : "")}");
+        var tool = System.IO.Path.GetFullPath($"src/Proofmark.Tool/bin/{configuration}/net11.0/Proofmark.Tool{(OperatingSystem.IsWindows() ? ".exe" : "")}");
+        foreach (var language in languages)
+        {
+            var directory = System.IO.Path.GetFullPath(System.IO.Path.Combine("backends", language));
+            var commands = System.IO.File.ReadAllLines(System.IO.Path.Combine(directory, "check.txt")).Where(static line => line.Length > 0 && line[0] != '#').ToList();
+            if (!commands.Any(static command => command.StartsWith("proofmark conform ", StringComparison.Ordinal)))
+            {
+                throw new InvalidOperationException($"backends/{language}/check.txt never conforms its backend");
+            }
+
+            foreach (var command in commands)
+            {
+                Information($"{language}: {command}");
+                var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                using var process = new Process
+                {
+                    StartInfo = new ProcessStartInfo(words[0] == "proofmark" ? tool : words[0], words[1..]) { WorkingDirectory = directory, UseShellExecute = false },
+                };
+                process.StartInfo.Environment["PROOFMARK"] = tool;
+                _ = process.Start();
+                process.WaitForExit();
+                if (process.ExitCode != 0)
+                {
+                    throw new InvalidOperationException($"backends/{language}: '{command}' failed with exit code {process.ExitCode}");
+                }
+            }
+        }
+    });
+
 // Culture reruns: every suite again under each culture (xUnit's --culture, for the whole run), named in
 // PROOFMARK_TEST_CULTURE so each suite's CultureCheck proves the culture took effect. tr-TR breaks casing ('i' ──▶ 'İ'),
 // de-DE number printing (1,5), so a culture-sensitive message or printer fails here.

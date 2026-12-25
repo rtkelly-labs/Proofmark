@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+// `proofmark-php <file.php or vendor/autoload.php>...`: the backend process `proofmark run` starts.
+
+declare(strict_types=1);
+
+foreach (['Unfit', 'CallbackThrew', 'Wire', 'Member', 'Backend'] as $class) {
+    require_once __DIR__ . "/../src/$class.php";
+}
+
+$files = array_slice($argv, 1);
+if ($files === []) {
+    fwrite(STDERR, "usage: proofmark run <claims> -- proofmark-php <file.php>...\n");
+    exit(2);
+}
+// What PHP itself reports goes with what the code under test prints, never into a message.
+ini_set('display_errors', 'stderr');
+foreach ($files as $file) {
+    require_once realpath($file) ?: $file;
+}
+(new Proofmark\Backend(STDIN, STDOUT))->serve();

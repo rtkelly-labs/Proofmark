@@ -1,0 +1,126 @@
+# Every claim here holds for a backend that implements docs/18-backends.md over the kit library its language ships.
+# Numbers, text and collections cross both ways unchanged.
+Kit.echo
+    null -- echo() --> null
+    true -- echo() --> true
+    0 -- echo() --> 0
+    -9223372036854775807 -- echo() --> -9223372036854775807
+    9223372036854775807 -- echo() --> 9223372036854775807
+    7u -- echo() --> 7u
+    1.5 -- echo() --> 1.5
+    -0.1 -- echo() --> -0.1
+    1e300 -- echo() --> 1e300
+    double("Infinity") -- echo() --> double("Infinity")
+    "" -- echo() --> ""
+    "plain" -- echo() --> "plain"
+    "quote \" slash \\ line \n tab \t" -- echo() --> "quote \" slash \\ line \n tab \t"
+    "é 世界 🎉" -- echo() --> "é 世界 🎉"
+    "\u0000\u001e" -- echo() --> "\u0000\u001e"
+    b"\x00\xff" -- echo() --> b"\x00\xff"
+    [] -- echo() --> []
+    [1, "two", [3.5, null]] -- echo() --> [1, "two", [3.5, null]]
+    {"a": 1, "b": [true]} -- echo() --> {"a": 1, "b": [true]}
+    {1: "a"} -- echo() --> {1: "a"}
+    timestamp("2024-02-29T01:02:03.25Z") -- echo() --> timestamp("2024-02-29T01:02:03.25Z")
+    timestamp("1969-12-31T23:59:59.5Z") -- echo() --> timestamp("1969-12-31T23:59:59.5Z")
+    [Point(1, 2)] -- echo() --> [Point(1, 2)]
+
+# Inputs fill the parameters in order, before the call's own arguments; a label names its parameter.
+Kit.add
+    (two = 2)
+    (add3 = add(3))
+    (from10 = add(10, _))
+    2, 3 -- add() --> 5
+    2 -- add(3) --> 5
+    add(2, 3) --> 5
+    Kit.add(2, 3) --> 5
+    two, 3 -- add() --> 5    a tail is prose
+    b: 3, a: 2 -- add() --> 5
+    a: 2 -- add(b: 3) --> 5
+    4 -- add3 --> 7
+    5 -- from10 --> 15
+    2, 3 -- add() --> 2 + 3
+    2, 3 -- add() --> add(3, 2)
+    2, 3 -- add() --> runs
+
+# A parameter may be left out, and an int fits a double.
+Kit.scale
+    1.5 -- scale() --> 3.0
+    1.5 -- scale(4.0) --> 6.0
+    1.5 -- scale(by: 4.0) --> 6.0
+    3 -- scale(0.5) --> 1.5
+
+Kit.join
+    "-" -- join() --> ""
+    "-" -- join("a", "b", "c") --> "a-b-c"
+
+Kit.describe
+    1 -- describe() --> "int"
+    "one" -- describe() --> "string"
+
+Kit.divide
+    7, 2 -- divide() --> 3
+    1, 0 -- divide() --> throws DivideByZero
+
+Kit.split
+    "a,b" -- split() --> ["a", "b"]
+    "a b" -- split(" ") --> ["a", "b"]
+    "a,b,c" -- split() --> [_, "b", _]
+    "a,b" -- split().size() --> 2
+
+Kit.tally
+    ["a", "b", "a"] -- tally() --> {"a": 2, "b": 1}
+    ["a", "b", "a"] -- tally() --> {"a": _, "b": 1}
+    ["x"] -- tally()["x"] --> 1
+
+# A lambda stays in the engine, and the backend calls it back; its body may call the backend again.
+Kit.apply
+    (double = x => x * 2)
+    3 -- apply(x => x + 1) --> 4
+    3 -- apply(double) --> 6
+    3 -- apply(x => add(x, 10)) --> 13
+    3 -- apply(x => apply(x, y => y * y)) --> 9
+    3 -- apply(x => divide(x, 0)) --> throws DivideByZero
+
+Kit.combine
+    7, 2 -- combine((a, b) => a - b) --> 5
+
+Kit.map
+    [1, 2, 3] -- map(x => x * x) --> [1, 4, 9]
+    [] -- map(x => x) --> []
+
+# A name the claim never defines is a stand-in, which records its calls and gives its result type's default.
+Kit.each
+    [1, 2] -- each(visit) --> visit(2) runs
+    [] -- each(visit) --> runs    (visit not called)
+
+Kit.orElse
+    5 -- orElse(f) --> 5    (f not called)
+    5 -- orElse(() => 9) --> 5    (fallback not called)
+    null -- orElse(() => 9) --> 9
+
+# What the code under test prints is told apart from the protocol.
+Kit.shout
+    "hi" -- shout() --> "HI"
+
+Kit.version
+    Kit.version --> "1.0"
+
+# An object stays in the backend, compares as its language does, and shows its fields to CEL.
+Point
+    1, 2 -- Point() --> Point(1, 2)
+    1, 2 -- Point() --> Point(_, 2)
+    1, 2 -- Point() --> {"x": 1, "y": 2}
+    x: 1, y: 2 -- Point() --> Point(1, 2)
+
+Point.translate
+    (origin = Point(0, 0))
+    Point(1, 2) -- translate(1, 1) --> Point(2, 3)
+    origin -- translate(3, 4) --> Point(3, 4)
+    origin -- translate(3, 4).translate(1, 1) --> Point(4, 5)
+    origin -- translate(3, 4).x --> 3
+
+Counter.increment
+    Counter(5) -- increment() --> 6
+    (counter = Counter(1))
+    counter -- increment() --> counter.count    given increment(counter) --> 2

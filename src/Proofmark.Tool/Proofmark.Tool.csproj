@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- The error catalogue explain serves: the docs page itself, read as its tables (Explaining/Catalogue.cs). -->
     <EmbeddedResource Include="..\..\docs\12-errors.md" LogicalName="errors.md" Link="Explaining\errors.md" />
+    <!-- The kit `proofmark conform` checks a backend against. -->
+    <EmbeddedResource Include="..\..\backends\conformance\*.claims" LogicalName="conformance.%(Filename).claims" Link="Running\%(Filename).claims" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Proofmark.Tool.Tests" />

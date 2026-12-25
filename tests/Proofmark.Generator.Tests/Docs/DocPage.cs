@@ -24,9 +24,13 @@ namespace Proofmark.Generator.Tests.Docs;
 internal sealed partial record DocPage(string Path, IReadOnlyList<DocBlock> Blocks, IReadOnlyList<string> Problems)
 {
     /// <summary>The languages a block may be written in.</summary>
-    public static readonly string[] Languages = ["claims", "gherkin", "csharp", "xml", "json", "bash", "yaml", "text"];
+    public static readonly string[] Languages =
+    [
+        "claims", "gherkin", "csharp", "xml", "json", "bash", "yaml", "text",
+        "python", "javascript", "typescript", "java", "go", "rust", "c", "cpp", "php", "ruby",
+    ];
 
-    private const string Grammar = "write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text";
+    private const string Grammar = "write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)";
 
     /// <summary>Reads <paramref name="text"/>, the page at <paramref name="path"/>, into its blocks and the problems with their info strings.</summary>
     public static DocPage Read(string path, string text)

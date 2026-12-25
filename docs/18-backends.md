@@ -2,7 +2,7 @@
 
 Claims are read by one front end and checked in one CEL. A backend is the part a language adds: it finds the members
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
-language is a program the engine in `src/Proofmark.Backends` talks to.
+language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
 ## What differs from C#
 
@@ -48,3 +48,7 @@ type's name, with `?` after one that takes null.
 | an object | `{"object":"o1","type":"Cart","view":{"map":[…]}}`; `view`, its fields, may be left out |
 | a function the claim passed | `{"function":"f1","arity":2}`; `arity` may be left out |
 | an argument left out | `{"absent":true}` |
+
+Write the kit's library in the language (`tests/Proofmark.KitBackend` is one in C#), then
+`proofmark conform -- <backend>` until it conforms. A signature the engine can read is all it needs from a language without
+reflection; one without types may give `dyn` throughout.

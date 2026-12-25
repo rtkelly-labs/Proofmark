@@ -105,12 +105,12 @@ public sealed partial class DocExamples
     /// <summary>Each way a page can fail the harness, and the problem it reports.</summary>
     public static TheoryData<string, string[]> Broken => new()
     {
-        { "```\n2\n```\n", ["page.md:1: '' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
-        { "```claims refuses 527\n```\n", ["page.md:1: 'claims refuses 527' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
-        { "```mermaid\nflowchart LR\n```\n", ["page.md:1: 'mermaid' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
-        { "```feature\nFeature: Pay\n```\n", ["page.md:1: 'feature' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
-        { "```gherkin fails\nFeature: Pay\n```\n", ["page.md:1: 'gherkin fails' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
-        { "```text from README.md\nProofmark\n```\n", ["page.md:1: 'text from README.md' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml or text"] },
+        { "```\n2\n```\n", ["page.md:1: '' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)"] },
+        { "```claims refuses 527\n```\n", ["page.md:1: 'claims refuses 527' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)"] },
+        { "```mermaid\nflowchart LR\n```\n", ["page.md:1: 'mermaid' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)"] },
+        { "```feature\nFeature: Pay\n```\n", ["page.md:1: 'feature' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)"] },
+        { "```gherkin fails\nFeature: Pay\n```\n", ["page.md:1: 'gherkin fails' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)"] },
+        { "```text from README.md\nProofmark\n```\n", ["page.md:1: 'text from README.md' is no block kind; write <language> [fails | refuses PMxxxx... | from <path>], the language one of claims, gherkin, csharp, xml, json, bash, yaml, text or a backend's (python, go, ...)"] },
         { "```gherkin\nFeature: Pay\n  Scenario: twice\n    When f()\n    When g()\n    Then 1\n```\n", ["page.md:5: the engine refused it: PM0601 a scenario has one call under test; move setup calls into Given"] },
         { "```gherkin\nFeature: Pay\n```\n", ["page.md:1: the feature has no scenario that reads as a claim"] },
         { "```gherkin refuses PM0604\nFeature: Pay\n  Scenario: twice\n    When f()\n    # PM0601\n    When g()\n    Then 1\n```\n", ["page.md:1: expected PM0604, but the engine gave PM0601 at line 6: a scenario has one call under test; move setup calls into Given"] },

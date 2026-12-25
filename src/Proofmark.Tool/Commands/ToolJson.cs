@@ -34,9 +34,20 @@ internal sealed record MeasuredFile(
         file.File, file.Claims.Count, file.Tokens, file.MeanScore, file.LineNoise, file.HeaderNoise, file.NoisePerClaim, file.Claims, file.Headers);
 }
 
+/// <summary>What <c>proofmark run --format json</c> writes, which each language's test runner turns into its own tests.</summary>
+/// <param name="Claims">Each claim's result, in file and line order.</param>
+/// <param name="Passed">How many hold.</param>
+/// <param name="Failed">How many ran and don't hold.</param>
+/// <param name="Refused">How many can't be run as written.</param>
+internal sealed record RunReport(IReadOnlyList<RunClaim> Claims, int Passed, int Failed, int Refused);
+
+/// <summary>One claim of <see cref="RunReport"/>, its file as shown; <c>code</c> and <c>message</c> are null when it holds.</summary>
+internal sealed record RunClaim(string File, int Line, int Column, string Member, string Claim, string Outcome, string? Code, string? Message);
+
 /// <summary>The tool's JSON, generated at compile time: no reflection, so NativeAOT keeps it.</summary>
 [JsonSerializable(typeof(CheckReport))]
 [JsonSerializable(typeof(MeasureReport))]
+[JsonSerializable(typeof(RunReport))]
 internal sealed partial class ToolJson : JsonSerializerContext
 {
     /// <summary>Indented, camel-cased, and with quotes and arrows written as themselves (<c>'</c>, <c>--&gt;</c>), not

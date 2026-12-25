@@ -4,6 +4,7 @@
        paket.references; target frameworks from tests/Directory.Build.props. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Proofmark.Tool\Proofmark.Tool.csproj" />
+    <ProjectReference Include="..\Proofmark.KitBackend\Proofmark.KitBackend.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Real `dotnet build` output from the .NET 10 and 11 SDKs, read at run time by Binding/BuildOutput.cs. -->

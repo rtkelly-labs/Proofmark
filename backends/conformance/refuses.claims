@@ -1,0 +1,77 @@
+# Each claim here must not pass: the comment above it gives the code, and a part of the message, its result has. A
+# language with no parameter types finds a wrong argument only when it calls, so its result may be the one after "or".
+Kit.add
+    # PM0501 it gave 5
+    2, 3 -- add() --> 6
+    # PM0501 (add3 is add(3)) does not hold: it gave 7
+    (add3 = add(3))
+    4 -- add3 --> 8
+    # PM0501 it threw nothing
+    2, 3 -- add() --> throws DivideByZero
+    # PM1005 'b' is missing
+    2 -- add() --> 2
+    # PM1005 it takes 2, not 3
+    1, 2, 3 -- add() --> 6
+    # PM1005 it has no parameter 'c'
+    2, c: 3 -- add() --> 5
+    # PM1005 , not "three" or PM0501 it threw
+    2, "three" -- add() --> 5
+    # PM1004 the claim never calls Kit.add
+    3 -- Kit.echo() --> 3
+    # PM0522 says nothing about what the call gives
+    2, 3 -- add() --> _
+    # PM0525 'other' is not defined
+    2, 3 -- add() --> other
+    # PM1008 which a backend can't build
+    2, 3 -- add() --> 5    given clock.now() == 1
+
+Kit.echo
+    # PM0501 it gave "1"
+    "1" -- echo() --> 1
+    # PM0501 it gave [1, 2]
+    [1, 2] -- echo() --> [1]
+    # PM0501 it gave {"a": 1}
+    {"a": 1} -- echo() --> {"a": 2}
+
+Kit.divide
+    # PM0501 it threw
+    1, 0 -- divide() --> 0
+    # PM0501 DivideByZero
+    1, 0 -- divide() --> throws NotFound
+    # PM0501 DivideByZero
+    1, 0 -- divide() --> runs
+
+Kit.apply
+    # PM0302 divides by zero
+    3 -- apply(x => x / 0) --> 1
+    # PM0525 'y' is not defined
+    3 -- apply(x => y) --> 1
+    # PM1005 'f' is or PM1005 it was called with 1
+    3 -- apply((x, y) => x) --> 3
+
+Kit.each
+    # PM0501 called twice, with (1) and (2)
+    [1, 2] -- each(visit) --> visit(3) runs
+    # PM0502 visit was called once, with (1)
+    [1] -- each(visit) --> runs    (visit not called)
+
+Kit.missing
+    # PM1004 has no member 'Kit.missing'
+    1 -- missing() --> 1
+
+Point.translate
+    # PM0501 it gave Point {"x": 2, "y": 3}
+    Point(1, 2) -- translate(1, 1) --> Point(0, 0)
+    # PM1004 Point has no member 'fly'
+    Point(1, 2) -- translate(1, 1).fly() --> 1
+
+# A backend that dies or hangs fails that claim alone: the next one runs in a new backend.
+Kit.exit
+    # PM1002 exited with code 3
+    3 -- exit() --> runs
+
+Kit.sleep
+    # PM1002 took more than
+    60000 -- sleep() --> runs
+    # PM0501 it gave
+    0 -- sleep() --> 1

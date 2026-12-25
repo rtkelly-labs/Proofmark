@@ -1,3 +1,4 @@
+using Proofmark.Backends.Protocol;
 using Proofmark.Tool.Binding;
 using Proofmark.Tool.Optimising;
 using Proofmark.Tool.Processes;
@@ -18,6 +19,11 @@ internal sealed record ToolContext(TextWriter Out, TextWriter Error, string Dire
 
     /// <summary>Where each claim test's times come from (profile, flamegraph): real <c>dotnet test</c> runs unless set.</summary>
     public ITimingSource Timings { get; init; } = new TestTimings(new ProcessRunner(), DotNet.Host());
+
+    /// <summary>How run and conform start a backend, from its command and the time a call may take: a real process,
+    /// with a minute at least to start, unless set.</summary>
+    public Func<IReadOnlyList<string>, TimeSpan, BackendConnection> Backend { get; init; } =
+        (command, limit) => new BackendConnection(new BackendProcess(command, Directory, TimeSpan.FromSeconds(Math.Max(60, limit.TotalSeconds)), limit, Error.WriteLine));
 
     /// <summary>The clock the tool times its own work by (profile's parse times).</summary>
     public TimeProvider Clock { get; init; } = TimeProvider.System;

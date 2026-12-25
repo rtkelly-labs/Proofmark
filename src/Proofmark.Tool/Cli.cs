@@ -16,6 +16,10 @@ internal static class Cli
           measure <paths>   Measure each claim line's complexity and type noise, per line or per file.
           optimise <paths>  Drop what a claim or header need not write, where it then binds the same.
           explain <what>    A code's catalogue entry (PMxxxx), or what a claims line is and binds (file:line).
+          run <paths> -- <backend>
+                            Run claims against code in another language, through its backend.
+          conform -- <backend>
+                            Check a backend against the conformance kit.
           profile <paths>   Time each claim's test: parse, call and check, slowest first (runs the tests).
           flamegraph <paths> -o <out.svg|out.json>
                             The same times as a flame graph, or a speedscope profile.
@@ -45,6 +49,10 @@ internal static class Cli
                 return rest.Contains("--help") ? Show(context, OptimiseCommand.Help) : await OptimiseCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "explain":
                 return rest.Contains("--help") ? Show(context, ExplainCommand.Help) : await ExplainCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "run":
+                return Asks(rest) ? Show(context, RunCommand.Help) : await RunCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
+            case "conform":
+                return Asks(rest) ? Show(context, ConformCommand.Help) : await ConformCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "profile":
                 return rest.Contains("--help") ? Show(context, ProfileCommand.Help) : await ProfileCommand.Run(rest, context, cancellationToken).ConfigureAwait(false);
             case "flamegraph":
@@ -57,6 +65,8 @@ internal static class Cli
                     "measure" => MeasureCommand.Help,
                     "optimise" => OptimiseCommand.Help,
                     "explain" => ExplainCommand.Help,
+                    "run" => RunCommand.Help,
+                    "conform" => ConformCommand.Help,
                     "profile" => ProfileCommand.Help,
                     "flamegraph" => FlamegraphCommand.Help,
                     _ => Help,
@@ -65,6 +75,9 @@ internal static class Cli
                 return Output.Usage(context, $"'{args[0]}' is no command", Help);
         }
     }
+
+    /// <summary>Whether the command's own arguments, not its backend's after <c>--</c>, ask for its help.</summary>
+    private static bool Asks(List<string> args) => RunCommand.Split(args).Own.Contains("--help");
 
     private static int Show(ToolContext context, string help)
     {

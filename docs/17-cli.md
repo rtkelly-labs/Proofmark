@@ -1,6 +1,7 @@
 # The proofmark command line
 
-`proofmark` checks, lays out, measures, shortens, explains and profiles a project's claims from the terminal or CI: a NativeAOT executable in `src/Proofmark.Tool`.
+`proofmark` checks, lays out, measures, shortens, explains and profiles a project's claims from the terminal or CI: a NativeAOT
+executable in `src/Proofmark.Tool`. It also runs claims against code in [other languages](./18-backends.md).
 
 ## check
 
@@ -237,6 +238,33 @@ Lib.Tests/claims/first.claims:3: a claim on Lib.Seq.First
 ```
 
 `!!0` is the method's first type parameter, as IL names it.
+
+## run and conform
+
+`run` runs claims against code in another language. The command after `--` starts that language's
+[backend](./18-backends.md), which finds and calls the members the claims name.
+
+Its options:
+
+```bash from src/Proofmark.Tool/Commands/RunCommand.cs
+Options:
+  --timeout <seconds>    The most time one call may take (default 10); a call past it fails its claim.
+  --format text|json     Output format (default text): json gives every claim's result, for a test runner.
+
+Exit code: 0 when every claim holds, 1 when one doesn't or there is none, 2 for a usage error.
+```
+
+What the code under test prints goes to standard error, so the output is only the results.
+
+`conform` checks a backend itself, against the kit in `backends/conformance`: 77 claims that must hold, and 28 that must
+not, each with the code it is refused or fails with. A backend that passes everything does not conform.
+
+```bash from src/Proofmark.Tool/Commands/ConformCommand.cs
+Options:
+  --timeout <seconds>    The most time one call may take (default 2); the kit has a call that never returns.
+
+Exit code: 0 when the backend conforms, 1 when it doesn't, 2 for a usage error.
+```
 
 ## profile and flamegraph
 
