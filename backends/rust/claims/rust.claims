@@ -1,0 +1,38 @@
+# What Rust alone has: error enums, options, tuples, panics, borrowed objects and times.
+Shop.price
+    "tea" -- price() --> 250
+    "cake" -- price() --> throws NotFound
+    "cake" -- price() --> throws ShopError
+    "" -- price() --> throws ShopError.Empty
+
+Shop.parse
+    "12" -- parse() --> 12
+    "x" -- parse() --> throws ParseIntError
+
+Shop.fallback
+    fallback(() => price("cake")) --> "NotFound"
+    fallback(() => 5) --> "5"
+
+Shop.at
+    [1], 4 -- at() --> throws panic
+
+Shop.pair
+    3 -- pair() --> [3, "3"]
+
+Shop.small
+    100 -- small() --> 101
+    127 -- small() --> throws panic
+
+Shop.later
+    timestamp("2024-02-28T23:59:59.5Z"), duration("1s") -- later() --> timestamp("2024-02-29T00:00:00.5Z")
+
+Shop.bytes
+    b"\x00\xff" -- bytes() --> 2
+
+Cart.add
+    (cart = Cart("Ana"))
+    cart -- add("tea", 2) --> cart.items["tea"]    given add(cart, "tea", 1) --> 1
+
+Cart.each
+    (cart = Cart("Ana"))
+    cart -- each(visit) --> visit("tea") runs    given Cart.add(cart, "tea", 1) --> 1

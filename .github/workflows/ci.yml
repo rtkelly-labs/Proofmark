@@ -247,7 +247,7 @@ jobs:
       matrix:
         include:
           - { name: scripting, languages: 'python,javascript,typescript' }
-          - { name: compiled, languages: 'java,go' }
+          - { name: compiled, languages: 'java,go,rust' }
     env:
       LANGUAGES: ${{ matrix.languages }}
     steps:

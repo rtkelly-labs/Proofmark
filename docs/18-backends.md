@@ -4,7 +4,7 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
-Backends for Python, JavaScript, TypeScript, Java and Go are in `backends/`.
+Backends for Python, JavaScript, TypeScript, Java, Go and Rust are in `backends/`.
 
 The same file runs against each of them:
 
@@ -105,6 +105,21 @@ func TestClaims(t *testing.T) {
 
 A last `error` result that is not nil is what `throws` names: by its type, or by the name `Error` gave a sentinel. A panic
 is `throws panic`. A `context.Context` parameter is filled in, and no claim writes it.
+
+## Rust
+
+A test target with `harness = false` registers what claims name, and runs them:
+
+```rust from backends/rust/example/shop.rs
+fn main() {
+    let mut shop = Registry::new();
+    shop.function("Shop.price", ["name"], price)
+        .function("Shop.total", ["names", "discount"], total)
+        .function("Shop.receipt", ["names", "line"], receipt)
+```
+
+`object!(Cart { owner, names })` lets claims hold a type and read those fields. An `Err` is what `throws` names, by its type
+or its variant; a panic is `throws panic`; an `Option` parameter may be left out; `Rest<T>` takes the arguments left over.
 
 ## What differs from C#
 

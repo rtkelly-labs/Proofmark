@@ -1,0 +1,25 @@
+[package]
+name = "proofmark"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Runs Proofmark claims against Rust, as a test target or a program of its own."
+license = "MIT"
+repository = "https://github.com/rtkelly-labs/Proofmark"
+publish = false
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[[example]]
+name = "kit"
+
+[[test]]
+name = "claims"
+harness = false
+
+[[test]]
+name = "shop"
+path = "example/shop.rs"
+harness = false

@@ -1,0 +1,6 @@
+# What CI runs for the Rust backend, in this folder; docs/18-backends.md quotes it.
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo build --example kit
+proofmark conform -- target/debug/examples/kit
+cargo test
