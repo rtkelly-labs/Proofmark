@@ -35,14 +35,19 @@ A claim can also sit in the code's own documentation; see [Claims in comments an
 `proofmark run` takes source files and Markdown pages too, and runs the blocks of claims in them. Each language keeps
 claims where its own documentation keeps examples, so its formatter and its documentation tool leave them as written:
 
-| Language | Claims stand in |
-|---|---|
-| JavaScript, TypeScript | JSDoc's `@example` |
-| Java | Javadoc's `{@snippet lang="claims" :` to `}` |
-| Go | an indented block, as gofmt writes code |
-| Ruby | YARD's `@example`, or an indented block, as RDoc reads code |
-| C, C++ | Doxygen's `@code{.claims}` to `@endcode` |
-| Python, Rust, PHP, Blood, and each of the others too | a `` ```claims `` fence |
+| Language | Claims stand in | Sample |
+|---|---|---|
+| JavaScript, TypeScript | JSDoc's `@example` | [tour.mjs](../backends/javascript/example/tour.mjs), [tour.ts](../backends/typescript/example/tour.ts) |
+| Java | Javadoc's `{@snippet lang="claims" :` to `}` | [Tour.java](../backends/java/src/test/java/Tour.java) |
+| Go | an indented block, as gofmt writes code | [tour.go](../backends/go/example/tour.go) |
+| Ruby | YARD's `@example`, or an indented block, as RDoc reads code | [tour.rb](../backends/ruby/example/tour.rb) |
+| C, C++ | Doxygen's `@code{.claims}` to `@endcode` | [tour.c](../backends/c/example/tour.c), [tour.cpp](../backends/cpp/example/tour.cpp) |
+| Python, Rust, PHP, Blood, and each of the others too | a `` ```claims `` fence | [tour.py](../backends/python/example/tour.py), [tour.rs](../backends/rust/example/tour.rs), [tour.php](../backends/php/example/tour.php), [tour.blood](../backends/blood/example/tour.blood) |
+
+Each sample is the same small library, documented by the same 17 claims: values, a claim over two lines, definitions,
+errors, lambdas, a stand-in, an object's methods, and a claim shown failing. CI compiles and runs every one, so copy from
+the one in your language. Claims sit beside a language's own doc tests: [Prior art](./19-prior-art.md) says when to
+write which.
 
 ```javascript from backends/javascript/example/shop.mjs
   /**
@@ -63,6 +68,23 @@ claims where its own documentation keeps examples, so its formatter and its docu
 func Price(name string) (int, error) {
 ```
 
+```java from backends/java/src/test/java/Tour.java
+         * <p>It gives a new account, so this does not hold:
+         *
+         * <pre>{@code
+         * ```claims fails
+         * (ada = Account("ada", 100))
+         * ada -- withdraw(30) --> ada
+         * ```
+         * }</pre>
+         */
+        public Account withdraw(int amount) {
+```
+
+```bash from backends/java/check.txt
+proofmark run src/test/java/Tour.java --minimum 17 -- java -cp target/classes:target/test-classes proofmark.Backend
+```
+
 The claims are about what the comment documents: the name it declares, in the type or package it is in. A name the
 claims don't call, or one two registered members have, leaves them unrun and says so. Then, and in a page, the block
 names its member as a claims file does:
@@ -77,7 +99,9 @@ A claim too long for a line goes on to the next while a bracket or a string is o
 the source file.
 
 - A block that never closes is PM1010, and none of its claims run.
-- A block marked `claims fails` or `claims refuses PMxxxx` shows claims that don't hold, and is not run.
+- A fence marked `claims fails` shows claims that don't hold, and `claims refuses PMxxxx` ones that can't run. Both are
+  held to it: PM1011 is a claim that holds after all, or a code no claim got. Put the fence in the language's own block.
+- A comment that stops being read as claims would only run fewer of them. `--minimum 17` fails such a run.
 - An `@example` or an indented block with no `-->` is an ordinary example, and is left alone.
 - In a `/* */` comment, write a string's `*/` as `*\x2f`; in a Python docstring with a backslash, use `r"""`.
 - A directory stands for its claims files, its pages, and the source files of the backend's language.
@@ -160,6 +184,13 @@ func TestClaims(t *testing.T) {
 
 A last `error` result that is not nil is what `throws` names: by its type, or by the name `Error` gave a sentinel. A panic
 is `throws panic`. A `context.Context` parameter is filled in, and no claim writes it.
+
+`go test` runs again when a claims file or a comment in the module changes. It caches a result whatever happens outside the
+module, so for claims kept there, as these are, add `-count=1`:
+
+```bash from backends/go/check.txt
+go test -race -count=1 ./...
+```
 
 ## Rust
 

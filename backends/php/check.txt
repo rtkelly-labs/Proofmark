@@ -2,4 +2,5 @@
 composer install --no-interaction --no-progress --quiet
 proofmark conform -- php bin/proofmark-php kit/kit.php
 proofmark run ../example/shop.claims example/shop.php -- php bin/proofmark-php example/shop.php
+proofmark run example/tour.php --minimum 17 -- php bin/proofmark-php example/tour.php
 php vendor/bin/phpunit --no-configuration tests

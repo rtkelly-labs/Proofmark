@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Proofmark.Tool.Binding;
-using Proofmark.Hosting;
 using Proofmark.Tool.Claims;
 using Proofmark.Tool.Shell;
 
@@ -134,7 +133,7 @@ internal static class CheckCommand
             : Checked(path, fence.Read(null))
                 .Where(diagnostic => !fence.Refuses.Contains(diagnostic.Code, StringComparer.Ordinal)));
 
-    private static IReadOnlyList<ToolDiagnostic> Checked(string path, HostedFragment fence) => SyntaxCheck.Check(path, fence.Text, bound: false, fence.Map);
+    private static IReadOnlyList<ToolDiagnostic> Checked(string path, PlacedClaims fence) => SyntaxCheck.Check(path, fence.Text, bound: false, fence);
 
     /// <summary>The projects whose builds bind <paramref name="input"/>, each with the files of its diagnostics that concern
     /// the input: a project's own build concerns all of them.</summary>

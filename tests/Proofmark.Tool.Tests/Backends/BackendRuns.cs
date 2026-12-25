@@ -111,9 +111,55 @@ public sealed class BackendRuns : IDisposable
             src/kit.kit:17:6: error PM0529: '1 -- lost() --> 2' is under no member; put the member's name above it at the margin, such as Calc.Add
             src/kit.kit:22:6: error PM1004: these claims may be about Kit.sum or Lab.sum, so none is run; write the one they are about above them
             src/open.kit:1:4: error PM1010: this claims block never closes, so its claims are not run: line 3 does not start as this one does, with '// '; close it under its first line
-            8 claims in 3 files: 2 passed, 1 failed, 5 refused
+            10 claims in 3 files: 4 passed, 1 failed, 5 refused
 
             """), (exit, _tool.Out));
+    }
+
+    [Fact]
+    public async Task A_block_that_shows_claims_failing_is_held_to_it()
+    {
+        _ = _tool.Write("a.md", """
+            ```claims fails
+            Kit.add
+                2, 3 -- add() --> 5
+                2, 3 -- add() --> 6
+                2 -- add() --> 2
+            ```
+
+            ```claims fails
+            ```
+
+            ```claims refuses PM1005 PM1004
+            Kit.add
+                2 -- add() --> 2
+                2, 3 -- add() --> 5
+                2, 3 -- add() --> 7
+            ```
+            """);
+
+        Assert.Equal((1, """
+            a.md:3:5: error PM1011: 2, 3 -- add() --> 5 holds, and its block says it fails
+            a.md:5:5: error PM1005: (2) does not fit Kit.add(a: int, b: int) -> int: 'b' is missing
+            a.md:8:1: error PM1011: this block has no claim, and says its claims fail
+            a.md:11:1: error PM1011: this block says it refuses a claim with PM1004, and none is
+            a.md:15:5: error PM0501: 2, 3 -- add() --> 7 does not hold: it gave 5
+            8 claims in 1 file: 3 passed, 4 failed, 1 refused
+
+            """), (await Run("a.md"), _tool.Out));
+    }
+
+    [Theory]
+    [InlineData("1", 0, "1 claim in 1 file: 1 passed, 0 failed, 0 refused\n")]
+    [InlineData("2", 1, "1 claim in 1 file: 1 passed, 0 failed, 0 refused; --minimum is 2\n")]
+    [InlineData("0", 2, "")]
+    [InlineData("two", 2, "")]
+    public async Task Fewer_claims_than_the_minimum_exit_1(string minimum, int exit, string text)
+    {
+        _ = _tool.Write("a.claims", "Kit.add\n    2, 3 -- add() --> 5\n");
+
+        Assert.Equal((exit, text), (await Run("a.claims", "--minimum", minimum), _tool.Out));
+        Assert.Equal(exit == 2, _tool.Error.Contains($"--minimum is a number of claims from 1, not '{minimum}'", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import collections.abc
+import dataclasses
 import datetime
 import importlib
 import importlib.util
@@ -184,7 +185,8 @@ class Backend:
             raw = inspect.getattr_static(owner, own, _MISSING)
             if isinstance(raw, property):
                 return _Member(raw.fget, [_receiver()], {}, owner)
-            if isinstance(raw, types.MemberDescriptorType):
+            # An instance's own field: a dataclass keeps its default on the class.
+            if isinstance(raw, types.MemberDescriptorType) or dataclasses.is_dataclass(owner) and any(field.name == own for field in dataclasses.fields(owner)):
                 return None
             if inspect.isfunction(raw) or inspect.ismethoddescriptor(raw) and not isinstance(raw, (staticmethod, classmethod)):
                 target = getattr(owner, own)

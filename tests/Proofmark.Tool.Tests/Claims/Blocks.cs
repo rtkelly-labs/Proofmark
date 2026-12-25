@@ -151,9 +151,9 @@ public sealed class Blocks
 
     [Theory]
     [InlineData("func Total(x int) int {", "Shop.total", "Shop.total Shop.price")]
-    [InlineData("func (c Cart) Total(x int) int {", "Cart.Total", "Shop.total Cart.Total")]
+    [InlineData("func (c Cart) Total(x int) int {", "Cart.total", "Shop.total Cart.Total")]
     [InlineData("int Cart::total(int x) {", "Cart.total", "Shop.total Cart.total total")]
-    [InlineData("func Total(x int) int {", "Shop.total or Cart.Total", "Shop.total Cart.Total")]
+    [InlineData("func Total(x int) int {", "Shop.total or Cart.total", "Shop.total Cart.Total")]
     [InlineData("func Total(x int) int {", null, "Shop.price")]
     public void A_registered_member_is_found_by_its_own_name_then_its_type(string declaration, string? member, string members)
     {
@@ -161,6 +161,15 @@ public sealed class Blocks
         var block = Assert.Single(ClaimsBlocks.Source("a.go", $"//\t1 -- total() --> 2\n{declaration}", style));
 
         Assert.Equal(member, Only(block, style, static _ => throw new InvalidOperationException("not asked")));
+    }
+
+    [Fact]
+    public void A_registered_member_is_named_as_the_claims_spell_it()
+    {
+        var style = new CommentStyle([], Forms, Above: false, ["Cart.AddOne"]);
+        string? Of(string claim) => Only(Assert.Single(ClaimsBlocks.Source("a.go", $"//\t{claim}\nfunc (c Cart) AddOne() {{}}", style)), style, static _ => false);
+
+        Assert.Equal(("Cart.addOne", "Cart.AddOne"), (Of("c -- addOne() --> 2"), Of("c -- AddOne() --> addone")));
     }
 
     [Fact]
@@ -178,8 +187,8 @@ public sealed class Blocks
         var fences = ClaimsBlocks.Page("a.md", "Text\r\n\r\n```claims refuses PM0520 PM0521\r\nM:A\r\n```\r\n\r\n```csharp\r\nx\r\n```\r\n> ```claims\r\n> P:B\r\n>\r\n>     1 --> 1\r\n> ```\r\n```claims fails\r\n```\r\n");
 
         Assert.Equal(
-            [(3, "M:A\n", "PM0520 PM0521", true), (10, "P:B\n\n    1 --> 1\n", "", false), (15, "", "", true)],
-            fences.Select(static f => (f.Opening.Line, f.Read(null).Text, string.Join(' ', f.Refuses), f.Shown)));
+            [(3, "M:A\n", "PM0520 PM0521", false), (10, "P:B\n\n    1 --> 1\n", "", false), (15, "", "", true)],
+            fences.Select(static f => (f.Opening.Line, f.Read(null).Text, string.Join(' ', f.Refuses), f.Fails)));
         Assert.Equal((13, 7), (fences[1].Read(null).Locate(3, 5).Line, fences[1].Read(null).Locate(3, 5).Column));
     }
 

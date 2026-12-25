@@ -259,3 +259,4 @@ is PM0501, PM0502 or PM0701 as in C#, and one that stops its backend is PM1002; 
 | PM1008 | `2, 3 -- add() --> 5 given clock.now() == 1` | `'given clock.now() == 1' sets up a stand-in or a fake, which a backend can't build; pass the value or a lambda instead` |
 | PM1009 | `-- opaque() --> opaque() + 1` | `Opaque shows no fields, so CEL can't read it; call one of its members` |
 | PM1010 | a claims block in a comment or a page that never closes | `this claims block never closes, so its claims are not run: the file ends first; close it under its first line` |
+| PM1011 | a `claims fails` block with `2, 3 -- add() --> 5` | `2, 3 -- add() --> 5 holds, and its block says it fails` |

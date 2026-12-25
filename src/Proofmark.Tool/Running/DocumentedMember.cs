@@ -23,7 +23,8 @@ internal static partial class DocumentedMember
             return [];
         }
 
-        var called = block.Lines.SelectMany(static line => Word().Matches(line.Text)).Select(static match => Plain(match.Value)).ToHashSet(StringComparer.Ordinal);
+        var words = block.Lines.SelectMany(static line => Word().Matches(line.Text)).Select(static match => match.Value).ToList();
+        var called = words.Select(Plain).ToHashSet(StringComparer.Ordinal);
 
         // A name before a bracket is what is declared; any other is a type or a variable, or a constant's own name.
         var declared = Name().Matches(declaration.Text)
@@ -32,7 +33,11 @@ internal static partial class DocumentedMember
             .Where(name => called.Contains(Plain(Last(name))))
             .Distinct(StringComparer.Ordinal);
         return declared.Select(name => style.Members is { } members ? (IReadOnlyList<string>)Registered(name, declaration, members) : [.. Found(name, declaration, has).Take(1)])
-            .FirstOrDefault(static found => found.Count > 0) ?? [];
+            .FirstOrDefault(static found => found.Count > 0)?.Select(Spelled).ToList() ?? [];
+
+        // As the claims write it: they may call withdraw where Go has Withdraw.
+        string Spelled(string member) => words.Contains(Last(member), StringComparer.Ordinal) ? member
+            : member[..^Last(member).Length] + words.First(word => Plain(word) == Plain(Last(member)));
     }
 
     /// <summary>The one registered member of this name; of several, the one of a type the declaration is on or in.</summary>

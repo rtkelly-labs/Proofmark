@@ -19,7 +19,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Proofmark.Claims\Proofmark.Claims.csproj" />
-    <ProjectReference Include="..\Proofmark.Hosting\Proofmark.Hosting.csproj" />
     <ProjectReference Include="..\Proofmark.Backends\Proofmark.Backends.csproj" />
   </ItemGroup>
   <ItemGroup>

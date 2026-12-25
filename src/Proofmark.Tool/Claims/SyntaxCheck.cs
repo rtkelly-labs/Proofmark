@@ -1,7 +1,6 @@
 using Proofmark.Claims;
 using Proofmark.Claims.Headers;
 using Proofmark.Expressions;
-using Proofmark.Hosting;
 
 namespace Proofmark.Tool.Claims;
 
@@ -17,13 +16,13 @@ internal static class SyntaxCheck
     private const string Example = "such as Calc.Add";
 
     /// <summary>The diagnostics of <paramref name="text"/>, a <c>.claims</c> file at <paramref name="path"/>, or a block of
-    /// claims in it, which <paramref name="map"/> places; <paramref name="bound"/> marks them as a build would see
+    /// claims in it, which <paramref name="placed"/> places; <paramref name="bound"/> marks them as a build would see
     /// them.</summary>
-    public static IReadOnlyList<ToolDiagnostic> Check(string path, string text, bool bound, SourceMap? map = null)
+    public static IReadOnlyList<ToolDiagnostic> Check(string path, string text, bool bound, PlacedClaims? placed = null)
     {
         var file = ClaimsText.Read(text);
         var found = new List<ToolDiagnostic>();
-        (int Line, int Column) Place(int line, int column) => map?.Locate(line, column) is { } place ? (place.Line, place.Column) : (line, column);
+        (int Line, int Column) Place(int line, int column) => placed?.Locate(line, column) ?? (line, column);
         void Report(ClaimsLine at, int column, string code, string message)
         {
             var place = Place(at.Number, column);

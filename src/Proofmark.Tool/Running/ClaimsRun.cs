@@ -1,6 +1,5 @@
 using Proofmark.Backends.Protocol;
 using Proofmark.Backends.Running;
-using Proofmark.Hosting;
 using Proofmark.Tool.Claims;
 
 namespace Proofmark.Tool.Running;
@@ -9,6 +8,9 @@ namespace Proofmark.Tool.Running;
 /// rest run.</summary>
 internal static class ClaimsRun
 {
+    /// <summary>A block that shows claims failing or refused, and they aren't.</summary>
+    private const string Unkept = "PM1011";
+
     /// <summary>Every result of a block, at the lines and columns of the file it is in.</summary>
     public static IReadOnlyList<ClaimResult> Results(ClaimRunner runner, ClaimsBlockText block, CommentStyle style, CancellationToken cancellationToken)
     {
@@ -17,6 +19,36 @@ internal static class ClaimsRun
             return [new ClaimResult(block.Path, unclosed.Line, unclosed.Column, "", block.Opening.Text, ClaimOutcome.Refused, unclosed.Code, unclosed.Message)];
         }
 
+        var results = AsWritten(runner, block, style, cancellationToken);
+        return block.Fails ? Failing(block, results) : block.Refuses.Count > 0 ? Refusing(block, results) : results;
+    }
+
+    /// <summary>The results of a <c>claims fails</c> block: a claim that fails is as it says, and one that holds is not.</summary>
+    private static IReadOnlyList<ClaimResult> Failing(ClaimsBlockText block, IReadOnlyList<ClaimResult> results) =>
+        results.Count == 0
+            ? [Unlike(block, "this block has no claim, and says its claims fail")]
+            : [.. results.Select(static result => result.Outcome switch
+            {
+                ClaimOutcome.Failed => AsSaid(result),
+                ClaimOutcome.Passed => result with { Outcome = ClaimOutcome.Failed, Code = Unkept, Message = $"{result.Claim} holds, and its block says it fails" },
+                _ => result,
+            })];
+
+    /// <summary>The results of a <c>claims refuses PMxxxx</c> block: a claim with one of its codes is as it says, and each code
+    /// needs one. A claim that holds may stand beside those.</summary>
+    private static IReadOnlyList<ClaimResult> Refusing(ClaimsBlockText block, IReadOnlyList<ClaimResult> results) =>
+    [
+        .. block.Refuses.Where(code => results.All(result => result.Code != code)).Select(code => Unlike(block, $"this block says it refuses a claim with {code}, and none is")),
+        .. results.Select(result => result.Code is { } code && block.Refuses.Contains(code, StringComparer.Ordinal) ? AsSaid(result) : result),
+    ];
+
+    private static ClaimResult AsSaid(ClaimResult result) => result with { Outcome = ClaimOutcome.Passed, Code = null, Message = null };
+
+    private static ClaimResult Unlike(ClaimsBlockText block, string message) =>
+        new(block.Path, block.Opening.Line, block.Opening.Column, "", block.Opening.Text, ClaimOutcome.Failed, Unkept, message);
+
+    private static IReadOnlyList<ClaimResult> AsWritten(ClaimRunner runner, ClaimsBlockText block, CommentStyle style, CancellationToken cancellationToken)
+    {
         var members = DocumentedMember.Of(block, style, runner.Has);
         if (members.Count > 1)
         {
@@ -24,15 +56,15 @@ internal static class ClaimsRun
         }
 
         var read = block.Read(members.Count == 1 ? members[0] : null);
-        return Results(runner, block.Path, read.Text, cancellationToken, read.Map);
+        return Results(runner, block.Path, read.Text, cancellationToken, read);
     }
 
-    /// <summary>Every result of a text, in line order; no line of it goes without one. <paramref name="map"/>
+    /// <summary>Every result of a text, in line order; no line of it goes without one. <paramref name="placed"/>
     /// places a block's in the file it is in.</summary>
-    public static IReadOnlyList<ClaimResult> Results(ClaimRunner runner, string path, string text, CancellationToken cancellationToken, SourceMap? map = null)
+    public static IReadOnlyList<ClaimResult> Results(ClaimRunner runner, string path, string text, CancellationToken cancellationToken, PlacedClaims? placed = null)
     {
         var file = ClaimsText.Read(text);
-        var refused = SyntaxCheck.Check(path, text, bound: true, map);
+        var refused = SyntaxCheck.Check(path, text, bound: true, placed);
 
         // The lines by where they start in the file. A claim over two lines of a comment is one line here, and its
         // diagnostic may be on the second.
@@ -53,6 +85,6 @@ internal static class ClaimsRun
             ClaimOutcome.Refused, diagnostic.Code, diagnostic.Message));
         return [.. syntax.Concat(runner.Run(source, cancellationToken)).OrderBy(static result => result.Line).ThenBy(static result => result.Column)];
 
-        (int Line, int Column) Place(ClaimsLine line) => map?.Locate(line.Number, line.Column) is { } place ? (place.Line, place.Column) : (line.Number, line.Column);
+        (int Line, int Column) Place(ClaimsLine line) => placed?.Locate(line.Number, line.Column) ?? (line.Number, line.Column);
     }
 }

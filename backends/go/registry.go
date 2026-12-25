@@ -145,6 +145,10 @@ func (r *Registry) find(name string) []overload {
 func (r *Registry) comments() object {
 	members := slices.Collect(maps.Keys(r.funcs))
 	for name, t := range r.types {
+		// A type seen in a signature before Type named it has both names.
+		if r.names[t] != name {
+			continue
+		}
 		for i := range reflect.PointerTo(t).NumMethod() {
 			members = append(members, name+"."+reflect.PointerTo(t).Method(i).Name)
 		}

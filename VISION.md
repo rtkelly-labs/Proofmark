@@ -45,4 +45,6 @@ A claim lives in a doc comment, a `.claims` file or a Gherkin `.feature` file, a
 2. **Not a CEL superset.** Named arguments and lambdas belong to claims; strict CEL refuses them.
 3. **Not a prover.** Proofmark checks claims; proofs stay in Lean or Dafny.
 4. **Not a mocking DSL or prose-glue BDD.** `given` states facts, and Gherkin steps are claims, not regex-matched prose.
-5. **Not a home for consumer domains.** Proofmark carries no consumer-domain code; hosts bring their own.
+5. **Not a replacement for doc tests.** A doctest, a rustdoc example or a Go `Example` shows how code is used, in its own
+   language; claims stand [beside it](docs/19-prior-art.md) and state the cases.
+6. **Not a home for consumer domains.** Proofmark carries no consumer-domain code; hosts bring their own.

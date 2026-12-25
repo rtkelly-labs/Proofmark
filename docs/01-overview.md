@@ -185,3 +185,4 @@ PM0520 'Sum' is not a definition, a lambda parameter, Prices.Total(int[]) or a r
 | see what is defended | [Security](./16-security.md) |
 | check claims from the command line | [CLI](./17-cli.md) |
 | claim on code in Python, Go, Rust or another language | [Backends](./18-backends.md) |
+| choose between claims and doctest, rustdoc or another tool | [Prior art](./19-prior-art.md) |

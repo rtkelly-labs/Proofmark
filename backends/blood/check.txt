@@ -3,10 +3,11 @@ blood run generate.main -- --namespace kit.claims -o kit/claims/main.blood kit
 blood run generate.main -- --namespace shop.claims -o example/claims/main.blood shop
 blood run generate.main -- --namespace lab.claims --provide lab.Rates.Fixed(2) -o lab/claims/main.blood lab
 blood check
-blood lint proofmark generate kit/kit.blood example/shop.blood lab/lab.blood
+blood lint proofmark generate kit/kit.blood example/shop.blood example/tour.blood lab/lab.blood
 blood build kit.claims.main -o build/kit
 blood build shop.claims.main -o build/shop
 blood build lab.claims.main -o build/lab
 proofmark conform -- build/kit
 proofmark run ../example/shop.claims example/shop.blood -- build/shop
+proofmark run example/tour.blood --minimum 17 -- build/shop
 blood test

@@ -23,3 +23,8 @@ harness = false
 name = "shop"
 path = "example/shop.rs"
 harness = false
+
+[[test]]
+name = "tour"
+path = "example/tour.rs"
+harness = false

@@ -2,3 +2,4 @@
 mvn --batch-mode --quiet test
 proofmark conform -- java -cp target/classes:target/test-classes proofmark.Backend
 proofmark run ../example/shop.claims src/test/java/Shop.java -- java -cp target/classes:target/test-classes proofmark.Backend
+proofmark run src/test/java/Tour.java --minimum 17 -- java -cp target/classes:target/test-classes proofmark.Backend

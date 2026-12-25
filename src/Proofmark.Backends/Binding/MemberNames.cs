@@ -4,7 +4,7 @@ using Proofmark.Claims.Headers;
 namespace Proofmark.Backends.Binding;
 
 /// <summary>
-/// Finds the member a name means in a block: the header's own member, one beside it, one a <c>using</c> line brings in,
+/// Finds the member a name means in a block: the header's own member, one beside it or around that, one a <c>using</c> line brings in,
 /// or the name as written.
 /// <code>
 /// using shop
@@ -44,10 +44,20 @@ internal sealed class MemberNames
     /// <summary>What declares the header's member: <c>Kit</c> for <c>Kit.add</c>.</summary>
     public string Container { get; }
 
+    /// <summary>The container and each thing it is in, from the nearest: <c>Tour.Account</c>, <c>Tour</c>.</summary>
+    private IEnumerable<string> Around
+    {
+        get
+        {
+            var parts = Container.Split('.', StringSplitOptions.RemoveEmptyEntries);
+            return Enumerable.Range(0, parts.Length).Select(outer => string.Join('.', parts.SkipLast(outer)));
+        }
+    }
+
     /// <summary>The member <paramref name="name"/> means in this block, or null.</summary>
     public HostMember? Resolve(string name) =>
         name == Own ? Member
-        : (Container.Length > 0 ? _backend.Bind($"{Container}.{name}") : null) ?? Find(name);
+        : Around.Select(scope => _backend.Bind($"{scope}.{name}")).FirstOrDefault(static found => found is not null) ?? Find(name);
 
     /// <summary>A member of an object's type, or null.</summary>
     public HostMember? On(ObjectValue target, string name) => _backend.Bind($"{target.Type}.{name}");

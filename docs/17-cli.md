@@ -269,9 +269,10 @@ Its options:
 ```bash from src/Proofmark.Tool/Commands/RunCommand.cs
 Options:
   --timeout <seconds>    The most time one call may take (default 10); a call past it fails its claim.
+  --minimum <count>      The fewest claims that must run (default 1), so a block no longer read as one is noticed.
   --format text|json     Output format (default text): json gives every claim's result, for a test runner.
 
-Exit code: 0 when every claim holds, 1 when one doesn't or there is none, 2 for a usage error.
+Exit code: 0 when every claim holds, 1 when one doesn't or too few ran, 2 for a usage error.
 ```
 
 What the code under test prints goes to standard error, so the output is only the results.

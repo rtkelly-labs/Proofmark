@@ -9,6 +9,9 @@
   <ItemGroup>
     <!-- Real `dotnet build` output from the .NET 10 and 11 SDKs, read at run time by Binding/BuildOutput.cs. -->
     <None Include="Binding\testdata\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Each backend's sample, for Claims/Tours.cs. -->
+    <None Include="..\..\backends\*\check.txt;..\..\backends\*\example\tour.*" LinkBase="backends" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\backends\java\src\test\java\Tour.java" Link="backends\java\src\test\java\Tour.java" CopyToOutputDirectory="PreserveNewest" />
     <!-- docs/17-cli.md's transcripts and the folder they run in, read at run time by Docs/Transcripts.cs. -->
     <None Include="Docs\*.transcript;Docs\examples\**\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- measure's frozen corpus copies and expected rows (Measuring/testdata/README.md); their C# is data, not code. -->

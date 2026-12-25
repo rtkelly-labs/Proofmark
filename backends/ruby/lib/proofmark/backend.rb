@@ -158,7 +158,7 @@ module Proofmark
           method = owner.instance_method(name)
           return Member.new(->(receiver, *rest, **named, &block) { receiver.public_send(name, *rest, **named, &block) }, [[:req, :self], *listed(method)], owner)
         end
-        name = spellings.find { |spelling| owner.respond_to?(spelling) }
+        name = spellings.find { |spelling| own_method?(owner, spelling) }
         return Member.new(owner.method(name), listed(owner.method(name))) if name && !constant(owner, own)
       end
       found = constant(owner, own)
@@ -167,6 +167,11 @@ module Proofmark
 
       name = outer.empty? && spellings.find { |spelling| Object.private_method_defined?(spelling, false) }
       name ? Member.new(Object.new.method(name), listed(Object.instance_method(name))) : nil
+    end
+
+    # Every module answers to `send` or `name`, and a claim that says so means its own.
+    def own_method?(owner, name)
+      owner.respond_to?(name) && (name == "new" || ![Module, Class, Object, Kernel, BasicObject].include?(owner.method(name).owner))
     end
 
     def constructor(type)

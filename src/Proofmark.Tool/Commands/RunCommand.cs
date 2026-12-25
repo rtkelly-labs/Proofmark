@@ -29,14 +29,15 @@ internal static class RunCommand
 
         Options:
           --timeout <seconds>    The most time one call may take (default 10); a call past it fails its claim.
+          --minimum <count>      The fewest claims that must run (default 1), so a block no longer read as one is noticed.
           --format text|json     Output format (default text): json gives every claim's result, for a test runner.
 
-        Exit code: 0 when every claim holds, 1 when one doesn't or there is none, 2 for a usage error.
+        Exit code: 0 when every claim holds, 1 when one doesn't or too few ran, 2 for a usage error.
         """;
 
     private static readonly OptionSpec Options = new(
         [],
-        new Dictionary<string, string>(StringComparer.Ordinal) { ["--timeout"] = "--timeout", ["--format"] = "--format" },
+        new Dictionary<string, string>(StringComparer.Ordinal) { ["--timeout"] = "--timeout", ["--minimum"] = "--minimum", ["--format"] = "--format" },
         Properties: false);
 
     /// <summary>What every language has; a backend's own source files are in its <c>hello</c>.</summary>
@@ -49,6 +50,9 @@ internal static class RunCommand
         var format = arguments.Value("--format") ?? "text";
         error ??= format is "text" or "json" ? null : $"--format is text or json, not '{format}'";
         var limit = Limit(arguments, ref error);
+        var least = arguments.Value("--minimum") ?? "1";
+        _ = int.TryParse(least, NumberStyles.None, CultureInfo.InvariantCulture, out var minimum);
+        error ??= minimum > 0 ? null : $"--minimum is a number of claims from 1, not '{least}'";
         error ??= arguments.Paths.Count == 0 ? "name at least one path" : null;
         error ??= command.Count == 0 ? "name the backend's command after --, such as -- python -m proofmark shop" : null;
         error ??= arguments.Paths.FirstOrDefault(path => !File.Exists(context.Full(path)) && !Directory.Exists(context.Full(path))) is { } missing ? $"{missing} is no file or directory" : null;
@@ -88,15 +92,15 @@ internal static class RunCommand
                 continue;
             }
 
-            var blocks = (input.Extension == ".md" ? ClaimsBlocks.Page(input.Path, text) : ClaimsBlocks.Source(input.Path, text, style)).Where(static block => !block.Shown).ToList();
+            var blocks = (input.Extension == ".md" ? ClaimsBlocks.Page(input.Path, text) : ClaimsBlocks.Source(input.Path, text, style)).ToList();
             files += blocks.Count > 0 ? 1 : 0;
             results = [.. results, .. blocks.SelectMany(block => ClaimsRun.Results(runner, block, style, cancellationToken))];
         }
 
         var failed = results.Count(static result => result.Outcome != ClaimOutcome.Passed);
-        var report = format == "json" ? Json(results, context) : Text(results, files, context);
+        var report = format == "json" ? Json(results, context) : Text(results, files, minimum, context);
         await Output.Write(context, report, cancellationToken).ConfigureAwait(false);
-        return failed > 0 || results.Count == 0 ? 1 : 0;
+        return failed > 0 || results.Count < minimum ? 1 : 0;
     }
 
     /// <summary>The command's own arguments, and the backend's command after the first <c>--</c>.</summary>
@@ -119,14 +123,14 @@ internal static class RunCommand
         return TimeSpan.Zero;
     }
 
-    private static string Text(List<ClaimResult> results, int files, ToolContext context)
+    private static string Text(List<ClaimResult> results, int files, int minimum, ToolContext context)
     {
         var passed = results.Count(static result => result.Outcome == ClaimOutcome.Passed);
         var failed = results.Count(static result => result.Outcome == ClaimOutcome.Failed);
         var refused = results.Count - passed - failed;
         var lines = results.Where(static result => result.Outcome != ClaimOutcome.Passed)
             .Select(result => $"{context.Show(result.Path)}:{result.Line}:{result.Column}: {ToolDiagnostic.Error} {result.Code}: {result.Message}");
-        return string.Join("\n", [.. lines, $"{Output.Count(results.Count, "claim")} in {Output.Count(files, "file")}: {passed} passed, {failed} failed, {refused} refused"]);
+        return string.Join("\n", [.. lines, $"{Output.Count(results.Count, "claim")} in {Output.Count(files, "file")}: {passed} passed, {failed} failed, {refused} refused{(results.Count < minimum && minimum > 1 ? $"; --minimum is {minimum}" : "")}"]);
     }
 
     private static string Json(List<ClaimResult> results, ToolContext context) => JsonSerializer.Serialize(

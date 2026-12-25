@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using Proofmark.Backends.Protocol;
-using Proofmark.Hosting;
 
 namespace Proofmark.Tool.Claims;
 
@@ -35,8 +34,8 @@ internal sealed partial record ClaimsBlockText(string Path, string Info, PlacedT
     /// <summary>The codes a <c>claims refuses PMxxxx...</c> fence expects; none for any other block.</summary>
     public IReadOnlyList<string> Refuses => Words.Length > 1 && Words[0] == "refuses" ? Words[1..] : [];
 
-    /// <summary>Whether the block shows claims that don't hold, <c>claims fails</c> or <c>claims refuses PMxxxx</c>.</summary>
-    public bool Shown => Words.Length > 0 && Words[0] is "fails" or "refuses";
+    /// <summary>Whether the block shows claims that don't hold: a <c>claims fails</c> fence.</summary>
+    public bool Fails => Words is ["fails"];
 
     /// <summary>Whether the block names no member of its own: it starts with a claim or a definition.</summary>
     public bool Bare
@@ -54,36 +53,32 @@ internal sealed partial record ClaimsBlockText(string Path, string Info, PlacedT
     public static bool HasArrow(string line) => (line.Contains($" {Outcome}", StringComparison.Ordinal) || line.StartsWith(Outcome, StringComparison.Ordinal)) || line.Contains(UnicodeOutcome, StringComparison.Ordinal);
 
     /// <summary>The block as <c>.claims</c> text, under <paramref name="member"/> when it names none, mapped to the file.</summary>
-    public HostedFragment Read(string? member)
+    public PlacedClaims Read(string? member)
     {
         var bare = Bare;
-        var writer = new FragmentWriter(Path, new DocumentPosition(Opening.Line, Opening.Column));
-        if (bare && member is not null)
+        IReadOnlyList<PlacedText>[] header = bare && member is not null ? [[Opening with { Text = member }]] : [];
+        return new PlacedClaims([.. header, .. Claims().Select(claim => bare && Indented(claim[0].Text) ? [claim[0] with { Text = Tail }, .. claim] : claim)]);
+
+        static bool Indented(string text) => text.Length > 0 && !text.StartsWith("using ", StringComparison.Ordinal);
+    }
+
+    /// <summary>The block's lines, each claim one of them however many it is written over.</summary>
+    private IEnumerable<IReadOnlyList<PlacedText>> Claims()
+    {
+        for (var first = 0; first < Lines.Count; first++)
         {
-            _ = writer.Write(member, new DocumentPosition(Opening.Line, Opening.Column)).NewLine();
+            var last = Joined(first);
+            yield return [Lines[first], .. Lines.Skip(first + 1).Take(last - first).SelectMany(Continued)];
+            first = last;
         }
+    }
 
-        for (var i = 0; i < Lines.Count; i++)
-        {
-            var line = Lines[i];
-            var text = line.Text;
-            if (bare && text.Length > 0 && !text.StartsWith("using ", StringComparison.Ordinal))
-            {
-                _ = writer.Write(Tail, new DocumentPosition(line.Line, line.Column));
-            }
-
-            _ = writer.Write(text, new DocumentPosition(line.Line, line.Column));
-            for (var last = Joined(i); i < last;)
-            {
-                var next = Lines[++i];
-                var start = next.Text.Length - next.Text.TrimStart().Length;
-                _ = writer.Write(Note().IsMatch(next.Text) ? Tail : " ", new DocumentPosition(next.Line, next.Column + start)).Write(next.Text[start..], new DocumentPosition(next.Line, next.Column + start));
-            }
-
-            _ = writer.NewLine();
-        }
-
-        return writer.ToFragment(FragmentKind.Claims, member);
+    /// <summary>A line that goes on with the claim above: the space between them, then its text.</summary>
+    private static IEnumerable<PlacedText> Continued(PlacedText line)
+    {
+        var text = line.Text.TrimStart();
+        var at = line with { Column = line.Column + line.Text.Length - text.Length, Text = text };
+        return [at with { Text = Note().IsMatch(text) ? Tail : " " }, at];
     }
 
     /// <summary>

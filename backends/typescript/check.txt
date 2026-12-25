@@ -2,4 +2,5 @@
 npm install --no-save --no-package-lock --no-audit --no-fund ../javascript typescript@5
 proofmark conform -- node main.mjs kit/kit.ts
 proofmark run ../example/shop.claims example/shop.ts -- node main.mjs example/shop.ts
+proofmark run example/tour.ts --minimum 17 -- node main.mjs example/tour.ts
 node --test example/shop.test.mjs

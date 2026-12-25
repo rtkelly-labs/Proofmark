@@ -1,3 +1,5 @@
+using Proofmark.Backends.Binding;
+using Proofmark.Backends.Protocol;
 using Proofmark.Backends.Running;
 using Xunit;
 
@@ -299,6 +301,19 @@ public sealed class Claiming(Claiming.Running running) : IClassFixture<Claiming.
         var results = Kit.Run(runner, "Kit.add", "2, 3 -- add() --> 5", "2, 2 -- add() --> 4");
 
         Assert.Equal((1, 2), (tried, results.Count(static result => result.Code == "PM1001")));
+    }
+
+    [Theory]
+    [InlineData("Account", "Tour.Account")]
+    [InlineData("slug", "Tour.slug")]
+    [InlineData("other", null)]
+    public void A_name_is_looked_for_in_each_thing_its_header_s_member_is_in(string name, string? found)
+    {
+        string[] has = ["Tour.Account.withdraw", "Tour.Account", "Tour.slug"];
+        using var backend = new BackendConnection(new Script(line =>
+            [has.Any(member => line.Contains($"\"{member}\"", StringComparison.Ordinal)) ? "\u001e{\"bound\":[{\"parameters\":[]}]}" : "\u001e{\"bound\":[]}"]));
+
+        Assert.Equal(found, new MemberNames(backend, [], "Tour.Account.withdraw").Resolve(name)?.Name);
     }
 
     [Fact]

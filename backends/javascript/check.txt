@@ -1,4 +1,5 @@
 # What CI runs for the JavaScript backend, in this folder; docs/18-backends.md quotes it.
 proofmark conform -- node main.mjs kit/kit.mjs
 proofmark run ../example/shop.claims example/shop.mjs -- node main.mjs example/shop.mjs
+proofmark run example/tour.mjs --minimum 17 -- node main.mjs example/tour.mjs
 node --test example/shop.test.mjs tests/runner.test.mjs

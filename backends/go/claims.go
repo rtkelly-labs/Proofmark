@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -56,11 +58,27 @@ func Test(t *testing.T, registry *Registry, paths ...string) {
 	}
 }
 
+// read opens every file under a path. The engine reads them in a process of its own, which go test can't see, so it would
+// give a cached pass after a claim in a comment or a .claims file changed. A path that can't be read is for the engine to refuse.
+func read(path string) {
+	_ = filepath.WalkDir(path, func(file string, entry fs.DirEntry, err error) error {
+		if err == nil && !entry.IsDir() {
+			if opened, err := os.Open(file); err == nil {
+				_ = opened.Close()
+			}
+		}
+		return nil
+	})
+}
+
 // Run gives the result of every claim under some paths, over any backend's command.
 func Run(paths []string, backend ...string) ([]Result, error) {
 	engine := os.Getenv("PROOFMARK")
 	if engine == "" {
 		engine = "proofmark"
+	}
+	for _, path := range paths {
+		read(path)
 	}
 	command := exec.Command(engine, append(append(append([]string{"run"}, paths...), "--format", "json", "--"), backend...)...)
 	command.Stderr = os.Stderr

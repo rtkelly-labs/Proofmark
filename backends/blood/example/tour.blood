@@ -1,0 +1,79 @@
+namespace shop
+
+// A tour of claims in Blood: every claim in these comments is run.
+
+@derive(Show)
+pub enum TourError { NoShares, GaveUp, Overdrawn }
+
+/// A title as a link has it.
+///
+/// ```claims
+/// "Hello, World" -- slug() --> "hello-world"
+/// "  two   words  " -- slug() --> "two-words"
+/// "" -- slug() --> ""
+/// ```
+pub fn slug(title: str) -> str {
+    let plain = title.lower().replace(",", " ")
+    std.text.join([word.clone() for word in plain.split(" ") if word != ""], "-")
+}
+
+/// Shares an amount out; the first shares take what is left over.
+///
+/// ```claims
+/// (bill = 100)
+/// bill, 4 -- share() --> [25, 25, 25, 25]
+/// bill, 3 -- share() --> [34, _, 33]
+/// bill, 3 -- share().size() --> 3
+/// bill, 0 -- share() --> throws NoShares
+/// cents: 11, ways: 4 -- share() -->
+///     [3, 3, 3, 2]
+/// ```
+pub fn share(cents: i64, ways: i64) -> Vec<i64> fails { TourError } {
+    if ways < 1 { fail TourError.NoShares }
+    [cents / ways + (if i < cents % ways { 1 } else { 0 }) for i in 0..ways]
+}
+
+/// Sends until it works, and gives the attempt that did.
+///
+/// ```claims
+/// 3 -- retry(attempt => true) --> 1
+/// 3 -- retry(attempt => attempt == 2) --> 2
+/// 3 -- retry(attempt => false) --> throws GaveUp
+/// ```
+pub fn retry(times: i64, send: i64 -> bool fails E) -> i64 fails { TourError, E } {
+    for attempt in 1..times + 1 { if send(attempt)? { return attempt } }
+    fail TourError.GaveUp
+}
+
+/// Sends to each name. The claims define `send` nowhere, so it stands in and records its calls.
+///
+/// ```claims
+/// ["ada", "bob"] -- notify(send) --> send("bob") runs
+/// [] -- notify(send) --> runs    (send not called)
+/// ```
+pub fn notify(names: [str], send: str -> () fails E) fails E {
+    for name in names { send(name)? }
+}
+
+@derive(Eq)
+pub struct Account { pub owner: str, pub balance: i64 = 0 }
+
+/// The account with less in it.
+///
+/// ```claims
+/// (ada = Account("ada", 100))
+/// ada -- withdraw(30) --> Account("ada", 70)
+/// ada -- withdraw(30).withdraw(70).balance --> 0
+/// ada -- withdraw(101) --> throws Overdrawn
+/// ```
+///
+/// It gives a new account, so this does not hold:
+///
+/// ```claims fails
+/// (ada = Account("ada", 100))
+/// ada -- withdraw(30) --> ada
+/// ```
+pub fn Account.withdraw(account: Account, amount: i64) -> Account fails { TourError } {
+    if amount > account.balance { fail TourError.Overdrawn }
+    Account { owner: account.owner.clone(), balance: account.balance - amount }
+}
