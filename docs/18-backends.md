@@ -4,7 +4,7 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
-Backends for Python, JavaScript, TypeScript and Java are in `backends/`.
+Backends for Python, JavaScript, TypeScript, Java and Go are in `backends/`.
 
 The same file runs against each of them:
 
@@ -84,6 +84,27 @@ proofmark run ../example/shop.claims -- java -cp target/classes:target/test-clas
         return Claims.run("../example/shop.claims").stream().map(claim -> dynamicTest(claim.name(), claim::check));
     }
 ```
+
+## Go
+
+Go keeps no list of its functions, so a test registers the ones claims name. Parameter names are read from the source.
+
+```go from backends/go/example/shop_test.go
+func TestClaims(t *testing.T) {
+	proofmark.Test(t, proofmark.New().
+		Func("Shop.price", shop.Price).
+		Func("Shop.total", shop.Total).
+		Func("Shop.receipt", shop.Receipt).
+		Error("NotFound", shop.ErrNotFound).
+		Func("Cart", shop.NewCart).
+		Func("Cart", func(owner string, names []string) shop.Cart { return shop.NewCart(owner, names...) }).
+		Type("Cart", shop.Cart{}),
+		"../../example/shop.claims")
+}
+```
+
+A last `error` result that is not nil is what `throws` names: by its type, or by the name `Error` gave a sentinel. A panic
+is `throws panic`. A `context.Context` parameter is filled in, and no claim writes it.
 
 ## What differs from C#
 

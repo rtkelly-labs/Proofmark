@@ -42,7 +42,7 @@ Proofmark is built in layers over one expression tree:
 - `src/Proofmark.Backends/` — the engine that runs claims against other languages, inside the CLI (`docs/18-backends.md`),
   `tests/Proofmark.Backends.Tests/` over a C# backend process, `tests/Proofmark.KitBackend/`.
 - `backends/<language>/` — each language's backend: its library, `kit/` (the conformance kit's code), `example/`, its own
-  tests, and `check.txt`, the commands CI runs (`dotnet run eng/build.cs -- --target=Backends --languages=python`).
+  tests, and `check.txt`, the commands CI runs (`dotnet run eng/build.cs -- --target=Backends --languages=go`).
   `backends/conformance/` is the kit every backend passes; `backends/example/shop.claims` is the one file every example runs.
 - `tests/Proofmark.{Cel,Claims,Hosting,Generator,Regression,Architecture}.Tests/` — xUnit v3 suites
   (unit, CsCheck laws, Verify traces, docs highlighting, ArchUnitNET + Cecil IL guards); `tests/Proofmark.AotSmoke/`.

@@ -1,0 +1,38 @@
+# What Go alone has: contexts, wrapped errors, sequences, pointers and goroutines.
+Shop.Lookup
+    "tea" -- Lookup() --> 250
+    "cake" -- Lookup() --> throws ErrMissing
+    "cake" -- Lookup() --> throws proofmark_test.LookupError
+
+Shop.Count
+    3 -- Count() --> [0, 1, 2]
+
+Shop.Pairs
+    ["a", "b"] -- Pairs() --> [[0, "a"], [1, "b"]]
+
+Shop.Cut
+    "a=b" -- Cut("=") --> ["a", "b", true]
+
+Shop.Crash
+    [1], 4 -- Crash() --> throws runtime.boundsError
+    [1], 4 -- Crash() --> throws panic
+
+Shop.Parallel
+    [1, 2, 3, 4] -- Parallel(n => n * n) --> 30
+
+Shop.Try
+    Try(() => Lookup("cake")) --> "missing"
+    Try(() => 5) --> "found 5"
+
+Cart.Add
+    Cart(owner: "Ana") -- Add("tea", 2) --> 2
+    (cart = Cart(owner: "Ana"))
+    cart -- Add("tea", 2) --> cart.Items["tea"]    given Add(cart, "tea", 1) --> 1
+
+Shop.New
+    "Ana" -- New() --> {"owner": "Ana", "Items": {}}
+    "Ana" -- New().Add("tea", 2) --> 2
+
+Shop.Small
+    100 -- Small() --> 101
+    127 -- Small() --> -128    Go wraps

@@ -247,7 +247,7 @@ jobs:
       matrix:
         include:
           - { name: scripting, languages: 'python,javascript,typescript' }
-          - { name: compiled, languages: 'java' }
+          - { name: compiled, languages: 'java,go' }
     env:
       LANGUAGES: ${{ matrix.languages }}
     steps:
@@ -284,6 +284,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Setup Go
+        if: matrix.name == 'compiled'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backends/go/go.mod
+          cache: false
 
       - name: Restore tools
         run: dotnet tool restore
