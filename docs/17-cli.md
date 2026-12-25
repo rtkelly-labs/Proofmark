@@ -242,7 +242,24 @@ Lib.Tests/claims/first.claims:3: a claim on Lib.Seq.First
 ## run and conform
 
 `run` runs claims against code in another language. The command after `--` starts that language's
-[backend](./18-backends.md), which finds and calls the members the claims name.
+[backend](./18-backends.md), which finds and calls the members the claims name:
+
+```bash from backends/python/transcript/run.transcript
+$ proofmark run ../example/shop.claims -- python3 -m proofmark example/shop.py
+8 claims in 1 file: 8 passed, 0 failed, 0 refused
+# exit 0
+```
+
+Each claim that does not pass is an error at its line, failed when it ran and refused when it can't run as written:
+
+```bash from backends/python/transcript/run.transcript
+$ proofmark run transcript/broken.claims -- python3 -m proofmark example/shop.py
+transcript/broken.claims:3:5: error PM0501: "tea" -- price() --> 300 does not hold: it gave 250
+transcript/broken.claims:4:5: error PM1005: (3) does not fit Shop.price(name: string) -> int: 'name' is string, not 3
+transcript/broken.claims:5:5: error PM1004: the Python backend has no member 'cost'; a claim here runs Shop.price
+3 claims in 1 file: 0 passed, 1 failed, 2 refused
+# exit 1
+```
 
 Its options:
 

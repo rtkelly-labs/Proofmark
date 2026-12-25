@@ -52,4 +52,8 @@ ignore:
   - build
   - .next
   - out
-
+  # Proofmark's Python backend is Python; it is allowed nowhere else. (A narrower rule beside "**" applies at random.)
+  - backends/python/proofmark
+  - backends/python/kit
+  - backends/python/example
+  - backends/python/tests

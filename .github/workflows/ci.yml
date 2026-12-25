@@ -232,6 +232,51 @@ jobs:
       - name: Pack Proofmark.Testing and run the samples' doc claims (Cake)
         run: dotnet run eng/build.cs -- --target=Samples --ci=true
 
+  # Every other language's backend (eng/build.cs, target Backends): it conforms to the kit, runs the shared example, and
+  # passes its own suite under the language's test runner, as backends/<language>/check.txt says.
+  backends:
+    name: backends (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: scripting, languages: 'python' }
+    env:
+      LANGUAGES: ${{ matrix.languages }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # runtime for eng/build.cs
+
+      - name: Setup Python
+        if: matrix.name == 'scripting'
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13'
+
+      - name: Install pytest
+        if: matrix.name == 'scripting'
+        run: python3 -m pip install --disable-pip-version-check pytest==9.1.1
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Conform and test each backend (Cake)
+        run: dotnet run eng/build.cs -- --target=Backends --languages="${LANGUAGES}" --ci=true
+
   # Every suite again under tr-TR and de-DE (eng/build.cs, target Cultures): casing, number printing and messages.
   cultures:
     name: cultures
@@ -336,7 +381,7 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, dogfood, samples, cultures, lint, docs ]
+    needs: [ changes, dotnet, frameworks, packed, smoke, skeleton, dogfood, samples, backends, cultures, lint, docs ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

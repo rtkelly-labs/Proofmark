@@ -1,0 +1,16 @@
+# One shop, claimed once: every language's example, beside its backend, runs this file.
+Shop.price
+    "tea" -- price() --> 250
+    "hat" -- price() --> throws NotFound
+
+Shop.total
+    ["tea", "mug"] -- total(price => price) --> 900
+    ["tea", "mug"] -- total(price => price / 2) --> 450
+    [] -- total(discount) --> 0    (discount not called)
+
+Shop.receipt
+    ["tea", "mug"] -- receipt(print) --> print("mug", 650) runs
+
+Cart.add
+    Cart("ada") -- add("tea") --> Cart("ada", ["tea"])
+    Cart("ada") -- add("tea").add("mug").total() --> 900

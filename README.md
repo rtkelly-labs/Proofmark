@@ -60,7 +60,9 @@ the doc in a pending block, counted with its code in the samples' scoreboard.
 | `Proofmark.Hosting` | the seam for hosts that keep claims in other documents, with locations mapped back |
 | `Proofmark.Testing` | the claim generator and its runtime: install it in a test project, add `<ProofmarkDocProject Include="..\Lib\Lib.csproj" />` beside the `ProjectReference`, and Lib's doc claims run as tests; claims about a package it doesn't own go in `.claims` files (`<ProofmarkClaimsFile>`, [docs/04-claims-files.md](docs/04-claims-files.md)) |
 
-The `proofmark` command line ([docs/17-cli.md](docs/17-cli.md)) checks a project's claims from a terminal or CI.
+The `proofmark` command line ([docs/17-cli.md](docs/17-cli.md)) checks a project's claims from a terminal or CI. It also
+runs claims against Python, through its backend
+([docs/18-backends.md](docs/18-backends.md)).
 
 [docs/02-getting-started.md](docs/02-getting-started.md) adopts Proofmark.Testing in a library step by step: the test
 project, central package management, running on Microsoft.Testing.Platform (and what fails on VSTest), registering a

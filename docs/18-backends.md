@@ -4,6 +4,47 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
+The backend for Python is in `backends/`.
+
+The same file runs against each of them:
+
+```claims from backends/example/shop.claims
+Shop.price
+    "tea" -- price() --> 250
+    "hat" -- price() --> throws NotFound
+
+Shop.total
+    ["tea", "mug"] -- total(price => price) --> 900
+    ["tea", "mug"] -- total(price => price / 2) --> 450
+    [] -- total(discount) --> 0    (discount not called)
+
+Shop.receipt
+    ["tea", "mug"] -- receipt(print) --> print("mug", 650) runs
+
+Cart.add
+    Cart("ada") -- add("tea") --> Cart("ada", ["tea"])
+    Cart("ada") -- add("tea").add("mug").total() --> 900
+```
+
+`price => price / 2` is evaluated by Proofmark each time the member calls it, whatever language that is. `discount` and
+`print` are defined nowhere, so they stand in: they record their calls and give the default of their result type.
+
+## Python
+
+Classes, functions and constants are found by their names in the modules after `python -m proofmark`; type annotations
+are the parameter types, and one that is missing takes any value.
+
+```bash from backends/python/check.txt
+proofmark run ../example/shop.claims -- python3 -m proofmark example/shop.py
+```
+
+Under pytest, each claim of a collected `.claims` file is a test. The plugin loads with the package, and the
+`proofmark_modules` setting names the modules:
+
+```bash from backends/python/check.txt
+python3 -m pytest -p proofmark.pytest_plugin --rootdir . -o proofmark_modules=example/shop.py ../example/shop.claims tests
+```
+
 ## What differs from C#
 
 - A header is a member's name, `Shop.price` or `Shop.price(_, int)`; operators, indexers and documentation IDs are C#'s.
@@ -49,6 +90,6 @@ type's name, with `?` after one that takes null.
 | a function the claim passed | `{"function":"f1","arity":2}`; `arity` may be left out |
 | an argument left out | `{"absent":true}` |
 
-Write the kit's library in the language (`tests/Proofmark.KitBackend` is one in C#), then
+Write the kit's library in the language ([`backends/python/kit/kit.py`](../backends/python/kit/kit.py) is one), then
 `proofmark conform -- <backend>` until it conforms. A signature the engine can read is all it needs from a language without
 reflection; one without types may give `dyn` throughout.

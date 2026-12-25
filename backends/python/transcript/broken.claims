@@ -1,0 +1,5 @@
+# Claims that don't pass, for docs/17-cli.md.
+Shop.price
+    "tea" -- price() --> 300
+    3 -- price() --> 250
+    "tea" -- cost() --> 250
