@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# `proofmark-ruby <library or file.rb>...`: the backend process `proofmark run` starts.
+
+require_relative "../lib/proofmark/backend"
+
+abort "usage: proofmark run <claims> -- proofmark-ruby <library or file.rb>..." if ARGV.empty?
+reader = $stdin.dup
+# The code under test reads an empty input, never the engine's messages.
+$stdin.reopen(File::NULL)
+ARGV.each { |name| name.end_with?(".rb") ? require(File.expand_path(name)) : require(name) }
+Proofmark::Backend.new(reader, $stdout.dup).serve

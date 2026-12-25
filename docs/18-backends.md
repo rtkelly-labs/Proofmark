@@ -1,10 +1,9 @@
 # Claims on other languages
 
 Claims are read by one front end and checked in one CEL. A backend is the part a language adds: it finds the members
-claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
-language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
-
-Backends for Python, JavaScript, TypeScript, Java, Go, Rust, C, C++ and PHP are in `backends/`.
+claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md). Ten more languages
+have a backend in `backends/`, run by [`proofmark run`](./17-cli.md): Python, JavaScript, TypeScript, Java, Go, Rust, C,
+C++, PHP and Ruby.
 
 The same file runs against each of them:
 
@@ -166,6 +165,22 @@ proofmark run ../example/shop.claims -- php bin/proofmark-php example/shop.php
 ```
 
 PHP has one empty array, so an empty map crosses as an empty list.
+
+## Ruby
+
+```bash from backends/ruby/check.txt
+proofmark run ../example/shop.claims -- ruby exe/proofmark-ruby example/shop.rb
+```
+
+A function given last goes to the method as its block. `empty` also finds `empty?` and `empty!`. Under Minitest:
+
+```ruby from backends/ruby/test/claims_test.rb
+class ShopClaims < Minitest::Test
+  Proofmark.tests(self, ["../example/shop.claims"], ["example/shop.rb"])
+end
+```
+
+Ruby has no parameter types either, so a wrong argument is found by the call.
 
 ## What differs from C#
 

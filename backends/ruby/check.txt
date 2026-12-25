@@ -1,0 +1,4 @@
+# What CI runs for the Ruby backend, in this folder; docs/18-backends.md quotes it.
+proofmark conform -- ruby exe/proofmark-ruby kit/kit.rb
+proofmark run ../example/shop.claims -- ruby exe/proofmark-ruby example/shop.rb
+ruby -Ilib test/claims_test.rb

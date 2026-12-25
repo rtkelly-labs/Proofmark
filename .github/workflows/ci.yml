@@ -233,7 +233,8 @@ jobs:
         run: dotnet run eng/build.cs -- --target=Samples --ci=true
 
   # Every other language's backend (eng/build.cs, target Backends): it conforms to the kit, runs the shared example, and
-  # passes its own suite under the language's test runner, as backends/<language>/check.txt says.
+  # passes its own suite under the language's test runner, as backends/<language>/check.txt says. PHP, Ruby, Rust, CMake
+  # and the C and C++ compilers are the runner image's own.
   backends:
     name: backends (${{ matrix.name }})
     needs: changes
@@ -246,7 +247,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: scripting, languages: 'python,javascript,typescript,php' }
+          - { name: scripting, languages: 'python,javascript,typescript,php,ruby' }
           - { name: compiled, languages: 'java,go,rust,c,cpp' }
     env:
       LANGUAGES: ${{ matrix.languages }}
