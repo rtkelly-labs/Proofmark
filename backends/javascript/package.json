@@ -1,0 +1,14 @@
+{
+  "name": "proofmark",
+  "version": "0.0.0-dev",
+  "description": "Runs Proofmark claims against JavaScript, alone or as node:test tests.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "proofmark-javascript": "./main.mjs" },
+  "exports": {
+    ".": "./runner.mjs",
+    "./backend": "./backend.mjs"
+  },
+  "files": ["*.mjs"]
+}

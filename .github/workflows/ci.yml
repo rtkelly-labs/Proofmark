@@ -246,7 +246,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: scripting, languages: 'python' }
+          - { name: scripting, languages: 'python,javascript,typescript' }
     env:
       LANGUAGES: ${{ matrix.languages }}
     steps:
@@ -270,6 +270,12 @@ jobs:
       - name: Install pytest
         if: matrix.name == 'scripting'
         run: python3 -m pip install --disable-pip-version-check pytest==9.1.1
+
+      - name: Setup Node.js
+        if: matrix.name == 'scripting'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
 
       - name: Restore tools
         run: dotnet tool restore

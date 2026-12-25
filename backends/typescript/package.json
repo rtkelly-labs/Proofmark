@@ -1,0 +1,13 @@
+{
+  "name": "proofmark-typescript",
+  "version": "0.0.0-dev",
+  "description": "Runs Proofmark claims against TypeScript, bound by its declared types.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "proofmark-typescript": "./main.mjs" },
+  "exports": { ".": "./types.mjs" },
+  "files": ["*.mjs"],
+  "dependencies": { "proofmark": "0.0.0-dev" },
+  "peerDependencies": { "typescript": ">=5.8" }
+}

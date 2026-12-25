@@ -4,7 +4,7 @@ Claims are read by one front end and checked in one CEL. A backend is the part a
 claims name, calls them, and turns their values into CEL's. C# has the [generator](./07-binding.md); a backend for another
 language is a program the engine in `src/Proofmark.Backends` talks to, run by [`proofmark run`](./17-cli.md).
 
-The backend for Python is in `backends/`.
+Backends for Python, JavaScript and TypeScript are in `backends/`.
 
 The same file runs against each of them:
 
@@ -44,6 +44,30 @@ Under pytest, each claim of a collected `.claims` file is a test. The plugin loa
 ```bash from backends/python/check.txt
 python3 -m pytest -p proofmark.pytest_plugin --rootdir . -o proofmark_modules=example/shop.py ../example/shop.claims tests
 ```
+
+## JavaScript and TypeScript
+
+A module's exports are found by name. JavaScript has no parameter types, so a wrong argument is found by the call. The
+TypeScript backend reads the declared types, overloads included, and refuses it before the call.
+
+```bash from backends/javascript/check.txt
+proofmark run ../example/shop.claims -- node main.mjs example/shop.mjs
+```
+
+```bash from backends/typescript/check.txt
+proofmark run ../example/shop.claims -- node main.mjs example/shop.ts
+```
+
+`claims` makes a test of each claim with node:test's `test`, and is written to take Vitest's or Jest's as well:
+
+```javascript from backends/javascript/example/shop.test.mjs
+import { test } from "node:test";
+import { claims } from "proofmark";
+
+claims(test, ["../example/shop.claims"], ["example/shop.mjs"]);
+```
+
+A whole number crosses as an `int`, so an outcome of `2.0` is written `2`. A promise is awaited.
 
 ## What differs from C#
 
